@@ -75,10 +75,6 @@ export function MainLayout({
 
           {/** @slot Logo */}
           <Logo />
-        </>
-      ),
-      rightArea: (
-        <>
           {/** @slot Nav desktop */}
           <NavDesktop
             data={navData}
@@ -87,7 +83,9 @@ export function MainLayout({
               [theme.breakpoints.up(layoutQuery)]: { mr: 2.5, display: 'flex' },
             })}
           />
-
+        </>
+      ),
+      rightArea: (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
             {/** @slot Settings button */}
             <SettingsButton />
@@ -109,7 +107,6 @@ export function MainLayout({
               Purchase
             </Button>
           </Box>
-        </>
       ),
     };
 
