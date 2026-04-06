@@ -1,5 +1,5 @@
-import 'dayjs/locale/en';
 import 'dayjs/locale/fa';
+import 'dayjs/locale/en';
 
 import dayjs from 'dayjs';
 
