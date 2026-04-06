@@ -13,7 +13,7 @@ import { enUS as enUSDataGrid, faIR as faIRDataGrid } from '@mui/x-data-grid/loc
 // ----------------------------------------------------------------------
 
 // Supported languages
-export const supportedLngs = ['fa','en' ] as const;
+export const supportedLngs = ['fa', 'en'] as const;
 export type LangCode = (typeof supportedLngs)[number];
 
 // Fallback and default namespace

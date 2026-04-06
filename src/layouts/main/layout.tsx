@@ -86,27 +86,27 @@ export function MainLayout({
         </>
       ),
       rightArea: (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
-            {/** @slot Settings button */}
-            <SettingsButton />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
+          {/** @slot Settings button */}
+          <SettingsButton />
 
-            {/** @slot Sign in button */}
-            <SignInButton />
+          {/** @slot Sign in button */}
+          <SignInButton />
 
-            {/** @slot Purchase button */}
-            <Button
-              variant="contained"
-              rel="noopener noreferrer"
-              target="_blank"
-              href=""
-              sx={(theme) => ({
-                display: 'none',
-                [theme.breakpoints.up(layoutQuery)]: { display: 'inline-flex' },
-              })}
-            >
-              Purchase
-            </Button>
-          </Box>
+          {/** @slot Purchase button */}
+          <Button
+            variant="contained"
+            rel="noopener noreferrer"
+            target="_blank"
+            href=""
+            sx={(theme) => ({
+              display: 'none',
+              [theme.breakpoints.up(layoutQuery)]: { display: 'inline-flex' },
+            })}
+          >
+            Purchase
+          </Button>
+        </Box>
       ),
     };
 
