@@ -1,8 +1,8 @@
 {
-  "name": "@minimal-kit/vite-ts",
-  "author": "Minimals",
-  "version": "7.6.1",
-  "description": "Vite & TypeScript",
+  "name": "Admin Panel",
+  "author": "Narbit Devs",
+  "version": "0.0.0",
+  "description": "Narbit Admin Panel",
   "private": true,
   "type": "module",
   "scripts": {
