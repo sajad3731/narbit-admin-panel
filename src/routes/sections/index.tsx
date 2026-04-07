@@ -2,14 +2,12 @@ import type { RouteObject } from 'react-router';
 
 import { lazy, Suspense } from 'react';
 
-import { MainLayout } from 'src/layouts/main';
+import { DashboardLayout } from 'src/layouts/dashboard';
 
 import { SplashScreen } from 'src/components/loading-screen';
 
 import { authRoutes } from './auth';
-import { mainRoutes } from './main';
 import { dashboardRoutes } from './dashboard';
-import { componentsRoutes } from './components';
 
 // ----------------------------------------------------------------------
 
@@ -28,9 +26,9 @@ export const routesSection: RouteObject[] = [
      */
     element: (
       <Suspense fallback={<SplashScreen />}>
-        <MainLayout>
+        <DashboardLayout>
           <HomePage />
-        </MainLayout>
+        </DashboardLayout>
       </Suspense>
     ),
   },
@@ -40,12 +38,6 @@ export const routesSection: RouteObject[] = [
 
   // Dashboard
   ...dashboardRoutes,
-
-  // Main
-  ...mainRoutes,
-
-  // Components
-  ...componentsRoutes,
 
   // No match
   // { path: '*', element: <Page404 /> },

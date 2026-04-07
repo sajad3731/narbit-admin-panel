@@ -45,16 +45,6 @@ export type LangOption = {
 
 export const allLangs: LangOption[] = [
   {
-    value: 'en',
-    label: 'English',
-    countryCode: 'GB',
-    adapterLocale: 'en',
-    numberFormat: { code: 'en-US', currency: 'USD' },
-    systemValue: {
-      components: { ...enUSDate.components, ...enUSDataGrid.components },
-    },
-  },
-  {
     value: 'fa',
     label: 'Persian',
     countryCode: 'IR',
@@ -62,6 +52,16 @@ export const allLangs: LangOption[] = [
     numberFormat: { code: 'fa-IR', currency: 'IRR' },
     systemValue: {
       components: { ...faIRCore.components, ...faIRDate.components, ...faIRDataGrid.components },
+    },
+  },
+  {
+    value: 'en',
+    label: 'English',
+    countryCode: 'GB',
+    adapterLocale: 'en',
+    numberFormat: { code: 'en-US', currency: 'USD' },
+    systemValue: {
+      components: { ...enUSDate.components, ...enUSDataGrid.components },
     },
   },
 ];

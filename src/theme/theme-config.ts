@@ -11,7 +11,7 @@ export type ThemeConfig = {
   defaultMode: ThemeProviderProps<Theme>['defaultMode'];
   modeStorageKey: ThemeProviderProps<Theme>['modeStorageKey'];
   fontFamily: Record<'primary' | 'secondary', string>;
-  fa_fontFamily: Record<'primary' | 'secondary', string>;
+  // fa_fontFamily: Record<'primary' | 'secondary', string>;
   palette: Record<PaletteColorKey, PaletteColorNoChannels> & {
     common: Pick<CommonColors, 'black' | 'white'>;
     grey: {
@@ -39,13 +39,13 @@ export const themeConfig: ThemeConfig = {
    * Typography
    *************************************** */
   fontFamily: {
-    primary: 'Public Sans Variable',
-    secondary: 'Barlow',
-  },
-  fa_fontFamily: {
     primary: 'IRANSansX',
     secondary: 'IRANSansX',
   },
+  // fa_fontFamily: {
+  //   primary: 'IRANSansX',
+  //   secondary: 'IRANSansX',
+  // },
   /** **************************************
    * Palette
    *************************************** */

@@ -1,4 +1,4 @@
-import type { NavMainProps } from './main/nav/types';
+import type { NavMainProps } from './dashboard/types';
 
 import { CONFIG } from 'src/global-config';
 

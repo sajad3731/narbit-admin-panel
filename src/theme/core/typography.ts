@@ -49,7 +49,7 @@ function responsiveFontSizes(sizes: FontSizesInput): FontSizesResult {
 // const secondaryFont = setFont(themeConfig.fontFamily.secondary);
 
 const baseTypography: TypographyVariantsOptions = {
-  // fontFamily: primaryFont,
+  // fontFamily: 'IRANSansX',
   // fontSecondaryFamily: secondaryFont,
   fontWeightLight: 300,
   fontWeightRegular: 400,
