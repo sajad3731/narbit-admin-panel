@@ -1,0 +1,20 @@
+{
+  "navbar": {
+    "app": "اپ",
+    "job": "کار",
+    "user": "کاربر",
+    "travel": "سفر",
+    "invoice": "صورت‌حساب",
+    "blog": {
+      "title": "بلاگ",
+      "caption": "توضیحات بلاگ"
+    },
+    "subheader": "ساب هدر"
+  },
+  "footer": {
+    "copy-right": {
+      "all-right-reserved": "© تمامی حقوق محفوظ است",
+      "made-by": "ساخته شده توسط"
+    }
+  }
+}
