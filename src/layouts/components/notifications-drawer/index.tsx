@@ -2,6 +2,7 @@ import type { IconButtonProps } from '@mui/material/IconButton';
 import type { NotificationItemProps } from './notification-item';
 
 import { m } from 'framer-motion';
+import { Bell } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import { useBoolean } from 'minimal-shared/hooks';
 
@@ -135,8 +136,13 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         sx={sx}
         {...other}
       >
-        <Badge badgeContent={totalUnRead} color="error">
-          <Iconify width={24} icon="solar:bell-bing-bold-duotone" />
+        <Badge
+          anchorOrigin={{ horizontal: 'left' }}
+          variant="dot"
+          badgeContent={totalUnRead}
+          color="error"
+        >
+          <Bell />
         </Badge>
       </IconButton>
 

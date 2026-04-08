@@ -1,5 +1,7 @@
 import type { IconButtonProps } from '@mui/material/IconButton';
 
+import { m } from 'framer-motion';
+import { User } from 'lucide-react';
 import { varAlpha } from 'minimal-shared/utils';
 import { useBoolean } from 'minimal-shared/hooks';
 
@@ -19,14 +21,12 @@ import { RouterLink } from 'src/routes/components';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { AnimateBorder } from 'src/components/animate';
+import { varTap, varHover, AnimateBorder, transitionTap } from 'src/components/animate';
 
 import { useMockedUser } from 'src/auth/hooks';
 
 import { UpgradeBlock } from './nav-upgrade';
-import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
-
 // ----------------------------------------------------------------------
 
 export type AccountDrawerProps = IconButtonProps & {
@@ -114,13 +114,25 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
 
   return (
     <>
-      <AccountButton
+      <IconButton
+        component={m.button}
+        whileTap={varTap(0.96)}
+        whileHover={varHover(1.04)}
+        transition={transitionTap()}
+        aria-label="Notifications button"
+        onClick={onOpen}
+        sx={sx}
+        {...other}
+      >
+        <User />
+      </IconButton>
+      {/* <AccountButton
         onClick={onOpen}
         photoURL={user?.photoURL}
         displayName={user?.displayName}
         sx={sx}
         {...other}
-      />
+      /> */}
 
       <Drawer
         open={open}
