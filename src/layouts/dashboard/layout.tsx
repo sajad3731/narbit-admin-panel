@@ -1,5 +1,5 @@
 import type { Breakpoint } from '@mui/material/styles';
-import type { NavSectionProps } from 'src/components/nav-section';
+import type { NavMainProps } from './nav/types';
 import type { MainSectionProps, HeaderSectionProps, LayoutSectionProps } from '../core';
 
 import { merge } from 'es-toolkit';
@@ -16,13 +16,12 @@ import { _notifications } from 'src/_mock';
 import { Logo } from 'src/components/logo';
 import { useSettingsContext } from 'src/components/settings';
 
-import { NavMobile } from './nav-mobile';
 import { NavDesktop } from './nav/desktop';
+import { NavMobile } from './nav/mobile/index';
+import { UseNavData } from '../nav-config-main';
 import { _account } from '../nav-config-account';
 import { MenuButton } from '../components/menu-button';
-import { navData as mainNavData } from '../nav-config-main';
 import { AccountDrawer } from '../components/account-drawer';
-import { navData as dashboardNavData } from '../nav-config-dashboard';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import { NotificationsDrawer } from '../components/notifications-drawer';
 import { MainSection, layoutClasses, HeaderSection, LayoutSection } from '../core';
@@ -36,7 +35,7 @@ export type DashboardLayoutProps = LayoutBaseProps & {
   slotProps?: {
     header?: HeaderSectionProps;
     nav?: {
-      data?: NavSectionProps['data'];
+      data?: NavMainProps['data'];
     };
     main?: MainSectionProps;
   };
@@ -58,8 +57,9 @@ export function DashboardLayout({
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
   const { setMode, colorScheme } = useColorScheme();
+  const { navData: mainNavData } = UseNavData();
 
-  const navData = slotProps?.nav?.data ?? dashboardNavData;
+  const navData = slotProps?.nav?.data ?? mainNavData;
 
   const isNavHorizontal = settings.state.navLayout === 'horizontal';
   const isNavVertical = settings.state.navLayout === 'vertical';
@@ -102,7 +102,7 @@ export function DashboardLayout({
           {/** @slot Logo */}
           <Logo />
           <NavDesktop
-            data={mainNavData}
+            data={navData}
             sx={{
               display: 'none',
               [theme.breakpoints.up(layoutQuery)]: { mr: 2.5, display: 'flex' },

@@ -23,7 +23,7 @@ export type NavItemDataProps = {
   icon?: string | React.ReactNode;
   deepMatch?: boolean;
   children?: {
-    subheader: string;
+    subheader?: string;
     items: { title: string; path: string }[];
   }[];
 };
@@ -43,7 +43,7 @@ export type NavListProps = React.ComponentProps<'li'> & {
 
 export type NavSubListProps = React.ComponentProps<'li'> & {
   sx?: SxProps<Theme>;
-  subheader: string;
+  subheader?: string;
   data: NavItemDataProps[];
 };
 

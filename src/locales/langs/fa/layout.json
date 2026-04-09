@@ -1,15 +1,14 @@
 {
-  "navbar": {
-    "app": "اپ",
-    "job": "کار",
-    "user": "کاربر",
-    "travel": "سفر",
-    "invoice": "صورت‌حساب",
-    "blog": {
-      "title": "بلاگ",
-      "caption": "توضیحات بلاگ"
+  "header": {
+    "items": {
+      "users": "کاربران",
+      "authentication": "احراز هویت",
+      "financial-management": "مدیریت مالی",
+      "features": "فیچرها",
+      "notification": "اعلان‌ها",
+      "configs": "کانفیگ‌ها"
     },
-    "subheader": "ساب هدر"
+    "logout": "خروج"
   },
   "footer": {
     "copy-right": {

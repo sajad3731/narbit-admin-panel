@@ -93,15 +93,17 @@ function NavSubList({ data, subheader, sx, ...other }: NavSubListProps) {
       {...other}
     >
       <NavUl>
-        <NavLi
-          sx={(theme) => ({
-            mb: 0.75,
-            typography: 'overline',
-            fontSize: theme.typography.pxToRem(11),
-          })}
-        >
-          {subheader}
-        </NavLi>
+        {subheader && (
+          <NavLi
+            sx={(theme) => ({
+              mb: 0.75,
+              typography: 'overline',
+              fontSize: theme.typography.pxToRem(11),
+            })}
+          >
+            {subheader}
+          </NavLi>
+        )}
 
         {data.map((item) =>
           isDashboard ? (
