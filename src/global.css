@@ -44,6 +44,18 @@
 }
 
 /** **************************************
+* IRANYekanXVF
+*************************************** */
+@font-face {
+  font-family: 'IRANYekanXVF';
+  /* will be the standard and works in Safari now */
+  src: url('/fonts/iranyekan/IRANYekanXVF.woff2') format('woff2');
+  /* for the other supporting browsers */
+  font-weight: 100 1000;
+  font-display: fallback;
+}
+
+/** **************************************
 * Baseline
 *************************************** */
 html {

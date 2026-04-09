@@ -51,7 +51,7 @@ export function LanguagePopover({ data = [], sx, ...other }: LanguagePopoverProp
             onClick={() => {
               handleChangeLang(option.value as LangCode);
               if (option.value === 'fa') {
-                settings.setState({ fontFamily: 'IRANSansX' });
+                settings.setState({ fontFamily: 'IRANYekanXVF' });
               } else {
                 settings.setState({ fontFamily: 'Public Sans Variable' });
               }

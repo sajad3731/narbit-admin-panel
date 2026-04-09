@@ -39,13 +39,9 @@ export const themeConfig: ThemeConfig = {
    * Typography
    *************************************** */
   fontFamily: {
-    primary: 'IRANSansX',
-    secondary: 'IRANSansX',
+    primary: 'IRANYekanXVF',
+    secondary: 'IRANYekanXVF',
   },
-  // fa_fontFamily: {
-  //   primary: 'IRANSansX',
-  //   secondary: 'IRANSansX',
-  // },
   /** **************************************
    * Palette
    *************************************** */
