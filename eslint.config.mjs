@@ -189,6 +189,9 @@ export const customConfig = {
 // ----------------------------------------------------------------------
 
 export default [
+  {
+    ignores: ['src/api/generated.ts'],
+  },
   { files: ['**/*.{js,mjs,cjs,ts,jsx,tsx}'] },
   { ignores: ['*', '!src/', '!eslint.config.*'] },
   {
