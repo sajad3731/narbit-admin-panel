@@ -12,7 +12,6 @@ import { CONFIG } from 'src/global-config';
 import { toast } from 'src/components/snackbar';
 
 import { useAuthContext } from 'src/auth/hooks';
-import { signOut } from 'src/auth/context/jwt/action';
 
 // ----------------------------------------------------------------------
 
@@ -29,7 +28,7 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
 
   const handleLogout = useCallback(async () => {
     try {
-      await signOut();
+      // await signOut();
       await checkUserSession?.();
 
       onClose?.();

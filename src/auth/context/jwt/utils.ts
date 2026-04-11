@@ -1,4 +1,4 @@
-import axios from 'src/lib/axios';
+// import axios from 'src/lib/axios';
 
 import { JWT_STORAGE_KEY } from './constant';
 
@@ -72,7 +72,7 @@ export async function setSession(accessToken: string | null) {
     if (accessToken) {
       sessionStorage.setItem(JWT_STORAGE_KEY, accessToken);
 
-      axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      // axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
       const decodedToken = jwtDecode(accessToken); // ~3 days by minimals server
 
@@ -83,7 +83,7 @@ export async function setSession(accessToken: string | null) {
       }
     } else {
       sessionStorage.removeItem(JWT_STORAGE_KEY);
-      delete axios.defaults.headers.common.Authorization;
+      // delete axios.defaults.headers.common.Authorization;
     }
   } catch (error) {
     console.error('Error during set session:', error);
