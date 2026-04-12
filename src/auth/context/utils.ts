@@ -1,9 +1,3 @@
-// import axios from 'src/lib/axios';
-
-import { JWT_STORAGE_KEY } from './constant';
-
-// ----------------------------------------------------------------------
-
 export function jwtDecode(token: string) {
   try {
     if (!token) return null;
@@ -56,7 +50,7 @@ export function tokenExpired(exp: number) {
   setTimeout(() => {
     try {
       alert('Token expired!');
-      sessionStorage.removeItem(JWT_STORAGE_KEY);
+      // sessionStorage.removeItem(JWT_STORAGE_KEY);
       window.location.href = '';
     } catch (error) {
       console.error('Error during token expiration:', error);
@@ -70,7 +64,7 @@ export function tokenExpired(exp: number) {
 export async function setSession(accessToken: string | null) {
   try {
     if (accessToken) {
-      sessionStorage.setItem(JWT_STORAGE_KEY, accessToken);
+      // sessionStorage.setItem(JWT_STORAGE_KEY, accessToken);
 
       // axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
@@ -82,7 +76,7 @@ export async function setSession(accessToken: string | null) {
         throw new Error('Invalid access token!');
       }
     } else {
-      sessionStorage.removeItem(JWT_STORAGE_KEY);
+      // sessionStorage.removeItem(JWT_STORAGE_KEY);
       // delete axios.defaults.headers.common.Authorization;
     }
   } catch (error) {

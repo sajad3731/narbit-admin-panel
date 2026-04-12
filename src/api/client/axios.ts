@@ -2,6 +2,7 @@ import type { AxiosRequestConfig } from 'axios';
 
 import axios from 'axios';
 
+import keycloak from 'src/lib/keycloak';
 import { CONFIG } from 'src/global-config';
 
 // ----------------------------------------------------------------------
@@ -15,17 +16,43 @@ const _axios = axios.create({
 
 // ----------------------------------------------------------------------
 
-_axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+// Request interceptor: token رو از keycloak می‌خونیم (نه localStorage)
+_axios.interceptors.request.use(async (config) => {
+  if (keycloak.isTokenExpired(30)) {
+    try {
+      await keycloak.updateToken(30);
+    } catch {
+      keycloak.logout();
+      return Promise.reject(new Error('Session expired. Please login again.'));
+    }
   }
+
+  if (keycloak.token) {
+    config.headers.Authorization = `Bearer ${keycloak.token}`;
+  }
+
   return config;
 });
 
+// Response interceptor: اگه 401 گرفتیم، یه بار دیگه token refresh می‌کنیم
 _axios.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error?.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        await keycloak.updateToken(30);
+        originalRequest.headers.Authorization = `Bearer ${keycloak.token}`;
+        return _axios(originalRequest);
+      } catch {
+        keycloak.logout();
+        return Promise.reject(new Error('Session expired. Please login again.'));
+      }
+    }
+
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
     console.error('Axios error:', message);
     return Promise.reject(new Error(message));
@@ -54,32 +81,3 @@ export const fetcher = async <T = unknown>(
     throw error;
   }
 };
-
-// ----------------------------------------------------------------------
-
-export const endpoints = {
-  chat: '/api/chat',
-  kanban: '/api/kanban',
-  calendar: '/api/calendar',
-  auth: {
-    me: '/api/auth/me',
-    signIn: '/api/auth/sign-in',
-    signUp: '/api/auth/sign-up',
-  },
-  mail: {
-    list: '/api/mail/list',
-    details: '/api/mail/details',
-    labels: '/api/mail/labels',
-  },
-  post: {
-    list: '/api/post/list',
-    details: '/api/post/details',
-    latest: '/api/post/latest',
-    search: '/api/post/search',
-  },
-  product: {
-    list: '/api/product/list',
-    details: '/api/product/details',
-    search: '/api/product/search',
-  },
-} as const;
