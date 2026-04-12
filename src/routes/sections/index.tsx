@@ -1,32 +1,13 @@
 import type { RouteObject } from 'react-router';
 
+import { NotFound } from 'src/pages/error/404';
+
 import { authRoutes } from './auth';
 import { dashboardRoutes } from './dashboard';
 
 // ----------------------------------------------------------------------
 
-// const HomePage = lazy(() => import('src/pages/home'));
-
 export const routesSection: RouteObject[] = [
-  // {
-  //   path: '/',
-  //   /**
-  //    * @skip homepage
-  //    * import { Navigate } from "react-router";
-  //    * import { CONFIG } from 'src/global-config';
-  //    *
-  //    * element: <Navigate to={CONFIG.auth.redirectPath} replace />,
-  //    * and remove the element below:
-  //    */
-  //   element: (
-  //     <Suspense fallback={<SplashScreen />}>
-  //       <DashboardLayout>
-  //         <HomePage />
-  //       </DashboardLayout>
-  //     </Suspense>
-  //   ),
-  // },
-
   // Auth
   ...authRoutes,
 
@@ -34,5 +15,5 @@ export const routesSection: RouteObject[] = [
   ...dashboardRoutes,
 
   // No match
-  // { path: '*', element: <Page404 /> },
+  { path: '*', element: <NotFound /> },
 ];

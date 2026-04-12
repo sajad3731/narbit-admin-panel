@@ -56,8 +56,8 @@ export function NavList({ data, sx, ...other }: NavListProps) {
       <NavDropdown open={open} onMouseEnter={handleOpenMenu} onMouseLeave={onClose}>
         <Nav>
           <NavUl sx={{ gap: 3, flexDirection: 'row' }}>
-            {data.children.map((list) => (
-              <NavSubList key={list.subheader} subheader={list.subheader} data={list.items} />
+            {data.children.map((list, index) => (
+              <NavSubList key={`NavSubList ${index}`} data={list.items} />
             ))}
           </NavUl>
         </Nav>

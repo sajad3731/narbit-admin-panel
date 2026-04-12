@@ -1,38 +1,45 @@
 import type { RouteObject } from 'react-router';
 
-import { Suspense } from 'react';
 import { Outlet } from 'react-router';
+import { lazy, Suspense } from 'react';
 
-import { CONFIG } from 'src/global-config';
 import { DashboardLayout } from 'src/layouts/dashboard';
 
 import { LoadingScreen } from 'src/components/loading-screen';
 
 import { AuthGuard } from 'src/auth/guard';
 
+import { paths } from '../paths';
 import { usePathname } from '../hooks';
 
 // ----------------------------------------------------------------------
 
-function SuspenseOutlet() {
+const HomePage = lazy(() => import('src/pages/home'));
+const UsersPage = lazy(() => import('src/pages/users/users'));
+
+// ----------------------------------------------------------------------
+
+const DashboardOutlet = () => {
   const pathname = usePathname();
   return (
-    <Suspense key={pathname} fallback={<LoadingScreen />}>
-      <Outlet />
-    </Suspense>
+    <AuthGuard>
+      <DashboardLayout>
+        <Suspense key={pathname} fallback={<LoadingScreen />}>
+          <Outlet />
+        </Suspense>
+      </DashboardLayout>
+    </AuthGuard>
   );
-}
+};
 
-const dashboardLayout = () => (
-  <DashboardLayout>
-    <SuspenseOutlet />
-  </DashboardLayout>
-);
+// ----------------------------------------------------------------------
 
 export const dashboardRoutes: RouteObject[] = [
   {
-    path: '/',
-    element: CONFIG.auth.skip ? dashboardLayout() : <AuthGuard>{dashboardLayout()}</AuthGuard>,
-    children: [],
+    element: <DashboardOutlet />,
+    children: [
+      { path: paths.home, element: <HomePage /> },
+      { path: paths.users.root, element: <UsersPage /> },
+    ],
   },
 ];
