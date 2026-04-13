@@ -9,32 +9,37 @@ import { jwtDecode } from 'src/auth/utils/utils';
 
 import { AuthContext } from '../context/auth-context';
 
+// ------------------------------------------------------------------------
+
+// *This flag is for checking the Keycloak initialization only for first load of app
 let keycloakInitialized = false;
 
-function extractRoles(token: string | undefined): string[] {
+// ------------------------------------------------------------------------
+
+// *Extract user roles from the received data
+const extractRoles = (token: string | undefined): string[] => {
   if (!token) return [];
   try {
     const decoded = jwtDecode(token) as {
       realm_access?: { roles: string[] };
       resource_access?: Record<string, { roles: string[] }>;
     };
-    // realm-level roles (global)
     return decoded?.realm_access?.roles ?? [];
   } catch {
     return [];
   }
-}
-
-// ---------------------------------------------------------------
+};
 
 type AuthProviderProps = {
   children: React.ReactNode;
 };
 
-export function AuthProvider({ children }: AuthProviderProps) {
+// ------------------------------------------------------------------------
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const { state, setState } = useSetState<{
     user: GetUserOutputDTOV1 | null;
-    roles: string[]; // ← اضافه شد
+    roles: string[];
     accessToken: string | null;
     loading: boolean;
   }>({ user: null, roles: [], loading: true, accessToken: null });
@@ -46,7 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const authenticated = await keycloak.init({
         onLoad: 'check-sso',
         pkceMethod: 'S256',
-        checkLoginIframe: false, // ✅ iframe check رو غیرفعال میکنه
+        checkLoginIframe: false,
         silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
       });
 
@@ -55,7 +60,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         setState({
           user: userInfo as unknown as GetUserOutputDTOV1,
-          roles: extractRoles(keycloak.token), // ← اضافه شد
+          roles: extractRoles(keycloak.token),
           accessToken: keycloak.token ?? null,
           loading: false,
         });
@@ -63,18 +68,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setState({ user: null, accessToken: keycloak.token ?? null, loading: false });
       }
     } catch (error) {
-      // keycloakInitialized = false;
       console.error('Keycloak init failed:', error);
       setState({ user: null, accessToken: null, loading: false });
     }
   }, [setState]);
 
+  // *First time user session check
   useEffect(() => {
     checkUserSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // token refresh خودکار هر ۶۰ ثانیه
+  // *Token refresh every 60 seconds
   useEffect(() => {
     if (!state.accessToken) return undefined;
 
@@ -90,8 +95,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.accessToken]);
-
-  // ----------------------------------------------------------------------
 
   const checkAuthenticated = state.user && state.accessToken ? 'authenticated' : 'unauthenticated';
 
@@ -112,16 +115,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const updateToken = useCallback(async () => {
     try {
       await keycloak.updateToken(30);
+      // *Set new data after the token has been refreshed
       setState({
         accessToken: keycloak.token ?? null,
-        roles: extractRoles(keycloak.token), // ← sync بعد از refresh
+        roles: extractRoles(keycloak.token),
       });
     } catch {
       keycloak.logout();
     }
   }, [setState]);
 
-  // Handle token expiration event
+  // *Handle token expiration event
   useEffect(() => {
     keycloak.onTokenExpired = async () => {
       try {
@@ -141,7 +145,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const memoizedValue = useMemo(
     () => ({
       user: state.user || null,
-      roles: state.roles, // ← اضافه شد
+      roles: state.roles,
       accessToken: state.accessToken || null,
       loading: status === 'loading',
       authenticated: status === 'authenticated',
@@ -155,4 +159,4 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   return <AuthContext value={memoizedValue}>{children}</AuthContext>;
-}
+};
