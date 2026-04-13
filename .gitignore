@@ -35,3 +35,6 @@ build
 .vscode
 tsconfig.tsbuildinfo
 .ncurc.js
+
+# NPM Packages
+package-lock.json
