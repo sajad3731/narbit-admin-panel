@@ -3,8 +3,8 @@ import { useParams as _useParams } from 'react-router';
 
 // ----------------------------------------------------------------------
 
-export function useParams() {
+export const useParams = () => {
   const params = _useParams();
 
   return useMemo(() => params, [params]);
-}
+};

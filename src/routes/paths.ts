@@ -1,5 +1,4 @@
 const ROOTS = {
-  LOGIN: '/login',
   AUTHENTICATION: '/authentication',
   USERS: '/users',
   FINANCIAL: '/financial',
@@ -12,14 +11,6 @@ const ROOTS = {
 
 export const paths = {
   home: '/',
-  // LOGIN
-  login: {
-    signIn: `${ROOTS.LOGIN}/sign-in`,
-    verify: `${ROOTS.LOGIN}/verify`,
-    signUp: `${ROOTS.LOGIN}/sign-up`,
-    updatePassword: `${ROOTS.LOGIN}/update-password`,
-    resetPassword: `${ROOTS.LOGIN}/reset-password`,
-  },
   // USERS
   users: {
     root: `${ROOTS.USERS}`,

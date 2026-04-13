@@ -3,8 +3,8 @@ import { useSearchParams as _useSearchParams } from 'react-router';
 
 // ----------------------------------------------------------------------
 
-export function useSearchParams() {
+export const useSearchParams = () => {
   const [searchParams] = _useSearchParams();
 
   return useMemo(() => searchParams, [searchParams]);
-}
+};

@@ -11,7 +11,7 @@ import { isEqualPath } from 'minimal-shared/utils';
  * Customized useRouter hook with NProgress integration.
  */
 
-export function useRouter() {
+export const useRouter = () => {
   const navigate = useNavigate();
 
   const push = useCallback(
@@ -47,4 +47,4 @@ export function useRouter() {
   );
 
   return router;
-}
+};
