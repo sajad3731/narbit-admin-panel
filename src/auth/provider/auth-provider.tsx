@@ -121,6 +121,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [setState]);
 
+  // Handle token expiration event
+  useEffect(() => {
+    keycloak.onTokenExpired = async () => {
+      try {
+        await keycloak.updateToken(30);
+        setState({ accessToken: keycloak.token ?? null });
+      } catch {
+        keycloak.logout();
+      }
+    };
+
+    return () => {
+      keycloak.onTokenExpired = undefined;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const memoizedValue = useMemo(
     () => ({
       user: state.user || null,
