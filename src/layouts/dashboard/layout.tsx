@@ -112,7 +112,6 @@ export function DashboardLayout({
       ),
       rightArea: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 2 } }}>
-          {/** @slot Theme mode */}
           <IconButton
             onClick={() => {
               setMode(colorScheme === 'light' ? 'dark' : 'light');
@@ -125,7 +124,7 @@ export function DashboardLayout({
           {/** @slot Notifications popover */}
           <NotificationsDrawer data={_notifications} />
 
-          {/** @slot Account drawer */}
+          {/** @slot Account popover */}
           <AccountDrawer data={_account} />
         </Box>
       ),

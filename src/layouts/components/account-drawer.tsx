@@ -18,10 +18,6 @@ import { useAuthContext } from 'src/auth/context/use-auth-context';
 
 // ----------------------------------------------------------------------
 
-const username = 'm.yousefpour';
-const email = 'demo@example.com';
-const company = 'Product';
-
 export type AccountDrawerProps = IconButtonProps & {
   data?: {
     label: string;
@@ -34,7 +30,7 @@ export type AccountDrawerProps = IconButtonProps & {
 export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
   const [anchorEl, setAnchorEl] = useState<(EventTarget & HTMLButtonElement) | null>(null);
 
-  const { logout } = useAuthContext();
+  const { logout, user } = useAuthContext();
 
   const { t } = useTranslate('layout');
 
@@ -74,7 +70,6 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
           vertical: 'top',
           horizontal: 'center',
         }}
-        // sx={{ maxWidth: '100%', overflow: 'auto' }}
       >
         <Stack
           direction={{
@@ -91,13 +86,13 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
             <User />
             <Stack direction="column" rowGap={0.5} alignItems="end">
               <Typography fontSize={14} fontWeight={600} variant="body1">
-                {username}
+                {user?.name}
               </Typography>
               <Typography fontSize={12} variant="body1">
-                {email}
+                {user?.email}
               </Typography>
               <Typography fontSize={12} variant="body1">
-                {company}
+                company name placeholder
               </Typography>
             </Stack>
           </Stack>
