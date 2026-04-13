@@ -8,7 +8,7 @@ import { useRouter } from 'src/routes/hooks';
 
 import { toast } from 'src/components/snackbar';
 
-import { useAuthContext } from 'src/auth/hooks';
+import { useAuthContext } from 'src/auth/context/use-auth-context';
 
 // ----------------------------------------------------------------------
 

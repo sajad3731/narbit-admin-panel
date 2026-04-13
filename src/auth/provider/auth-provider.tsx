@@ -5,9 +5,27 @@ import { useMemo, useEffect, useCallback } from 'react';
 
 import keycloak from 'src/lib/keycloak';
 
-import { AuthContext } from './auth-context';
+import { jwtDecode } from 'src/auth/utils/utils';
 
-// ----------------------------------------------------------------------
+import { AuthContext } from '../context/auth-context';
+
+let keycloakInitialized = false;
+
+function extractRoles(token: string | undefined): string[] {
+  if (!token) return [];
+  try {
+    const decoded = jwtDecode(token) as {
+      realm_access?: { roles: string[] };
+      resource_access?: Record<string, { roles: string[] }>;
+    };
+    // realm-level roles (global)
+    return decoded?.realm_access?.roles ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// ---------------------------------------------------------------
 
 type AuthProviderProps = {
   children: React.ReactNode;
@@ -16,22 +34,26 @@ type AuthProviderProps = {
 export function AuthProvider({ children }: AuthProviderProps) {
   const { state, setState } = useSetState<{
     user: GetUserOutputDTOV1 | null;
+    roles: string[]; // ← اضافه شد
     accessToken: string | null;
     loading: boolean;
-  }>({ user: null, loading: true, accessToken: null });
+  }>({ user: null, roles: [], loading: true, accessToken: null });
 
   const checkUserSession = useCallback(async () => {
+    if (keycloakInitialized) return;
+    keycloakInitialized = true;
     try {
       const authenticated = await keycloak.init({
         onLoad: 'check-sso',
         silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
         pkceMethod: 'S256',
+        checkLoginIframe: false, // ✅ iframe check رو غیرفعال میکنه
       });
 
       if (authenticated) {
-        // اینجا می‌تونی user رو از API بگیری
         setState({
           user: null, // ← نتیجه API call
+          roles: extractRoles(keycloak.token), // ← اضافه شد
           accessToken: keycloak.token ?? null,
           loading: false,
         });
@@ -39,6 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setState({ user: null, accessToken: null, loading: false });
       }
     } catch (error) {
+      keycloakInitialized = false;
       console.error('Keycloak init failed:', error);
       setState({ user: null, accessToken: null, loading: false });
     }
@@ -80,6 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       await keycloak.updateToken(30);
       setState({
         accessToken: keycloak.token ?? null,
+        roles: extractRoles(keycloak.token), // ← sync بعد از refresh
       });
     } catch {
       keycloak.logout();
@@ -89,6 +113,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const memoizedValue = useMemo(
     () => ({
       user: state.user || null,
+      roles: state.roles, // ← اضافه شد
       accessToken: state.accessToken || null,
       loading: status === 'loading',
       authenticated: status === 'authenticated',
