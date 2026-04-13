@@ -43,7 +43,8 @@ export const RoleBasedGuard: React.FC<RoleBasedGuardProp> = (props) => {
     </Container>
   );
 
-  const hasAccess = currentRoles.some((r) => allowedRoles.includes(r));
+  const allowed = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+  const hasAccess = currentRoles.some((r) => allowed.includes(r));
 
   if (!hasAccess) {
     return hasContent ? <>{permissionDeniedUI}</> : null;

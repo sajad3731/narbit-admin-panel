@@ -1,7 +1,21 @@
-type AuthGuardProps = {
-  children: React.ReactNode;
-};
+import { useEffect } from 'react';
 
-export function AuthGuard({ children }: AuthGuardProps) {
+import keycloak from 'src/lib/keycloak';
+
+import { useAuthContext } from '../context/use-auth-context';
+
+type AuthGuardProps = { children: React.ReactNode };
+
+export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
+  const { authenticated, loading } = useAuthContext();
+
+  useEffect(() => {
+    if (!loading && !authenticated) {
+      keycloak.login({ redirectUri: import.meta.env.VITE_REDIRECT_URI });
+    }
+  }, [authenticated, loading]);
+
+  if (loading || !authenticated) return null;
+
   return <>{children}</>;
-}
+};

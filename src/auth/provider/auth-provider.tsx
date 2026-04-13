@@ -45,23 +45,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const authenticated = await keycloak.init({
         onLoad: 'check-sso',
-        silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
         pkceMethod: 'S256',
         checkLoginIframe: false, // ✅ iframe check رو غیرفعال میکنه
+        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
       });
 
       if (authenticated) {
+        const userInfo = await keycloak.loadUserInfo();
+
         setState({
-          user: null, // ← نتیجه API call
+          user: userInfo as unknown as GetUserOutputDTOV1,
           roles: extractRoles(keycloak.token), // ← اضافه شد
           accessToken: keycloak.token ?? null,
           loading: false,
         });
       } else {
-        setState({ user: null, accessToken: null, loading: false });
+        setState({ user: null, accessToken: keycloak.token ?? null, loading: false });
       }
     } catch (error) {
-      keycloakInitialized = false;
+      // keycloakInitialized = false;
       console.error('Keycloak init failed:', error);
       setState({ user: null, accessToken: null, loading: false });
     }
@@ -74,27 +76,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // token refresh خودکار هر ۶۰ ثانیه
   useEffect(() => {
-    if (!state.user) return undefined;
+    if (!state.accessToken) return undefined;
 
     const interval = setInterval(async () => {
       try {
         await keycloak.updateToken(60);
+        setState({ accessToken: keycloak.token ?? null });
       } catch {
         keycloak.logout();
       }
     }, 60_000);
 
     return () => clearInterval(interval);
-  }, [state.user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.accessToken]);
 
   // ----------------------------------------------------------------------
 
-  const checkAuthenticated = state.user ? 'authenticated' : 'unauthenticated';
+  const checkAuthenticated = state.user && state.accessToken ? 'authenticated' : 'unauthenticated';
+
   const status = state.loading ? 'loading' : checkAuthenticated;
 
   const login = useCallback(() => {
     keycloak.login({
-      redirectUri: window.location.origin,
+      redirectUri: import.meta.env.VITE_REDIRECT_URI,
+    });
+  }, []);
+
+  const logout = useCallback(() => {
+    keycloak.logout({
+      redirectUri: import.meta.env.VITE_REDIRECT_URI,
     });
   }, []);
 
@@ -121,8 +132,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       checkUserSession,
       login,
       updateToken,
+      logout,
     }),
-    [checkUserSession, login, updateToken, state, status]
+    [checkUserSession, login, updateToken, state, status, logout]
   );
 
   return <AuthContext value={memoizedValue}>{children}</AuthContext>;

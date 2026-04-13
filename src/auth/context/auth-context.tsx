@@ -12,6 +12,7 @@ export const AuthContext = createContext<
       unauthenticated: boolean;
       checkUserSession: () => Promise<void>;
       login: () => void;
+      logout: () => void;
       updateToken: () => Promise<void>;
     }
   | undefined
