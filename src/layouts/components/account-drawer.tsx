@@ -14,6 +14,8 @@ import { useTranslate } from 'src/locales';
 
 import { varTap, varHover, transitionTap } from 'src/components/animate';
 
+import { useAuthContext } from 'src/auth/context/use-auth-context';
+
 // ----------------------------------------------------------------------
 
 const username = 'm.yousefpour';
@@ -31,6 +33,8 @@ export type AccountDrawerProps = IconButtonProps & {
 
 export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
   const [anchorEl, setAnchorEl] = useState<(EventTarget & HTMLButtonElement) | null>(null);
+
+  const { logout } = useAuthContext();
 
   const { t } = useTranslate('layout');
 
@@ -105,6 +109,7 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
               px: 2,
               py: 1,
             }}
+            onClick={logout}
           >
             {t('header.logout')}
           </Button>
