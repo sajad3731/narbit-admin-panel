@@ -5,7 +5,7 @@ import { lazy, Suspense } from 'react';
 
 import { DashboardLayout } from 'src/layouts/dashboard';
 
-import { LoadingScreen } from 'src/components/loading-screen';
+import { SplashScreen } from 'src/components/loading-screen';
 
 import { AuthGuard } from 'src/auth/guard';
 
@@ -24,7 +24,7 @@ const DashboardOutlet = () => {
   return (
     <AuthGuard>
       <DashboardLayout>
-        <Suspense key={pathname} fallback={<LoadingScreen />}>
+        <Suspense key={pathname} fallback={<SplashScreen />}>
           <Outlet />
         </Suspense>
       </DashboardLayout>
