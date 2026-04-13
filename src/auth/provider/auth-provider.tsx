@@ -1,4 +1,4 @@
-import type { GetUserOutputDTOV1 } from 'src/api/generated/api';
+import type { KeycloakUserType } from 'src/types/keycloak.types';
 
 import { useSetState } from 'minimal-shared/hooks';
 import { useMemo, useEffect, useCallback } from 'react';
@@ -30,6 +30,13 @@ const extractRoles = (token: string | undefined): string[] => {
   }
 };
 
+interface AuthProviderState {
+  user: KeycloakUserType | null;
+  roles: string[];
+  accessToken: string | null;
+  loading: boolean;
+}
+
 type AuthProviderProps = {
   children: React.ReactNode;
 };
@@ -37,12 +44,12 @@ type AuthProviderProps = {
 // ------------------------------------------------------------------------
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const { state, setState } = useSetState<{
-    user: GetUserOutputDTOV1 | null;
-    roles: string[];
-    accessToken: string | null;
-    loading: boolean;
-  }>({ user: null, roles: [], loading: true, accessToken: null });
+  const { state, setState } = useSetState<AuthProviderState>({
+    user: null,
+    roles: [],
+    loading: true,
+    accessToken: null,
+  });
 
   const checkUserSession = useCallback(async () => {
     if (keycloakInitialized) return;
@@ -56,10 +63,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (authenticated) {
-        const userInfo = await keycloak.loadUserInfo();
+        // *Override the initial type with our custom type
+        const userInfo = await (keycloak.loadUserInfo() as unknown as KeycloakUserType);
 
         setState({
-          user: userInfo as unknown as GetUserOutputDTOV1,
+          user: userInfo,
           roles: extractRoles(keycloak.token),
           accessToken: keycloak.token ?? null,
           loading: false,

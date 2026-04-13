@@ -1,10 +1,10 @@
-import type { GetUserOutputDTOV1 } from 'src/api/generated/api';
+import type { KeycloakUserType } from 'src/types/keycloak.types';
 
 import { createContext } from 'react';
 
 export const AuthContext = createContext<
   | {
-      user: GetUserOutputDTOV1 | null;
+      user: KeycloakUserType | null;
       roles: string[];
       accessToken: string | null;
       loading: boolean;
