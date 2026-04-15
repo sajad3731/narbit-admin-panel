@@ -8,6 +8,7 @@ import { useBoolean } from 'minimal-shared/hooks';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Container from '@mui/material/Container';
 import { useTheme, useColorScheme } from '@mui/material/styles';
 import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 
@@ -182,7 +183,7 @@ export function DashboardLayout({
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
-      {renderMain()}
+      <Container>{renderMain()}</Container>
     </LayoutSection>
   );
 }
