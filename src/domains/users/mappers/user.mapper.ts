@@ -1,11 +1,9 @@
-import type { GetUserOutputDTOV1 } from 'src/api/generated/api';
+// user.mapper.ts
+import type { UserSummaryOutputDTOV1 } from 'src/api/generated/api';
 
-export const mapUser = (user: GetUserOutputDTOV1) => ({
+export const mapUser = (user: UserSummaryOutputDTOV1) => ({
   id: user.user_uuid,
-  email: user.email,
-  phone: user.phone_number,
+  userType: user.user_type,
   status: user.status_type,
   kycLevel: user.kyc_level_type,
-  userType: user.user_type,
-  createdAt: user.created_at,
 });
