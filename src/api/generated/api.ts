@@ -63,15 +63,9 @@ export interface AccountOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  value_in_irr?: string | null;
+  value_in_usdt?: string | null;
 }
-
-export type ActivationStatusType = typeof ActivationStatusType[keyof typeof ActivationStatusType];
-
-
-export const ActivationStatusType = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-} as const;
 
 /**
  * File purpose type enumeration.
@@ -135,10 +129,18 @@ export interface AppConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export type SrcModelsTypesEnumsActivationStatusType = typeof SrcModelsTypesEnumsActivationStatusType[keyof typeof SrcModelsTypesEnumsActivationStatusType];
+
+
+export const SrcModelsTypesEnumsActivationStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
 export interface AppPushConfigOutputDTOV1 {
   app_push_config_uuid: string;
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -182,6 +184,23 @@ export interface AssignFeatureFlagRestInputDTOV1 {
   display_type: FeatureDisplayType;
 }
 
+export interface BankAccountOutputDTOV1 {
+  bank_account_uuid: string;
+  user_uuid: string;
+  bank_type: string;
+  card_number: string | null;
+  sheba_number: string | null;
+  account_number: string;
+  status_type: string;
+  is_pinned: boolean;
+  is_verified: boolean;
+  verified_at: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+}
+
 export interface BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost {
   file: Blob;
   /** Logical folder prefix (e.g. admin/ui/banners). Same rules as user KYC uploads. */
@@ -203,6 +222,11 @@ export interface BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfi
   file?: Blob | null;
 }
 
+export interface BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost {
+  description: string;
+  file?: Blob | null;
+}
+
 export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
   element_order: number;
   scope_type: string;
@@ -210,6 +234,18 @@ export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
   is_active: boolean;
   content?: string | null;
   navigate_link?: string | null;
+  file?: Blob | null;
+}
+
+export interface BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch {
+  kyc_level_type: string;
+  description: string;
+  file?: Blob | null;
+}
+
+export interface BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch {
+  status_type: string;
+  description: string;
   file?: Blob | null;
 }
 
@@ -244,12 +280,21 @@ export interface CreateAppConfigRestInputDTOV1 {
 
 export interface CreateAppPushConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+}
+
+export interface CreateBankAccountRestInputDTOV1 {
+  user_uuid: string;
+  bank_type: string;
+  card_number?: string | null;
+  sheba_number?: string | null;
+  account_number: string;
+  is_verified?: boolean;
 }
 
 export interface CreateEmailConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface CreateFeatureRestInputDTOV1 {
@@ -287,7 +332,8 @@ export const ProvisionStatusType = {
 
 export interface CreateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
-  market_type: string;
+  base_currency_type: string;
+  quote_currency_type: string;
   priority: number;
   strategy_type: StrategyType;
   status_type: ProvisionStatusType;
@@ -313,7 +359,7 @@ export const NotificationType = {
 
 export interface CreateNotificationConfigRestInputDTOV1 {
   notification_type: NotificationType;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -392,7 +438,7 @@ export const SMSType = {
 
 export interface CreateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name?: string | null;
   message?: string | null;
 }
@@ -418,7 +464,7 @@ export interface CreateUIComponentConfigRestInputDTOV1 {
 
 export interface CreateWebPushConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface CreditAccountRestInputDTOV1 {
@@ -446,7 +492,7 @@ export const DeviceType = {
 export interface EmailConfigOutputDTOV1 {
   email_config_uuid: string;
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -555,6 +601,17 @@ export const VerificationStatusType = {
   VERIFIED: 'VERIFIED',
 } as const;
 
+/**
+ * Activation status type enumeration.
+ */
+export type NarbitDomainLibModelsTypesAuthTypesActivationStatusType = typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType[keyof typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType];
+
+
+export const NarbitDomainLibModelsTypesAuthTypesActivationStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
 export interface GetUserOutputDTOV1 {
   user_uuid: string;
   phone_number: string;
@@ -575,6 +632,7 @@ export interface GetUserOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  two_factor_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 }
 
 /**
@@ -670,6 +728,32 @@ export interface JournalEntryOutputDTOV1 {
   items?: JournalEntryItemOutputDTOV1[];
 }
 
+export interface ListUserAccountsOutputDTOV1 {
+  items: AccountOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  readonly total_value_in_usdt: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  readonly total_value_in_irr: string;
+}
+
+export interface UserReferralItemOutputDTOV1 {
+  user_referral_uuid: string;
+  referee_uuid: string;
+  referee_phone_number: string;
+  refer_code: string;
+  referred_at: string;
+}
+
+export interface ListUserReferralsOutputDTOV1 {
+  items: UserReferralItemOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
   executed_price: number | string;
@@ -679,7 +763,8 @@ export interface ManualCompleteTradeRestInputDTOV1 {
 export interface MarketProvisionOutputDTOV1 {
   market_provision_uuid: string;
   price_provider_uuid: string;
-  market_type: string;
+  base_currency_type: string;
+  quote_currency_type: string;
   priority: number;
   strategy_type: StrategyType;
   status_type: ProvisionStatusType;
@@ -694,7 +779,7 @@ export interface MarketProvisionOutputDTOV1 {
 
 export interface NotificationConfigOutputDTOV1 {
   notification_config_uuid: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   notification_type: NotificationType;
   sms_config_uuid: string | null;
   email_config_uuid: string | null;
@@ -871,7 +956,8 @@ export interface OTCTradeOutputDTOV1 {
   otc_market_config_uuid: string;
   user_uuid: string;
   parent_otc_trade_uuid: string | null;
-  market_type: string;
+  base_currency: string;
+  quote_currency: string;
   side_type: TradeSideType;
   strategy_type: StrategyType;
   status_type: OTCTradeStatusType;
@@ -915,6 +1001,18 @@ export interface PriceProviderOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface ReferralConfigWithCountOutputDTOV1 {
+  refer_bonus_config_uuid: string;
+  refer_code: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  referer_bonus_percent: string;
+  maximum_referral_fee: number;
+  is_default: boolean;
+  is_active: boolean | null;
+  referral_count: number;
+  created_at: string;
+}
+
 /**
  * Restriction reason type enumeration.
  */
@@ -940,7 +1038,7 @@ export interface RestrictionOutputDTOV1 {
 export interface SMSConfigOutputDTOV1 {
   sms_config_uuid: string;
   sms_type: SMSType;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
   is_archived: boolean;
@@ -949,6 +1047,13 @@ export interface SMSConfigOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+}
+
+export interface SearchBankAccountsOutputDTOV1 {
+  items: BankAccountOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
 }
 
 export interface SearchJournalEntriesOutputDTOV1 {
@@ -1034,6 +1139,24 @@ export interface SearchUIComponentConfigsOutputDTOV1 {
   page_size: number;
 }
 
+export interface UserEventOutputDTOV1 {
+  event_uuid: string;
+  event_type: string;
+  title: string;
+  event_reason_type: string | null;
+  assess_result_type: string | null;
+  created_by_admin: string | null;
+  description: string | null;
+  created_at: string;
+}
+
+export interface SearchUserEventsOutputDTOV1 {
+  items: UserEventOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface UserSummaryOutputDTOV1 {
   user_uuid: string;
   phone_number: string;
@@ -1044,6 +1167,7 @@ export interface UserSummaryOutputDTOV1 {
   user_type: UserType;
   status_type: UserActivationStatusType;
   kyc_level_type: KYCLevelType;
+  email_verification_status_type: VerificationStatusType | null;
   is_deleted: boolean;
   created_at: string;
 }
@@ -1099,12 +1223,12 @@ export interface UpdateAppConfigRestInputDTOV1 {
 
 export interface UpdateAppPushConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface UpdateEmailConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface UpdateFeatureRestInputDTOV1 {
@@ -1116,7 +1240,8 @@ export interface UpdateFeatureRestInputDTOV1 {
 
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
-  market_type: string;
+  base_currency_type: string;
+  quote_currency_type: string;
   priority: number;
   strategy_type: StrategyType;
   status_type: ProvisionStatusType;
@@ -1124,7 +1249,7 @@ export interface UpdateMarketProvisionRestInputDTOV1 {
 }
 
 export interface UpdateNotificationConfigRestInputDTOV1 {
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -1165,7 +1290,7 @@ export interface UpdatePriceProviderRestInputDTOV1 {
 
 export interface UpdateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name?: string | null;
   message?: string | null;
 }
@@ -1175,17 +1300,9 @@ export interface UpdateUIComponentConfigRestInputDTOV1 {
   is_active: boolean;
 }
 
-export interface UpdateUserKYCLevelRestInputDTOV1 {
-  kyc_level_type: KYCLevelType;
-}
-
-export interface UpdateUserStatusRestInputDTOV1 {
-  status_type: UserActivationStatusType;
-}
-
 export interface UpdateWebPushConfigRestInputDTOV1 {
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -1200,7 +1317,7 @@ export interface UserFeatureFlagOutputDTOV1 {
 export interface WebPushConfigOutputDTOV1 {
   web_push_config_uuid: string;
   message: string;
-  status_type: ActivationStatusType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -1208,27 +1325,6 @@ export interface WebPushConfigOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
 }
-
-/**
- * Detailed error information
- */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet400Detail;
-};
 
 /**
  * Detailed error information
@@ -1272,27 +1368,6 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet409Detail;
 };
 
 export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet422DetailItem = {
@@ -1355,27 +1430,6 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet503 = {
 /**
  * Detailed error information
  */
-export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -1415,27 +1469,6 @@ export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409Detail;
 };
 
 export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422DetailItem = {
@@ -1498,27 +1531,6 @@ export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503 = {
 /**
  * Detailed error information
  */
-export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -1558,27 +1570,6 @@ export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409Detail;
 };
 
 export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422DetailItem = {
@@ -1641,27 +1632,6 @@ export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503 = {
 /**
  * Detailed error information
  */
-export type CreateAppConfigApiV1AdminAppConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateAppConfigApiV1AdminAppConfigsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -1678,50 +1648,6 @@ export type CreateAppConfigApiV1AdminAppConfigsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateAppConfigApiV1AdminAppConfigsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppConfigApiV1AdminAppConfigsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppConfigApiV1AdminAppConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost409Detail;
 };
 
 export type CreateAppConfigApiV1AdminAppConfigsPost422DetailItem = {
@@ -1799,27 +1725,6 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -1836,50 +1741,6 @@ export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409Detail;
 };
 
 export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422DetailItem = {
@@ -1942,27 +1803,6 @@ export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503 = {
 /**
  * Detailed error information
  */
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -1979,50 +1819,6 @@ export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409Detail;
 };
 
 export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422DetailItem = {
@@ -2085,27 +1881,6 @@ export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503 = {
 /**
  * Detailed error information
  */
-export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -2145,27 +1920,6 @@ export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUui
   error?: string;
   /** Detailed error information */
   detail?: GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409Detail;
 };
 
 export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422DetailItem = {
@@ -2228,27 +1982,6 @@ export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUui
 /**
  * Detailed error information
  */
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -2265,50 +1998,6 @@ export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfig
   error?: string;
   /** Detailed error information */
   detail?: UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409Detail;
 };
 
 export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422DetailItem = {
@@ -2371,27 +2060,6 @@ export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfig
 /**
  * Detailed error information
  */
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -2408,50 +2076,6 @@ export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfig
   error?: string;
   /** Detailed error information */
   detail?: ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409Detail;
 };
 
 export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422DetailItem = {
@@ -2519,27 +2143,6 @@ device_type?: string | null;
 /**
  * Detailed error information
  */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -2556,50 +2159,6 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
   error?: string;
   /** Detailed error information */
   detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409Detail;
 };
 
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422DetailItem = {
@@ -2662,29 +2221,6 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
 /**
  * Detailed error information
  */
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -2701,50 +2237,6 @@ export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
   error?: string;
   /** Detailed error information */
   detail?: CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409Detail;
 };
 
 export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422DetailItem = {
@@ -2807,29 +2299,6 @@ export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 /**
  * Detailed error information
  */
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -2846,50 +2315,6 @@ export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409Detail;
 };
 
 export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422DetailItem = {
@@ -2952,27 +2377,6 @@ export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503 = {
 /**
  * Detailed error information
  */
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401Detail = {
   /** Error code identifier */
   code: string;
@@ -2989,50 +2393,6 @@ export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 = {
   error?: string;
   /** Detailed error information */
   detail?: DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409Detail;
 };
 
 export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422DetailItem = {
@@ -3114,27 +2474,8 @@ user_uuid?: string | null;
 user_type?: string[] | null;
 status_type?: string[] | null;
 kyc_level_type?: string[] | null;
-};
-
-/**
- * Detailed error information
- */
-export type SearchUsersApiV1AdminUsersGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchUsersApiV1AdminUsersGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUsersApiV1AdminUsersGet400Detail;
+created_at_from?: string | null;
+created_at_to?: string | null;
 };
 
 /**
@@ -3156,50 +2497,6 @@ export type SearchUsersApiV1AdminUsersGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchUsersApiV1AdminUsersGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchUsersApiV1AdminUsersGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchUsersApiV1AdminUsersGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUsersApiV1AdminUsersGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchUsersApiV1AdminUsersGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchUsersApiV1AdminUsersGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchUsersApiV1AdminUsersGet409Detail;
 };
 
 export type SearchUsersApiV1AdminUsersGet422DetailItem = {
@@ -3262,27 +2559,6 @@ export type SearchUsersApiV1AdminUsersGet503 = {
 /**
  * Detailed error information
  */
-export type GetUserApiV1AdminUsersUserUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserApiV1AdminUsersUserUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserApiV1AdminUsersUserUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetUserApiV1AdminUsersUserUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -3320,27 +2596,6 @@ export type GetUserApiV1AdminUsersUserUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetUserApiV1AdminUsersUserUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserApiV1AdminUsersUserUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserApiV1AdminUsersUserUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserApiV1AdminUsersUserUuidGet409Detail;
 };
 
 export type GetUserApiV1AdminUsersUserUuidGet422DetailItem = {
@@ -3403,27 +2658,6 @@ export type GetUserApiV1AdminUsersUserUuidGet503 = {
 /**
  * Detailed error information
  */
-export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -3461,27 +2695,6 @@ export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409Detail;
 };
 
 export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422DetailItem = {
@@ -3544,27 +2757,6 @@ export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503 = {
 /**
  * Detailed error information
  */
-export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -3602,27 +2794,6 @@ export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409Detail;
 };
 
 export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422DetailItem = {
@@ -3685,7 +2856,7 @@ export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503 = {
 /**
  * Detailed error information
  */
-export type GetUserKycApiV1AdminUsersUserUuidKycGet400Detail = {
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -3696,11 +2867,89 @@ export type GetUserKycApiV1AdminUsersUserUuidKycGet400Detail = {
   http_status: number;
 };
 
-export type GetUserKycApiV1AdminUsersUserUuidKycGet400 = {
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetUserKycApiV1AdminUsersUserUuidKycGet400Detail;
+  detail?: DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404Detail;
+};
+
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503Detail;
 };
 
 /**
@@ -3743,27 +2992,6 @@ export type GetUserKycApiV1AdminUsersUserUuidKycGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetUserKycApiV1AdminUsersUserUuidKycGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserKycApiV1AdminUsersUserUuidKycGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserKycApiV1AdminUsersUserUuidKycGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserKycApiV1AdminUsersUserUuidKycGet409Detail;
 };
 
 export type GetUserKycApiV1AdminUsersUserUuidKycGet422DetailItem = {
@@ -3844,27 +3072,6 @@ request_status_type?: string | null;
 /**
  * Detailed error information
  */
-export type SearchKycRequestsApiV1AdminKycRequestsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchKycRequestsApiV1AdminKycRequestsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchKycRequestsApiV1AdminKycRequestsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchKycRequestsApiV1AdminKycRequestsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -3881,50 +3088,6 @@ export type SearchKycRequestsApiV1AdminKycRequestsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchKycRequestsApiV1AdminKycRequestsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchKycRequestsApiV1AdminKycRequestsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchKycRequestsApiV1AdminKycRequestsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchKycRequestsApiV1AdminKycRequestsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchKycRequestsApiV1AdminKycRequestsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchKycRequestsApiV1AdminKycRequestsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchKycRequestsApiV1AdminKycRequestsGet409Detail;
 };
 
 export type SearchKycRequestsApiV1AdminKycRequestsGet422DetailItem = {
@@ -4047,27 +3210,6 @@ export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 = {
   detail?: AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409Detail;
-};
-
 export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4188,27 +3330,6 @@ export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch4
   detail?: AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409Detail;
-};
-
 export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4269,27 +3390,6 @@ export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch5
 /**
  * Detailed error information
  */
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -4306,50 +3406,6 @@ export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409Detail;
 };
 
 export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422DetailItem = {
@@ -4412,27 +3468,6 @@ export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503 = {
 /**
  * Detailed error information
  */
-export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -4470,27 +3505,6 @@ export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivate
   error?: string;
   /** Detailed error information */
   detail?: DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409Detail;
 };
 
 export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422DetailItem = {
@@ -4553,27 +3567,6 @@ export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivate
 /**
  * Detailed error information
  */
-export type GetAllFeaturesApiV1AdminFeaturesGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAllFeaturesApiV1AdminFeaturesGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetAllFeaturesApiV1AdminFeaturesGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -4590,50 +3583,6 @@ export type GetAllFeaturesApiV1AdminFeaturesGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: GetAllFeaturesApiV1AdminFeaturesGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetAllFeaturesApiV1AdminFeaturesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type GetAllFeaturesApiV1AdminFeaturesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetAllFeaturesApiV1AdminFeaturesGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAllFeaturesApiV1AdminFeaturesGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet409Detail;
 };
 
 export type GetAllFeaturesApiV1AdminFeaturesGet422DetailItem = {
@@ -4691,27 +3640,6 @@ export type GetAllFeaturesApiV1AdminFeaturesGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: GetAllFeaturesApiV1AdminFeaturesGet503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateFeatureApiV1AdminFeaturesPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateFeatureApiV1AdminFeaturesPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateFeatureApiV1AdminFeaturesPost400Detail;
 };
 
 /**
@@ -4837,27 +3765,6 @@ export type CreateFeatureApiV1AdminFeaturesPost503 = {
 /**
  * Detailed error information
  */
-export type GetFeatureApiV1AdminFeaturesFeatureUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFeatureApiV1AdminFeaturesFeatureUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFeatureApiV1AdminFeaturesFeatureUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetFeatureApiV1AdminFeaturesFeatureUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -4895,27 +3802,6 @@ export type GetFeatureApiV1AdminFeaturesFeatureUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetFeatureApiV1AdminFeaturesFeatureUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetFeatureApiV1AdminFeaturesFeatureUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFeatureApiV1AdminFeaturesFeatureUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFeatureApiV1AdminFeaturesFeatureUuidGet409Detail;
 };
 
 export type GetFeatureApiV1AdminFeaturesFeatureUuidGet422DetailItem = {
@@ -5119,27 +4005,6 @@ export type UpdateFeatureApiV1AdminFeaturesFeatureUuidPut503 = {
 /**
  * Detailed error information
  */
-export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401Detail = {
   /** Error code identifier */
   code: string;
@@ -5177,27 +4042,6 @@ export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 = {
   error?: string;
   /** Detailed error information */
   detail?: DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409Detail;
 };
 
 export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422DetailItem = {
@@ -5260,27 +4104,6 @@ export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503 = {
 /**
  * Detailed error information
  */
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -5297,50 +4120,6 @@ export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409Detail;
 };
 
 export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422DetailItem = {
@@ -5403,27 +4182,6 @@ export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503 = {
 /**
  * Detailed error information
  */
-export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -5461,27 +4219,6 @@ export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 = {
   error?: string;
   /** Detailed error information */
   detail?: AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409Detail;
 };
 
 export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422DetailItem = {
@@ -5544,27 +4281,6 @@ export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503 = {
 /**
  * Detailed error information
  */
-export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401Detail = {
   /** Error code identifier */
   code: string;
@@ -5602,27 +4318,6 @@ export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDel
   error?: string;
   /** Detailed error information */
   detail?: RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409Detail;
 };
 
 export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422DetailItem = {
@@ -5685,27 +4380,6 @@ export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDel
 /**
  * Detailed error information
  */
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -5722,50 +4396,6 @@ export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409Detail;
 };
 
 export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422DetailItem = {
@@ -5828,27 +4458,6 @@ export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503 = {
 /**
  * Detailed error information
  */
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401Detail = {
   /** Error code identifier */
   code: string;
@@ -5865,50 +4474,6 @@ export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 
   error?: string;
   /** Detailed error information */
   detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409Detail;
 };
 
 export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422DetailItem = {
@@ -5968,6 +4533,442 @@ export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503 
   detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503Detail;
 };
 
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail;
+};
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail;
+};
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+user_uuid?: string | null;
+sheba_number?: string | null;
+card_number?: string | null;
+account_number?: string | null;
+bank_type?: string | null;
+include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchBankAccountsApiV1AdminBankAccountsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchBankAccountsApiV1AdminBankAccountsGet401Detail;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchBankAccountsApiV1AdminBankAccountsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchBankAccountsApiV1AdminBankAccountsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchBankAccountsApiV1AdminBankAccountsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchBankAccountsApiV1AdminBankAccountsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchBankAccountsApiV1AdminBankAccountsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchBankAccountsApiV1AdminBankAccountsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateBankAccountApiV1AdminBankAccountsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateBankAccountApiV1AdminBankAccountsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateBankAccountApiV1AdminBankAccountsPost401Detail;
+};
+
+export type CreateBankAccountApiV1AdminBankAccountsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateBankAccountApiV1AdminBankAccountsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateBankAccountApiV1AdminBankAccountsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateBankAccountApiV1AdminBankAccountsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateBankAccountApiV1AdminBankAccountsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateBankAccountApiV1AdminBankAccountsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateBankAccountApiV1AdminBankAccountsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateBankAccountApiV1AdminBankAccountsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateBankAccountApiV1AdminBankAccountsPost503Detail;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+event_type?: string | null;
+event_reason_type?: string | null;
+date_from?: string | null;
+date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet401Detail;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet503Detail;
+};
+
 export type SearchNotificationsApiV1AdminNotificationsGetParams = {
 /**
  * @minimum 1
@@ -5983,27 +4984,6 @@ notification_type?: string | null;
 status_type?: string | null;
 category_type?: string | null;
 is_read?: boolean | null;
-};
-
-/**
- * Detailed error information
- */
-export type SearchNotificationsApiV1AdminNotificationsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchNotificationsApiV1AdminNotificationsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationsApiV1AdminNotificationsGet400Detail;
 };
 
 /**
@@ -6025,50 +5005,6 @@ export type SearchNotificationsApiV1AdminNotificationsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchNotificationsApiV1AdminNotificationsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchNotificationsApiV1AdminNotificationsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchNotificationsApiV1AdminNotificationsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationsApiV1AdminNotificationsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchNotificationsApiV1AdminNotificationsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchNotificationsApiV1AdminNotificationsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationsApiV1AdminNotificationsGet409Detail;
 };
 
 export type SearchNotificationsApiV1AdminNotificationsGet422DetailItem = {
@@ -6146,27 +5082,6 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationConfigsApiV1AdminNotificationConfigsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -6183,50 +5098,6 @@ export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchNotificationConfigsApiV1AdminNotificationConfigsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationConfigsApiV1AdminNotificationConfigsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchNotificationConfigsApiV1AdminNotificationConfigsGet409Detail;
 };
 
 export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet422DetailItem = {
@@ -6284,27 +5155,6 @@ export type SearchNotificationConfigsApiV1AdminNotificationConfigsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchNotificationConfigsApiV1AdminNotificationConfigsGet503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateNotificationConfigApiV1AdminNotificationConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateNotificationConfigApiV1AdminNotificationConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateNotificationConfigApiV1AdminNotificationConfigsPost400Detail;
 };
 
 /**
@@ -6434,27 +5284,6 @@ export type CreateNotificationConfigApiV1AdminNotificationConfigsPost503 = {
 /**
  * Detailed error information
  */
-export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -6494,27 +5323,6 @@ export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409Detail;
 };
 
 export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422DetailItem = {
@@ -6577,27 +5385,6 @@ export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503 = {
 /**
  * Detailed error information
  */
-export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -6637,27 +5424,6 @@ export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 =
   error?: string;
   /** Detailed error information */
   detail?: UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409Detail;
 };
 
 export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422DetailItem = {
@@ -6720,27 +5486,6 @@ export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503 =
 /**
  * Detailed error information
  */
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -6757,50 +5502,6 @@ export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409Detail;
 };
 
 export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422DetailItem = {
@@ -6863,27 +5564,6 @@ export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503 = {
 /**
  * Detailed error information
  */
-export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -6923,27 +5603,6 @@ export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet40
   error?: string;
   /** Detailed error information */
   detail?: GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409Detail;
 };
 
 export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422DetailItem = {
@@ -7006,27 +5665,6 @@ export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet50
 /**
  * Detailed error information
  */
-export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -7066,27 +5704,6 @@ export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPu
   error?: string;
   /** Detailed error information */
   detail?: UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409Detail;
 };
 
 export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422DetailItem = {
@@ -7149,27 +5766,6 @@ export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPu
 /**
  * Detailed error information
  */
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -7186,50 +5782,6 @@ export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409Detail;
 };
 
 export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422DetailItem = {
@@ -7292,27 +5844,6 @@ export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503 = {
 /**
  * Detailed error information
  */
-export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -7352,27 +5883,6 @@ export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUui
   error?: string;
   /** Detailed error information */
   detail?: GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409Detail;
 };
 
 export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422DetailItem = {
@@ -7435,27 +5945,6 @@ export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUui
 /**
  * Detailed error information
  */
-export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -7495,27 +5984,6 @@ export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfig
   error?: string;
   /** Detailed error information */
   detail?: UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409Detail;
 };
 
 export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422DetailItem = {
@@ -7578,27 +6046,6 @@ export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfig
 /**
  * Detailed error information
  */
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -7615,50 +6062,6 @@ export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409Detail;
 };
 
 export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422DetailItem = {
@@ -7721,27 +6124,6 @@ export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503 = {
 /**
  * Detailed error information
  */
-export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -7781,27 +6163,6 @@ export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUui
   error?: string;
   /** Detailed error information */
   detail?: GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409Detail;
 };
 
 export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422DetailItem = {
@@ -7864,27 +6225,6 @@ export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUui
 /**
  * Detailed error information
  */
-export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -7924,27 +6264,6 @@ export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfig
   error?: string;
   /** Detailed error information */
   detail?: UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409Detail;
 };
 
 export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422DetailItem = {
@@ -8007,27 +6326,6 @@ export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfig
 /**
  * Detailed error information
  */
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -8044,50 +6342,6 @@ export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409Detail;
 };
 
 export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422DetailItem = {
@@ -8150,27 +6404,6 @@ export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503 = {
 /**
  * Detailed error information
  */
-export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -8210,27 +6443,6 @@ export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfig
   error?: string;
   /** Detailed error information */
   detail?: GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409Detail;
 };
 
 export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422DetailItem = {
@@ -8293,27 +6505,6 @@ export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfig
 /**
  * Detailed error information
  */
-export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -8353,27 +6544,6 @@ export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationCon
   error?: string;
   /** Detailed error information */
   detail?: UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409Detail;
 };
 
 export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422DetailItem = {
@@ -8436,27 +6606,6 @@ export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationCon
 /**
  * Detailed error information
  */
-export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -8496,27 +6645,6 @@ export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationC
   error?: string;
   /** Detailed error information */
   detail?: ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409Detail;
 };
 
 export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422DetailItem = {
@@ -8579,27 +6707,6 @@ export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationC
 /**
  * Detailed error information
  */
-export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -8639,27 +6746,6 @@ export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificatio
   error?: string;
   /** Detailed error information */
   detail?: DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409Detail;
 };
 
 export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422DetailItem = {
@@ -8722,27 +6808,6 @@ export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificatio
 /**
  * Detailed error information
  */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListPriceProvidersApiV1AdminPriceProvidersGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type ListPriceProvidersApiV1AdminPriceProvidersGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -8759,50 +6824,6 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: ListPriceProvidersApiV1AdminPriceProvidersGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListPriceProvidersApiV1AdminPriceProvidersGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListPriceProvidersApiV1AdminPriceProvidersGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet409Detail;
 };
 
 export type ListPriceProvidersApiV1AdminPriceProvidersGet422DetailItem = {
@@ -8865,27 +6886,6 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet503 = {
 /**
  * Detailed error information
  */
-export type CreatePriceProviderApiV1AdminPriceProvidersPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreatePriceProviderApiV1AdminPriceProvidersPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreatePriceProviderApiV1AdminPriceProvidersPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreatePriceProviderApiV1AdminPriceProvidersPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -8902,29 +6902,6 @@ export type CreatePriceProviderApiV1AdminPriceProvidersPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreatePriceProviderApiV1AdminPriceProvidersPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreatePriceProviderApiV1AdminPriceProvidersPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreatePriceProviderApiV1AdminPriceProvidersPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreatePriceProviderApiV1AdminPriceProvidersPost404Detail;
 };
 
 /**
@@ -9008,27 +6985,6 @@ export type CreatePriceProviderApiV1AdminPriceProvidersPost503 = {
 /**
  * Detailed error information
  */
-export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -9066,27 +7022,6 @@ export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409Detail;
 };
 
 export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422DetailItem = {
@@ -9144,27 +7079,6 @@ export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400Detail;
 };
 
 /**
@@ -9350,27 +7264,6 @@ export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete40
   detail?: DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409Detail;
-};
-
 export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -9438,32 +7331,12 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-market_type?: string | null;
+base_currency_type?: string | null;
+quote_currency_type?: string | null;
 price_provider_uuid?: string | null;
 strategy_type?: string | null;
 status_type?: string | null;
 include_archived?: boolean;
-};
-
-/**
- * Detailed error information
- */
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchMarketProvisionsApiV1AdminPriceProvisionsGet400Detail;
 };
 
 /**
@@ -9485,50 +7358,6 @@ export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchMarketProvisionsApiV1AdminPriceProvisionsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchMarketProvisionsApiV1AdminPriceProvisionsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchMarketProvisionsApiV1AdminPriceProvisionsGet409Detail;
 };
 
 export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet422DetailItem = {
@@ -9586,27 +7415,6 @@ export type SearchMarketProvisionsApiV1AdminPriceProvisionsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchMarketProvisionsApiV1AdminPriceProvisionsGet503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateMarketProvisionApiV1AdminPriceProvisionsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateMarketProvisionApiV1AdminPriceProvisionsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateMarketProvisionApiV1AdminPriceProvisionsPost400Detail;
 };
 
 /**
@@ -9732,27 +7540,6 @@ export type CreateMarketProvisionApiV1AdminPriceProvisionsPost503 = {
 /**
  * Detailed error information
  */
-export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -9790,27 +7577,6 @@ export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404
   error?: string;
   /** Detailed error information */
   detail?: GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409Detail;
 };
 
 export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422DetailItem = {
@@ -9868,27 +7634,6 @@ export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503
   error?: string;
   /** Detailed error information */
   detail?: GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400Detail;
 };
 
 /**
@@ -10030,27 +7775,6 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -10067,50 +7791,6 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409Detail;
 };
 
 export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422DetailItem = {
@@ -10173,27 +7853,6 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503 = {
 /**
  * Detailed error information
  */
-export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -10210,29 +7869,6 @@ export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404Detail;
 };
 
 /**
@@ -10316,27 +7952,6 @@ export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503 = {
 /**
  * Detailed error information
  */
-export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -10374,27 +7989,6 @@ export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet40
   error?: string;
   /** Detailed error information */
   detail?: GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409Detail;
 };
 
 export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422DetailItem = {
@@ -10457,27 +8051,6 @@ export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet50
 /**
  * Detailed error information
  */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -10515,27 +8088,6 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   error?: string;
   /** Detailed error information */
   detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409Detail;
 };
 
 export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422DetailItem = {
@@ -10613,27 +8165,6 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -10650,50 +8181,6 @@ export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409Detail;
 };
 
 export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422DetailItem = {
@@ -10756,27 +8243,6 @@ export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503 = {
 /**
  * Detailed error information
  */
-export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -10793,29 +8259,6 @@ export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404Detail;
 };
 
 /**
@@ -10899,27 +8342,6 @@ export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503 = {
 /**
  * Detailed error information
  */
-export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -10957,27 +8379,6 @@ export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409Detail;
 };
 
 export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422DetailItem = {
@@ -11040,27 +8441,6 @@ export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503 = {
 /**
  * Detailed error information
  */
-export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -11098,27 +8478,6 @@ export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409Detail;
 };
 
 export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422DetailItem = {
@@ -11191,34 +8550,14 @@ page_size?: number;
 sort_column?: string;
 sort_order?: string;
 user_uuid?: string | null;
-market_type?: string | null;
+base_currency?: string | null;
+quote_currency?: string | null;
 side_type?: string | null;
 strategy_type?: string | null;
 status_type?: string | null;
 is_parent?: boolean | null;
 date_from?: string | null;
 date_to?: string | null;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcTradesApiV1AdminOtcTradesGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcTradesApiV1AdminOtcTradesGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcTradesApiV1AdminOtcTradesGet400Detail;
 };
 
 /**
@@ -11240,50 +8579,6 @@ export type SearchOtcTradesApiV1AdminOtcTradesGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchOtcTradesApiV1AdminOtcTradesGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcTradesApiV1AdminOtcTradesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchOtcTradesApiV1AdminOtcTradesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcTradesApiV1AdminOtcTradesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcTradesApiV1AdminOtcTradesGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcTradesApiV1AdminOtcTradesGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcTradesApiV1AdminOtcTradesGet409Detail;
 };
 
 export type SearchOtcTradesApiV1AdminOtcTradesGet422DetailItem = {
@@ -11346,27 +8641,6 @@ export type SearchOtcTradesApiV1AdminOtcTradesGet503 = {
 /**
  * Detailed error information
  */
-export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -11404,27 +8678,6 @@ export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409Detail;
 };
 
 export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422DetailItem = {
@@ -11643,27 +8896,6 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -11680,50 +8912,6 @@ export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfi
   error?: string;
   /** Detailed error information */
   detail?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409Detail;
 };
 
 export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422DetailItem = {
@@ -11786,27 +8974,6 @@ export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfi
 /**
  * Detailed error information
  */
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -11823,50 +8990,6 @@ export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfig
   error?: string;
   /** Detailed error information */
   detail?: CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409Detail;
 };
 
 export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422DetailItem = {
@@ -11929,27 +9052,6 @@ export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfig
 /**
  * Detailed error information
  */
-export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -11987,27 +9089,6 @@ export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfig
   error?: string;
   /** Detailed error information */
   detail?: UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409Detail;
 };
 
 export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422DetailItem = {
@@ -12074,27 +9155,6 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -12111,50 +9171,6 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409Detail;
 };
 
 export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem = {
@@ -12217,27 +9233,6 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503 = {
 /**
  * Detailed error information
  */
-export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAccountApiV1AdminLedgerAccountsAccountUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -12275,27 +9270,6 @@ export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: GetAccountApiV1AdminLedgerAccountsAccountUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetAccountApiV1AdminLedgerAccountsAccountUuidGet409Detail;
 };
 
 export type GetAccountApiV1AdminLedgerAccountsAccountUuidGet422DetailItem = {
@@ -12638,28 +9612,17 @@ export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503 
 };
 
 export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams = {
-include_deleted?: boolean;
-};
-
 /**
- * Detailed error information
+ * @minimum 1
  */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400Detail;
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+account_type?: string | null;
+include_deleted?: boolean;
 };
 
 /**
@@ -12681,50 +9644,6 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409Detail;
 };
 
 export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailItem = {
@@ -12787,27 +9706,6 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503 = {
 /**
  * Detailed error information
  */
-export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -12824,29 +9722,6 @@ export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404Detail;
 };
 
 /**
@@ -13229,27 +10104,6 @@ date_to?: string | null;
 /**
  * Detailed error information
  */
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -13266,50 +10120,6 @@ export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409Detail;
 };
 
 export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422DetailItem = {
@@ -13372,27 +10182,6 @@ export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503 = {
 /**
  * Detailed error information
  */
-export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -13430,27 +10219,6 @@ export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 
   error?: string;
   /** Detailed error information */
   detail?: GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409Detail;
 };
 
 export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422DetailItem = {
@@ -13526,27 +10294,6 @@ user_uuid?: string | null;
 /**
  * Detailed error information
  */
-export type AdminSearchFilesApiV1AdminFilesGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminSearchFilesApiV1AdminFilesGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminSearchFilesApiV1AdminFilesGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type AdminSearchFilesApiV1AdminFilesGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -13563,50 +10310,6 @@ export type AdminSearchFilesApiV1AdminFilesGet401 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminSearchFilesApiV1AdminFilesGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminSearchFilesApiV1AdminFilesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type AdminSearchFilesApiV1AdminFilesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminSearchFilesApiV1AdminFilesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminSearchFilesApiV1AdminFilesGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminSearchFilesApiV1AdminFilesGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminSearchFilesApiV1AdminFilesGet409Detail;
 };
 
 export type AdminSearchFilesApiV1AdminFilesGet422DetailItem = {
@@ -13669,27 +10372,6 @@ export type AdminSearchFilesApiV1AdminFilesGet503 = {
 /**
  * Detailed error information
  */
-export type AdminGetFileApiV1AdminFilesFileUuidGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminGetFileApiV1AdminFilesFileUuidGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminGetFileApiV1AdminFilesFileUuidGet400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type AdminGetFileApiV1AdminFilesFileUuidGet401Detail = {
   /** Error code identifier */
   code: string;
@@ -13729,27 +10411,6 @@ export type AdminGetFileApiV1AdminFilesFileUuidGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminGetFileApiV1AdminFilesFileUuidGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminGetFileApiV1AdminFilesFileUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminGetFileApiV1AdminFilesFileUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminGetFileApiV1AdminFilesFileUuidGet409Detail;
 };
 
 export type AdminGetFileApiV1AdminFilesFileUuidGet422DetailItem = {
@@ -13812,27 +10473,6 @@ export type AdminGetFileApiV1AdminFilesFileUuidGet503 = {
 /**
  * Detailed error information
  */
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400Detail;
-};
-
-/**
- * Detailed error information
- */
 export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -13849,50 +10489,6 @@ export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409Detail;
 };
 
 export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422DetailItem = {
@@ -13977,7 +10573,7 @@ export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey = () => 
     }
 
 
-export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryOptions = <TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
+export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryOptions = <TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -13996,10 +10592,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>>
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503
+export type GetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503
 
 
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
+export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>,
@@ -14009,7 +10605,7 @@ export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Await
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
+export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>,
@@ -14019,7 +10615,7 @@ export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Await
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
+export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -14027,7 +10623,7 @@ export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Await
  * @summary Get Active App Config
  */
 
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet400 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet409 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
+export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -14070,7 +10666,7 @@ export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryKey = (appC
     }
 
 
-export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>>, }
+export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -14089,10 +10685,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>>
-export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503
+export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503
 
 
-export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
+export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
  appConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>,
@@ -14102,7 +10698,7 @@ export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awai
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
+export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>,
@@ -14112,7 +10708,7 @@ export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awai
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
+export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -14120,7 +10716,7 @@ export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awai
  * @summary Get App Config
  */
 
-export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet400 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet409 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
+export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError = GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet401 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet404 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet422 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet500 | GetAppConfigApiV1AdminAppConfigsAppConfigUuidGet503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -14158,7 +10754,7 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
 
 
 
-export const getUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationOptions = <TError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503,
+export const getUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationOptions = <TError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext> => {
 
@@ -14187,12 +10783,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut>>>
     export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationBody = UpdateAppConfigRestInputDTOV1
-    export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503
+    export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503
 
     /**
  * @summary Update App Config
  */
-export const useUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = <TError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut400 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut409 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503,
+export const useUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = <TError = UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut401 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut404 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut422 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut500 | UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut>>,
@@ -14222,7 +10818,7 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
 
 
 
-export const getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions = <TError = CreateAppConfigApiV1AdminAppConfigsPost400 | CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost404 | CreateAppConfigApiV1AdminAppConfigsPost409 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
+export const getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext> => {
 
@@ -14251,12 +10847,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateAppConfigApiV1AdminAppConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>>
     export type CreateAppConfigApiV1AdminAppConfigsPostMutationBody = CreateAppConfigRestInputDTOV1
-    export type CreateAppConfigApiV1AdminAppConfigsPostMutationError = CreateAppConfigApiV1AdminAppConfigsPost400 | CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost404 | CreateAppConfigApiV1AdminAppConfigsPost409 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503
+    export type CreateAppConfigApiV1AdminAppConfigsPostMutationError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503
 
     /**
  * @summary Create App Config
  */
-export const useCreateAppConfigApiV1AdminAppConfigsPost = <TError = CreateAppConfigApiV1AdminAppConfigsPost400 | CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost404 | CreateAppConfigApiV1AdminAppConfigsPost409 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
+export const useCreateAppConfigApiV1AdminAppConfigsPost = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>,
@@ -14293,7 +10889,7 @@ export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryKey 
     }
 
 
-export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>>, }
+export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -14312,10 +10908,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>>
-export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503
+export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503
 
 
-export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
+export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
  params: undefined |  SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>,
@@ -14325,7 +10921,7 @@ export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
+export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
  params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>,
@@ -14335,7 +10931,7 @@ export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
+export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
  params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -14343,7 +10939,7 @@ export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData
  * @summary Search Ui Component Configs
  */
 
-export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet400 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet404 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet409 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
+export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData = Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError = SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet401 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet422 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet500 | SearchUiComponentConfigsApiV1AdminUiComponentConfigsGet503>(
  params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiComponentConfigsApiV1AdminUiComponentConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -14380,7 +10976,7 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
 
 
 
-export const getCreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationOptions = <TError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503,
+export const getCreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationOptions = <TError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUiComponentConfigApiV1AdminUiComponentConfigsPost>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createUiComponentConfigApiV1AdminUiComponentConfigsPost>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext> => {
 
@@ -14409,12 +11005,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createUiComponentConfigApiV1AdminUiComponentConfigsPost>>>
     export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationBody = CreateUIComponentConfigRestInputDTOV1
-    export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503
+    export type CreateUiComponentConfigApiV1AdminUiComponentConfigsPostMutationError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503
 
     /**
  * @summary Create Ui Component Config
  */
-export const useCreateUiComponentConfigApiV1AdminUiComponentConfigsPost = <TError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost400 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost404 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost409 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503,
+export const useCreateUiComponentConfigApiV1AdminUiComponentConfigsPost = <TError = CreateUiComponentConfigApiV1AdminUiComponentConfigsPost401 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost422 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost500 | CreateUiComponentConfigApiV1AdminUiComponentConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUiComponentConfigApiV1AdminUiComponentConfigsPost>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createUiComponentConfigApiV1AdminUiComponentConfigsPost>>,
@@ -14450,7 +11046,7 @@ export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
     }
 
 
-export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>>, }
+export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -14469,10 +11065,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>>
-export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503
+export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503
 
 
-export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
+export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
  uiComponentConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>,
@@ -14482,7 +11078,7 @@ export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
+export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>,
@@ -14492,7 +11088,7 @@ export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
+export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -14500,7 +11096,7 @@ export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
  * @summary Get Ui Component Config
  */
 
-export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet400 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet409 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
+export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet<TData = Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError = GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet401 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet404 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet422 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet500 | GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -14538,7 +11134,7 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
 
-export const getUpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationOptions = <TError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503,
+export const getUpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationOptions = <TError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext> => {
 
@@ -14567,12 +11163,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut>>>
     export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationBody = UpdateUIComponentConfigRestInputDTOV1
-    export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503
+    export type UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPutMutationError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503
 
     /**
  * @summary Update Ui Component Config
  */
-export const useUpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut = <TError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut400 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut404 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut409 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503,
+export const useUpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut = <TError = UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut401 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut422 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut500 | UpdateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut>>,
@@ -14603,7 +11199,7 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
 
-export const getToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationOptions = <TError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503,
+export const getToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationOptions = <TError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext> => {
 
@@ -14632,12 +11228,12 @@ const {mutation: mutationOptions} = options ?
 
     export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationResult = NonNullable<Awaited<ReturnType<typeof toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch>>>
     export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationBody = ToggleUIComponentConfigRestInputDTOV1
-    export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503
+    export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatchMutationError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503
 
     /**
  * @summary Toggle Ui Component Config
  */
-export const useToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch = <TError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch400 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch404 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch409 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503,
+export const useToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch = <TError = ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch401 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch422 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch500 | ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch>>,
@@ -14676,7 +11272,7 @@ export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidE
     }
 
 
-export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(uiComponentConfigUuid: string,
+export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
 ) => {
 
@@ -14696,10 +11292,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>>
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503
+export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503
 
 
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
     params: undefined |  ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -14710,7 +11306,7 @@ export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUu
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -14721,7 +11317,7 @@ export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUu
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -14730,7 +11326,7 @@ export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUu
  * @summary List Ui Elements
  */
 
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet400 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet404 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet409 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -14784,7 +11380,7 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
 
 
 
-export const getCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationOptions = <TError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503,
+export const getCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationOptions = <TError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost>>, TError,{uiComponentConfigUuid: string;data: BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost>>, TError,{uiComponentConfigUuid: string;data: BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost}, TContext> => {
 
@@ -14813,12 +11409,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost>>>
     export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationBody = BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost
-    export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503
+    export type CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPostMutationError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503
 
     /**
  * @summary Create Ui Element
  */
-export const useCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost = <TError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost400 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost404 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost409 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503,
+export const useCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost = <TError = CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost401 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost422 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost500 | CreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost>>, TError,{uiComponentConfigUuid: string;data: BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost>>,
@@ -14862,7 +11458,7 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined &&
 
 
 
-export const getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
+export const getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
 
@@ -14891,12 +11487,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>>
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationBody = BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut
-    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503
+    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503
 
     /**
  * @summary Update Ui Element
  */
-export const useUpdateUiElementApiV1AdminUiElementsUiElementUuidPut = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut400 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut404 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut409 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
+export const useUpdateUiElementApiV1AdminUiElementsUiElementUuidPut = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>,
@@ -14924,7 +11520,7 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
 
 
 
-export const getDeleteUiElementApiV1AdminUiElementsUiElementUuidDeleteMutationOptions = <TError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503,
+export const getDeleteUiElementApiV1AdminUiElementsUiElementUuidDeleteMutationOptions = <TError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUiElementApiV1AdminUiElementsUiElementUuidDelete>>, TError,{uiElementUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteUiElementApiV1AdminUiElementsUiElementUuidDelete>>, TError,{uiElementUuid: string}, TContext> => {
 
@@ -14953,12 +11549,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUiElementApiV1AdminUiElementsUiElementUuidDelete>>>
 
-    export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDeleteMutationError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503
+    export type DeleteUiElementApiV1AdminUiElementsUiElementUuidDeleteMutationError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503
 
     /**
  * @summary Delete Ui Element
  */
-export const useDeleteUiElementApiV1AdminUiElementsUiElementUuidDelete = <TError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete400 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete404 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete409 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503,
+export const useDeleteUiElementApiV1AdminUiElementsUiElementUuidDelete = <TError = DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete401 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete422 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete500 | DeleteUiElementApiV1AdminUiElementsUiElementUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUiElementApiV1AdminUiElementsUiElementUuidDelete>>, TError,{uiElementUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteUiElementApiV1AdminUiElementsUiElementUuidDelete>>,
@@ -14995,7 +11591,7 @@ export const getSearchUsersApiV1AdminUsersGetQueryKey = (params?: SearchUsersApi
     }
 
 
-export const getSearchUsersApiV1AdminUsersGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(params?: SearchUsersApiV1AdminUsersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>>, }
+export const getSearchUsersApiV1AdminUsersGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(params?: SearchUsersApiV1AdminUsersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15014,10 +11610,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchUsersApiV1AdminUsersGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>>
-export type SearchUsersApiV1AdminUsersGetQueryError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503
+export type SearchUsersApiV1AdminUsersGetQueryError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503
 
 
-export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
+export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
  params: undefined |  SearchUsersApiV1AdminUsersGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>,
@@ -15027,7 +11623,7 @@ export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
+export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
  params?: SearchUsersApiV1AdminUsersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>,
@@ -15037,7 +11633,7 @@ export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
+export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
  params?: SearchUsersApiV1AdminUsersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15045,7 +11641,7 @@ export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<type
  * @summary Search Users
  */
 
-export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet400 | SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet404 | SearchUsersApiV1AdminUsersGet409 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
+export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError = SearchUsersApiV1AdminUsersGet401 | SearchUsersApiV1AdminUsersGet422 | SearchUsersApiV1AdminUsersGet500 | SearchUsersApiV1AdminUsersGet503>(
  params?: SearchUsersApiV1AdminUsersGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUsersApiV1AdminUsersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15088,7 +11684,7 @@ export const getGetUserApiV1AdminUsersUserUuidGetQueryKey = (userUuid: string,) 
     }
 
 
-export const getGetUserApiV1AdminUsersUserUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>>, }
+export const getGetUserApiV1AdminUsersUserUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15107,10 +11703,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetUserApiV1AdminUsersUserUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>>
-export type GetUserApiV1AdminUsersUserUuidGetQueryError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503
+export type GetUserApiV1AdminUsersUserUuidGetQueryError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503
 
 
-export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
+export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>,
@@ -15120,7 +11716,7 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
+export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>,
@@ -15130,7 +11726,7 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
+export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15138,7 +11734,7 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
  * @summary Get User
  */
 
-export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet400 | GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet409 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
+export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError = GetUserApiV1AdminUsersUserUuidGet401 | GetUserApiV1AdminUsersUserUuidGet404 | GetUserApiV1AdminUsersUserUuidGet422 | GetUserApiV1AdminUsersUserUuidGet500 | GetUserApiV1AdminUsersUserUuidGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15161,24 +11757,29 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
  */
 export const updateUserStatusApiV1AdminUsersUserUuidStatusPatch = (
     userUuid: string,
-    updateUserStatusRestInputDTOV1: UpdateUserStatusRestInputDTOV1,
+    bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+formData.append(`status_type`, bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.status_type);
+formData.append(`description`, bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.description);
+if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== null) {
+ formData.append(`file`, bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file);
+ }
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateUserStatusRestInputDTOV1, signal
+       data: formData, signal
     },
       );
     }
 
 
 
-export const getUpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationOptions = <TError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: UpdateUserStatusRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: UpdateUserStatusRestInputDTOV1}, TContext> => {
+export const getUpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationOptions = <TError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch}, TContext> => {
 
 const mutationKey = ['updateUserStatusApiV1AdminUsersUserUuidStatusPatch'];
 const {mutation: mutationOptions} = options ?
@@ -15190,7 +11791,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, {userUuid: string;data: UpdateUserStatusRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, {userUuid: string;data: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch}> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  updateUserStatusApiV1AdminUsersUserUuidStatusPatch(userUuid,data,)
@@ -15204,18 +11805,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>>
-    export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationBody = UpdateUserStatusRestInputDTOV1
-    export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503
+    export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationBody = BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch
+    export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503
 
     /**
  * @summary Update User Status
  */
-export const useUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch = <TError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch400 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch409 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: UpdateUserStatusRestInputDTOV1}, TContext>, }
+export const useUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch = <TError = UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch401 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch404 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch422 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch500 | UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>, TError,{userUuid: string;data: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUserStatusApiV1AdminUsersUserUuidStatusPatch>>,
         TError,
-        {userUuid: string;data: UpdateUserStatusRestInputDTOV1},
+        {userUuid: string;data: BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch},
         TContext
       > => {
       return useMutation(getUpdateUserStatusApiV1AdminUsersUserUuidStatusPatchMutationOptions(options), queryClient);
@@ -15226,24 +11827,29 @@ export const useUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch = <TError = U
  */
 export const updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = (
     userUuid: string,
-    updateUserKYCLevelRestInputDTOV1: UpdateUserKYCLevelRestInputDTOV1,
+    bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+formData.append(`kyc_level_type`, bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.kyc_level_type);
+formData.append(`description`, bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.description);
+if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined && bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== null) {
+ formData.append(`file`, bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file);
+ }
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateUserKYCLevelRestInputDTOV1, signal
+       data: formData, signal
     },
       );
     }
 
 
 
-export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: UpdateUserKYCLevelRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: UpdateUserKYCLevelRestInputDTOV1}, TContext> => {
+export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext> => {
 
 const mutationKey = ['updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch'];
 const {mutation: mutationOptions} = options ?
@@ -15255,7 +11861,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, {userUuid: string;data: UpdateUserKYCLevelRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, {userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch(userUuid,data,)
@@ -15269,21 +11875,90 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>>
-    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationBody = UpdateUserKYCLevelRestInputDTOV1
-    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
+    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationBody = BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch
+    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
 
     /**
  * @summary Update User Kyc Level
  */
-export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch409 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: UpdateUserKYCLevelRestInputDTOV1}, TContext>, }
+export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>,
         TError,
-        {userUuid: string;data: UpdateUserKYCLevelRestInputDTOV1},
+        {userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch},
         TContext
       > => {
       return useMutation(getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Disable Two Factor
+ */
+export const disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost = (
+    userUuid: string,
+    bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`description`, bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.description);
+if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== undefined && bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== null) {
+ formData.append(`file`, bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file);
+ }
+
+      return axiosInstance<void>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+export const getDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePostMutationOptions = <TError = DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>, TError,{userUuid: string;data: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>, TError,{userUuid: string;data: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}, TContext> => {
+
+const mutationKey = ['disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>, {userUuid: string;data: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}> = (props) => {
+          const {userUuid,data} = props ?? {};
+
+          return  disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost(userUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePostMutationResult = NonNullable<Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>>
+    export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePostMutationBody = BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost
+    export type DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePostMutationError = DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503
+
+    /**
+ * @summary Disable Two Factor
+ */
+export const useDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost = <TError = DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost401 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost404 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost422 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost500 | DisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>, TError,{userUuid: string;data: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost>>,
+        TError,
+        {userUuid: string;data: BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost},
+        TContext
+      > => {
+      return useMutation(getDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePostMutationOptions(options), queryClient);
     }
 
 /**
@@ -15311,7 +11986,7 @@ export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryKey = (userUuid: str
     }
 
 
-export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>>, }
+export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15330,10 +12005,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetUserKycApiV1AdminUsersUserUuidKycGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>>
-export type GetUserKycApiV1AdminUsersUserUuidKycGetQueryError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503
+export type GetUserKycApiV1AdminUsersUserUuidKycGetQueryError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503
 
 
-export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
+export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>,
@@ -15343,7 +12018,7 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<Retur
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
+export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>,
@@ -15353,7 +12028,7 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<Retur
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
+export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15361,7 +12036,7 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<Retur
  * @summary Get User Kyc
  */
 
-export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet400 | GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet409 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
+export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError = GetUserKycApiV1AdminUsersUserUuidKycGet401 | GetUserKycApiV1AdminUsersUserUuidKycGet404 | GetUserKycApiV1AdminUsersUserUuidKycGet422 | GetUserKycApiV1AdminUsersUserUuidKycGet500 | GetUserKycApiV1AdminUsersUserUuidKycGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15405,7 +12080,7 @@ export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryKey = (params?: Se
     }
 
 
-export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(params?: SearchKycRequestsApiV1AdminKycRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>>, }
+export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(params?: SearchKycRequestsApiV1AdminKycRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15424,10 +12099,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchKycRequestsApiV1AdminKycRequestsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>>
-export type SearchKycRequestsApiV1AdminKycRequestsGetQueryError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503
+export type SearchKycRequestsApiV1AdminKycRequestsGetQueryError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503
 
 
-export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
+export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
  params: undefined |  SearchKycRequestsApiV1AdminKycRequestsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>,
@@ -15437,7 +12112,7 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
+export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
  params?: SearchKycRequestsApiV1AdminKycRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>,
@@ -15447,7 +12122,7 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
+export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
  params?: SearchKycRequestsApiV1AdminKycRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15455,7 +12130,7 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
  * @summary Search Kyc Requests
  */
 
-export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet400 | SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet404 | SearchKycRequestsApiV1AdminKycRequestsGet409 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
+export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError = SearchKycRequestsApiV1AdminKycRequestsGet401 | SearchKycRequestsApiV1AdminKycRequestsGet422 | SearchKycRequestsApiV1AdminKycRequestsGet500 | SearchKycRequestsApiV1AdminKycRequestsGet503>(
  params?: SearchKycRequestsApiV1AdminKycRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchKycRequestsApiV1AdminKycRequestsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15493,7 +12168,7 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
 
 
 
-export const getAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationOptions = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
+export const getAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationOptions = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext> => {
 
@@ -15522,12 +12197,12 @@ const {mutation: mutationOptions} = options ?
 
     export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationResult = NonNullable<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>>
     export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationBody = AssessNationalCardRestInputDTOV1
-    export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503
+    export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503
 
     /**
  * @summary Assess National Card
  */
-export const useAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch409 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
+export const useAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>,
@@ -15558,7 +12233,7 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
 
 
 
-export const getAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationOptions = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
+export const getAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationOptions = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext> => {
 
@@ -15587,12 +12262,12 @@ const {mutation: mutationOptions} = options ?
 
     export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationResult = NonNullable<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>>
     export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationBody = AssessConsentDocumentRestInputDTOV1
-    export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503
+    export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503
 
     /**
  * @summary Assess Consent Document
  */
-export const useAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch409 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
+export const useAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>,
@@ -15628,7 +12303,7 @@ export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryKe
     }
 
 
-export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>>, }
+export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15647,10 +12322,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>>
-export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503
+export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503
 
 
-export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
+export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>,
@@ -15660,7 +12335,7 @@ export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
+export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>,
@@ -15670,7 +12345,7 @@ export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
+export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15678,7 +12353,7 @@ export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TDa
  * @summary Get User Restrictions
  */
 
-export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet400 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet404 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet409 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
+export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TData = Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError = GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet401 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet422 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet500 | GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15713,7 +12388,7 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
 
 
 
-export const getDeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatchMutationOptions = <TError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503,
+export const getDeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatchMutationOptions = <TError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch>>, TError,{restrictionUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch>>, TError,{restrictionUuid: string}, TContext> => {
 
@@ -15742,12 +12417,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatchMutationResult = NonNullable<Awaited<ReturnType<typeof deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch>>>
 
-    export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatchMutationError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503
+    export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatchMutationError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503
 
     /**
  * @summary Deactivate Restriction
  */
-export const useDeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch = <TError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch400 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch409 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503,
+export const useDeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch = <TError = DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch401 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch404 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch422 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch500 | DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch>>, TError,{restrictionUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch>>,
@@ -15783,7 +12458,7 @@ export const getGetAllFeaturesApiV1AdminFeaturesGetQueryKey = () => {
     }
 
 
-export const getGetAllFeaturesApiV1AdminFeaturesGetQueryOptions = <TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
+export const getGetAllFeaturesApiV1AdminFeaturesGetQueryOptions = <TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15802,10 +12477,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetAllFeaturesApiV1AdminFeaturesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>>
-export type GetAllFeaturesApiV1AdminFeaturesGetQueryError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503
+export type GetAllFeaturesApiV1AdminFeaturesGetQueryError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503
 
 
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
+export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>,
@@ -15815,7 +12490,7 @@ export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnTyp
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
+export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>,
@@ -15825,7 +12500,7 @@ export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnTyp
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
+export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15833,7 +12508,7 @@ export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnTyp
  * @summary Get All Features
  */
 
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet400 | GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet404 | GetAllFeaturesApiV1AdminFeaturesGet409 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
+export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -15870,7 +12545,7 @@ export const createFeatureApiV1AdminFeaturesPost = (
 
 
 
-export const getCreateFeatureApiV1AdminFeaturesPostMutationOptions = <TError = CreateFeatureApiV1AdminFeaturesPost400 | CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503,
+export const getCreateFeatureApiV1AdminFeaturesPostMutationOptions = <TError = CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeatureApiV1AdminFeaturesPost>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createFeatureApiV1AdminFeaturesPost>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext> => {
 
@@ -15899,12 +12574,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateFeatureApiV1AdminFeaturesPostMutationResult = NonNullable<Awaited<ReturnType<typeof createFeatureApiV1AdminFeaturesPost>>>
     export type CreateFeatureApiV1AdminFeaturesPostMutationBody = CreateFeatureRestInputDTOV1
-    export type CreateFeatureApiV1AdminFeaturesPostMutationError = CreateFeatureApiV1AdminFeaturesPost400 | CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503
+    export type CreateFeatureApiV1AdminFeaturesPostMutationError = CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503
 
     /**
  * @summary Create Feature
  */
-export const useCreateFeatureApiV1AdminFeaturesPost = <TError = CreateFeatureApiV1AdminFeaturesPost400 | CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503,
+export const useCreateFeatureApiV1AdminFeaturesPost = <TError = CreateFeatureApiV1AdminFeaturesPost401 | CreateFeatureApiV1AdminFeaturesPost404 | CreateFeatureApiV1AdminFeaturesPost409 | CreateFeatureApiV1AdminFeaturesPost422 | CreateFeatureApiV1AdminFeaturesPost500 | CreateFeatureApiV1AdminFeaturesPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeatureApiV1AdminFeaturesPost>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createFeatureApiV1AdminFeaturesPost>>,
@@ -15940,7 +12615,7 @@ export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryKey = (featureUui
     }
 
 
-export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>>, }
+export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -15959,10 +12634,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetFeatureApiV1AdminFeaturesFeatureUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>>
-export type GetFeatureApiV1AdminFeaturesFeatureUuidGetQueryError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503
+export type GetFeatureApiV1AdminFeaturesFeatureUuidGetQueryError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503
 
 
-export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
+export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
  featureUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>,
@@ -15972,7 +12647,7 @@ export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<Re
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
+export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>,
@@ -15982,7 +12657,7 @@ export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<Re
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
+export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -15990,7 +12665,7 @@ export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<Re
  * @summary Get Feature
  */
 
-export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet400 | GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet409 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
+export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError = GetFeatureApiV1AdminFeaturesFeatureUuidGet401 | GetFeatureApiV1AdminFeaturesFeatureUuidGet404 | GetFeatureApiV1AdminFeaturesFeatureUuidGet422 | GetFeatureApiV1AdminFeaturesFeatureUuidGet500 | GetFeatureApiV1AdminFeaturesFeatureUuidGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16090,7 +12765,7 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
 
 
 
-export const getDeleteFeatureApiV1AdminFeaturesFeatureUuidDeleteMutationOptions = <TError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503,
+export const getDeleteFeatureApiV1AdminFeaturesFeatureUuidDeleteMutationOptions = <TError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeatureApiV1AdminFeaturesFeatureUuidDelete>>, TError,{featureUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteFeatureApiV1AdminFeaturesFeatureUuidDelete>>, TError,{featureUuid: string}, TContext> => {
 
@@ -16119,12 +12794,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFeatureApiV1AdminFeaturesFeatureUuidDelete>>>
 
-    export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDeleteMutationError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503
+    export type DeleteFeatureApiV1AdminFeaturesFeatureUuidDeleteMutationError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503
 
     /**
  * @summary Delete Feature
  */
-export const useDeleteFeatureApiV1AdminFeaturesFeatureUuidDelete = <TError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete400 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete409 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503,
+export const useDeleteFeatureApiV1AdminFeaturesFeatureUuidDelete = <TError = DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete401 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete404 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete422 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete500 | DeleteFeatureApiV1AdminFeaturesFeatureUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeatureApiV1AdminFeaturesFeatureUuidDelete>>, TError,{featureUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteFeatureApiV1AdminFeaturesFeatureUuidDelete>>,
@@ -16160,7 +12835,7 @@ export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQue
     }
 
 
-export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>>, }
+export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryOptions = <TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -16179,10 +12854,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>>
-export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503
+export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503
 
 
-export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
+export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
  featureUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>,
@@ -16192,7 +12867,7 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
+export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>,
@@ -16202,7 +12877,7 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
+export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -16210,7 +12885,7 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
  * @summary Get Feature Flags By Feature
  */
 
-export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet400 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet404 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet409 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
+export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet<TData = Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError = GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet401 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet422 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet500 | GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16248,7 +12923,7 @@ export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
 
 
 
-export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext> => {
 
@@ -16277,12 +12952,12 @@ const {mutation: mutationOptions} = options ?
 
     export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationResult = NonNullable<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>>
     export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationBody = AssignFeatureFlagRestInputDTOV1
-    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
+    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
 
     /**
  * @summary Assign Feature Flag
  */
-export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost409 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>,
@@ -16310,7 +12985,7 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
 
 
 
-export const getRemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDeleteMutationOptions = <TError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503,
+export const getRemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDeleteMutationOptions = <TError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete>>, TError,{featureUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete>>, TError,{featureUuid: string}, TContext> => {
 
@@ -16339,12 +13014,12 @@ const {mutation: mutationOptions} = options ?
 
     export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete>>>
 
-    export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDeleteMutationError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503
+    export type RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDeleteMutationError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503
 
     /**
  * @summary Remove All Feature Flags For Feature
  */
-export const useRemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete = <TError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete400 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete409 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503,
+export const useRemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete = <TError = RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete401 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete404 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete422 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete500 | RemoveAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete>>, TError,{featureUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete>>,
@@ -16380,7 +13055,7 @@ export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryKe
     }
 
 
-export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>>, }
+export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryOptions = <TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -16399,10 +13074,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>>
-export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503
+export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503
 
 
-export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
+export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>,
@@ -16412,7 +13087,7 @@ export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
+export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>,
@@ -16422,7 +13097,7 @@ export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
+export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -16430,7 +13105,7 @@ export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TDa
  * @summary Get User Feature Flags
  */
 
-export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet400 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet404 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet409 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
+export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TData = Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError = GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet401 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet422 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet500 | GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16465,7 +13140,7 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
 
 
 
-export const getRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationOptions = <TError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503,
+export const getRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationOptions = <TError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete>>, TError,{userFeatureFlagUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete>>, TError,{userFeatureFlagUuid: string}, TContext> => {
 
@@ -16494,12 +13169,12 @@ const {mutation: mutationOptions} = options ?
 
     export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete>>>
 
-    export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503
+    export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503
 
     /**
  * @summary Remove Feature Flag
  */
-export const useRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = <TError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete400 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete404 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete409 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503,
+export const useRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = <TError = RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete401 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete422 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete500 | RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete>>, TError,{userFeatureFlagUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete>>,
@@ -16509,6 +13184,459 @@ export const useRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete
       > => {
       return useMutation(getRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDeleteMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary List User Referrals
+ */
+export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
+    userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ListUserReferralsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>> = ({ signal }) => listUserReferralsApiV1AdminUsersUserUuidReferralsGet(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>>
+export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503
+
+
+export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+ userUuid: string,
+    params: undefined |  ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+ userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+ userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List User Referrals
+ */
+
+export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+ userUuid: string,
+    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary List User Referral Configs
+ */
+export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = (
+    userUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ReferralConfigWithCountOutputDTOV1[]>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`
+    ] as const;
+    }
+
+
+export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey(userUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>> = ({ signal }) => listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(userUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>>
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503
+
+
+export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+ userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List User Referral Configs
+ */
+
+export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions(userUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Bank Accounts
+ */
+export const searchBankAccountsApiV1AdminBankAccountsGet = (
+    params?: SearchBankAccountsApiV1AdminBankAccountsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchBankAccountsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey = (params?: SearchBankAccountsApiV1AdminBankAccountsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503>(params?: SearchBankAccountsApiV1AdminBankAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>> = ({ signal }) => searchBankAccountsApiV1AdminBankAccountsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchBankAccountsApiV1AdminBankAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>>
+export type SearchBankAccountsApiV1AdminBankAccountsGetQueryError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503
+
+
+export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503>(
+ params: undefined |  SearchBankAccountsApiV1AdminBankAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503>(
+ params?: SearchBankAccountsApiV1AdminBankAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503>(
+ params?: SearchBankAccountsApiV1AdminBankAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Bank Accounts
+ */
+
+export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError = SearchBankAccountsApiV1AdminBankAccountsGet401 | SearchBankAccountsApiV1AdminBankAccountsGet422 | SearchBankAccountsApiV1AdminBankAccountsGet500 | SearchBankAccountsApiV1AdminBankAccountsGet503>(
+ params?: SearchBankAccountsApiV1AdminBankAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchBankAccountsApiV1AdminBankAccountsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchBankAccountsApiV1AdminBankAccountsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Bank Account
+ */
+export const createBankAccountApiV1AdminBankAccountsPost = (
+    createBankAccountRestInputDTOV1: CreateBankAccountRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<BankAccountOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createBankAccountRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getCreateBankAccountApiV1AdminBankAccountsPostMutationOptions = <TError = CreateBankAccountApiV1AdminBankAccountsPost401 | CreateBankAccountApiV1AdminBankAccountsPost422 | CreateBankAccountApiV1AdminBankAccountsPost500 | CreateBankAccountApiV1AdminBankAccountsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['createBankAccountApiV1AdminBankAccountsPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>, {data: CreateBankAccountRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createBankAccountApiV1AdminBankAccountsPost(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBankAccountApiV1AdminBankAccountsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>>
+    export type CreateBankAccountApiV1AdminBankAccountsPostMutationBody = CreateBankAccountRestInputDTOV1
+    export type CreateBankAccountApiV1AdminBankAccountsPostMutationError = CreateBankAccountApiV1AdminBankAccountsPost401 | CreateBankAccountApiV1AdminBankAccountsPost422 | CreateBankAccountApiV1AdminBankAccountsPost500 | CreateBankAccountApiV1AdminBankAccountsPost503
+
+    /**
+ * @summary Create Bank Account
+ */
+export const useCreateBankAccountApiV1AdminBankAccountsPost = <TError = CreateBankAccountApiV1AdminBankAccountsPost401 | CreateBankAccountApiV1AdminBankAccountsPost422 | CreateBankAccountApiV1AdminBankAccountsPost500 | CreateBankAccountApiV1AdminBankAccountsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createBankAccountApiV1AdminBankAccountsPost>>,
+        TError,
+        {data: CreateBankAccountRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCreateBankAccountApiV1AdminBankAccountsPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search User Events
+ */
+export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
+    userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchUserEventsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey = (userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503>(userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>> = ({ signal }) => searchUserEventsApiV1AdminUsersUserUuidEventsGet(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>>
+export type SearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503
+
+
+export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503>(
+ userUuid: string,
+    params: undefined |  SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503>(
+ userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503>(
+ userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search User Events
+ */
+
+export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError = SearchUserEventsApiV1AdminUsersUserUuidEventsGet401 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet422 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet500 | SearchUserEventsApiV1AdminUsersUserUuidEventsGet503>(
+ userUuid: string,
+    params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 /**
  * @summary Search Notifications
@@ -16536,7 +13664,7 @@ export const getSearchNotificationsApiV1AdminNotificationsGetQueryKey = (params?
     }
 
 
-export const getSearchNotificationsApiV1AdminNotificationsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(params?: SearchNotificationsApiV1AdminNotificationsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>>, }
+export const getSearchNotificationsApiV1AdminNotificationsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(params?: SearchNotificationsApiV1AdminNotificationsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -16555,10 +13683,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchNotificationsApiV1AdminNotificationsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>>
-export type SearchNotificationsApiV1AdminNotificationsGetQueryError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503
+export type SearchNotificationsApiV1AdminNotificationsGetQueryError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503
 
 
-export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
+export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
  params: undefined |  SearchNotificationsApiV1AdminNotificationsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>,
@@ -16568,7 +13696,7 @@ export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
+export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
  params?: SearchNotificationsApiV1AdminNotificationsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>,
@@ -16578,7 +13706,7 @@ export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
+export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
  params?: SearchNotificationsApiV1AdminNotificationsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -16586,7 +13714,7 @@ export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited
  * @summary Search Notifications
  */
 
-export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet400 | SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet404 | SearchNotificationsApiV1AdminNotificationsGet409 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
+export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError = SearchNotificationsApiV1AdminNotificationsGet401 | SearchNotificationsApiV1AdminNotificationsGet422 | SearchNotificationsApiV1AdminNotificationsGet500 | SearchNotificationsApiV1AdminNotificationsGet503>(
  params?: SearchNotificationsApiV1AdminNotificationsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationsApiV1AdminNotificationsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16630,7 +13758,7 @@ export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryKe
     }
 
 
-export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>>, }
+export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -16649,10 +13777,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>>
-export type SearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503
+export type SearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503
 
 
-export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
+export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
  params: undefined |  SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>,
@@ -16662,7 +13790,7 @@ export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
+export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
  params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>,
@@ -16672,7 +13800,7 @@ export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
+export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
  params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -16680,7 +13808,7 @@ export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TDa
  * @summary Search Notification Configs
  */
 
-export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet400 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet404 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet409 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
+export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TData = Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError = SearchNotificationConfigsApiV1AdminNotificationConfigsGet401 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet422 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet500 | SearchNotificationConfigsApiV1AdminNotificationConfigsGet503>(
  params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNotificationConfigsApiV1AdminNotificationConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16717,7 +13845,7 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
 
 
 
-export const getCreateNotificationConfigApiV1AdminNotificationConfigsPostMutationOptions = <TError = CreateNotificationConfigApiV1AdminNotificationConfigsPost400 | CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503,
+export const getCreateNotificationConfigApiV1AdminNotificationConfigsPostMutationOptions = <TError = CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationConfigApiV1AdminNotificationConfigsPost>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createNotificationConfigApiV1AdminNotificationConfigsPost>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext> => {
 
@@ -16746,12 +13874,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateNotificationConfigApiV1AdminNotificationConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createNotificationConfigApiV1AdminNotificationConfigsPost>>>
     export type CreateNotificationConfigApiV1AdminNotificationConfigsPostMutationBody = CreateNotificationConfigRestInputDTOV1
-    export type CreateNotificationConfigApiV1AdminNotificationConfigsPostMutationError = CreateNotificationConfigApiV1AdminNotificationConfigsPost400 | CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503
+    export type CreateNotificationConfigApiV1AdminNotificationConfigsPostMutationError = CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503
 
     /**
  * @summary Create Notification Config
  */
-export const useCreateNotificationConfigApiV1AdminNotificationConfigsPost = <TError = CreateNotificationConfigApiV1AdminNotificationConfigsPost400 | CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503,
+export const useCreateNotificationConfigApiV1AdminNotificationConfigsPost = <TError = CreateNotificationConfigApiV1AdminNotificationConfigsPost401 | CreateNotificationConfigApiV1AdminNotificationConfigsPost404 | CreateNotificationConfigApiV1AdminNotificationConfigsPost409 | CreateNotificationConfigApiV1AdminNotificationConfigsPost422 | CreateNotificationConfigApiV1AdminNotificationConfigsPost500 | CreateNotificationConfigApiV1AdminNotificationConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNotificationConfigApiV1AdminNotificationConfigsPost>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createNotificationConfigApiV1AdminNotificationConfigsPost>>,
@@ -16787,7 +13915,7 @@ export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQuer
     }
 
 
-export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>>, }
+export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -16806,10 +13934,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>>
-export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503
+export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503
 
 
-export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
+export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
  smsConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>,
@@ -16819,7 +13947,7 @@ export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
+export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>,
@@ -16829,7 +13957,7 @@ export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
+export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -16837,7 +13965,7 @@ export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<
  * @summary Get Sms Config
  */
 
-export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet400 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet409 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
+export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<TData = Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError = GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet401 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet404 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet422 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet500 | GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -16875,7 +14003,7 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
 
 
 
-export const getUpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationOptions = <TError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503,
+export const getUpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationOptions = <TError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext> => {
 
@@ -16904,12 +14032,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut>>>
     export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationBody = UpdateSMSConfigRestInputDTOV1
-    export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503
+    export type UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPutMutationError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503
 
     /**
  * @summary Update Sms Config
  */
-export const useUpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = <TError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut400 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut409 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503,
+export const useUpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = <TError = UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut401 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut404 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut422 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut500 | UpdateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut>>,
@@ -16939,7 +14067,7 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
 
 
 
-export const getCreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationOptions = <TError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503,
+export const getCreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationOptions = <TError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSmsConfigApiV1AdminNotificationConfigsSmsPost>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createSmsConfigApiV1AdminNotificationConfigsSmsPost>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext> => {
 
@@ -16968,12 +14096,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createSmsConfigApiV1AdminNotificationConfigsSmsPost>>>
     export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationBody = CreateSMSConfigRestInputDTOV1
-    export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503
+    export type CreateSmsConfigApiV1AdminNotificationConfigsSmsPostMutationError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503
 
     /**
  * @summary Create Sms Config
  */
-export const useCreateSmsConfigApiV1AdminNotificationConfigsSmsPost = <TError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost400 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost404 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost409 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503,
+export const useCreateSmsConfigApiV1AdminNotificationConfigsSmsPost = <TError = CreateSmsConfigApiV1AdminNotificationConfigsSmsPost401 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost422 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost500 | CreateSmsConfigApiV1AdminNotificationConfigsSmsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSmsConfigApiV1AdminNotificationConfigsSmsPost>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createSmsConfigApiV1AdminNotificationConfigsSmsPost>>,
@@ -17009,7 +14137,7 @@ export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidG
     }
 
 
-export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>>, }
+export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -17028,10 +14156,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>>
-export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503
+export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503
 
 
-export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
+export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
  emailConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>,
@@ -17041,7 +14169,7 @@ export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUu
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
+export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>,
@@ -17051,7 +14179,7 @@ export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUu
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
+export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -17059,7 +14187,7 @@ export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUu
  * @summary Get Email Config
  */
 
-export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet400 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet409 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
+export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet<TData = Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError = GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet401 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet404 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet422 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet500 | GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -17097,7 +14225,7 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
 
 
 
-export const getUpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationOptions = <TError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503,
+export const getUpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationOptions = <TError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext> => {
 
@@ -17126,12 +14254,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut>>>
     export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationBody = UpdateEmailConfigRestInputDTOV1
-    export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503
+    export type UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPutMutationError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503
 
     /**
  * @summary Update Email Config
  */
-export const useUpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut = <TError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut400 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut409 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503,
+export const useUpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut = <TError = UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut401 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut404 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut422 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut500 | UpdateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut>>,
@@ -17161,7 +14289,7 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
 
 
 
-export const getCreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationOptions = <TError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503,
+export const getCreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationOptions = <TError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEmailConfigApiV1AdminNotificationConfigsEmailPost>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createEmailConfigApiV1AdminNotificationConfigsEmailPost>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext> => {
 
@@ -17190,12 +14318,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationResult = NonNullable<Awaited<ReturnType<typeof createEmailConfigApiV1AdminNotificationConfigsEmailPost>>>
     export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationBody = CreateEmailConfigRestInputDTOV1
-    export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503
+    export type CreateEmailConfigApiV1AdminNotificationConfigsEmailPostMutationError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503
 
     /**
  * @summary Create Email Config
  */
-export const useCreateEmailConfigApiV1AdminNotificationConfigsEmailPost = <TError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost400 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost404 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost409 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503,
+export const useCreateEmailConfigApiV1AdminNotificationConfigsEmailPost = <TError = CreateEmailConfigApiV1AdminNotificationConfigsEmailPost401 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost422 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost500 | CreateEmailConfigApiV1AdminNotificationConfigsEmailPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEmailConfigApiV1AdminNotificationConfigsEmailPost>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createEmailConfigApiV1AdminNotificationConfigsEmailPost>>,
@@ -17231,7 +14359,7 @@ export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
     }
 
 
-export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>>, }
+export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -17250,10 +14378,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>>
-export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503
+export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503
 
 
-export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
+export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
  webPushConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>,
@@ -17263,7 +14391,7 @@ export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushCo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
+export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>,
@@ -17273,7 +14401,7 @@ export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushCo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
+export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -17281,7 +14409,7 @@ export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushCo
  * @summary Get Web Push Config
  */
 
-export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet400 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet409 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
+export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet<TData = Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError = GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet401 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet404 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet422 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet500 | GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -17319,7 +14447,7 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
 
 
 
-export const getUpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationOptions = <TError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503,
+export const getUpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationOptions = <TError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext> => {
 
@@ -17348,12 +14476,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut>>>
     export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationBody = UpdateWebPushConfigRestInputDTOV1
-    export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503
+    export type UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPutMutationError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503
 
     /**
  * @summary Update Web Push Config
  */
-export const useUpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut = <TError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut400 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut409 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503,
+export const useUpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut = <TError = UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut401 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut404 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut422 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut500 | UpdateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut>>,
@@ -17383,7 +14511,7 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
 
 
 
-export const getCreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationOptions = <TError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503,
+export const getCreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationOptions = <TError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWebPushConfigApiV1AdminNotificationConfigsWebPushPost>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createWebPushConfigApiV1AdminNotificationConfigsWebPushPost>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext> => {
 
@@ -17412,12 +14540,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationResult = NonNullable<Awaited<ReturnType<typeof createWebPushConfigApiV1AdminNotificationConfigsWebPushPost>>>
     export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationBody = CreateWebPushConfigRestInputDTOV1
-    export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503
+    export type CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPostMutationError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503
 
     /**
  * @summary Create Web Push Config
  */
-export const useCreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost = <TError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost400 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost404 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost409 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503,
+export const useCreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost = <TError = CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost401 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost422 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost500 | CreateWebPushConfigApiV1AdminNotificationConfigsWebPushPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWebPushConfigApiV1AdminNotificationConfigsWebPushPost>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createWebPushConfigApiV1AdminNotificationConfigsWebPushPost>>,
@@ -17453,7 +14581,7 @@ export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
     }
 
 
-export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>>, }
+export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -17472,10 +14600,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>>
-export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503
+export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503
 
 
-export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
+export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
  appPushConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>,
@@ -17485,7 +14613,7 @@ export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushCo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
+export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>,
@@ -17495,7 +14623,7 @@ export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushCo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
+export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -17503,7 +14631,7 @@ export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushCo
  * @summary Get App Push Config
  */
 
-export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet400 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet409 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
+export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet<TData = Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError = GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet401 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet404 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet422 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet500 | GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -17541,7 +14669,7 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
 
 
 
-export const getUpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationOptions = <TError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503,
+export const getUpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationOptions = <TError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext> => {
 
@@ -17570,12 +14698,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut>>>
     export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationBody = UpdateAppPushConfigRestInputDTOV1
-    export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503
+    export type UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPutMutationError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503
 
     /**
  * @summary Update App Push Config
  */
-export const useUpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut = <TError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut400 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut409 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503,
+export const useUpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut = <TError = UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut401 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut404 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut422 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut500 | UpdateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut>>,
@@ -17605,7 +14733,7 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
 
 
 
-export const getCreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationOptions = <TError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503,
+export const getCreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationOptions = <TError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppPushConfigApiV1AdminNotificationConfigsAppPushPost>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createAppPushConfigApiV1AdminNotificationConfigsAppPushPost>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext> => {
 
@@ -17634,12 +14762,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAppPushConfigApiV1AdminNotificationConfigsAppPushPost>>>
     export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationBody = CreateAppPushConfigRestInputDTOV1
-    export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503
+    export type CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPostMutationError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503
 
     /**
  * @summary Create App Push Config
  */
-export const useCreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost = <TError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost400 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost404 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost409 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503,
+export const useCreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost = <TError = CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost401 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost422 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost500 | CreateAppPushConfigApiV1AdminNotificationConfigsAppPushPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppPushConfigApiV1AdminNotificationConfigsAppPushPost>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createAppPushConfigApiV1AdminNotificationConfigsAppPushPost>>,
@@ -17675,7 +14803,7 @@ export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationCo
     }
 
 
-export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>>, }
+export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -17694,10 +14822,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>>
-export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503
+export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503
 
 
-export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
+export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
  notificationConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>,
@@ -17707,7 +14835,7 @@ export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificatio
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
+export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>,
@@ -17717,7 +14845,7 @@ export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificatio
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
+export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -17725,7 +14853,7 @@ export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificatio
  * @summary Get Notification Config
  */
 
-export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet400 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet409 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
+export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet<TData = Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError = GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet401 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet404 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet422 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet500 | GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -17763,7 +14891,7 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
 
 
 
-export const getUpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationOptions = <TError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503,
+export const getUpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationOptions = <TError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext> => {
 
@@ -17792,12 +14920,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut>>>
     export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationBody = UpdateNotificationConfigRestInputDTOV1
-    export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503
+    export type UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPutMutationError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503
 
     /**
  * @summary Update Notification Config
  */
-export const useUpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut = <TError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut400 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut409 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503,
+export const useUpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut = <TError = UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut401 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut404 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut422 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut500 | UpdateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut>>,
@@ -17825,7 +14953,7 @@ export const activateNotificationConfigApiV1AdminNotificationConfigsNotification
 
 
 
-export const getActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationOptions = <TError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503,
+export const getActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationOptions = <TError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>, TError,{notificationConfigUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>, TError,{notificationConfigUuid: string}, TContext> => {
 
@@ -17854,12 +14982,12 @@ const {mutation: mutationOptions} = options ?
 
     export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationResult = NonNullable<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>>
 
-    export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503
+    export type ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503
 
     /**
  * @summary Activate Notification Config
  */
-export const useActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch = <TError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch400 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch409 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503,
+export const useActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch = <TError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>, TError,{notificationConfigUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>,
@@ -17887,7 +15015,7 @@ export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificati
 
 
 
-export const getDeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatchMutationOptions = <TError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503,
+export const getDeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatchMutationOptions = <TError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch>>, TError,{notificationConfigUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch>>, TError,{notificationConfigUuid: string}, TContext> => {
 
@@ -17916,12 +15044,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatchMutationResult = NonNullable<Awaited<ReturnType<typeof deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch>>>
 
-    export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatchMutationError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503
+    export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatchMutationError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503
 
     /**
  * @summary Deactivate Notification Config
  */
-export const useDeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch = <TError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch400 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch409 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503,
+export const useDeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch = <TError = DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch401 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch404 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch422 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch500 | DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch>>, TError,{notificationConfigUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch>>,
@@ -17957,7 +15085,7 @@ export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
     }
 
 
-export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryOptions = <TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
+export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryOptions = <TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -17976,10 +15104,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ListPriceProvidersApiV1AdminPriceProvidersGetQueryResult = NonNullable<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>>
-export type ListPriceProvidersApiV1AdminPriceProvidersGetQueryError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503
+export type ListPriceProvidersApiV1AdminPriceProvidersGetQueryError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503
 
 
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
+export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>,
@@ -17989,7 +15117,7 @@ export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
+export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>,
@@ -17999,7 +15127,7 @@ export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
+export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18007,7 +15135,7 @@ export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited
  * @summary List Price Providers
  */
 
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet400 | ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet404 | ListPriceProvidersApiV1AdminPriceProvidersGet409 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
+export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18044,7 +15172,7 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
 
 
 
-export const getCreatePriceProviderApiV1AdminPriceProvidersPostMutationOptions = <TError = CreatePriceProviderApiV1AdminPriceProvidersPost400 | CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost404 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503,
+export const getCreatePriceProviderApiV1AdminPriceProvidersPostMutationOptions = <TError = CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPriceProviderApiV1AdminPriceProvidersPost>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createPriceProviderApiV1AdminPriceProvidersPost>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext> => {
 
@@ -18073,12 +15201,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreatePriceProviderApiV1AdminPriceProvidersPostMutationResult = NonNullable<Awaited<ReturnType<typeof createPriceProviderApiV1AdminPriceProvidersPost>>>
     export type CreatePriceProviderApiV1AdminPriceProvidersPostMutationBody = CreatePriceProviderRestInputDTOV1
-    export type CreatePriceProviderApiV1AdminPriceProvidersPostMutationError = CreatePriceProviderApiV1AdminPriceProvidersPost400 | CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost404 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503
+    export type CreatePriceProviderApiV1AdminPriceProvidersPostMutationError = CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503
 
     /**
  * @summary Create Price Provider
  */
-export const useCreatePriceProviderApiV1AdminPriceProvidersPost = <TError = CreatePriceProviderApiV1AdminPriceProvidersPost400 | CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost404 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503,
+export const useCreatePriceProviderApiV1AdminPriceProvidersPost = <TError = CreatePriceProviderApiV1AdminPriceProvidersPost401 | CreatePriceProviderApiV1AdminPriceProvidersPost409 | CreatePriceProviderApiV1AdminPriceProvidersPost422 | CreatePriceProviderApiV1AdminPriceProvidersPost500 | CreatePriceProviderApiV1AdminPriceProvidersPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPriceProviderApiV1AdminPriceProvidersPost>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createPriceProviderApiV1AdminPriceProvidersPost>>,
@@ -18114,7 +15242,7 @@ export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQuer
     }
 
 
-export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>>, }
+export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18133,10 +15261,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>>
-export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503
+export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503
 
 
-export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
+export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
  priceProviderUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>,
@@ -18146,7 +15274,7 @@ export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
+export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>,
@@ -18156,7 +15284,7 @@ export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
+export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18164,7 +15292,7 @@ export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<
  * @summary Get Price Provider
  */
 
-export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet400 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet409 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
+export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<TData = Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError = GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet401 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet404 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet422 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet500 | GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18202,7 +15330,7 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
 
 
 
-export const getUpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationOptions = <TError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503,
+export const getUpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationOptions = <TError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext> => {
 
@@ -18231,12 +15359,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut>>>
     export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationBody = UpdatePriceProviderRestInputDTOV1
-    export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503
+    export type UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPutMutationError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503
 
     /**
  * @summary Update Price Provider
  */
-export const useUpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = <TError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut400 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503,
+export const useUpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = <TError = UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut401 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut404 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut409 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut422 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut500 | UpdatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut>>,
@@ -18264,7 +15392,7 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
 
 
 
-export const getDeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDeleteMutationOptions = <TError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503,
+export const getDeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDeleteMutationOptions = <TError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete>>, TError,{priceProviderUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete>>, TError,{priceProviderUuid: string}, TContext> => {
 
@@ -18293,12 +15421,12 @@ const {mutation: mutationOptions} = options ?
 
     export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete>>>
 
-    export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDeleteMutationError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503
+    export type DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDeleteMutationError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503
 
     /**
  * @summary Delete Price Provider
  */
-export const useDeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete = <TError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete409 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503,
+export const useDeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete = <TError = DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete400 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete401 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete404 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete422 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete500 | DeletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete>>, TError,{priceProviderUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete>>,
@@ -18335,7 +15463,7 @@ export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryKey = (pa
     }
 
 
-export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>>, }
+export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18354,10 +15482,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>>
-export type SearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503
+export type SearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503
 
 
-export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
+export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
  params: undefined |  SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>,
@@ -18367,7 +15495,7 @@ export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Aw
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
+export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
  params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>,
@@ -18377,7 +15505,7 @@ export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Aw
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
+export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
  params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18385,7 +15513,7 @@ export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Aw
  * @summary Search Market Provisions
  */
 
-export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet400 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet404 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet409 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
+export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError = SearchMarketProvisionsApiV1AdminPriceProvisionsGet401 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet422 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet500 | SearchMarketProvisionsApiV1AdminPriceProvisionsGet503>(
  params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMarketProvisionsApiV1AdminPriceProvisionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18422,7 +15550,7 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
 
 
 
-export const getCreateMarketProvisionApiV1AdminPriceProvisionsPostMutationOptions = <TError = CreateMarketProvisionApiV1AdminPriceProvisionsPost400 | CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503,
+export const getCreateMarketProvisionApiV1AdminPriceProvisionsPostMutationOptions = <TError = CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMarketProvisionApiV1AdminPriceProvisionsPost>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createMarketProvisionApiV1AdminPriceProvisionsPost>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext> => {
 
@@ -18451,12 +15579,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateMarketProvisionApiV1AdminPriceProvisionsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createMarketProvisionApiV1AdminPriceProvisionsPost>>>
     export type CreateMarketProvisionApiV1AdminPriceProvisionsPostMutationBody = CreateMarketProvisionRestInputDTOV1
-    export type CreateMarketProvisionApiV1AdminPriceProvisionsPostMutationError = CreateMarketProvisionApiV1AdminPriceProvisionsPost400 | CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503
+    export type CreateMarketProvisionApiV1AdminPriceProvisionsPostMutationError = CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503
 
     /**
  * @summary Create Market Provision
  */
-export const useCreateMarketProvisionApiV1AdminPriceProvisionsPost = <TError = CreateMarketProvisionApiV1AdminPriceProvisionsPost400 | CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503,
+export const useCreateMarketProvisionApiV1AdminPriceProvisionsPost = <TError = CreateMarketProvisionApiV1AdminPriceProvisionsPost401 | CreateMarketProvisionApiV1AdminPriceProvisionsPost404 | CreateMarketProvisionApiV1AdminPriceProvisionsPost409 | CreateMarketProvisionApiV1AdminPriceProvisionsPost422 | CreateMarketProvisionApiV1AdminPriceProvisionsPost500 | CreateMarketProvisionApiV1AdminPriceProvisionsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMarketProvisionApiV1AdminPriceProvisionsPost>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createMarketProvisionApiV1AdminPriceProvisionsPost>>,
@@ -18492,7 +15620,7 @@ export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGe
     }
 
 
-export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>>, }
+export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18511,10 +15639,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>>
-export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503
+export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503
 
 
-export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
+export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
  marketProvisionUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>,
@@ -18524,7 +15652,7 @@ export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUui
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
+export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>,
@@ -18534,7 +15662,7 @@ export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUui
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
+export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18542,7 +15670,7 @@ export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUui
  * @summary Get Market Provision
  */
 
-export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet400 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet409 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
+export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet<TData = Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError = GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet401 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet404 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet422 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet500 | GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18580,7 +15708,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
 
 
 
-export const getUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationOptions = <TError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503,
+export const getUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationOptions = <TError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext> => {
 
@@ -18609,12 +15737,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut>>>
     export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationBody = UpdateMarketProvisionRestInputDTOV1
-    export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503
+    export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503
 
     /**
  * @summary Update Market Provision
  */
-export const useUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut = <TError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503,
+export const useUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut = <TError = UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut422 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut500 | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut>>,
@@ -18651,7 +15779,7 @@ export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryKey = (p
     }
 
 
-export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>>, }
+export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18670,10 +15798,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>>
-export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503
+export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503
 
 
-export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
+export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
  params: undefined |  SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>,
@@ -18683,7 +15811,7 @@ export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = A
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
+export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
  params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>,
@@ -18693,7 +15821,7 @@ export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = A
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
+export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
  params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18701,7 +15829,7 @@ export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = A
  * @summary Search Otc Market Configs
  */
 
-export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet400 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet404 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet409 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
+export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError = SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet401 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet422 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet500 | SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503>(
  params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18738,7 +15866,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
 
 
 
-export const getCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationOptions = <TError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503,
+export const getCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationOptions = <TError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcMarketConfigApiV1AdminOtcMarketConfigsPost>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createOtcMarketConfigApiV1AdminOtcMarketConfigsPost>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext> => {
 
@@ -18767,12 +15895,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createOtcMarketConfigApiV1AdminOtcMarketConfigsPost>>>
     export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationBody = CreateOTCMarketConfigRestInputDTOV1
-    export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503
+    export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503
 
     /**
  * @summary Create Otc Market Config
  */
-export const useCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost = <TError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost404 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503,
+export const useCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost = <TError = CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost500 | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcMarketConfigApiV1AdminOtcMarketConfigsPost>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createOtcMarketConfigApiV1AdminOtcMarketConfigsPost>>,
@@ -18808,7 +15936,7 @@ export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidG
     }
 
 
-export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>>, }
+export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18827,10 +15955,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>>
-export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503
+export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503
 
 
-export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
+export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
  otcMarketConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>,
@@ -18840,7 +15968,7 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
+export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>,
@@ -18850,7 +15978,7 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
+export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -18858,7 +15986,7 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
  * @summary Get Otc Market Config
  */
 
-export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet400 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet409 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
+export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError = GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet401 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet404 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet422 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet500 | GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -18896,7 +16024,7 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
 
 
 
-export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationOptions = <TError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
+export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationOptions = <TError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext> => {
 
@@ -18925,12 +16053,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>>
     export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationBody = UpdateOTCMarketConfigRestInputDTOV1
-    export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503
+    export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503
 
     /**
  * @summary Update Otc Market Config
  */
-export const useUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut = <TError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut400 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut409 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
+export const useUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut = <TError = UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>,
@@ -18967,7 +16095,7 @@ export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryKey = (params?
     }
 
 
-export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>>, }
+export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -18986,10 +16114,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>>
-export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503
+export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503
 
 
-export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
+export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
  params: undefined |  SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>,
@@ -18999,7 +16127,7 @@ export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
+export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
  params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>,
@@ -19009,7 +16137,7 @@ export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
+export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
  params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19017,7 +16145,7 @@ export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited
  * @summary Search Otc Fee Configs
  */
 
-export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet400 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet404 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet409 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
+export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError = SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet401 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet422 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet500 | SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet503>(
  params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19054,7 +16182,7 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
 
 
 
-export const getCreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationOptions = <TError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503,
+export const getCreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationOptions = <TError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcFeeConfigApiV1AdminOtcFeeConfigsPost>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createOtcFeeConfigApiV1AdminOtcFeeConfigsPost>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext> => {
 
@@ -19083,12 +16211,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createOtcFeeConfigApiV1AdminOtcFeeConfigsPost>>>
     export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationBody = CreateOTCFeeConfigRestInputDTOV1
-    export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503
+    export type CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPostMutationError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503
 
     /**
  * @summary Create Otc Fee Config
  */
-export const useCreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost = <TError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost400 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost404 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503,
+export const useCreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost = <TError = CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost401 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost409 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost422 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost500 | CreateOtcFeeConfigApiV1AdminOtcFeeConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcFeeConfigApiV1AdminOtcFeeConfigsPost>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createOtcFeeConfigApiV1AdminOtcFeeConfigsPost>>,
@@ -19124,7 +16252,7 @@ export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryKe
     }
 
 
-export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>>, }
+export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19143,10 +16271,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>>
-export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503
+export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503
 
 
-export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
+export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
  otcFeeConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>,
@@ -19156,7 +16284,7 @@ export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
+export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>,
@@ -19166,7 +16294,7 @@ export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TDa
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
+export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19174,7 +16302,7 @@ export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TDa
  * @summary Get Otc Fee Config
  */
 
-export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet400 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet409 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
+export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TData = Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError = GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet401 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet404 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet422 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet500 | GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19212,7 +16340,7 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
 
 
 
-export const getUpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationOptions = <TError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503,
+export const getUpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationOptions = <TError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext> => {
 
@@ -19241,12 +16369,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut>>>
     export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationBody = UpdateOTCFeeConfigRestInputDTOV1
-    export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503
+    export type UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPutMutationError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503
 
     /**
  * @summary Update Otc Fee Config
  */
-export const useUpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = <TError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut400 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut409 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503,
+export const useUpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = <TError = UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut401 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut404 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut422 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut500 | UpdateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut>>,
@@ -19283,7 +16411,7 @@ export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryKey = (params?: Search
     }
 
 
-export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(params?: SearchOtcTradesApiV1AdminOtcTradesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>>, }
+export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(params?: SearchOtcTradesApiV1AdminOtcTradesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19302,10 +16430,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchOtcTradesApiV1AdminOtcTradesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>>
-export type SearchOtcTradesApiV1AdminOtcTradesGetQueryError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503
+export type SearchOtcTradesApiV1AdminOtcTradesGetQueryError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503
 
 
-export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
+export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
  params: undefined |  SearchOtcTradesApiV1AdminOtcTradesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>,
@@ -19315,7 +16443,7 @@ export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
+export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
  params?: SearchOtcTradesApiV1AdminOtcTradesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>,
@@ -19325,7 +16453,7 @@ export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
+export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
  params?: SearchOtcTradesApiV1AdminOtcTradesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19333,7 +16461,7 @@ export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnT
  * @summary Search Otc Trades
  */
 
-export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet400 | SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet404 | SearchOtcTradesApiV1AdminOtcTradesGet409 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
+export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError = SearchOtcTradesApiV1AdminOtcTradesGet401 | SearchOtcTradesApiV1AdminOtcTradesGet422 | SearchOtcTradesApiV1AdminOtcTradesGet500 | SearchOtcTradesApiV1AdminOtcTradesGet503>(
  params?: SearchOtcTradesApiV1AdminOtcTradesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcTradesApiV1AdminOtcTradesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19376,7 +16504,7 @@ export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryKey = (otcTrad
     }
 
 
-export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>>, }
+export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19395,10 +16523,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>>
-export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503
+export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503
 
 
-export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
+export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
  otcTradeUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>,
@@ -19408,7 +16536,7 @@ export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
+export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>,
@@ -19418,7 +16546,7 @@ export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
+export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19426,7 +16554,7 @@ export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited
  * @summary Get Otc Trade
  */
 
-export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet400 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet409 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
+export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError = GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet401 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet404 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet422 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet500 | GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19535,7 +16663,7 @@ export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryC
     }
 
 
-export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>>, }
+export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19554,10 +16682,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>>
-export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503
+export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503
 
 
-export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
+export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
  params: undefined |  SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>,
@@ -19567,7 +16695,7 @@ export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInvento
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
+export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
  params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>,
@@ -19577,7 +16705,7 @@ export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInvento
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
+export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
  params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19585,7 +16713,7 @@ export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInvento
  * @summary Search Otc Provider Inventory Configs
  */
 
-export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet400 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet404 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet409 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
+export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet<TData = Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError = SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet401 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet422 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet500 | SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet503>(
  params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19622,7 +16750,7 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
 
-export const getCreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationOptions = <TError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503,
+export const getCreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationOptions = <TError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
 
@@ -19651,12 +16779,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost>>>
     export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationBody = CreateOTCProviderInventoryConfigRestInputDTOV1
-    export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503
+    export type CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPostMutationError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503
 
     /**
  * @summary Create Otc Provider Inventory Config
  */
-export const useCreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost = <TError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost400 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost404 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost409 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503,
+export const useCreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost = <TError = CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost401 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost422 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost500 | CreateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost>>,
@@ -19687,7 +16815,7 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
 
-export const getUpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationOptions = <TError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503,
+export const getUpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationOptions = <TError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
 
@@ -19716,12 +16844,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut>>>
     export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationBody = UpdateOTCProviderInventoryConfigRestInputDTOV1
-    export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503
+    export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPutMutationError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503
 
     /**
  * @summary Update Otc Provider Inventory Config
  */
-export const useUpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut = <TError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut400 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut409 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503,
+export const useUpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut = <TError = UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut401 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut404 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut422 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut500 | UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut>>,
@@ -19758,7 +16886,7 @@ export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey 
     }
 
 
-export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
+export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19777,10 +16905,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>>
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503
+export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503
 
 
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
  params: undefined |  ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
@@ -19790,7 +16918,7 @@ export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
  params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
@@ -19800,7 +16928,7 @@ export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
  params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19808,7 +16936,7 @@ export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData
  * @summary List Platform Accounts
  */
 
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet400 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet404 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet409 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
  params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -19851,7 +16979,7 @@ export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryKey = (acco
     }
 
 
-export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>>, }
+export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -19870,10 +16998,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>>
-export type GetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503
+export type GetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503
 
 
-export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
+export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
  accountUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>,
@@ -19883,7 +17011,7 @@ export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awai
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
+export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>,
@@ -19893,7 +17021,7 @@ export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awai
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
+export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -19901,7 +17029,7 @@ export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awai
  * @summary Get Account
  */
 
-export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet400 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet409 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
+export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError = GetAccountApiV1AdminLedgerAccountsAccountUuidGet401 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet404 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet422 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet500 | GetAccountApiV1AdminLedgerAccountsAccountUuidGet503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -20059,7 +17187,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 ) => {
 
 
-      return axiosInstance<AccountOutputDTOV1[]>(
+      return axiosInstance<ListUserAccountsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
         params, signal
     },
@@ -20077,7 +17205,7 @@ export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey
     }
 
 
-export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(userUuid: string,
+export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
 ) => {
 
@@ -20097,10 +17225,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>>
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503
+export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503
 
 
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
     params: undefined |  ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -20111,7 +17239,7 @@ export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TDat
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -20122,7 +17250,7 @@ export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TDat
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -20131,7 +17259,7 @@ export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TDat
  * @summary List User Accounts
  */
 
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet400 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet404 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet409 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -20170,7 +17298,7 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
 
 
 
-export const getCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationOptions = <TError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503,
+export const getCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationOptions = <TError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext> => {
 
@@ -20199,12 +17327,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost>>>
     export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationBody = CreateAccountRestInputDTOV1
-    export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503
+    export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503
 
     /**
  * @summary Create User Account
  */
-export const useCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = <TError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost400 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost404 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503,
+export const useCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = <TError = CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost401 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost409 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost422 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost500 | CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost>>,
@@ -20373,7 +17501,7 @@ export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryKey = 
     }
 
 
-export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>>, }
+export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -20392,10 +17520,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>>
-export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503
+export type SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503
 
 
-export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
+export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
  params: undefined |  SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>,
@@ -20405,7 +17533,7 @@ export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData =
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
+export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
  params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>,
@@ -20415,7 +17543,7 @@ export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData =
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
+export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
  params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -20423,7 +17551,7 @@ export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData =
  * @summary Search Journal Entries
  */
 
-export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet400 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet404 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet409 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
+export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData = Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError = SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet401 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet422 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet500 | SearchJournalEntriesApiV1AdminLedgerJournalEntriesGet503>(
  params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchJournalEntriesApiV1AdminLedgerJournalEntriesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -20466,7 +17594,7 @@ export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet
     }
 
 
-export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>>, }
+export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -20485,10 +17613,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>>
-export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503
+export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503
 
 
-export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
+export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
  journalEntryUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>,
@@ -20498,7 +17626,7 @@ export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuid
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
+export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>,
@@ -20508,7 +17636,7 @@ export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuid
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
+export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -20516,7 +17644,7 @@ export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuid
  * @summary Get Journal Entry
  */
 
-export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet400 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet409 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
+export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet<TData = Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError = GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet401 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet404 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet422 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet500 | GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -20560,7 +17688,7 @@ export const getAdminSearchFilesApiV1AdminFilesGetQueryKey = (params?: AdminSear
     }
 
 
-export const getAdminSearchFilesApiV1AdminFilesGetQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(params?: AdminSearchFilesApiV1AdminFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>>, }
+export const getAdminSearchFilesApiV1AdminFilesGetQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(params?: AdminSearchFilesApiV1AdminFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -20579,10 +17707,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminSearchFilesApiV1AdminFilesGetQueryResult = NonNullable<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>>
-export type AdminSearchFilesApiV1AdminFilesGetQueryError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503
+export type AdminSearchFilesApiV1AdminFilesGetQueryError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503
 
 
-export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
+export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
  params: undefined |  AdminSearchFilesApiV1AdminFilesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>,
@@ -20592,7 +17720,7 @@ export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
+export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
  params?: AdminSearchFilesApiV1AdminFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>,
@@ -20602,7 +17730,7 @@ export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
+export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
  params?: AdminSearchFilesApiV1AdminFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -20610,7 +17738,7 @@ export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType
  * @summary Admin Search Files
  */
 
-export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet400 | AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet404 | AdminSearchFilesApiV1AdminFilesGet409 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
+export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError = AdminSearchFilesApiV1AdminFilesGet401 | AdminSearchFilesApiV1AdminFilesGet422 | AdminSearchFilesApiV1AdminFilesGet500 | AdminSearchFilesApiV1AdminFilesGet503>(
  params?: AdminSearchFilesApiV1AdminFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchFilesApiV1AdminFilesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -20653,7 +17781,7 @@ export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryKey = (fileUuid: stri
     }
 
 
-export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>>, }
+export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -20672,10 +17800,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminGetFileApiV1AdminFilesFileUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>>
-export type AdminGetFileApiV1AdminFilesFileUuidGetQueryError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503
+export type AdminGetFileApiV1AdminFilesFileUuidGetQueryError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503
 
 
-export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
+export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
  fileUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>,
@@ -20685,7 +17813,7 @@ export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
+export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>,
@@ -20695,7 +17823,7 @@ export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
+export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -20703,7 +17831,7 @@ export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<Return
  * @summary Admin Get File
  */
 
-export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet400 | AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet409 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
+export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError = AdminGetFileApiV1AdminFilesFileUuidGet401 | AdminGetFileApiV1AdminFilesFileUuidGet404 | AdminGetFileApiV1AdminFilesFileUuidGet422 | AdminGetFileApiV1AdminFilesFileUuidGet500 | AdminGetFileApiV1AdminFilesFileUuidGet503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -20757,7 +17885,7 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
 
 
 
-export const getAdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationOptions = <TError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503,
+export const getAdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationOptions = <TError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUploadStorageOnlyApiV1AdminStorageUploadsPost>>, TError,{data: BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUploadStorageOnlyApiV1AdminStorageUploadsPost>>, TError,{data: BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost}, TContext> => {
 
@@ -20786,12 +17914,12 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationResult = NonNullable<Awaited<ReturnType<typeof adminUploadStorageOnlyApiV1AdminStorageUploadsPost>>>
     export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationBody = BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost
-    export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503
+    export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503
 
     /**
  * @summary Admin Upload Storage Only
  */
-export const useAdminUploadStorageOnlyApiV1AdminStorageUploadsPost = <TError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost400 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost404 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost409 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503,
+export const useAdminUploadStorageOnlyApiV1AdminStorageUploadsPost = <TError = AdminUploadStorageOnlyApiV1AdminStorageUploadsPost401 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost422 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost500 | AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUploadStorageOnlyApiV1AdminStorageUploadsPost>>, TError,{data: BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUploadStorageOnlyApiV1AdminStorageUploadsPost>>,
