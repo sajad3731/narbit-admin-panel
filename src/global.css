@@ -97,3 +97,9 @@ input[type='number']::-webkit-inner-spin-button {
   -webkit-font-feature-settings: 'ss01';
   font-feature-settings: 'ss01';
 }
+
+.ss02 {
+  -moz-font-feature-settings: 'ss02';
+  -webkit-font-feature-settings: 'ss02';
+  font-feature-settings: 'ss02';
+}
