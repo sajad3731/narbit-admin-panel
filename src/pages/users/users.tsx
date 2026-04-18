@@ -1,16 +1,18 @@
+import type { TableHeadCellProps } from 'src/components/table';
+
+import { type FC } from 'react';
 import { Download } from 'lucide-react';
-import { type FC, useState } from 'react';
 
-import Grid from '@mui/material/Grid';
-import Stack from '@mui/material/Stack';
-import Paper from '@mui/material/Paper';
-import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
+import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
 
+import { useTranslate } from 'src/locales';
 import { useUsers, type UseUsers } from 'src/domains/users/hooks/useUsers';
 
-import { UsersTable } from './components/users-table';
+import { Scrollbar } from 'src/components/scrollbar';
+import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+
+import { SearchForm } from './components/search-form';
+import { UserTableRow } from './components/user-table-row';
 
 const MOCK_DATA: UseUsers = {
   rows: [
@@ -22,36 +24,40 @@ const MOCK_DATA: UseUsers = {
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'VERIFIED',
       registeredAt: '',
     },
     {
       id: '2',
-      status: 'ACTIVE',
-      level: 'BASIC',
+      status: 'BLOCKED',
+      level: 'ZEROTH',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'REJECTED',
       registeredAt: '',
     },
     {
       id: '3',
-      status: 'ACTIVE',
-      level: 'BASIC',
+      status: 'INACTIVE',
+      level: 'FIRST',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'APPROVED',
       registeredAt: '',
     },
     {
       id: '4',
       status: 'ACTIVE',
-      level: 'BASIC',
+      level: 'SECOND',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'PENDING',
       registeredAt: '',
     },
     {
@@ -62,6 +68,7 @@ const MOCK_DATA: UseUsers = {
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'VERIFIED',
       registeredAt: '',
     },
     {
@@ -72,6 +79,7 @@ const MOCK_DATA: UseUsers = {
       mobile: '09123456789',
       nationalCode: '0123456789',
       email: 'example@gmail.com',
+      emailVerification: 'VERIFIED',
       registeredAt: '',
     },
   ],
@@ -81,48 +89,94 @@ const MOCK_DATA: UseUsers = {
 };
 
 const Users: FC = () => {
-  const [page, setPage] = useState<number>(1);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(5);
+  const { t } = useTranslate('common');
 
-  const { data } = useUsers({ page, page_size: rowsPerPage });
+  const table = useTable();
+
+  const { data } = useUsers({ page: table.page, page_size: table.rowsPerPage });
 
   console.log('data: ', data);
-  console.log('MOCK_DATA: ', MOCK_DATA);
+
+  const handleCopy = (text: string) => {
+    console.log({ text });
+    try {
+      navigator.clipboard.writeText(text);
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+    }
+  };
+
+  // TODO: need to connect into API
+  const downloadTableHandler = () => {
+    console.log('download btn clicked');
+  };
+
+  const TABLE_HEAD: TableHeadCellProps[] = [
+    { label: t('row'), id: 'row' },
+    { label: t('full-name'), id: 'full-name' },
+    { label: t('phone-number'), id: 'phone-number' },
+    { label: t('national-code'), id: 'national-code' },
+    { label: t('user-level'), id: 'user-level' },
+    { label: t('account-status'), id: 'account-status' },
+    { label: t('email'), id: 'email' },
+    { label: t('created-at'), id: 'created-at' },
+    { label: t('action'), id: 'action' },
+  ];
 
   return (
     <Stack direction="column" width="100%" rowGap={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        <Typography>کاربران</Typography>
-        <Button variant="outlined" startIcon={<Download size={18} />}>
-          دانلود جدول
+        <Typography>{t('users')}</Typography>
+        <Button
+          variant="outlined"
+          startIcon={<Download size={18} />}
+          onClick={downloadTableHandler}
+        >
+          {t('download-table')}
         </Button>
       </Stack>
-      <Paper>
-        <Grid container justifyContent="space-between" p={2}>
-          <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-            <TextField />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-            <TextField />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-            <TextField />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-            <TextField />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-            <TextField />
-          </Grid>
-        </Grid>
-        <UsersTable
-          data={MOCK_DATA.rows}
-          totalCount={MOCK_DATA.total}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          onPageChange={setPage}
-          onRowsPerPageChange={setRowsPerPage}
-          onRowAction={(id) => console.log('Navigate to user:', id)}
+      <Paper
+        // TODO: need to apply "ss02" class dynamically due to cover font family changes
+        className="ss02"
+      >
+        <SearchForm />
+        <Scrollbar>
+          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+            <TableHeadCustom
+              order={table.order}
+              orderBy={table.orderBy}
+              headCells={TABLE_HEAD}
+              rowCount={MOCK_DATA.rows.length}
+              numSelected={table.selected.length}
+              onSort={table.onSort}
+            />
+
+            <TableBody>
+              {MOCK_DATA.rows.map((row, index) => (
+                <UserTableRow
+                  rowNumber={table.page * table.rowsPerPage + index + 1}
+                  key={row.id}
+                  row={row}
+                  editHref=""
+                  onRowAction={() => handleCopy(row.id)}
+                />
+              ))}
+
+              {/* <TableEmptyRows
+            height={table.dense ? 56 : 56 + 20}
+            emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
+          />
+
+          <TableNoData notFound={notFound} /> */}
+            </TableBody>
+          </Table>
+        </Scrollbar>
+        <TablePaginationCustom
+          page={table.page}
+          count={MOCK_DATA.rows.length}
+          rowsPerPage={table.rowsPerPage}
+          onPageChange={table.onChangePage}
+          onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
     </Stack>

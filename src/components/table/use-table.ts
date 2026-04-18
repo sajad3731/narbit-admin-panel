@@ -38,7 +38,7 @@ export type UseTableProps = {
   defaultOrder?: 'asc' | 'desc';
 };
 
-export function useTable(props?: UseTableProps): UseTableReturn {
+export const useTable = (props?: UseTableProps): UseTableReturn => {
   const [dense, setDense] = useState(!!props?.defaultDense);
 
   const [page, setPage] = useState(props?.defaultCurrentPage ?? 0);
@@ -157,4 +157,4 @@ export function useTable(props?: UseTableProps): UseTableReturn {
     setSelected,
     setRowsPerPage,
   };
-}
+};

@@ -1,0 +1,8 @@
+{
+  "is-required": "تکمیل این فیلد الزامی است",
+  "textfield-is-required-": "{{fieldName}} الزامی است",
+  "select-is-required-": "انتخاب {{fieldName}} الزامی است",
+  "minimum": "حداقل {{minimum}} کارکتر وارد کنید",
+  "maximum": "حداکثر {{maximum}} کارکتر وارد کنید",
+  "not-valid-": "{{fieldname}} معتبر نیست"
+}

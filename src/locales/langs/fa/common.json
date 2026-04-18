@@ -1,1 +1,39 @@
-{}
+{
+  "search": "جستجو",
+  "latest": "آخرین‌ها",
+  "account-status": "وضعیت حساب",
+  "user-level": "سطح کاربری",
+  "created-at": "تاریخ ثبت نام",
+  "download": "دانلود",
+  "download-table": "دانلود جدول",
+  "users": "کاربران",
+  "row": "ردیف",
+  "full-name": "نام و نام خانوادگی",
+  "phone-number": "شماره موبایل",
+  "national-code": "کدملی",
+  "email": "ایمیل",
+  "action": "عملیات",
+  "copy-uuid": "کپی UUID",
+  "data-not-found": "داده‌ای یافت نشد",
+  "pre-page": "تعداد نمایش",
+  "displayed-rows": "نمایش {{from}} تا {{to}} از تعداد کل {{count}}",
+  "active": "فعال",
+  "not-active": "غیرفعال",
+  "email-verification": {
+    "approved": "دریافت شده",
+    "pending": "در حال پردازش",
+    "rejected": "رد شده",
+    "verified": "تایید شده"
+  },
+  "kyc-level": {
+    "basic": "سطح پایه",
+    "zeroth": "سطح صفر",
+    "first": "سطح یک",
+    "second": "سطح دو"
+  },
+  "user-status": {
+    "active": "فعال",
+    "blocked": "مسدود",
+    "inactive": "غیرفعال"
+  }
+}
