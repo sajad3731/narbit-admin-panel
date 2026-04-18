@@ -1,3 +1,4 @@
+import type { MapUser } from '../mappers/user.mapper';
 import type { SearchUsersApiV1AdminUsersGetParams } from 'src/api/generated/api';
 
 import { useSearchUsersApiV1AdminUsersGet } from 'src/api/generated/api';
@@ -7,7 +8,7 @@ import { mapUser } from '../mappers/user.mapper';
 export type MappedUser = ReturnType<typeof mapUser>;
 
 export type UseUsers = {
-  rows: ReturnType<typeof mapUser>[];
+  rows: MapUser[];
   total: number;
   page: number;
   perPage: number;
