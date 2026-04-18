@@ -26,8 +26,8 @@
     "verified": "تایید شده"
   },
   "kyc-level": {
-    "basic": "سطح پایه",
     "zeroth": "سطح صفر",
+    "basic": "سطح پایه",
     "first": "سطح یک",
     "second": "سطح دو"
   },

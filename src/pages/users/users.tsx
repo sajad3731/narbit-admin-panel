@@ -98,7 +98,6 @@ const Users: FC = () => {
   console.log('data: ', data);
 
   const handleCopy = (text: string) => {
-    console.log({ text });
     try {
       navigator.clipboard.writeText(text);
     } catch (err) {
