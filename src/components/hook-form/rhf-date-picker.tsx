@@ -1,10 +1,8 @@
-import type { Dayjs } from 'dayjs';
 import type { TimePickerProps } from '@mui/x-date-pickers/TimePicker';
 import type { DatePickerProps } from '@mui/x-date-pickers/DatePicker';
 import type { DateTimePickerProps } from '@mui/x-date-pickers/DateTimePicker';
 import type { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
 
-import dayjs from 'dayjs';
 import { Controller, useFormContext } from 'react-hook-form';
 
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -13,25 +11,14 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
 // ----------------------------------------------------------------------
 
-type DateInput = Dayjs | Date | string | number | null | undefined;
-
-function normalizeDateValue(value: DateInput): Dayjs | null {
-  if (dayjs.isDayjs(value)) return value;
-
-  const parsed = value ? dayjs(value) : null;
-  return parsed?.isValid() ? parsed : null;
-}
-
-// ----------------------------------------------------------------------
-
-type PickerProps<T extends DatePickerProps | TimePickerProps | DateTimePickerProps> = T & {
+type RHFDatePickerProps = DatePickerProps & {
   name: string;
-  slotProps?: T['slotProps'] & {
+  slotProps?: DatePickerProps['slotProps'] & {
     textField?: Partial<PickersTextFieldProps>;
   };
 };
 
-export function RHFDatePicker({ name, slotProps, ...other }: PickerProps<DatePickerProps>) {
+export function RHFDatePicker({ name, slotProps, ...other }: RHFDatePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -41,15 +28,9 @@ export function RHFDatePicker({ name, slotProps, ...other }: PickerProps<DatePic
       render={({ field, fieldState: { error } }) => (
         <DatePicker
           {...field}
-          value={normalizeDateValue(field.value)}
+          value={field.value ?? null}
           onChange={(newValue) => {
-            if (!newValue) {
-              field.onChange(null);
-              return;
-            }
-
-            const parsedValue = dayjs(newValue);
-            field.onChange(parsedValue.isValid() ? parsedValue.format() : newValue);
+            field.onChange(newValue);
           }}
           slotProps={{
             ...slotProps,
@@ -68,7 +49,14 @@ export function RHFDatePicker({ name, slotProps, ...other }: PickerProps<DatePic
 
 // ----------------------------------------------------------------------
 
-export function RHFTimePicker({ name, slotProps, ...other }: PickerProps<TimePickerProps>) {
+type RHFTimePickerProps = TimePickerProps & {
+  name: string;
+  slotProps?: TimePickerProps['slotProps'] & {
+    textField?: Partial<PickersTextFieldProps>;
+  };
+};
+
+export function RHFTimePicker({ name, slotProps, ...other }: RHFTimePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -78,15 +66,9 @@ export function RHFTimePicker({ name, slotProps, ...other }: PickerProps<TimePic
       render={({ field, fieldState: { error } }) => (
         <TimePicker
           {...field}
-          value={normalizeDateValue(field.value)}
+          value={field.value ?? null}
           onChange={(newValue) => {
-            if (!newValue) {
-              field.onChange(null);
-              return;
-            }
-
-            const parsedValue = dayjs(newValue);
-            field.onChange(parsedValue.isValid() ? parsedValue.format() : newValue);
+            field.onChange(newValue);
           }}
           slotProps={{
             ...slotProps,
@@ -105,7 +87,14 @@ export function RHFTimePicker({ name, slotProps, ...other }: PickerProps<TimePic
 
 // ----------------------------------------------------------------------
 
-export function RHFDateTimePicker({ name, slotProps, ...other }: PickerProps<DateTimePickerProps>) {
+type RHFDateTimePickerProps = DateTimePickerProps & {
+  name: string;
+  slotProps?: DateTimePickerProps['slotProps'] & {
+    textField?: Partial<PickersTextFieldProps>;
+  };
+};
+
+export function RHFDateTimePicker({ name, slotProps, ...other }: RHFDateTimePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -115,15 +104,9 @@ export function RHFDateTimePicker({ name, slotProps, ...other }: PickerProps<Dat
       render={({ field, fieldState: { error } }) => (
         <DateTimePicker
           {...field}
-          value={normalizeDateValue(field.value)}
+          value={field.value ?? null}
           onChange={(newValue) => {
-            if (!newValue) {
-              field.onChange(null);
-              return;
-            }
-
-            const parsedValue = dayjs(newValue);
-            field.onChange(parsedValue.isValid() ? parsedValue.format() : newValue);
+            field.onChange(newValue);
           }}
           slotProps={{
             ...slotProps,

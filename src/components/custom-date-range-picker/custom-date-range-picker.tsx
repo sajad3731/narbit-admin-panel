@@ -11,8 +11,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import FormHelperText from '@mui/material/FormHelperText';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { DateCalendar, dateCalendarClasses } from '@mui/x-date-pickers/DateCalendar';
+import { dateCalendarClasses } from '@mui/x-date-pickers/DateCalendar';
 
 // ----------------------------------------------------------------------
 
@@ -82,7 +81,7 @@ export function CustomDateRangePicker({
           }),
         ]}
       >
-        {isCalendarView ? (
+        {/* {isCalendarView ? (
           <>
             <DateCalendar value={startDate} onChange={onChangeStartDate} />
             <DateCalendar value={endDate} onChange={onChangeEndDate} />
@@ -92,7 +91,7 @@ export function CustomDateRangePicker({
             <DatePicker label="Start date" value={startDate} onChange={onChangeStartDate} />
             <DatePicker label="End date" value={endDate} onChange={onChangeEndDate} />
           </>
-        )}
+        )} */}
 
         {error && (
           <FormHelperText error sx={{ px: 2 }}>
