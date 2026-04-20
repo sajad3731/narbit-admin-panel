@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MapUser } from 'src/domains/users/mappers/user.mapper';
+import type { MapUser } from 'src/domains/users/mappers/users.mapper';
 import type { VerificationStatusType, UserActivationStatusType } from 'src/api/generated/api';
 
 import { useBoolean, usePopover } from 'minimal-shared/hooks';

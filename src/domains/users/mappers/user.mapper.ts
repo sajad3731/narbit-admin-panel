@@ -1,11 +1,14 @@
 import type {
+  UserType,
+  GenderType,
   KYCLevelType,
-  UserSummaryOutputDTOV1,
+  GetUserOutputDTOV1,
   VerificationStatusType,
   UserActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
-export interface MapUser {
+export interface MappedUser {
   id: string;
   fullName: string;
   mobile: string;
@@ -15,9 +18,21 @@ export interface MapUser {
   email: string | null;
   emailVerification: VerificationStatusType | null;
   registeredAt: string;
+  firstName: string | null;
+  lastName: string | null;
+  birthdate: string | null;
+  postalCode: string | null;
+  address: string | null;
+  gender: GenderType | null;
+  userType: UserType;
+  isDeleted: boolean;
+  updatedAt: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  twoFactor: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 }
 
-export type MapUserFn = (user: UserSummaryOutputDTOV1) => MapUser;
+type MapUserFn = (user: GetUserOutputDTOV1) => MappedUser;
 
 export const mapUser: MapUserFn = (user) => ({
   id: user.user_uuid,
@@ -29,4 +44,16 @@ export const mapUser: MapUserFn = (user) => ({
   email: user.email,
   emailVerification: user.email_verification_status_type,
   registeredAt: user.created_at,
+  firstName: user.first_name,
+  lastName: user.last_name,
+  birthdate: user.date_of_birth,
+  postalCode: user.postal_code,
+  address: user.address,
+  gender: user.gender_type,
+  userType: user.user_type,
+  isDeleted: user.is_deleted,
+  updatedAt: user.updated_at,
+  created_by_admin: user.created_by_admin,
+  updated_by_admin: user.updated_by_admin,
+  twoFactor: user.two_factor_status_type || null,
 });

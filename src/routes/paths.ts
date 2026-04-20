@@ -14,8 +14,7 @@ export const paths = {
   // USERS
   users: {
     root: `${ROOTS.USERS}`,
-    new: `${ROOTS.USERS}/new`,
-    // view: (id: string) => `${ROOTS.USERS}/${id}`,
+    details: `${ROOTS.USERS}/:id`,
   },
   // AUTHENTICATION
   auth: {
