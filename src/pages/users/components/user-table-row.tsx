@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MapUser } from 'src/domains/users/mappers/users.mapper';
+import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
 import type { VerificationStatusType, UserActivationStatusType } from 'src/api/generated/api';
 
 import { useBoolean, usePopover } from 'minimal-shared/hooks';
@@ -30,7 +30,7 @@ import { CustomPopover } from 'src/components/custom-popover';
 
 type UserTableRowProps = {
   rowNumber: number;
-  row: MapUser;
+  row: MappedUsers;
   selected?: boolean;
   editHref: string;
   onSelectRow?: () => void;
@@ -49,60 +49,51 @@ export const UserTableRow: FC<UserTableRowProps> = ({
   const theme = useTheme();
   const { t } = useTranslate('common');
 
-  const menuActions = usePopover();
-  const confirmDialog = useBoolean();
-  //   const quickEditForm = useBoolean();
+  // const menuActions = usePopover();
+  // const confirmDialog = useBoolean();
 
-  //   const renderQuickEditForm = () => (
-  //     <UserQuickEditForm
-  //       currentUser={row}
-  //       open={quickEditForm.value}
-  //       onClose={quickEditForm.onFalse}
-  //     />
-  //   );
+  // const renderMenuActions = () => (
+  //   <CustomPopover
+  //     open={menuActions.open}
+  //     anchorEl={menuActions.anchorEl}
+  //     onClose={menuActions.onClose}
+  //     slotProps={{ arrow: { placement: 'right-top' } }}
+  //   >
+  //     <MenuList>
+  //       <li>
+  //         <MenuItem component={RouterLink} href={editHref} onClick={() => menuActions.onClose()}>
+  //           <Iconify icon="solar:pen-bold" />
+  //           Edit
+  //         </MenuItem>
+  //       </li>
 
-  const renderMenuActions = () => (
-    <CustomPopover
-      open={menuActions.open}
-      anchorEl={menuActions.anchorEl}
-      onClose={menuActions.onClose}
-      slotProps={{ arrow: { placement: 'right-top' } }}
-    >
-      <MenuList>
-        <li>
-          <MenuItem component={RouterLink} href={editHref} onClick={() => menuActions.onClose()}>
-            <Iconify icon="solar:pen-bold" />
-            Edit
-          </MenuItem>
-        </li>
+  //       <MenuItem
+  //         onClick={() => {
+  //           confirmDialog.onTrue();
+  //           menuActions.onClose();
+  //         }}
+  //         sx={{ color: 'error.main' }}
+  //       >
+  //         <Iconify icon="solar:trash-bin-trash-bold" />
+  //         Delete
+  //       </MenuItem>
+  //     </MenuList>
+  //   </CustomPopover>
+  // );
 
-        <MenuItem
-          onClick={() => {
-            confirmDialog.onTrue();
-            menuActions.onClose();
-          }}
-          sx={{ color: 'error.main' }}
-        >
-          <Iconify icon="solar:trash-bin-trash-bold" />
-          Delete
-        </MenuItem>
-      </MenuList>
-    </CustomPopover>
-  );
-
-  const renderConfirmDialog = () => (
-    <ConfirmDialog
-      open={confirmDialog.value}
-      onClose={confirmDialog.onFalse}
-      title="Delete"
-      content="Are you sure want to delete?"
-      action={
-        <Button variant="contained" color="error" onClick={onDeleteRow}>
-          Delete
-        </Button>
-      }
-    />
-  );
+  // const renderConfirmDialog = () => (
+  //   <ConfirmDialog
+  //     open={confirmDialog.value}
+  //     onClose={confirmDialog.onFalse}
+  //     title="Delete"
+  //     content="Are you sure want to delete?"
+  //     action={
+  //       <Button variant="contained" color="error" onClick={onDeleteRow}>
+  //         Delete
+  //       </Button>
+  //     }
+  //   />
+  // );
 
   const emailVerificationMapper: Record<VerificationStatusType, any> = {
     APPROVED: (
@@ -201,9 +192,8 @@ export const UserTableRow: FC<UserTableRowProps> = ({
         </TableCell>
       </TableRow>
 
-      {/* {renderQuickEditForm()} */}
-      {renderMenuActions()}
-      {renderConfirmDialog()}
+      {/* {renderMenuActions()}
+      {renderConfirmDialog()} */}
     </>
   );
 };
