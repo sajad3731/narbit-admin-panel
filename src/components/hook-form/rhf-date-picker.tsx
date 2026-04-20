@@ -18,7 +18,7 @@ type RHFDatePickerProps = DatePickerProps & {
   };
 };
 
-export function RHFDatePicker({ name, slotProps, ...other }: RHFDatePickerProps) {
+export function RHFDatePicker({ name, slotProps, format, ...other }: RHFDatePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -32,6 +32,7 @@ export function RHFDatePicker({ name, slotProps, ...other }: RHFDatePickerProps)
           onChange={(newValue) => {
             field.onChange(newValue);
           }}
+          format={format ?? 'yyyy/MM/dd'} // فرمت پیش‌فرض شمسی
           slotProps={{
             ...slotProps,
             textField: {

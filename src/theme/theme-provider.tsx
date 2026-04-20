@@ -2,6 +2,8 @@ import type { Theme, ThemeProviderProps as MuiThemeProviderProps } from '@mui/ma
 import type {} from './extend-theme-types';
 import type { ThemeOptions } from './types';
 
+import { useEffect } from 'react';
+
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider as ThemeVarsProvider } from '@mui/material/styles';
 
@@ -27,6 +29,16 @@ export function ThemeProvider({ themeOverrides, children, ...other }: ThemeProvi
     localeComponents: currentLang?.systemValue,
     themeOverrides,
   });
+
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root) return;
+    if (currentLang?.value === 'fa') {
+      root.classList.add('ss02');
+    } else {
+      root.classList.remove('ss02');
+    }
+  }, [currentLang?.value]);
 
   return (
     <ThemeVarsProvider disableTransitionOnChange theme={theme} {...other}>

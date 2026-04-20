@@ -11,16 +11,32 @@ import { useTranslate } from './use-locales';
 
 // ----------------------------------------------------------------------
 
-type LocalizationProviderProps = {
+type Props = {
   children: React.ReactNode;
 };
 
-export const LocalizationProvider: React.FC<LocalizationProviderProps> = ({ children }) => {
+export function LocalizationProvider({ children }: Props) {
   const { currentLang } = useTranslate();
   const isFarsi = currentLang.adapterLocale === 'fa';
 
   if (isFarsi) {
-    return <Provider dateAdapter={AdapterDateFnsJalali}>{children}</Provider>;
+    return (
+      <Provider
+        dateAdapter={AdapterDateFnsJalali}
+        localeText={{
+          // تنظیمات فارسی برای UI
+          cancelButtonLabel: 'لغو',
+          okButtonLabel: 'تایید',
+          clearButtonLabel: 'پاک کردن',
+          todayButtonLabel: 'امروز',
+          datePickerToolbarTitle: 'انتخاب تاریخ',
+          dateTimePickerToolbarTitle: 'انتخاب تاریخ و زمان',
+          timePickerToolbarTitle: 'انتخاب زمان',
+        }}
+      >
+        {children}
+      </Provider>
+    );
   }
 
   dayjs.locale(currentLang.adapterLocale);
@@ -30,4 +46,4 @@ export const LocalizationProvider: React.FC<LocalizationProviderProps> = ({ chil
       {children}
     </Provider>
   );
-};
+}
