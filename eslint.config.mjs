@@ -3,6 +3,8 @@ import eslintJs from '@eslint/js';
 import eslintTs from 'typescript-eslint';
 import reactPlugin from 'eslint-plugin-react';
 import importPlugin from 'eslint-plugin-import';
+import prettierPlugin from 'eslint-plugin-prettier';
+import prettierConfig from 'eslint-config-prettier';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import perfectionistPlugin from 'eslint-plugin-perfectionist';
 import unusedImportsPlugin from 'eslint-plugin-unused-imports';
@@ -73,7 +75,7 @@ const importRules = () => ({
  * from 'eslint-plugin-unused-imports'.
  */
 const unusedImportsRules = () => ({
-  'unused-imports/no-unused-imports': 1,
+  'unused-imports/no-unused-imports': 2,
   'unused-imports/no-unused-vars': [
     0,
     { vars: 'all', varsIgnorePattern: '^_', args: 'after-used', argsIgnorePattern: '^_' },
@@ -203,5 +205,12 @@ export default [
   eslintJs.configs.recommended,
   ...eslintTs.configs.recommended,
   reactPlugin.configs.flat.recommended,
+  {
+    plugins: { prettier: prettierPlugin },
+    rules: {
+      'prettier/prettier': 'error',
+    },
+  },
+  prettierConfig,
   customConfig,
 ];
