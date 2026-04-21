@@ -1,29 +1,17 @@
-// import type { FC } from 'react';
-
-// import { useTranslate } from 'src/locales';
-
-// interface TradesProps {}
-
-// export const Trades: FC<TradesProps> = () => {
-//   const { t } = useTranslate();
-
-//   return <></>;
-// };
-
 import type { TableHeadCellProps } from 'src/components/table';
 
 import { type FC } from 'react';
-import { Download } from 'lucide-react';
 
-import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
-
-import { useRouter } from 'src/routes/hooks';
+import { Paper, Table, TableBody } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { useUsers, type UseUsers } from 'src/domains/users/hooks/useUsers';
+import { type UseUsers } from 'src/domains/users/hooks/useUsers';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+
+import { SearchForm } from './components/search-form';
+import { TradesTableRow } from './components/trades-table-row';
 
 const MOCK_DATA: UseUsers = {
   rows: [
@@ -104,16 +92,7 @@ export const Trades: FC = () => {
 
   const table = useTable();
 
-  const { push } = useRouter();
-
-  const { data } = useUsers({ page: table.page, page_size: table.rowsPerPage });
-
-  console.log('data: ', data);
-
-  // TODO: need to connect into API
-  const downloadTableHandler = () => {
-    console.log('download btn clicked');
-  };
+  // const { data } = useUsers({ page: table.page, page_size: table.rowsPerPage });
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { label: t('row'), id: 'row' },
@@ -128,60 +107,48 @@ export const Trades: FC = () => {
   ];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3}>
-      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        <Typography>{t('users')}</Typography>
-        <Button
-          variant="outlined"
-          startIcon={<Download size={18} />}
-          onClick={downloadTableHandler}
-        >
-          {t('download-table')}
-        </Button>
-      </Stack>
-      <Paper
-        // TODO: need to apply "ss02" class dynamically due to cover font family changes
-        className="ss02"
-      >
-        {/* <TradesForm /> */}
-        <Scrollbar>
-          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
-            <TableHeadCustom
-              order={table.order}
-              orderBy={table.orderBy}
-              headCells={TABLE_HEAD}
-              rowCount={MOCK_DATA.rows.length}
-              numSelected={table.selected.length}
-              onSort={table.onSort}
-            />
+    <Paper
+      // TODO: need to apply "ss02" class dynamically due to cover font family changes
+      className="ss02"
+    >
+      <SearchForm />
+      <Scrollbar>
+        <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+          <TableHeadCustom
+            order={table.order}
+            orderBy={table.orderBy}
+            headCells={TABLE_HEAD}
+            rowCount={MOCK_DATA.rows.length}
+            numSelected={table.selected.length}
+            onSort={table.onSort}
+          />
 
-            <TableBody>
-              {/* {MOCK_DATA.rows.map((row, index) => (
-                <TradesTableRow
-                  rowNumber={table.page * table.rowsPerPage + index + 1}
-                  key={row.id}
-                  row={row}
-                  onRowAction={() => push(paths.users.details.replace(':id', row.id))}
-                />
-              ))} */}
+          <TableBody>
+            {MOCK_DATA.rows.map((row, index) => (
+              <TradesTableRow
+                rowNumber={table.page * table.rowsPerPage + index + 1}
+                key={row.id}
+                row={row}
+                onRowAction={() => {}}
+              />
+            ))}
 
-              {/* <TableEmptyRows
+            {/* <TableEmptyRows
             height={table.dense ? 56 : 56 + 20}
             emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
           />
 
           <TableNoData notFound={notFound} /> */}
-            </TableBody>
-          </Table>
-        </Scrollbar>
-        <TablePaginationCustom
-          page={table.page}
-          count={MOCK_DATA.rows.length}
-          rowsPerPage={table.rowsPerPage}
-          onPageChange={table.onChangePage}
-          onRowsPerPageChange={table.onChangeRowsPerPage}
-        />
-      </Paper>
-    </Stack>
+          </TableBody>
+        </Table>
+      </Scrollbar>
+      <TablePaginationCustom
+        page={table.page}
+        count={MOCK_DATA.rows.length}
+        rowsPerPage={table.rowsPerPage}
+        onPageChange={table.onChangePage}
+        onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+    </Paper>
   );
 };
