@@ -27,14 +27,18 @@ export const LevelModal: FC<LevelModalProps> = ({ userStatus, ...props }) => {
 
   const { handleSubmit } = methods;
 
-  const onSubmit = () => {};
+  const onSubmit = (e: any) => {
+    if (props.onClose) {
+      props.onClose(e ?? {}, 'escapeKeyDown');
+    }
+  };
 
   return (
     <Dialog {...props}>
       <DialogTitle>
-        {t(`modal.title.${userStatus === 'ACTIVE' ? 'user-deactivation' : 'user-activation'}`)}Set
+        {t(`modal.title.${userStatus === 'ACTIVE' ? 'user-deactivation' : 'user-activation'}`)}
       </DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ paddingTop: '10px !important' }}>
         <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
           <Stack direction="column">
             <Field.Text name="search" label={t('search')} />
@@ -49,7 +53,16 @@ export const LevelModal: FC<LevelModalProps> = ({ userStatus, ...props }) => {
           >
             {t('cancel')}
           </Button>
-          <Button variant="contained">{t('confirm')}</Button>
+          <Button
+            variant="contained"
+            onClick={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+              handleSubmit(onSubmit);
+            }}
+          >
+            {t('confirm')}
+          </Button>
         </Stack>
       </DialogActions>
     </Dialog>
