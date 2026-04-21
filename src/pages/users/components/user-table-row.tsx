@@ -1,30 +1,14 @@
 import type { FC } from 'react';
+import type { UserActivationStatusType } from 'src/api/generated/api';
 import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
-import type { VerificationStatusType, UserActivationStatusType } from 'src/api/generated/api';
 
-import { useBoolean, usePopover } from 'minimal-shared/hooks';
-import { Copy, Clock, BadgeCheck, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Copy } from 'lucide-react';
 
-import {
-  Chip,
-  Stack,
-  Button,
-  Tooltip,
-  MenuList,
-  MenuItem,
-  TableRow,
-  useTheme,
-  TableCell,
-  Typography,
-} from '@mui/material';
-
-import { RouterLink } from 'src/routes/components';
+import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { Iconify } from 'src/components/iconify';
-import { ConfirmDialog } from 'src/components/custom-dialog';
-import { CustomPopover } from 'src/components/custom-popover';
+import { EmailVerification } from 'src/components/email-verification';
 
 // ----------------------------------------------------------------------
 
@@ -32,20 +16,11 @@ type UserTableRowProps = {
   rowNumber: number;
   row: MappedUsers;
   selected?: boolean;
-  editHref: string;
   onSelectRow?: () => void;
-  onDeleteRow?: () => void;
   onRowAction?: () => void;
 };
 
-export const UserTableRow: FC<UserTableRowProps> = ({
-  rowNumber,
-  row,
-  selected,
-  editHref,
-  onRowAction,
-  onDeleteRow,
-}) => {
+export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, onRowAction }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
 
@@ -95,105 +70,91 @@ export const UserTableRow: FC<UserTableRowProps> = ({
   //   />
   // );
 
-  const emailVerificationMapper: Record<VerificationStatusType, any> = {
-    APPROVED: (
-      <Tooltip title={t('email-verification.approved')}>
-        <ShieldCheck color={theme.palette.info.main} size={18} />
-      </Tooltip>
-    ),
-    PENDING: (
-      <Tooltip title={t('email-verification.pending')}>
-        <Clock color={theme.palette.warning.main} size={18} />
-      </Tooltip>
-    ),
-    REJECTED: (
-      <Tooltip title={t('email-verification.rejected')}>
-        <AlertTriangle color={theme.palette.error.main} size={18} />
-      </Tooltip>
-    ),
-    VERIFIED: (
-      <Tooltip title={t('email-verification.verified')}>
-        <BadgeCheck color={theme.palette.success.main} size={18} />
-      </Tooltip>
-    ),
-  };
-
-  const userStatusMapper: Record<UserActivationStatusType, any> = {
+  const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
     ACTIVE: <Chip label={t('user-status.active')} variant="soft" color="success" />,
     BLOCKED: <Chip label={t('user-status.blocked')} variant="soft" color="error" />,
     INACTIVE: <Chip label={t('user-status.inactive')} variant="soft" color="warning" />,
   };
 
+  const handleCopy = (text: string) => {
+    try {
+      navigator.clipboard.writeText(text);
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+    }
+  };
+
   return (
-    <>
-      <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1}>
-        {/* ردیف */}
-        <TableCell align="center">
-          <Typography variant="body2">{rowNumber}</Typography>
-        </TableCell>
+    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+      {/* ردیف */}
+      <TableCell align="center">
+        <Typography variant="body2">{rowNumber}</Typography>
+      </TableCell>
 
-        {/* نام و نام خانوادگی */}
-        <TableCell align="center">
-          <Typography variant="body2" noWrap>
-            {row.fullName || '-'}
-          </Typography>
-        </TableCell>
+      {/* نام و نام خانوادگی */}
+      <TableCell align="center">
+        <Typography variant="body2" noWrap>
+          {row.fullName || '-'}
+        </Typography>
+      </TableCell>
 
-        {/* شماره موبایل */}
-        <TableCell align="center">
-          <Typography variant="body2" dir="ltr">
-            {row.mobile}
-          </Typography>
-        </TableCell>
+      {/* شماره موبایل */}
+      <TableCell align="center">
+        <Typography variant="body2" dir="ltr">
+          {row.mobile}
+        </Typography>
+      </TableCell>
 
-        {/* کدملی */}
-        <TableCell align="center">
-          <Typography variant="body2" dir="ltr">
-            {row.nationalCode || '-'}
-          </Typography>
-        </TableCell>
+      {/* کدملی */}
+      <TableCell align="center">
+        <Typography variant="body2" dir="ltr">
+          {row.nationalCode || '-'}
+        </Typography>
+      </TableCell>
 
-        {/* سطح کاربری */}
-        <TableCell align="center">
-          <Typography variant="body2">{t(`kyc-level.${row.level.toLocaleLowerCase()}`)}</Typography>
-        </TableCell>
+      {/* سطح کاربری */}
+      <TableCell align="center">
+        <Typography variant="body2">{t(`kyc-level.${row.level.toLocaleLowerCase()}`)}</Typography>
+      </TableCell>
 
-        {/* وضعیت کاربر */}
-        <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
+      {/* وضعیت کاربر */}
+      <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
 
-        {/* ایمیل */}
-        <TableCell align="center">
-          <Stack direction="row" alignItems="center" gap={1}>
-            {row.emailVerification && emailVerificationMapper[row.emailVerification]}
-            <Typography variant="body2" dir="ltr" noWrap>
-              {row.email || '-'}
-            </Typography>
-          </Stack>
-        </TableCell>
+      {/* ایمیل */}
+      <TableCell align="center">
+        <EmailVerification
+          email={row.email}
+          emailVerification={row.emailVerification}
+          typographyProps={{ variant: 'body2', dir: 'ltr', noWrap: true }}
+        />
+      </TableCell>
 
-        {/* تاریخ ثبت نام */}
-        <TableCell align="center">
-          <Typography variant="body2">{row.registeredAt}</Typography>
-        </TableCell>
+      {/* تاریخ ثبت نام */}
+      <TableCell align="center">
+        <Typography variant="body2">{row.registeredAt}</Typography>
+      </TableCell>
 
-        {/* عملیات */}
-        <TableCell align="center">
-          <Tooltip title={t('copy-uuid')}>
-            <Chip
-              variant="soft"
-              color="info"
-              label="UUID"
-              clickable
-              component="div"
-              onClick={onRowAction}
-              icon={<Copy size={15} color={theme.palette.info.main} />}
-            />
-          </Tooltip>
-        </TableCell>
-      </TableRow>
+      {/* عملیات */}
+      <TableCell align="center">
+        <Tooltip title={t('copy-uuid')}>
+          <Chip
+            variant="soft"
+            color="info"
+            label="UUID"
+            clickable
+            component="div"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleCopy(row.id);
+            }}
+            icon={<Copy size={15} color={theme.palette.info.main} />}
+          />
+        </Tooltip>
+      </TableCell>
+    </TableRow>
 
-      {/* {renderMenuActions()}
-      {renderConfirmDialog()} */}
-    </>
+    // {renderMenuActions()}
+    // {renderConfirmDialog()}
   );
 };
