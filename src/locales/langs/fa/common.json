@@ -38,6 +38,8 @@
   "national-card-image": "تصویر کارت ملی",
   "selfie-image": "تصویر سلفی",
   "commitment-image": "تصویر تعهدنامه",
+  "confirm": "تایید",
+  "cancel": "لغو",
   "placeholders": { "no-image": "بدون تصویر" },
   "email-verification": {
     "approved": "دریافت شده",
@@ -55,5 +57,13 @@
     "active": "فعال",
     "blocked": "مسدود",
     "inactive": "غیرفعال"
+  },
+  "modal": {
+    "title": {
+      "user-activation": "فعال‌سازی کاربر",
+      "user-deactivation": "غیرفعال‌سازی کاربر",
+      "2fa-activation": "فعال‌سازی ورود دوعاملی",
+      "2fa-deactivation": "غیرفعال‌سازی ورود دوعاملی"
+    }
   }
 }
