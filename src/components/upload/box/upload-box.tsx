@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import type { UploadProps } from '../types';
 
 import { useDropzone } from 'react-dropzone';
@@ -9,14 +10,14 @@ import { uploadClasses } from '../classes';
 
 // ----------------------------------------------------------------------
 
-export function UploadBox({
+export const UploadBox: FC<UploadProps> = ({
   sx,
   error,
   disabled,
   className,
   placeholder,
   ...dropzoneOptions
-}: UploadProps) {
+}) => {
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({
     disabled,
     ...dropzoneOptions,
@@ -38,4 +39,4 @@ export function UploadBox({
       {placeholder ?? <Iconify icon="eva:cloud-upload-fill" width={28} />}
     </UploadArea>
   );
-}
+};

@@ -5,6 +5,9 @@ import { Download } from 'lucide-react';
 
 import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
 
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
 import { useTranslate } from 'src/locales';
 import { useUsers, type UseUsers } from 'src/domains/users/hooks/useUsers';
 
@@ -93,17 +96,11 @@ const Users: FC = () => {
 
   const table = useTable();
 
+  const { push } = useRouter();
+
   const { data } = useUsers({ page: table.page, page_size: table.rowsPerPage });
 
   console.log('data: ', data);
-
-  const handleCopy = (text: string) => {
-    try {
-      navigator.clipboard.writeText(text);
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-    }
-  };
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
@@ -156,8 +153,7 @@ const Users: FC = () => {
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
                   row={row}
-                  editHref=""
-                  onRowAction={() => handleCopy(row.id)}
+                  onRowAction={() => push(paths.users.details.replace(':id', row.id))}
                 />
               ))}
 

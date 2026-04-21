@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import type { Theme, SxProps } from '@mui/material/styles';
 import type { BreadcrumbsProps } from '@mui/material/Breadcrumbs';
 import type { MoreLinksProps } from './more-links';
@@ -42,7 +43,7 @@ export type CustomBreadcrumbsProps = React.ComponentProps<'div'> & {
   slotProps?: Partial<CustomBreadcrumbsSlotProps>;
 };
 
-export function CustomBreadcrumbs({
+export const CustomBreadcrumbs: FC<CustomBreadcrumbsProps> = ({
   sx,
   action,
   backHref,
@@ -53,7 +54,7 @@ export function CustomBreadcrumbs({
   slotProps = {},
   activeLast = false,
   ...other
-}: CustomBreadcrumbsProps) {
+}) => {
   const lastLink = links[links.length - 1]?.name;
 
   const renderHeading = () => (
@@ -92,4 +93,4 @@ export function CustomBreadcrumbs({
       {!!moreLinks?.length && renderMoreLinks()}
     </BreadcrumbsRoot>
   );
-}
+};
