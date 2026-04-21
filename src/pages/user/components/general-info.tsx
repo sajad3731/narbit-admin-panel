@@ -1,12 +1,12 @@
+import type { FC, MouseEventHandler } from 'react';
 import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
 
-import { type FC } from 'react';
+import { Image } from 'lucide-react';
 
-import { Grid, Chip, Paper, Stack, Divider, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Divider, useTheme, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
 
 interface GeneralInfoProps {
@@ -15,6 +15,7 @@ interface GeneralInfoProps {
 
 export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
   const { t } = useTranslate();
+  const theme = useTheme();
 
   const userInfoRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
@@ -132,23 +133,55 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
     </Stack>
   );
 
-  // const uploadImageBox = () => <></>;
+  const uploadBtn = ({ onClick }: { onClick?: MouseEventHandler<HTMLDivElement> }) => (
+    <Stack
+      sx={{ width: '100%', height: 186, cursor: 'pointer' }}
+      direction="column"
+      rowGap={1}
+      alignItems="center"
+      justifyContent="center"
+      bgcolor={theme.palette.background.default}
+      onClick={onClick}
+    >
+      <Image style={{ opacity: 0.5 }} />
+      <Typography variant="caption" sx={{ opacity: 0.5 }}>
+        {t('placeholders.no-image')}
+      </Typography>
+    </Stack>
+  );
 
   const userImages = () => (
     <Grid container spacing={5}>
       <Grid size={{ xs: 12, lg: 6 }}>
-        <Typography variant="body1" fontWeight="bold">
-          {t('national-card-image')}
-        </Typography>
-        <UploadBox sx={{ width: '100%', height: 186 }} />
+        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
+          <Typography variant="body1" fontWeight="bold">
+            {t('national-card-image')}
+          </Typography>
+          <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
+        </Stack>
+        {uploadBtn({ onClick: () => {} })}
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>
-        <Typography>{t('selfie-image')}</Typography>
-        <UploadBox sx={{ width: '100%', height: 186 }} />
+        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
+          <Typography variant="body1" fontWeight="bold">
+            {t('selfie-image')}
+          </Typography>
+          <Chip
+            variant="soft"
+            color="error"
+            label={`${t('email-verification.rejected')}: علت رد`}
+          />
+        </Stack>
+        {uploadBtn({ onClick: () => {} })}
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>
-        <Typography>{t('commitment-image')}</Typography>
-        <UploadBox sx={{ width: '100%', height: 186 }} />
+        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
+          <Typography variant="body1" fontWeight="bold">
+            {t('commitment-image')}
+          </Typography>
+          {/* <Chip variant="soft" color="info" label={t('email-verification.verified')} /> */}
+        </Stack>
+        {uploadBtn({ onClick: () => {} })}
       </Grid>
     </Grid>
   );

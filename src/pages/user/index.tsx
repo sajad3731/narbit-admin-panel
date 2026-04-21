@@ -142,7 +142,8 @@ const User: FC = () => {
               '.MuiTabs-scrollButtons.Mui-disabled': {
                 opacity: 0.3,
               },
-              borderBottom: '0.5px dashed',
+              borderBottom: 0.5,
+              borderColor: ({ palette }) => palette.action.disabled,
               marginBottom: 3,
             }}
           >

@@ -38,6 +38,7 @@
   "national-card-image": "تصویر کارت ملی",
   "selfie-image": "تصویر سلفی",
   "commitment-image": "تصویر تعهدنامه",
+  "placeholders": { "no-image": "بدون تصویر" },
   "email-verification": {
     "approved": "دریافت شده",
     "pending": "در حال پردازش",
