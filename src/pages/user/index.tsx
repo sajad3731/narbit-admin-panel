@@ -32,6 +32,7 @@ import { useTranslate } from 'src/locales';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
+import { Trades } from './components/trades';
 import { GeneralInfo } from './components/general-info';
 
 const user: MappedUser | undefined = {
@@ -95,7 +96,7 @@ const User: FC = () => {
 
   const tabs = [
     { label: t('general-information'), content: <GeneralInfo user={user} />, icon: <IdCard /> },
-    { label: t('trades'), content: <></>, icon: <Repeat /> },
+    { label: t('trades'), content: <Trades />, icon: <Repeat /> },
     { label: t('transactions'), content: <></>, icon: <ArrowRightLeft /> },
     { label: t('wallet'), content: <></>, icon: <Wallet /> },
     { label: t('referrals'), content: <></>, icon: <Users /> },

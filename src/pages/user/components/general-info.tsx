@@ -1,21 +1,58 @@
-import type { FC, MouseEventHandler } from 'react';
 import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
 
 import { Image } from 'lucide-react';
+import { type FC, useReducer, type MouseEventHandler } from 'react';
 
-import { Grid, Chip, Paper, Stack, Divider, useTheme, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Divider, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
+import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
+
+// ----------------------------------------------------------------------------
+
+type ModalType = 'level' | 'twoFA' | 'status';
+
+type ModalState = {
+  [K in ModalType]: boolean;
+};
+
+type ModalAction =
+  | { type: 'OPEN'; modal: ModalType }
+  | { type: 'CLOSE'; modal: ModalType }
+  | { type: 'CLOSE_ALL' };
+
+const initialState: ModalState = {
+  level: false,
+  twoFA: false,
+  status: false,
+};
+
+function modalReducer(state: ModalState, action: ModalAction): ModalState {
+  switch (action.type) {
+    case 'OPEN':
+      return { ...state, [action.modal]: true };
+    case 'CLOSE':
+      return { ...state, [action.modal]: false };
+    case 'CLOSE_ALL':
+      return initialState;
+    default:
+      return state;
+  }
+}
+
+// ----------------------------------------------------------------------------
 
 interface GeneralInfoProps {
   user: MappedUser | undefined;
 }
 
 export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
+  const [modals, setModals] = useReducer(modalReducer, initialState);
   const { t } = useTranslate();
-  const theme = useTheme();
+
+  // const { updateUserKyc } = useUpdateUserKycLevel();
 
   const userInfoRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
@@ -73,7 +110,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           label={t('change-level')}
           clickable
           component="div"
-          onClick={() => {}}
+          onClick={() => setModals({ modal: 'level', type: 'OPEN' })}
         />
       </Stack>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -88,10 +125,16 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           color={
             user?.status === 'ACTIVE' ? 'info' : user?.status === 'INACTIVE' ? 'warning' : 'error'
           }
-          label={t('deactivation')}
+          label={t(
+            user?.status === 'ACTIVE'
+              ? 'deactivation'
+              : user?.status === 'INACTIVE'
+                ? 'activation'
+                : '-'
+          )}
           clickable
           component="div"
-          onClick={() => {}}
+          onClick={() => setModals({ modal: 'status', type: 'OPEN' })}
         />
       </Stack>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
@@ -103,11 +146,11 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
         </Stack>
         <Chip
           variant="soft"
-          color="info"
-          label={t('deactivation')}
+          color={user?.twoFactor === 'ACTIVE' ? 'info' : 'error'}
+          label={t(user?.status === 'ACTIVE' ? 'deactivation' : 'activation')}
           clickable
           component="div"
-          onClick={() => {}}
+          onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
         />
       </Stack>
       <Stack direction="column" rowGap={0.5}>
@@ -134,20 +177,15 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
   );
 
   const uploadBtn = ({ onClick }: { onClick?: MouseEventHandler<HTMLDivElement> }) => (
-    <Stack
-      sx={{ width: '100%', height: 186, cursor: 'pointer' }}
-      direction="column"
-      rowGap={1}
-      alignItems="center"
-      justifyContent="center"
-      bgcolor={theme.palette.background.default}
-      onClick={onClick}
-    >
-      <Image style={{ opacity: 0.5 }} />
-      <Typography variant="caption" sx={{ opacity: 0.5 }}>
-        {t('placeholders.no-image')}
-      </Typography>
-    </Stack>
+    <UploadBox
+      sx={{ width: '100%', height: 186, border: 'none' }}
+      placeholder={
+        <Stack direction="column" rowGap={1} alignItems="center" justifyContent="center">
+          <Image />
+          <Typography variant="caption">{t('placeholders.no-image')}</Typography>
+        </Stack>
+      }
+    />
   );
 
   const userImages = () => (
@@ -159,7 +197,9 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           </Typography>
           <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
         </Stack>
-        {uploadBtn({ onClick: () => {} })}
+        {uploadBtn({
+          onClick: () => {},
+        })}
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>
         <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
