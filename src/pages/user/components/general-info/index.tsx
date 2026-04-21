@@ -10,6 +10,10 @@ import { useTranslate } from 'src/locales';
 import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
 
+import { LevelModal } from './components/level-modal';
+import { TwoFAModal } from './components/twoFA-modal';
+import { StatusModal } from './components/status-modal';
+
 // ----------------------------------------------------------------------------
 
 type ModalType = 'level' | 'twoFA' | 'status';
@@ -227,16 +231,33 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
   );
 
   return (
-    <Grid container spacing={3}>
-      <Grid size={{ xs: 12, lg: 4 }}>
-        <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>
+    <>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>
+        </Grid>
+        <Grid size={{ xs: 12, lg: 8 }}>
+          <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
+        </Grid>
+        <Grid size={12}>
+          <Paper sx={{ p: 3 }}>{userImages()}</Paper>
+        </Grid>
       </Grid>
-      <Grid size={{ xs: 12, lg: 8 }}>
-        <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
-      </Grid>
-      <Grid size={12}>
-        <Paper sx={{ p: 3 }}>{userImages()}</Paper>
-      </Grid>
-    </Grid>
+      <StatusModal
+        open={modals.status}
+        onClose={() => setModals({ modal: 'status', type: 'CLOSE' })}
+        userStatus="ACTIVE"
+      />
+      <LevelModal
+        open={modals.level}
+        onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
+        userStatus="ACTIVE"
+      />
+      <TwoFAModal
+        open={modals.twoFA}
+        onClose={() => setModals({ modal: 'twoFA', type: 'CLOSE' })}
+        userStatus="ACTIVE"
+      />
+    </>
   );
 };
