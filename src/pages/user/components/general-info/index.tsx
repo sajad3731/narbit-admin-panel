@@ -11,8 +11,8 @@ import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
 
 import { LevelModal } from './components/level-modal';
-import { TwoFAModal } from './components/twoFA-modal';
-import { StatusModal } from './components/status-modal';
+// import { TwoFAModal } from './components/twoFA-modal';
+// import { StatusModal } from './components/status-modal';
 
 // ----------------------------------------------------------------------------
 
@@ -243,21 +243,21 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           <Paper sx={{ p: 3 }}>{userImages()}</Paper>
         </Grid>
       </Grid>
-      <StatusModal
+      {/* <StatusModal
         open={modals.status}
         onClose={() => setModals({ modal: 'status', type: 'CLOSE' })}
         userStatus="ACTIVE"
-      />
+      /> */}
       <LevelModal
         open={modals.level}
         onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
-        userStatus="ACTIVE"
+        userLevel={user?.level}
       />
-      <TwoFAModal
+      {/* <TwoFAModal
         open={modals.twoFA}
         onClose={() => setModals({ modal: 'twoFA', type: 'CLOSE' })}
         userStatus="ACTIVE"
-      />
+      /> */}
     </>
   );
 };
