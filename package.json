@@ -116,6 +116,7 @@
     "@types/stylis": "^4.2.7",
     "@types/turndown": "^5.0.6",
     "@typescript-eslint/parser": "^8.49.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react-swc": "^4.2.2",
     "eslint": "8.57.0",
     "eslint-config-prettier": "^10.1.8",

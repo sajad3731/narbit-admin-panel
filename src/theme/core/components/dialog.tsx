@@ -6,6 +6,7 @@ const MuiDialog: Components<Theme>['MuiDialog'] = {
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
     paper: {
+      minWidth: 300,
       variants: [
         {
           props: (props) => !props.fullScreen,

@@ -2,9 +2,9 @@ import type { FC } from 'react';
 import type { UserActivationStatusType } from 'src/api/generated/api';
 import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
 
-import { Copy } from 'lucide-react';
+import { Copy, ChevronLeft } from 'lucide-react';
 
-import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+import { Chip, Stack, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -136,21 +136,24 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
 
       {/* عملیات */}
       <TableCell align="center">
-        <Tooltip title={t('copy-uuid')}>
-          <Chip
-            variant="soft"
-            color="info"
-            label="UUID"
-            clickable
-            component="div"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleCopy(row.id);
-            }}
-            icon={<Copy size={15} color={theme.palette.info.main} />}
-          />
-        </Tooltip>
+        <Stack direction="row" alignItems="center" justifyContent="center">
+          <Tooltip title={t('copy-uuid')}>
+            <Chip
+              variant="soft"
+              color="info"
+              label="UUID"
+              clickable
+              component="div"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleCopy(row.id);
+              }}
+              icon={<Copy size={15} color={theme.palette.info.main} />}
+            />
+          </Tooltip>
+          <ChevronLeft />
+        </Stack>
       </TableCell>
     </TableRow>
 

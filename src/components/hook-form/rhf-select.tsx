@@ -6,6 +6,7 @@ import type { InputLabelProps } from '@mui/material/InputLabel';
 import type { FormControlProps } from '@mui/material/FormControl';
 import type { FormHelperTextProps } from '@mui/material/FormHelperText';
 
+import { X } from 'lucide-react';
 import { merge } from 'es-toolkit';
 import { Controller, useFormContext } from 'react-hook-form';
 
@@ -17,6 +18,7 @@ import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
+import { IconButton, InputAdornment } from '@mui/material';
 
 import { HelperText } from './help-text';
 
@@ -64,7 +66,24 @@ export function RHFSelect({
           fullWidth
           error={!!error}
           helperText={error?.message ?? helperText}
-          slotProps={merge(baseSlotProps, slotProps)}
+          slotProps={merge(baseSlotProps, {
+            inputLabel: { shrink: !!field.value },
+            input: {
+              endAdornment: field.value ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    edge="end"
+                    onClick={() => field.onChange('')}
+                    sx={{ mr: 2 }}
+                  >
+                    <X size={14} />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            },
+            ...slotProps,
+          })}
           {...other}
         >
           {children}

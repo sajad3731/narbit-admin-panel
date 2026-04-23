@@ -1,7 +1,11 @@
+import type { FormValues } from './components/form-helper';
 import type { TableHeadCellProps } from 'src/components/table';
 
 import { type FC } from 'react';
 import { Download } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { useDebounce } from 'minimal-shared/hooks';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
 
@@ -12,10 +16,12 @@ import { useTranslate } from 'src/locales';
 import { useUsers, type UseUsers } from 'src/domains/users/hooks/useUsers';
 
 import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from 'src/components/hook-form/form-provider';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
 import { SearchForm } from './components/search-form';
 import { UserTableRow } from './components/user-table-row';
+import { FormSchema, defaultValues } from './components/form-helper';
 
 const MOCK_DATA: UseUsers = {
   rows: [
@@ -98,7 +104,25 @@ const Users: FC = () => {
 
   const { push } = useRouter();
 
-  const { data } = useUsers({ page: table.page, page_size: table.rowsPerPage });
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues,
+  });
+
+  const { accountStatus, createdAt, search, userLevel } = methods.watch();
+  const debouncedSearch = useDebounce(search, 500);
+
+  const { data } = useUsers({
+    page: table.page,
+    page_size: table.rowsPerPage,
+    sort_column: table.orderBy,
+    sort_order: table.order,
+    created_at_from: createdAt,
+    created_at_to: createdAt,
+    full_name: debouncedSearch,
+    status_type: [accountStatus],
+    kyc_level_type: [userLevel],
+  });
 
   console.log('data: ', data);
 
@@ -135,7 +159,9 @@ const Users: FC = () => {
         // TODO: need to apply "ss02" class dynamically due to cover font family changes
         className="ss02"
       >
-        <SearchForm />
+        <Form methods={methods}>
+          <SearchForm />
+        </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
             <TableHeadCustom

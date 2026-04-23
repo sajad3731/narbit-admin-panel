@@ -37,7 +37,7 @@ import { GeneralInfo } from './components/general-info';
 
 const user: MappedUser | undefined = {
   id: '1',
-  fullName: 'fullName',
+  fullName: 'محمد مکی علمداری',
   mobile: 'mobile',
   nationalCode: 'nationalCode',
   level: 'ZEROTH',

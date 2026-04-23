@@ -2,6 +2,7 @@ import path from 'path';
 import checker from 'vite-plugin-checker';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 
 // ----------------------------------------------------------------------
 
@@ -9,6 +10,7 @@ const PORT = 8080;
 
 export default defineConfig({
   plugins: [
+    basicSsl(),
     react(),
     checker({
       typescript: true,

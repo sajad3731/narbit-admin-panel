@@ -40,7 +40,18 @@
   "commitment-image": "تصویر تعهدنامه",
   "confirm": "تایید",
   "cancel": "لغو",
+  "payment-currency": "ارز پرداختی",
+  "payment-amount": "مقدار پرداختی",
+  "received-currency": "ارز دریافتی",
+  "received-amount": "مقدار دریافتی",
+  "transaction-type": "نوع معامله",
+  "unit-price": "قیمت واحد",
+  "date": "تاریخ",
+  "all-markets": "همه بازارها",
+  "fee": "کارمزد",
   "placeholders": { "no-image": "بدون تصویر" },
+  "buy-": "خرید {{currency}}",
+  "sell-": "فروش {{currency}}",
   "email-verification": {
     "approved": "دریافت شده",
     "pending": "در حال پردازش",
@@ -57,6 +68,12 @@
     "active": "فعال",
     "blocked": "مسدود",
     "inactive": "غیرفعال"
+  },
+  "trade-status": {
+    "initial": "ایحاد شده",
+    "sent": "در حال انجام",
+    "complete": "موفق",
+    "incomplete": "ناموفق"
   },
   "modal": {
     "title": {

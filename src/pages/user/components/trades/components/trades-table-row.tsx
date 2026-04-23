@@ -1,20 +1,18 @@
 import type { FC } from 'react';
-import type { UserActivationStatusType } from 'src/api/generated/api';
-import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
+import type { OTCTradeStatusType } from 'src/api/generated/api';
+import type { UserOtcTradesRow } from 'src/domains/otc/hooks/useUserOtcTrades';
 
-import { Copy } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 
-import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+import { Chip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-
-import { EmailVerification } from 'src/components/email-verification';
 
 // ----------------------------------------------------------------------
 
 type TradesTableRowProps = {
   rowNumber: number;
-  row: MappedUsers;
+  row: UserOtcTradesRow;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
@@ -26,7 +24,6 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
   selected,
   onRowAction,
 }) => {
-  const theme = useTheme();
   const { t } = useTranslate('common');
 
   // const menuActions = usePopover();
@@ -75,87 +72,65 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
   //   />
   // );
 
-  const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
-    ACTIVE: <Chip label={t('user-status.active')} variant="soft" color="success" />,
-    BLOCKED: <Chip label={t('user-status.blocked')} variant="soft" color="error" />,
-    INACTIVE: <Chip label={t('user-status.inactive')} variant="soft" color="warning" />,
-  };
+  console.log(row.status);
 
-  const handleCopy = (text: string) => {
-    try {
-      navigator.clipboard.writeText(text);
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-    }
+  const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
+    INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
+    SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,
+    COMPLETED: <Chip label={t('trade-status.complete')} variant="soft" color="success" />,
+    INCOMPLETE: <Chip label={t('trade-status.incomplete')} variant="soft" color="error" />,
   };
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
-      {/* ردیف */}
+      {/* row */}
       <TableCell align="center">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
 
-      {/* نام و نام خانوادگی */}
+      {/* paymentCurrency */}
       <TableCell align="center">
         <Typography variant="body2" noWrap>
-          {row.fullName || '-'}
+          {row.paymentCurrency || '-'}
         </Typography>
       </TableCell>
 
-      {/* شماره موبایل */}
+      {/* paymentAmount*/}
       <TableCell align="center">
         <Typography variant="body2" dir="ltr">
-          {row.mobile}
+          {row.paymentAmount}
         </Typography>
       </TableCell>
 
-      {/* کدملی */}
+      {/* receivedCurrency */}
       <TableCell align="center">
         <Typography variant="body2" dir="ltr">
-          {row.nationalCode || '-'}
+          {row.receivedCurrency || '-'}
         </Typography>
       </TableCell>
 
-      {/* سطح کاربری */}
+      {/* receivedAmount */}
       <TableCell align="center">
-        <Typography variant="body2">{t(`kyc-level.${row.level.toLocaleLowerCase()}`)}</Typography>
+        <Typography variant="body2">{row.receivedAmount}</Typography>
       </TableCell>
 
-      {/* وضعیت کاربر */}
-      <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
-
-      {/* ایمیل */}
+      {/* unitPrice */}
       <TableCell align="center">
-        <EmailVerification
-          email={row.email}
-          emailVerification={row.emailVerification}
-          typographyProps={{ variant: 'body2', dir: 'ltr', noWrap: true }}
-        />
+        <Typography variant="body2">{row.unitPrice}</Typography>
       </TableCell>
 
-      {/* تاریخ ثبت نام */}
+      {/* status */}
       <TableCell align="center">
-        <Typography variant="body2">{row.registeredAt}</Typography>
+        <Typography variant="body2">{userStatusMapper[row.status]}</Typography>
       </TableCell>
 
-      {/* عملیات */}
+      {/* date */}
       <TableCell align="center">
-        <Tooltip title={t('copy-uuid')}>
-          <Chip
-            variant="soft"
-            color="info"
-            label="UUID"
-            clickable
-            component="div"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleCopy(row.id);
-            }}
-            icon={<Copy size={15} color={theme.palette.info.main} />}
-          />
-        </Tooltip>
+        <Typography variant="body2">{row.date}</Typography>
+      </TableCell>
+
+      <TableCell align="center">
+        <ChevronLeft />
       </TableCell>
     </TableRow>
 

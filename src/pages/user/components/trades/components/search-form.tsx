@@ -9,14 +9,7 @@ import { useTranslate } from 'src/locales';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import {
-  FormSchema,
-  USER_LEVEL,
-  LATEST_MOCK,
-  defaultValues,
-  ACCOUNT_STATUS,
-  type FormValues,
-} from './form-helper';
+import { FormSchema, USER_LEVEL, defaultValues, type FormValues } from './form-helper';
 
 // ----------------------------------------------------------------------
 
@@ -42,74 +35,37 @@ export const SearchForm: FC<SearchFormProps> = () => {
     <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
       <Grid
         container
-        justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'space-between' }}
+        justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
         p={2}
         gap={2}
       >
         {/* -------- Search -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
           <Field.Text name="search" label={t('search')} />
         </Grid>
 
-        {/* -------- Latest -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+        {/* -------- All Markets -------- */}
+        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
           <Field.Select
-            name="latest"
-            label={t('latest')}
+            name="all-markets"
+            label={t('all-markets')}
             slotProps={{
               select: { native: true },
-              inputLabel: { shrink: true },
             }}
           >
-            {LATEST_MOCK.map((item, index) => (
+            <option value="" style={{ display: 'none' }} />
+            {USER_LEVEL.map((item, index) => (
               <option key={`latest mock select - ${item.value + index}`} value={item.value}>
                 {item.label}
               </option>
             ))}
           </Field.Select>
         </Grid>
-
-        {/* -------- Account Status -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-          <Field.Select
-            name="accountStatus"
-            label={t('account-status')}
-            slotProps={{
-              select: { native: true },
-              inputLabel: { shrink: true },
-            }}
-          >
-            {ACCOUNT_STATUS.map((item, index) => (
-              <option key={`account status select - ${item.value + index}`} value={item.value}>
-                {t(item.label)}
-              </option>
-            ))}
-          </Field.Select>
-        </Grid>
-
-        {/* -------- User Level -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-          <Field.Select
-            name="userLevel"
-            label={t('user-level')}
-            slotProps={{
-              select: { native: true },
-              inputLabel: { shrink: true },
-            }}
-          >
-            {USER_LEVEL.map((item, index) => (
-              <option key={`account status select - ${item.value + index}`} value={item.value}>
-                {t(item.label)}
-              </option>
-            ))}
-          </Field.Select>
-        </Grid>
-
-        {/* -------- Created At -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }} className="ss02">
+        {/* -------- Date -------- */}
+        <Grid size={{ xs: 12, sm: 4, md: 3 }} className="ss02">
           <Field.DatePicker
-            name="createdAt"
-            label={t('created-at')}
+            name="date"
+            label={t('date')}
             // format="YYYY/MM/DD"
             format="yyyy/MM/dd" // یا "yyyy-MM-dd" یا هر فرمت دلخواه
             disableFuture
