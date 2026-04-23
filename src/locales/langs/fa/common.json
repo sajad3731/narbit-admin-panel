@@ -33,6 +33,7 @@
   "postal-code": "کدپستی",
   "address": "آدرس",
   "change-level": "تغییر سطح",
+  "change-level-to": "تغییر سطح به",
   "deactivation": "غیرفعال سازی",
   "activation": "فعال‌سازی",
   "national-card-image": "تصویر کارت ملی",
@@ -49,9 +50,12 @@
   "date": "تاریخ",
   "all-markets": "همه بازارها",
   "fee": "کارمزد",
-  "placeholders": { "no-image": "بدون تصویر" },
+  "upload-file": "آپلود فایل",
+  "user-current-level": "سطح کاربری فعلی",
+  "description": "توضیحات",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
+  "placeholders": { "no-image": "بدون تصویر" },
   "email-verification": {
     "approved": "دریافت شده",
     "pending": "در حال پردازش",
@@ -81,6 +85,12 @@
       "user-deactivation": "غیرفعال‌سازی کاربر",
       "2fa-activation": "فعال‌سازی ورود دوعاملی",
       "2fa-deactivation": "غیرفعال‌سازی ورود دوعاملی"
+    },
+    "warning-text": {
+      "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟",
+      "enable-2fa": "آیا از فعال‌سازی ورود دو عاملی مطمئن هستید؟",
+      "deactivation-user": "آیا از غیرفعال‌سازی این کاربر مطمئن هستید؟",
+      "activation-user": "آیا از فعال‌سازی این کاربر مطمئن هستید؟"
     }
   }
 }
