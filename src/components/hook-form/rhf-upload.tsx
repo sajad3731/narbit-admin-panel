@@ -52,7 +52,14 @@ export function RHFUploadBox({ name, ...other }: RHFUploadProps) {
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
-        <UploadBox value={field.value} error={!!error} {...other} />
+        <UploadBox
+          value={field.value}
+          error={!!error}
+          onDrop={(acceptedFiles) => {
+            field.onChange(acceptedFiles[0] ?? null);
+          }}
+          {...other}
+        />
       )}
     />
   );
