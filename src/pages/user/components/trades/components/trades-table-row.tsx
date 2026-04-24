@@ -26,52 +26,6 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  // const menuActions = usePopover();
-  // const confirmDialog = useBoolean();
-
-  // const renderMenuActions = () => (
-  //   <CustomPopover
-  //     open={menuActions.open}
-  //     anchorEl={menuActions.anchorEl}
-  //     onClose={menuActions.onClose}
-  //     slotProps={{ arrow: { placement: 'right-top' } }}
-  //   >
-  //     <MenuList>
-  //       <li>
-  //         <MenuItem component={RouterLink} href={editHref} onClick={() => menuActions.onClose()}>
-  //           <Iconify icon="solar:pen-bold" />
-  //           Edit
-  //         </MenuItem>
-  //       </li>
-
-  //       <MenuItem
-  //         onClick={() => {
-  //           confirmDialog.onTrue();
-  //           menuActions.onClose();
-  //         }}
-  //         sx={{ color: 'error.main' }}
-  //       >
-  //         <Iconify icon="solar:trash-bin-trash-bold" />
-  //         Delete
-  //       </MenuItem>
-  //     </MenuList>
-  //   </CustomPopover>
-  // );
-
-  // const renderConfirmDialog = () => (
-  //   <ConfirmDialog
-  //     open={confirmDialog.value}
-  //     onClose={confirmDialog.onFalse}
-  //     title="Delete"
-  //     content="Are you sure want to delete?"
-  //     action={
-  //       <Button variant="contained" color="error" onClick={onDeleteRow}>
-  //         Delete
-  //       </Button>
-  //     }
-  //   />
-  // );
-
   console.log(row.status);
 
   const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
@@ -120,9 +74,7 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
       </TableCell>
 
       {/* status */}
-      <TableCell align="center">
-        <Typography variant="body2">{userStatusMapper[row.status]}</Typography>
-      </TableCell>
+      <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
 
       {/* date */}
       <TableCell align="center">
@@ -133,8 +85,5 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
         <ChevronLeft />
       </TableCell>
     </TableRow>
-
-    // {renderMenuActions()}
-    // {renderConfirmDialog()}
   );
 };
