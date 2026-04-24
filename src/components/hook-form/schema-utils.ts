@@ -39,7 +39,7 @@ export const schemaUtils = {
    */
   date: (props?: { error?: SchemaErrorMessages }) =>
     z.preprocess(
-      (val) => (val === undefined ? null : val), // Process input value before validation
+      (val) => (val === undefined ? null : val),
       z.union([z.string(), z.number(), z.date(), z.null()]).check((ctx) => {
         const value = ctx.value;
 
@@ -109,21 +109,9 @@ export const schemaUtils = {
    * File
    * Apply for upload single file.
    */
-  file: (props?: { error?: string }) =>
-    z
-      .file()
-      .or(z.string())
-      .or(z.null())
-      .check((ctx) => {
-        const value = ctx.value;
-        if (!value || (typeof value === 'string' && !value.length)) {
-          ctx.issues.push({
-            code: 'custom',
-            message: props?.error ?? 'File is required!',
-            input: value,
-          });
-        }
-      }),
+  // file: () => z.instanceof(Blob).nullable().optional(),
+  file: () => z.instanceof(File).nullable().optional(),
+
   /**
    * Files
    * Apply for upload multiple files.
@@ -132,6 +120,15 @@ export const schemaUtils = {
     z
       .array(z.union([z.string(), z.file()]))
       .min(1, { error: props?.error ?? 'Files is required!' }),
+
+  /**
+   * Enum
+   * Create enum schema from TypeScript const object or enum.
+   */
+  enum: <T extends Record<string, string>>(enumObj: T) => {
+    const values = Object.values(enumObj) as [T[keyof T], ...T[keyof T][]];
+    return z.enum(values);
+  },
 };
 
 // ----------------------------------------------------------------------

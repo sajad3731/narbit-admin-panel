@@ -3,7 +3,7 @@ import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
 import { Image } from 'lucide-react';
 import { type FC, useReducer, type MouseEventHandler } from 'react';
 
-import { Grid, Chip, Paper, Stack, Divider, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Button, Divider, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -11,6 +11,8 @@ import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
 
 import { LevelModal } from './components/level-modal';
+import { StatusModal } from './components/status-modal';
+import { DisableTwoFAModal } from './components/disable-twoFA-modal';
 // import { TwoFAModal } from './components/twoFA-modal';
 // import { StatusModal } from './components/status-modal';
 
@@ -49,14 +51,12 @@ function modalReducer(state: ModalState, action: ModalAction): ModalState {
 // ----------------------------------------------------------------------------
 
 interface GeneralInfoProps {
-  user: MappedUser | undefined;
+  user: MappedUser;
 }
 
 export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
   const [modals, setModals] = useReducer(modalReducer, initialState);
   const { t } = useTranslate();
-
-  // const { updateUserKyc } = useUpdateUserKycLevel();
 
   const userInfoRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
@@ -108,14 +108,13 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
             {t(`kyc-level.${user?.level.toLocaleLowerCase()}`)}
           </Typography>
         </Stack>
-        <Chip
+        <Button
           variant="soft"
           color="info"
-          label={t('change-level')}
-          clickable
-          component="div"
           onClick={() => setModals({ modal: 'level', type: 'OPEN' })}
-        />
+        >
+          {t('change-level')}
+        </Button>
       </Stack>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="column" rowGap={0.5}>
@@ -124,22 +123,13 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
             {t(`user-status.${user?.status.toLocaleLowerCase()}`)}
           </Typography>
         </Stack>
-        <Chip
+        <Button
           variant="soft"
-          color={
-            user?.status === 'ACTIVE' ? 'info' : user?.status === 'INACTIVE' ? 'warning' : 'error'
-          }
-          label={t(
-            user?.status === 'ACTIVE'
-              ? 'deactivation'
-              : user?.status === 'INACTIVE'
-                ? 'activation'
-                : '-'
-          )}
-          clickable
-          component="div"
+          color="info"
           onClick={() => setModals({ modal: 'status', type: 'OPEN' })}
-        />
+        >
+          {t('change-status')}
+        </Button>
       </Stack>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="column" rowGap={0.5}>
@@ -148,14 +138,15 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
             {t(`user-status.${user?.twoFactor?.toLocaleLowerCase()}`)}
           </Typography>
         </Stack>
-        <Chip
-          variant="soft"
-          color={user?.twoFactor === 'ACTIVE' ? 'info' : 'error'}
-          label={t(user?.status === 'ACTIVE' ? 'deactivation' : 'activation')}
-          clickable
-          component="div"
-          onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
-        />
+        {user?.twoFactor === 'ACTIVE' && (
+          <Button
+            variant="soft"
+            color="error"
+            onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
+          >
+            {t('deactivation')}
+          </Button>
+        )}
       </Stack>
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('30day-trading-volume')}</Typography>
@@ -243,21 +234,23 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           <Paper sx={{ p: 3 }}>{userImages()}</Paper>
         </Grid>
       </Grid>
-      {/* <StatusModal
+      <StatusModal
         open={modals.status}
         onClose={() => setModals({ modal: 'status', type: 'CLOSE' })}
-        userStatus="ACTIVE"
-      /> */}
+        userStatus={user?.status}
+        userId={user.id}
+      />
       <LevelModal
         open={modals.level}
         onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
         userLevel={user?.level}
+        userId={user.id}
       />
-      {/* <TwoFAModal
-        open={modals.twoFA}
+      <DisableTwoFAModal
+        open={modals.twoFA && user.twoFactor === 'ACTIVE'}
         onClose={() => setModals({ modal: 'twoFA', type: 'CLOSE' })}
-        userStatus="ACTIVE"
-      /> */}
+        userId={user.id}
+      />
     </>
   );
 };

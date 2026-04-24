@@ -1,13 +1,15 @@
+import type { KYCLevelType } from 'src/api/generated/api';
+
 export interface MappedUserLevelInput {
-  userId: string;
-  levelType: string;
+  id: string;
+  level: KYCLevelType;
   desc: string;
-  file?: Blob | null;
+  file?: File | null;
 }
 
 export const mapUserLevelInput = (input: MappedUserLevelInput) => ({
-  userUuid: input.userId,
-  kyc_level_type: input.levelType,
+  userUuid: input.id,
+  kyc_level_type: input.level,
   description: input.desc,
   file: input.file,
 });

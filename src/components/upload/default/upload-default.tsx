@@ -3,12 +3,10 @@ import type { UploadProps } from '../types';
 import { useDropzone } from 'react-dropzone';
 import { mergeClasses } from 'minimal-shared/utils';
 
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import FormHelperText from '@mui/material/FormHelperText';
-import CircularProgress from '@mui/material/CircularProgress';
+import { Box, Button, FormHelperText, CircularProgress } from '@mui/material';
 
-import { UploadIllustration } from 'src/assets/illustrations';
+import { useTranslate } from 'src/locales';
+import UploadIllustration from 'src/assets/illustrations/upload-illustration';
 
 import { Iconify } from '../../iconify';
 import { uploadClasses } from '../classes';
@@ -37,6 +35,7 @@ export function Upload({
   previewOrientation = 'horizontal',
   ...dropzoneOptions
 }: UploadProps) {
+  const { t } = useTranslate('common');
   const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
     multiple,
     disabled,
@@ -49,14 +48,18 @@ export function Upload({
   const showFilesRejected = !hideFilesRejected && fileRejections.length > 0;
 
   const renderPlaceholder = () => (
+    // <Stack direction="column" alignItems="center" justifyContent="center" gap={0.5}>
+    //   <CloudUpload />
+    //   <Typography variant="button">{t('upload-file')}</Typography>
+    // </Stack>
     <PlaceholderContainer className={uploadClasses.placeholder.root}>
       <UploadIllustration hideBackground sx={{ width: 200 }} />
       <div className={uploadClasses.placeholder.content}>
-        <div className={uploadClasses.placeholder.title}>
+        {/* <div className={uploadClasses.placeholder.title}>
           {multiple ? 'Drop or select files' : 'Drop or select a file'}
-        </div>
+        </div> */}
         <div className={uploadClasses.placeholder.description}>
-          {multiple ? 'Drag files here' : 'Drag a file here'}, or <span>browse</span> your device.
+          {t(`upload-${multiple ? 'files' : 'file'}-placeholder`)}
         </div>
       </div>
     </PlaceholderContainer>
@@ -90,7 +93,7 @@ export function Upload({
           <Box sx={{ gap: 1.5, display: 'flex', justifyContent: 'flex-end' }}>
             {onRemoveAll && (
               <Button size="small" variant="outlined" color="inherit" onClick={onRemoveAll}>
-                Remove All
+                {t('remove-all')}
               </Button>
             )}
             {onUpload && (
@@ -102,7 +105,7 @@ export function Upload({
                 loading={loading && multiple}
                 loadingPosition="start"
               >
-                {loading && multiple ? 'Uploading...' : 'Upload'}
+                {loading && multiple ? t('uploading') + '...' : t('upload')}
               </Button>
             )}
           </Box>

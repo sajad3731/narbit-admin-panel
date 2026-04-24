@@ -1,17 +1,15 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { LevelFormSchemaType } from './schema';
 import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
+import type { MappedUserLevelInput } from 'src/domains/users/mappers/update-level.mapper';
 
 import { useForm } from 'react-hook-form';
-import { CloudUpload } from 'lucide-react';
+import { type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
   Stack,
   Dialog,
   Button,
-  Typography,
   DialogTitle,
   DialogActions,
   DialogContent,
@@ -20,34 +18,40 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { KYCLevelType } from 'src/api/generated/api';
+import { useUpdateLevel } from 'src/domains/users/hooks/useUpdateLevel';
 
 import { Form, Field } from 'src/components/hook-form';
-import { ShowSelectedFile } from 'src/components/show-selected-file';
 
 import { levelFormSchema, levelDefaultValues } from './schema';
 
 interface LevelModalProps extends DialogProps {
+  userId: string;
   userLevel?: MappedUser['level'] | null;
 }
 
-export const LevelModal: FC<LevelModalProps> = ({ userLevel, ...props }) => {
+export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props }) => {
   const { t } = useTranslate('common');
 
-  const methods = useForm<LevelFormSchemaType>({
+  const methods = useForm<MappedUserLevelInput>({
     resolver: zodResolver(levelFormSchema),
     defaultValues: levelDefaultValues,
   });
 
-  const selectedFile = methods.watch('file');
+  useEffect(() => {
+    if (!userId || methods.watch('id')) return;
+    methods.setValue('id', userId);
+  }, [methods, userId]);
 
-  console.log('selectedFile: ', selectedFile);
+  const closeForm = () => {
+    if (!props.onClose) return;
+    props.onClose({}, 'escapeKeyDown');
+    methods.reset();
+  };
 
-  const { handleSubmit } = methods;
+  const { mutate: updateUserLevel, isPending: updateUserLevelLoading } = useUpdateLevel(closeForm);
 
-  const onSubmit = (e: LevelFormSchemaType) => {
-    if (props.onClose) {
-      props.onClose(e ?? {}, 'escapeKeyDown');
-    }
+  const onSubmit = (values: MappedUserLevelInput) => {
+    updateUserLevel(values);
   };
 
   return (
@@ -58,13 +62,14 @@ export const LevelModal: FC<LevelModalProps> = ({ userLevel, ...props }) => {
       }}
     >
       <DialogTitle>{t('change-level')}</DialogTitle>
-      <DialogContent sx={{ paddingTop: '10px !important' }}>
-        <DialogContentText variant="caption" sx={{ mb: 2 }}>
-          {t('user-current-level')}: {t(`kyc-level.${userLevel?.toLowerCase()}`) || '-'}
-        </DialogContentText>
-        <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+        <DialogContent sx={{ paddingTop: '10px !important' }}>
+          <DialogContentText component="div" variant="caption" sx={{ mb: 2 }}>
+            {t('user-current-level')}: {t(`kyc-level.${userLevel?.toLowerCase()}`) || '-'}
+          </DialogContentText>
           <Stack direction="column" rowGap={2}>
             <Field.Select
+              required
               name="level"
               label={t('change-level-to')}
               slotProps={{
@@ -78,53 +83,35 @@ export const LevelModal: FC<LevelModalProps> = ({ userLevel, ...props }) => {
                 </option>
               ))}
             </Field.Select>
-            <Field.Text name="description" label={t('description')} rows={3} multiline />
-            <Field.UploadBox
+            <Field.Text required name="desc" label={t('description')} rows={3} multiline />
+            <Field.Upload
               sx={{
                 width: '100%',
                 height: 106,
               }}
-              placeholder={
-                <Stack direction="column" alignItems="center" justifyContent="center" gap={0.5}>
-                  <CloudUpload />
-                  <Typography variant="button">{t('upload-file')}</Typography>
-                </Stack>
-              }
+              onDelete={() => methods.resetField('file')}
               name="file"
-              // onDelete={() => methods.setValue('file', null, { shouldValidate: true })}
             />
-            {selectedFile && (
+            {/* {selectedFile && (
               <ShowSelectedFile
-                name={(selectedFile as File).name}
-                size={(selectedFile as File).size}
-                onDelete={() => {
-                  methods.resetField('file');
-                }}
+                name={selectedFile.name}
+                size={selectedFile.size}
+                onDelete={() => methods.resetField('file')}
               />
-            )}
+            )} */}
           </Stack>
-        </Form>
-      </DialogContent>
-      <DialogActions>
-        <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
-          <Button
-            variant="outlined"
-            onClick={(e) => props.onClose && props.onClose(e, 'escapeKeyDown')}
-          >
-            {t('cancel')}
-          </Button>
-          <Button
-            variant="contained"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              handleSubmit(onSubmit);
-            }}
-          >
-            {t('confirm')}
-          </Button>
-        </Stack>
-      </DialogActions>
+        </DialogContent>
+        <DialogActions>
+          <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
+            <Button type="button" variant="outlined" onClick={closeForm}>
+              {t('cancel')}
+            </Button>
+            <Button type="submit" loading={updateUserLevelLoading} variant="contained">
+              {t('confirm')}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Form>
     </Dialog>
   );
 };

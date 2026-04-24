@@ -79,9 +79,9 @@ const User: FC = () => {
   };
 
   // TODO: need to connect into API
-  const downloadTableHandler = () => {
-    console.log('download btn clicked');
-  };
+  // const downloadTableHandler = () => {
+  //   console.log('download btn clicked');
+  // };
 
   function a11yProps(index: number) {
     return {

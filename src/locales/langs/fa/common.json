@@ -34,6 +34,9 @@
   "address": "آدرس",
   "change-level": "تغییر سطح",
   "change-level-to": "تغییر سطح به",
+  "change-user-status": "تغییر وضعیت کاربر",
+  "change-status-to": "تغییر وضعیت به",
+  "change-status": "تغییر وضعیت",
   "deactivation": "غیرفعال سازی",
   "activation": "فعال‌سازی",
   "national-card-image": "تصویر کارت ملی",
@@ -52,7 +55,13 @@
   "fee": "کارمزد",
   "upload-file": "آپلود فایل",
   "user-current-level": "سطح کاربری فعلی",
+  "user-current-status": "وضعیت کاربری فعلی",
   "description": "توضیحات",
+  "remove-all": "حذف همه",
+  "uploading": "بارگذاری",
+  "upload": "در حال بارگذاری",
+  "upload-file-placeholder": "فایل را اینجا رها کنید یا برای جستجو کلیک کنید",
+  "upload-files-placeholder": "فایل‌ها را اینجا رها کنید یا برای جستجو کلیک کنید",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
   "placeholders": { "no-image": "بدون تصویر" },
@@ -81,16 +90,10 @@
   },
   "modal": {
     "title": {
-      "user-activation": "فعال‌سازی کاربر",
-      "user-deactivation": "غیرفعال‌سازی کاربر",
-      "2fa-activation": "فعال‌سازی ورود دوعاملی",
       "2fa-deactivation": "غیرفعال‌سازی ورود دوعاملی"
     },
     "warning-text": {
-      "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟",
-      "enable-2fa": "آیا از فعال‌سازی ورود دو عاملی مطمئن هستید؟",
-      "deactivation-user": "آیا از غیرفعال‌سازی این کاربر مطمئن هستید؟",
-      "activation-user": "آیا از فعال‌سازی این کاربر مطمئن هستید؟"
+      "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟"
     }
   }
 }

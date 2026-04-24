@@ -1,54 +1,55 @@
+import type { MappedUserLevelInput } from 'src/domains/users/mappers/update-level.mapper';
+import type { MappedUserStatusInput } from 'src/domains/users/mappers/update-status.mapper';
+import type { MappedDisableTwoFA_Input } from 'src/domains/users/mappers/disable-two-fa.mapper';
+
 import z from 'zod';
 
-import { KYCLevelType } from 'src/api/generated/api';
+import { KYCLevelType, UserActivationStatusType } from 'src/api/generated/api';
 
 import { schemaUtils } from 'src/components/hook-form';
 
-export type LevelFormSchemaType = z.infer<typeof levelFormSchema>;
+// =========================== USER LEVEL ===========================//
 
 export const levelFormSchema = z.object({
-  level: z
-    .enum(['', ...Object.values(KYCLevelType)] as const, {
-      message: 'سطح نامعتبر است',
-    })
-    .optional(),
-  description: z.string(),
+  id: z.string().min(1),
+  level: schemaUtils.enum(KYCLevelType),
+  desc: z.string().min(3),
   file: schemaUtils.file(),
-});
+}) satisfies z.ZodType<MappedUserLevelInput>;
 
-export const levelDefaultValues: LevelFormSchemaType = {
-  level: '',
-  description: '',
-  file: null,
+export const levelDefaultValues: MappedUserLevelInput = {
+  id: '',
+  level: '' as any,
+  desc: '',
+  file: undefined,
 };
 
-// ==================================== //
-// export type FormSchemaType = z.infer<typeof formSchema>;
+// =========================== USER STATUS ===========================//
 
-// export const formSchema = z.object({
-//   //   email: schemaUtils.email(),
-// });
+export const statusFormSchema = z.object({
+  id: z.string(),
+  status: schemaUtils.enum(UserActivationStatusType),
+  desc: z.string().min(3),
+  file: schemaUtils.file(),
+}) satisfies z.ZodType<MappedUserStatusInput>;
 
-// export const defaultValues: FormSchemaType = {
-//   //   email: '',
-// };
-// // ==================================== //
-// export type FormSchemaType = z.infer<typeof formSchema>;
+export const statusDefaultValues: MappedUserStatusInput = {
+  id: '',
+  status: '' as any,
+  desc: '',
+  file: undefined,
+};
 
-// export const formSchema = z.object({
-//   //   email: schemaUtils.email(),
-// });
+// =========================== DISABLE TWO_FA ===========================//
 
-// export const defaultValues: FormSchemaType = {
-//   //   email: '',
-// };
-// // ==================================== //
-// export type FormSchemaType = z.infer<typeof formSchema>;
+export const disableTwoFA_FormSchema = z.object({
+  id: z.string().min(1),
+  desc: z.string().min(3),
+  file: schemaUtils.file(),
+}) satisfies z.ZodType<MappedDisableTwoFA_Input>;
 
-// export const formSchema = z.object({
-//   //   email: schemaUtils.email(),
-// });
-
-// export const defaultValues: FormSchemaType = {
-//   //   email: '',
-// };
+export const disableTwoFA_DefaultValues: MappedDisableTwoFA_Input = {
+  id: '',
+  desc: '',
+  file: undefined,
+};

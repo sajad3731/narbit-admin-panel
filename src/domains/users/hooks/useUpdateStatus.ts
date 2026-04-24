@@ -1,0 +1,14 @@
+import { useMutation } from '@tanstack/react-query';
+
+import { updateUserStatusApiV1AdminUsersUserUuidStatusPatch } from 'src/api/generated/api';
+
+import { mapUserStatusInput, type MappedUserStatusInput } from '../mappers/update-status.mapper';
+
+export const useUpdateStatus = (onSuccess?: () => void) =>
+  useMutation({
+    mutationFn: (rawData: MappedUserStatusInput) => {
+      const mappedData = mapUserStatusInput(rawData);
+      return updateUserStatusApiV1AdminUsersUserUuidStatusPatch(rawData.id, mappedData);
+    },
+    onSuccess,
+  });
