@@ -17,7 +17,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
 import { SearchForm } from './search-form';
-import { TD_TableRow } from './TD-table-row';
+import { TomanDepositTableRow } from './toman-deposit-table-row';
 import { FormSchema, defaultValues, type FormValues } from './schema';
 
 const MOCK_DATA: {
@@ -115,7 +115,7 @@ export const TomanDeposit: FC = () => {
 
           <TableBody>
             {MOCK_DATA.items.map((row, index) => (
-              <TD_TableRow
+              <TomanDepositTableRow
                 rowNumber={table.page * table.rowsPerPage + index + 1}
                 key={row.id}
                 row={row}

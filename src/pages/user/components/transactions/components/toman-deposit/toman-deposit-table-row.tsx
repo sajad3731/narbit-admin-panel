@@ -10,7 +10,7 @@ import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
-type TD_TableRowProps = {
+type TomanDepositTableRowProps = {
   rowNumber: number;
   row: UserOtcTradesRow;
   selected?: boolean;
@@ -18,7 +18,12 @@ type TD_TableRowProps = {
   onRowAction?: () => void;
 };
 
-export const TD_TableRow: FC<TD_TableRowProps> = ({ rowNumber, row, selected, onRowAction }) => {
+export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
+  rowNumber,
+  row,
+  selected,
+  onRowAction,
+}) => {
   const { t } = useTranslate('common');
 
   const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
