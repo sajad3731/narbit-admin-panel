@@ -2,7 +2,6 @@ import type { Theme, Components } from '@mui/material/styles';
 import type { ThemeOptions } from './types';
 import type { SettingsState } from 'src/components/settings';
 
-import { deepmerge } from '@mui/utils';
 import { createTheme as createMuiTheme } from '@mui/material/styles';
 
 import { mixins } from './core/mixins';
@@ -14,20 +13,17 @@ import { components } from './core/components';
 import { typography } from './core/typography';
 import { customShadows } from './core/custom-shadows';
 import { applySettingsToTheme, applySettingsToComponents } from './with-settings';
-import { lightSchemeOverrides, lightComponentOverrides } from './light-mode-tokens';
+
 // ----------------------------------------------------------------------
 
 export const baseTheme: ThemeOptions = {
   colorSchemes: {
-    light: deepmerge(
-      {
-        palette: palette.light,
-        shadows: shadows.light,
-        customShadows: customShadows.light,
-        opacity,
-      },
-      lightSchemeOverrides
-    ),
+    light: {
+      palette: palette.light,
+      shadows: shadows.light,
+      customShadows: customShadows.light,
+      opacity,
+    },
     dark: {
       palette: palette.dark,
       shadows: shadows.dark,
@@ -36,7 +32,7 @@ export const baseTheme: ThemeOptions = {
     },
   },
   mixins,
-  components: deepmerge(components, lightComponentOverrides),
+  components,
   typography,
   shape: { borderRadius: 8 },
   direction: themeConfig.direction,
@@ -56,13 +52,8 @@ export function createTheme({
   themeOverrides = {},
   localeComponents = {},
 }: CreateThemeProps = {}): Theme {
-  // Update core theme settings (colorSchemes, typography, etc.)
   const updatedCore = settingsState ? applySettingsToTheme(baseTheme, settingsState) : baseTheme;
-
-  // Update component settings (only components)
   const updatedComponents = settingsState ? applySettingsToComponents(settingsState) : {};
-
-  // Create and return the final theme
   const theme = createMuiTheme(updatedCore, updatedComponents, localeComponents, themeOverrides);
 
   return theme;

@@ -50,3 +50,95 @@ export type ThemeOptions = Omit<MuiThemeOptions, 'components'> &
  * Supports objects, arrays, and primitive types.
  */
 export type DeepPartial<T> = T extends object ? { [P in keyof T]?: DeepPartial<T[P]> } : T;
+
+declare module '@mui/material/styles' {
+  interface Palette {
+    shadow: {
+      '8%': string;
+      '12%': string;
+      '16%': string;
+      '20%': string;
+      '24%': string;
+      '48%': string;
+    };
+    components: {
+      divider: string;
+      backdrop: string;
+      avatar: {
+        color: string;
+        bgcolor: string;
+      };
+      input: {
+        filled: string;
+        underline: string;
+        outlined: string;
+      };
+      slider: {
+        'marks-color': string;
+        'rail-bgcolor': string;
+      };
+      table: {
+        'row-hover': string;
+        'row-selected': string;
+        border: string;
+      };
+      paper: {
+        outlined: string;
+        'bg-paper-blur': string;
+        'bg-default-blur': string;
+      };
+      button: {
+        outlined: string;
+      };
+      tooltip: {
+        color: string;
+        bgcolor: string;
+      };
+    };
+  }
+
+  interface PaletteOptions {
+    shadow?: {
+      '8%'?: string;
+      '12%'?: string;
+      '16%'?: string;
+      '20%'?: string;
+      '24%'?: string;
+      '48%'?: string;
+    };
+    components?: {
+      divider?: string;
+      backdrop?: string;
+      avatar?: {
+        color?: string;
+        bgcolor?: string;
+      };
+      input?: {
+        filled?: string;
+        underline?: string;
+        outlined?: string;
+      };
+      slider?: {
+        'marks-color'?: string;
+        'rail-bgcolor'?: string;
+      };
+      table?: {
+        'row-hover'?: string;
+        'row-selected'?: string;
+        border?: string;
+      };
+      paper?: {
+        outlined?: string;
+        'bg-paper-blur'?: string;
+        'bg-default-blur'?: string;
+      };
+      button?: {
+        outlined?: string;
+      };
+      tooltip?: {
+        color?: string;
+        bgcolor?: string;
+      };
+    };
+  }
+}

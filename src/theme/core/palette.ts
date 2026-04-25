@@ -6,7 +6,7 @@ import type {
 } from '@mui/material/styles';
 import type { SchemesRecord } from '../types';
 
-import { varAlpha, createPaletteChannel } from 'minimal-shared/utils';
+import { varAlpha, hexToRgbChannel, createPaletteChannel } from 'minimal-shared/utils';
 
 import { opacity } from './opacity';
 import { themeConfig } from '../theme-config';
@@ -177,4 +177,83 @@ export const colorKeys: {
 } = {
   palette: ['primary', 'secondary', 'info', 'success', 'warning', 'error'],
   common: ['black', 'white'],
+};
+
+export const paletteExtensions = {
+  // Action colors
+  action: {
+    hover: varAlpha(hexToRgbChannel(grey[500]), 0.08), // grey با 8% opacity
+    selected: varAlpha(hexToRgbChannel(grey[500]), 0.16), // grey با 16% opacity
+    focus: varAlpha(hexToRgbChannel(grey[500]), 0.24), // grey با 24% opacity
+    disabled: varAlpha(hexToRgbChannel(grey[500]), 0.8), // grey با 80% opacity
+    disabledBgcolor: varAlpha(hexToRgbChannel(grey[500]), 0.24),
+  },
+
+  // Shadow colors
+  shadow: {
+    8: varAlpha(hexToRgbChannel(grey[500]), 0.08),
+    12: varAlpha(hexToRgbChannel(grey[500]), 0.12),
+    16: varAlpha(hexToRgbChannel(grey[500]), 0.16),
+    20: varAlpha(hexToRgbChannel(grey[500]), 0.2),
+    24: varAlpha(hexToRgbChannel(grey[500]), 0.24),
+    48: varAlpha(hexToRgbChannel(grey[500]), 0.48),
+  },
+
+  // Components
+  components: {
+    divider: hexToRgbChannel(grey[200]),
+    backdrop: varAlpha(hexToRgbChannel(grey[900]), 0.48),
+    avatar: {
+      color: hexToRgbChannel(grey[500]),
+      bgcolor: hexToRgbChannel(grey[300]),
+    },
+    input: {
+      filled: varAlpha(hexToRgbChannel(grey[500]), 0.08),
+      underline: varAlpha(hexToRgbChannel(grey[500]), 0.32),
+      outlined: varAlpha(hexToRgbChannel(grey[500]), 0.2),
+    },
+    slider: {
+      marksColor: varAlpha(hexToRgbChannel(grey[500]), 0.48),
+      railBgcolor: varAlpha(hexToRgbChannel(grey[500]), 0.12),
+    },
+    table: {
+      rowHover: varAlpha(hexToRgbChannel(grey[500]), 0.08),
+      rowSelected: varAlpha(hexToRgbChannel(primary.main), 0.08),
+      border: hexToRgbChannel(grey[200]),
+    },
+    paper: {
+      outlined: varAlpha(hexToRgbChannel(grey[500]), 0.16),
+      bgPaperBlur: varAlpha(hexToRgbChannel('#FFFFFF'), 0.9),
+      bgDefaultBlur: varAlpha(hexToRgbChannel('#FFFFFF'), 0.9),
+    },
+    button: {
+      outlined: varAlpha(hexToRgbChannel(grey[500]), 0.32),
+    },
+    tooltip: {
+      color: hexToRgbChannel('#FFFFFF'),
+      bgcolor: hexToRgbChannel(grey[800]),
+    },
+  },
+
+  // Shape variants
+  shape: {
+    filled: {
+      default: {
+        color: hexToRgbChannel(grey[900]),
+        bgcolor: hexToRgbChannel(grey[200]),
+        hoverBgcolor: hexToRgbChannel('#FFFFFF'),
+      },
+      inherit: {
+        color: hexToRgbChannel('#FFFFFF'),
+        bgcolor: hexToRgbChannel(grey[900]),
+        hover: primary.dark,
+      },
+    },
+    soft: {
+      inherit: {
+        bgcolor: varAlpha(hexToRgbChannel(grey[500]), 0.16),
+        hoverBgcolor: varAlpha(hexToRgbChannel(grey[500]), 0.32),
+      },
+    },
+  },
 };
