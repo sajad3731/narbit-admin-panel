@@ -124,8 +124,6 @@ const Users: FC = () => {
     kyc_level_type: [userLevel],
   });
 
-  console.log('data: ', data);
-
   // TODO: need to connect into API
   const downloadTableHandler = () => {
     console.log('download btn clicked');

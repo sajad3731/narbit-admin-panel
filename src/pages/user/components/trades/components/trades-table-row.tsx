@@ -26,8 +26,6 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  console.log(row.status);
-
   const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
     INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
     SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,

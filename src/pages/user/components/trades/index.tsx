@@ -89,8 +89,6 @@ export const Trades: FC = () => {
     }
   );
 
-  console.log('data: ', data);
-
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
     { label: t('row'), id: 'id' },
     { label: t('payment-currency'), id: 'paymentCurrency' },
