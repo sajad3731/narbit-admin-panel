@@ -7,6 +7,9 @@ import { Tab, Tabs, Paper, useTheme, useMediaQuery } from '@mui/material';
 import { useTranslate } from 'src/locales';
 
 import { TomanDeposit } from './components/toman-deposit';
+import { TomanWithdrawal } from './components/toman-withdrawal';
+import { CryptocurrencyDeposit } from './components/cryptocurrency-deposit';
+import { CryptocurrencyWithdrawal } from './components/cryptocurrency-withdrawal';
 
 const a11yProps = (index: number) => ({
   id: `full-width-tab-${index}`,
@@ -26,9 +29,9 @@ export const Transactions: FC = () => {
 
   const tabs = [
     { label: t('toman-deposit'), content: <TomanDeposit /> },
-    { label: t('toman-withdrawal'), content: <TomanDeposit /> },
-    { label: t('cryptocurrency-deposit'), content: <TomanDeposit /> },
-    { label: t('cryptocurrency-withdrawal'), content: <TomanDeposit /> },
+    { label: t('toman-withdrawal'), content: <TomanWithdrawal /> },
+    { label: t('cryptocurrency-deposit'), content: <CryptocurrencyDeposit /> },
+    { label: t('cryptocurrency-withdrawal'), content: <CryptocurrencyWithdrawal /> },
   ];
 
   return (

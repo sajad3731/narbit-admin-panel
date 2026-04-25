@@ -1,12 +1,13 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
+import { RefreshCw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDebounce } from 'minimal-shared/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Table, TableBody } from '@mui/material';
+import { Table, Stack, Button, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
 
@@ -72,7 +73,7 @@ export const TomanDeposit: FC = () => {
   const { search, markets } = methods.watch();
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data } = useUserOtcTrades(
+  const { data, refetch } = useUserOtcTrades(
     {
       user_uuid: userId,
       page: table.page,
@@ -101,7 +102,19 @@ export const TomanDeposit: FC = () => {
 
   return (
     <>
-      <SearchForm />
+      <SearchForm
+        leftSection={
+          <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
+            <Button
+              startIcon={<RefreshCw size={16} />}
+              onClick={() => refetch()}
+              variant="outlined"
+            >
+              {t('update')}
+            </Button>
+          </Stack>
+        }
+      />
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
           <TableHeadCustom

@@ -14,11 +14,13 @@ import { FormSchema, defaultValues, type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {}
+interface SearchFormProps {
+  leftSection?: React.JSX.Element;
+}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = () => {
+export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
 
   const methods = useForm<FormValues>({
@@ -38,13 +40,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
         container
         justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
         p={2}
-        gap={2}
+        spacing={2}
       >
         {/* -------- Search -------- */}
         <Grid size={{ xs: 12, sm: 4, md: 3 }}>
           <Field.Text name="search" label={t('search')} />
         </Grid>
-
         {/* -------- All Markets -------- */}
         <Grid size={{ xs: 12, sm: 4, md: 3 }}>
           <Field.Select
@@ -73,6 +74,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
             closeOnSelect
           />
         </Grid>
+        {/* -------- Left Section -------- */}
+        <Grid size={{ xs: 12, sm: 4, md: 3 }}>{leftSection}</Grid>
       </Grid>
     </Form>
   );
