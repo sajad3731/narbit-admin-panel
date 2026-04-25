@@ -6,10 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { USER_LEVEL } from 'src/constants/selects';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { FormSchema, USER_LEVEL, defaultValues, type FormValues } from './form-helper';
+import { FormSchema, defaultValues, type FormValues } from './form-helper';
 
 // ----------------------------------------------------------------------
 

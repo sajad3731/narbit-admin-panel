@@ -47,37 +47,42 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
             alignItems="center"
             justifyContent="center"
             flexGrow={1}
-            border={0.5}
             p={2}
             rowGap={1}
             borderRadius={2}
+            bgcolor={({ palette }) => palette.background.default}
           >
             <Box>image</Box>
             <Typography variant="body2">متن</Typography>
             <Typography variant="caption">نوع معامله</Typography>
           </Stack>
-          <IconButton
-            color="black"
-            disabled
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="center"
+            borderRadius="50%"
+            width={32}
+            height={32}
             sx={{
               position: 'absolute',
               left: '50%',
               top: '50%',
               transform: 'translate(-50%,-50%)',
               zIndex: 100,
+              bgcolor: '#F4F4F5',
             }}
           >
-            <ArrowLeft />
-          </IconButton>
+            <ArrowLeft color="#71717A" size={15} />
+          </Stack>
           <Stack
             direction="column"
             alignItems="center"
             justifyContent="center"
             flexGrow={1}
-            border={0.5}
             p={2}
             rowGap={1}
             borderRadius={2}
+            bgcolor={({ palette }) => palette.background.default}
           >
             <Box>image</Box>
             <Typography variant="body2">متن</Typography>

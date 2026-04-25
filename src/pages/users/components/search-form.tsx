@@ -3,10 +3,9 @@ import type { FC } from 'react';
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { USER_LEVEL, LATEST_MOCK, ACCOUNT_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
-
-import { USER_LEVEL, LATEST_MOCK, ACCOUNT_STATUS } from './form-helper';
 
 // ----------------------------------------------------------------------
 
