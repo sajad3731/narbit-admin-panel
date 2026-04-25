@@ -34,6 +34,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { Trades } from './components/trades';
 import { GeneralInfo } from './components/general-info';
+import { Transactions } from './components/transactions';
 
 const user: MappedUser | undefined = {
   id: '1',
@@ -97,7 +98,7 @@ const User: FC = () => {
   const tabs = [
     { label: t('general-information'), content: <GeneralInfo user={user} />, icon: <IdCard /> },
     { label: t('trades'), content: <Trades />, icon: <Repeat /> },
-    { label: t('transactions'), content: <></>, icon: <ArrowRightLeft /> },
+    { label: t('transactions'), content: <Transactions />, icon: <ArrowRightLeft /> },
     { label: t('wallet'), content: <></>, icon: <Wallet /> },
     { label: t('referrals'), content: <></>, icon: <Users /> },
     { label: t('bank-accounts'), content: <></>, icon: <CreditCard /> },

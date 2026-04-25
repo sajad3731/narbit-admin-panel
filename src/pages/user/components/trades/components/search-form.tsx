@@ -10,7 +10,7 @@ import { USER_LEVEL } from 'src/constants/selects';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { FormSchema, defaultValues, type FormValues } from './form-helper';
+import { FormSchema, defaultValues, type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 

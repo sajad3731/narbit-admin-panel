@@ -1,4 +1,4 @@
-import type { FormValues } from './components/form-helper';
+import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
@@ -20,7 +20,7 @@ import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
-import { FormSchema, defaultValues } from './components/form-helper';
+import { FormSchema, defaultValues } from './components/schema';
 
 const MOCK_DATA: {
   items: MappedUserOtcTrades[];
