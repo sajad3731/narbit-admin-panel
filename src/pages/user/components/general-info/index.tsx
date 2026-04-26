@@ -1,20 +1,17 @@
 import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
 
 import { Image } from 'lucide-react';
-import { type FC, useReducer, type MouseEventHandler } from 'react';
+import { type FC, useReducer } from 'react';
 
 import { Grid, Chip, Paper, Stack, Button, Divider, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { UploadBox } from 'src/components/upload';
 import { EmailVerification } from 'src/components/email-verification';
 
 import { LevelModal } from './components/level-modal';
 import { StatusModal } from './components/status-modal';
 import { DisableTwoFAModal } from './components/disable-twoFA-modal';
-// import { TwoFAModal } from './components/twoFA-modal';
-// import { StatusModal } from './components/status-modal';
 
 // ----------------------------------------------------------------------------
 
@@ -171,16 +168,33 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
     </Stack>
   );
 
-  const uploadBtn = ({ onClick }: { onClick?: MouseEventHandler<HTMLDivElement> }) => (
-    <UploadBox
-      sx={{ width: '100%', height: 186, border: 'none' }}
-      placeholder={
-        <Stack direction="column" rowGap={1} alignItems="center" justifyContent="center">
-          <Image />
-          <Typography variant="caption">{t('placeholders.no-image')}</Typography>
-        </Stack>
-      }
-    />
+  const uploadBtn = (src?: string) => (
+    <Stack
+      direction="column"
+      rowGap={1}
+      alignItems="center"
+      justifyContent="center"
+      height={186}
+      overflow="hidden"
+      bgcolor={({ palette }) => palette.background.default}
+    >
+      {src ? (
+        <img
+          src={src}
+          style={{
+            width: '100%',
+            height: '100%',
+          }}
+        />
+      ) : (
+        <>
+          <Image style={{ opacity: '0.5' }} />
+          <Typography sx={{ opacity: '0.5' }} variant="caption" fontWeight="bold">
+            {t('placeholders.no-image')}
+          </Typography>
+        </>
+      )}
+    </Stack>
   );
 
   const userImages = () => (
@@ -192,9 +206,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           </Typography>
           <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
         </Stack>
-        {uploadBtn({
-          onClick: () => {},
-        })}
+        {uploadBtn()}
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>
         <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
@@ -207,7 +219,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
             label={`${t('email-verification.rejected')}: علت رد`}
           />
         </Stack>
-        {uploadBtn({ onClick: () => {} })}
+        {uploadBtn()}
       </Grid>
       <Grid size={{ xs: 12, lg: 6 }}>
         <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
@@ -216,7 +228,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           </Typography>
           {/* <Chip variant="soft" color="info" label={t('email-verification.verified')} /> */}
         </Stack>
-        {uploadBtn({ onClick: () => {} })}
+        {uploadBtn()}
       </Grid>
     </Grid>
   );

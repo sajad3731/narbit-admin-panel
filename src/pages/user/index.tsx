@@ -40,7 +40,7 @@ import { Transactions } from './components/transactions';
 const user: MappedUser | undefined = {
   id: '1',
   fullName: 'محمد مکی علمداری',
-  mobile: 'mobile',
+  mobile: '09120000000',
   nationalCode: 'nationalCode',
   level: 'ZEROTH',
   status: 'ACTIVE',
@@ -116,8 +116,8 @@ const User: FC = () => {
         <Paper sx={{ p: 3 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="column" gap={0.5}>
-              <Typography variant="h5">محمد مکی علمداری</Typography>
-              <Typography variant="caption">09120000000</Typography>
+              <Typography variant="h5">{user.fullName}</Typography>
+              <Typography variant="caption">{user.mobile}</Typography>
             </Stack>
             <Tooltip title={t('copy-uuid')}>
               <Chip

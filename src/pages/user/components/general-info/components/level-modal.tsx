@@ -78,7 +78,11 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             >
               <option value="" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
-                <option key={`latest mock select - ${item + index}`} value={item}>
+                <option
+                  key={`latest mock select - ${item + index}`}
+                  value={item}
+                  disabled={item === userLevel}
+                >
                   {t(`kyc-level.${item.toLowerCase()}`)}
                 </option>
               ))}
