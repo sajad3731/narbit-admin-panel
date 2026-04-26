@@ -38,28 +38,12 @@ export const schemaUtils = {
    * Apply for date pickers.
    */
   date: (props?: { error?: SchemaErrorMessages }) =>
-    z.preprocess(
-      (val) => (val === undefined ? null : val),
-      z.union([z.string(), z.number(), z.date(), z.null()]).check((ctx) => {
-        const value = ctx.value;
-
-        if (value === null || value === '') {
-          ctx.issues.push({
-            code: 'custom',
-            message: props?.error?.required ?? 'Date is required!',
-            input: value,
-          });
-          return;
-        }
-
-        if (!dayjs(value).isValid()) {
-          ctx.issues.push({
-            code: 'custom',
-            message: props?.error?.invalid ?? 'Invalid date!',
-            input: value,
-          });
-        }
-      })
+    z.union([z.string(), z.date()]).refine(
+      (val) => {
+        if (!val) return false;
+        return dayjs(val).isValid();
+      },
+      { message: props?.error?.invalid ?? 'Invalid date!' }
     ),
 
   /**
