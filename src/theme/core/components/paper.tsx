@@ -10,6 +10,7 @@ const MuiPaper: Components<Theme>['MuiPaper'] = {
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
     root: {
+      borderRadius: 16,
       backgroundImage: 'none',
       variants: [
         {

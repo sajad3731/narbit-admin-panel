@@ -110,6 +110,8 @@
   "views": "مشاهده",
   "add-new-account": "افزودن حساب جدید",
   "register-and-review": "ثبت و بررسی",
+  "person": "نفر",
+  "toman": "تومان",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",

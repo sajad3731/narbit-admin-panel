@@ -104,3 +104,32 @@ export function fData(inputValue: InputNumberValue) {
 
   return fm;
 }
+
+// ----------------------------------------------------------------------
+
+/**
+ * جداسازی سه‌رقمی اعداد (هزارگان)
+ * @param inputValue - عدد یا رشته ورودی
+ * @param decimals - تعداد ارقام اعشار (پیش‌فرض: 0)
+ * @param separator - جداکننده هزارگان (پیش‌فرض: ',' برای fa-IR)
+ * @returns رشته فرمت‌شده یا null
+ */
+export function fThousandSeparator(
+  inputValue: number | string | null | undefined,
+  decimals: number = 0,
+  separator: string = ','
+): string | null {
+  const num = processInput(inputValue);
+
+  if (num === null) return null;
+
+  // جدا کردن قسمت صحیح و اعشار
+  const fixed = num.toFixed(decimals);
+  const [integer, decimal] = fixed.split('.');
+
+  // اضافه کردن جداکننده سه‌رقمی از راست
+  const formatted = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+
+  // اگر اعشار داریم، اضافه می‌کنیم
+  return decimal ? `${formatted}.${decimal}` : formatted;
+}
