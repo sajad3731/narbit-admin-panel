@@ -88,14 +88,13 @@ export const CryptocurrencyDeposit: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
     { label: t('row'), id: 'id' },
-    { label: t('payment-currency'), id: 'paymentCurrency' },
-    { label: t('payment-amount'), id: 'paymentAmount' },
-    { label: t('received-currency'), id: 'receivedCurrency' },
-    { label: t('received-amount'), id: 'receivedAmount' },
-    { label: t('unit-price'), id: 'unitPrice' },
-    { label: t('status'), id: 'status' },
-    { label: t('date'), id: 'date' },
-    { label: '', id: '' },
+    { label: t('cryptocurrency'), id: 'paymentCurrency' },
+    { label: t('created-at'), id: 'paymentAmount' },
+    { label: t('quantity'), id: 'receivedCurrency' },
+    { label: t('network'), id: 'receivedAmount' },
+    { label: t('fee'), id: 'unitPrice' },
+    { label: t('source-address'), id: 'status' },
+    { label: t('action'), id: 'date' },
   ];
 
   return (

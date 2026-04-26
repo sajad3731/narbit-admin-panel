@@ -2,9 +2,7 @@ import type { FC } from 'react';
 import type { OTCTradeStatusType } from 'src/api/generated/api';
 import type { UserOtcTradesRow } from 'src/domains/otc/hooks/useUserOtcTrades';
 
-import { ChevronLeft } from 'lucide-react';
-
-import { Chip, TableRow, TableCell, Typography } from '@mui/material';
+import { Chip, Button, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -80,7 +78,9 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
       </TableCell>
 
       <TableCell align="center">
-        <ChevronLeft />
+        <Button variant="soft" color="info" onClick={() => {}}>
+          {t('transaction-link')}
+        </Button>
       </TableCell>
     </TableRow>
   );
