@@ -1,0 +1,11 @@
+{
+  "users": {
+    "user": {
+      "bank-account": {
+        "create": {
+          "success": "حساب با موفقیت اضافه شد."
+        }
+      }
+    }
+  }
+}
