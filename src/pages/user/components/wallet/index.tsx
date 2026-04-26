@@ -74,9 +74,9 @@ export const Wallet: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
     { label: t('row'), id: 'id' },
-    { label: t('payment-currency'), id: 'paymentCurrency' },
-    { label: t('payment-amount'), id: 'paymentAmount' },
-    { label: t('received-currency'), id: 'receivedCurrency' },
+    { label: t('cryptocurrency'), id: '' },
+    { label: t('assets'), id: '' },
+    { label: t('asset-value-in-tomans'), id: '' },
   ];
 
   return (

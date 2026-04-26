@@ -84,6 +84,8 @@
   "source-wallet": "کیف پول مبدا",
   "sheba/card-number": "شماره شبا/ کارت",
   "tracking-code": "کدرهیگری",
+  "assets": "دارایی‌ها",
+  "asset-value-in-tomans": "ارزش دارایی به تومان",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
   "cryptocurrency-withdrawal-status": {
