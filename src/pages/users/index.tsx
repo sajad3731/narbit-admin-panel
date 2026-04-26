@@ -137,7 +137,7 @@ const Users: FC = () => {
     { label: t('user-level'), id: 'user-level' },
     { label: t('account-status'), id: 'account-status' },
     { label: t('email'), id: 'email' },
-    { label: t('created-at'), id: 'created-at' },
+    { label: t('registration-date'), id: 'created-at' },
     { label: t('action'), id: 'action' },
   ];
 

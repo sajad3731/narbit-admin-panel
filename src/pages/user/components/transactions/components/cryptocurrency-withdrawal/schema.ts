@@ -1,18 +1,21 @@
 import { z } from 'zod';
 
+import { KYCLevelType } from 'src/api/generated/api';
+
+import { schemaUtils } from 'src/components/hook-form';
+
 export const FormSchema = z.object({
-  search: z.string().min(1, 'نام و نام خانوادگی الزامی است').min(3, 'حداقل ۳ کاراکتر وارد کنید'),
-  markets: z
-    .string()
-    .min(1, 'سن الزامی است')
-    .refine((val) => !Number.isNaN(Number(val)) && Number(val) > 0, {
-      message: 'سن باید عددی مثبت باشد',
-    }),
+  cryptocurrency: schemaUtils.enum(KYCLevelType),
+  network: schemaUtils.enum(KYCLevelType),
+  status: schemaUtils.enum(KYCLevelType),
+  date: schemaUtils.date(),
 });
 
 export type FormValues = z.infer<typeof FormSchema>;
 
-export const defaultValues = {
-  search: '',
-  markets: '',
+export const defaultValues: FormValues = {
+  cryptocurrency: '' as any,
+  network: '' as any,
+  status: '' as any,
+  date: '',
 };

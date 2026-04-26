@@ -2,8 +2,6 @@ import type { FC } from 'react';
 import type { OTCTradeStatusType } from 'src/api/generated/api';
 import type { UserOtcTradesRow } from 'src/domains/otc/hooks/useUserOtcTrades';
 
-import { ChevronLeft } from 'lucide-react';
-
 import { Chip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -17,6 +15,7 @@ type TomanWithdrawalTableRowProps = {
   onSelectRow?: () => void;
   onRowAction?: () => void;
 };
+
 export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
   rowNumber,
   row,
@@ -25,7 +24,7 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
+  const transactionStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
     INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
     SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,
     COMPLETED: <Chip label={t('trade-status.complete')} variant="soft" color="success" />,
@@ -39,48 +38,43 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
 
-      {/* paymentCurrency */}
+      {/* bank */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {row.paymentCurrency || '-'}
-        </Typography>
+        <Typography variant="body2">{}</Typography>
       </TableCell>
 
-      {/* paymentAmount*/}
+      {/* registration-date*/}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.paymentAmount}
-        </Typography>
+        <Typography variant="body2">{}</Typography>
       </TableCell>
 
-      {/* receivedCurrency */}
+      {/* update-date */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.receivedCurrency || '-'}
-        </Typography>
+        <Typography variant="body2">{}</Typography>
       </TableCell>
 
-      {/* receivedAmount */}
+      {/* amount */}
       <TableCell align="left">
-        <Typography variant="body2">{row.receivedAmount}</Typography>
+        <Typography variant="body2">{}</Typography>
       </TableCell>
 
-      {/* unitPrice */}
+      {/* fee */}
       <TableCell align="left">
-        <Typography variant="body2">{row.unitPrice}</Typography>
+        <Typography variant="body2">{}</Typography>
+      </TableCell>
+
+      {/* sheba/card-number */}
+      <TableCell align="left">
+        <Typography variant="body2">{}</Typography>
+      </TableCell>
+
+      {/* tracking-code */}
+      <TableCell align="left">
+        <Typography variant="body2">{}</Typography>
       </TableCell>
 
       {/* status */}
-      <TableCell align="left">{userStatusMapper[row.status]}</TableCell>
-
-      {/* date */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.date}</Typography>
-      </TableCell>
-
-      <TableCell align="left">
-        <ChevronLeft />
-      </TableCell>
+      <TableCell align="left">{transactionStatusMapper[row.status]}</TableCell>
     </TableRow>
   );
 };

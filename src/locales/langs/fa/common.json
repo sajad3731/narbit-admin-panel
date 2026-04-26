@@ -5,6 +5,8 @@
   "status": "وضعیت",
   "user-level": "سطح کاربری",
   "created-at": "تاریخ ثبت",
+  "update-date": "تاریخ بروزرسانی",
+  "registration-date": "تاریخ ثبت",
   "download": "دانلود",
   "download-table": "دانلود جدول",
   "users": "کاربران",
@@ -81,7 +83,7 @@
   "creation-date": "تاریخ ایجاد",
   "source-wallet": "کیف پول مبدا",
   "sheba/card-number": "شماره شبا/ کارت",
-  "opacity": "کدرهیگری",
+  "tracking-code": "کدرهیگری",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
   "cryptocurrency-withdrawal-status": {
@@ -129,5 +131,10 @@
     "warning-text": {
       "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟"
     }
+  },
+  "network-items": {
+    "": "",
+    "": "",
+    "": ""
   }
 }

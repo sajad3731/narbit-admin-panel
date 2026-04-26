@@ -86,7 +86,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }} className="ss02">
         <Field.DatePicker
           name="createdAt"
-          label={t('created-at')}
+          label={t('registration-date')}
           format="yyyy/MM/dd"
           disableFuture
           closeOnSelect
