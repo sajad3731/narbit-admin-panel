@@ -34,50 +34,50 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
 
       {/* paymentCurrency */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" noWrap>
           {row.paymentCurrency || '-'}
         </Typography>
       </TableCell>
 
       {/* paymentAmount*/}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.paymentAmount}
         </Typography>
       </TableCell>
 
       {/* receivedCurrency */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.receivedCurrency || '-'}
         </Typography>
       </TableCell>
 
       {/* receivedAmount */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{row.receivedAmount}</Typography>
       </TableCell>
 
       {/* unitPrice */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{row.unitPrice}</Typography>
       </TableCell>
 
       {/* status */}
-      <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
+      <TableCell align="left">{userStatusMapper[row.status]}</TableCell>
 
       {/* date */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{row.date}</Typography>
       </TableCell>
 
-      <TableCell align="center">
+      <TableCell align="left">
         <Button variant="soft" color="info" onClick={() => {}}>
           {t('transaction-link')}
         </Button>

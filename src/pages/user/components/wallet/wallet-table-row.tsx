@@ -26,26 +26,26 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
 
       {/* paymentCurrency */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" noWrap>
           {row.paymentCurrency || '-'}
         </Typography>
       </TableCell>
 
       {/* paymentAmount*/}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.paymentAmount}
         </Typography>
       </TableCell>
 
       {/* receivedCurrency */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.receivedCurrency || '-'}
         </Typography>

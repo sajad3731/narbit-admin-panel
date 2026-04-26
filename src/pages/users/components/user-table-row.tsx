@@ -87,41 +87,41 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* ردیف */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
 
       {/* نام و نام خانوادگی */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" noWrap>
           {row.fullName || '-'}
         </Typography>
       </TableCell>
 
       {/* شماره موبایل */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.mobile}
         </Typography>
       </TableCell>
 
       {/* کدملی */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.nationalCode || '-'}
         </Typography>
       </TableCell>
 
       {/* سطح کاربری */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{t(`kyc-level.${row.level.toLocaleLowerCase()}`)}</Typography>
       </TableCell>
 
       {/* وضعیت کاربر */}
-      <TableCell align="center">{userStatusMapper[row.status]}</TableCell>
+      <TableCell align="left">{userStatusMapper[row.status]}</TableCell>
 
       {/* ایمیل */}
-      <TableCell align="center">
+      <TableCell align="left">
         <EmailVerification
           email={row.email}
           emailVerification={row.emailVerification}
@@ -130,12 +130,12 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
       </TableCell>
 
       {/* تاریخ ثبت نام */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">{row.registeredAt}</Typography>
       </TableCell>
 
       {/* عملیات */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Stack direction="row" alignItems="center" justifyContent="center">
           <Tooltip title={t('copy-uuid')}>
             <Chip
