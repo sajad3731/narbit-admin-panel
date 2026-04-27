@@ -35,6 +35,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Trades } from './components/trades';
 import { Wallet } from './components/wallet';
 import { Referral } from './components/referral';
+import { Activities } from './components/activities';
 import { GeneralInfo } from './components/general-info';
 import { Transactions } from './components/transactions';
 import { BankAccounts } from './components/bank-accounts';
@@ -105,7 +106,7 @@ const User: FC = () => {
     { label: t('wallet'), content: <Wallet />, icon: <WalletIcon /> },
     { label: t('referrals'), content: <Referral />, icon: <Users /> },
     { label: t('bank-accounts'), content: <BankAccounts />, icon: <CreditCard /> },
-    { label: t('activities'), content: <></>, icon: <SquareActivity /> },
+    { label: t('activities'), content: <Activities />, icon: <SquareActivity /> },
   ];
 
   return (
