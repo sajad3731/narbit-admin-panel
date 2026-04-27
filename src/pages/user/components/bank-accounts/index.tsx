@@ -17,9 +17,9 @@ import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
-import { SearchForm } from './search-form';
-import { AddBankAccountModal } from './add-bank-account-modal';
-import { FormSchema, defaultValues, type FormValues } from './schema';
+import { SearchForm } from './table/search-form';
+import { AddBankAccountModal } from './add-account-modal';
+import { FormSchema, defaultValues, type FormValues } from './table/schema';
 
 export const BankAccounts: FC = () => {
   const [openModal, setOpenModal] = useState(false);
@@ -119,7 +119,13 @@ export const BankAccounts: FC = () => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <AddBankAccountModal open={openModal} onClose={() => setOpenModal(false)} />
+      <AddBankAccountModal
+        open={openModal}
+        onClose={() => setOpenModal(false)}
+        slotProps={{
+          paper: { sx: { width: { xs: 300, sm: 480 } } },
+        }}
+      />
     </>
   );
 };

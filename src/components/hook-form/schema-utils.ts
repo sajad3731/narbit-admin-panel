@@ -113,6 +113,45 @@ export const schemaUtils = {
     const values = Object.values(enumObj) as [T[keyof T], ...T[keyof T][]];
     return z.enum(values);
   },
+
+  /**
+   * Card Number (Iranian bank cards - 16 digits)
+   * Validates using Luhn algorithm.
+   */
+  cardNumber: (props?: { error?: SchemaErrorMessages }) =>
+    z
+      .string()
+      .min(1, { error: props?.error?.required ?? 'شماره کارت الزامی است!' })
+      .regex(/^\d{16}$/, { error: props?.error?.invalid ?? 'شماره کارت باید ۱۶ رقم باشد!' })
+      .refine(
+        (val) => {
+          let sum = 0;
+          let isEven = false;
+          for (let i = val.length - 1; i >= 0; i--) {
+            let digit = parseInt(val[i]);
+            if (isEven) {
+              digit *= 2;
+              if (digit > 9) digit -= 9;
+            }
+            sum += digit;
+            isEven = !isEven;
+          }
+          return sum % 10 === 0;
+        },
+        { error: props?.error?.invalid ?? 'شماره کارت نامعتبر است!' }
+      ),
+
+  /**
+   * Sheba (Iranian IBAN - 24 digits)
+   * Apply for sheba/IBAN input.
+   */
+  sheba: (props?: { error?: SchemaErrorMessages }) =>
+    z
+      .string()
+      .min(1, { error: props?.error?.required ?? 'شماره شبا الزامی است!' })
+      .regex(/^\d{24}$/, {
+        error: props?.error?.invalid ?? 'شماره شبا باید ۲۴ رقم داشته باشد !',
+      }),
 };
 
 // ----------------------------------------------------------------------
