@@ -67,7 +67,7 @@ const User: FC = () => {
 
   const { t } = useTranslate('common');
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   // const { id } = useParams();
   // const { data: user } = useUser(id);
 

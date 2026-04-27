@@ -38,7 +38,7 @@ export const InviteList: FC<InviteItemProps> = ({ data }) => {
       <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
         {paginatedData.map((item) => (
           <Grid container key={item.id} alignItems="center" p={2.63} spacing={2}>
-            <Grid size={{ xs: 4 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <Stack direction="row" spacing={1} alignItems="center" flex={1}>
                 <CircleUser color="#020617" strokeWidth={1} />
                 <Stack direction="column" rowGap={0.5}>
@@ -51,7 +51,7 @@ export const InviteList: FC<InviteItemProps> = ({ data }) => {
                 </Stack>
               </Stack>
             </Grid>
-            <Grid size={{ xs: 4 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <Stack spacing={0.5} alignItems="flex-end">
                 <Typography variant="caption" color="text.secondary">
                   {t('invitation-code')}
@@ -61,7 +61,7 @@ export const InviteList: FC<InviteItemProps> = ({ data }) => {
                 </Typography>
               </Stack>
             </Grid>
-            <Grid size={{ xs: 4 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <Stack spacing={0.5} alignItems="flex-end">
                 <Typography variant="caption" color="text.secondary">
                   {t('amount-received-in-tomans')}

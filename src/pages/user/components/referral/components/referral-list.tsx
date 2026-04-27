@@ -11,7 +11,7 @@ import { useTranslate } from 'src/locales';
 import { useTable } from 'src/components/table';
 
 const verticalItem = (title?: string | null, text?: string | null, badge?: any) => (
-  <Stack direction="column" rowGap={0.5}>
+  <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={0.5}>
     <Typography variant="caption" color="text.secondary">
       {title}
     </Typography>
@@ -32,10 +32,12 @@ const verticalItem = (title?: string | null, text?: string | null, badge?: any) 
 
 interface ReferralItem {
   id: string;
-  phone: string;
   code: string;
   amount: number;
-  date: string;
+  userShare: number;
+  friendShare: number;
+  isDefault: boolean;
+  persons: number;
 }
 
 interface ReferralItemProps {
@@ -59,7 +61,7 @@ export const ReferralList: FC<ReferralItemProps> = ({ data }) => {
       <Stack divider={<Divider flexItem />} alignItems="center" justifyContent="space-between">
         {paginatedData.map((item) => (
           <Stack
-            direction="row"
+            direction={{ xs: 'column', sm: 'row' }}
             width="100%"
             key={item.id}
             alignItems="center"
@@ -68,15 +70,15 @@ export const ReferralList: FC<ReferralItemProps> = ({ data }) => {
             py={2.25}
             spacing={2}
           >
-            <Stack direction="column" rowGap={2}>
+            <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={2}>
               {verticalItem(
                 t('invitation-code'),
-                'DFJDDKLM',
+                item.code,
                 <Chip variant="soft" color="success" label={t('default')} />
               )}
               {verticalItem(t('total-received-in-tomans'), fThousandSeparator('555555'))}
             </Stack>
-            <Stack direction="column" rowGap={2}>
+            <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={2}>
               <Stack direction="row" columnGap={0.8}>
                 <Users strokeWidth={1} color="#09090B" />
                 {t('people-invited-', { count: 2 })}
