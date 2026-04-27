@@ -2,6 +2,7 @@ import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
 
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
+import { varAlpha } from 'minimal-shared/utils';
 
 import { Grid, Chip, Paper, Stack, Button, Divider, Typography } from '@mui/material';
 
@@ -12,6 +13,67 @@ import { EmailVerification } from 'src/components/email-verification';
 import { LevelModal } from './components/level-modal';
 import { StatusModal } from './components/status-modal';
 import { DisableTwoFAModal } from './components/disable-twoFA-modal';
+
+// ----------------------------------------------------------------------------
+
+interface ImageBoxProps {
+  title: string;
+  src?: string;
+  verificationState?: 'verified' | 'rejected' | null;
+}
+
+const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
+  const { t } = useTranslate();
+
+  return (
+    <>
+      <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
+        <Typography variant="body1" fontWeight="bold">
+          {title}
+        </Typography>
+        {verificationState === 'verified' && (
+          <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
+        )}
+        {verificationState === 'rejected' && (
+          <Chip
+            variant="soft"
+            color="error"
+            label={`${t('email-verification.rejected')}: علت رد`}
+          />
+        )}
+      </Stack>
+      <Paper
+        sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
+      >
+        <Stack
+          direction="column"
+          rowGap={1}
+          alignItems="center"
+          justifyContent="center"
+          height={186}
+          overflow="hidden"
+        >
+          {src ? (
+            <img
+              src={src}
+              style={{
+                width: '100%',
+                height: '100%',
+              }}
+            />
+          ) : (
+            <>
+              <Image style={{ opacity: '0.5' }} />
+              <Typography sx={{ opacity: '0.5' }} variant="caption" fontWeight="bold">
+                {t('placeholders.no-image')}
+              </Typography>
+            </>
+          )}
+        </Stack>
+      </Paper>
+    </>
+  );
+};
 
 // ----------------------------------------------------------------------------
 
@@ -168,71 +230,6 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
     </Stack>
   );
 
-  const uploadBtn = (src?: string) => (
-    <Stack
-      direction="column"
-      rowGap={1}
-      alignItems="center"
-      justifyContent="center"
-      height={186}
-      overflow="hidden"
-      bgcolor={({ palette }) => palette.background.default}
-    >
-      {src ? (
-        <img
-          src={src}
-          style={{
-            width: '100%',
-            height: '100%',
-          }}
-        />
-      ) : (
-        <>
-          <Image style={{ opacity: '0.5' }} />
-          <Typography sx={{ opacity: '0.5' }} variant="caption" fontWeight="bold">
-            {t('placeholders.no-image')}
-          </Typography>
-        </>
-      )}
-    </Stack>
-  );
-
-  const userImages = () => (
-    <Grid container spacing={5}>
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="body1" fontWeight="bold">
-            {t('national-card-image')}
-          </Typography>
-          <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
-        </Stack>
-        {uploadBtn()}
-      </Grid>
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="body1" fontWeight="bold">
-            {t('selfie-image')}
-          </Typography>
-          <Chip
-            variant="soft"
-            color="error"
-            label={`${t('email-verification.rejected')}: علت رد`}
-          />
-        </Stack>
-        {uploadBtn()}
-      </Grid>
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="body1" fontWeight="bold">
-            {t('commitment-image')}
-          </Typography>
-          {/* <Chip variant="soft" color="info" label={t('email-verification.verified')} /> */}
-        </Stack>
-        {uploadBtn()}
-      </Grid>
-    </Grid>
-  );
-
   return (
     <>
       <Grid container spacing={3}>
@@ -243,7 +240,19 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
         <Grid size={12}>
-          <Paper sx={{ p: 3 }}>{userImages()}</Paper>
+          <Paper sx={{ p: 3 }}>
+            <Grid container spacing={5}>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <ImageBox title={t('national-card-image')} verificationState="verified" />
+              </Grid>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <ImageBox title={t('selfie-image')} verificationState="rejected" />
+              </Grid>
+              <Grid size={{ xs: 12, lg: 6 }}>
+                <ImageBox title={t('commitment-image')} />
+              </Grid>
+            </Grid>
+          </Paper>
         </Grid>
       </Grid>
       <StatusModal
