@@ -74,18 +74,18 @@ export const ReferralList: FC<ReferralItemProps> = ({ data }) => {
               {verticalItem(
                 t('invitation-code'),
                 item.code,
-                <Chip variant="soft" color="success" label={t('default')} />
+                item.isDefault && <Chip variant="soft" color="success" label={t('default')} />
               )}
-              {verticalItem(t('total-received-in-tomans'), fThousandSeparator('555555'))}
+              {verticalItem(t('total-received-in-tomans'), fThousandSeparator(item.amount))}
             </Stack>
             <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={2}>
               <Stack direction="row" columnGap={0.8}>
                 <Users strokeWidth={1} color="#09090B" />
-                {t('people-invited-', { count: 2 })}
+                {t('people-invited-', { count: item.persons })}
               </Stack>
               <Stack direction="row" rowGap={2}>
-                {verticalItem(t('user-share'), '80%')}
-                {verticalItem(t('friend-share'), '20%')}
+                {verticalItem(t('user-share'), `${item.userShare}%`)}
+                {verticalItem(t('friend-share'), `${item.friendShare}%`)}
               </Stack>
             </Stack>
           </Stack>
