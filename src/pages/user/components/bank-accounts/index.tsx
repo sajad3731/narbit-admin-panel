@@ -1,0 +1,125 @@
+import type { TableHeadCellProps } from 'src/components/table';
+import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { PlusCircle } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { Stack, Table, Paper, Button, TableBody } from '@mui/material';
+
+import { useParams } from 'src/routes/hooks';
+
+import { useTranslate } from 'src/locales';
+import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+
+import { Form } from 'src/components/hook-form';
+import { Scrollbar } from 'src/components/scrollbar';
+import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+
+import { SearchForm } from './search-form';
+import { AddBankAccountModal } from './add-bank-account-modal';
+import { FormSchema, defaultValues, type FormValues } from './schema';
+
+export const BankAccounts: FC = () => {
+  const [openModal, setOpenModal] = useState(false);
+  const { t } = useTranslate('common');
+
+  const { id: userId } = useParams();
+
+  const table = useTable();
+
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues,
+  });
+
+  // const { search, bank } = methods.watch();
+  // const debouncedSearch = useDebounce(search, 500);
+
+  const { data, refetch } = useUserOtcTrades(
+    {
+      user_uuid: userId,
+      page: table.page,
+      page_size: table.rowsPerPage,
+      sort_column: table.orderBy,
+      sort_order: table.order,
+      // search: debouncedSearch,
+      // bank,
+    },
+    {
+      query: {
+        enabled: Boolean(userId),
+      },
+    }
+  );
+
+  const onSubmit = (values: FormValues) => {
+    console.log('فرم معتبر است ✅', data);
+  };
+
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
+    { label: t('row'), id: 'id' },
+    { label: t('bank'), id: '' },
+    { label: t('sheba-number'), id: '' },
+    { label: t('card-number'), id: '' },
+    { label: t('account-number'), id: '' },
+    { label: t('maker'), id: '' },
+  ];
+
+  return (
+    <>
+      <Paper
+        // TODO: need to apply "ss02" class dynamically due to cover font family changes
+        className="ss02"
+      >
+        <Form methods={methods}>
+          <SearchForm
+            leftSection={
+              <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
+                <Button
+                  startIcon={<PlusCircle size={16} />}
+                  onClick={() => setOpenModal(true)}
+                  variant="text"
+                >
+                  {t('add-account')}
+                </Button>
+              </Stack>
+            }
+          />
+        </Form>
+        <Scrollbar>
+          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+            <TableHeadCustom
+              order={table.order}
+              orderBy={table.orderBy}
+              headCells={TABLE_HEAD}
+              // rowCount={MOCK_DATA.items.length}
+              numSelected={table.selected.length}
+              onSort={table.onSort}
+            />
+
+            <TableBody>
+              {/* {MOCK_DATA.items.map((row, index) => (
+              <BankAccountsTableRow
+                rowNumber={table.page * table.rowsPerPage + index + 1}
+                key={row.id}
+                row={row}
+              />
+            ))} */}
+            </TableBody>
+          </Table>
+        </Scrollbar>
+        <TablePaginationCustom
+          page={table.page}
+          count={0}
+          // count={MOCK_DATA.items.length}
+          rowsPerPage={table.rowsPerPage}
+          onPageChange={table.onChangePage}
+          onRowsPerPageChange={table.onChangeRowsPerPage}
+        />
+      </Paper>
+      <AddBankAccountModal open={openModal} onClose={() => setOpenModal(false)} />
+    </>
+  );
+};

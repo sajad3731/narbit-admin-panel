@@ -37,6 +37,7 @@ import { Wallet } from './components/wallet';
 import { Referral } from './components/referral';
 import { GeneralInfo } from './components/general-info';
 import { Transactions } from './components/transactions';
+import { BankAccounts } from './components/bank-accounts';
 
 const user: MappedUser | undefined = {
   id: '1',
@@ -103,7 +104,7 @@ const User: FC = () => {
     { label: t('transactions'), content: <Transactions />, icon: <ArrowRightLeft /> },
     { label: t('wallet'), content: <Wallet />, icon: <WalletIcon /> },
     { label: t('referrals'), content: <Referral />, icon: <Users /> },
-    { label: t('bank-accounts'), content: <></>, icon: <CreditCard /> },
+    { label: t('bank-accounts'), content: <BankAccounts />, icon: <CreditCard /> },
     { label: t('activities'), content: <></>, icon: <SquareActivity /> },
   ];
 
