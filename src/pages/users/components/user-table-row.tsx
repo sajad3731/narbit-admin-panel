@@ -24,52 +24,6 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
   const theme = useTheme();
   const { t } = useTranslate('common');
 
-  // const menuActions = usePopover();
-  // const confirmDialog = useBoolean();
-
-  // const renderMenuActions = () => (
-  //   <CustomPopover
-  //     open={menuActions.open}
-  //     anchorEl={menuActions.anchorEl}
-  //     onClose={menuActions.onClose}
-  //     slotProps={{ arrow: { placement: 'right-top' } }}
-  //   >
-  //     <MenuList>
-  //       <li>
-  //         <MenuItem component={RouterLink} href={editHref} onClick={() => menuActions.onClose()}>
-  //           <Iconify icon="solar:pen-bold" />
-  //           Edit
-  //         </MenuItem>
-  //       </li>
-
-  //       <MenuItem
-  //         onClick={() => {
-  //           confirmDialog.onTrue();
-  //           menuActions.onClose();
-  //         }}
-  //         sx={{ color: 'error.main' }}
-  //       >
-  //         <Iconify icon="solar:trash-bin-trash-bold" />
-  //         Delete
-  //       </MenuItem>
-  //     </MenuList>
-  //   </CustomPopover>
-  // );
-
-  // const renderConfirmDialog = () => (
-  //   <ConfirmDialog
-  //     open={confirmDialog.value}
-  //     onClose={confirmDialog.onFalse}
-  //     title="Delete"
-  //     content="Are you sure want to delete?"
-  //     action={
-  //       <Button variant="contained" color="error" onClick={onDeleteRow}>
-  //         Delete
-  //       </Button>
-  //     }
-  //   />
-  // );
-
   const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
     ACTIVE: <Chip label={t('user-status.active')} variant="soft" color="success" />,
     BLOCKED: <Chip label={t('user-status.blocked')} variant="soft" color="error" />,
@@ -156,8 +110,5 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
         </Stack>
       </TableCell>
     </TableRow>
-
-    // {renderMenuActions()}
-    // {renderConfirmDialog()}
   );
 };

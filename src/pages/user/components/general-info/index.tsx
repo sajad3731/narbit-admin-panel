@@ -246,7 +246,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
                 <ImageBox title={t('national-card-image')} verificationState="verified" />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('selfie-image')} verificationState="rejected" />
+                <ImageBox title={t('commitment-image')} verificationState="rejected" />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
                 <ImageBox title={t('commitment-image')} />

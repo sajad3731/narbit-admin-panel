@@ -19,16 +19,8 @@ export const UseNavData = () => {
     },
     {
       title: t('header.items.authentication'),
-      path: paths.auth.root,
+      path: paths.kyc.root,
       icon: <Iconify width={22} icon="solar:atom-bold-duotone" />,
-      children: [
-        {
-          items: [
-            { title: t('header.items.authentication'), path: paths.auth.root1 },
-            { title: t('header.items.authentication'), path: paths.auth.root2 },
-          ],
-        },
-      ],
     },
     {
       title: t('header.items.financial-management'),

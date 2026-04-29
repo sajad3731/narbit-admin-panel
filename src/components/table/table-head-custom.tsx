@@ -23,7 +23,7 @@ const visuallyHidden: CSSObject = {
 
 // ----------------------------------------------------------------------
 
-export type TableHeadCellProps<T extends string = string> = {
+export type TableHeadCellProps<T extends string | undefined = string> = {
   id: T;
   label?: string;
   width?: CSSObject['width'];

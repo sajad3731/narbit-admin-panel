@@ -19,6 +19,17 @@ export const ACCOUNT_STATUS: {
   { value: 'BLOCKED', label: 'user-status.blocked' },
 ];
 
+export const KYC_DOCUMENT_TYPE: {
+  value: string;
+  label: string;
+}[] = [
+  { value: 'PENDING', label: 'kyc-document-type.pending' },
+  { value: 'SUBMITTED', label: 'kyc-document-type.submitted' },
+  { value: 'UNDER_REVIEW', label: 'kyc-document-type.under-review' },
+  { value: 'APPROVED', label: 'kyc-document-type.approved' },
+  { value: 'REJECTED', label: 'kyc-document-type.rejected' },
+];
+
 export const LATEST_MOCK: {
   value: string;
   label: string;

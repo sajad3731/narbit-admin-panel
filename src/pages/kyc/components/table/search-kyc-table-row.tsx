@@ -1,0 +1,158 @@
+import type { FC } from 'react';
+import type { ChipProps } from '@mui/material';
+import type { KYCRequestStatusType } from 'src/api/generated/api';
+import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+
+import { Copy } from 'lucide-react';
+
+import {
+  Chip,
+  Stack,
+  Button,
+  Tooltip,
+  TableRow,
+  useTheme,
+  TableCell,
+  Typography,
+} from '@mui/material';
+
+import { useTranslate } from 'src/locales';
+
+// ----------------------------------------------------------------------
+
+type SearchKycTableRowProps = {
+  rowNumber: number;
+  row: MappedSearchKyc;
+  selected?: boolean;
+  onSelectRow?: () => void;
+  onRowAction?: () => void;
+  nationalCardStatus?: KYCRequestStatusType | null;
+  commitmentStatus?: KYCRequestStatusType | null;
+};
+
+export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
+  rowNumber,
+  row,
+  selected,
+  onRowAction,
+  nationalCardStatus,
+  commitmentStatus,
+}) => {
+  const theme = useTheme();
+  const { t } = useTranslate('common');
+
+  const handleCopy = (text: string) => {
+    try {
+      navigator.clipboard.writeText(text);
+    } catch (err) {
+      console.error('Failed to copy: ', err);
+    }
+  };
+
+  const documentsStatusMapper: Record<
+    KYCRequestStatusType,
+    { color: ChipProps['color']; label: string }
+  > = {
+    APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
+    PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
+    REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
+    SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
+    UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
+  };
+
+  const uuidBtnRender = () => (
+    <Tooltip title={t('copy-uuid')}>
+      <Button
+        size="small"
+        sx={{ padding: 0, fontWeight: 'medium' }}
+        variant="soft"
+        color="info"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleCopy(row.id);
+        }}
+        startIcon={<Copy size={15} color={theme.palette.info.main} />}
+      >
+        UUID
+      </Button>
+    </Tooltip>
+  );
+
+  return (
+    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+      {/* ردیف */}
+      <TableCell align="left">
+        <Typography variant="body2">{rowNumber}</Typography>
+      </TableCell>
+      {/* نام و نام خانوادگی */}
+      <TableCell align="left">
+        <Typography variant="body2" noWrap />
+      </TableCell>
+      {/* شماره موبایل */}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr" />
+      </TableCell>
+      {/* کدملی */}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr" />
+      </TableCell>
+      {/* تاریخ درخواست */}
+      <TableCell align="left">
+        <Typography variant="body2" />
+      </TableCell>
+      {/* عملیات */}
+      {!nationalCardStatus && !commitmentStatus ? (
+        <TableCell>
+          <Stack direction="row" alignItems="center" justifyContent="end" gap={0.5}>
+            <Button
+              size="small"
+              sx={{ padding: 0, fontWeight: 'medium' }}
+              variant="soft"
+              color="info"
+            >
+              {t('national-card')}
+            </Button>
+            <Button
+              size="small"
+              sx={{ padding: 0, fontWeight: 'medium' }}
+              variant="soft"
+              color="info"
+            >
+              {t('commitment')}
+            </Button>
+            {uuidBtnRender()}
+            <Button size="small" sx={{ padding: '0 8px' }} variant="contained">
+              {t('authentication-verification')}
+            </Button>
+          </Stack>
+        </TableCell>
+      ) : (
+        <>
+          {/* تصویر کارت ملی */}
+          <TableCell align="left">
+            {nationalCardStatus && (
+              <Chip
+                variant="soft"
+                color={documentsStatusMapper[nationalCardStatus].color}
+                label={documentsStatusMapper[nationalCardStatus].label}
+              />
+            )}
+          </TableCell>
+          {/* تصویر تعهدنامه */}
+          <TableCell align="left">
+            {commitmentStatus && (
+              <Chip
+                variant="soft"
+                color={documentsStatusMapper[commitmentStatus].color}
+                label={documentsStatusMapper[commitmentStatus].label}
+              />
+            )}
+          </TableCell>
+          {/* عملیات */}
+          <TableCell>{uuidBtnRender()}</TableCell>
+        </>
+      )}
+    </TableRow>
+  );
+};

@@ -1,10 +1,10 @@
-import type { FormValues } from './components/form-helper';
+import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
 
 import { type FC } from 'react';
 import { Download } from 'lucide-react';
-import { useForm } from 'react-hook-form';
 import { useDebounce } from 'minimal-shared/hooks';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
@@ -21,7 +21,7 @@ import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components
 
 import { SearchForm } from './components/search-form';
 import { UserTableRow } from './components/user-table-row';
-import { FormSchema, defaultValues } from './components/form-helper';
+import { FormSchema, defaultValues } from './components/schema';
 
 const MOCK_DATA: UseUsers = {
   rows: [
@@ -109,7 +109,10 @@ const Users: FC = () => {
     defaultValues,
   });
 
-  const { accountStatus, createdAt, search, userLevel } = methods.watch();
+  const search = useWatch({ control: methods.control, name: 'search' });
+  const accountStatus = useWatch({ control: methods.control, name: 'accountStatus' });
+  const createdAt = useWatch({ control: methods.control, name: 'createdAt' });
+  const userLevel = useWatch({ control: methods.control, name: 'userLevel' });
   const debouncedSearch = useDebounce(search, 500);
 
   const { data } = useUsers({
@@ -142,9 +145,9 @@ const Users: FC = () => {
   ];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3}>
+    <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        <Typography>{t('users')}</Typography>
+        <Typography variant="h4">{t('users')}</Typography>
         <Button
           variant="outlined"
           startIcon={<Download size={18} />}

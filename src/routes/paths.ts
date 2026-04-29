@@ -1,5 +1,5 @@
 const ROOTS = {
-  AUTHENTICATION: '/authentication',
+  KYC: '/authentication',
   USERS: '/users',
   FINANCIAL: '/financial',
   FEATURES: '/features',
@@ -16,11 +16,11 @@ export const paths = {
     root: `${ROOTS.USERS}`,
     details: `${ROOTS.USERS}/:id`,
   },
-  // AUTHENTICATION
-  auth: {
-    root: `${ROOTS.AUTHENTICATION}`,
-    root1: `${ROOTS.AUTHENTICATION}/1`,
-    root2: `${ROOTS.AUTHENTICATION}/2`,
+  // KYC
+  kyc: {
+    root: `${ROOTS.KYC}`,
+    root1: `${ROOTS.KYC}/1`,
+    root2: `${ROOTS.KYC}/2`,
   },
   // FINANCIAL
   financial: {
