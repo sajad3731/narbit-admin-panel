@@ -23,8 +23,8 @@ const visuallyHidden: CSSObject = {
 
 // ----------------------------------------------------------------------
 
-export type TableHeadCellProps<T extends string | undefined = string> = {
-  id: T;
+export type TableHeadCellProps<T extends string | undefined | null = string> = {
+  id?: T | null | undefined;
   label?: string;
   width?: CSSObject['width'];
   align?: 'left' | 'center' | 'right';
@@ -88,7 +88,10 @@ export function TableHeadCustom({
                 hideSortIcon
                 active={orderBy === headCell.id}
                 direction={orderBy === headCell.id ? order : 'asc'}
-                onClick={() => onSort(headCell.id)}
+                onClick={() => {
+                  if (!headCell.id) return;
+                  onSort(headCell.id);
+                }}
               >
                 {headCell.label}
 

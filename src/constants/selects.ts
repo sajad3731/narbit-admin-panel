@@ -6,8 +6,8 @@ export const USER_LEVEL: {
 }[] = [
   { value: 'ZEROTH', label: 'kyc-level.zeroth' },
   { value: 'BASIC', label: 'kyc-level.basic' },
-  { value: 'FIRST', label: 'kyc-level.first' },
-  { value: 'SECOND', label: 'kyc-level.second' },
+  { value: 'ONE', label: 'kyc-level.one' },
+  { value: 'TWO', label: 'kyc-level.two' },
 ];
 
 export const ACCOUNT_STATUS: {

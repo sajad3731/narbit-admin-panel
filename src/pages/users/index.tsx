@@ -50,7 +50,7 @@ const MOCK_DATA: UseUsers = {
     {
       id: '3',
       status: 'INACTIVE',
-      level: 'FIRST',
+      level: 'BASIC',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',
@@ -61,7 +61,7 @@ const MOCK_DATA: UseUsers = {
     {
       id: '4',
       status: 'ACTIVE',
-      level: 'SECOND',
+      level: 'ONE',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',
@@ -72,7 +72,7 @@ const MOCK_DATA: UseUsers = {
     {
       id: '5',
       status: 'ACTIVE',
-      level: 'BASIC',
+      level: 'TWO',
       fullName: 'fullName',
       mobile: '09123456789',
       nationalCode: '0123456789',

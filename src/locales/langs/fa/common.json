@@ -163,8 +163,8 @@
   "kyc-level": {
     "zeroth": "سطح صفر",
     "basic": "سطح پایه",
-    "first": "سطح یک",
-    "second": "سطح دو"
+    "one": "سطح یک",
+    "two": "سطح دو"
   },
   "user-status": {
     "active": "فعال",

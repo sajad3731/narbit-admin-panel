@@ -139,7 +139,7 @@ const KYC: FC = () => {
       { type: 'national_id', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
       { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
     ],
-    defaultField: 'requestStatus',
+    defaultField: 'nationalCode',
   });
 
   const { data, isPending } = useSearchKyc({
@@ -151,8 +151,8 @@ const KYC: FC = () => {
     [detectedSearch.key]: detectedSearch.value,
   });
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc | undefined>[] = [
-    { label: t('row'), id: 'row' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = [
+    { label: t('row') },
     { label: t('full-name'), id: 'fullName' },
     { label: t('phone-number'), id: 'phone' },
     { label: t('national-code'), id: 'nationalCode' },
@@ -163,7 +163,7 @@ const KYC: FC = () => {
           { label: t('commitment-image'), id: '' },
         ]
       : ([] as any)),
-    { label: t('action'), id: '', align: 'center' },
+    { label: t('action'), align: 'center' },
   ];
 
   // =============== TABs =============== //
