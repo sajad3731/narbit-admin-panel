@@ -7,8 +7,6 @@ import { USER_LEVEL } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
-import { type FormValues } from './schema';
-
 // ----------------------------------------------------------------------
 
 interface SearchFormProps {
@@ -20,10 +18,6 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
 
-  const onSubmit = (data: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
-
   return (
     <Grid
       container
@@ -32,11 +26,11 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
       spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
         <Field.Text name="search" label={t('search')} />
       </Grid>
       {/* -------- Bank -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
         <Field.Select
           name="bank"
           label={t('bank')}
@@ -52,10 +46,9 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
           ))}
         </Field.Select>
       </Grid>
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }} />
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }} />
+      <Grid size={{ md: 3 }} display={{ xs: 'none', md: 'inline-grid' }} />
       {/* -------- Left Section -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>{leftSection}</Grid>
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>{leftSection}</Grid>
     </Grid>
   );
 };

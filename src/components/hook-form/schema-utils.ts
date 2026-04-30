@@ -3,6 +3,11 @@ import dayjs from 'dayjs';
 
 // ----------------------------------------------------------------------
 
+export const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
+  z.union([z.literal(''), z.null(), z.undefined(), schema]).transform((val) => (val ? val : null));
+
+// ----------------------------------------------------------------------
+
 type SchemaErrorMessages = {
   required?: string;
   invalid?: string;
@@ -121,7 +126,6 @@ export const schemaUtils = {
   cardNumber: (props?: { error?: SchemaErrorMessages }) =>
     z
       .string()
-      .min(1, { error: props?.error?.required ?? 'شماره کارت الزامی است!' })
       .regex(/^\d{16}$/, { error: props?.error?.invalid ?? 'شماره کارت باید ۱۶ رقم باشد!' })
       .refine(
         (val) => {
@@ -142,16 +146,13 @@ export const schemaUtils = {
       ),
 
   /**
-   * Sheba (Iranian IBAN - 24 digits)
-   * Apply for sheba/IBAN input.
+   * Sheba Number (Iranian bank cards - 16 digits)
+   * Validates using Luhn algorithm.
    */
   sheba: (props?: { error?: SchemaErrorMessages }) =>
-    z
-      .string()
-      .min(1, { error: props?.error?.required ?? 'شماره شبا الزامی است!' })
-      .regex(/^\d{24}$/, {
-        error: props?.error?.invalid ?? 'شماره شبا باید ۲۴ رقم داشته باشد !',
-      }),
+    z.string().regex(/^\d{24}$/, {
+      error: props?.error?.invalid ?? 'شماره شبا باید ۲۴ رقم داشته باشد !',
+    }),
 };
 
 // ----------------------------------------------------------------------

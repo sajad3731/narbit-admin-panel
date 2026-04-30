@@ -73,9 +73,9 @@ export function TableHeadCustom({
           </TableCell>
         )}
 
-        {headCells.map((headCell) => (
+        {headCells.map((headCell, index) => (
           <TableCell
-            key={headCell.id}
+            key={`table-head-custom-${index}-${headCell.id || ''}`}
             align={headCell.align || 'left'}
             sortDirection={orderBy === headCell.id ? order : false}
             sx={[

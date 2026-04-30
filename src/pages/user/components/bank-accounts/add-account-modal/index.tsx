@@ -1,7 +1,9 @@
+import type { FormValues } from './schema';
+
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useState, useCallback } from 'react';
+import { type FC, useState, useEffect, useCallback } from 'react';
 
 import {
   Box,
@@ -20,14 +22,15 @@ import {
   ToggleButtonGroup,
 } from '@mui/material';
 
-import { detectBank } from 'src/utils/bank-detector';
+import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
 
 import { useTranslate } from 'src/locales';
 import BankLogo from 'src/assets/banks-logo/Eghtesad Novin.svg';
+import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { defaultValues, type FormValues, validationSchema } from './schema';
+import { defaultValues, validationSchema } from './schema';
 
 // -------------------------------------------------------------------------------- //
 
@@ -76,59 +79,75 @@ const RenderTabs: FC<RenderTabsProps> = ({ inputType, handleChangeTab }) => {
 
 // -------------------------------------------------------------------------------- //
 
-interface AddBankAccountModalProps extends DialogProps {}
+interface AddBankAccountModalProps extends DialogProps {
+  userId: string;
+}
 
-export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ ...props }) => {
+export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...props }) => {
+  // ==================== STATES & HOOKS ==================== //
   const [inputType, setInputType] = useState<InputType>('CARD');
 
   const { t } = useTranslate();
 
-  const handleChangeTab = useCallback((event: React.SyntheticEvent, newValue: typeof inputType) => {
-    setInputType(newValue);
-  }, []);
+  // ==================== TAB ==================== //
+  const handleChangeTab = useCallback(
+    (_event: React.SyntheticEvent, newValue: typeof inputType) => {
+      setInputType(newValue);
+    },
+    []
+  );
 
+  // ==================== API CALL ==================== //
+  const { mutateAsync: createBankAccount } = useCreateBankAccount(() => {
+    modalCloseHandler({} as any);
+  });
+
+  // ==================== FORM ==================== //
   const methods = useForm<FormValues>({
     resolver: zodResolver(validationSchema),
     defaultValues,
   });
-  const { watch, setValue, handleSubmit, reset } = methods;
+  const {
+    watch,
+    setValue,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = methods;
 
+  useEffect(() => {
+    if (watch('userId')) return;
+    setValue('userId', userId);
+  }, [setValue, userId, watch]);
+
+  const formCardNumber = watch('cardNumber');
+  const formSheba = watch('sheba');
+  // const bank = detectBank(formCardNumber || '');
+
+  console.log('errors', errors);
+  console.log('watch', watch());
+
+  const onSubmit = async (formData: FormValues) => {
+    console.log('first');
+    try {
+      await createBankAccount({
+        ...formData,
+        cardNumber: normalizeCardNumber(formData.cardNumber),
+        sheba: normalizeShebaNumber(formData.sheba),
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // ==================== HANDLE CLOSE MODAL ==================== //
   const modalCloseHandler = (e: any) => {
     if (!props.onClose) return;
     props.onClose(e, 'escapeKeyDown');
     reset();
   };
 
-  // Format: 1234-5678-9012-3456
-  const formatCardNumber = (value?: string) => {
-    if (!value) return '';
-    const cleaned = value.replace(/\D/g, '');
-    const chunks = cleaned.match(/.{1,4}/g);
-    return chunks ? chunks.join('-') : cleaned;
-  };
-
-  // Format: IR12-3456-7890-1234-5678-9012-34
-  const formatSheba = (value?: string) => {
-    if (!value) return '';
-    let cleaned = value.toUpperCase().replace(/[^0-9]/g, '');
-    if (cleaned.includes('IR')) {
-      cleaned = cleaned.replace(/IR/g, '');
-    }
-    const ir = cleaned.slice(0, 2);
-    const numbers = cleaned.slice(2);
-    const chunks = numbers.match(/.{1,4}/g);
-    return ir + (chunks ? '-' + chunks.join('-') : '');
-  };
-
-  const formCardNumber = watch('cardNumber');
-  const shebaValue = formatSheba(watch('sheba'));
-  const cardValue = formatCardNumber(formCardNumber);
-  const bank = detectBank(formCardNumber || '');
-
-  const onSubmit = (data: FormValues) => {
-    console.log(data);
-  };
-
+  // ==================== RENDER SECTION ==================== //
   return (
     <Dialog {...props}>
       <DialogTitle>
@@ -146,24 +165,25 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ ...props }) 
           <X />
         </IconButton>
       </DialogTitle>
-      <DialogContent>
-        <RenderTabs inputType={inputType} handleChangeTab={handleChangeTab} />
-        <Box sx={{ mt: 2 }}>
-          <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
+      <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
+        <DialogContent>
+          <RenderTabs inputType={inputType} handleChangeTab={handleChangeTab} />
+          <Box sx={{ mt: 2 }}>
             <Field.Text
               sx={{
                 display: inputType === 'CARD' ? 'inline-block' : 'none',
               }}
-              name="card"
+              name="cardNumber"
               label={t('card-number')}
-              value={cardValue || ''}
+              value={formatCardNumber(formCardNumber) || ''}
               onChange={(e) => {
-                const cleaned = e.target.value.replace(/\D/g, '').slice(0, 16);
-                setValue('cardNumber', cleaned);
+                const normalized = normalizeCardNumber(e.target.value);
+                setValue('cardNumber', normalized);
               }}
+              onBlur={() => {}}
               slotProps={{
                 input: {
-                  sx: { textAlign: 'center' },
+                  sx: { textAlign: 'center', direction: 'ltr' },
                   endAdornment: (
                     <InputAdornment position="start">
                       <Box
@@ -176,7 +196,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ ...props }) 
                   ),
                 },
                 htmlInput: {
-                  style: { textAlign: 'center', letterSpacing: '2px' },
+                  style: { textAlign: 'center', letterSpacing: '2px', direction: 'ltr' },
                 },
               }}
             />
@@ -187,14 +207,10 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ ...props }) 
               }}
               name="sheba"
               label={t('sheba-number')}
-              value={shebaValue}
+              value={formSheba}
               onChange={(e) => {
-                let cleaned = e.target.value.toUpperCase().replace(/[^IR0-9]/g, '');
-                if (!cleaned.startsWith('IR')) {
-                  cleaned = 'IR' + cleaned.replace(/IR/g, '');
-                }
-                cleaned = cleaned.slice(0, 26);
-                setValue('sheba', cleaned);
+                const normalized = normalizeShebaNumber(e.target.value);
+                setValue('sheba', normalized);
               }}
               slotProps={{
                 input: {
@@ -215,17 +231,19 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ ...props }) 
                 },
               }}
             />
-          </Form>
-        </Box>
-      </DialogContent>
-      <DialogActions>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" spacing={1.5}>
-          <Button variant="outlined" onClick={modalCloseHandler}>
-            {t('cancel')}
-          </Button>
-          <Button variant="contained">{t('register-and-review')}</Button>
-        </Stack>
-      </DialogActions>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" spacing={1.5}>
+            <Button type="button" variant="outlined" onClick={modalCloseHandler}>
+              {t('cancel')}
+            </Button>
+            <Button type="submit" variant="contained">
+              {t('register-and-review')}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Form>
     </Dialog>
   );
 };

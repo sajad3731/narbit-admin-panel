@@ -11,7 +11,7 @@ import { Stack, Table, Paper, Button, TableBody } from '@mui/material';
 import { useParams } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useBankAccounts';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -34,18 +34,13 @@ export const BankAccounts: FC = () => {
     defaultValues,
   });
 
-  // const { search, bank } = methods.watch();
+  // const { search, bank } = useWatch({ control: methods.control, name: 'search' });
   // const debouncedSearch = useDebounce(search, 500);
 
-  const { data, refetch } = useUserOtcTrades(
+  const { data } = useSearchBankAccounts(
     {
-      user_uuid: userId,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
-      // search: debouncedSearch,
-      // bank,
+      userId,
+      ...table,
     },
     {
       query: {
@@ -53,10 +48,6 @@ export const BankAccounts: FC = () => {
       },
     }
   );
-
-  const onSubmit = (values: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
     { label: t('row'), id: 'id' },
@@ -76,7 +67,12 @@ export const BankAccounts: FC = () => {
         <Form methods={methods}>
           <SearchForm
             leftSection={
-              <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
+              <Stack
+                direction="row"
+                alignItems="center"
+                justifyContent={{ xs: 'center', sm: 'end' }}
+                height="100%"
+              >
                 <Button
                   startIcon={<PlusCircle size={16} />}
                   onClick={() => setOpenModal(true)}
@@ -94,7 +90,7 @@ export const BankAccounts: FC = () => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              // rowCount={MOCK_DATA.items.length}
+              rowCount={data?.rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
@@ -112,15 +108,15 @@ export const BankAccounts: FC = () => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={0}
-          // count={MOCK_DATA.items.length}
+          count={data?.rows.length || 0}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
       <AddBankAccountModal
-        open={openModal}
+        userId={userId!}
+        open={Boolean(userId && openModal)}
         onClose={() => setOpenModal(false)}
         slotProps={{
           paper: { sx: { width: { xs: 300, sm: 480 } } },

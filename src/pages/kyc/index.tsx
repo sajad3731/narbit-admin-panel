@@ -1,5 +1,6 @@
 import type { TabsOwnProps } from '@mui/material';
 import type { TableHeadCellProps } from 'src/components/table';
+import type { KYCAssessStatusType } from 'src/api/generated/api';
 import type { UseSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 import type {
   MappedSearchKyc,
@@ -25,8 +26,6 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-
-import { useRouter } from 'src/routes/hooks';
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
@@ -78,6 +77,31 @@ const a11yProps = (index: number) => ({
 
 // ------------------------------------------------------------ //
 
+type TABS_TYPE =
+  | 'NEW_REQUEST'
+  | 'NATIONAL_CARD_PENDING'
+  | 'COMMITMENT_CARD_PENDING'
+  | 'ALL_REQUEST';
+
+const API_PARAMS_MAP: Record<
+  TABS_TYPE,
+  { nationalCardStatus?: KYCAssessStatusType; commitmentDocumentStatus?: KYCAssessStatusType }
+> = {
+  NEW_REQUEST: {
+    nationalCardStatus: 'PENDING',
+    commitmentDocumentStatus: 'PENDING',
+  },
+  NATIONAL_CARD_PENDING: {
+    nationalCardStatus: 'PENDING',
+  },
+  COMMITMENT_CARD_PENDING: {
+    commitmentDocumentStatus: 'PENDING',
+  },
+  ALL_REQUEST: {},
+};
+
+// ------------------------------------------------------------ //
+
 const MOCK_DATA: UseSearchKyc = {
   rows: [
     {
@@ -112,17 +136,16 @@ const MOCK_DATA: UseSearchKyc = {
 
 const KYC: FC = () => {
   // =============== STATES =============== //
-  const [value, setValue] = useState(0);
+  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('NEW_REQUEST');
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable();
-  const { push } = useRouter();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // =============== TABLE DATA =============== //
-  const isAllRequiredState = value === 3;
+  const isAllRequiredState = selectedTab === 'ALL_REQUEST';
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
@@ -147,34 +170,35 @@ const KYC: FC = () => {
     rowsPerPage: table.rowsPerPage,
     orderBy: table.orderBy,
     order: table.order,
-    // userId,
-    [detectedSearch.key]: detectedSearch.value,
+    ...API_PARAMS_MAP[selectedTab],
+    [detectedSearch?.key]: detectedSearch?.value,
   });
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = [
-    { label: t('row') },
-    { label: t('full-name'), id: 'fullName' },
-    { label: t('phone-number'), id: 'phone' },
-    { label: t('national-code'), id: 'nationalCode' },
-    { label: t('request-date'), id: 'requestDate' },
-    ...(isAllRequiredState
-      ? [
-          { label: t('national-card-image'), id: '' },
-          { label: t('commitment-image'), id: '' },
-        ]
-      : ([] as any)),
-    { label: t('action'), align: 'center' },
-  ];
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
+    ? [
+        { label: t('row') },
+        { label: t('full-name'), id: 'fullName' },
+        { label: t('phone-number'), id: 'phone' },
+        { label: t('national-code'), id: 'nationalCode' },
+        { label: t('request-date'), id: 'requestDate' },
+        { label: t('national-card-image'), id: 'nationalCardFile' },
+        { label: t('commitment-image'), id: 'commitmentFile' },
+        { label: t('action'), align: 'center' },
+      ]
+    : [
+        { label: t('row') },
+        { label: t('full-name'), id: 'fullName' },
+        { label: t('phone-number'), id: 'phone' },
+        { label: t('national-code'), id: 'nationalCode' },
+        { label: t('request-date'), id: 'requestDate' },
+        { label: t('action'), align: 'center' },
+      ];
 
   // =============== TABs =============== //
-  const tabs = [
-    { label: t('new-request'), content: <></> },
-    { label: t('national-card-pending-approval'), content: <></> },
-    { label: t('commitment-pending-approval'), content: <></> },
-    { label: t('all-requests'), content: <></> },
-  ];
   const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
-    setValue(newValue);
+    console.log(event);
+    console.log(newValue);
+    setSelectedTab(newValue);
   };
 
   return (
@@ -214,7 +238,7 @@ const KYC: FC = () => {
       {/* tabs */}
       <Box>
         <Tabs
-          value={value}
+          value={selectedTab}
           onChange={handleChange}
           variant={isMobile ? 'scrollable' : 'fullWidth'}
           scrollButtons="auto"
@@ -230,16 +254,11 @@ const KYC: FC = () => {
             marginBottom: 3,
           }}
         >
-          {tabs.map((item, index) => (
-            <Tab
-              key={index}
-              label={item.label}
-              sx={{ fontFamily: 'inherit' }}
-              {...a11yProps(index)}
-            />
-          ))}
+          <Tab value="NEW_REQUEST" label={t('new-request')} />
+          <Tab value="NATIONAL_CARD_PENDING" label={t('national-card-pending-approval')} />
+          <Tab value="COMMITMENT_CARD_PENDING" label={t('commitment-pending-approval')} />
+          <Tab value="ALL_REQUEST" label={t('all-requests')} />
         </Tabs>
-        {tabs[value].content}
       </Box>
       {/* content section */}
       <Paper
@@ -267,10 +286,8 @@ const KYC: FC = () => {
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
                   row={row}
-                  {...(isAllRequiredState && {
-                    nationalCardStatus: row.requestStatus,
-                    commitmentStatus: row.requestStatus,
-                  })}
+                  nationalCardStatus={isAllRequiredState ? row.requestStatus : undefined}
+                  commitmentStatus={isAllRequiredState ? row.requestStatus : undefined}
                 />
               ))}
             </TableBody>
