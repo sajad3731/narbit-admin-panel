@@ -1,6 +1,6 @@
-import type { MappedUserLevelInput } from 'src/domains/users/mappers/update-level.mapper';
-import type { MappedUserStatusInput } from 'src/domains/users/mappers/update-status.mapper';
-import type { MappedDisableTwoFA_Input } from 'src/domains/users/mappers/disable-two-fa.mapper';
+import type { MappedUserLevelInput } from 'src/domains/user/mappers/update-level.mapper';
+import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
+import type { MappedDisableTwoFA_Input } from 'src/domains/user/mappers/disable-two-fa.mapper';
 
 import z from 'zod';
 

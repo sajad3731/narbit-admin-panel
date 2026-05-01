@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
-import type { MappedUserLevelInput } from 'src/domains/users/mappers/update-level.mapper';
+import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { MappedUserLevelInput } from 'src/domains/user/mappers/update-level.mapper';
 
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
@@ -18,7 +18,7 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { KYCLevelType } from 'src/api/generated/api';
-import { useUpdateLevel } from 'src/domains/users/hooks/useUpdateLevel';
+import { useUpdateLevel } from 'src/domains/user/hooks/useUpdateLevel';
 
 import { Form, Field } from 'src/components/hook-form';
 

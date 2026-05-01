@@ -30,6 +30,7 @@ import {
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
 import { useTranslate } from 'src/locales';
+import { kycSearchConfig } from 'src/configs/search-configs';
 import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 
 import { Scrollbar } from 'src/components/scrollbar';
@@ -157,13 +158,10 @@ const KYC: FC = () => {
 
   const debouncedSearch = useDebounce(search, 1000);
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(debouncedSearch, {
-    fields: [
-      { type: 'national_id', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
-      { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
-    ],
-    defaultField: 'nationalCode',
-  });
+  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
+    debouncedSearch,
+    kycSearchConfig
+  );
 
   const { data, isPending } = useSearchKyc({
     page: table.page,

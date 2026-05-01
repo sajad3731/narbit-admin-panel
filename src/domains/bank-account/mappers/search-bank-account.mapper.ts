@@ -11,7 +11,7 @@ export interface MappedSearchBankAccountsInput {
   orderBy?: string | null;
   order?: string | null;
   userId?: string | null;
-  shebaNumber?: string | null;
+  sheba?: string | null;
   cardNumber?: string | null;
   accountNumber?: string | null;
   bankType?: string | null;
@@ -26,7 +26,7 @@ export const mapSearchBankAccountsInput = (
   orderBy: input.bank_type,
   order: input.bank_type,
   userId: input.user_uuid,
-  shebaNumber: input.sheba_number,
+  sheba: input.sheba_number,
   cardNumber: input.card_number,
   accountNumber: input.account_number,
   bankType: input.bank_type,

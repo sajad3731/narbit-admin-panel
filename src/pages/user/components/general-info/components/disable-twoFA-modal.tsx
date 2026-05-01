@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
-import type { MappedDisableTwoFA_Input } from 'src/domains/users/mappers/disable-two-fa.mapper';
+import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { MappedDisableTwoFA_Input } from 'src/domains/user/mappers/disable-two-fa.mapper';
 
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { useDisableTwoFA } from 'src/domains/users/hooks/useDisableTwoFA';
+import { useDisableTwoFA } from 'src/domains/user/hooks/useDisableTwoFA';
 
 import { Form, Field } from 'src/components/hook-form';
 

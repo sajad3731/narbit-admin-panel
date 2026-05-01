@@ -1,4 +1,13 @@
-export type SearchFieldType = 'national_id' | 'phone' | 'email' | 'text' | 'number';
+export type SearchFieldType =
+  | 'nationalCode'
+  | 'phone'
+  | 'email'
+  | 'text'
+  | 'number'
+  | 'bankName'
+  | 'accountNumber'
+  | 'sheba'
+  | 'cardNumber';
 
 export interface SearchFieldConfig<TApiKey extends string = string> {
   type: SearchFieldType;

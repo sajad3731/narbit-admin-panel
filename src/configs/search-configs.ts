@@ -1,17 +1,34 @@
 import type { SearchConfig } from 'src/utils/search-detector';
+import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
-export const usersSearchConfig: SearchConfig<'full_name' | 'national_id' | 'phone_number'> = {
+// ========================= USERS ========================= //
+
+export const usersSearchConfig: SearchConfig<'fullName' | 'nationalCode' | 'phone'> = {
   fields: [
-    { type: 'national_id', regex: /^\d{10}$/, apiKey: 'national_id', priority: 1 },
-    { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone_number', priority: 2 },
+    { type: 'nationalCode', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
+    { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
   ],
-  defaultField: 'full_name',
+  defaultField: 'fullName',
 };
 
-export const ordersSearchConfig: SearchConfig<'order_id' | 'tracking_code' | 'customer_name'> = {
+// ========================= KYC ========================= //
+
+export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
   fields: [
-    { type: 'number', regex: /^\d+$/, apiKey: 'order_id', priority: 1 },
-    { type: 'text', regex: /^TRK\d{8}$/, apiKey: 'tracking_code', priority: 2 },
+    { type: 'nationalCode', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
+    { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
   ],
-  defaultField: 'customer_name',
+  defaultField: 'phone',
+};
+
+// ========================= BANK ACCOUNTS ========================= //
+
+export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccountsInput> = {
+  fields: [
+    { type: 'sheba', regex: /^\d{24}$/, apiKey: 'sheba', priority: 1 },
+    { type: 'cardNumber', regex: /^\d{16}$/, apiKey: 'cardNumber', priority: 2 },
+    { type: 'accountNumber', regex: /^\d{10,16}$/, apiKey: 'accountNumber', priority: 3 },
+  ],
+  defaultField: 'cardNumber',
 };

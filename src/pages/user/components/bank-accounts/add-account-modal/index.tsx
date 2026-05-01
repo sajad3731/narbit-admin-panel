@@ -2,6 +2,7 @@ import type { FormValues } from './schema';
 
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { varAlpha } from 'minimal-shared/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useState, useEffect, useCallback } from 'react';
 
@@ -50,7 +51,7 @@ const RenderTabs: FC<RenderTabsProps> = ({ inputType, handleChangeTab }) => {
       onChange={handleChangeTab}
       fullWidth
       sx={{
-        backgroundColor: 'grey.100',
+        backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.25),
         borderRadius: 2,
         p: 0.5,
         '& .MuiToggleButton-root': {
@@ -59,10 +60,10 @@ const RenderTabs: FC<RenderTabsProps> = ({ inputType, handleChangeTab }) => {
           px: 4,
           py: 1,
           '&.Mui-selected': {
-            backgroundColor: 'white',
+            backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
             boxShadow: 1,
             '&:hover': {
-              backgroundColor: 'white',
+              backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
             },
           },
           '&:hover': {

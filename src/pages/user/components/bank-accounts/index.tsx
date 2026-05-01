@@ -1,16 +1,21 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
 import { type FC, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { PlusCircle } from 'lucide-react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Paper, Button, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
 
+import { useSearchDetector } from 'src/hooks/use-search-detector';
+
 import { useTranslate } from 'src/locales';
+import { bankAccountsSearchConfig } from 'src/configs/search-configs';
 import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useBankAccounts';
 
 import { Form } from 'src/components/hook-form';
@@ -34,8 +39,12 @@ export const BankAccounts: FC = () => {
     defaultValues,
   });
 
-  // const { search, bank } = useWatch({ control: methods.control, name: 'search' });
-  // const debouncedSearch = useDebounce(search, 500);
+  const search = useWatch({ control: methods.control, name: 'search' });
+  const debouncedSearch = useDebounce(search, 500);
+  const detectedSearch = useSearchDetector<keyof MappedSearchBankAccountsInput>(
+    debouncedSearch,
+    bankAccountsSearchConfig
+  );
 
   const { data } = useSearchBankAccounts(
     {

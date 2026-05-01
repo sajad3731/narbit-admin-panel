@@ -1,5 +1,5 @@
 import type { TabsOwnProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
+import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 
 import { type FC, useState } from 'react';
 import {

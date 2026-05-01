@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/users/mappers/user.mapper';
-import type { MappedUserStatusInput } from 'src/domains/users/mappers/update-status.mapper';
+import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
 
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
@@ -19,7 +19,7 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { UserActivationStatusType } from 'src/api/generated/api';
-import { useUpdateStatus } from 'src/domains/users/hooks/useUpdateStatus';
+import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
 
 import { Form, Field } from 'src/components/hook-form';
 
