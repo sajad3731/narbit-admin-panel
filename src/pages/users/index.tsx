@@ -13,7 +13,7 @@ import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
-import { useUsers, type UseUsers } from 'src/domains/users/hooks/useUsers';
+import { useSearchUsers, type UseSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -23,7 +23,7 @@ import { SearchForm } from './components/search-form';
 import { UserTableRow } from './components/user-table-row';
 import { FormSchema, defaultValues } from './components/schema';
 
-const MOCK_DATA: UseUsers = {
+const MOCK_DATA: UseSearchUsers = {
   rows: [
     {
       id: '1',
@@ -115,7 +115,7 @@ const Users: FC = () => {
   const userLevel = useWatch({ control: methods.control, name: 'userLevel' });
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data } = useUsers({
+  const { data } = useSearchUsers({
     page: table.page,
     page_size: table.rowsPerPage,
     sort_column: table.orderBy,

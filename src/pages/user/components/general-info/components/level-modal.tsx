@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
-import type { MappedUserLevelInput } from 'src/domains/user/mappers/update-level.mapper';
+import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
 
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
@@ -18,7 +18,7 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { KYCLevelType } from 'src/api/generated/api';
-import { useUpdateLevel } from 'src/domains/user/hooks/useUpdateLevel';
+import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
 
 import { Form, Field } from 'src/components/hook-form';
 
@@ -32,7 +32,7 @@ interface LevelModalProps extends DialogProps {
 export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props }) => {
   const { t } = useTranslate('common');
 
-  const methods = useForm<MappedUserLevelInput>({
+  const methods = useForm<MappedUserSearchInput>({
     resolver: zodResolver(levelFormSchema),
     defaultValues: levelDefaultValues,
   });
@@ -48,9 +48,9 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
     methods.reset();
   };
 
-  const { mutate: updateUserLevel, isPending: updateUserLevelLoading } = useUpdateLevel(closeForm);
+  const { mutate: updateUserLevel, isPending: updateUserLevelLoading } = useUpdateKyc(closeForm);
 
-  const onSubmit = (values: MappedUserLevelInput) => {
+  const onSubmit = (values: MappedUserSearchInput) => {
     updateUserLevel(values);
   };
 

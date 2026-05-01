@@ -1,8 +1,11 @@
 import type { StackProps } from '@mui/material/Stack';
 import type { TypographyProps } from '@mui/material/Typography';
-import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
+import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
-export interface EmailVerificationProps extends Pick<MappedUsers, 'email' | 'emailVerification'> {
+export interface EmailVerificationProps extends Pick<
+  MappedSearchUsers,
+  'email' | 'emailVerification'
+> {
   stackProps?: StackProps;
   typographyProps?: TypographyProps;
 }

@@ -1,4 +1,4 @@
-import type { MappedUserLevelInput } from 'src/domains/user/mappers/update-level.mapper';
+import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
 import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
 import type { MappedDisableTwoFA_Input } from 'src/domains/user/mappers/disable-two-fa.mapper';
 
@@ -15,9 +15,9 @@ export const levelFormSchema = z.object({
   level: schemaUtils.enum(KYCLevelType),
   desc: z.string().min(3),
   file: schemaUtils.file(),
-}) satisfies z.ZodType<MappedUserLevelInput>;
+}) satisfies z.ZodType<MappedUserSearchInput>;
 
-export const levelDefaultValues: MappedUserLevelInput = {
+export const levelDefaultValues: MappedUserSearchInput = {
   id: '',
   level: '' as any,
   desc: '',

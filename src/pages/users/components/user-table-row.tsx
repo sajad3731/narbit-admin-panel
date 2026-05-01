@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { UserActivationStatusType } from 'src/api/generated/api';
-import type { MappedUsers } from 'src/domains/users/mappers/users.mapper';
+import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
 import { Copy, ChevronLeft } from 'lucide-react';
 
@@ -14,7 +14,7 @@ import { EmailVerification } from 'src/components/email-verification';
 
 type UserTableRowProps = {
   rowNumber: number;
-  row: MappedUsers;
+  row: MappedSearchUsers;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;

@@ -5,7 +5,7 @@ import type {
   UserActivationStatusType,
 } from 'src/api/generated/api';
 
-export interface MappedUsers {
+export interface MappedSearchUsers {
   id: string;
   fullName: string;
   mobile: string;
@@ -17,9 +17,9 @@ export interface MappedUsers {
   registeredAt: string;
 }
 
-type MapUsersFn = (user: UserSummaryOutputDTOV1) => MappedUsers;
+type MapSearchUsersFn = (user: UserSummaryOutputDTOV1) => MappedSearchUsers;
 
-export const mapUsers: MapUsersFn = (user) => ({
+export const mapSearchUsers: MapSearchUsersFn = (user) => ({
   id: user.user_uuid,
   fullName: `${user.first_name || ''} ${user.last_name || ''}`,
   mobile: user.phone_number,
