@@ -5,7 +5,10 @@ import type {
 
 import { useSearchBankAccountsApiV1AdminBankAccountsGet } from 'src/api/generated/api';
 
-import { mapSearchBankAccounts } from '../mappers/search-bank-account.mapper';
+import {
+  mapSearchBankAccounts,
+  mapSearchBankAccountsInput,
+} from '../mappers/search-bank-account.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchBankAccountsApiV1AdminBankAccountsGet>;
 
@@ -20,12 +23,18 @@ export const useSearchBankAccounts = (
   params?: MappedSearchBankAccountsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchBankAccountsApiV1AdminBankAccountsGet(params, {
-    query: {
-      ...options?.query,
-      select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapSearchBankAccounts) ?? [] }),
-    },
-  });
+  useSearchBankAccountsApiV1AdminBankAccountsGet(
+    params ? mapSearchBankAccountsInput(params) : undefined,
+    {
+      query: {
+        ...options?.query,
+        select: ({ items, ...data }) => ({
+          ...data,
+          rows: items?.map(mapSearchBankAccounts) ?? [],
+        }),
+      },
+    }
+  );
 
 export type SearchBankAccountsRow = NonNullable<
   ReturnType<typeof useSearchBankAccounts>['data']

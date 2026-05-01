@@ -16,7 +16,7 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 
 import { useTranslate } from 'src/locales';
 import { bankAccountsSearchConfig } from 'src/configs/search-configs';
-import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useBankAccounts';
+import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useSearchBankAccounts';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';

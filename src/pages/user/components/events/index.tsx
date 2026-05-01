@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-user-events.mapper';
 
 import { type FC } from 'react';
 
@@ -8,15 +8,17 @@ import { Paper, Table, TableBody } from '@mui/material';
 import { useParams } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useSearchUserEvents } from 'src/domains/user/hooks/useSearchUserEvents';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
-import { ActivitiesTableRow } from './activities-table-row';
+import { useAuthContext } from 'src/auth/context/use-auth-context';
+
+import { EventsTableRow } from './events-table-row';
 
 const MOCK_DATA: {
-  items: MappedUserOtcTrades[];
+  items: MappedSearchUserEvents[];
   total: number;
   page: number;
   page_size: number;
@@ -24,25 +26,23 @@ const MOCK_DATA: {
   items: [
     {
       id: '1',
-      paymentCurrency: '142534',
-      paymentAmount: '2536346',
-      receivedCurrency: '3456346',
-      receivedAmount: '68678',
-      transactionType: 'BUY',
-      unitPrice: '1234124',
-      status: 'COMPLETED',
-      date: 'date',
+      event: 'event',
+      title: 'title',
+      eventReason: 'eventReason',
+      assessResult: 'assessResult',
+      createdByAdmin: 'createdByAdmin',
+      description: 'description',
+      createdAt: 'createdAt',
     },
     {
       id: '2',
-      paymentCurrency: '1568676',
-      paymentAmount: '535874',
-      receivedCurrency: '83469',
-      receivedAmount: '8944623',
-      transactionType: 'BUY',
-      unitPrice: '234234',
-      status: 'COMPLETED',
-      date: 'date2',
+      event: 'event2',
+      title: 'title2',
+      eventReason: 'eventReason2',
+      assessResult: 'assessResult2',
+      createdByAdmin: 'createdByAdmin2',
+      description: 'description2',
+      createdAt: 'createdAt2',
     },
   ],
   page: 1,
@@ -50,35 +50,28 @@ const MOCK_DATA: {
   total: 6,
 };
 
-export const Activities: FC = () => {
+export const Events: FC = () => {
   const { t } = useTranslate('common');
 
   const { id: userId } = useParams();
 
   const table = useTable();
 
-  const { data } = useUserOtcTrades(
-    {
-      user_uuid: userId,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
-    },
-    {
-      query: {
-        enabled: Boolean(userId),
-      },
-    }
-  );
+  const { user } = useAuthContext();
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
-    { label: t('row'), id: 'id' },
-    { label: t('activities'), id: '' },
-    { label: t('date-of-operation'), id: '' },
-    { label: t('documents'), id: '' },
-    { label: t('description'), id: '' },
-    { label: t('by'), id: '' },
+  const { data } = useSearchUserEvents(userId!, table, {
+    query: {
+      enabled: Boolean(userId),
+    },
+  });
+
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchUserEvents>[] = [
+    { label: t('row') },
+    { label: t('activities'), id: 'event' },
+    { label: t('date-of-operation') },
+    { label: t('documents') },
+    { label: t('description'), id: 'description' },
+    { label: t('by') },
   ];
 
   return (
@@ -99,10 +92,11 @@ export const Activities: FC = () => {
 
           <TableBody>
             {MOCK_DATA.items.map((row, index) => (
-              <ActivitiesTableRow
+              <EventsTableRow
                 rowNumber={table.page * table.rowsPerPage + index + 1}
                 key={row.id}
                 row={row}
+                adminUserName={user?.name}
               />
             ))}
           </TableBody>

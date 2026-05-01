@@ -19,17 +19,16 @@ export interface MappedSearchKycInput {
 }
 
 export const mapSearchKycInput = (
-  input: SearchKycRequestsApiV1AdminKycRequestsGetParams
-): MappedSearchKycInput => ({
+  input: MappedSearchKycInput
+): SearchKycRequestsApiV1AdminKycRequestsGetParams => ({
   page: input.page,
-  rowsPerPage: input.page_size,
-  orderBy: input.sort_column,
-  order: input.sort_order,
-  userId: input.user_uuid,
-  phone: input.phone_number,
-  nationalCode: input.national_code,
-  nationalCardStatus: input.national_card_assess_type,
-  commitmentDocumentStatus: input.consent_document_assess_type,
+  page_size: input.rowsPerPage,
+  sort_column: input.orderBy,
+  sort_order: input.order,
+  user_uuid: input.userId,
+  phone_number: input.phone,
+  national_code: input.nationalCode,
+  // national_card_assess_type: input.page,
 });
 
 // ----------------------------------------------------------------------------- //

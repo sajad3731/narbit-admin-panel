@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { UserOtcTradesRow } from 'src/domains/otc/hooks/useUserOtcTrades';
+import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-user-events.mapper';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
@@ -7,19 +7,21 @@ import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
-type ActivitiesTableRowProps = {
+type EventsTableRowProps = {
   rowNumber: number;
-  row: UserOtcTradesRow;
+  row: MappedSearchUserEvents;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
+  adminUserName?: string | undefined;
 };
 
-export const ActivitiesTableRow: FC<ActivitiesTableRowProps> = ({
+export const EventsTableRow: FC<EventsTableRowProps> = ({
   rowNumber,
   row,
   selected,
   onRowAction,
+  adminUserName,
 }) => {
   const { t } = useTranslate('common');
 
@@ -32,12 +34,12 @@ export const ActivitiesTableRow: FC<ActivitiesTableRowProps> = ({
 
       {/* activities */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.event}</Typography>
       </TableCell>
 
       {/* date-of-operation*/}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.createdAt}</Typography>
       </TableCell>
 
       {/* documents */}
@@ -47,12 +49,12 @@ export const ActivitiesTableRow: FC<ActivitiesTableRowProps> = ({
 
       {/* description */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.description}</Typography>
       </TableCell>
 
       {/* by */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.createdByAdmin ? adminUserName : t('user')}</Typography>
       </TableCell>
     </TableRow>
   );
