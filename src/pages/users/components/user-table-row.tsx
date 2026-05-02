@@ -6,6 +6,8 @@ import { Copy, ChevronLeft } from 'lucide-react';
 
 import { Chip, Stack, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
+import { fDate } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
 
 import { EmailVerification } from 'src/components/email-verification';
@@ -55,7 +57,7 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
       {/* شماره موبایل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.mobile}
+          {row.phone}
         </Typography>
       </TableCell>
 
@@ -85,7 +87,7 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
 
       {/* تاریخ ثبت نام */}
       <TableCell align="left">
-        <Typography variant="body2">{row.registeredAt}</Typography>
+        <Typography variant="body2">{fDate(row.registeredAt)}</Typography>
       </TableCell>
 
       {/* عملیات */}
