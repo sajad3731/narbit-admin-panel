@@ -8,7 +8,7 @@ import { CONFIG } from 'src/global-config';
 // ----------------------------------------------------------------------
 
 const _axios = axios.create({
-  baseURL: CONFIG.serverUrl,
+  baseURL: `${CONFIG.serverUrl}/api/v1`,
   headers: {
     'Content-Type': 'application/json',
   },

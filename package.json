@@ -1,7 +1,7 @@
 {
-  "name": "admin-panel",
-  "author": "Narbit Devs",
-  "version": "0.0.0",
+  "name": "narbit",
+  "author": "Narbit Frontend Department",
+  "version": "0.1.0",
   "description": "Narbit Admin Panel",
   "private": true,
   "type": "module",
@@ -109,7 +109,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/autosuggest-highlight": "^3.2.3",
-    "@types/node": "^25.0.1",
+    "@types/node": "^25.6.0",
     "@types/nprogress": "^0.2.3",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
