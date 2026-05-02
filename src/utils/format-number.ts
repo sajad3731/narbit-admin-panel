@@ -133,3 +133,24 @@ export function fThousandSeparator(
   // اگر اعشار داریم، اضافه می‌کنیم
   return decimal ? `${formatted}.${decimal}` : formatted;
 }
+
+// src/utils/currency.ts
+
+/**
+ * تبدیل ریال به تومان
+ */
+export function rialToToman(rial: string | number | null | undefined): number | null {
+  if (rial == null) return null;
+  if (typeof rial === 'string') {
+    rial = Number(rial);
+  }
+  return Math.floor(rial / 10);
+}
+
+/**
+ * تبدیل تومان به ریال
+ */
+export function tomanToRial(toman: number | null | undefined): number | null {
+  if (toman == null) return null;
+  return toman * 10;
+}

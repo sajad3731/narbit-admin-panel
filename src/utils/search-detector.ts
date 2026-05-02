@@ -18,6 +18,7 @@ export interface SearchFieldConfig<TApiKey extends string = string> {
 
 export interface SearchConfig<TApiKey extends string = string> {
   fields: SearchFieldConfig<TApiKey>[];
+  // TODO: need to convert to optional
   defaultField: TApiKey;
 }
 

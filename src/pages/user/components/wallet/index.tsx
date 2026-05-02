@@ -5,69 +5,68 @@ import { type FC } from 'react';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useUserAccounts } from 'src/domains/accounts/hooks/useUserAccounts';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
 import { WalletTableRow } from './wallet-table-row';
 
-const MOCK_DATA: {
-  items: MappedUserOtcTrades[];
-  total: number;
-  page: number;
-  page_size: number;
-} = {
-  items: [
-    {
-      id: '1',
-      paymentCurrency: '142534',
-      paymentAmount: '2536346',
-      receivedCurrency: '3456346',
-      receivedAmount: '68678',
-      transactionType: 'BUY',
-      unitPrice: '1234124',
-      status: 'COMPLETED',
-      date: 'date',
-    },
-    {
-      id: '2',
-      paymentCurrency: '1568676',
-      paymentAmount: '535874',
-      receivedCurrency: '83469',
-      receivedAmount: '8944623',
-      transactionType: 'BUY',
-      unitPrice: '234234',
-      status: 'COMPLETED',
-      date: 'date2',
-    },
-  ],
-  page: 1,
-  page_size: 5,
-  total: 6,
-};
+// const MOCK_DATA: {
+//   items: MappedUserOtcTrades[];
+//   total: number;
+//   page: number;
+//   page_size: number;
+// } = {
+//   items: [
+//     {
+//       id: '1',
+//       paymentCurrency: '142534',
+//       paymentAmount: '2536346',
+//       receivedCurrency: '3456346',
+//       receivedAmount: '68678',
+//       transactionType: 'BUY',
+//       unitPrice: '1234124',
+//       status: 'COMPLETED',
+//       date: 'date',
+//     },
+//     {
+//       id: '2',
+//       paymentCurrency: '1568676',
+//       paymentAmount: '535874',
+//       receivedCurrency: '83469',
+//       receivedAmount: '8944623',
+//       transactionType: 'BUY',
+//       unitPrice: '234234',
+//       status: 'COMPLETED',
+//       date: 'date2',
+//     },
+//   ],
+//   page: 1,
+//   page_size: 5,
+//   total: 6,
+// };
 
-export const Wallet: FC = () => {
+interface WalletProps {
+  id?: string;
+}
+
+export const Wallet: FC<WalletProps> = ({ id }) => {
   const { t } = useTranslate('common');
-
-  const { id: userId } = useParams();
 
   const table = useTable();
 
-  const { data } = useUserOtcTrades(
+  const { data } = useUserAccounts(
+    id!,
     {
-      user_uuid: userId,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
+      ...table,
     },
     {
       query: {
-        enabled: Boolean(userId),
+        enabled: Boolean(id),
       },
     }
   );
@@ -87,8 +86,8 @@ export const Wallet: FC = () => {
       <Stack direction="row" alignItems="center" justifyContent="start" sx={{ p: 2 }}>
         <Stack direction="column" gap={0.5}>
           <Typography variant="caption">مجموع دارایی‌ها</Typography>
-          <Typography variant="h5"> 555,444,5 تتر</Typography>
-          <Typography variant="caption">= 75,987,698,759,876 تومان</Typography>
+          <Typography variant="h5">{`${fThousandSeparator(data?.totalValueInUsdt)} ${t('usdt')}`}</Typography>
+          <Typography variant="caption">{`= ${fThousandSeparator(data?.totalValueInToman)} ${t('toman')}`}</Typography>
         </Stack>
       </Stack>
       <Scrollbar>
@@ -97,13 +96,13 @@ export const Wallet: FC = () => {
             order={table.order}
             orderBy={table.orderBy}
             headCells={TABLE_HEAD}
-            rowCount={MOCK_DATA.items.length}
+            rowCount={data?.rows.length}
             numSelected={table.selected.length}
             onSort={table.onSort}
           />
 
           <TableBody>
-            {MOCK_DATA.items.map((row, index) => (
+            {data?.rows.map((row, index) => (
               <WalletTableRow
                 rowNumber={table.page * table.rowsPerPage + index + 1}
                 key={row.id}
@@ -115,7 +114,7 @@ export const Wallet: FC = () => {
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={MOCK_DATA.items.length}
+        count={data?.rows.length || 0}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}

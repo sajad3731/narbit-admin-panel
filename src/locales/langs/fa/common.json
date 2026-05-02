@@ -137,6 +137,7 @@
   "reason-for-commitment-rejection": "دلیل رد تعهدنامه",
   "request-date": "تاریخ درخواست",
   "user": "کاربر",
+  "usdt": "تتر",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",

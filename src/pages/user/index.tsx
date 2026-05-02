@@ -82,8 +82,8 @@ const User: FC = () => {
     },
     { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
     { label: t('transactions'), content: <Transactions />, icon: <ArrowRightLeft /> },
-    { label: t('wallet'), content: <Wallet />, icon: <WalletIcon /> },
-    { label: t('referrals'), content: <Referral />, icon: <Users /> },
+    { label: t('wallet'), content: <Wallet id={user?.id} />, icon: <WalletIcon /> },
+    { label: t('referrals'), content: <Referral id={user?.id} />, icon: <Users /> },
     { label: t('bank-accounts'), content: <BankAccounts />, icon: <CreditCard /> },
     { label: t('activities'), content: <Events />, icon: <SquareActivity /> },
   ];

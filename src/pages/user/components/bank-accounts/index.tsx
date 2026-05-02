@@ -1,6 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
-import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
+import type {
+  MappedSearchBankAccounts,
+  MappedSearchBankAccountsInput,
+} from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
 import { type FC, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
@@ -40,6 +42,7 @@ export const BankAccounts: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
+  const bank = useWatch({ control: methods.control, name: 'bank' });
   const debouncedSearch = useDebounce(search, 500);
   const detectedSearch = useSearchDetector<keyof MappedSearchBankAccountsInput>(
     debouncedSearch,
@@ -48,7 +51,9 @@ export const BankAccounts: FC = () => {
 
   const { data } = useSearchBankAccounts(
     {
+      [detectedSearch.key]: detectedSearch.value,
       userId,
+      bankType: bank,
       ...table,
     },
     {
@@ -58,13 +63,13 @@ export const BankAccounts: FC = () => {
     }
   );
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
-    { label: t('row'), id: 'id' },
-    { label: t('bank'), id: '' },
-    { label: t('sheba-number'), id: '' },
-    { label: t('card-number'), id: '' },
-    { label: t('account-number'), id: '' },
-    { label: t('maker'), id: '' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchBankAccounts | ''>[] = [
+    { label: t('row') },
+    { label: t('bank'), id: 'bankFaName' },
+    { label: t('sheba-number'), id: 'sheba' },
+    { label: t('card-number'), id: 'cardNumber' },
+    { label: t('account-number'), id: 'accountNumber' },
+    { label: t('maker'), id: 'createdByAdmin' },
   ];
 
   return (

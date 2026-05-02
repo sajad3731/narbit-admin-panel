@@ -2,8 +2,6 @@ import type { FC } from 'react';
 
 import { Grid, Paper, Stack, Typography } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
-
 import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
@@ -11,8 +9,11 @@ import { useTranslate } from 'src/locales';
 import { InviteList } from './components/invite-list';
 import { ReferralList } from './components/referral-list';
 
-export const Referral: FC = () => {
-  const { id: userId } = useParams();
+interface ReferralProps {
+  id?: string;
+}
+
+export const Referral: FC<ReferralProps> = ({ id }) => {
   const { t } = useTranslate();
 
   return (
@@ -43,13 +44,13 @@ export const Referral: FC = () => {
         <Typography variant="h5" mb={2}>
           {t('invited-people')}
         </Typography>
-        <InviteList userId={userId} />
+        <InviteList userId={id} />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Typography variant="h5" mb={2}>
           {t('invitation-codes')}
         </Typography>
-        <ReferralList userId={userId} />
+        <ReferralList userId={id} />
       </Grid>
     </Grid>
   );

@@ -10,23 +10,6 @@ import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';
 
 import { useTable, TablePaginationCustom } from 'src/components/table';
 
-const MOCK_INVITED_LIST = [
-  {
-    referralId: '1',
-    refereePhone: '09123456789',
-    code: 'DFJDDKLM',
-    // amount: 555555,
-    date: '1404/04/55 15:15',
-  },
-  {
-    referralId: '2',
-    refereePhone: '09123456789',
-    code: 'KHGHG',
-    // amount: 7869879,
-    date: '1404/10/55 15:15',
-  },
-];
-
 interface InviteItemProps {
   userId?: string;
 }
@@ -43,7 +26,7 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
   return (
     <Paper sx={{ p: 2, pb: 1 }}>
       <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
-        {(data?.rows || MOCK_INVITED_LIST).map((item) => (
+        {data?.rows.map((item) => (
           <Grid container key={item.referralId} alignItems="center" p={2.63} spacing={2}>
             <Grid size={{ xs: 12, sm: 4 }}>
               <Stack direction="row" spacing={1} alignItems="center" flex={1}>
