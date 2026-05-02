@@ -98,6 +98,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
     { label: t('unit-price'), id: 'unitPrice' },
     { label: t('status'), id: 'status' },
     { label: t('date'), id: 'date' },
+    { label: '' },
   ];
 
   return (
