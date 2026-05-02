@@ -1,5 +1,4 @@
 import type { TabsOwnProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 
 import { type FC, useState } from 'react';
 import {
@@ -27,8 +26,10 @@ import {
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
+import { useParams } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
+import { useUser } from 'src/domains/user/hooks/useUser';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
@@ -40,40 +41,14 @@ import { GeneralInfo } from './components/general-info';
 import { Transactions } from './components/transactions';
 import { BankAccounts } from './components/bank-accounts';
 
-const user: MappedUser | undefined = {
-  id: '1',
-  fullName: 'محمد مکی علمداری',
-  mobile: '09120000000',
-  nationalCode: 'nationalCode',
-  level: 'ZEROTH',
-  status: 'ACTIVE',
-  email: 'email',
-  emailVerification: 'APPROVED',
-  registeredAt: 'registeredAt',
-  firstName: 'firstName',
-  lastName: 'lastName',
-  birthdate: 'birthdate',
-  postalCode: 'postalCode',
-  address: 'address',
-  gender: 'MALE',
-  userType: 'SYSTEM',
-  isDeleted: false,
-  updatedAt: 'updatedAt',
-  created_by_admin: 'created_by_admin',
-  updated_by_admin: 'updated_by_admin',
-  twoFactor: 'ACTIVE',
-};
-
 const User: FC = () => {
   const [value, setValue] = useState(0);
 
   const { t } = useTranslate('common');
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  // const { id } = useParams();
-  // const { data: user } = useUser(id);
-
-  // console.log('user: ', user);
+  const { id } = useParams();
+  const { data: user } = useUser(id);
 
   const handleCopy = (text: string) => {
     try {
@@ -100,8 +75,12 @@ const User: FC = () => {
   };
 
   const tabs = [
-    { label: t('general-information'), content: <GeneralInfo user={user} />, icon: <IdCard /> },
-    { label: t('trades'), content: <Trades />, icon: <Repeat /> },
+    {
+      label: t('general-information'),
+      content: <GeneralInfo user={user} />,
+      icon: <IdCard />,
+    },
+    { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
     { label: t('transactions'), content: <Transactions />, icon: <ArrowRightLeft /> },
     { label: t('wallet'), content: <Wallet />, icon: <WalletIcon /> },
     { label: t('referrals'), content: <Referral />, icon: <Users /> },
@@ -119,8 +98,8 @@ const User: FC = () => {
         <Paper sx={{ p: 3 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="column" gap={0.5}>
-              <Typography variant="h5">{user.fullName}</Typography>
-              <Typography variant="caption">{user.mobile}</Typography>
+              <Typography variant="h5">{user?.fullName}</Typography>
+              <Typography variant="caption">{user?.mobile}</Typography>
             </Stack>
             <Tooltip title={t('copy-uuid')}>
               <Chip
@@ -163,7 +142,7 @@ const User: FC = () => {
               />
             ))}
           </Tabs>
-          {tabs[value].content}
+          {user && tabs[value].content}
         </Box>
       </Stack>
     </>

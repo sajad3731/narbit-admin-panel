@@ -110,7 +110,7 @@ function modalReducer(state: ModalState, action: ModalAction): ModalState {
 // ----------------------------------------------------------------------------
 
 interface GeneralInfoProps {
-  user: MappedUser;
+  user?: MappedUser;
 }
 
 export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
@@ -256,21 +256,21 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
         </Grid>
       </Grid>
       <StatusModal
-        open={modals.status}
+        open={Boolean(user?.id && modals.status)}
         onClose={() => setModals({ modal: 'status', type: 'CLOSE' })}
         userStatus={user?.status}
-        userId={user.id}
+        userId={user!.id}
       />
       <LevelModal
-        open={modals.level}
+        open={Boolean(user?.id && modals.level)}
         onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
         userLevel={user?.level}
-        userId={user.id}
+        userId={user!.id}
       />
       <DisableTwoFAModal
-        open={modals.twoFA && user.twoFactor === 'ACTIVE'}
+        open={Boolean(user?.id && modals.twoFA && user?.twoFactor === 'ACTIVE')}
         onClose={() => setModals({ modal: 'twoFA', type: 'CLOSE' })}
-        userId={user.id}
+        userId={user!.id}
       />
     </>
   );

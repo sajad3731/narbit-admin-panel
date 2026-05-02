@@ -9,8 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
-
 import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
 
@@ -57,12 +55,14 @@ const MOCK_DATA: {
   total: 6,
 };
 
-export const Trades: FC = () => {
+interface TradesProps {
+  id?: string;
+}
+
+export const Trades: FC<TradesProps> = ({ id }) => {
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
 
   const { t } = useTranslate('common');
-
-  const { id: userId } = useParams();
 
   const table = useTable();
 
@@ -76,7 +76,7 @@ export const Trades: FC = () => {
 
   const { data } = useUserOtcTrades(
     {
-      user_uuid: userId,
+      user_uuid: id,
       page: table.page,
       page_size: table.rowsPerPage,
       sort_column: table.orderBy,
@@ -84,22 +84,20 @@ export const Trades: FC = () => {
     },
     {
       query: {
-        enabled: Boolean(userId),
+        enabled: Boolean(id),
       },
     }
   );
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
-    { label: t('row'), id: 'id' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
+    { label: t('row') },
     { label: t('payment-currency'), id: 'paymentCurrency' },
     { label: t('payment-amount'), id: 'paymentAmount' },
     { label: t('received-currency'), id: 'receivedCurrency' },
     { label: t('received-amount'), id: 'receivedAmount' },
-    // { label: t('transaction-type'), id: 'transactionType' },
     { label: t('unit-price'), id: 'unitPrice' },
     { label: t('status'), id: 'status' },
     { label: t('date'), id: 'date' },
-    { label: '', id: '' },
   ];
 
   return (

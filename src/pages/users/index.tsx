@@ -1,5 +1,6 @@
 import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
+import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
 import { type FC } from 'react';
 import { Download } from 'lucide-react';
@@ -12,8 +13,13 @@ import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/materia
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { useSearchDetector } from 'src/hooks/use-search-detector';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
-import { useSearchUsers, type UseSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
+import { usersSearchConfig } from 'src/configs/search-configs';
+import { useSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -22,80 +28,6 @@ import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components
 import { SearchForm } from './components/search-form';
 import { UserTableRow } from './components/user-table-row';
 import { FormSchema, defaultValues } from './components/schema';
-
-const MOCK_DATA: UseSearchUsers = {
-  rows: [
-    {
-      id: '1',
-      status: 'ACTIVE',
-      level: 'BASIC',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'VERIFIED',
-      registeredAt: '',
-    },
-    {
-      id: '2',
-      status: 'BLOCKED',
-      level: 'ZEROTH',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'REJECTED',
-      registeredAt: '',
-    },
-    {
-      id: '3',
-      status: 'INACTIVE',
-      level: 'BASIC',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'APPROVED',
-      registeredAt: '',
-    },
-    {
-      id: '4',
-      status: 'ACTIVE',
-      level: 'ONE',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'PENDING',
-      registeredAt: '',
-    },
-    {
-      id: '5',
-      status: 'ACTIVE',
-      level: 'TWO',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'VERIFIED',
-      registeredAt: '',
-    },
-    {
-      id: '6',
-      status: 'ACTIVE',
-      level: 'BASIC',
-      fullName: 'fullName',
-      mobile: '09123456789',
-      nationalCode: '0123456789',
-      email: 'example@gmail.com',
-      emailVerification: 'VERIFIED',
-      registeredAt: '',
-    },
-  ],
-  page: 1,
-  perPage: 5,
-  total: 6,
-};
 
 const Users: FC = () => {
   const { t } = useTranslate('common');
@@ -115,17 +47,25 @@ const Users: FC = () => {
   const userLevel = useWatch({ control: methods.control, name: 'userLevel' });
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data } = useSearchUsers({
-    page: table.page,
-    page_size: table.rowsPerPage,
-    sort_column: table.orderBy,
-    sort_order: table.order,
-    created_at_from: createdAt,
-    created_at_to: createdAt,
-    full_name: debouncedSearch,
-    status_type: [accountStatus],
-    kyc_level_type: [userLevel],
-  });
+  const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
+    debouncedSearch,
+    usersSearchConfig
+  );
+
+  const { data } = useSearchUsers(
+    cleanEmptyParams({
+      page: table.page,
+      page_size: table.rowsPerPage,
+      sort_column: table.orderBy,
+      sort_order: table.order,
+      created_at_from: createdAt,
+      created_at_to: createdAt,
+      status_type: [accountStatus],
+      kyc_level_type: [userLevel],
+      // full_name: debouncedSearch,
+      [detectedSearch.key]: detectedSearch.value,
+    })
+  );
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
@@ -169,13 +109,13 @@ const Users: FC = () => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={MOCK_DATA.rows.length}
+              rowCount={data?.rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
 
             <TableBody>
-              {MOCK_DATA.rows.map((row, index) => (
+              {data?.rows.map((row, index) => (
                 <UserTableRow
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
@@ -195,7 +135,7 @@ const Users: FC = () => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={MOCK_DATA.rows.length}
+          count={data?.rows.length || 0}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
