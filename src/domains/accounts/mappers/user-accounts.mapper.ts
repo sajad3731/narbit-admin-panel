@@ -9,7 +9,7 @@ import { rialToToman } from 'src/utils/format-number';
 
 export interface MappedUserAccountsInput {
   page?: number;
-  rowsPrePage?: number;
+  rowsPerPage?: number;
   accountType?: string | null;
   includeDeleted?: boolean;
 }
@@ -18,7 +18,7 @@ export const mapUserAccountsInput = (
   input: MappedUserAccountsInput
 ): ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams => ({
   page: input.page,
-  page_size: input.rowsPrePage,
+  page_size: input.rowsPerPage,
   account_type: input.accountType,
   include_deleted: input.includeDeleted,
 });

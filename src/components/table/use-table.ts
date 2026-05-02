@@ -41,7 +41,7 @@ export type UseTableProps = {
 export const useTable = (props?: UseTableProps): UseTableReturn => {
   const [dense, setDense] = useState(!!props?.defaultDense);
 
-  const [page, setPage] = useState(props?.defaultCurrentPage ?? 1);
+  const [page, setPage] = useState(props?.defaultCurrentPage ?? 0);
 
   const [orderBy, setOrderBy] = useState(props?.defaultOrderBy ?? 'name');
 
@@ -91,6 +91,8 @@ export const useTable = (props?: UseTableProps): UseTableReturn => {
   }, []);
 
   const onChangePage = useCallback((event: unknown, newPage: number) => {
+    console.log('event: ', event);
+    console.log('newPage: ', newPage);
     setPage(newPage);
   }, []);
 

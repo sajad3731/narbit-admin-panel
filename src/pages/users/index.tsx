@@ -32,7 +32,7 @@ import { FormSchema, defaultValues } from './components/schema';
 const Users: FC = () => {
   const { t } = useTranslate('common');
 
-  const table = useTable();
+  const table = useTable({ defaultOrderBy: 'created_at' });
 
   const { push } = useRouter();
 
@@ -43,26 +43,26 @@ const Users: FC = () => {
 
   const search = useWatch({ control: methods.control, name: 'search' });
   const accountStatus = useWatch({ control: methods.control, name: 'accountStatus' });
-  const createdAt = useWatch({ control: methods.control, name: 'createdAt' });
+  const createdAtFrom = useWatch({ control: methods.control, name: 'createdAtFrom' });
   const userLevel = useWatch({ control: methods.control, name: 'userLevel' });
-  const debouncedSearch = useDebounce(search, 500);
+  const debouncedSearch = useDebounce(search || '', 500);
+
+  console.log('accountStatus: ', accountStatus);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
     debouncedSearch,
     usersSearchConfig
   );
 
+  console.log('table: ', table);
+
   const { data } = useSearchUsers(
     cleanEmptyParams({
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
-      created_at_from: createdAt,
-      created_at_to: createdAt,
+      ...table,
+      created_at_from: createdAtFrom,
+      created_at_to: createdAtFrom,
       status_type: [accountStatus],
       kyc_level_type: [userLevel],
-      // full_name: debouncedSearch,
       [detectedSearch.key]: detectedSearch.value,
     })
   );
@@ -73,7 +73,7 @@ const Users: FC = () => {
   };
 
   const TABLE_HEAD: TableHeadCellProps[] = [
-    { label: t('row'), id: 'row' },
+    { label: t('row') },
     { label: t('full-name'), id: 'full-name' },
     { label: t('phone-number'), id: 'phone-number' },
     { label: t('national-code'), id: 'national-code' },
@@ -81,7 +81,7 @@ const Users: FC = () => {
     { label: t('account-status'), id: 'account-status' },
     { label: t('email'), id: 'email' },
     { label: t('registration-date'), id: 'created-at' },
-    { label: t('action'), id: 'action' },
+    { label: t('action') },
   ];
 
   return (

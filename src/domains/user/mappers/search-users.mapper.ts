@@ -3,7 +3,48 @@ import type {
   UserSummaryOutputDTOV1,
   VerificationStatusType,
   UserActivationStatusType,
+  SearchUsersApiV1AdminUsersGetParams,
 } from 'src/api/generated/api';
+
+export interface MappedSearchUsersInput {
+  page?: number;
+  rowsPerPage?: number;
+  orderBy?: string;
+  order?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  fullName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  nationalCode?: string | null;
+  userId?: string | null;
+  userType?: string[] | null;
+  status?: string[] | null;
+  level?: string[] | null;
+  createdAtFrom?: string | null;
+  createdAtTo?: string | null;
+}
+
+export const mapSearchUsersInput = (
+  input: MappedSearchUsersInput
+): SearchUsersApiV1AdminUsersGetParams => ({
+  page: input.page ? input.page + 1 : 1,
+  page_size: input.rowsPerPage,
+  sort_column: input.orderBy,
+  sort_order: input.order,
+  first_name: input.firstName,
+  last_name: input.lastName,
+  full_name: input.fullName,
+  phone_number: input.phone,
+  email: input.email,
+  national_code: input.nationalCode,
+  user_uuid: input.userId,
+  user_type: input.userType,
+  status_type: input.status,
+  kyc_level_type: input.level,
+  created_at_from: input.createdAtFrom,
+  created_at_to: input.createdAtTo,
+});
 
 export interface MappedSearchUsers {
   id: string;

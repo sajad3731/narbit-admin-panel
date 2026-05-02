@@ -1,24 +1,20 @@
-import type { MappedSearchUsers } from '../mappers/search-users.mapper';
-import type { SearchUsersApiV1AdminUsersGetParams } from 'src/api/generated/api';
-
 import { useSearchUsersApiV1AdminUsersGet } from 'src/api/generated/api';
 
-import { mapSearchUsers } from '../mappers/search-users.mapper';
+import { mapSearchUsers, mapSearchUsersInput } from '../mappers/search-users.mapper';
 
-export type UseSearchUsers = {
-  rows: MappedSearchUsers[];
-  total: number;
-  page: number;
-  perPage: number;
-};
+type OriginalQueryOptions = Parameters<typeof useSearchUsersApiV1AdminUsersGet>;
 
-export const useSearchUsers = (params?: SearchUsersApiV1AdminUsersGetParams) =>
-  useSearchUsersApiV1AdminUsersGet<UseSearchUsers>(params, {
+export const useSearchUsers = (
+  params?: OriginalQueryOptions[0],
+  options?: OriginalQueryOptions[1]
+) =>
+  useSearchUsersApiV1AdminUsersGet(params ? mapSearchUsersInput(params) : undefined, {
     query: {
+      ...options?.query,
       select: (data) => ({
         rows: data.items?.map(mapSearchUsers) ?? [],
         total: data.total ?? 0,
-        page: data.page ?? 0,
+        page: data.page,
         perPage: data.page_size ?? 0,
       }),
     },
