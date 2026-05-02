@@ -88,6 +88,10 @@ export function useLocaleDirectionSync() {
     if (i18n.resolvedLanguage !== selectedLang) {
       await i18n.changeLanguage(selectedLang);
     }
+
+    // ⬇️ اضافه شد: همگام‌سازی locale روزشمار در mount
+    const updatedLang = getCurrentLang(selectedLang);
+    dayjs.locale(updatedLang.adapterLocale);
   }, [currentLang.value, i18n, setState, state.direction]);
 
   useEffect(() => {
