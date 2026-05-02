@@ -2,6 +2,8 @@ import type { FC } from 'react';
 
 import { Grid, Paper, Stack, Typography } from '@mui/material';
 
+import { useParams } from 'src/routes/hooks';
+
 import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
@@ -9,45 +11,8 @@ import { useTranslate } from 'src/locales';
 import { InviteList } from './components/invite-list';
 import { ReferralList } from './components/referral-list';
 
-const MOCK_INVITED_LIST = [
-  {
-    id: '1',
-    phone: '09123456789',
-    code: 'DFJDDKLM',
-    amount: 555555,
-    date: '1404/04/55 15:15',
-  },
-  {
-    id: '2',
-    phone: '09123456789',
-    code: 'KHGHG',
-    amount: 7869879,
-    date: '1404/10/55 15:15',
-  },
-];
-
-const MOCK_REFERRAL_LIST = [
-  {
-    id: '1',
-    code: 'DFJDDKLM',
-    amount: 555555,
-    userShare: 80,
-    friendShare: 20,
-    isDefault: true,
-    persons: 200,
-  },
-  {
-    id: '1',
-    code: 'KJBKHGKK',
-    amount: 23235235,
-    userShare: 50,
-    friendShare: 50,
-    isDefault: false,
-    persons: 1000,
-  },
-];
-
 export const Referral: FC = () => {
+  const { id: userId } = useParams();
   const { t } = useTranslate();
 
   return (
@@ -78,13 +43,13 @@ export const Referral: FC = () => {
         <Typography variant="h5" mb={2}>
           {t('invited-people')}
         </Typography>
-        <InviteList data={MOCK_INVITED_LIST} />
+        <InviteList userId={userId} />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Typography variant="h5" mb={2}>
           {t('invitation-codes')}
         </Typography>
-        <ReferralList data={MOCK_REFERRAL_LIST} />
+        <ReferralList userId={userId} />
       </Grid>
     </Grid>
   );

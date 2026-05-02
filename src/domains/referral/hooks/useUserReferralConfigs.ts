@@ -6,7 +6,7 @@ export type OriginalQueryOptions = Parameters<
   typeof useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet
 >;
 
-export const useUserReferrals = (id: string, options?: OriginalQueryOptions[1]) =>
+export const useUserReferralConfigs = (id: string, options?: OriginalQueryOptions[1]) =>
   useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(id, {
     query: {
       ...options?.query,

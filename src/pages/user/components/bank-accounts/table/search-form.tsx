@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { USER_LEVEL } from 'src/constants/selects';
+import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
 
 import { Field } from 'src/components/hook-form';
 
@@ -17,6 +17,8 @@ interface SearchFormProps {
 
 export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
+
+  const { data } = useBankAccountsConfigs();
 
   return (
     <Grid
@@ -39,9 +41,9 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
           }}
         >
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
+          {data?.map((item, index) => (
+            <option key={`bank accounts configs - ${item.code + index}`} value={item.code}>
+              {item.name}
             </option>
           ))}
         </Field.Select>
