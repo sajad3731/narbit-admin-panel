@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,12 +18,29 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
+import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
+
+import { Form } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues, validationSchema } from './schema';
 
-interface TradeDetailsModalProps extends DialogProps {}
+interface KycRejectModalProps extends DialogProps {
+  label?: string | null;
+  onConfirm: () => void;
+  onReject: () => void;
+  data?: MappedSearchKyc | null;
+  id?: string;
+}
 
-export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
+export const KycRejectModal: FC<KycRejectModalProps> = ({
+  label,
+  onConfirm,
+  onReject,
+  data,
+  id,
+  ...props
+}) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
 
@@ -37,10 +55,41 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
     methods.reset();
   };
 
+  // ==================== API CALL ==================== //
+  const { mutateAsync: assessNationalCard, isPending: assessNationalCardLoading } =
+    useAssessNationalCard();
+  const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
+    useAssessCommitment();
+
+  const onSubmit = async (values: FormValues) => {
+    if (!data?.id) return;
+
+    try {
+      if (data?.nationalCardStatus !== 'APPROVED') {
+        // Approve national card
+        await assessNationalCard({
+          id: data.id,
+          assessType: 'REJECTED',
+          ...values,
+        });
+      } else {
+        // Approve commitment
+        await assessCommitment({
+          id: data.id,
+          assessType: 'REJECTED',
+          ...values,
+        });
+      }
+      onConfirm();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
-        {t('')}
+        {label}
         <IconButton
           aria-label="close"
           onClick={modalCloseHandler}
@@ -54,31 +103,37 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
           <X />
         </IconButton>
       </DialogTitle>
-      <DialogContent />
-      <DialogActions>
-        <Grid container alignItems="center" spacing={1.5}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Button
-              variant="soft"
-              color="error"
-              fullWidth
-              startIcon={<XCircle color={theme.palette.error.main} />}
-            >
-              {t('cancel')}
-            </Button>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+        <DialogContent sx={{ p: 3 }} />
+        <DialogActions>
+          <Grid container alignItems="center" spacing={1.5}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Button
+                type="button"
+                variant="soft"
+                color="error"
+                fullWidth
+                startIcon={<XCircle color={theme.palette.error.main} />}
+                onClick={onReject}
+              >
+                {t('cancel')}
+              </Button>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Button
+                type="submit"
+                variant="soft"
+                color="success"
+                fullWidth
+                startIcon={<CheckCircle2 color={theme.palette.success.main} />}
+                loading={assessNationalCardLoading || assessCommitmentLoading}
+              >
+                {t('confirm')}
+              </Button>
+            </Grid>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Button
-              variant="soft"
-              color="success"
-              fullWidth
-              startIcon={<CheckCircle2 color={theme.palette.success.main} />}
-            >
-              {t('confirm')}
-            </Button>
-          </Grid>
-        </Grid>
-      </DialogActions>
+        </DialogActions>
+      </Form>
     </Dialog>
   );
 };

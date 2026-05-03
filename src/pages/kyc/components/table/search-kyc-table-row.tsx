@@ -139,15 +139,17 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
             >
               {t('national-card')}
             </Button>
-            <Button
-              size="small"
-              sx={{ padding: 0, fontWeight: 'medium' }}
-              variant="soft"
-              color="info"
-              onClick={onCommitmentClicked}
-            >
-              {t('commitment')}
-            </Button>
+            {row.commitmentStatus !== 'APPROVED' && (
+              <Button
+                size="small"
+                sx={{ padding: 0, fontWeight: 'medium' }}
+                variant="soft"
+                color="info"
+                onClick={onCommitmentClicked}
+              >
+                {t('commitment')}
+              </Button>
+            )}
             {uuidBtnRender()}
             <Button
               size="small"

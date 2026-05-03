@@ -40,6 +40,7 @@ import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components
 
 import { KycReviewModal } from './components/modal/review';
 import { SearchForm } from './components/table/search-form';
+import { KycRejectModal } from './components/modal/reject-reason';
 import { SearchKycTableRow } from './components/table/search-kyc-table-row';
 import { FormSchema, defaultValues, type FormValues } from './components/table/schema';
 
@@ -49,7 +50,9 @@ type ModalType =
   | 'nationalCardReview'
   | 'nationalCardReject'
   | 'commitmentReview'
-  | 'commitmentReject';
+  | 'commitmentReject'
+  | 'nationalCardView'
+  | 'commitmentView';
 
 type ModalState = {
   [K in ModalType]: boolean;
@@ -65,6 +68,8 @@ const initialState: ModalState = {
   nationalCardReject: false,
   commitmentReview: false,
   commitmentReject: false,
+  nationalCardView: false,
+  commitmentView: false,
   row: null,
 };
 
@@ -157,7 +162,7 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
-  const date = useWatch({ control: methods.control, name: 'date' });
+  // const date = useWatch({ control: methods.control, name: 'date' });
 
   const debouncedSearch = useDebounce(search, 1000);
 
@@ -290,13 +295,16 @@ const KYC: FC = () => {
                     isAllRequiredState={isAllRequiredState}
                     onNationalCardClicked={() => {
                       if (!row.nationalCardFile?.url) return;
+                      setSelectedRow({ modal: 'nationalCardView', type: 'OPEN', row });
                     }}
                     onCommitmentClicked={() => {
                       if (!row.commitmentFile?.url) return;
+                      setSelectedRow({ modal: 'commitmentView', type: 'OPEN', row });
                     }}
                     onVerificationClicked={() => {
                       switch (selectedTab) {
                         case 'NEW_REQUEST':
+                          setSelectedRow({ modal: 'nationalCardReview', type: 'OPEN', row });
                           break;
                         case 'COMMITMENT_CARD_PENDING':
                           setSelectedRow({ modal: 'commitmentReview', type: 'OPEN', row });
@@ -324,9 +332,9 @@ const KYC: FC = () => {
         </Paper>
       </Stack>
       <KycReviewModal
-        open={selectedRow.commitmentReview || selectedRow.nationalCardReview}
+        open={selectedRow.nationalCardReview || selectedRow.commitmentReview}
         onClose={() => setSelectedRow({ type: 'CLOSE_ALL' })}
-        label={selectedRow.commitmentReview ? '' : ''}
+        label={selectedRow.nationalCardReview ? t('review-national-card') : t('review-commitment')}
         fullName={selectedRow.row?.fullName}
         date={selectedRow.row?.requestDate}
         imageUrl={
@@ -334,19 +342,32 @@ const KYC: FC = () => {
             ? selectedRow.row?.nationalCardFile?.url
             : selectedRow.row?.commitmentFile?.url
         }
+        onConfirm={() => {
+          if (selectedRow.nationalCardReview) {
+            if (selectedRow.row?.commitmentStatus !== 'APPROVED') {
+              setSelectedRow({ modal: 'commitmentReview', type: 'OPEN', row: selectedRow.row });
+            } else {
+              setSelectedRow({ type: 'CLOSE_ALL' });
+            }
+          } else if (selectedRow.commitmentReview) {
+            setSelectedRow({ type: 'CLOSE_ALL' });
+          }
+        }}
+        onReject={() => {
+          if (selectedRow.nationalCardReview) {
+            setSelectedRow({ modal: 'nationalCardReject', type: 'OPEN', row: selectedRow.row });
+          } else if (selectedRow.commitmentReview) {
+            setSelectedRow({ modal: 'commitmentReject', type: 'OPEN', row: selectedRow.row });
+          }
+        }}
+      />
+      <KycRejectModal
+        open={selectedRow.nationalCardReject || selectedRow.commitmentReject}
+        onClose={() => setSelectedRow({ type: 'CLOSE_ALL' })}
+        label={selectedRow.nationalCardReject ? t('reject-national-card') : t('reject-commitment')}
         onConfirm={() => {}}
         onReject={() => {}}
       />
-      {/* <KycRejectModal
-        open={}
-        onClose={}
-        title={}
-        fullName={}
-        birthdate={}
-        imageUrl={}
-        onConfirm={() => {}}
-        onReject={() => {}}
-      /> */}
     </>
   );
 };

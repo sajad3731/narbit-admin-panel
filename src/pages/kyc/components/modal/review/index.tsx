@@ -1,8 +1,7 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { X, XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
@@ -21,8 +20,8 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-
-import { defaultValues, type FormValues, validationSchema } from './schema';
+import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
+import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
 interface KycReviewModalProps extends DialogProps {
   label?: string | null;
@@ -30,8 +29,10 @@ interface KycReviewModalProps extends DialogProps {
   date?: string | null;
   nationalCode?: string | null;
   imageUrl?: string | null;
-  onConfirm?: () => void;
-  onReject?: () => void;
+  onConfirm: () => void;
+  onReject: () => void;
+  data?: MappedSearchKyc | null;
+  id?: string;
 }
 
 export const KycReviewModal: FC<KycReviewModalProps> = ({
@@ -42,20 +43,45 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
   imageUrl,
   onConfirm,
   onReject,
+  data,
+  id,
   ...props
 }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
 
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(validationSchema),
-    defaultValues,
-  });
-
   const modalCloseHandler = (e: any) => {
     if (!props.onClose) return;
     props.onClose(e, 'escapeKeyDown');
-    methods.reset();
+  };
+
+  // ==================== API CALL ==================== //
+  const { mutateAsync: assessNationalCard, isPending: assessNationalCardLoading } =
+    useAssessNationalCard();
+  const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
+    useAssessCommitment();
+
+  const onSubmit = async () => {
+    if (!data?.id) return;
+
+    try {
+      if (data?.nationalCardStatus !== 'APPROVED') {
+        // Approve national card
+        await assessNationalCard({
+          id: data.id,
+          assessType: 'APPROVED',
+        });
+      } else {
+        // Approve commitment
+        await assessCommitment({
+          id: data.id,
+          assessType: 'APPROVED',
+        });
+      }
+      onConfirm();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -143,6 +169,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               color="error"
               fullWidth
               startIcon={<XCircle color={theme.palette.error.main} />}
+              onClick={onReject}
             >
               {t('cancel')}
             </Button>
@@ -153,6 +180,8 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               color="success"
               fullWidth
               startIcon={<CheckCircle2 color={theme.palette.success.main} />}
+              onClick={onSubmit}
+              loading={assessNationalCardLoading || assessCommitmentLoading}
             >
               {t('confirm')}
             </Button>
