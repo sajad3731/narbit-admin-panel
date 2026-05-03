@@ -21,6 +21,7 @@ import { useTranslate } from 'src/locales';
 import { usersSearchConfig } from 'src/configs/search-configs';
 import { useSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
 
+import { toast } from 'src/components/snackbar';
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
@@ -65,7 +66,7 @@ const Users: FC = () => {
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
-    console.log('download btn clicked');
+    toast.info('API مورد نظر موجود نیست'!);
   };
 
   const TABLE_HEAD: TableHeadCellProps[] = [
