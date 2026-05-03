@@ -3,6 +3,8 @@ import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-use
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
+import { fDate } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
@@ -34,12 +36,12 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
 
       {/* activities */}
       <TableCell align="left">
-        <Typography variant="body2">{row.event}</Typography>
+        <Typography variant="body2">{row.title}</Typography>
       </TableCell>
 
       {/* date-of-operation*/}
       <TableCell align="left">
-        <Typography variant="body2">{row.createdAt}</Typography>
+        <Typography variant="body2">{fDate(row.createdAt)}</Typography>
       </TableCell>
 
       {/* documents */}

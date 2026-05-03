@@ -17,39 +17,6 @@ import { useAuthContext } from 'src/auth/context/use-auth-context';
 
 import { EventsTableRow } from './events-table-row';
 
-const MOCK_DATA: {
-  items: MappedSearchUserEvents[];
-  total: number;
-  page: number;
-  page_size: number;
-} = {
-  items: [
-    {
-      id: '1',
-      event: 'event',
-      title: 'title',
-      eventReason: 'eventReason',
-      assessResult: 'assessResult',
-      createdByAdmin: 'createdByAdmin',
-      description: 'description',
-      createdAt: 'createdAt',
-    },
-    {
-      id: '2',
-      event: 'event2',
-      title: 'title2',
-      eventReason: 'eventReason2',
-      assessResult: 'assessResult2',
-      createdByAdmin: 'createdByAdmin2',
-      description: 'description2',
-      createdAt: 'createdAt2',
-    },
-  ],
-  page: 1,
-  page_size: 5,
-  total: 6,
-};
-
 export const Events: FC = () => {
   const { t } = useTranslate('common');
 
@@ -85,13 +52,13 @@ export const Events: FC = () => {
             order={table.order}
             orderBy={table.orderBy}
             headCells={TABLE_HEAD}
-            rowCount={MOCK_DATA.items.length}
+            rowCount={data?.rows.length}
             numSelected={table.selected.length}
             onSort={table.onSort}
           />
 
           <TableBody>
-            {MOCK_DATA.items.map((row, index) => (
+            {data?.rows.map((row, index) => (
               <EventsTableRow
                 rowNumber={table.page * table.rowsPerPage + index + 1}
                 key={row.id}
@@ -104,7 +71,7 @@ export const Events: FC = () => {
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={MOCK_DATA.items.length}
+        count={data?.rows.length || 0}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
