@@ -71,7 +71,8 @@ export const TomanDeposit: FC = () => {
               <Button
                 startIcon={<RefreshCw size={16} />}
                 onClick={() => refetch()}
-                variant="outlined"
+                variant="contained"
+                size="large"
               >
                 {t('update')}
               </Button>

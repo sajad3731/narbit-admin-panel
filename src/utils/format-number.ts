@@ -156,3 +156,40 @@ export function tomanToRial(toman: number | null | undefined): number | null {
 }
 
 export const pboneNumberFormatter = () => {};
+
+// src/utils/normalize-digits.ts
+
+const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+/**
+ * تبدیل اعداد فارسی و عربی به انگلیسی
+ */
+export function normalizeDigits(value: string | number | null | undefined): string {
+  if (value == null) return '';
+
+  let str = String(value);
+
+  // تبدیل فارسی
+  persianDigits.forEach((persian, index) => {
+    str = str.replace(new RegExp(persian, 'g'), String(index));
+  });
+
+  // تبدیل عربی
+  arabicDigits.forEach((arabic, index) => {
+    str = str.replace(new RegExp(arabic, 'g'), String(index));
+  });
+
+  return str;
+}
+
+/**
+ * تبدیل و parse به عدد
+ */
+export function parseNumber(value: string | number | null | undefined): number | null {
+  const normalized = normalizeDigits(value);
+  if (!normalized || normalized.trim() === '') return null;
+
+  const num = Number(normalized);
+  return Number.isNaN(num) ? null : num;
+}
