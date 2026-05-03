@@ -1,14 +1,15 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 
-import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { X, XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
   Grid,
   Dialog,
   Button,
+  useTheme,
   IconButton,
   DialogTitle,
   DialogContent,
@@ -23,6 +24,7 @@ interface TradeDetailsModalProps extends DialogProps {}
 
 export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
   const { t } = useTranslate('common');
+  const theme = useTheme();
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(validationSchema),
@@ -46,7 +48,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
             position: 'absolute',
             right: 8,
             top: 8,
-            color: (theme) => theme.palette.grey[500],
+            color: (tm) => tm.palette.grey[500],
           }}
         >
           <X />
@@ -54,15 +56,25 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
       </DialogTitle>
       <DialogContent />
       <DialogActions>
-        <Grid container alignItems="center">
-          <Grid size={{}}>
-            <Button variant="soft" color="error" fullWidth>
-              {t('')}
+        <Grid container alignItems="center" spacing={1.5}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Button
+              variant="soft"
+              color="error"
+              fullWidth
+              startIcon={<XCircle color={theme.palette.error.main} />}
+            >
+              {t('cancel')}
             </Button>
           </Grid>
-          <Grid size={{}}>
-            <Button variant="soft" color="success" fullWidth>
-              {t('')}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Button
+              variant="soft"
+              color="success"
+              fullWidth
+              startIcon={<CheckCircle2 color={theme.palette.success.main} />}
+            >
+              {t('confirm')}
             </Button>
           </Grid>
         </Grid>

@@ -129,7 +129,7 @@ const KYC: FC = () => {
     cleanEmptyParams({
       ...table,
       ...API_PARAMS_MAP[selectedTab],
-      [detectedSearch?.key]: detectedSearch?.value,
+      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
 

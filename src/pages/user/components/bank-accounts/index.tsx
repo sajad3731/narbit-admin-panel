@@ -56,7 +56,7 @@ export const BankAccounts: FC = () => {
   const { data } = useSearchBankAccounts(
     cleanEmptyParams({
       ...table,
-      [detectedSearch.key]: detectedSearch.value,
+      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       userId,
       bankType: bank,
     }),

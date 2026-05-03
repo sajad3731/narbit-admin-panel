@@ -59,7 +59,7 @@ const Users: FC = () => {
       createdAtTo: createdAtFrom,
       status,
       level,
-      [detectedSearch.key]: detectedSearch.value,
+      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
 

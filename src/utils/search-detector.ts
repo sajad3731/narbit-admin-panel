@@ -18,8 +18,7 @@ export interface SearchFieldConfig<TApiKey extends string = string> {
 
 export interface SearchConfig<TApiKey extends string = string> {
   fields: SearchFieldConfig<TApiKey>[];
-  // TODO: need to convert to optional
-  defaultField: TApiKey;
+  defaultField?: TApiKey; // اختیاری شد
 }
 
 /**
@@ -28,9 +27,13 @@ export interface SearchConfig<TApiKey extends string = string> {
 export function detectSearchType<TApiKey extends string>(
   value: string,
   config: SearchConfig<TApiKey>
-): { key: TApiKey; value: string } {
+): { key: TApiKey; value: string } | null {
   if (!value?.trim()) {
-    return { key: config.defaultField, value: '' };
+    // اگر مقدار خالی بود و defaultField داریم، اون رو برمیگردونیم
+    if (config.defaultField) {
+      return { key: config.defaultField, value: '' };
+    }
+    return null; // وگرنه null
   }
 
   const trimmed = value.trim();
@@ -44,5 +47,10 @@ export function detectSearchType<TApiKey extends string>(
     }
   }
 
-  return { key: config.defaultField, value: trimmed };
+  // اگر هیچ regex ای match نکرد
+  if (config.defaultField) {
+    return { key: config.defaultField, value: trimmed };
+  }
+
+  return null; // هیچی پیدا نشد
 }
