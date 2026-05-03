@@ -16,6 +16,8 @@ import { useParams } from 'src/routes/hooks';
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
 import { bankAccountsSearchConfig } from 'src/configs/search-configs';
 import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useSearchBankAccounts';
@@ -52,12 +54,12 @@ export const BankAccounts: FC = () => {
   );
 
   const { data } = useSearchBankAccounts(
-    {
+    cleanEmptyParams({
+      ...table,
       [detectedSearch.key]: detectedSearch.value,
       userId,
       bankType: bank,
-      ...table,
-    },
+    }),
     {
       query: {
         enabled: Boolean(userId),

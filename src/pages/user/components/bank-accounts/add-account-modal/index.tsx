@@ -93,7 +93,8 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
   // ==================== TAB ==================== //
   const handleChangeTab = useCallback(
     (_event: React.SyntheticEvent, newValue: typeof inputType) => {
-      setInputType(newValue);
+      console.log('newValue: ', newValue);
+      setInputType((prevState) => newValue ?? prevState);
     },
     []
   );
