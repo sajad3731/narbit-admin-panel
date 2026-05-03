@@ -154,3 +154,5 @@ export function tomanToRial(toman: number | null | undefined): number | null {
   if (toman == null) return null;
   return toman * 10;
 }
+
+export const pboneNumberFormatter = () => {};

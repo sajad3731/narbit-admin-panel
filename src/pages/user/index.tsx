@@ -88,14 +88,17 @@ const User: FC = () => {
   return (
     <>
       <CustomBreadcrumbs
-        links={[{ name: t('users'), href: paths.users.root }, { name: user?.fullName }]}
+        links={[
+          { name: t('users'), href: paths.users.root },
+          { name: user?.fullName || t('unknown') },
+        ]}
         sx={{ mb: 3 }}
       />
       <Stack direction="column" width="100%" rowGap={3}>
         <Paper sx={{ p: 3 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="column" gap={0.5}>
-              <Typography variant="h5">{user?.fullName}</Typography>
+              <Typography variant="h5">{user?.fullName || '-'}</Typography>
               <Typography variant="caption" sx={{ direction: 'rtl', textAlign: 'left' }}>
                 {user?.mobile.replace('+98', '0')}
               </Typography>

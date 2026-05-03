@@ -10,7 +10,7 @@ import type {
 
 export interface MappedUser {
   id: string;
-  fullName: string;
+  fullName: string | null;
   mobile: string;
   nationalCode: string | null;
   level: KYCLevelType;
@@ -36,7 +36,8 @@ type MapUserFn = (user: GetUserOutputDTOV1) => MappedUser;
 
 export const mapUser: MapUserFn = (user) => ({
   id: user.user_uuid,
-  fullName: `${user.first_name || ''} ${user.last_name || ''}`,
+  fullName:
+    !user.first_name && !user.last_name ? null : `${user.first_name || ''} ${user.last_name || ''}`,
   mobile: user.phone_number,
   nationalCode: user.national_code,
   level: user.kyc_level_type,

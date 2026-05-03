@@ -128,25 +128,26 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('full-name')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {user?.fullName}
+          {user?.fullName || '-'}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('phone-number')}</Typography>
         <Typography variant="body1" fontWeight="bold" sx={{ direction: 'rtl', textAlign: 'left' }}>
-          {user?.mobile.replace('+98', '0')}
+          {user?.mobile.replace('+98', '0') || '-'}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('national-code')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {user?.nationalCode}
+          {user?.nationalCode || '-'}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('birth-date')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {user?.birthdate && dayjs(user.birthdate).calendar('jalali').format('YYYY/MM/DD')}
+          {(user?.birthdate && dayjs(user.birthdate).calendar('jalali').format('YYYY/MM/DD')) ||
+            '-'}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>
