@@ -19,6 +19,9 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+
+import { toast } from 'src/components/snackbar';
+
 // ----------------------------------------------------------------------
 
 dayjs.extend(jalaliday);
@@ -54,9 +57,10 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
   const theme = useTheme();
   const { t } = useTranslate('common');
 
-  const handleCopy = (text: string) => {
+  const handleCopy = async (text: string) => {
     try {
-      navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text);
+      toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
     }

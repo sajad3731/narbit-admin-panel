@@ -31,6 +31,7 @@ import { useParams } from 'src/routes/hooks';
 import { useTranslate } from 'src/locales';
 import { useUser } from 'src/domains/user/hooks/useUser';
 
+import { toast } from 'src/components/snackbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { Trades } from './components/trades';
@@ -50,9 +51,10 @@ const User: FC = () => {
   const { id } = useParams();
   const { data: user } = useUser(id);
 
-  const handleCopy = (text: string) => {
+  const handleCopy = async (text: string) => {
     try {
-      navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text);
+      toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
     }

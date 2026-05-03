@@ -17,6 +17,7 @@
   "email": "ایمیل",
   "action": "عملیات",
   "copy-uuid": "کپی UUID",
+  "successfully-copied": "با موفقیت کپی شد",
   "data-not-found": "داده‌ای یافت نشد",
   "pre-page": "تعداد نمایش",
   "displayed-rows": "نمایش {{from}} تا {{to}} از تعداد کل {{count}}",

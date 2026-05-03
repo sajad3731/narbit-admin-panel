@@ -152,6 +152,7 @@ export const SnackbarRoot = styled(Toaster)(({ theme }) => ({
   '@keyframes rotate': {
     to: { transform: 'rotate(1turn)' },
   },
+  fontFamily: 'IRANYekanXVF',
   width: 300,
   ...toastStyles(theme),
   ...iconStyles(theme),

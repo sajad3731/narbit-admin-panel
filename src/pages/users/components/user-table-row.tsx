@@ -10,8 +10,8 @@ import { Chip, Stack, Tooltip, TableRow, useTheme, TableCell, Typography } from 
 
 import { useTranslate } from 'src/locales';
 
+import { toast } from 'src/components/snackbar';
 import { EmailVerification } from 'src/components/email-verification';
-
 // ----------------------------------------------------------------------
 
 dayjs.extend(jalaliday);
@@ -36,9 +36,10 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
     INACTIVE: <Chip label={t('user-status.inactive')} variant="soft" color="warning" />,
   };
 
-  const handleCopy = (text: string) => {
+  const handleCopy = async (text: string) => {
     try {
-      navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(text);
+      toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
     }
