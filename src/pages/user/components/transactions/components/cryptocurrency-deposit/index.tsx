@@ -23,7 +23,7 @@ import { FormSchema, defaultValues, type FormValues } from './schema';
 export const CryptocurrencyDeposit: FC = () => {
   const { t } = useTranslate('common');
 
-  const { id: userId } = useParams();
+  const { id } = useParams();
 
   const table = useTable();
 
@@ -37,18 +37,12 @@ export const CryptocurrencyDeposit: FC = () => {
 
   const { data, refetch } = useUserOtcTrades(
     {
-      user_uuid: userId,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
-      // search: debouncedSearch,
-      // network,
-      // date,
+      id,
+      ...table,
     },
     {
       query: {
-        enabled: Boolean(userId),
+        enabled: Boolean(id),
       },
     }
   );

@@ -1,4 +1,48 @@
-import type { TradeSideType, OTCTradeStatusType, OTCTradeOutputDTOV1 } from 'src/api/generated/api';
+import type { SortDirection } from '@mui/material';
+import type {
+  TradeSideType,
+  OTCTradeStatusType,
+  OTCTradeOutputDTOV1,
+  SearchOtcTradesApiV1AdminOtcTradesGetParams,
+} from 'src/api/generated/api';
+
+//-------------------------------------------------------------------------
+
+export interface MappedUserOtcTradesInput {
+  page?: number;
+  rowsPerPage?: number;
+  orderBy?: string;
+  order?: SortDirection;
+  id?: string | null;
+  baseCurrency?: string | null;
+  quoteCurrency?: string | null;
+  side?: string | null;
+  strategy?: string | null;
+  status?: string | null;
+  parent?: boolean | null;
+  from?: string | null;
+  to?: string | null;
+}
+
+export const mapTradesInput = (
+  input: MappedUserOtcTradesInput
+): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
+  page: input.page ? input.page + 1 : 1,
+  page_size: input.rowsPerPage,
+  sort_column: input.orderBy,
+  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
+  user_uuid: input.id,
+  base_currency: input.baseCurrency,
+  quote_currency: input.quoteCurrency,
+  side_type: input.side,
+  strategy_type: input.strategy,
+  status_type: input.status,
+  is_parent: input.parent,
+  date_from: input.from,
+  date_to: input.to,
+});
+
+//-------------------------------------------------------------------------
 
 export interface MappedUserOtcTrades {
   id: string;

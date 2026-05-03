@@ -23,7 +23,7 @@ import { FormSchema, defaultValues, type FormValues } from './schema';
 export const TomanDeposit: FC = () => {
   const { t } = useTranslate('common');
 
-  const { id: userId } = useParams();
+  const { id } = useParams();
 
   const table = useTable();
 
@@ -36,18 +36,12 @@ export const TomanDeposit: FC = () => {
 
   const { data, refetch } = useUserOtcTrades(
     {
-      user_uuid: userId,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
-      // bank,
-      // status,
-      // date,
+      id,
+      ...table,
     },
     {
       query: {
-        enabled: Boolean(userId),
+        enabled: Boolean(id),
       },
     }
   );

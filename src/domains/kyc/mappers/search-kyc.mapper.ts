@@ -1,3 +1,4 @@
+import type { SortDirection } from '@mui/material';
 import type {
   KYCAssessStatusType,
   KYCRequestStatusType,
@@ -10,7 +11,7 @@ export interface MappedSearchKycInput {
   page?: number;
   rowsPerPage?: number;
   orderBy?: string;
-  order?: string;
+  order?: SortDirection;
   userId?: string | null;
   phone?: string | null;
   nationalCode?: string | null;
@@ -24,7 +25,7 @@ export const mapSearchKycInput = (
   page: input.page,
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: input.order,
+  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
   user_uuid: input.userId,
   phone_number: input.phone,
   national_code: input.nationalCode,

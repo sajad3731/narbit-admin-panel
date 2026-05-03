@@ -17,7 +17,7 @@ export interface MappedUserAccountsInput {
 export const mapUserAccountsInput = (
   input: MappedUserAccountsInput
 ): ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams => ({
-  page: input.page,
+  page: input.page ? input.page + 1 : 1,
   page_size: input.rowsPerPage,
   account_type: input.accountType,
   include_deleted: input.includeDeleted,

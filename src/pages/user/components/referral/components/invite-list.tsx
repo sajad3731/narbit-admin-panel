@@ -17,9 +17,7 @@ interface InviteItemProps {
 export const InviteList: FC<InviteItemProps> = ({ userId }) => {
   const { t } = useTranslate();
 
-  const table = useTable({
-    defaultRowsPerPage: 5,
-  });
+  const table = useTable();
 
   const { data } = useUserReferrals(userId!, table, { query: { enabled: Boolean(userId) } });
 

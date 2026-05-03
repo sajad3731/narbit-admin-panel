@@ -76,11 +76,8 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const { data } = useUserOtcTrades(
     {
-      user_uuid: id,
-      page: table.page,
-      page_size: table.rowsPerPage,
-      sort_column: table.orderBy,
-      sort_order: table.order,
+      id,
+      ...table,
     },
     {
       query: {

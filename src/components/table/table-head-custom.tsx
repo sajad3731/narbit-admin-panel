@@ -1,3 +1,4 @@
+import type { SortDirection } from '@mui/material/TableCell';
 import type { Theme, SxProps, CSSObject } from '@mui/material/styles';
 
 import Box from '@mui/material/Box';
@@ -36,7 +37,7 @@ export type TableHeadCustomProps = {
   rowCount?: number;
   sx?: SxProps<Theme>;
   numSelected?: number;
-  order?: 'asc' | 'desc';
+  order?: SortDirection;
   headCells: TableHeadCellProps[];
   onSort?: (id: string) => void;
   onSelectAllRows?: (checked: boolean) => void;
@@ -87,7 +88,7 @@ export function TableHeadCustom({
               <TableSortLabel
                 hideSortIcon
                 active={orderBy === headCell.id}
-                direction={orderBy === headCell.id ? order : 'asc'}
+                direction={orderBy === headCell.id && order ? order : 'asc'}
                 onClick={() => {
                   if (!headCell.id) return;
                   onSort(headCell.id);

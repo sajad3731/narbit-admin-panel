@@ -1,3 +1,5 @@
+import type { SortDirection } from '@mui/material';
+
 import { useState, useCallback } from 'react';
 
 // ----------------------------------------------------------------------
@@ -6,7 +8,7 @@ export type UseTableReturn = {
   dense: boolean;
   page: number;
   rowsPerPage: number;
-  order: 'asc' | 'desc';
+  order: SortDirection;
   orderBy: string;
   /********/
   selected: string[];

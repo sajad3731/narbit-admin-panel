@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { UserOtcTradesRow } from 'src/domains/otc/hooks/useUserOtcTrades';
+import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
@@ -9,7 +9,7 @@ import { useTranslate } from 'src/locales';
 
 type TomanDepositTableRowProps = {
   rowNumber: number;
-  row: UserOtcTradesRow;
+  row: MappedUserOtcTrades;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;

@@ -11,7 +11,7 @@ export interface MappedUserReferralsInput {
 export const mapUserReferralsInput = (
   input: MappedUserReferralsInput
 ): ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams => ({
-  page: input.page,
+  page: input.page ? input.page + 1 : 1,
   page_size: input.rowsPerPage,
 });
 

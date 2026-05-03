@@ -1,3 +1,4 @@
+import type { SortDirection } from '@mui/material';
 import type {
   KYCLevelType,
   UserSummaryOutputDTOV1,
@@ -10,7 +11,7 @@ export interface MappedSearchUsersInput {
   page?: number;
   rowsPerPage?: number;
   orderBy?: string;
-  order?: string;
+  order?: SortDirection;
   firstName?: string | null;
   lastName?: string | null;
   fullName?: string | null;
@@ -31,7 +32,7 @@ export const mapSearchUsersInput = (
   page: input.page ? input.page + 1 : 1,
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: input.order,
+  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
   first_name: input.firstName,
   last_name: input.lastName,
   full_name: input.fullName,

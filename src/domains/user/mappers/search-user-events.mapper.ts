@@ -15,7 +15,7 @@ export interface MappedSearchUserEventsInput {
 export const mapSearchUserEventsInput = (
   input: MappedSearchUserEventsInput
 ): SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams => ({
-  page: input.page,
+  page: input.page ? input.page + 1 : 1,
   page_size: input.rowsPerPage,
   event_type: input.eventType,
   event_reason_type: input.eventReason,
