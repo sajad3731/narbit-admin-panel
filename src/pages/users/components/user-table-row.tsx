@@ -93,7 +93,7 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
       {/* تاریخ ثبت نام */}
       <TableCell align="left">
         <Typography variant="body2">
-          {dayjs(row?.registeredAt).calendar('jalali').format('YYYY/MM/DD')}
+          {row?.registeredAt && dayjs(row.registeredAt).calendar('jalali').format('YYYY/MM/DD')}
         </Typography>
       </TableCell>
 

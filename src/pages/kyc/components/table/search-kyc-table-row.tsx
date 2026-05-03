@@ -123,7 +123,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       {/* تاریخ درخواست */}
       <TableCell align="left">
         <Typography variant="body2">
-          {dayjs(row.requestDate).calendar('jalali').format('YYYY/MM/DD')}
+          {row?.requestDate && dayjs(row.requestDate).calendar('jalali').format('YYYY/MM/DD')}
         </Typography>
       </TableCell>
       {/* عملیات */}

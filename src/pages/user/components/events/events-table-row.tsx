@@ -47,7 +47,7 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
       {/* date-of-operation*/}
       <TableCell align="left">
         <Typography variant="body2">
-          {dayjs(row.createdAt).calendar('jalali').format('YYYY/MM/DD')}
+          {row?.createdAt && dayjs(row.createdAt).calendar('jalali').format('YYYY/MM/DD')}
         </Typography>
       </TableCell>
 

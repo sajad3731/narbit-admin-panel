@@ -146,7 +146,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('birth-date')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {dayjs(user?.birthdate).calendar('jalali').format('YYYY/MM/DD')}
+          {user?.birthdate && dayjs(user.birthdate).calendar('jalali').format('YYYY/MM/DD')}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>
