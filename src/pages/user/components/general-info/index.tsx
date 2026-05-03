@@ -6,7 +6,7 @@ import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Grid, Chip, Paper, Stack, Button, Divider, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -216,7 +216,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('30day-trading-volume')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          نامشخص
+          {t('unknown')}
         </Typography>
       </Stack>
       <Stack direction="row" gap={1.6}>
@@ -228,9 +228,17 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
         </Stack>
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('address')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
-            {user?.address || '-'}
-          </Typography>
+          <Tooltip title={user?.address || '-'}>
+            <Typography
+              variant="body1"
+              fontWeight="bold"
+              noWrap
+              maxWidth={600}
+              textOverflow="ellipsis"
+            >
+              {user?.address || '-'}
+            </Typography>
+          </Tooltip>
         </Stack>
       </Stack>
     </Stack>
@@ -245,7 +253,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
-        <Grid size={12}>
+        {/* <Grid size={12}>
           <Paper sx={{ p: 3 }}>
             <Grid container spacing={5}>
               <Grid size={{ xs: 12, lg: 6 }}>
@@ -259,7 +267,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
               </Grid>
             </Grid>
           </Paper>
-        </Grid>
+        </Grid> */}
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}
