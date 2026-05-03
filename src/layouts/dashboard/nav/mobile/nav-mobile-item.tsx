@@ -44,7 +44,7 @@ export function NavItem({
       })}
       {...other}
     >
-      <ItemIcon {...ownerState}> {navItem.renderIcon}</ItemIcon>
+      {/* <ItemIcon {...ownerState}> {navItem.renderIcon}</ItemIcon> */}
 
       <ItemTitle {...ownerState}>{title}</ItemTitle>
 

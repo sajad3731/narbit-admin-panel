@@ -90,13 +90,13 @@ interface InfoCardProps {
 }
 
 const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
-  <Paper sx={{ width: '100%', height: 88 }}>
+  <Paper sx={{ width: '100%', height: 88, p: { xs: 2, md: 0 } }}>
     <Stack
       sx={{ height: '100%' }}
       direction="row"
       columnGap={2}
       alignItems="center"
-      justifyContent="center"
+      justifyContent={{ xs: 'left', md: 'center' }}
     >
       {icon}
       <Stack direction="column" rowGap={0.5}>
@@ -205,28 +205,28 @@ const KYC: FC = () => {
         <Typography variant="h4">{t('level-2-authentication-requests')}</Typography>
         {/* info box */}
         <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<AlarmClock color="#71717A" size={34} strokeWidth={1.5} />}
               title={t('awaiting-review')}
               text={`0 ${t('request')}`}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<BellDot color="#71717A" size={34} strokeWidth={1.5} />}
               title={t('card-pending')}
               text={`0 ${t('request')}`}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<SquareUser color="#71717A" size={34} strokeWidth={1.5} />}
               title={t('card-verified-commitment-pending')}
               text={`0 ${t('request')}`}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<BadgeCheck color="#71717A" size={34} strokeWidth={1.5} />}
               title={t('completed')}

@@ -4,8 +4,6 @@ import { paths } from 'src/routes/paths';
 
 import { useTranslate } from 'src/locales';
 
-import { Iconify } from 'src/components/iconify';
-
 // ----------------------------------------------------------------------
 
 export const UseNavData = () => {
@@ -15,33 +13,33 @@ export const UseNavData = () => {
     {
       title: t('header.items.users'),
       path: paths.users.root,
-      icon: <Iconify width={22} icon="solar:home-angle-bold-duotone" />,
+      // icon: <Iconify width={22} icon="solar:home-angle-bold-duotone" />,
     },
     {
       title: t('header.items.authentication'),
       path: paths.kyc.root,
-      icon: <Iconify width={22} icon="solar:atom-bold-duotone" />,
+      // icon: <Iconify width={22} icon="solar:atom-bold-duotone" />,
     },
-    {
-      title: t('header.items.financial-management'),
-      icon: <Iconify width={22} icon="solar:file-bold-duotone" />,
-      path: paths.financial.root,
-    },
-    {
-      title: t('header.items.features'),
-      icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
-      path: paths.features.root,
-    },
-    {
-      title: t('header.items.notifications'),
-      icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
-      path: paths.notifications.root,
-    },
-    {
-      title: t('header.items.configs'),
-      icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
-      path: paths.configs.root,
-    },
+    // {
+    //   title: t('header.items.financial-management'),
+    //   path: paths.financial.root,
+    //   // icon: <Iconify width={22} icon="solar:file-bold-duotone" />,
+    // },
+    // {
+    //   title: t('header.items.features'),
+    //   path: paths.features.root,
+    //   // icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
+    // },
+    // {
+    //   title: t('header.items.notifications'),
+    //   path: paths.notifications.root,
+    //   // icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
+    // },
+    // {
+    //   title: t('header.items.configs'),
+    //   path: paths.configs.root,
+    //   // icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
+    // },
   ];
   return { navData };
 };

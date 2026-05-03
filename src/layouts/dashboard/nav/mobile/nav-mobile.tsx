@@ -3,7 +3,6 @@ import type { NavMainProps } from '../types';
 import { useEffect } from 'react';
 
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Drawer from '@mui/material/Drawer';
 
 import { usePathname } from 'src/routes/hooks';
@@ -13,7 +12,6 @@ import { Scrollbar } from 'src/components/scrollbar';
 
 import { Nav, NavUl } from '../components';
 import { NavList } from './nav-mobile-list';
-import { SignInButton } from '../../../components/sign-in-button';
 
 // ----------------------------------------------------------------------
 
@@ -83,7 +81,7 @@ export function NavMobile({ data, open, onClose, slots, sx }: NavMobileProps) {
         </Nav>
       </Scrollbar>
 
-      {slots?.bottomArea ?? (
+      {/* {slots?.bottomArea ?? (
         <Box
           sx={{
             py: 3,
@@ -98,7 +96,7 @@ export function NavMobile({ data, open, onClose, slots, sx }: NavMobileProps) {
             Purchase
           </Button>
         </Box>
-      )}
+      )} */}
     </Drawer>
   );
 }
