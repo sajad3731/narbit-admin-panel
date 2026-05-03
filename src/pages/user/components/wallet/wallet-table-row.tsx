@@ -23,6 +23,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
   selected,
   onRowAction,
 }) => {
+  console.log(`${rowNumber}: `, row);
   const { t } = useTranslate('common');
 
   return (
@@ -39,10 +40,10 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
             <img src={row.currencyData?.logo} style={{ width: '100%', height: '100%' }} />
           </Box>
           <Typography variant="body2" noWrap>
-            {row.currencyData?.name || '-'}
+            {row.currencyData?.name || t('unknown')}
           </Typography>
           <Typography variant="body2" noWrap>
-            {row.currencyData?.code || '-'}
+            {row.currencyData?.code || t('unknown')}
           </Typography>
         </Stack>
       </TableCell>
@@ -51,7 +52,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       <TableCell align="left">
         <Stack direction="row" alignItems="center" gap={1}>
           <Typography variant="body2" dir="ltr">
-            {fThousandSeparator(row.valueInUsdt)}
+            {row.valueInUsdt ? fThousandSeparator(row.valueInUsdt) : '-'}
           </Typography>
           <Typography>{row.currencyData?.name}</Typography>
         </Stack>
@@ -62,7 +63,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       <TableCell align="left">
         <Stack direction="row" alignItems="center" gap={1}>
           <Typography variant="body2" dir="ltr">
-            {fThousandSeparator(row.valueInToman)}
+            {row.valueInToman ? fThousandSeparator(row.valueInToman) : '-'}
           </Typography>
           <Typography>{t('toman')}</Typography>
         </Stack>
