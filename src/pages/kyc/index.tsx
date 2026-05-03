@@ -28,6 +28,8 @@ import {
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
 import { kycSearchConfig } from 'src/configs/search-configs';
 import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
@@ -123,11 +125,13 @@ const KYC: FC = () => {
     kycSearchConfig
   );
 
-  const { data } = useSearchKyc({
-    ...table,
-    ...API_PARAMS_MAP[selectedTab],
-    [detectedSearch?.key]: detectedSearch?.value,
-  });
+  const { data } = useSearchKyc(
+    cleanEmptyParams({
+      ...table,
+      ...API_PARAMS_MAP[selectedTab],
+      [detectedSearch?.key]: detectedSearch?.value,
+    })
+  );
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
     ? [
@@ -239,8 +243,9 @@ const KYC: FC = () => {
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
                   row={row}
-                  nationalCardStatus={isAllRequiredState ? row.requestStatus : undefined}
-                  commitmentStatus={isAllRequiredState ? row.requestStatus : undefined}
+                  nationalCardStatus={isAllRequiredState ? row.nationalCardStatus : undefined}
+                  commitmentStatus={isAllRequiredState ? row.commitmentStatus : undefined}
+                  isAllRequiredState={isAllRequiredState}
                 />
               ))}
             </TableBody>

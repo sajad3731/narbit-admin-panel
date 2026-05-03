@@ -29,7 +29,8 @@ export const mapSearchKycInput = (
   user_uuid: input.userId,
   phone_number: input.phone,
   national_code: input.nationalCode,
-  // national_card_assess_type: input.page,
+  national_card_assess_type: input.nationalCardStatus,
+  consent_document_assess_type: input.commitmentDocumentStatus,
 });
 
 // ----------------------------------------------------------------------------- //
@@ -45,6 +46,8 @@ export interface MappedSearchKyc {
   nationalCardFile?: AdminFileReferenceOutputDTOV1 | null;
   commitmentFile?: AdminFileReferenceOutputDTOV1 | null;
   requestStatus?: KYCRequestStatusType | null;
+  nationalCardStatus?: KYCRequestStatusType | null;
+  commitmentStatus?: KYCRequestStatusType | null;
 }
 
 export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
@@ -58,4 +61,6 @@ export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   nationalCardFile: kyc.national_card_file,
   commitmentFile: kyc.consent_document_file,
   requestStatus: kyc.request_status_type,
+  nationalCardStatus: kyc.national_card_assess_type,
+  commitmentStatus: kyc.consent_document_assess_type,
 });

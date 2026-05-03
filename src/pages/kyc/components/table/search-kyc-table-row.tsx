@@ -30,6 +30,7 @@ type SearchKycTableRowProps = {
   onRowAction?: () => void;
   nationalCardStatus?: KYCRequestStatusType | null;
   commitmentStatus?: KYCRequestStatusType | null;
+  isAllRequiredState?: boolean;
 };
 
 export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
@@ -39,6 +40,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
   onRowAction,
   nationalCardStatus,
   commitmentStatus,
+  isAllRequiredState,
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
@@ -110,7 +112,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         <Typography variant="body2">{fDate(row.requestDate)}</Typography>
       </TableCell>
       {/* عملیات */}
-      {!nationalCardStatus && !commitmentStatus ? (
+      {!isAllRequiredState ? (
         <TableCell>
           <Stack direction="row" alignItems="center" justifyContent="end" gap={0.5}>
             <Button
@@ -139,22 +141,26 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         <>
           {/* تصویر کارت ملی */}
           <TableCell align="left">
-            {nationalCardStatus && (
+            {nationalCardStatus ? (
               <Chip
                 variant="soft"
                 color={documentsStatusMapper[nationalCardStatus].color}
                 label={documentsStatusMapper[nationalCardStatus].label}
               />
+            ) : (
+              <Typography>{t('unknown')}</Typography>
             )}
           </TableCell>
           {/* تصویر تعهدنامه */}
           <TableCell align="left">
-            {commitmentStatus && (
+            {commitmentStatus ? (
               <Chip
                 variant="soft"
                 color={documentsStatusMapper[commitmentStatus].color}
                 label={documentsStatusMapper[commitmentStatus].label}
               />
+            ) : (
+              <Typography>{t('unknown')}</Typography>
             )}
           </TableCell>
           {/* عملیات */}
