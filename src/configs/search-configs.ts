@@ -10,7 +10,6 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsers> = {
     { type: 'nationalCode', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
     { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
   ],
-  defaultField: 'fullName',
 };
 
 // ========================= KYC ========================= //
@@ -20,7 +19,6 @@ export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
     { type: 'nationalCode', regex: /^\d{10}$/, apiKey: 'nationalCode', priority: 1 },
     { type: 'phone', regex: /^09\d{9}$/, apiKey: 'phone', priority: 2 },
   ],
-  defaultField: 'phone',
 };
 
 // ========================= BANK ACCOUNTS ========================= //
@@ -31,5 +29,4 @@ export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccoun
     { type: 'cardNumber', regex: /^\d{16}$/, apiKey: 'cardNumber', priority: 2 },
     { type: 'accountNumber', regex: /^\d{10,16}$/, apiKey: 'accountNumber', priority: 3 },
   ],
-  defaultField: 'cardNumber',
 };
