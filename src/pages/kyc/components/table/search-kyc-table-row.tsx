@@ -111,7 +111,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       {/* شماره موبایل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.phone}
+          {row.phone?.replace('+98', '0')}
         </Typography>
       </TableCell>
       {/* کدملی */}

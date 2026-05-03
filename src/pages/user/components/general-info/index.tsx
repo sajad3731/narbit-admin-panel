@@ -134,7 +134,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('phone-number')}</Typography>
         <Typography variant="body1" fontWeight="bold" sx={{ direction: 'rtl', textAlign: 'left' }}>
-          {user?.mobile}
+          {user?.mobile.replace('+98', '0')}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>

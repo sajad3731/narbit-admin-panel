@@ -62,7 +62,7 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
       {/* شماره موبایل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.phone}
+          {row.phone.replace('+98', '0')}
         </Typography>
       </TableCell>
 
