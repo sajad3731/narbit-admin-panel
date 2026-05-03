@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { RouterLink } from 'src/routes/components';
 
+import { useTranslate } from 'src/locales';
 import { SimpleLayout } from 'src/layouts/simple';
 import { ServerErrorIllustration } from 'src/assets/illustrations';
 
@@ -13,32 +14,34 @@ import { varBounce, MotionContainer } from 'src/components/animate';
 
 // ----------------------------------------------------------------------
 
-export const Broken = () => (
-  <SimpleLayout
-    slotProps={{
-      content: { compact: true },
-    }}
-  >
-    <Container component={MotionContainer}>
-      <m.div variants={varBounce('in')}>
-        <Typography variant="h3" sx={{ mb: 2 }}>
-          500 Internal server error
-        </Typography>
-      </m.div>
+export const Broken = () => {
+  const { t } = useTranslate('error-page');
 
-      <m.div variants={varBounce('in')}>
-        <Typography sx={{ color: 'text.secondary' }}>
-          There was an error, please try again later.
-        </Typography>
-      </m.div>
+  return (
+    <SimpleLayout
+      slotProps={{
+        content: { compact: true },
+      }}
+    >
+      <Container component={MotionContainer}>
+        <m.div variants={varBounce('in')}>
+          <Typography variant="h3" sx={{ mb: 2 }}>
+            {t('500.title')}
+          </Typography>
+        </m.div>
 
-      <m.div variants={varBounce('in')}>
-        <ServerErrorIllustration sx={{ my: { xs: 5, sm: 10 } }} />
-      </m.div>
+        <m.div variants={varBounce('in')}>
+          <Typography sx={{ color: 'text.secondary' }}>{t('500.message')}</Typography>
+        </m.div>
 
-      <Button component={RouterLink} href="/" size="large" variant="contained">
-        Go to home
-      </Button>
-    </Container>
-  </SimpleLayout>
-);
+        <m.div variants={varBounce('in')}>
+          <ServerErrorIllustration sx={{ my: { xs: 5, sm: 10 } }} />
+        </m.div>
+
+        <Button component={RouterLink} href="/" size="large" variant="contained">
+          {t('500.goHome')}
+        </Button>
+      </Container>
+    </SimpleLayout>
+  );
+};

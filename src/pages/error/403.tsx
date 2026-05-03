@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { RouterLink } from 'src/routes/components';
 
+import { useTranslate } from 'src/locales';
 import { SimpleLayout } from 'src/layouts/simple';
 import { ForbiddenIllustration } from 'src/assets/illustrations';
 
@@ -13,33 +14,34 @@ import { varBounce, MotionContainer } from 'src/components/animate';
 
 // ----------------------------------------------------------------------
 
-export const AccessForbidden = () => (
-  <SimpleLayout
-    slotProps={{
-      content: { compact: true },
-    }}
-  >
-    <Container component={MotionContainer}>
-      <m.div variants={varBounce('in')}>
-        <Typography variant="h3" sx={{ mb: 2 }}>
-          No permission
-        </Typography>
-      </m.div>
+export const AccessForbidden = () => {
+  const { t } = useTranslate('error-page');
 
-      <m.div variants={varBounce('in')}>
-        <Typography sx={{ color: 'text.secondary' }}>
-          The page you’re trying to access has restricted access. Please refer to your system
-          administrator.
-        </Typography>
-      </m.div>
+  return (
+    <SimpleLayout
+      slotProps={{
+        content: { compact: true },
+      }}
+    >
+      <Container component={MotionContainer}>
+        <m.div variants={varBounce('in')}>
+          <Typography variant="h3" sx={{ mb: 2 }}>
+            {t('403.title')}
+          </Typography>
+        </m.div>
 
-      <m.div variants={varBounce('in')}>
-        <ForbiddenIllustration sx={{ my: { xs: 5, sm: 10 } }} />
-      </m.div>
+        <m.div variants={varBounce('in')}>
+          <Typography sx={{ color: 'text.secondary' }}>{t('403.message')}</Typography>
+        </m.div>
 
-      <Button component={RouterLink} href="/" size="large" variant="contained">
-        Go to home
-      </Button>
-    </Container>
-  </SimpleLayout>
-);
+        <m.div variants={varBounce('in')}>
+          <ForbiddenIllustration sx={{ my: { xs: 5, sm: 10 } }} />
+        </m.div>
+
+        <Button component={RouterLink} href="/" size="large" variant="contained">
+          {t('403.goHome')}
+        </Button>
+      </Container>
+    </SimpleLayout>
+  );
+};

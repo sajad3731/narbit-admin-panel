@@ -1,7 +1,6 @@
 import type { TabsOwnProps } from '@mui/material';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { KYCAssessStatusType } from 'src/api/generated/api';
-import type { UseSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 import type {
   MappedSearchKyc,
   MappedSearchKycInput,
@@ -71,13 +70,6 @@ const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
 
 // ------------------------------------------------------------ //
 
-const a11yProps = (index: number) => ({
-  id: `full-width-tab-${index}`,
-  'aria-controls': `full-width-tabpanel-${index}`,
-});
-
-// ------------------------------------------------------------ //
-
 type TABS_TYPE =
   | 'NEW_REQUEST'
   | 'NATIONAL_CARD_PENDING'
@@ -102,38 +94,6 @@ const API_PARAMS_MAP: Record<
 };
 
 // ------------------------------------------------------------ //
-
-const MOCK_DATA: UseSearchKyc = {
-  rows: [
-    {
-      id: '1',
-      nationalCode: '0123456789',
-      fullName: 'احمد',
-      firstName: 'موحد',
-      lastName: 'احمد موحد',
-      phone: '09123456789',
-      nationalCardFile: null,
-      commitmentFile: null,
-      requestDate: '1405/02/07',
-      requestStatus: 'APPROVED',
-    },
-    {
-      id: '2',
-      nationalCode: '0123456733',
-      fullName: 'رضا',
-      firstName: 'احدی',
-      lastName: 'رضا احدی',
-      phone: '09123456789',
-      nationalCardFile: null,
-      commitmentFile: null,
-      requestDate: '1405/02/06',
-      requestStatus: 'UNDER_REVIEW',
-    },
-  ],
-  page: 1,
-  perPage: 5,
-  total: 2,
-};
 
 const KYC: FC = () => {
   // =============== STATES =============== //
@@ -163,11 +123,8 @@ const KYC: FC = () => {
     kycSearchConfig
   );
 
-  const { data, isPending } = useSearchKyc({
-    page: table.page,
-    rowsPerPage: table.rowsPerPage,
-    orderBy: table.orderBy,
-    order: table.order,
+  const { data } = useSearchKyc({
+    ...table,
     ...API_PARAMS_MAP[selectedTab],
     [detectedSearch?.key]: detectedSearch?.value,
   });
@@ -194,8 +151,6 @@ const KYC: FC = () => {
 
   // =============== TABs =============== //
   const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
-    console.log(event);
-    console.log(newValue);
     setSelectedTab(newValue);
   };
 
@@ -208,28 +163,28 @@ const KYC: FC = () => {
           <InfoCard
             icon={<AlarmClock color="#71717A" size={34} strokeWidth={1.5} />}
             title={t('awaiting-review')}
-            text={`60 ${t('request')}`}
+            text={`0 ${t('request')}`}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <InfoCard
             icon={<BellDot color="#71717A" size={34} strokeWidth={1.5} />}
             title={t('card-pending')}
-            text={`60 ${t('request')}`}
+            text={`0 ${t('request')}`}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <InfoCard
             icon={<SquareUser color="#71717A" size={34} strokeWidth={1.5} />}
             title={t('card-verified-commitment-pending')}
-            text={`60 ${t('request')}`}
+            text={`0 ${t('request')}`}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <InfoCard
             icon={<BadgeCheck color="#71717A" size={34} strokeWidth={1.5} />}
             title={t('completed')}
-            text={`60 ${t('request')}`}
+            text={`0 ${t('request')}`}
           />
         </Grid>
       </Grid>
@@ -274,12 +229,12 @@ const KYC: FC = () => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={MOCK_DATA.rows.length}
+              rowCount={data?.rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
             <TableBody>
-              {MOCK_DATA.rows.map((row, index) => (
+              {data?.rows.map((row, index) => (
                 <SearchKycTableRow
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
@@ -294,7 +249,7 @@ const KYC: FC = () => {
         {/* table pagination */}
         <TablePaginationCustom
           page={table.page}
-          count={MOCK_DATA.rows.length}
+          count={data?.rows.length || 0}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
