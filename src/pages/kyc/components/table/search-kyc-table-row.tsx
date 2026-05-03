@@ -16,6 +16,8 @@ import {
   Typography,
 } from '@mui/material';
 
+import { fDate } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
@@ -87,19 +89,25 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* نام و نام خانوادگی */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap />
+        <Typography variant="body2" noWrap>
+          {row.fullName}
+        </Typography>
       </TableCell>
       {/* شماره موبایل */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr" />
+        <Typography variant="body2" dir="ltr">
+          {row.phone}
+        </Typography>
       </TableCell>
       {/* کدملی */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr" />
+        <Typography variant="body2" dir="ltr">
+          {row.nationalCode}
+        </Typography>
       </TableCell>
       {/* تاریخ درخواست */}
       <TableCell align="left">
-        <Typography variant="body2" />
+        <Typography variant="body2">{fDate(row.requestDate)}</Typography>
       </TableCell>
       {/* عملیات */}
       {!nationalCardStatus && !commitmentStatus ? (

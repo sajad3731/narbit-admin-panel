@@ -10,8 +10,6 @@ import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
 import Badge from '@mui/material/Badge';
-import Drawer from '@mui/material/Drawer';
-import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
@@ -146,7 +144,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         </Badge>
       </IconButton>
 
-      <Drawer
+      {/* <Drawer
         open={open}
         onClose={onClose}
         anchor="right"
@@ -164,7 +162,7 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
             View all
           </Button>
         </Box>
-      </Drawer>
+      </Drawer> */}
     </>
   );
 }

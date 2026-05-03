@@ -99,7 +99,9 @@ const User: FC = () => {
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="column" gap={0.5}>
               <Typography variant="h5">{user?.fullName}</Typography>
-              <Typography variant="caption">{user?.mobile}</Typography>
+              <Typography variant="caption" sx={{ direction: 'rtl', textAlign: 'left' }}>
+                {user?.mobile}
+              </Typography>
             </Stack>
             <Tooltip title={t('copy-uuid')}>
               <Chip

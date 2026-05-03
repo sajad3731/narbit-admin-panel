@@ -127,7 +127,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       </Stack>
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('phone-number')}</Typography>
-        <Typography variant="body1" fontWeight="bold">
+        <Typography variant="body1" fontWeight="bold" sx={{ direction: 'rtl', textAlign: 'left' }}>
           {user?.mobile}
         </Typography>
       </Stack>
@@ -210,20 +210,20 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('30day-trading-volume')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {user?.birthdate}
+          نامشخص
         </Typography>
       </Stack>
       <Stack direction="row" gap={1.6}>
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('postal-code')}</Typography>
           <Typography variant="body1" fontWeight="bold">
-            {user?.postalCode}
+            {user?.postalCode || '-'}
           </Typography>
         </Stack>
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('address')}</Typography>
           <Typography variant="body1" fontWeight="bold">
-            {user?.address}
+            {user?.address || '-'}
           </Typography>
         </Stack>
       </Stack>
@@ -243,10 +243,10 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
           <Paper sx={{ p: 3 }}>
             <Grid container spacing={5}>
               <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('national-card-image')} verificationState="verified" />
+                <ImageBox title={t('national-card-image')} />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('commitment-image')} verificationState="rejected" />
+                <ImageBox title={t('commitment-image')} />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
                 <ImageBox title={t('commitment-image')} />

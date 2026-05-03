@@ -22,7 +22,7 @@ export interface MappedSearchKycInput {
 export const mapSearchKycInput = (
   input: MappedSearchKycInput
 ): SearchKycRequestsApiV1AdminKycRequestsGetParams => ({
-  page: input.page,
+  page: input.page ? input.page + 1 : 1,
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
   sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,

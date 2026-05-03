@@ -13,6 +13,6 @@ export const useUserOtcTrades = (
   useSearchOtcTradesApiV1AdminOtcTradesGet(params ? mapTradesInput(params) : undefined, {
     query: {
       ...options?.query,
-      select: (data) => ({ ...data, items: data.items?.map(mapTrades) ?? [] }),
+      select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapTrades) ?? [] }),
     },
   });

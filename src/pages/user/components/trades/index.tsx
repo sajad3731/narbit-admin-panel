@@ -20,41 +20,6 @@ import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
 import { FormSchema, defaultValues } from './components/schema';
 
-const MOCK_DATA: {
-  items: MappedUserOtcTrades[];
-  total: number;
-  page: number;
-  page_size: number;
-} = {
-  items: [
-    {
-      id: '1',
-      paymentCurrency: '142534',
-      paymentAmount: '2536346',
-      receivedCurrency: '3456346',
-      receivedAmount: '68678',
-      transactionType: 'BUY',
-      unitPrice: '1234124',
-      status: 'COMPLETED',
-      date: 'date',
-    },
-    {
-      id: '2',
-      paymentCurrency: '1568676',
-      paymentAmount: '535874',
-      receivedCurrency: '83469',
-      receivedAmount: '8944623',
-      transactionType: 'BUY',
-      unitPrice: '234234',
-      status: 'COMPLETED',
-      date: 'date2',
-    },
-  ],
-  page: 1,
-  page_size: 5,
-  total: 6,
-};
-
 interface TradesProps {
   id?: string;
 }
@@ -111,13 +76,13 @@ export const Trades: FC<TradesProps> = ({ id }) => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={MOCK_DATA.items.length}
+              rowCount={data?.rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
 
             <TableBody>
-              {MOCK_DATA.items.map((row, index) => (
+              {data?.rows.map((row, index) => (
                 <TradesTableRow
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
@@ -137,7 +102,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={MOCK_DATA.items.length}
+          count={data?.rows.length || 0}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
