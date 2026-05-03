@@ -133,12 +133,14 @@ export function NotificationsDrawer({ data = [], sx, ...other }: NotificationsDr
         onClick={onOpen}
         sx={sx}
         {...other}
+        disabled
       >
         <Badge
           anchorOrigin={{ horizontal: 'left' }}
           variant="dot"
           badgeContent={totalUnRead}
           color="error"
+          invisible
         >
           <Bell />
         </Badge>

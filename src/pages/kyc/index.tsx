@@ -157,6 +157,7 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
+  const date = useWatch({ control: methods.control, name: 'date' });
 
   const debouncedSearch = useDebounce(search, 1000);
 
