@@ -42,27 +42,23 @@ const Users: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
-  const accountStatus = useWatch({ control: methods.control, name: 'accountStatus' });
+  const status = useWatch({ control: methods.control, name: 'status' });
   const createdAtFrom = useWatch({ control: methods.control, name: 'createdAtFrom' });
-  const userLevel = useWatch({ control: methods.control, name: 'userLevel' });
+  const level = useWatch({ control: methods.control, name: 'level' });
   const debouncedSearch = useDebounce(search || '', 500);
-
-  console.log('accountStatus: ', accountStatus);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
     debouncedSearch,
     usersSearchConfig
   );
 
-  console.log('table: ', table);
-
   const { data } = useSearchUsers(
     cleanEmptyParams({
       ...table,
-      created_at_from: createdAtFrom,
-      created_at_to: createdAtFrom,
-      status_type: [accountStatus],
-      kyc_level_type: [userLevel],
+      createdAtFrom,
+      createdAtTo: createdAtFrom,
+      status,
+      level,
       [detectedSearch.key]: detectedSearch.value,
     })
   );

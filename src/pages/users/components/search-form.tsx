@@ -49,7 +49,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
         <Field.Select
-          name="accountStatus"
+          name="status"
           label={t('account-status')}
           slotProps={{
             select: { native: true },
@@ -67,7 +67,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- User Level -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
         <Field.Select
-          name="userLevel"
+          name="level"
           label={t('user-level')}
           slotProps={{
             select: { native: true },
