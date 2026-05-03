@@ -1,5 +1,7 @@
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 
+import dayjs from 'dayjs';
+import jalaliday from 'jalaliday';
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
@@ -13,6 +15,10 @@ import { EmailVerification } from 'src/components/email-verification';
 import { LevelModal } from './components/level-modal';
 import { StatusModal } from './components/status-modal';
 import { DisableTwoFAModal } from './components/disable-twoFA-modal';
+
+// ----------------------------------------------------------------------------
+
+dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------------
 
@@ -140,7 +146,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
       <Stack direction="column" rowGap={0.5}>
         <Typography variant="caption">{t('birth-date')}</Typography>
         <Typography variant="body1" fontWeight="bold">
-          {user?.birthdate}
+          {dayjs(user?.birthdate).calendar('jalali').format('YYYY/MM/DD')}
         </Typography>
       </Stack>
       <Stack direction="column" rowGap={0.5}>

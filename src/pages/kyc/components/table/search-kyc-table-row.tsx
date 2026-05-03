@@ -3,6 +3,8 @@ import type { ChipProps } from '@mui/material';
 import type { KYCRequestStatusType } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
+import dayjs from 'dayjs';
+import jalaliday from 'jalaliday';
 import { Copy } from 'lucide-react';
 
 import {
@@ -16,9 +18,10 @@ import {
   Typography,
 } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
-
 import { useTranslate } from 'src/locales';
+// ----------------------------------------------------------------------
+
+dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
@@ -31,6 +34,9 @@ type SearchKycTableRowProps = {
   nationalCardStatus?: KYCRequestStatusType | null;
   commitmentStatus?: KYCRequestStatusType | null;
   isAllRequiredState?: boolean;
+  onNationalCardClicked?: () => void;
+  onCommitmentClicked?: () => void;
+  onVerificationClicked?: () => void;
 };
 
 export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
@@ -41,6 +47,9 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
   nationalCardStatus,
   commitmentStatus,
   isAllRequiredState,
+  onNationalCardClicked,
+  onCommitmentClicked,
+  onVerificationClicked,
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
@@ -109,7 +118,9 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* تاریخ درخواست */}
       <TableCell align="left">
-        <Typography variant="body2">{fDate(row.requestDate)}</Typography>
+        <Typography variant="body2">
+          {dayjs(row.requestDate).calendar('jalali').format('YYYY/MM/DD')}
+        </Typography>
       </TableCell>
       {/* عملیات */}
       {!isAllRequiredState ? (
@@ -120,6 +131,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
               sx={{ padding: 0, fontWeight: 'medium' }}
               variant="soft"
               color="info"
+              onClick={onNationalCardClicked}
             >
               {t('national-card')}
             </Button>
@@ -128,11 +140,17 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
               sx={{ padding: 0, fontWeight: 'medium' }}
               variant="soft"
               color="info"
+              onClick={onCommitmentClicked}
             >
               {t('commitment')}
             </Button>
             {uuidBtnRender()}
-            <Button size="small" sx={{ padding: '0 8px' }} variant="contained">
+            <Button
+              size="small"
+              sx={{ padding: '0 8px' }}
+              variant="contained"
+              onClick={onVerificationClicked}
+            >
               {t('authentication-verification')}
             </Button>
           </Stack>

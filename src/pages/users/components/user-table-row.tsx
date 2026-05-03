@@ -2,15 +2,19 @@ import type { FC } from 'react';
 import type { UserActivationStatusType } from 'src/api/generated/api';
 import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
+import dayjs from 'dayjs';
+import jalaliday from 'jalaliday';
 import { Copy, ChevronLeft } from 'lucide-react';
 
 import { Chip, Stack, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
-import { fDate } from 'src/utils/format-time';
-
 import { useTranslate } from 'src/locales';
 
 import { EmailVerification } from 'src/components/email-verification';
+
+// ----------------------------------------------------------------------
+
+dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
@@ -87,7 +91,9 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
 
       {/* تاریخ ثبت نام */}
       <TableCell align="left">
-        <Typography variant="body2">{fDate(row.registeredAt)}</Typography>
+        <Typography variant="body2">
+          {dayjs(row?.registeredAt).calendar('jalali').format('YYYY/MM/DD')}
+        </Typography>
       </TableCell>
 
       {/* عملیات */}
