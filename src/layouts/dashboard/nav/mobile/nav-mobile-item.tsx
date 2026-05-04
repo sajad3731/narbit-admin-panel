@@ -22,6 +22,7 @@ export function NavItem({
   hasChild,
   className,
   externalLink,
+  disabled,
   ...other
 }: NavItemProps) {
   const navItem = createNavItem({
@@ -35,12 +36,14 @@ export function NavItem({
 
   return (
     <ItemRoot
+      disabled={disabled}
       aria-label={title}
       {...ownerState}
       {...navItem.baseProps}
       className={mergeClasses([navSectionClasses.item.root, className], {
         [navSectionClasses.state.open]: open,
         [navSectionClasses.state.active]: active,
+        [navSectionClasses.state.disabled]: disabled,
       })}
       {...other}
     >
@@ -79,6 +82,11 @@ const ItemRoot = styled(ButtonBase, { shouldForwardProp })<StyledState>(({ theme
     '&:hover': { backgroundColor: varAlpha(theme.vars.palette.primary.mainChannel, 0.16) },
   };
 
+  const disableStyles: CSSObject = {
+    color: theme.vars.palette.action.disabled,
+    '&:hover': { color: theme.vars.palette.action.disabled },
+  };
+
   return {
     gap: 16,
     height: 48,
@@ -89,6 +97,7 @@ const ItemRoot = styled(ButtonBase, { shouldForwardProp })<StyledState>(({ theme
     variants: [
       { props: { open: true }, style: openStyles },
       { props: { active: true }, style: activeStyles },
+      { props: { disabled: true }, style: disableStyles },
     ],
   };
 });

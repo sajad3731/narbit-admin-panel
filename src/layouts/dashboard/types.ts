@@ -18,6 +18,7 @@ export type NavItemOptionsProps = {
 };
 
 export type NavItemDataProps = {
+  disabled?: boolean;
   path: string;
   title: string;
   icon?: string | React.ReactNode;

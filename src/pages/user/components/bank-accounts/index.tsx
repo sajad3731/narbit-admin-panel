@@ -26,8 +26,11 @@ import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
+import { useAuthContext } from 'src/auth/context/use-auth-context';
+
 import { SearchForm } from './table/search-form';
 import { AddBankAccountModal } from './add-account-modal';
+import { BankAccountsTableRow } from './table/bank-accounts-table-row';
 import { FormSchema, defaultValues, type FormValues } from './table/schema';
 
 export const BankAccounts: FC = () => {
@@ -35,6 +38,8 @@ export const BankAccounts: FC = () => {
   const { t } = useTranslate('common');
 
   const { id: userId } = useParams();
+
+  const { user: admin } = useAuthContext();
 
   const table = useTable();
 
@@ -112,13 +117,14 @@ export const BankAccounts: FC = () => {
             />
 
             <TableBody>
-              {/* {MOCK_DATA.items.map((row, index) => (
-              <BankAccountsTableRow
-                rowNumber={table.page * table.rowsPerPage + index + 1}
-                key={row.id}
-                row={row}
-              />
-            ))} */}
+              {data?.rows.map((row, index) => (
+                <BankAccountsTableRow
+                  rowNumber={table.page * table.rowsPerPage + index + 1}
+                  key={row.id}
+                  row={row}
+                  user={admin}
+                />
+              ))}
             </TableBody>
           </Table>
         </Scrollbar>

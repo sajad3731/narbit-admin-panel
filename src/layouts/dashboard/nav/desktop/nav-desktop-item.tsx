@@ -22,6 +22,7 @@ export function NavItem({
   hasChild,
   className,
   externalLink,
+  disabled,
   ...other
 }: NavItemProps) {
   const navItem = createNavItem({ path, hasChild, externalLink });
@@ -30,6 +31,7 @@ export function NavItem({
 
   return (
     <ItemRoot
+      disabled={disabled}
       disableRipple
       aria-label={title}
       {...ownerState}
@@ -50,7 +52,7 @@ export function NavItem({
 // ----------------------------------------------------------------------
 
 type StyledState = Pick<NavItemProps, 'open' | 'active'> & {
-  variant: 'rootItem' | 'subItem';
+  variant: 'rootItem' | 'subItem' | 'disabled';
 };
 
 const shouldForwardProp = (prop: string) => !['open', 'active', 'variant', 'sx'].includes(prop);
@@ -62,6 +64,7 @@ const ItemRoot = styled(ButtonBase, { shouldForwardProp })<StyledState>(({
   active,
   open,
   theme,
+  disabled,
 }) => {
   const dotTransitions: Record<'in' | 'out', CSSObject> = {
     in: { opacity: 0, scale: 0 },
@@ -86,6 +89,7 @@ const ItemRoot = styled(ButtonBase, { shouldForwardProp })<StyledState>(({
   const rootItemStyles: CSSObject = {
     ...(open && { '&::before': { ...dotTransitions.out } }),
     ...(active && { color: theme.vars.palette.primary.main }),
+    ...(disabled && { color: theme.vars.palette.action.disabled }),
   };
 
   const subItemStyles: CSSObject = {

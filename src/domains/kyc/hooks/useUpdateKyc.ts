@@ -9,8 +9,8 @@ import { mapUserKycInput } from '../mappers/update-kyc.mapper';
 export const useUpdateKyc = (onSuccess?: () => void) =>
   useMutation({
     mutationFn: (rawData: MappedUserSearchInput) => {
-      const mappedData = mapUserKycInput(rawData);
-      return updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch(rawData.id, mappedData);
+      const { userUuid, ...data } = mapUserKycInput(rawData);
+      return updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch(userUuid, data);
     },
     onSuccess,
   });

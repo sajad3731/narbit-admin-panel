@@ -35,6 +35,7 @@ export function NavList({ data, sx, ...other }: NavListProps) {
 
   const renderNavItem = () => (
     <NavItem
+      disabled={data.disabled}
       ref={navItemRef}
       // slots
       path={data.path}
