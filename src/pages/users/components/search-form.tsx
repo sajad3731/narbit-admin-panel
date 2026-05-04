@@ -1,11 +1,15 @@
 import type { FC } from 'react';
 
-import { Grid } from '@mui/material';
+import { useFormContext } from 'react-hook-form';
+
+import { Grid, Button } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { USER_LEVEL, LATEST_MOCK, ACCOUNT_STATUS } from 'src/constants/selects';
+import { USER_LEVEL, ACCOUNT_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
+
+import { defaultValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -16,20 +20,22 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
+  const { reset } = useFormContext();
+
   return (
     <Grid
       container
       justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'space-between' }}
       p={2}
-      gap={2}
+      spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Text name="search" label={t('search')} />
       </Grid>
 
       {/* -------- Latest -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+      {/* <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select
           name="latest"
           label={t('latest')}
@@ -44,10 +50,10 @@ export const SearchForm: FC<SearchFormProps> = () => {
             </option>
           ))}
         </Field.Select>
-      </Grid>
+      </Grid> */}
 
       {/* -------- Account Status -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select
           name="status"
           label={t('account-status')}
@@ -65,7 +71,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- User Level -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select
           name="level"
           label={t('user-level')}
@@ -83,7 +89,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Created At -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }} className="ss02">
         <Field.DatePicker
           name="createdAtFrom"
           label={t('registration-date')}
@@ -91,6 +97,19 @@ export const SearchForm: FC<SearchFormProps> = () => {
           disableFuture
           closeOnSelect
         />
+      </Grid>
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
+        <Button
+          fullWidth
+          variant="contained"
+          size="large"
+          onClick={() => {
+            reset(defaultValues);
+          }}
+          sx={{ mt: 0.5 }}
+        >
+          {t('remove-all-filters')}
+        </Button>
       </Grid>
     </Grid>
   );
