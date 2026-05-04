@@ -111,7 +111,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
             sx={{ mb: 3 }}
           >
             <option value="" style={{ display: 'none' }} />
-            {/* {KYC_DOCUMENT_TYPE.map((item, index) => (
+            {/* {REJECT_REASONS.map((item, index) => (
               <option key={`kyc_national_card_status_${index}`} value={item.value}>
                 {t(item.label)}
               </option>

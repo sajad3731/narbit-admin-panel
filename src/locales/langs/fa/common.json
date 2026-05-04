@@ -210,6 +210,11 @@
     "approved": "تایید شده",
     "rejected": "رد شده"
   },
+  "kyc-assess-type": {
+    "pending": "در انتظار",
+    "approved": "تایید شده",
+    "rejected": "رد شده"
+  },
   "event-type": {
     "ACTIVATE": "فعال‌سازی حساب",
     "INACTIVATE": "غیرفعال‌سازی حساب",

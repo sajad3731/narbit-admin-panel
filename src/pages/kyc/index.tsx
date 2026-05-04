@@ -122,8 +122,10 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
+  const nationalCardStatus = useWatch({ control: methods.control, name: 'nationalCardStatus' });
+  const commitmentStatus = useWatch({ control: methods.control, name: 'commitmentStatus' });
 
-  const debouncedSearch = useDebounce(search, 1000);
+  const debouncedSearch = useDebounce(search!, 1000);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
     debouncedSearch,
@@ -133,7 +135,9 @@ const KYC: FC = () => {
   const { data } = useSearchKyc(
     cleanEmptyParams({
       ...table,
-      ...API_PARAMS_MAP[selectedTab],
+      ...(isAllRequiredState
+        ? { nationalCardStatus, commitmentStatus }
+        : API_PARAMS_MAP[selectedTab]),
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
