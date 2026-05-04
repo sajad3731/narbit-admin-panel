@@ -28,7 +28,7 @@ import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
 
 import { useTranslate } from 'src/locales';
-import BankLogo from 'src/assets/banks-logo/Eghtesad Novin.svg';
+// import BankLogo from 'src/assets/banks-logo/Eghtesad Novin.svg';
 import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -181,9 +181,9 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
                   endAdornment: (
                     <InputAdornment position="start">
                       <Box
-                        component="img"
-                        src={BankLogo}
-                        alt="bank"
+                        // component="img"
+                        // src={BankLogo}
+                        // alt="bank"
                         sx={{ width: 20, height: 20 }}
                       />
                     </InputAdornment>
