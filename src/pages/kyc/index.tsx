@@ -38,6 +38,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
+import { KycViewModal } from './components/modal/view';
 import { KycReviewModal } from './components/modal/review';
 import { SearchForm } from './components/table/search-form';
 import { useModalManager } from './components/use-modal-manager';
@@ -261,18 +262,16 @@ const KYC: FC = () => {
       <KycReviewModal
         open={modalState.nationalCardReview || modalState.commitmentReview}
         onClose={closeAllModals}
-        label={modalState.nationalCardReview ? t('review-national-card') : t('review-commitment')}
-        fullName={modalState.row?.fullName}
-        nationalCode={modalState.row?.nationalCode}
-        date={modalState.row?.requestDate}
-        imageLabel={
-          modalState.nationalCardReview ? t('national-card-image') : t('commitment-image')
-        }
-        imageUrl={
-          modalState.nationalCardReview
+        data={{
+          label: modalState.nationalCardReview ? t('review-national-card') : t('review-commitment'),
+          imageLabel: modalState.nationalCardReview
+            ? t('national-card-image')
+            : t('commitment-image'),
+          imageUrl: modalState.nationalCardReview
             ? modalState.row?.nationalCardFile?.url
-            : modalState.row?.commitmentFile?.url
-        }
+            : modalState.row?.commitmentFile?.url,
+          ...modalState.row!,
+        }}
         onConfirm={() => {
           if (modalState.nationalCardReview) {
             if (modalState.row?.commitmentStatus !== 'APPROVED')
@@ -301,6 +300,24 @@ const KYC: FC = () => {
         onReject={() => {
           if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
           else openModal('commitmentReview', modalState.row);
+        }}
+        slotProps={{
+          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
+        }}
+      />
+
+      <KycViewModal
+        open={modalState.nationalCardView || modalState.commitmentView}
+        onClose={closeAllModals}
+        data={{
+          label: modalState.nationalCardView ? t('view-national-card') : t('view-commitment'),
+          imageLabel: modalState.nationalCardView
+            ? t('national-card-image')
+            : t('commitment-image'),
+          imageUrl: modalState.nationalCardView
+            ? modalState.row?.nationalCardFile?.url
+            : modalState.row?.commitmentFile?.url,
+          ...modalState.row!,
         }}
         slotProps={{
           paper: { sx: { minWidth: { xs: 350, sm: 480 } } },

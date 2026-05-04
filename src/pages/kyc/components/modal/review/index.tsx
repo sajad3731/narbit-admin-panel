@@ -28,33 +28,25 @@ import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCa
 dayjs.extend(jalaliday);
 
 interface KycReviewModalProps extends DialogProps {
-  label?: string | null;
-  fullName?: string | null;
-  date?: string | null;
-  nationalCode?: string | null;
-  imageLabel?: string | null;
-  imageUrl?: string | null;
+  data: MappedSearchKyc & {
+    label?: string | null;
+    imageLabel?: string | null;
+    imageUrl?: string | null;
+  };
   onConfirm: () => void;
   onReject: () => void;
-  data?: MappedSearchKyc | null;
-  id?: string;
 }
 
 export const KycReviewModal: FC<KycReviewModalProps> = ({
-  label,
-  fullName,
-  date,
-  nationalCode,
-  imageLabel,
-  imageUrl,
+  data,
   onConfirm,
   onReject,
-  data,
-  id,
   ...props
 }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
+
+  const { label, imageLabel, imageUrl, ...rowData } = data;
 
   const modalCloseHandler = (e: any) => {
     if (!props.onClose) return;
@@ -68,19 +60,19 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
     useAssessCommitment();
 
   const onSubmit = async () => {
-    if (!data?.id) return;
+    if (!rowData?.id) return;
 
     try {
-      if (data?.nationalCardStatus !== 'APPROVED') {
+      if (rowData?.nationalCardStatus !== 'APPROVED') {
         // Approve national card
         await assessNationalCard({
-          id: data.id,
+          id: rowData.id,
           assessType: 'APPROVED',
         });
       } else {
         // Approve commitment
         await assessCommitment({
-          id: data.id,
+          id: rowData.id,
           assessType: 'APPROVED',
         });
       }
@@ -112,7 +104,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           <Typography variant="caption" color={theme.palette.grey[500]}>
             {t('full-name')}
           </Typography>
-          <Typography variant="subtitle1">{fullName}</Typography>
+          <Typography variant="subtitle1">{rowData.fullName}</Typography>
         </Stack>
         <Divider />
         <Stack
@@ -137,7 +129,8 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               {t('request-date')}
             </Typography>
             <Typography variant="subtitle1">
-              {date && dayjs(date).calendar('jalali').format('YYYY/MM/DD')}
+              {rowData.requestDate &&
+                dayjs(rowData.requestDate).calendar('jalali').format('YYYY/MM/DD')}
             </Typography>
           </Stack>
           <Stack
@@ -150,7 +143,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('national-code')}
             </Typography>
-            <Typography variant="subtitle1">{nationalCode || '-'}</Typography>
+            <Typography variant="subtitle1">{rowData.nationalCode || '-'}</Typography>
           </Stack>
         </Stack>
         <Divider />
@@ -189,7 +182,11 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               variant="soft"
               color="success"
               fullWidth
-              startIcon={<CheckCircle2 color={theme.palette.success.main} />}
+              startIcon={
+                !assessNationalCardLoading && !assessCommitmentLoading ? (
+                  <CheckCircle2 color={theme.palette.success.main} />
+                ) : undefined
+              }
               onClick={onSubmit}
               loading={assessNationalCardLoading || assessCommitmentLoading}
               size="large"

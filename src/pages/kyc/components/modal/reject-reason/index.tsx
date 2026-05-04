@@ -10,7 +10,6 @@ import {
   Stack,
   Dialog,
   Button,
-  useTheme,
   IconButton,
   DialogTitle,
   DialogContent,
@@ -42,7 +41,6 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
   ...props
 }) => {
   const { t } = useTranslate('common');
-  const theme = useTheme();
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(validationSchema),

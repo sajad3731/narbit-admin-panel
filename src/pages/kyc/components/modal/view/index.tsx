@@ -2,92 +2,47 @@ import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
+import dayjs from 'dayjs';
+import { X } from 'lucide-react';
+import jalaliday from 'jalaliday';
 
 import {
   Box,
-  Grid,
   Stack,
   Dialog,
-  Button,
   Divider,
   useTheme,
   IconButton,
   Typography,
   DialogTitle,
   DialogContent,
-  DialogActions,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
-import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
-interface KycReviewModalProps extends DialogProps {
-  label?: string | null;
-  fullName?: string | null;
-  date?: string | null;
-  nationalCode?: string | null;
-  imageLabel?: string | null;
-  imageUrl?: string | null;
-  onConfirm: () => void;
-  onReject: () => void;
-  data?: MappedSearchKyc | null;
-  id?: string;
+dayjs.extend(jalaliday);
+
+interface KycViewModalProps extends DialogProps {
+  data: MappedSearchKyc & {
+    label?: string | null;
+    imageLabel?: string | null;
+    imageUrl?: string | null;
+  };
 }
 
-export const KycReviewModal: FC<KycReviewModalProps> = ({
-  label,
-  fullName,
-  date,
-  nationalCode,
-  imageLabel,
-  imageUrl,
-  onConfirm,
-  onReject,
-  data,
-  id,
-  ...props
-}) => {
+export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
+
+  const { label, imageLabel, imageUrl, ...rowData } = data;
 
   const modalCloseHandler = (e: any) => {
     if (!props.onClose) return;
     props.onClose(e, 'escapeKeyDown');
   };
 
-  // ==================== API CALL ==================== //
-  const { mutateAsync: assessNationalCard, isPending: assessNationalCardLoading } =
-    useAssessNationalCard();
-  const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
-    useAssessCommitment();
-
-  const onSubmit = async () => {
-    if (!data?.id) return;
-
-    try {
-      if (data?.nationalCardStatus !== 'APPROVED') {
-        // Approve national card
-        await assessNationalCard({
-          id: data.id,
-          assessType: 'APPROVED',
-        });
-      } else {
-        // Approve commitment
-        await assessCommitment({
-          id: data.id,
-          assessType: 'APPROVED',
-        });
-      }
-      onConfirm();
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }}>
+    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }} className="ss02">
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {label}
         <IconButton
@@ -106,9 +61,9 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
       <DialogContent sx={{ p: 3 }}>
         <Stack direction="column" gap={0.5} justifyContent="center" alignItems="center" py={3}>
           <Typography variant="caption" color={theme.palette.grey[500]}>
-            {t('fullName')}
+            {t('full-name')}
           </Typography>
-          <Typography variant="subtitle1">{fullName}</Typography>
+          <Typography variant="subtitle1">{rowData.fullName}</Typography>
         </Stack>
         <Divider />
         <Stack
@@ -132,7 +87,10 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
             </Typography>
-            <Typography variant="subtitle1">{date}</Typography>
+            <Typography variant="subtitle1">
+              {rowData.requestDate &&
+                dayjs(rowData.requestDate).calendar('jalali').format('YYYY/MM/DD')}
+            </Typography>
           </Stack>
           <Stack
             width="50%"
@@ -142,13 +100,13 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             alignItems="center"
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
-              {t('nationalCode')}
+              {t('national-code')}
             </Typography>
-            <Typography variant="subtitle1">{nationalCode}</Typography>
+            <Typography variant="subtitle1">{rowData.nationalCode || '-'}</Typography>
           </Stack>
         </Stack>
         <Divider />
-        <Stack direction="column" gap={1}>
+        <Stack direction="column" gap={1} pt={3}>
           <Typography variant="subtitle1">{imageLabel}</Typography>
           <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: 350, sm: 458 }}>
             {imageUrl && (
@@ -157,39 +115,13 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
                 style={{
                   width: '100%',
                   height: '100%',
+                  borderRadius: '8px',
                 }}
               />
             )}
           </Box>
         </Stack>
       </DialogContent>
-      <DialogActions>
-        <Grid container alignItems="center" spacing={1.5}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Button
-              variant="soft"
-              color="error"
-              fullWidth
-              startIcon={<XCircle color={theme.palette.error.main} />}
-              onClick={onReject}
-            >
-              {t('cancel')}
-            </Button>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Button
-              variant="soft"
-              color="success"
-              fullWidth
-              startIcon={<CheckCircle2 color={theme.palette.success.main} />}
-              onClick={onSubmit}
-              loading={assessNationalCardLoading || assessCommitmentLoading}
-            >
-              {t('confirm')}
-            </Button>
-          </Grid>
-        </Grid>
-      </DialogActions>
     </Dialog>
   );
 };
