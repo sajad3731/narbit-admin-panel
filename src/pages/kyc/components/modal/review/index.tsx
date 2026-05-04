@@ -2,6 +2,8 @@ import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
+import dayjs from 'dayjs';
+import jalaliday from 'jalaliday';
 import { X, XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
@@ -23,11 +25,14 @@ import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
+dayjs.extend(jalaliday);
+
 interface KycReviewModalProps extends DialogProps {
   label?: string | null;
   fullName?: string | null;
   date?: string | null;
   nationalCode?: string | null;
+  imageLabel?: string | null;
   imageUrl?: string | null;
   onConfirm: () => void;
   onReject: () => void;
@@ -40,6 +45,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
   fullName,
   date,
   nationalCode,
+  imageLabel,
   imageUrl,
   onConfirm,
   onReject,
@@ -85,7 +91,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
   };
 
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }}>
+    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }} className="ss02">
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {label}
         <IconButton
@@ -104,7 +110,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
       <DialogContent sx={{ p: 3 }}>
         <Stack direction="column" gap={0.5} justifyContent="center" alignItems="center" py={3}>
           <Typography variant="caption" color={theme.palette.grey[500]}>
-            {t('fullName')}
+            {t('full-name')}
           </Typography>
           <Typography variant="subtitle1">{fullName}</Typography>
         </Stack>
@@ -130,7 +136,9 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
             </Typography>
-            <Typography variant="subtitle1">{date}</Typography>
+            <Typography variant="subtitle1">
+              {date && dayjs(date).calendar('jalali').format('YYYY/MM/DD')}
+            </Typography>
           </Stack>
           <Stack
             width="50%"
@@ -140,14 +148,14 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             alignItems="center"
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
-              {t('nationalCode')}
+              {t('national-code')}
             </Typography>
-            <Typography variant="subtitle1">{nationalCode}</Typography>
+            <Typography variant="subtitle1">{nationalCode || '-'}</Typography>
           </Stack>
         </Stack>
         <Divider />
-        <Stack direction="column" gap={1}>
-          <Typography variant="subtitle1">{t('national-card-image')}</Typography>
+        <Stack direction="column" gap={1} pt={3}>
+          <Typography variant="subtitle1">{imageLabel}</Typography>
           <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: 350, sm: 458 }}>
             {imageUrl && (
               <img
@@ -155,6 +163,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
                 style={{
                   width: '100%',
                   height: '100%',
+                  borderRadius: '8px',
                 }}
               />
             )}
@@ -162,7 +171,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Grid container alignItems="center" spacing={1.5}>
+        <Grid container alignItems="center" spacing={1.5} width="100%">
           <Grid size={{ xs: 12, sm: 6 }}>
             <Button
               variant="soft"
@@ -170,8 +179,9 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               fullWidth
               startIcon={<XCircle color={theme.palette.error.main} />}
               onClick={onReject}
+              size="large"
             >
-              {t('cancel')}
+              {t('reject')}
             </Button>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -182,6 +192,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               startIcon={<CheckCircle2 color={theme.palette.success.main} />}
               onClick={onSubmit}
               loading={assessNationalCardLoading || assessCommitmentLoading}
+              size="large"
             >
               {t('confirm')}
             </Button>

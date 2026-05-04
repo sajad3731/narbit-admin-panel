@@ -2,12 +2,12 @@ import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
+import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
-  Grid,
+  Stack,
   Dialog,
   Button,
   useTheme,
@@ -21,7 +21,7 @@ import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
-import { Form } from 'src/components/hook-form';
+import { Form, Field } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues, validationSchema } from './schema';
 
@@ -87,7 +87,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
   };
 
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }}>
+    <Dialog {...props}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {label}
         <IconButton
@@ -104,34 +104,52 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
         </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
-        <DialogContent sx={{ p: 3 }} />
+        <DialogContent sx={{ p: 3 }}>
+          <Field.Select
+            fullWidth
+            name="nationalCardStatus"
+            label={t('select-reason')}
+            slotProps={{
+              select: { native: true },
+            }}
+            sx={{ mb: 3 }}
+          >
+            <option value="" style={{ display: 'none' }} />
+            {/* {KYC_DOCUMENT_TYPE.map((item, index) => (
+              <option key={`kyc_national_card_status_${index}`} value={item.value}>
+                {t(item.label)}
+              </option>
+            ))} */}
+          </Field.Select>
+          <Field.Text
+            fullWidth
+            name="desc"
+            label={t('additional-information')}
+            rows={3}
+            multiline
+          />
+        </DialogContent>
         <DialogActions>
-          <Grid container alignItems="center" spacing={1.5}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Button
-                type="button"
-                variant="soft"
-                color="error"
-                fullWidth
-                startIcon={<XCircle color={theme.palette.error.main} />}
-                onClick={onReject}
-              >
-                {t('cancel')}
-              </Button>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Button
-                type="submit"
-                variant="soft"
-                color="success"
-                fullWidth
-                startIcon={<CheckCircle2 color={theme.palette.success.main} />}
-                loading={assessNationalCardLoading || assessCommitmentLoading}
-              >
-                {t('confirm')}
-              </Button>
-            </Grid>
-          </Grid>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="end"
+            spacing={1.5}
+            width="100%"
+          >
+            <Button type="button" variant="outlined" onClick={onReject}>
+              {t('back')}
+            </Button>
+            <Button
+              type="submit"
+              color="error"
+              variant="contained"
+              loading={assessNationalCardLoading || assessCommitmentLoading}
+              sx={{ minWidth: 'fit-content' }}
+            >
+              {t('authentication-rejection')}
+            </Button>
+          </Stack>
         </DialogActions>
       </Form>
     </Dialog>

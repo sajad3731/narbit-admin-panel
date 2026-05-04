@@ -93,8 +93,6 @@ export const useTable = (props?: UseTableProps): UseTableReturn => {
   }, []);
 
   const onChangePage = useCallback((event: unknown, newPage: number) => {
-    console.log('event: ', event);
-    console.log('newPage: ', newPage);
     setPage(newPage);
   }, []);
 

@@ -6,9 +6,9 @@ import type {
   MappedSearchKycInput,
 } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
+import { type FC, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
-import { type FC, useState, useReducer } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BellDot, AlarmClock, SquareUser, BadgeCheck } from 'lucide-react';
 
@@ -40,51 +40,10 @@ import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components
 
 import { KycReviewModal } from './components/modal/review';
 import { SearchForm } from './components/table/search-form';
+import { useModalManager } from './components/use-modal-manager';
 import { KycRejectModal } from './components/modal/reject-reason';
 import { SearchKycTableRow } from './components/table/search-kyc-table-row';
 import { FormSchema, defaultValues, type FormValues } from './components/table/schema';
-
-// ------------------------------------------------------------ //
-
-type ModalType =
-  | 'nationalCardReview'
-  | 'nationalCardReject'
-  | 'commitmentReview'
-  | 'commitmentReject'
-  | 'nationalCardView'
-  | 'commitmentView';
-
-type ModalState = {
-  [K in ModalType]: boolean;
-} & { row: MappedSearchKyc | null };
-
-type ModalAction =
-  | { type: 'OPEN'; modal: ModalType; row: MappedSearchKyc | null }
-  | { type: 'CLOSE'; modal: ModalType; row: MappedSearchKyc | null }
-  | { type: 'CLOSE_ALL' };
-
-const initialState: ModalState = {
-  nationalCardReview: false,
-  nationalCardReject: false,
-  commitmentReview: false,
-  commitmentReject: false,
-  nationalCardView: false,
-  commitmentView: false,
-  row: null,
-};
-
-function modalReducer(state: ModalState, action: ModalAction): ModalState {
-  switch (action.type) {
-    case 'OPEN':
-      return { ...state, [action.modal]: true };
-    case 'CLOSE':
-      return { ...state, [action.modal]: false };
-    case 'CLOSE_ALL':
-      return initialState;
-    default:
-      return state;
-  }
-}
 
 // ------------------------------------------------------------ //
 
@@ -144,7 +103,7 @@ const API_PARAMS_MAP: Record<
 const KYC: FC = () => {
   // =============== STATES =============== //
   const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('NEW_REQUEST');
-  const [selectedRow, setSelectedRow] = useReducer(modalReducer, initialState);
+  const { state: modalState, open: openModal, closeAll: closeAllModals } = useModalManager();
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -162,7 +121,6 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
-  // const date = useWatch({ control: methods.control, name: 'date' });
 
   const debouncedSearch = useDebounce(search, 1000);
 
@@ -199,64 +157,45 @@ const KYC: FC = () => {
         { label: t('action'), align: 'center' },
       ];
 
-  // =============== TABs =============== //
-  const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
-    setSelectedTab(newValue);
-  };
+  const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
 
   return (
     <>
       <Stack direction="column" width="100%" rowGap={3} my={3}>
         <Typography variant="h4">{t('level-2-authentication-requests')}</Typography>
-        {/* info box */}
+
+        {/* کارت‌های آماری */}
         <Grid container spacing={2}>
           <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
-              icon={<AlarmClock color="#71717A" size={34} strokeWidth={1.5} />}
+              icon={<AlarmClock />}
               title={t('awaiting-review')}
               text={`0 ${t('request')}`}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard
-              icon={<BellDot color="#71717A" size={34} strokeWidth={1.5} />}
-              title={t('card-pending')}
-              text={`0 ${t('request')}`}
-            />
+            <InfoCard icon={<BellDot />} title={t('card-pending')} text={`0 ${t('request')}`} />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
-              icon={<SquareUser color="#71717A" size={34} strokeWidth={1.5} />}
+              icon={<SquareUser />}
               title={t('card-verified-commitment-pending')}
               text={`0 ${t('request')}`}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard
-              icon={<BadgeCheck color="#71717A" size={34} strokeWidth={1.5} />}
-              title={t('completed')}
-              text={`0 ${t('request')}`}
-            />
+            <InfoCard icon={<BadgeCheck />} title={t('completed')} text={`0 ${t('request')}`} />
           </Grid>
         </Grid>
-        {/* tabs */}
+
+        {/* تب‌ها */}
         <Box>
           <Tabs
             value={selectedTab}
             onChange={handleChange}
             variant={isMobile ? 'scrollable' : 'fullWidth'}
             scrollButtons="auto"
-            allowScrollButtonsMobile
-            aria-label="scrollable tabs"
-            sx={{
-              direction: 'ltr',
-              '.MuiTabs-scrollButtons.Mui-disabled': {
-                opacity: 0.3,
-              },
-              borderBottom: 0.5,
-              borderColor: ({ palette }) => palette.action.disabled,
-              marginBottom: 3,
-            }}
+            sx={{ borderBottom: 0.5, borderColor: 'divider' }}
           >
             <Tab value="NEW_REQUEST" label={t('new-request')} />
             <Tab value="NATIONAL_CARD_PENDING" label={t('national-card-pending-approval')} />
@@ -264,16 +203,13 @@ const KYC: FC = () => {
             <Tab value="ALL_REQUEST" label={t('all-requests')} />
           </Tabs>
         </Box>
-        {/* content section */}
-        <Paper
-          // TODO: need to apply "ss02" class dynamically due to cover font family changes
-          className="ss02"
-        >
-          {/* table search */}
+
+        {/* جدول */}
+        <Paper>
           <Form methods={methods}>
             <SearchForm allRequests={isAllRequiredState} />
           </Form>
-          {/* table */}
+
           <Scrollbar>
             <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
               <TableHeadCustom
@@ -287,41 +223,30 @@ const KYC: FC = () => {
               <TableBody>
                 {data?.rows.map((row, index) => (
                   <SearchKycTableRow
-                    rowNumber={table.page * table.rowsPerPage + index + 1}
                     key={row.id}
                     row={row}
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
                     nationalCardStatus={isAllRequiredState ? row.nationalCardStatus : undefined}
                     commitmentStatus={isAllRequiredState ? row.commitmentStatus : undefined}
                     isAllRequiredState={isAllRequiredState}
-                    onNationalCardClicked={() => {
-                      if (!row.nationalCardFile?.url) return;
-                      setSelectedRow({ modal: 'nationalCardView', type: 'OPEN', row });
-                    }}
-                    onCommitmentClicked={() => {
-                      if (!row.commitmentFile?.url) return;
-                      setSelectedRow({ modal: 'commitmentView', type: 'OPEN', row });
-                    }}
+                    onNationalCardClicked={() =>
+                      row.nationalCardFile?.url && openModal('nationalCardView', row)
+                    }
+                    onCommitmentClicked={() =>
+                      row.commitmentFile?.url && openModal('commitmentView', row)
+                    }
                     onVerificationClicked={() => {
-                      switch (selectedTab) {
-                        case 'NEW_REQUEST':
-                          setSelectedRow({ modal: 'nationalCardReview', type: 'OPEN', row });
-                          break;
-                        case 'COMMITMENT_CARD_PENDING':
-                          setSelectedRow({ modal: 'commitmentReview', type: 'OPEN', row });
-                          break;
-                        case 'NATIONAL_CARD_PENDING':
-                          setSelectedRow({ modal: 'nationalCardReview', type: 'OPEN', row });
-                          break;
-                        default:
-                          return;
-                      }
+                      if (['NEW_REQUEST', 'NATIONAL_CARD_PENDING'].includes(selectedTab))
+                        openModal('nationalCardReview', row);
+                      else if (selectedTab === 'COMMITMENT_CARD_PENDING')
+                        openModal('commitmentReview', row);
                     }}
                   />
                 ))}
               </TableBody>
             </Table>
           </Scrollbar>
-          {/* table pagination */}
+
           <TablePaginationCustom
             page={table.page}
             count={data?.rows.length || 0}
@@ -331,42 +256,54 @@ const KYC: FC = () => {
           />
         </Paper>
       </Stack>
+
+      {/* مدال‌ها */}
       <KycReviewModal
-        open={selectedRow.nationalCardReview || selectedRow.commitmentReview}
-        onClose={() => setSelectedRow({ type: 'CLOSE_ALL' })}
-        label={selectedRow.nationalCardReview ? t('review-national-card') : t('review-commitment')}
-        fullName={selectedRow.row?.fullName}
-        date={selectedRow.row?.requestDate}
+        open={modalState.nationalCardReview || modalState.commitmentReview}
+        onClose={closeAllModals}
+        label={modalState.nationalCardReview ? t('review-national-card') : t('review-commitment')}
+        fullName={modalState.row?.fullName}
+        date={modalState.row?.requestDate}
+        imageLabel={
+          modalState.nationalCardReview ? t('national-card-image') : t('commitment-image')
+        }
         imageUrl={
-          selectedRow.nationalCardReview
-            ? selectedRow.row?.nationalCardFile?.url
-            : selectedRow.row?.commitmentFile?.url
+          modalState.nationalCardReview
+            ? modalState.row?.nationalCardFile?.url
+            : modalState.row?.commitmentFile?.url
         }
         onConfirm={() => {
-          if (selectedRow.nationalCardReview) {
-            if (selectedRow.row?.commitmentStatus !== 'APPROVED') {
-              setSelectedRow({ modal: 'commitmentReview', type: 'OPEN', row: selectedRow.row });
-            } else {
-              setSelectedRow({ type: 'CLOSE_ALL' });
-            }
-          } else if (selectedRow.commitmentReview) {
-            setSelectedRow({ type: 'CLOSE_ALL' });
-          }
+          if (modalState.nationalCardReview) {
+            if (modalState.row?.commitmentStatus !== 'APPROVED')
+              openModal('commitmentReview', modalState.row);
+            else closeAllModals();
+          } else closeAllModals();
         }}
         onReject={() => {
-          if (selectedRow.nationalCardReview) {
-            setSelectedRow({ modal: 'nationalCardReject', type: 'OPEN', row: selectedRow.row });
-          } else if (selectedRow.commitmentReview) {
-            setSelectedRow({ modal: 'commitmentReject', type: 'OPEN', row: selectedRow.row });
-          }
+          if (modalState.nationalCardReview) openModal('nationalCardReject', modalState.row);
+          else openModal('commitmentReject', modalState.row);
+        }}
+        slotProps={{
+          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
         }}
       />
+
       <KycRejectModal
-        open={selectedRow.nationalCardReject || selectedRow.commitmentReject}
-        onClose={() => setSelectedRow({ type: 'CLOSE_ALL' })}
-        label={selectedRow.nationalCardReject ? t('reject-national-card') : t('reject-commitment')}
-        onConfirm={() => {}}
-        onReject={() => {}}
+        open={modalState.nationalCardReject || modalState.commitmentReject}
+        onClose={closeAllModals}
+        label={
+          modalState.nationalCardReject
+            ? t('reject-reason-national-card')
+            : t('reject-reason-commitment')
+        }
+        onConfirm={closeAllModals}
+        onReject={() => {
+          if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
+          else openModal('commitmentReview', modalState.row);
+        }}
+        slotProps={{
+          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
+        }}
       />
     </>
   );

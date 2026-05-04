@@ -1,4 +1,5 @@
 import type { FormValues } from './schema';
+import type { MappedAddBankAccountInput } from 'src/domains/bank-account/mappers/add-bank-account.mapper';
 
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -23,6 +24,7 @@ import {
   ToggleButtonGroup,
 } from '@mui/material';
 
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
 
 import { useTranslate } from 'src/locales';
@@ -93,7 +95,6 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
   // ==================== TAB ==================== //
   const handleChangeTab = useCallback(
     (_event: React.SyntheticEvent, newValue: typeof inputType) => {
-      console.log('newValue: ', newValue);
       setInputType((prevState) => newValue ?? prevState);
     },
     []
@@ -109,13 +110,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
     resolver: zodResolver(validationSchema),
     defaultValues,
   });
-  const {
-    watch,
-    setValue,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = methods;
+  const { watch, setValue, handleSubmit, reset } = methods;
 
   useEffect(() => {
     if (watch('userId')) return;
@@ -124,19 +119,16 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
 
   const formCardNumber = watch('cardNumber');
   const formSheba = watch('sheba');
-  // const bank = detectBank(formCardNumber || '');
 
-  console.log('errors', errors);
-  console.log('watch', watch());
-
-  const onSubmit = async (formData: FormValues) => {
-    console.log('first');
+  const onSubmit = async (values: FormValues) => {
     try {
-      await createBankAccount({
-        ...formData,
-        cardNumber: normalizeCardNumber(formData.cardNumber),
-        sheba: normalizeShebaNumber(formData.sheba),
-      });
+      const enhancedValues = cleanEmptyParams({
+        ...values,
+        cardNumber: normalizeCardNumber(values.cardNumber),
+        sheba: normalizeShebaNumber(values.sheba),
+      }) as MappedAddBankAccountInput;
+
+      await createBankAccount(enhancedValues);
     } catch (error) {
       console.error(error);
     }

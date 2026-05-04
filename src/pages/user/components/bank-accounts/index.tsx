@@ -43,8 +43,6 @@ export const BankAccounts: FC = () => {
     defaultValues,
   });
 
-  console.log(methods.watch());
-
   const search = useWatch({ control: methods.control, name: 'search' });
   const bank = useWatch({ control: methods.control, name: 'bank' });
   const debouncedSearch = useDebounce(search, 500);

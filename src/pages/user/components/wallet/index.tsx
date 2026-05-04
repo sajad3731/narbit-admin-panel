@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accounts.mapper';
 
 import { type FC } from 'react';
 
@@ -36,11 +36,14 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
     }
   );
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
-    { label: t('row'), id: 'id' },
-    { label: t('cryptocurrency'), id: '' },
-    { label: t('assets'), id: '' },
-    { label: t('asset-value-in-tomans'), id: '' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserAccounts | ''>[] = [
+    { label: t('row') },
+    { label: t('cryptocurrency') },
+    { label: t('total-assets') },
+    { label: t('tradable-assets'), id: 'available' },
+    { label: t('blocked-assets'), id: 'blocked' },
+    { label: t('asset-value-in-tomans'), id: 'valueInToman' },
+    { label: t('asset-value-in-usdt'), id: 'valueInUsdt' },
   ];
 
   return (
