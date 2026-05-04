@@ -83,7 +83,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
   };
 
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }} className="ss02">
+    <Dialog {...props}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {label}
         <IconButton
@@ -149,7 +149,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
         <Divider />
         <Stack direction="column" gap={1} pt={3}>
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: 350, sm: 458 }}>
+          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: '100%', sm: 458 }}>
             {imageUrl && (
               <img
                 src={imageUrl}
@@ -157,6 +157,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
                   width: '100%',
                   height: '100%',
                   borderRadius: '8px',
+                  objectFit: 'fill',
                 }}
               />
             )}
@@ -165,7 +166,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
       </DialogContent>
       <DialogActions>
         <Grid container alignItems="center" spacing={1.5} width="100%">
-          <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid size={{ xs: 6 }}>
             <Button
               variant="soft"
               color="error"
@@ -177,7 +178,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
               {t('reject')}
             </Button>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid size={{ xs: 6 }}>
             <Button
               variant="soft"
               color="success"

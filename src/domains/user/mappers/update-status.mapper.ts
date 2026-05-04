@@ -11,10 +11,8 @@ export interface MappedUserStatusInput {
 }
 
 export const mapUserStatusInput: (
-  inputs: MappedUserStatusInput
-) => BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch & { userUuid: string } = (
   input: MappedUserStatusInput
-) => ({
+) => BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch & { userUuid: string } = (input) => ({
   userUuid: input.id,
   status_type: input.status,
   description: input.desc,

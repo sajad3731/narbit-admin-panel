@@ -11,10 +11,10 @@ import { schemaUtils } from 'src/components/hook-form';
 // =========================== USER LEVEL ===========================//
 
 export const levelFormSchema = z.object({
-  id: z.string().min(1),
+  id: z.string(),
   level: schemaUtils.enum(KYCLevelType),
   desc: z.string().min(3),
-  file: schemaUtils.file(),
+  file: schemaUtils.file().optional().nullable(),
 }) satisfies z.ZodType<MappedUserSearchInput>;
 
 export const levelDefaultValues: MappedUserSearchInput = {
@@ -30,7 +30,7 @@ export const statusFormSchema = z.object({
   id: z.string(),
   status: schemaUtils.enum(UserActivationStatusType),
   desc: z.string().min(3),
-  file: schemaUtils.file(),
+  file: schemaUtils.file().optional().nullable(),
 }) satisfies z.ZodType<MappedUserStatusInput>;
 
 export const statusDefaultValues: MappedUserStatusInput = {
@@ -43,9 +43,9 @@ export const statusDefaultValues: MappedUserStatusInput = {
 // =========================== DISABLE TWO_FA ===========================//
 
 export const disableTwoFA_FormSchema = z.object({
-  id: z.string().min(1),
+  id: z.string(),
   desc: z.string().min(3),
-  file: schemaUtils.file(),
+  file: schemaUtils.file().optional().nullable(),
 }) satisfies z.ZodType<MappedDisableTwoFA_Input>;
 
 export const disableTwoFA_DefaultValues: MappedDisableTwoFA_Input = {

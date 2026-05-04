@@ -17,6 +17,8 @@ import {
   DialogContentText,
 } from '@mui/material';
 
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
 import { UserActivationStatusType } from 'src/api/generated/api';
 import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
@@ -39,7 +41,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
   });
 
   useEffect(() => {
-    if (!userId || methods.watch('id')) return;
+    console.log('userId: ', userId);
     methods.setValue('id', userId);
   }, [methods, userId]);
 
@@ -53,7 +55,8 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
     useUpdateStatus(closeForm);
 
   const onSubmit = (values: MappedUserStatusInput) => {
-    updateUserStatus(values);
+    console.log('values: ', values);
+    updateUserStatus(cleanEmptyParams(values) as MappedUserStatusInput);
   };
 
   const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
@@ -78,7 +81,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
           <Stack direction="column" rowGap={2}>
             <Field.Select
               required
-              name="level"
+              name="status"
               label={t('change-status-to')}
               slotProps={{
                 select: { native: true },

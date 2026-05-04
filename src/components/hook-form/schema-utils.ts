@@ -153,6 +153,11 @@ export const schemaUtils = {
     z.string().regex(/^\d{24}$/, {
       error: props?.error?.invalid ?? 'شماره شبا باید ۲۴ رقم داشته باشد !',
     }),
+
+  /**
+   * String (most be more than 3 characters)
+   */
+  string: (props?: { error?: SchemaErrorMessages }) => z.string().min(3),
 };
 
 // ----------------------------------------------------------------------

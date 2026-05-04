@@ -37,7 +37,8 @@ export const useAssessNationalCard = (
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
       queryClient.invalidateQueries({
-        queryKey: ['searchKycRequestsApiV1AdminKycRequestsGet'],
+        predicate: (query) =>
+          query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests',
       });
     },
     ...options,

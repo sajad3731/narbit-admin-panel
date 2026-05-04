@@ -284,18 +284,20 @@ const KYC: FC = () => {
           else openModal('commitmentReject', modalState.row);
         }}
         slotProps={{
-          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
+          paper: { sx: { minWidth: { xs: '90%', sm: 480 } } },
         }}
+        className="ss02"
       />
 
       <KycRejectModal
         open={modalState.nationalCardReject || modalState.commitmentReject}
         onClose={closeAllModals}
-        label={
-          modalState.nationalCardReject
+        data={{
+          label: modalState.nationalCardReject
             ? t('reject-reason-national-card')
-            : t('reject-reason-commitment')
-        }
+            : t('reject-reason-commitment'),
+          ...modalState.row!,
+        }}
         onConfirm={closeAllModals}
         onReject={() => {
           if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
@@ -320,7 +322,7 @@ const KYC: FC = () => {
           ...modalState.row!,
         }}
         slotProps={{
-          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
+          paper: { sx: { width: { xs: '90%', sm: 480 } } },
         }}
       />
     </>

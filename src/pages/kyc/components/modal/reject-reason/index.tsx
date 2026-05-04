@@ -25,19 +25,17 @@ import { Form, Field } from 'src/components/hook-form';
 import { defaultValues, type FormValues, validationSchema } from './schema';
 
 interface KycRejectModalProps extends DialogProps {
-  label?: string | null;
   onConfirm: () => void;
   onReject: () => void;
-  data?: MappedSearchKyc | null;
-  id?: string;
+  data: MappedSearchKyc & {
+    label?: string | null;
+  };
 }
 
 export const KycRejectModal: FC<KycRejectModalProps> = ({
-  label,
   onConfirm,
   onReject,
   data,
-  id,
   ...props
 }) => {
   const { t } = useTranslate('common');
@@ -87,7 +85,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
   return (
     <Dialog {...props}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
-        {label}
+        {data.label}
         <IconButton
           aria-label="close"
           onClick={modalCloseHandler}
@@ -105,7 +103,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
         <DialogContent sx={{ p: 3 }}>
           <Field.Select
             fullWidth
-            name="nationalCardStatus"
+            name="reason"
             label={t('select-reason')}
             slotProps={{
               select: { native: true },
@@ -121,7 +119,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
           </Field.Select>
           <Field.Text
             fullWidth
-            name="desc"
+            name="description"
             label={t('additional-information')}
             rows={3}
             multiline

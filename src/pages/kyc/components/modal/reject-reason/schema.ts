@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-import { schemaUtils } from 'src/components/hook-form';
-
 export const validationSchema = z.object({
-  reason: schemaUtils.cardNumber(),
-  description: schemaUtils.sheba(),
+  reason: z.string().optional(),
+  description: z.string().optional(),
 });
 
 export type FormValues = z.infer<typeof validationSchema>;

@@ -7,8 +7,10 @@ import { mapUserStatusInput, type MappedUserStatusInput } from '../mappers/updat
 export const useUpdateStatus = (onSuccess?: () => void) =>
   useMutation({
     mutationFn: (rawData: MappedUserStatusInput) => {
-      const mappedData = mapUserStatusInput(rawData);
-      return updateUserStatusApiV1AdminUsersUserUuidStatusPatch(rawData.id, mappedData);
+      const { userUuid, ...mappedData } = mapUserStatusInput(rawData);
+      console.log('userUuid: ', userUuid);
+      console.log('mappedData: ', mappedData);
+      return updateUserStatusApiV1AdminUsersUserUuidStatusPatch(userUuid, mappedData);
     },
     onSuccess,
   });
