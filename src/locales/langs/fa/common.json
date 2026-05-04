@@ -209,5 +209,23 @@
     "under-review": "در دست بررسی",
     "approved": "تایید شده",
     "rejected": "رد شده"
+  },
+  "event-type": {
+    "ACTIVATE": "فعال‌سازی حساب",
+    "INACTIVATE": "غیرفعال‌سازی حساب",
+    "BLOCK": "مسدود کردن حساب",
+    "CHANGE_INFO": "تغییر اطلاعات",
+    "KYC_Level_UP": "ارتقاء سطح احراز هویت",
+    "KYC_Level_DOWN": "کاهش سطح احراز هویت",
+    "CHANGE_PASSWORD": "تغییر رمز عبور",
+    "FORGET_PASSWORD": "فراموشی رمز عبور",
+    "CHANGE_EMAIL_REQUESTED": "درخواست تغییر ایمیل",
+    "ENABLE_TWO_FACTOR": "فعال‌سازی احراز دو مرحله‌ای",
+    "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز دو مرحله‌ای",
+    "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
+    "INQUIRY_IDENTITY_INFO": "استعلام هویت",
+    "INQUIRY_POSTAL_CODE_INFO": "استعلام کدپستی",
+    "ASSESS_CONSENT_DOCUMENT": "بررسی سند رضایت",
+    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی"
   }
 }

@@ -4,9 +4,9 @@ import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.ma
 
 import dayjs from 'dayjs';
 import jalaliday from 'jalaliday';
-import { Copy, ChevronLeft } from 'lucide-react';
+import { Copy } from 'lucide-react';
 
-import { Chip, Stack, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -18,7 +18,7 @@ dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
-type UserTableRowProps = {
+type UsersTableRowProps = {
   rowNumber: number;
   row: MappedSearchUsers;
   selected?: boolean;
@@ -26,7 +26,12 @@ type UserTableRowProps = {
   onRowAction?: () => void;
 };
 
-export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, onRowAction }) => {
+export const UsersTableRow: FC<UsersTableRowProps> = ({
+  rowNumber,
+  row,
+  selected,
+  onRowAction,
+}) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
 
@@ -46,7 +51,14 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
   };
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow
+      hover
+      selected={selected}
+      aria-checked={selected}
+      tabIndex={-1}
+      onClick={onRowAction}
+      sx={{ cursor: 'pointer' }}
+    >
       {/* ردیف */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
@@ -99,24 +111,21 @@ export const UserTableRow: FC<UserTableRowProps> = ({ rowNumber, row, selected, 
 
       {/* عملیات */}
       <TableCell align="left">
-        <Stack direction="row" alignItems="center" justifyContent="center">
-          <Tooltip title={t('copy-uuid')}>
-            <Chip
-              variant="soft"
-              color="info"
-              label="UUID"
-              clickable
-              component="div"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleCopy(row.id);
-              }}
-              icon={<Copy size={15} color={theme.palette.info.main} />}
-            />
-          </Tooltip>
-          <ChevronLeft />
-        </Stack>
+        <Tooltip title={t('copy-uuid')}>
+          <Chip
+            variant="soft"
+            color="info"
+            label="UUID"
+            clickable
+            component="div"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleCopy(row.id);
+            }}
+            icon={<Copy size={15} color={theme.palette.info.main} />}
+          />
+        </Tooltip>
       </TableCell>
     </TableRow>
   );

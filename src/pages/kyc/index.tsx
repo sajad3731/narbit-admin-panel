@@ -263,6 +263,7 @@ const KYC: FC = () => {
         onClose={closeAllModals}
         label={modalState.nationalCardReview ? t('review-national-card') : t('review-commitment')}
         fullName={modalState.row?.fullName}
+        nationalCode={modalState.row?.nationalCode}
         date={modalState.row?.requestDate}
         imageLabel={
           modalState.nationalCardReview ? t('national-card-image') : t('commitment-image')

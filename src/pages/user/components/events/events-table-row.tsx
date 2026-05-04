@@ -41,7 +41,7 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
 
       {/* activities */}
       <TableCell align="left">
-        <Typography variant="body2">{row.title}</Typography>
+        <Typography variant="body2">{t(row.type ?? 'unknown')}</Typography>
       </TableCell>
 
       {/* date-of-operation*/}

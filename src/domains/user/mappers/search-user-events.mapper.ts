@@ -28,8 +28,9 @@ export const mapSearchUserEventsInput = (
 export interface MappedSearchUserEvents {
   id: string;
   event: string;
+  type: string;
   title: string;
-  eventReason: string | null;
+  reason: string | null;
   assessResult: string | null;
   createdByAdmin: string | null;
   description: string | null;
@@ -40,7 +41,8 @@ export const mapSearchUserEvents = (event: UserEventOutputDTOV1): MappedSearchUs
   id: event.event_uuid,
   event: event.event_type,
   title: event.title,
-  eventReason: event.event_reason_type,
+  type: event.event_type,
+  reason: event.event_reason_type,
   assessResult: event.assess_result_type,
   createdByAdmin: event.created_by_admin,
   description: event.description,

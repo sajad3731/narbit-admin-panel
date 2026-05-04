@@ -27,7 +27,7 @@ import { Form } from 'src/components/hook-form/form-provider';
 import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
 
 import { SearchForm } from './components/search-form';
-import { UserTableRow } from './components/user-table-row';
+import { UsersTableRow } from './components/users-table-row';
 import { FormSchema, defaultValues } from './components/schema';
 
 const Users: FC = () => {
@@ -113,7 +113,7 @@ const Users: FC = () => {
 
             <TableBody>
               {data?.rows.map((row, index) => (
-                <UserTableRow
+                <UsersTableRow
                   rowNumber={table.page * table.rowsPerPage + index + 1}
                   key={row.id}
                   row={row}
