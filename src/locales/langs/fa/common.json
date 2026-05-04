@@ -149,6 +149,7 @@
   "blocked-assets": "دارایی بلوکه شده",
   "asset-value-in-usdt": "ارزش دارایی به تتر",
   "additional-information": "توضیحات تکمیلی",
+  "remove-all-filters": "حذف فیلترها",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
