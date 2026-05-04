@@ -32,8 +32,6 @@ export const mapTradesInput = (
   sort_column: input.orderBy,
   sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
   user_uuid: input.id,
-  base_currency: input.baseCurrency,
-  quote_currency: input.quoteCurrency,
   side_type: input.side,
   strategy_type: input.strategy,
   status_type: input.status,
