@@ -6,6 +6,8 @@ import type {
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
 } from 'src/api/generated/api';
 
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+
 //-------------------------------------------------------------------------
 
 export interface MappedUserOtcTradesInput {
@@ -27,10 +29,10 @@ export interface MappedUserOtcTradesInput {
 export const mapTradesInput = (
   input: MappedUserOtcTradesInput
 ): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
+  sort_order: sortOrderCorrection(input.order),
   user_uuid: input.id,
   side_type: input.side,
   strategy_type: input.strategy,

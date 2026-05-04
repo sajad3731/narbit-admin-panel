@@ -8,10 +8,13 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
+import { fullNameCreator } from 'src/utils/fullname-creator';
+import { removePhoneCountryPrefix } from 'src/utils/format-number';
+
 export interface MappedUser {
   id: string;
   fullName: string | null;
-  mobile: string;
+  phone: string;
   nationalCode: string | null;
   level: KYCLevelType;
   status: UserActivationStatusType;
@@ -29,16 +32,13 @@ export interface MappedUser {
   updatedAt: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
-  twoFactor: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  twoFactor?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 }
 
-type MapUserFn = (user: GetUserOutputDTOV1) => MappedUser;
-
-export const mapUser: MapUserFn = (user) => ({
+export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
   id: user.user_uuid,
-  fullName:
-    !user.first_name && !user.last_name ? null : `${user.first_name || ''} ${user.last_name || ''}`,
-  mobile: user.phone_number,
+  fullName: fullNameCreator(user.first_name, user.last_name),
+  phone: removePhoneCountryPrefix(user.phone_number),
   nationalCode: user.national_code,
   level: user.kyc_level_type,
   status: user.status_type,
@@ -56,5 +56,5 @@ export const mapUser: MapUserFn = (user) => ({
   updatedAt: user.updated_at,
   created_by_admin: user.created_by_admin,
   updated_by_admin: user.updated_by_admin,
-  twoFactor: user.two_factor_status_type || null,
+  twoFactor: user.two_factor_status_type,
 });

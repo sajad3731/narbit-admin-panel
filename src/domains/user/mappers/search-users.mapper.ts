@@ -7,6 +7,10 @@ import type {
   SearchUsersApiV1AdminUsersGetParams,
 } from 'src/api/generated/api';
 
+import { tablePageCorrection } from 'src/utils/table-utils';
+import { fullNameCreator } from 'src/utils/fullname-creator';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+
 export interface MappedSearchUsersInput {
   page?: number;
   rowsPerPage?: number;
@@ -29,14 +33,14 @@ export interface MappedSearchUsersInput {
 export const mapSearchUsersInput = (
   input: MappedSearchUsersInput
 ): SearchUsersApiV1AdminUsersGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
   sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
   first_name: input.firstName,
   last_name: input.lastName,
   full_name: input.fullName,
-  phone_number: input.phone,
+  phone_number: addPhoneCountryPrefix(input.phone),
   email: input.email,
   national_code: input.nationalCode,
   user_uuid: input.userId,
@@ -63,8 +67,8 @@ type MapSearchUsersFn = (user: UserSummaryOutputDTOV1) => MappedSearchUsers;
 
 export const mapSearchUsers: MapSearchUsersFn = (user) => ({
   id: user.user_uuid,
-  fullName: `${user.first_name || ''} ${user.last_name || ''}`,
-  phone: user.phone_number,
+  fullName: fullNameCreator(user.first_name, user.last_name),
+  phone: removePhoneCountryPrefix(user.phone_number),
   nationalCode: user.national_code,
   level: user.kyc_level_type,
   status: user.status_type,

@@ -3,8 +3,6 @@ import type { ChipProps } from '@mui/material';
 import type { KYCRequestStatusType } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import dayjs from 'dayjs';
-import jalaliday from 'jalaliday';
 import { Copy } from 'lucide-react';
 
 import {
@@ -18,13 +16,11 @@ import {
   Typography,
 } from '@mui/material';
 
+import { toJalali } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
 
 import { toast } from 'src/components/snackbar';
-
-// ----------------------------------------------------------------------
-
-dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
@@ -111,7 +107,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       {/* شماره موبایل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.phone?.replace('+98', '0')}
+          {row.phone}
         </Typography>
       </TableCell>
       {/* کدملی */}
@@ -122,9 +118,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* تاریخ درخواست */}
       <TableCell align="left">
-        <Typography variant="body2">
-          {row?.requestDate && dayjs(row.requestDate).calendar('jalali').format('YYYY/MM/DD')}
-        </Typography>
+        <Typography variant="body2">{toJalali(row?.requestDate)}</Typography>
       </TableCell>
       {/* عملیات */}
       {!isAllRequiredState ? (

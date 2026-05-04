@@ -7,6 +7,10 @@ import type {
   SearchKycRequestsApiV1AdminKycRequestsGetParams,
 } from 'src/api/generated/api';
 
+import { fullNameCreator } from 'src/utils/fullname-creator';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+
 export interface MappedSearchKycInput {
   page?: number;
   rowsPerPage?: number;
@@ -22,12 +26,12 @@ export interface MappedSearchKycInput {
 export const mapSearchKycInput = (
   input: MappedSearchKycInput
 ): SearchKycRequestsApiV1AdminKycRequestsGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
+  sort_order: sortOrderCorrection(input.order),
   user_uuid: input.userId,
-  phone_number: input.phone,
+  phone_number: addPhoneCountryPrefix(input.phone),
   national_code: input.nationalCode,
   national_card_assess_type: input.nationalCardStatus,
   consent_document_assess_type: input.commitmentDocumentStatus,
@@ -66,10 +70,10 @@ export interface MappedSearchKyc {
 
 export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   id: kyc.user_uuid,
-  fullName: `${kyc.first_name} ${kyc.last_name}`,
+  fullName: fullNameCreator(kyc.first_name, kyc.last_name),
   firstName: kyc.first_name,
   lastName: kyc.last_name,
-  phone: kyc.phone_number,
+  phone: removePhoneCountryPrefix(kyc.phone_number),
   nationalCode: kyc.national_code,
   requestDate: kyc.created_at,
   nationalCardFile: kyc.national_card_file

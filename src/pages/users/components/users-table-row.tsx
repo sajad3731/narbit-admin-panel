@@ -2,19 +2,16 @@ import type { FC } from 'react';
 import type { UserActivationStatusType } from 'src/api/generated/api';
 import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
-import dayjs from 'dayjs';
-import jalaliday from 'jalaliday';
 import { Copy } from 'lucide-react';
 
 import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+
+import { toJalali } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
 
 import { toast } from 'src/components/snackbar';
 import { EmailVerification } from 'src/components/email-verification';
-// ----------------------------------------------------------------------
-
-dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
@@ -74,7 +71,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
       {/* شماره موبایل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.phone.replace('+98', '0')}
+          {row.phone}
         </Typography>
       </TableCell>
 
@@ -104,9 +101,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
 
       {/* تاریخ ثبت نام */}
       <TableCell align="left">
-        <Typography variant="body2">
-          {row?.registeredAt && dayjs(row.registeredAt).calendar('jalali').format('YYYY/MM/DD')}
-        </Typography>
+        <Typography variant="body2">{toJalali(row?.registeredAt)}</Typography>
       </TableCell>
 
       {/* عملیات */}

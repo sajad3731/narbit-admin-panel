@@ -114,11 +114,11 @@ export function fData(inputValue: InputNumberValue) {
  * @param separator - جداکننده هزارگان (پیش‌فرض: ',' برای fa-IR)
  * @returns رشته فرمت‌شده یا null
  */
-export function fThousandSeparator(
+export const fThousandSeparator = (
   inputValue: number | string | null | undefined,
   decimals: number = 0,
   separator: string = ','
-): string | null {
+): string | null => {
   const num = processInput(inputValue);
 
   if (num === null) return null;
@@ -132,64 +132,141 @@ export function fThousandSeparator(
 
   // اگر اعشار داریم، اضافه می‌کنیم
   return decimal ? `${formatted}.${decimal}` : formatted;
-}
+};
 
 // src/utils/currency.ts
 
 /**
  * تبدیل ریال به تومان
  */
-export function rialToToman(rial: string | number | null | undefined): number | null {
+export const rialToToman = (rial: string | number | null | undefined): number | null => {
   if (rial == null) return null;
   if (typeof rial === 'string') {
     rial = Number(rial);
   }
   return Math.floor(rial / 10);
-}
+};
 
 /**
  * تبدیل تومان به ریال
  */
-export function tomanToRial(toman: number | null | undefined): number | null {
+export const tomanToRial = (toman: number | null | undefined): number | null => {
   if (toman == null) return null;
   return toman * 10;
-}
-
-export const pboneNumberFormatter = () => {};
-
-// src/utils/normalize-digits.ts
-
+};
 const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
 /**
  * تبدیل اعداد فارسی و عربی به انگلیسی
  */
-export function normalizeDigits(value: string | number | null | undefined): string {
+export const normalizeDigits = (value: string | number | null | undefined): string => {
   if (value == null) return '';
 
   let str = String(value);
 
-  // تبدیل فارسی
   persianDigits.forEach((persian, index) => {
     str = str.replace(new RegExp(persian, 'g'), String(index));
   });
 
-  // تبدیل عربی
   arabicDigits.forEach((arabic, index) => {
     str = str.replace(new RegExp(arabic, 'g'), String(index));
   });
 
   return str;
-}
+};
 
 /**
  * تبدیل و parse به عدد
  */
-export function parseNumber(value: string | number | null | undefined): number | null {
+export const parseNumber = (value: string | number | null | undefined): number | null => {
   const normalized = normalizeDigits(value);
   if (!normalized || normalized.trim() === '') return null;
 
   const num = Number(normalized);
   return Number.isNaN(num) ? null : num;
-}
+};
+
+const IRAN_PHONE_LENGTH = 10; // بدون صفر اول
+const IRAN_PHONE_WITH_ZERO_LENGTH = 11; // با صفر اول
+
+/**
+ * افزودن +98 به ابتدای شماره همراه
+ */
+export const addPhoneCountryPrefix = (phone: string | null | undefined): string => {
+  if (!phone) return '-';
+
+  let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
+
+  // حذف + و 98 و 0 از اول برای normalize کردن
+  if (cleaned.startsWith('+98')) {
+    cleaned = cleaned.substring(3);
+  } else if (cleaned.startsWith('98')) {
+    cleaned = cleaned.substring(2);
+  } else if (cleaned.startsWith('0')) {
+    cleaned = cleaned.substring(1);
+  }
+
+  // چک طول شماره (باید 10 رقم باشه)
+  if (cleaned.length !== IRAN_PHONE_LENGTH) {
+    throw new Error(
+      `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after country code, got ${cleaned.length}. (addPhoneCountryPrefix)`
+    );
+  }
+
+  // چک شروع با 9 (شماره‌های موبایل ایران)
+  if (!cleaned.startsWith('9')) {
+    throw new Error(
+      `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (addPhoneCountryPrefix)`
+    );
+  }
+
+  return `+98${cleaned}`;
+};
+
+/**
+ * حذف +98 از ابتدای شماره و تبدیل به فرمت 0xxx
+ */
+export const removePhoneCountryPrefix = (phone: string | null | undefined): string => {
+  if (!phone) return '-';
+
+  let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
+
+  // اگر با 0 شروع شده، چک کن و برگردون
+  if (cleaned.startsWith('0')) {
+    if (cleaned.length !== IRAN_PHONE_WITH_ZERO_LENGTH) {
+      throw new Error(
+        `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_WITH_ZERO_LENGTH} digits with leading 0, got ${cleaned.length}. (removePhoneCountryPrefix)`
+      );
+    }
+    if (!cleaned.startsWith('09')) {
+      throw new Error(
+        `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 09. (removePhoneCountryPrefix)`
+      );
+    }
+    return cleaned;
+  }
+
+  // حذف +98 یا 98
+  if (cleaned.startsWith('+98')) {
+    cleaned = cleaned.substring(3);
+  } else if (cleaned.startsWith('98')) {
+    cleaned = cleaned.substring(2);
+  }
+
+  // چک طول
+  if (cleaned.length !== IRAN_PHONE_LENGTH) {
+    throw new Error(
+      `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after removing country code, got ${cleaned.length}. (removePhoneCountryPrefix)`
+    );
+  }
+
+  // چک شروع با 9
+  if (!cleaned.startsWith('9')) {
+    throw new Error(
+      `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (removePhoneCountryPrefix)`
+    );
+  }
+
+  return `0${cleaned}`;
+};

@@ -2,9 +2,7 @@ import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import dayjs from 'dayjs';
 import { X } from 'lucide-react';
-import jalaliday from 'jalaliday';
 
 import {
   Box,
@@ -18,9 +16,9 @@ import {
   DialogContent,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { toJalali } from 'src/utils/format-time';
 
-dayjs.extend(jalaliday);
+import { useTranslate } from 'src/locales';
 
 interface KycViewModalProps extends DialogProps {
   data: MappedSearchKyc & {
@@ -87,10 +85,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
             </Typography>
-            <Typography variant="subtitle1">
-              {rowData.requestDate &&
-                dayjs(rowData.requestDate).calendar('jalali').format('YYYY/MM/DD')}
-            </Typography>
+            <Typography variant="subtitle1">{toJalali(rowData.requestDate)}</Typography>
           </Stack>
           <Stack
             width="50%"

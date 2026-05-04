@@ -6,6 +6,7 @@ import type {
 } from 'src/api/generated/api';
 
 import { rialToToman } from 'src/utils/format-number';
+import { tablePageCorrection } from 'src/utils/table-utils';
 
 export interface MappedUserAccountsInput {
   page?: number;
@@ -17,7 +18,7 @@ export interface MappedUserAccountsInput {
 export const mapUserAccountsInput = (
   input: MappedUserAccountsInput
 ): ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   account_type: input.accountType,
   include_deleted: input.includeDeleted,

@@ -3,6 +3,8 @@ import type {
   SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,
 } from 'src/api/generated/api';
 
+import { tablePageCorrection } from 'src/utils/table-utils';
+
 export interface MappedSearchUserEventsInput {
   page?: number;
   rowsPerPage?: number;
@@ -15,7 +17,7 @@ export interface MappedSearchUserEventsInput {
 export const mapSearchUserEventsInput = (
   input: MappedSearchUserEventsInput
 ): SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   event_type: input.eventType,
   event_reason_type: input.eventReason,

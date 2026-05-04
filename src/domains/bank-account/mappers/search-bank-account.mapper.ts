@@ -4,6 +4,8 @@ import type {
   SearchBankAccountsApiV1AdminBankAccountsGetParams,
 } from 'src/api/generated/api';
 
+import { tablePageCorrection } from 'src/utils/table-utils';
+
 export interface MappedSearchBankAccountsInput {
   page?: number;
   rowsPerPage?: number;
@@ -21,7 +23,7 @@ export interface MappedSearchBankAccountsInput {
 export const mapSearchBankAccountsInput = (
   input: MappedSearchBankAccountsInput
 ): SearchBankAccountsApiV1AdminBankAccountsGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   bank_type: input.bankType,
   user_uuid: input.userId,

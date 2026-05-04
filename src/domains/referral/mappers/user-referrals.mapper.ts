@@ -3,6 +3,8 @@ import type {
   ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
 } from 'src/api/generated/api';
 
+import { tablePageCorrection } from 'src/utils/table-utils';
+
 export interface MappedUserReferralsInput {
   page?: number;
   rowsPerPage?: number;
@@ -11,7 +13,7 @@ export interface MappedUserReferralsInput {
 export const mapUserReferralsInput = (
   input: MappedUserReferralsInput
 ): ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams => ({
-  page: input.page ? input.page + 1 : 1,
+  page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
 });
 

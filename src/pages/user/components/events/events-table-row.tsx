@@ -1,16 +1,11 @@
 import type { FC } from 'react';
 import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-user-events.mapper';
 
-import dayjs from 'dayjs';
-import jalaliday from 'jalaliday';
-
 import { TableRow, TableCell, Typography } from '@mui/material';
 
+import { toJalali } from 'src/utils/format-time';
+
 import { useTranslate } from 'src/locales';
-
-// ----------------------------------------------------------------------
-
-dayjs.extend(jalaliday);
 
 // ----------------------------------------------------------------------
 
@@ -48,9 +43,7 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
 
       {/* date-of-operation*/}
       <TableCell align="left">
-        <Typography variant="body2">
-          {row?.createdAt && dayjs(row.createdAt).calendar('jalali').format('YYYY/MM/DD')}
-        </Typography>
+        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
 
       {/* documents */}

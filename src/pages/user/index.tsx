@@ -98,9 +98,9 @@ const User: FC = () => {
         <Paper sx={{ p: 3 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Stack direction="column" gap={0.5}>
-              <Typography variant="h5">{user?.fullName || '-'}</Typography>
+              <Typography variant="h5">{user?.fullName}</Typography>
               <Typography variant="caption" sx={{ direction: 'rtl', textAlign: 'left' }}>
-                {user?.mobile.replace('+98', '0')}
+                {user?.phone}
               </Typography>
             </Stack>
             <Tooltip title={t('copy-uuid')}>
