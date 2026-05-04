@@ -445,6 +445,11 @@ export interface AppPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface ApproveFiatDepositRestInputDTOV1 {
+  description: string;
+  admin_note?: string | null;
+}
+
 /**
  * Feature display type enumeration.
  */
@@ -610,6 +615,21 @@ export interface CreateFeatureRestInputDTOV1 {
   parent_uuid?: string | null;
 }
 
+export interface CreateFiatConfigRestInputDTOV1 {
+  currency_type: string;
+  transfer_method_type: string;
+  minimum_deposit_amount: number | string;
+  deposit_fee_percent: number | string;
+  minimum_deposit_fee_amount: number | string;
+  maximum_deposit_fee_amount: number | string;
+  minimum_withdraw_amount: number | string;
+  withdraw_fee_percent: number | string;
+  minimum_withdraw_fee_amount: number | string;
+  maximum_withdraw_fee_amount: number | string;
+  withdraw_status_type?: string;
+  deposit_status_type?: string;
+}
+
 export interface CreateFileOutputDTOV1 {
   path: string;
 }
@@ -715,6 +735,26 @@ export interface CreateOTCProviderInventoryConfigRestInputDTOV1 {
   desired_balance: number | string;
 }
 
+export interface CreatePaymentServiceConfigRestInputDTOV1 {
+  payment_service_type: string;
+  status_type?: string;
+  base_url: string;
+  api_key: string;
+  secret_key: string;
+}
+
+export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
+  account_name: string;
+  account_number: string;
+  card_number?: string | null;
+  sheba_number: string;
+  bank_type: string;
+  is_automated?: boolean;
+  status_type?: string;
+  fiat_transfer_type: string;
+  transfer_method_type: string;
+}
+
 /**
  * Provider type enumeration.
  */
@@ -815,6 +855,59 @@ export interface FeatureOutputDTOV1 {
   parent_uuid: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface FiatConfigOutputDTOV1 {
+  fiat_config_uuid: string;
+  currency_type: string;
+  transfer_method_type: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_deposit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  deposit_fee_percent: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_deposit_fee_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  maximum_deposit_fee_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_withdraw_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  withdraw_fee_percent: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_withdraw_fee_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  maximum_withdraw_fee_amount: string;
+  withdraw_status_type: string;
+  deposit_status_type: string;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface FiatDepositOutputDTOV1 {
+  fiat_deposit_uuid: string;
+  user_uuid: string;
+  user_account_uuid: string;
+  user_bank_account_uuid: string;
+  platform_bank_account_config_uuid: string;
+  receipt_file_uuid: string | null;
+  receipt_file_url?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  service_fee: string | null;
+  payment_service_fee: string | null;
+  bank_transaction_id: string | null;
+  payment_service_transaction_id: string | null;
+  deposit_status_type: string;
+  deposit_type: string;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
 }
 
 /**
@@ -1324,6 +1417,41 @@ export interface OTCTradeOutputDTOV1 {
   readonly quote_currency_meta: CurrencyMeta | null;
 }
 
+/**
+ * CRITICAL: api_key and secret_key are NEVER included in any output DTO.
+ */
+export interface PaymentServiceConfigOutputDTOV1 {
+  payment_service_config_uuid: string;
+  payment_service_type: string;
+  status_type: string;
+  base_url: string;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface PlatformBankAccountConfigOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  account_name: string;
+  account_number: string;
+  card_number: string | null;
+  sheba_number: string;
+  bank_type: string;
+  is_automated: boolean;
+  status_type: string;
+  fiat_transfer_type: string;
+  transfer_method_type: string;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
 export interface PriceProviderOutputDTOV1 {
   price_provider_uuid: string;
   name: string;
@@ -1344,6 +1472,11 @@ export interface ReferralConfigWithCountOutputDTOV1 {
   is_active: boolean | null;
   referral_count: number;
   created_at: string;
+}
+
+export interface RejectFiatDepositRestInputDTOV1 {
+  description: string;
+  admin_note?: string | null;
 }
 
 export type RestrictionReasonType = typeof RestrictionReasonType[keyof typeof RestrictionReasonType];
@@ -1382,6 +1515,20 @@ export interface SMSConfigOutputDTOV1 {
 
 export interface SearchBankAccountsOutputDTOV1 {
   items: BankAccountOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchFiatConfigsOutputDTOV1 {
+  items: FiatConfigOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchFiatDepositsOutputDTOV1 {
+  items: FiatDepositOutputDTOV1[];
   total: number;
   page: number;
   page_size: number;
@@ -1450,6 +1597,20 @@ export interface SearchOTCTradesOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchPaymentServiceConfigsOutputDTOV1 {
+  items: PaymentServiceConfigOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
+  items: PlatformBankAccountConfigOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface UIComponentConfigOutputDTOV1 {
   ui_component_config_uuid: string;
   ui_component_type: UIComponentType;
@@ -1508,6 +1669,10 @@ export interface SearchUserOutputDTOV1 {
   total: number;
   page: number;
   page_size: number;
+}
+
+export interface TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
+  status_type: string;
 }
 
 export interface ToggleUIComponentConfigRestInputDTOV1 {
@@ -1569,6 +1734,19 @@ export interface UpdateFeatureRestInputDTOV1 {
   parent_uuid?: string | null;
 }
 
+export interface UpdateFiatConfigRestInputDTOV1 {
+  minimum_deposit_amount: number | string;
+  deposit_fee_percent: number | string;
+  minimum_deposit_fee_amount: number | string;
+  maximum_deposit_fee_amount: number | string;
+  minimum_withdraw_amount: number | string;
+  withdraw_fee_percent: number | string;
+  minimum_withdraw_fee_amount: number | string;
+  maximum_withdraw_fee_amount: number | string;
+  withdraw_status_type: string;
+  deposit_status_type: string;
+}
+
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
   base_currency_type: string;
@@ -1614,6 +1792,21 @@ export interface UpdateOTCProviderInventoryConfigRestInputDTOV1 {
   desired_balance: number | string;
 }
 
+export interface UpdatePaymentServiceConfigRestInputDTOV1 {
+  status_type: string;
+  base_url: string;
+  api_key: string;
+  secret_key: string;
+}
+
+export interface UpdatePlatformBankAccountConfigRestInputDTOV1 {
+  account_name: string;
+  account_number: string;
+  card_number?: string | null;
+  sheba_number: string;
+  is_automated: boolean;
+}
+
 export interface UpdatePriceProviderRestInputDTOV1 {
   name: string;
   provider_type: ProviderType;
@@ -1656,6 +1849,2815 @@ export interface WebPushConfigOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
 }
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+user_uuid?: string | null;
+deposit_status_type?: string | null;
+deposit_type?: string | null;
+date_from?: string | null;
+date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet409Detail;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409Detail;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409Detail;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409Detail;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503Detail;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+currency_type?: string | null;
+transfer_method_type?: string | null;
+include_archived?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet409Detail;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost409Detail;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409Detail;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503Detail;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+bank_type?: string | null;
+status_type?: string | null;
+fiat_transfer_type?: string | null;
+transfer_method_type?: string | null;
+include_archived?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409Detail;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409Detail;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409Detail;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409Detail;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409Detail;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503Detail;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+payment_service_type?: string | null;
+status_type?: string | null;
+include_archived?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409Detail;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409Detail;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409Detail;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409Detail;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409Detail;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409Detail;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503Detail;
+};
 
 /**
  * Detailed error information
@@ -8882,8 +11884,8 @@ page_size?: number;
 sort_column?: string;
 sort_order?: string;
 user_uuid?: string | null;
-base_currency?: string | null;
-quote_currency?: string | null;
+base_currency?: CurrencyType | null;
+quote_currency?: CurrencyType | null;
 side_type?: string | null;
 strategy_type?: string | null;
 status_type?: string | null;
@@ -10134,6 +13136,111 @@ export type CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503 = {
   detail?: CreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost503Detail;
 };
 
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams = {
+currency_type: CurrencyType;
+account_type: AccountType;
+parent_account_uuid?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401Detail;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503Detail;
+};
+
 /**
  * Detailed error information
  */
@@ -10972,6 +14079,1460 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<TData = Await
 
 
 
+
+/**
+ * @summary Search Fiat Deposits
+ */
+export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
+    params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchFiatDepositsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey = (params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503>(params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>> = ({ signal }) => searchFiatDepositsApiV1AdminFiatDepositsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchFiatDepositsApiV1AdminFiatDepositsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>>
+export type SearchFiatDepositsApiV1AdminFiatDepositsGetQueryError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503
+
+
+export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503>(
+ params: undefined |  SearchFiatDepositsApiV1AdminFiatDepositsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503>(
+ params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503>(
+ params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Fiat Deposits
+ */
+
+export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError = SearchFiatDepositsApiV1AdminFiatDepositsGet400 | SearchFiatDepositsApiV1AdminFiatDepositsGet401 | SearchFiatDepositsApiV1AdminFiatDepositsGet404 | SearchFiatDepositsApiV1AdminFiatDepositsGet409 | SearchFiatDepositsApiV1AdminFiatDepositsGet422 | SearchFiatDepositsApiV1AdminFiatDepositsGet500 | SearchFiatDepositsApiV1AdminFiatDepositsGet503>(
+ params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatDepositsApiV1AdminFiatDepositsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Fiat Deposit
+ */
+export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
+    fiatDepositUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatDepositOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey = (fiatDepositUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
+    ] as const;
+    }
+
+
+export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503>(fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey(fiatDepositUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>> = ({ signal }) => getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet(fiatDepositUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(fiatDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>>
+export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503
+
+
+export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData = Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503>(
+ fiatDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData = Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503>(
+ fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData = Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503>(
+ fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Fiat Deposit
+ */
+
+export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData = Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError = GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500 | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503>(
+ fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryOptions(fiatDepositUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Approve Fiat Deposit
+ */
+export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch = (
+    fiatDepositUuid: string,
+    approveFiatDepositRestInputDTOV1: ApproveFiatDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatDepositOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: approveFiatDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchMutationOptions = <TError = ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>, {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}> = (props) => {
+          const {fiatDepositUuid,data} = props ?? {};
+
+          return  approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch(fiatDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchMutationResult = NonNullable<Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>>
+    export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchMutationBody = ApproveFiatDepositRestInputDTOV1
+    export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchMutationError = ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503
+
+    /**
+ * @summary Approve Fiat Deposit
+ */
+export const useApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch = <TError = ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500 | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch>>,
+        TError,
+        {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Reject Fiat Deposit
+ */
+export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch = (
+    fiatDepositUuid: string,
+    rejectFiatDepositRestInputDTOV1: RejectFiatDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatDepositOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectFiatDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMutationOptions = <TError = RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>, {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}> = (props) => {
+          const {fiatDepositUuid,data} = props ?? {};
+
+          return  rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch(fiatDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMutationResult = NonNullable<Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>>
+    export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMutationBody = RejectFiatDepositRestInputDTOV1
+    export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMutationError = RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503
+
+    /**
+ * @summary Reject Fiat Deposit
+ */
+export const useRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch = <TError = RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500 | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch>>,
+        TError,
+        {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Fiat Configs
+ */
+export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
+    params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchFiatConfigsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey = (params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503>(params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>> = ({ signal }) => searchFiatConfigsApiV1AdminFiatConfigsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchFiatConfigsApiV1AdminFiatConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>>
+export type SearchFiatConfigsApiV1AdminFiatConfigsGetQueryError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503
+
+
+export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503>(
+ params: undefined |  SearchFiatConfigsApiV1AdminFiatConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503>(
+ params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503>(
+ params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Fiat Configs
+ */
+
+export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError = SearchFiatConfigsApiV1AdminFiatConfigsGet400 | SearchFiatConfigsApiV1AdminFiatConfigsGet401 | SearchFiatConfigsApiV1AdminFiatConfigsGet404 | SearchFiatConfigsApiV1AdminFiatConfigsGet409 | SearchFiatConfigsApiV1AdminFiatConfigsGet422 | SearchFiatConfigsApiV1AdminFiatConfigsGet500 | SearchFiatConfigsApiV1AdminFiatConfigsGet503>(
+ params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatConfigsApiV1AdminFiatConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Fiat Config
+ */
+export const createFiatConfigApiV1AdminFiatConfigsPost = (
+    createFiatConfigRestInputDTOV1: CreateFiatConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createFiatConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getCreateFiatConfigApiV1AdminFiatConfigsPostMutationOptions = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['createFiatConfigApiV1AdminFiatConfigsPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, {data: CreateFiatConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFiatConfigApiV1AdminFiatConfigsPost(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>>
+    export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationBody = CreateFiatConfigRestInputDTOV1
+    export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503
+
+    /**
+ * @summary Create Fiat Config
+ */
+export const useCreateFiatConfigApiV1AdminFiatConfigsPost = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>,
+        TError,
+        {data: CreateFiatConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCreateFiatConfigApiV1AdminFiatConfigsPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Fiat Config
+ */
+export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
+    fiatConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey = (fiatConfigUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`
+    ] as const;
+    }
+
+
+export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503>(fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey(fiatConfigUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>> = ({ signal }) => getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet(fiatConfigUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(fiatConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>>
+export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503
+
+
+export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503>(
+ fiatConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503>(
+ fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503>(
+ fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Fiat Config
+ */
+
+export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError = GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500 | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503>(
+ fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryOptions(fiatConfigUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Fiat Config
+ */
+export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
+    fiatConfigUuid: string,
+    updateFiatConfigRestInputDTOV1: UpdateFiatConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateFiatConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationOptions = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}> = (props) => {
+          const {fiatConfigUuid,data} = props ?? {};
+
+          return  updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut(fiatConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>>
+    export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationBody = UpdateFiatConfigRestInputDTOV1
+    export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503
+
+    /**
+ * @summary Update Fiat Config
+ */
+export const useUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>,
+        TError,
+        {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Platform Bank Account Configs
+ */
+export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet = (
+    params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchPlatformBankAccountConfigsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey = (params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503>(params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>> = ({ signal }) => searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>>
+export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503
+
+
+export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet<TData = Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503>(
+ params: undefined |  SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet<TData = Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503>(
+ params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet<TData = Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503>(
+ params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Platform Bank Account Configs
+ */
+
+export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet<TData = Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError = SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500 | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503>(
+ params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Platform Bank Account Config
+ */
+export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost = (
+    createPlatformBankAccountConfigRestInputDTOV1: CreatePlatformBankAccountConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createPlatformBankAccountConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPostMutationOptions = <TError = CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>, {data: CreatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>>
+    export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPostMutationBody = CreatePlatformBankAccountConfigRestInputDTOV1
+    export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPostMutationError = CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503
+
+    /**
+ * @summary Create Platform Bank Account Config
+ */
+export const useCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost = <TError = CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500 | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost>>,
+        TError,
+        {data: CreatePlatformBankAccountConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Platform Bank Account Config
+ */
+export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet = (
+    platformBankAccountConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey = (platformBankAccountConfigUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
+    ] as const;
+    }
+
+
+export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503>(platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey(platformBankAccountConfigUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>> = ({ signal }) => getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet(platformBankAccountConfigUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(platformBankAccountConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>>
+export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503
+
+
+export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet<TData = Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503>(
+ platformBankAccountConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet<TData = Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503>(
+ platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet<TData = Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503>(
+ platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Platform Bank Account Config
+ */
+
+export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet<TData = Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError = GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500 | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503>(
+ platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryOptions(platformBankAccountConfigUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Platform Bank Account Config
+ */
+export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut = (
+    platformBankAccountConfigUuid: string,
+    updatePlatformBankAccountConfigRestInputDTOV1: UpdatePlatformBankAccountConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updatePlatformBankAccountConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getUpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPutMutationOptions = <TError = UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>, {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+          const {platformBankAccountConfigUuid,data} = props ?? {};
+
+          return  updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut(platformBankAccountConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>>
+    export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPutMutationBody = UpdatePlatformBankAccountConfigRestInputDTOV1
+    export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPutMutationError = UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503
+
+    /**
+ * @summary Update Platform Bank Account Config
+ */
+export const useUpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut = <TError = UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500 | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut>>,
+        TError,
+        {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getUpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPutMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Toggle Platform Bank Account Config Status
+ */
+export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch = (
+    platformBankAccountConfigUuid: string,
+    togglePlatformBankAccountConfigStatusRestInputDTOV1: TogglePlatformBankAccountConfigStatusRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: togglePlatformBankAccountConfigStatusRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getTogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatchMutationOptions = <TError = TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>, {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}> = (props) => {
+          const {platformBankAccountConfigUuid,data} = props ?? {};
+
+          return  togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch(platformBankAccountConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatchMutationResult = NonNullable<Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>>
+    export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatchMutationBody = TogglePlatformBankAccountConfigStatusRestInputDTOV1
+    export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatchMutationError = TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503
+
+    /**
+ * @summary Toggle Platform Bank Account Config Status
+ */
+export const useTogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch = <TError = TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500 | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch>>,
+        TError,
+        {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getTogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Payment Service Configs
+ */
+export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet = (
+    params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchPaymentServiceConfigsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryKey = (params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503>(params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>> = ({ signal }) => searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>>
+export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503
+
+
+export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet<TData = Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503>(
+ params: undefined |  SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet<TData = Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503>(
+ params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet<TData = Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503>(
+ params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Payment Service Configs
+ */
+
+export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet<TData = Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError = SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500 | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503>(
+ params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Payment Service Config
+ */
+export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost = (
+    createPaymentServiceConfigRestInputDTOV1: CreatePaymentServiceConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PaymentServiceConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createPaymentServiceConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMutationOptions = <TError = CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>, {data: CreatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>>
+    export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMutationBody = CreatePaymentServiceConfigRestInputDTOV1
+    export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMutationError = CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503
+
+    /**
+ * @summary Create Payment Service Config
+ */
+export const useCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost = <TError = CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500 | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost>>,
+        TError,
+        {data: CreatePaymentServiceConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Payment Service Config
+ */
+export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet = (
+    paymentServiceConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PaymentServiceConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey = (paymentServiceConfigUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
+    ] as const;
+    }
+
+
+export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503>(paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey(paymentServiceConfigUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>> = ({ signal }) => getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet(paymentServiceConfigUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(paymentServiceConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>>
+export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503
+
+
+export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet<TData = Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503>(
+ paymentServiceConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet<TData = Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503>(
+ paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet<TData = Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503>(
+ paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Payment Service Config
+ */
+
+export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet<TData = Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError = GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500 | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503>(
+ paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryOptions(paymentServiceConfigUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Payment Service Config
+ */
+export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch = (
+    paymentServiceConfigUuid: string,
+    updatePaymentServiceConfigRestInputDTOV1: UpdatePaymentServiceConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PaymentServiceConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updatePaymentServiceConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getUpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatchMutationOptions = <TError = UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>, {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+          const {paymentServiceConfigUuid,data} = props ?? {};
+
+          return  updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch(paymentServiceConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>>
+    export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatchMutationBody = UpdatePaymentServiceConfigRestInputDTOV1
+    export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatchMutationError = UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503
+
+    /**
+ * @summary Update Payment Service Config
+ */
+export const useUpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch = <TError = UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500 | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch>>,
+        TError,
+        {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getUpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Verify Bank Account
+ */
+export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch = (
+    bankAccountUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatchMutationOptions = <TError = VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, TError,{bankAccountUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, TError,{bankAccountUuid: string}, TContext> => {
+
+const mutationKey = ['verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, {bankAccountUuid: string}> = (props) => {
+          const {bankAccountUuid} = props ?? {};
+
+          return  verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch(bankAccountUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatchMutationResult = NonNullable<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>>
+
+    export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatchMutationError = VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503
+
+    /**
+ * @summary Verify Bank Account
+ */
+export const useVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch = <TError = VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, TError,{bankAccountUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>,
+        TError,
+        {bankAccountUuid: string},
+        TContext
+      > => {
+      return useMutation(getVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Deactivate Bank Account
+ */
+export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch = (
+    bankAccountUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+export const getDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatchMutationOptions = <TError = DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>, TError,{bankAccountUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>, TError,{bankAccountUuid: string}, TContext> => {
+
+const mutationKey = ['deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>, {bankAccountUuid: string}> = (props) => {
+          const {bankAccountUuid} = props ?? {};
+
+          return  deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch(bankAccountUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatchMutationResult = NonNullable<Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>>
+
+    export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatchMutationError = DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503
+
+    /**
+ * @summary Deactivate Bank Account
+ */
+export const useDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch = <TError = DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500 | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>, TError,{bankAccountUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch>>,
+        TError,
+        {bankAccountUuid: string},
+        TContext
+      > => {
+      return useMutation(getDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatchMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Get Active App Config
@@ -17778,6 +22339,107 @@ export const useCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = <TE
       > => {
       return useMutation(getCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsPostMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Get Or Create User Account
+ */
+export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet = (
+    userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AccountOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryKey = (userUuid: string,
+    params?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryOptions = <TData = Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503>(userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>> = ({ signal }) => getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>>
+export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503
+
+
+export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet<TData = Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503>(
+ userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet<TData = Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503>(
+ userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>,
+          TError,
+          Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet<TData = Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503>(
+ userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Or Create User Account
+ */
+
+export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet<TData = Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError = GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet400 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet401 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet422 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet500 | GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet503>(
+ userUuid: string,
+    params: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 /**
  * @summary Credit User Account
