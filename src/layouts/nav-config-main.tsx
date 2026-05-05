@@ -33,7 +33,6 @@ export const UseNavData = () => {
       // icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
     },
     {
-      disabled: true,
       title: t('header.items.notifications'),
       path: paths.notifications.root,
       // icon: <Iconify width={22} icon="solar:notebook-bold-duotone" />,
