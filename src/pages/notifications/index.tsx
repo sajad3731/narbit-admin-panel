@@ -1,10 +1,10 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
-  MappedSearchKyc,
-  MappedSearchKycInput,
-} from 'src/domains/kyc/mappers/search-kyc.mapper';
+  MappedSearchNotificationConfigs,
+  MappedSearchNotificationConfigsInput,
+} from 'src/domains/notifications/mappers/search-notification-configs.mapper';
 
-import { type FC } from 'react';
+import { type FC, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,8 +16,7 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { kycSearchConfig } from 'src/configs/search-configs';
-import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
+import { useSearchNotificationConfigs } from 'src/domains/notifications/hooks/useSearchNotificationConfigs';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -29,14 +28,13 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
-import { useModalManager } from './components/use-modal-manager';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 
 // ------------------------------------------------------------ //
 
 const Notifications: FC = () => {
   // =============== STATES =============== //
-  const { state: modalState, open: openModal, closeAll: closeAllModals } = useModalManager();
+  const [modalState, setModalState] = useState(false);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -53,12 +51,12 @@ const Notifications: FC = () => {
 
   const debouncedSearch = useDebounce(search!, 1000);
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
-    debouncedSearch,
-    kycSearchConfig
+  const detectedSearch = useSearchDetector<keyof MappedSearchNotificationConfigsInput>(
+    debouncedSearch
+    // kycSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchKyc(
+  const { data, isPending, isFetching } = useSearchNotificationConfigs(
     cleanEmptyParams({
       ...table,
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
@@ -67,15 +65,17 @@ const Notifications: FC = () => {
   const rows = data?.rows ?? [];
   const isLoading = isPending || isFetching;
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
-    { label: t('full-name'), id: 'fullName' },
-    { label: t('phone-number'), id: 'phone' },
-    { label: t('national-code'), id: 'nationalCode' },
-    { label: t('request-date'), id: 'requestDate' },
-    { label: t('national-card-image'), id: 'nationalCardFile' },
-    { label: t('commitment-image'), id: 'commitmentFile' },
-    { label: t('action'), align: 'center' },
+    { label: t('notification-type'), id: 'type' },
+    { label: t('description') },
+    { label: t('category') },
+    { label: t('displayInPanel'), id: 'shouldPersist' },
+    { label: t('email'), id: 'emailId' },
+    { label: t('sms'), id: 'smsId' },
+    { label: t('app-push'), id: 'appPushId' },
+    { label: t('web-app'), id: 'webPushId' },
+    { label: t('action') },
   ];
 
   return (

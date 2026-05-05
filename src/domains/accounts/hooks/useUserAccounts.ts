@@ -25,7 +25,7 @@ export const useUserAccounts = (
           ...data,
           rows: items?.map(mapUserAccounts) ?? [],
           totalValueInToman: rialToToman(total_value_in_irr),
-          totalValueInUsdt: rialToToman(total_value_in_usdt),
+          totalValueInUsdt: total_value_in_usdt,
         }),
       },
     }

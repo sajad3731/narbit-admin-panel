@@ -45,7 +45,7 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.users.root, element: <UsersPage /> },
       { path: paths.users.details, element: <UserPage /> },
       { path: paths.kyc.root, element: <KYCPage /> },
-      { path: paths.kyc.root, element: <NotificationPage /> },
+      { path: paths.notifications.root, element: <NotificationPage /> },
     ],
   },
 ];
