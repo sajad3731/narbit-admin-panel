@@ -23,7 +23,7 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './components/table/search-form';
-import { NotificationCOnfigsModal } from './components/modal';
+import { NotificationConfigsModal } from './components/modal';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
 
@@ -122,10 +122,10 @@ const Notifications: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
-      <NotificationCOnfigsModal
+      <NotificationConfigsModal
         open={Boolean(selectedModal)}
         onClose={() => setSelectedModal(null)}
-        data={selectedModal}
+        notificationConfig={selectedModal}
       />
     </>
   );

@@ -166,7 +166,7 @@
   "remove-all-filters": "حذف فیلترها",
   "notification-type": "تایپ نوتیف",
   "category": "دسته بندی",
-  "displayInPanel": "نمایش در پنل",
+  "display-in-panel": "نمایش در پنل",
   "sms": "پیامک",
   "app-push": "اپ پوش",
   "web-push": "وب پوش",
