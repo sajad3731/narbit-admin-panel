@@ -259,5 +259,15 @@
     "INQUIRY_POSTAL_CODE_INFO": "استعلام کدپستی",
     "ASSESS_CONSENT_DOCUMENT": "بررسی سند رضایت",
     "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی"
+  },
+  "notification-types": {
+    "REGISTER": "ثبت‌نام",
+    "FORGET_PASSWORD": "فراموشی رمز عبور",
+    "KYC_LEVEL1_REJECTED": "رد احراز هویت سطح ۱",
+    "KYC_LEVEL1_APPROVED": "تایید احراز هویت سطح ۱",
+    "KYC_LEVEL2_REJECTED": "رد احراز هویت سطح ۲",
+    "KYC_LEVEL2_APPROVED": "تایید احراز هویت سطح ۲",
+    "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "کاربر قبلاً ثبت‌نام کرده (انتقال به صفحه ورود)",
+    "USER_NOT_REGISTERED": "کاربر ثبت‌نام نشده"
   }
 }

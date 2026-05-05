@@ -69,7 +69,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
               }}
             >
               <option value="" style={{ display: 'none' }} />
-              {KYC_DOCUMENT_TYPE.filter(({ value }) => value !== '').map((item, index) => (
+              {KYC_DOCUMENT_TYPE.map((item, index) => (
                 <option key={`kyc_national_card_status_${index}`} value={item.value}>
                   {t(item.label)}
                 </option>

@@ -1,4 +1,10 @@
-import type { KYCLevelType, UserActivationStatusType } from 'src/api/generated/api';
+import type {
+  KYCLevelType,
+  NotificationType,
+  KYCAssessStatusType,
+  UserActivationStatusType,
+  SrcModelsTypesEnumsActivationStatusType,
+} from 'src/api/generated/api';
 
 export const USER_LEVEL: {
   value: KYCLevelType;
@@ -20,7 +26,7 @@ export const ACCOUNT_STATUS: {
 ];
 
 export const KYC_DOCUMENT_TYPE: {
-  value: string;
+  value: KYCAssessStatusType;
   label: string;
 }[] = [
   { value: 'PENDING', label: 'kyc-assess-type.pending' },
@@ -28,11 +34,27 @@ export const KYC_DOCUMENT_TYPE: {
   { value: 'REJECTED', label: 'kyc-assess-type.rejected' },
 ];
 
-export const LATEST_MOCK: {
-  value: string;
+export const NOTIFICATION_STATUS: {
+  value: SrcModelsTypesEnumsActivationStatusType;
   label: string;
 }[] = [
-  { value: 'admin', label: 'مدیر' },
-  { value: 'editor', label: 'ویرایشگر' },
-  { value: 'viewer', label: 'بازدیدکننده' },
+  { value: 'ACTIVE', label: 'active' },
+  { value: 'INACTIVE', label: 'not-active' },
+];
+
+export const NOTIFICATION_TYPE: {
+  value: NotificationType;
+  label: string;
+}[] = [
+  { value: 'REGISTER', label: 'notification-types.REGISTER' },
+  { value: 'FORGET_PASSWORD', label: 'notification-types.FORGET_PASSWORD' },
+  { value: 'KYC_LEVEL1_REJECTED', label: 'notification-types.KYC_LEVEL1_REJECTED' },
+  { value: 'KYC_LEVEL1_APPROVED', label: 'notification-types.KYC_LEVEL1_APPROVED' },
+  { value: 'KYC_LEVEL2_REJECTED', label: 'notification-types.KYC_LEVEL2_REJECTED' },
+  { value: 'KYC_LEVEL2_APPROVED', label: 'notification-types.KYC_LEVEL2_APPROVED' },
+  {
+    value: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
+    label: 'notification-types.ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
+  },
+  { value: 'USER_NOT_REGISTERED', label: 'notification-types.USER_NOT_REGISTERED' },
 ];

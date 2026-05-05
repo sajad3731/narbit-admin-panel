@@ -1,17 +1,11 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type {
-  MappedSearchNotificationConfigs,
-  MappedSearchNotificationConfigsInput,
-} from 'src/domains/notifications/mappers/search-notification-configs.mapper';
+import type { MappedSearchNotificationConfigs } from 'src/domains/notifications/mappers/search-notification-configs.mapper';
 
 import { type FC, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Table, TableBody } from '@mui/material';
-
-import { useSearchDetector } from 'src/hooks/use-search-detector';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
@@ -28,7 +22,9 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
+import { SearchForm } from './components/table/search-form';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
+import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
 
 // ------------------------------------------------------------ //
 
@@ -44,22 +40,19 @@ const Notifications: FC = () => {
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
-    mode: 'onBlur',
+    mode: 'onSubmit',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
+  const type = useWatch({ control: methods.control, name: 'type' });
+  const status = useWatch({ control: methods.control, name: 'status' });
 
-  const debouncedSearch = useDebounce(search!, 1000);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchNotificationConfigsInput>(
-    debouncedSearch
-    // kycSearchConfig
-  );
+  // const debouncedSearch = useDebounce(search!, 1000);
 
   const { data, isPending, isFetching } = useSearchNotificationConfigs(
     cleanEmptyParams({
       ...table,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      type,
+      status,
     })
   );
   const rows = data?.rows ?? [];
@@ -74,7 +67,7 @@ const Notifications: FC = () => {
     { label: t('email'), id: 'emailId' },
     { label: t('sms'), id: 'smsId' },
     { label: t('app-push'), id: 'appPushId' },
-    { label: t('web-app'), id: 'webPushId' },
+    { label: t('web-push'), id: 'webPushId' },
     { label: t('action') },
   ];
 
@@ -83,7 +76,7 @@ const Notifications: FC = () => {
       {/* جدول */}
       <Paper>
         <Form methods={methods}>
-          <>{/* <SearchForm /> */}</>
+          <SearchForm />
         </Form>
 
         <Scrollbar>
@@ -101,13 +94,16 @@ const Notifications: FC = () => {
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
-                  {/* {rows.map((row, index) => (
-                    <SearchKycTableRow
+                  {rows.map((row, index) => (
+                    <SearchNotificationConfigsTableRow
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
+                      onRowAction={() => {
+                        setModalState(true);
+                      }}
                     />
-                  ))} */}
+                  ))}
                   <TableNoData notFound={!rows.length} />
                 </>
               )}

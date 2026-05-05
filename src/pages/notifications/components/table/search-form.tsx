@@ -1,12 +1,12 @@
 import type { FC } from 'react';
+import type { FormValues } from './schema';
 
-import { X } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Grid, Button } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { KYC_DOCUMENT_TYPE } from 'src/constants/selects';
+import { NOTIFICATION_TYPE, NOTIFICATION_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
@@ -14,18 +14,16 @@ import { defaultValues } from './schema';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {
-  allRequests: boolean;
-}
+interface SearchFormProps {}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
+export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
-  const { reset, watch, setValue } = useFormContext();
-  const searchValue = watch('search');
-  const dateValue = watch('createdAt');
+  const { reset, watch, setValue } = useFormContext<FormValues>();
+
+  const typeValue = watch('type');
 
   return (
     <Grid
@@ -35,19 +33,35 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
       p={2}
       spacing={2}
     >
-      {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      {/* -------- Type -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Select
+          name="type"
+          label={t('notification-type')}
+          slotProps={{
+            select: { native: true },
+          }}
+        >
+          <option value="" style={{ display: 'none' }} />
+          {NOTIFICATION_TYPE.map((item, index) => (
+            <option key={`notification_configs_display_status_${index}`} value={item.value}>
+              {t(item.label)}
+            </option>
+          ))}
+        </Field.Select>
+      </Grid>
+      {/* <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Text
-          name="search"
-          label={t('search')}
+          name="type"
+          label={t('search-by-type')}
           slotProps={{
             input: {
-              endAdornment: searchValue ? (
+              endAdornment: typeValue ? (
                 <InputAdornment position="end">
                   <IconButton
                     size="small"
                     aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
+                    onClick={() => setValue('type', '', { shouldDirty: true })}
                   >
                     <X size={16} />
                   </IconButton>
@@ -56,81 +70,47 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
             },
           }}
         />
-      </Grid>
-      {allRequests && (
-        <>
-          {/* -------- National card status -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select
-              name="nationalCardStatus"
-              label={t('national-card-status')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
-              <option value="" style={{ display: 'none' }} />
-              {KYC_DOCUMENT_TYPE.filter(({ value }) => value !== '').map((item, index) => (
-                <option key={`kyc_national_card_status_${index}`} value={item.value}>
-                  {t(item.label)}
-                </option>
-              ))}
-            </Field.Select>
-          </Grid>
+      </Grid> */}
 
-          {/* -------- Commitment status -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select
-              name="commitmentStatus"
-              label={t('commitment-status')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
-              <option value="" style={{ display: 'none' }} />
-              {KYC_DOCUMENT_TYPE.map((item, index) => (
-                <option key={`kyc_commitment_status_${index}`} value={item.value}>
-                  {t(item.label)}
-                </option>
-              ))}
-            </Field.Select>
-          </Grid>
-        </>
-      )}
-
-      {/* -------- Date -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
-        <Field.DatePicker
-          name="createdAt"
-          label={t('date')}
-          format="yyyy/MM/dd"
-          disableFuture
-          closeOnSelect
+      {/* -------- Category -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Select
+          name="category"
+          label={t('category')}
           slotProps={{
-            field: {
-              clearable: true,
-              onClear: () => setValue('createdAt', '', { shouldDirty: true }),
-            },
-            textField: {
-              InputProps: dateValue
-                ? {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          aria-label={t('clear')}
-                          onClick={() => setValue('createdAt', '', { shouldDirty: true })}
-                        >
-                          <X size={16} />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }
-                : undefined,
-            },
+            select: { native: true },
           }}
-        />
+          disabled
+        >
+          <option value="" style={{ display: 'none' }} />
+          {NOTIFICATION_STATUS.map((item, index) => (
+            <option key={`notification_configs_category_${index}`} value={item.value}>
+              {t(item.label)}
+            </option>
+          ))}
+        </Field.Select>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+
+      {/* -------- Display -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Select
+          name="status"
+          label={t('display')}
+          slotProps={{
+            select: { native: true },
+          }}
+        >
+          <option value="" style={{ display: 'none' }} />
+          {NOTIFICATION_STATUS.map((item, index) => (
+            <option key={`notification_configs_display_status_${index}`} value={item.value}>
+              {t(item.label)}
+            </option>
+          ))}
+        </Field.Select>
+      </Grid>
+
+      {/* -------- Reset Button -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Button
           fullWidth
           variant="contained"
