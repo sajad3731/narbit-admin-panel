@@ -9,6 +9,7 @@ import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
 import { CONFIG } from 'src/global-config';
+import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
@@ -33,9 +34,11 @@ export function EmptyContent({
   filled,
   slotProps,
   description,
-  title = 'No data',
+  title = 'placeholders.no-data',
   ...other
 }: EmptyContentProps) {
+  const { t } = useTranslate();
+
   return (
     <ContentRoot filled={filled} sx={sx} {...other}>
       <Box
@@ -65,7 +68,7 @@ export function EmptyContent({
             ...(Array.isArray(slotProps?.title?.sx) ? slotProps.title.sx : [slotProps?.title?.sx]),
           ]}
         >
-          {title}
+          {t(title)}
         </Typography>
       )}
 

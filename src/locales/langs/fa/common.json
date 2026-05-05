@@ -181,7 +181,10 @@
     "cancelled": "لغو شده",
     "failed": "ناموفق"
   },
-  "placeholders": { "no-image": "بدون تصویر" },
+  "placeholders": {
+    "no-image": "بدون تصویر",
+    "no-data": "درحال حاضر داده‌ای برای نمایش وجود ندارد"
+  },
   "email-verification": {
     "approved": "دریافت شده",
     "pending": "در حال پردازش",
@@ -212,11 +215,6 @@
     "warning-text": {
       "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟"
     }
-  },
-  "network-items": {
-    "": "",
-    "": "",
-    "": ""
   },
   "kyc-document-type": {
     "pending": "در انتظار",
