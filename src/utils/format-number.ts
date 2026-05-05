@@ -193,8 +193,11 @@ const IRAN_PHONE_WITH_ZERO_LENGTH = 11; // با صفر اول
 /**
  * افزودن +98 به ابتدای شماره همراه
  */
-export const addPhoneCountryPrefix = (phone: string | null | undefined): string => {
-  if (!phone) return '';
+export const addPhoneCountryPrefix = (
+  phone: string | null | undefined,
+  placeholder: string = ''
+): string => {
+  if (!phone) return placeholder;
 
   let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
 
