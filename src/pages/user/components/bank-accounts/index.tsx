@@ -24,7 +24,13 @@ import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useSearchB
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
 
@@ -56,7 +62,7 @@ export const BankAccounts: FC = () => {
     bankAccountsSearchConfig
   );
 
-  const { data } = useSearchBankAccounts(
+  const { data, isPending, isFetching } = useSearchBankAccounts(
     cleanEmptyParams({
       ...table,
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
@@ -69,6 +75,8 @@ export const BankAccounts: FC = () => {
       },
     }
   );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchBankAccounts | ''>[] = [
     { label: t('row') },
@@ -111,26 +119,33 @@ export const BankAccounts: FC = () => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={data?.rows.length}
+              rowCount={rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
 
             <TableBody>
-              {data?.rows.map((row, index) => (
-                <BankAccountsTableRow
-                  rowNumber={table.page * table.rowsPerPage + index + 1}
-                  key={row.id}
-                  row={row}
-                  user={admin}
-                />
-              ))}
+              {isLoading ? (
+                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+              ) : (
+                <>
+                  {rows.map((row, index) => (
+                    <BankAccountsTableRow
+                      rowNumber={table.page * table.rowsPerPage + index + 1}
+                      key={row.id}
+                      row={row}
+                      user={admin}
+                    />
+                  ))}
+                  <TableNoData notFound={!rows.length} />
+                </>
+              )}
             </TableBody>
           </Table>
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.rows.length || 0}
+          count={rows.length}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}

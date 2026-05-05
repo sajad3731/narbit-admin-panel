@@ -59,6 +59,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
+      toast.error(t('copy-failed'));
     }
   };
 
@@ -87,7 +88,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         }}
         startIcon={<Copy size={15} color={theme.palette.info.main} />}
       >
-        UUID
+        {t('uuid')}
       </Button>
     </Tooltip>
   );

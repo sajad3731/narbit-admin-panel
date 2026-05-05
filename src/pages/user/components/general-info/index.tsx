@@ -40,7 +40,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
           <Chip
             variant="soft"
             color="error"
-            label={`${t('email-verification.rejected')}: علت رد`}
+            label={`${t('email-verification.rejected')}: ${t('rejection-reason')}`}
           />
         )}
       </Stack>

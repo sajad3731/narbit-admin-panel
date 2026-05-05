@@ -1,15 +1,18 @@
 import { z } from 'zod';
 
-export const FormSchema = z.object({
-  search: z.string().min(3, 'حداقل ۳ کاراکتر وارد کنید').optional(),
-  latest: z.string().optional(),
-  status: z.string().optional(),
-  level: z.string().optional(),
-  createdAtFrom: z.string().optional(),
-  createdAtTo: z.string().optional(),
-});
+type TranslateFn = (key: string) => string;
 
-export type FormValues = z.infer<typeof FormSchema>;
+export const getFormSchema = (t: TranslateFn) =>
+  z.object({
+    search: z.string().min(3, t('min-3-chars')).optional(),
+    latest: z.string().optional(),
+    status: z.string().optional(),
+    level: z.string().optional(),
+    createdAtFrom: z.string().optional(),
+    createdAtTo: z.string().optional(),
+  });
+
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues = {
   search: '',

@@ -11,7 +11,13 @@ import { useTranslate } from 'src/locales';
 import { useUserAccounts } from 'src/domains/accounts/hooks/useUserAccounts';
 
 import { Scrollbar } from 'src/components/scrollbar';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { WalletTableRow } from './wallet-table-row';
 
@@ -24,7 +30,7 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
 
   const table = useTable();
 
-  const { data } = useUserAccounts(
+  const { data, isPending, isFetching } = useUserAccounts(
     id!,
     {
       ...table,
@@ -35,6 +41,8 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
       },
     }
   );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserAccounts | ''>[] = [
     { label: t('row') },
@@ -53,7 +61,7 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
     >
       <Stack direction="row" alignItems="center" justifyContent="start" sx={{ p: 2 }}>
         <Stack direction="column" gap={0.5}>
-          <Typography variant="caption">مجموع دارایی‌ها</Typography>
+          <Typography variant="caption">{t('total-assets')}</Typography>
           <Typography variant="h5">{`${data?.totalValueInUsdt ? fThousandSeparator(data?.totalValueInUsdt) : '-'} ${t('usdt')}`}</Typography>
           <Typography variant="caption">{`= ${data?.totalValueInToman ? fThousandSeparator(data?.totalValueInToman) : '-'} ${t('toman')}`}</Typography>
         </Stack>
@@ -64,25 +72,32 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
             order={table.order}
             orderBy={table.orderBy}
             headCells={TABLE_HEAD}
-            rowCount={data?.rows.length}
+            rowCount={rows.length}
             numSelected={table.selected.length}
             onSort={table.onSort}
           />
 
           <TableBody>
-            {data?.rows.map((row, index) => (
-              <WalletTableRow
-                rowNumber={table.page * table.rowsPerPage + index + 1}
-                key={row.id}
-                row={row}
-              />
-            ))}
+            {isLoading ? (
+              <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+            ) : (
+              <>
+                {rows.map((row, index) => (
+                  <WalletTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
+            )}
           </TableBody>
         </Table>
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={data?.rows.length || 0}
+        count={rows.length}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}

@@ -20,6 +20,7 @@ import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
+import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues, validationSchema } from './schema';
@@ -68,6 +69,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
           assessType: 'REJECTED',
           ...values,
         });
+        toast.success(t('kyc-national-card-rejected-success'));
       } else {
         // Approve commitment
         await assessCommitment({
@@ -75,10 +77,12 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
           assessType: 'REJECTED',
           ...values,
         });
+        toast.success(t('kyc-commitment-rejected-success'));
       }
       onConfirm();
     } catch (error) {
       console.error(error);
+      toast.error(t('request-failed'));
     }
   };
 

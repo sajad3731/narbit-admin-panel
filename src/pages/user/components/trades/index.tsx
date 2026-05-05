@@ -13,12 +13,18 @@ import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
 
 import { Scrollbar } from 'src/components/scrollbar';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
-import { FormSchema, defaultValues } from './components/schema';
+import { getFormSchema, defaultValues } from './components/schema';
 
 interface TradesProps {
   id?: string;
@@ -32,14 +38,14 @@ export const Trades: FC<TradesProps> = ({ id }) => {
   const table = useTable();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
   const { search, markets } = methods.watch();
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data } = useUserOtcTrades(
+  const { data, isPending, isFetching } = useUserOtcTrades(
     {
       id,
       ...table,
@@ -50,6 +56,8 @@ export const Trades: FC<TradesProps> = ({ id }) => {
       },
     }
   );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
     { label: t('row') },
@@ -76,33 +84,33 @@ export const Trades: FC<TradesProps> = ({ id }) => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={data?.rows.length}
+              rowCount={rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
 
             <TableBody>
-              {data?.rows.map((row, index) => (
-                <TradesTableRow
-                  rowNumber={table.page * table.rowsPerPage + index + 1}
-                  key={row.id}
-                  row={row}
-                  onRowAction={() => setSelectedRow(row.id)}
-                />
-              ))}
-
-              {/* <TableEmptyRows
-              height={table.dense ? 56 : 56 + 20}
-              emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
-            /> */}
-
-              {/* <TableNoData notFound /> */}
+              {isLoading ? (
+                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+              ) : (
+                <>
+                  {rows.map((row, index) => (
+                    <TradesTableRow
+                      rowNumber={table.page * table.rowsPerPage + index + 1}
+                      key={row.id}
+                      row={row}
+                      onRowAction={() => setSelectedRow(row.id)}
+                    />
+                  ))}
+                  <TableNoData notFound={!rows.length} />
+                </>
+              )}
             </TableBody>
           </Table>
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.rows.length || 0}
+          count={rows.length}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}

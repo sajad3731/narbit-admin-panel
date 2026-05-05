@@ -1,16 +1,19 @@
 import { z } from 'zod';
 
-export const FormSchema = z.object({
-  search: z.string().min(1, 'نام و نام خانوادگی الزامی است').min(3, 'حداقل ۳ کاراکتر وارد کنید'),
-  markets: z
-    .string()
-    .min(1, 'سن الزامی است')
-    .refine((val) => !Number.isNaN(Number(val)) && Number(val) > 0, {
-      message: 'سن باید عددی مثبت باشد',
-    }),
-});
+type TranslateFn = (key: string) => string;
 
-export type FormValues = z.infer<typeof FormSchema>;
+export const getFormSchema = (t: TranslateFn) =>
+  z.object({
+    search: z.string().min(1, t('required-field')).min(3, t('min-3-chars')),
+    markets: z
+      .string()
+      .min(1, t('required-field'))
+      .refine((val) => !Number.isNaN(Number(val)) && Number(val) > 0, {
+        message: t('must-be-positive-number'),
+      }),
+  });
+
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues = {
   search: '',

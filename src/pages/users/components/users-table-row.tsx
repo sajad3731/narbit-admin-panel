@@ -44,6 +44,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
       toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
+      toast.error(t('copy-failed'));
     }
   };
 
@@ -110,7 +111,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
           <Chip
             variant="soft"
             color="info"
-            label="UUID"
+            label={t('uuid')}
             clickable
             component="div"
             onClick={(e) => {

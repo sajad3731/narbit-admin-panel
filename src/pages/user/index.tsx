@@ -57,6 +57,7 @@ const User: FC = () => {
       toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
+      toast.error(t('copy-failed'));
     }
   };
 
@@ -107,7 +108,7 @@ const User: FC = () => {
               <Chip
                 variant="soft"
                 color="info"
-                label="UUID"
+                label={t('uuid')}
                 clickable
                 component="div"
                 onClick={() => user?.id && handleCopy(user?.id)}
@@ -123,7 +124,7 @@ const User: FC = () => {
             variant={isMobile ? 'scrollable' : 'fullWidth'}
             scrollButtons="auto"
             allowScrollButtonsMobile
-            aria-label="scrollable tabs"
+            aria-label={t('tabs')}
             sx={{
               direction: 'ltr',
               '.MuiTabs-scrollButtons.Mui-disabled': {

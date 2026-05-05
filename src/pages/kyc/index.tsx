@@ -36,7 +36,13 @@ import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { KycViewModal } from './components/modal/view';
 import { KycReviewModal } from './components/modal/review';
@@ -44,7 +50,7 @@ import { SearchForm } from './components/table/search-form';
 import { useModalManager } from './components/use-modal-manager';
 import { KycRejectModal } from './components/modal/reject-reason';
 import { SearchKycTableRow } from './components/table/search-kyc-table-row';
-import { FormSchema, defaultValues, type FormValues } from './components/table/schema';
+import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 
 // ------------------------------------------------------------ //
 
@@ -116,7 +122,7 @@ const KYC: FC = () => {
   const isAllRequiredState = selectedTab === 'ALL_REQUEST';
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
     mode: 'onBlur',
   });
@@ -132,7 +138,7 @@ const KYC: FC = () => {
     kycSearchConfig
   );
 
-  const { data } = useSearchKyc(
+  const { data, isPending, isFetching } = useSearchKyc(
     cleanEmptyParams({
       ...table,
       ...(isAllRequiredState
@@ -141,6 +147,8 @@ const KYC: FC = () => {
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
     ? [
@@ -221,40 +229,47 @@ const KYC: FC = () => {
                 order={table.order}
                 orderBy={table.orderBy}
                 headCells={TABLE_HEAD}
-                rowCount={data?.rows.length}
+                rowCount={rows.length}
                 numSelected={table.selected.length}
                 onSort={table.onSort}
               />
               <TableBody>
-                {data?.rows.map((row, index) => (
-                  <SearchKycTableRow
-                    key={row.id}
-                    row={row}
-                    rowNumber={table.page * table.rowsPerPage + index + 1}
-                    nationalCardStatus={isAllRequiredState ? row.nationalCardStatus : undefined}
-                    commitmentStatus={isAllRequiredState ? row.commitmentStatus : undefined}
-                    isAllRequiredState={isAllRequiredState}
-                    onNationalCardClicked={() =>
-                      row.nationalCardFile?.url && openModal('nationalCardView', row)
-                    }
-                    onCommitmentClicked={() =>
-                      row.commitmentFile?.url && openModal('commitmentView', row)
-                    }
-                    onVerificationClicked={() => {
-                      if (['NEW_REQUEST', 'NATIONAL_CARD_PENDING'].includes(selectedTab))
-                        openModal('nationalCardReview', row);
-                      else if (selectedTab === 'COMMITMENT_CARD_PENDING')
-                        openModal('commitmentReview', row);
-                    }}
-                  />
-                ))}
+                {isLoading ? (
+                  <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+                ) : (
+                  <>
+                    {rows.map((row, index) => (
+                      <SearchKycTableRow
+                        key={row.id}
+                        row={row}
+                        rowNumber={table.page * table.rowsPerPage + index + 1}
+                        nationalCardStatus={isAllRequiredState ? row.nationalCardStatus : undefined}
+                        commitmentStatus={isAllRequiredState ? row.commitmentStatus : undefined}
+                        isAllRequiredState={isAllRequiredState}
+                        onNationalCardClicked={() =>
+                          row.nationalCardFile?.url && openModal('nationalCardView', row)
+                        }
+                        onCommitmentClicked={() =>
+                          row.commitmentFile?.url && openModal('commitmentView', row)
+                        }
+                        onVerificationClicked={() => {
+                          if (['NEW_REQUEST', 'NATIONAL_CARD_PENDING'].includes(selectedTab))
+                            openModal('nationalCardReview', row);
+                          else if (selectedTab === 'COMMITMENT_CARD_PENDING')
+                            openModal('commitmentReview', row);
+                        }}
+                      />
+                    ))}
+                    <TableNoData notFound={!rows.length} />
+                  </>
+                )}
               </TableBody>
             </Table>
           </Scrollbar>
 
           <TablePaginationCustom
             page={table.page}
-            count={data?.rows.length || 0}
+            count={rows.length}
             rowsPerPage={table.rowsPerPage}
             onPageChange={table.onChangePage}
             onRowsPerPageChange={table.onChangeRowsPerPage}

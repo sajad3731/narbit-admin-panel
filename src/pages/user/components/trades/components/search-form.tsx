@@ -10,7 +10,7 @@ import { USER_LEVEL } from 'src/constants/selects';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { FormSchema, defaultValues, type FormValues } from './schema';
+import { getFormSchema, defaultValues, type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -22,11 +22,11 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const { control, handleSubmit } = methods;
+  const { handleSubmit } = methods;
 
   const onSubmit = (data: FormValues) => {
     console.log('فرم معتبر است ✅', data);

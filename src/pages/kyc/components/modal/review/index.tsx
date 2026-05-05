@@ -25,6 +25,8 @@ import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
+import { toast } from 'src/components/snackbar';
+
 interface KycReviewModalProps extends DialogProps {
   data: MappedSearchKyc & {
     label?: string | null;
@@ -67,16 +69,19 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           id: rowData.id,
           assessType: 'APPROVED',
         });
+        toast.success(t('kyc-national-card-approved-success'));
       } else {
         // Approve commitment
         await assessCommitment({
           id: rowData.id,
           assessType: 'APPROVED',
         });
+        toast.success(t('kyc-commitment-approved-success'));
       }
       onConfirm();
     } catch (error) {
       console.error(error);
+      toast.error(t('request-failed'));
     }
   };
 

@@ -45,7 +45,7 @@ export const Transactions: FC = () => {
         variant={isMobile ? 'scrollable' : 'fullWidth'}
         scrollButtons="auto"
         allowScrollButtonsMobile
-        aria-label="scrollable tabs"
+        aria-label={t('tabs')}
         sx={{
           direction: 'ltr',
           '.MuiTabs-scrollButtons.Mui-disabled': {

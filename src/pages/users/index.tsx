@@ -24,11 +24,17 @@ import { useSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
 import { toast } from 'src/components/snackbar';
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { SearchForm } from './components/search-form';
 import { UsersTableRow } from './components/users-table-row';
-import { FormSchema, defaultValues } from './components/schema';
+import { getFormSchema, defaultValues } from './components/schema';
 
 const Users: FC = () => {
   const { t } = useTranslate('common');
@@ -38,7 +44,7 @@ const Users: FC = () => {
   const { push } = useRouter();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
@@ -53,7 +59,7 @@ const Users: FC = () => {
     usersSearchConfig
   );
 
-  const { data } = useSearchUsers(
+  const { data, isPending, isFetching } = useSearchUsers(
     cleanEmptyParams({
       ...table,
       createdAtFrom,
@@ -66,8 +72,11 @@ const Users: FC = () => {
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
-    toast.info('API مورد نظر موجود نیست'!);
+    toast.info(t('api-not-available'));
   };
+
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { label: t('row') },
@@ -106,33 +115,33 @@ const Users: FC = () => {
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
-              rowCount={data?.rows.length}
+              rowCount={rows.length}
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
 
             <TableBody>
-              {data?.rows.map((row, index) => (
-                <UsersTableRow
-                  rowNumber={table.page * table.rowsPerPage + index + 1}
-                  key={row.id}
-                  row={row}
-                  onRowAction={() => push(paths.users.details.replace(':id', row.id))}
-                />
-              ))}
-
-              {/* <TableEmptyRows
-            height={table.dense ? 56 : 56 + 20}
-            emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
-          />
-
-          <TableNoData notFound={notFound} /> */}
+              {isLoading ? (
+                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+              ) : (
+                <>
+                  {rows.map((row, index) => (
+                    <UsersTableRow
+                      rowNumber={table.page * table.rowsPerPage + index + 1}
+                      key={row.id}
+                      row={row}
+                      onRowAction={() => push(paths.users.details.replace(':id', row.id))}
+                    />
+                  ))}
+                  <TableNoData notFound={!rows.length} />
+                </>
+              )}
             </TableBody>
           </Table>
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.rows.length || 0}
+          count={rows.length}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}

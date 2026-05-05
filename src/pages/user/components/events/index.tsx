@@ -11,7 +11,13 @@ import { useTranslate } from 'src/locales';
 import { useSearchUserEvents } from 'src/domains/user/hooks/useSearchUserEvents';
 
 import { Scrollbar } from 'src/components/scrollbar';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
 
@@ -26,11 +32,13 @@ export const Events: FC = () => {
 
   const { user } = useAuthContext();
 
-  const { data } = useSearchUserEvents(userId!, table, {
+  const { data, isPending, isFetching } = useSearchUserEvents(userId!, table, {
     query: {
       enabled: Boolean(userId),
     },
   });
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchUserEvents>[] = [
     { label: t('row') },
@@ -52,26 +60,33 @@ export const Events: FC = () => {
             order={table.order}
             orderBy={table.orderBy}
             headCells={TABLE_HEAD}
-            rowCount={data?.rows.length}
+            rowCount={rows.length}
             numSelected={table.selected.length}
             onSort={table.onSort}
           />
 
           <TableBody>
-            {data?.rows.map((row, index) => (
-              <EventsTableRow
-                rowNumber={table.page * table.rowsPerPage + index + 1}
-                key={row.id}
-                row={row}
-                adminUserName={user?.name}
-              />
-            ))}
+            {isLoading ? (
+              <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+            ) : (
+              <>
+                {rows.map((row, index) => (
+                  <EventsTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                    adminUserName={user?.name}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
+            )}
           </TableBody>
         </Table>
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={data?.rows.length || 0}
+        count={rows.length}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}

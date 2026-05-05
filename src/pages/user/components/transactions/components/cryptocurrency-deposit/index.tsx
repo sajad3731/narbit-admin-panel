@@ -15,10 +15,16 @@ import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
-import { useTable, TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
 
 import { SearchForm } from './search-form';
-import { FormSchema, defaultValues, type FormValues } from './schema';
+import { getFormSchema, defaultValues, type FormValues } from './schema';
 
 export const CryptocurrencyDeposit: FC = () => {
   const { t } = useTranslate('common');
@@ -28,14 +34,14 @@ export const CryptocurrencyDeposit: FC = () => {
   const table = useTable();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
   // const { search, network, date } = methods.watch();
   // const debouncedSearch = useDebounce(search, 500);
 
-  const { data, refetch } = useUserOtcTrades(
+  const { data, refetch, isPending, isFetching } = useUserOtcTrades(
     {
       id,
       ...table,
@@ -46,6 +52,8 @@ export const CryptocurrencyDeposit: FC = () => {
       },
     }
   );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
 
   const onSubmit = (values: FormValues) => {
     console.log('فرم معتبر است ✅', data);
@@ -86,26 +94,23 @@ export const CryptocurrencyDeposit: FC = () => {
             order={table.order}
             orderBy={table.orderBy}
             headCells={TABLE_HEAD}
-            // rowCount={MOCK_DATA.items.length}
+            rowCount={rows.length}
             numSelected={table.selected.length}
             onSort={table.onSort}
           />
 
           <TableBody>
-            {/* {MOCK_DATA.items.map((row, index) => (
-              <CryptocurrencyDepositTableRow
-                rowNumber={table.page * table.rowsPerPage + index + 1}
-                key={row.id}
-                row={row}
-              />
-            ))} */}
+            {isLoading ? (
+              <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+            ) : (
+              <TableNoData notFound={!rows.length} />
+            )}
           </TableBody>
         </Table>
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={0}
-        // count={MOCK_DATA.items.length}
+        count={rows.length}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}

@@ -1,12 +1,19 @@
 {
-  "app": "App",
-  "job": "Job",
-  "user": "User",
-  "travel": "Travel",
-  "invoice": "Invoice",
-  "blog": {
-    "title": "Blog",
-    "caption": "Custom keyboard shortcuts."
+  "header": {
+    "items": {
+      "users": "Users",
+      "authentication": "Authentication",
+      "financial-management": "Financial management",
+      "features": "Features",
+      "notifications": "Notifications",
+      "configs": "Configurations"
+    },
+    "logout": "Logout"
   },
-  "subheader": "Sub header"
+  "footer": {
+    "copy-right": {
+      "all-right-reserved": "© All rights reserved",
+      "made-by": "Made by"
+    }
+  }
 }

@@ -4,14 +4,17 @@ import { KYCAssessStatusType } from 'src/api/generated/api';
 
 import { schemaUtils } from 'src/components/hook-form';
 
-export const FormSchema = z.object({
-  search: z.string().min(3, 'حداقل ۳ کاراکتر وارد کنید').optional(),
-  date: schemaUtils.date().optional(),
-  nationalCardStatus: schemaUtils.enum(KYCAssessStatusType).optional(),
-  commitmentStatus: schemaUtils.enum(KYCAssessStatusType).optional(),
-});
+type TranslateFn = (key: string) => string;
 
-export type FormValues = z.infer<typeof FormSchema>;
+export const getFormSchema = (t: TranslateFn) =>
+  z.object({
+    search: z.string().min(3, t('min-3-chars')).optional(),
+    date: schemaUtils.date().optional(),
+    nationalCardStatus: schemaUtils.enum(KYCAssessStatusType).optional(),
+    commitmentStatus: schemaUtils.enum(KYCAssessStatusType).optional(),
+  });
+
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
   search: '',

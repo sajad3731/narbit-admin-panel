@@ -1,8 +1,9 @@
 import type { FC } from 'react';
 
+import { X } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
-import { Grid, Button } from '@mui/material';
+import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { KYC_DOCUMENT_TYPE } from 'src/constants/selects';
@@ -22,7 +23,9 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const { t } = useTranslate();
 
-  const { reset } = useFormContext();
+  const { reset, watch, setValue } = useFormContext();
+  const searchValue = watch('search');
+  const dateValue = watch('createdAt');
 
   return (
     <Grid
@@ -34,7 +37,25 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text
+          name="search"
+          label={t('search')}
+          slotProps={{
+            input: {
+              endAdornment: searchValue ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    aria-label={t('clear')}
+                    onClick={() => setValue('search', '', { shouldDirty: true })}
+                  >
+                    <X size={16} />
+                  </IconButton>
+                </InputAdornment>
+              ) : undefined,
+            },
+          }}
+        />
       </Grid>
       {allRequests && (
         <>
@@ -84,6 +105,29 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           format="yyyy/MM/dd"
           disableFuture
           closeOnSelect
+          slotProps={{
+            field: {
+              clearable: true,
+              onClear: () => setValue('createdAt', '', { shouldDirty: true }),
+            },
+            textField: {
+              InputProps: dateValue
+                ? {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          aria-label={t('clear')}
+                          onClick={() => setValue('createdAt', '', { shouldDirty: true })}
+                        >
+                          <X size={16} />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }
+                : undefined,
+            },
+          }}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
