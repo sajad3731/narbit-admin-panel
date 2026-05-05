@@ -3,6 +3,16 @@ import type { Theme, Components } from '@mui/material/styles';
 // ----------------------------------------------------------------------
 
 const MuiDialog: Components<Theme>['MuiDialog'] = {
+  // ▼▼▼▼▼▼▼▼ ⚙️ PROPS ▼▼▼▼▼▼▼▼
+  defaultProps: {
+    slotProps: {
+      paper: {
+        sx: {
+          width: { xs: '90%', sm: 480 },
+        },
+      },
+    },
+  },
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
     paper: {

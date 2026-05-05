@@ -40,7 +40,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
   };
 
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }} className="ss02">
+    <Dialog {...props} className="ss02">
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {label}
         <IconButton

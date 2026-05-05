@@ -23,6 +23,7 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './components/table/search-form';
+import { NotificationCOnfigsModal } from './components/modal';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
 
@@ -30,7 +31,7 @@ import { SearchNotificationConfigsTableRow } from './components/table/notificati
 
 const Notifications: FC = () => {
   // =============== STATES =============== //
-  const [modalState, setModalState] = useState(false);
+  const [selectedModal, setSelectedModal] = useState<MappedSearchNotificationConfigs | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -100,7 +101,7 @@ const Notifications: FC = () => {
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
                       onRowAction={() => {
-                        setModalState(true);
+                        setSelectedModal(row);
                       }}
                     />
                   ))}
@@ -121,6 +122,11 @@ const Notifications: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
+      <NotificationCOnfigsModal
+        open={Boolean(selectedModal)}
+        onClose={() => setSelectedModal(null)}
+        data={selectedModal}
+      />
     </>
   );
 };

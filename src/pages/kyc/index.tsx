@@ -302,9 +302,6 @@ const KYC: FC = () => {
           if (modalState.nationalCardReview) openModal('nationalCardReject', modalState.row);
           else openModal('commitmentReject', modalState.row);
         }}
-        slotProps={{
-          paper: { sx: { minWidth: { xs: '90%', sm: 480 } } },
-        }}
         className="ss02"
       />
 
@@ -339,9 +336,6 @@ const KYC: FC = () => {
             ? modalState.row?.nationalCardFile?.url
             : modalState.row?.commitmentFile?.url,
           ...modalState.row!,
-        }}
-        slotProps={{
-          paper: { sx: { width: { xs: '90%', sm: 480 } } },
         }}
       />
     </>

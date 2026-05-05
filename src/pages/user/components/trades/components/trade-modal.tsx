@@ -21,7 +21,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
   const { t } = useTranslate('common');
 
   return (
-    <Dialog {...props} slotProps={{ paper: { sx: { minWidth: { sm: 375 } } } }}>
+    <Dialog {...props}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
         {t('buy-', { currency: 'تتر' })}
         <IconButton
