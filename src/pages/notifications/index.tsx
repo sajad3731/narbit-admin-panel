@@ -5,7 +5,7 @@ import { type FC, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Paper, Table, TableBody } from '@mui/material';
+import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
@@ -64,7 +64,7 @@ const Notifications: FC = () => {
     { label: t('notification-type'), id: 'type' },
     { label: t('description') },
     { label: t('category') },
-    { label: t('displayInPanel'), id: 'shouldPersist' },
+    { label: t('display-in-panel'), id: 'shouldPersist' },
     { label: t('email'), id: 'emailId' },
     { label: t('sms'), id: 'smsId' },
     { label: t('app-push'), id: 'appPushId' },
@@ -73,9 +73,12 @@ const Notifications: FC = () => {
   ];
 
   return (
-    <>
-      {/* جدول */}
-      <Paper>
+    <Stack direction="column" width="100%" rowGap={3} my={3}>
+      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
+        {/* جدول */}
+        <Typography variant="h4">{t('notifications')}</Typography>
+      </Stack>
+      <Paper className="ss02">
         <Form methods={methods}>
           <SearchForm />
         </Form>
@@ -127,7 +130,7 @@ const Notifications: FC = () => {
         onClose={() => setSelectedModal(null)}
         notificationConfig={selectedModal}
       />
-    </>
+    </Stack>
   );
 };
 

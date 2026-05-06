@@ -178,6 +178,7 @@
   "message-text": "متن پیام",
   "title": "عنوان",
   "link-more-information": "لینک اطلاعات بیشتر",
+  "notifications": "اعلان‌ها",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
