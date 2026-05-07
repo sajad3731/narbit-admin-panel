@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notifications/mappers/search-notification-configs.mapper';
+import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { X, SquarePen, CheckCircle2 } from 'lucide-react';
 

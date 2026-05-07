@@ -3,16 +3,16 @@ import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { createEmailConfigApiV1AdminNotificationConfigsEmailPost } from 'src/api/generated/api';
+import { updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut } from 'src/api/generated/api';
 
 import {
-  mapCreateNotificationConfigsEmailInput,
-  type MappedCreateNotificationConfigsEmailInput,
-} from '../mappers/create-notification-configs-email.mapper';
+  mapUpdateNotificationConfigsEmailInput,
+  type MappedUpdateNotificationConfigsEmailInput,
+} from '../mappers/update-notification-configs-email.mapper';
 
 type OnSuccessCallback = (
   data: EmailConfigOutputDTOV1,
-  variables: MappedCreateNotificationConfigsEmailInput,
+  variables: MappedUpdateNotificationConfigsEmailInput,
   context: unknown
 ) => void;
 
@@ -20,13 +20,13 @@ type UseUpdateNotificationConfigsOptions = Omit<
   UseMutationOptions<
     EmailConfigOutputDTOV1,
     any,
-    MappedCreateNotificationConfigsEmailInput,
+    MappedUpdateNotificationConfigsEmailInput,
     unknown
   >,
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
-export const useUpdateNotificationConfigs = (
+export const useUpdateNotificationConfigsEmail = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
@@ -36,13 +36,17 @@ export const useUpdateNotificationConfigs = (
   return useMutation<
     EmailConfigOutputDTOV1,
     any,
-    MappedCreateNotificationConfigsEmailInput,
+    MappedUpdateNotificationConfigsEmailInput,
     unknown
   >({
-    mutationKey: ['createEmailConfigApiV1AdminNotificationConfigsEmailPost'],
-    mutationFn: (rawData: MappedCreateNotificationConfigsEmailInput) => {
-      const data = mapCreateNotificationConfigsEmailInput(rawData);
-      return createEmailConfigApiV1AdminNotificationConfigsEmailPost(data, signal);
+    mutationKey: ['updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut'],
+    mutationFn: (rawData: MappedUpdateNotificationConfigsEmailInput) => {
+      const { id, ...data } = mapUpdateNotificationConfigsEmailInput(rawData);
+      return updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut(
+        id,
+        data,
+        signal
+      );
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

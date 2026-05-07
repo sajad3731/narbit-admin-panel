@@ -1,7 +1,7 @@
 import type { DialogProps } from '@mui/material';
 import type { FormValues } from './schema';
 import type { TabType } from './use-modal-manager';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notifications/mappers/search-notification-configs.mapper';
+import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { XCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -85,6 +85,17 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   );
 
   const activeTab = useMemo(() => tabs.find(({ key }) => key === selectedTab), [selectedTab, tabs]);
+
+  const onSubmit = async (data: any) => {
+    const tab1Data = methods.getValues();
+
+    await Promise.all([
+      // api.submitTab1(tab1Data),
+      // api.submitTab2(tab1Data),
+      // api.submitTab3(tab1Data),
+      // api.submitTab4(tab1Data),
+    ]);
+  };
 
   return (
     <Dialog {...props}>
