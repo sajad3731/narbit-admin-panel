@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
-import type { TabController } from 'src/types/tab-controller.types';
-import type { TabKey, NotificationModalState } from 'src/types/notification-config.types';
+import type { TabKey, TabController } from 'src/types/tab-controller.types';
+import type { NotificationModalState } from 'src/types/notification-config.types';
 
 import { useRef, useState, useContext, createContext } from 'react';
 
@@ -21,12 +21,12 @@ const NotificationConfigContext = createContext<NotificationConfigContextValue |
 
 export const NotificationConfigProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [state, setState] = useState<NotificationModalState>({
-    activeTab: 'email',
+    activeTab: 'EMAIL',
     tabs: {
-      sms: { touched: false, dirty: false, valid: false, submitting: false },
-      email: { touched: false, dirty: false, valid: false, submitting: false },
-      appNotification: { touched: false, dirty: false, valid: false, submitting: false },
-      webNotification: { touched: false, dirty: false, valid: false, submitting: false },
+      SMS: { touched: false, dirty: false, valid: false, submitting: false },
+      EMAIL: { touched: false, dirty: false, valid: false, submitting: false },
+      APP_PUSH: { touched: false, dirty: false, valid: false, submitting: false },
+      WEB_PUSH: { touched: false, dirty: false, valid: false, submitting: false },
     },
     mainSubmitting: false,
   });
