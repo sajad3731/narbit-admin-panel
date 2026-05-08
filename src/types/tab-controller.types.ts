@@ -17,7 +17,7 @@ export interface TabController<TFormData extends FieldValues = any> {
   getId: () => string | undefined;
   isDirty: () => boolean;
   isEmpty: () => boolean;
-  submit: () => Promise<TabSubmitResult>;
   resetWithServerData: (data: Partial<TFormData>) => void;
-  reset: (values?: unknown) => void;
+  reset: () => void;
+  submit: () => Promise<TabSubmitResult>;
 }

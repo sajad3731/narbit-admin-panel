@@ -1,48 +1,46 @@
-import type { TabKey } from './tab-controller.types';
+import type { TabKey, TabSubmitResult } from './tab-controller.types';
 
 export type MainNotificationFormData = {
-  title: string;
-  description?: string;
+  type: string;
+  category: string;
+  description: string;
   isActive: boolean;
-  priority: 'low' | 'medium' | 'high';
+  priority: 'medium';
+  displayInPanel: boolean;
   smsConfigId?: string;
   emailConfigId?: string;
-  appNotificationConfigId?: string;
-  webNotificationConfigId?: string;
+  appPushConfigId?: string;
+  webPushConfigId?: string;
 };
 
 export type SmsConfigFormData = {
   phoneNumber: string;
   message: string;
-  senderId?: string;
 };
 
 export type EmailConfigFormData = {
-  recipientEmail: string;
+  email: string;
   subject: string;
   body: string;
-  ccEmails?: string[];
 };
 
 export type AppNotificationFormData = {
   title: string;
   body: string;
   deepLink?: string;
-  imageUrl?: string;
 };
 
 export type WebNotificationFormData = {
   title: string;
   body: string;
   icon?: string;
-  actionUrl?: string;
+  url?: string;
 };
 
 export type TabRuntimeState = {
-  touched: boolean;
   dirty: boolean;
-  valid: boolean;
-  submitting: boolean;
+  empty: boolean;
+  id?: string;
 };
 
 export type NotificationModalState = {
@@ -53,12 +51,8 @@ export type NotificationModalState = {
 };
 
 export type NotificationSubmitSummary = {
-  mainSuccess: boolean;
-  tabResults: Array<{
-    tab: TabKey;
-    success: boolean;
-    error?: string;
-  }>;
-  overallSuccess: boolean;
+  success: boolean;
   message: string;
+  mainSuccess: boolean;
+  tabResults: TabSubmitResult[];
 };

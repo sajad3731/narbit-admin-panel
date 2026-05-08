@@ -1,9 +1,9 @@
 import type { DialogProps } from '@mui/material';
+import type { MainNotificationFormData } from 'src/types/notification-config.types';
 
 import { XCircle } from 'lucide-react';
 import { type FC, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, FormProvider } from 'react-hook-form';
 
 import {
   Tab,
@@ -21,48 +21,79 @@ import {
 
 import { useTranslate } from 'src/locales';
 
-import { Form } from 'src/components/hook-form';
-
 import { TabPanel } from './components/tab-panel';
-import { defaultValues, getFormSchema } from './schema';
 import { getTabsConfig } from './components/tabs-config';
 import { MainNotificationForm } from './forms/main-form';
 import { useNotificationConfigContext } from './modal-context';
+import { useNotificationConfigSubmit } from './hooks/use-notification-config-submit';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Types
 // ──────────────────────────────────────────────────────────────────────────────
 
-type FormValues = typeof defaultValues;
-
-export type NotificationConfigsModalProps = DialogProps & {};
+export type NotificationConfigsModalProps = DialogProps & {
+  onClose: () => void;
+  notificationId?: string;
+  notificationType?: string;
+  category?: string;
+};
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Component
 // ──────────────────────────────────────────────────────────────────────────────
 
-export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({ ...dialogProps }) => {
+export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
+  onClose,
+  notificationId,
+  notificationType,
+  category,
+  ...dialogProps
+}) => {
   const { t } = useTranslate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Modal state management
-  // ────────────────────────────────────────────────
-  const {
-    // initializer,
-    // close,
-    setActiveTab: switchTab,
-    activeTab: selectedTab,
-    // notifConfig,
-  } = useNotificationConfigContext();
+  // Context
+  // ─────────────────────────────────────────────────────────────────────────
+  const { state, setActiveTab } = useNotificationConfigContext();
 
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
-    defaultValues,
+  // ─────────────────────────────────────────────────────────────────────────
+  // Form
+  // ─────────────────────────────────────────────────────────────────────────
+  const methods = useForm<MainNotificationFormData>({
+    defaultValues: {
+      type: notificationType || '',
+      category: category || '',
+      description: '',
+      isActive: true,
+      priority: 'medium',
+      smsConfigId: undefined,
+      emailConfigId: undefined,
+      appPushConfigId: undefined,
+      webPushConfigId: undefined,
+    },
     mode: 'onSubmit',
   });
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // Submit handler
+  // ─────────────────────────────────────────────────────────────────────────
+  const submitMainFn = async (data: MainNotificationFormData) => {
+    console.log('Submitting main notification config:', data);
+    // TODO: اینجا API call واقعی برای ذخیره داده اصلی
+    // مثال:
+    // await updateNotificationConfig(notificationId, data);
+  };
+
+  const { submit } = useNotificationConfigSubmit({
+    mainForm: methods,
+    submitMainFn,
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Tabs config
+  // ─────────────────────────────────────────────────────────────────────────
   const tabs = useMemo(
     () =>
       getTabsConfig({
@@ -71,69 +102,115 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({ ..
     []
   );
 
-  const activeTab = selectedTab ?? tabs[0].key;
+  // ─────────────────────────────────────────────────────────────────────────
+  // Handlers
+  // ─────────────────────────────────────────────────────────────────────────
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: string) => {
+    setActiveTab(newValue as typeof state.activeTab);
+  };
 
-  const onSubmit = async () => {
-    const values = methods.getValues();
-
+  const handleSubmit = async () => {
     try {
-      // اینجا submit فرم اصلی انجام می‌شود
-      // و بعد submit تب‌ها
+      const result = await submit();
 
-      console.log(values);
+      if (result.success) {
+        console.log('✅ Submit successful');
+        onClose();
+      } else {
+        console.error('❌ Submit failed:', result.message);
+        // TODO: نمایش toast یا alert
+      }
     } catch (error) {
-      console.error(error);
-    } finally {
-      close();
+      console.error('❌ Submit error:', error);
+      // TODO: نمایش toast یا alert
     }
   };
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // Render
+  // ─────────────────────────────────────────────────────────────────────────
   return (
-    <Dialog maxWidth="md" fullWidth {...dialogProps}>
-      <DialogTitle>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          {t('edit-notification')}
-          <IconButton onClick={close}>
-            <XCircle size={20} />
-          </IconButton>
-        </Stack>
+    <Dialog
+      {...dialogProps}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      fullScreen={isMobile}
+      PaperProps={{
+        sx: {
+          minHeight: isMobile ? '100vh' : '600px',
+        },
+      }}
+    >
+      {/* Header */}
+      <DialogTitle
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: 1,
+          borderColor: 'divider',
+          pb: 2,
+        }}
+      >
+        {t('notification.config.title')}
+        <IconButton onClick={onClose} size="small" edge="end">
+          <XCircle />
+        </IconButton>
       </DialogTitle>
 
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
-        <DialogContent>
-          {/* فرم اصلی */}
-          <MainNotificationForm />
+      {/* Content */}
+      <DialogContent sx={{ p: 0 }}>
+        <FormProvider {...methods}>
+          <Stack direction="column" sx={{ height: '100%' }}>
+            {/* Main Form */}
+            <Stack sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
+              <MainNotificationForm />
+            </Stack>
 
-          {/* تب‌ها */}
-          <Tabs
-            value={activeTab}
-            onChange={(_, newValue) => switchTab(newValue)}
-            variant={isMobile ? 'scrollable' : 'fullWidth'}
-            sx={{ mt: 3 }}
-          >
+            {/* Tabs */}
+            <Tabs
+              value={state.activeTab}
+              onChange={handleTabChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              sx={{
+                borderBottom: 1,
+                // borderColor: 'divider',
+                px: 2,
+              }}
+            >
+              {tabs.map((tab) => (
+                <Tab key={tab.key} value={tab.key} label={t(tab.label)} iconPosition="start" />
+              ))}
+            </Tabs>
+
+            {/* Tab Panels */}
             {tabs.map((tab) => (
-              <Tab key={tab.key} value={tab.key} iconPosition="start" label={tab.label} />
+              <TabPanel key={tab.key} value={tab.key} activeValue={state.activeTab}>
+                {tab.content}
+              </TabPanel>
             ))}
-          </Tabs>
+          </Stack>
+        </FormProvider>
+      </DialogContent>
 
-          {/* محتوای تب‌ها */}
-          {tabs.map((tab) => (
-            <TabPanel key={tab.key} value={tab.key} activeValue={activeTab}>
-              {tab.content}
-            </TabPanel>
-          ))}
-        </DialogContent>
-
-        <DialogActions>
-          <Button variant="outlined" onClick={close}>
-            {t('cancel')}
-          </Button>
-
-          <Button type="submit" variant="contained">
-            {t('confirm')}
-          </Button>
-        </DialogActions>
-      </Form>
+      {/* Actions */}
+      <DialogActions
+        sx={{
+          borderTop: 1,
+          borderColor: 'divider',
+          px: 3,
+          py: 2,
+        }}
+      >
+        <Button onClick={onClose} variant="outlined" color="inherit">
+          {t('cancel')}
+        </Button>
+        <Button onClick={handleSubmit} variant="contained" loading={state.mainSubmitting}>
+          {t('confirm')}
+        </Button>
+      </DialogActions>
     </Dialog>
   );
 };

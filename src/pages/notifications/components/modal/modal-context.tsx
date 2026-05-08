@@ -1,83 +1,101 @@
-import type { FC, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { TabKey, TabController } from 'src/types/tab-controller.types';
-import type { NotificationModalState } from 'src/types/notification-config.types';
+import type {
+  NotificationModalState,
+  NotificationSubmitSummary,
+} from 'src/types/notification-config.types';
 
-import { useRef, useState, useContext, createContext } from 'react';
+import React, { useState, useContext, useCallback, createContext } from 'react';
 
 type NotificationConfigContextValue = {
   state: NotificationModalState;
-  activeTab: TabKey;
   setActiveTab: (tab: TabKey) => void;
   registerTab: (tab: TabKey, controller: TabController) => void;
   unregisterTab: (tab: TabKey) => void;
   getTabController: (tab: TabKey) => TabController | undefined;
-  getAllTabControllers: () => Map<TabKey, TabController>;
+  getAllTabControllers: () => TabController[];
   setMainSubmitting: (submitting: boolean) => void;
+  setSubmitSummary: (summary: NotificationSubmitSummary | undefined) => void;
 };
 
 const NotificationConfigContext = createContext<NotificationConfigContextValue | undefined>(
   undefined
 );
 
-export const NotificationConfigProvider: FC<{ children: ReactNode }> = ({ children }) => {
+export const useNotificationConfigContext = () => {
+  const context = useContext(NotificationConfigContext);
+  if (!context) {
+    throw new Error('useNotificationConfigContext must be used within NotificationConfigProvider');
+  }
+  return context;
+};
+
+type Props = {
+  children: ReactNode;
+};
+
+export const NotificationConfigProvider: React.FC<Props> = ({ children }) => {
   const [state, setState] = useState<NotificationModalState>({
     activeTab: 'EMAIL',
     tabs: {
-      SMS: { touched: false, dirty: false, valid: false, submitting: false },
-      EMAIL: { touched: false, dirty: false, valid: false, submitting: false },
-      APP_PUSH: { touched: false, dirty: false, valid: false, submitting: false },
-      WEB_PUSH: { touched: false, dirty: false, valid: false, submitting: false },
+      SMS: { dirty: false, empty: true },
+      EMAIL: { dirty: false, empty: true },
+      APP_PUSH: { dirty: false, empty: true },
+      WEB_PUSH: { dirty: false, empty: true },
     },
     mainSubmitting: false,
+    submitSummary: undefined,
   });
 
-  const controllersRef = useRef<Map<TabKey, TabController>>(new Map());
+  const [tabControllers] = useState<Map<TabKey, TabController>>(new Map());
 
-  const setActiveTab = (tab: TabKey) => {
+  const setActiveTab = useCallback((tab: TabKey) => {
     setState((prev) => ({ ...prev, activeTab: tab }));
-  };
+  }, []);
 
-  const registerTab = (tab: TabKey, controller: TabController) => {
-    controllersRef.current.set(tab, controller);
-  };
+  const registerTab = useCallback(
+    (tab: TabKey, controller: TabController) => {
+      tabControllers.set(tab, controller);
+    },
+    [tabControllers]
+  );
 
-  const unregisterTab = (tab: TabKey) => {
-    controllersRef.current.delete(tab);
-  };
+  const unregisterTab = useCallback(
+    (tab: TabKey) => {
+      tabControllers.delete(tab);
+    },
+    [tabControllers]
+  );
 
-  const getTabController = (tab: TabKey) => controllersRef.current.get(tab);
+  const getTabController = useCallback((tab: TabKey) => tabControllers.get(tab), [tabControllers]);
 
-  const getAllTabControllers = () => controllersRef.current;
+  const getAllTabControllers = useCallback(
+    () => Array.from(tabControllers.values()),
+    [tabControllers]
+  );
 
-  const setMainSubmitting = (submitting: boolean) => {
-    setState((prev) => ({
-      ...prev,
-      mainSubmitting: submitting,
-    }));
+  const setMainSubmitting = useCallback((submitting: boolean) => {
+    setState((prev) => ({ ...prev, mainSubmitting: submitting }));
+  }, []);
+
+  const setSubmitSummary = useCallback((summary: NotificationSubmitSummary | undefined) => {
+    setState((prev) => ({ ...prev, submitSummary: summary }));
+  }, []);
+
+  const value: NotificationConfigContextValue = {
+    state,
+    setActiveTab,
+    registerTab,
+    unregisterTab,
+    getTabController,
+    getAllTabControllers,
+    setMainSubmitting,
+    setSubmitSummary,
   };
 
   return (
-    <NotificationConfigContext.Provider
-      value={{
-        state,
-        activeTab: state.activeTab,
-        setActiveTab,
-        registerTab,
-        unregisterTab,
-        getTabController,
-        getAllTabControllers,
-        setMainSubmitting,
-      }}
-    >
+    <NotificationConfigContext.Provider value={value}>
       {children}
     </NotificationConfigContext.Provider>
   );
-};
-
-export const useNotificationConfigContext = () => {
-  const ctx = useContext(NotificationConfigContext);
-  if (!ctx) {
-    throw new Error('useNotificationConfigContext must be used within NotificationConfigProvider');
-  }
-  return ctx;
 };

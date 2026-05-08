@@ -1,67 +1,63 @@
-import type { TabKey } from 'src/types/tab-controller.types';
+import type { TabSubmitResult } from 'src/types/tab-controller.types';
 import type { MainNotificationFormData } from 'src/types/notification-config.types';
 
-export type TabSubmitResultWithId = {
-  tab: TabKey;
-  success: boolean;
-  id?: string;
-  error?: unknown;
-};
-
 export function buildMainPayload(
-  mainFormData: MainNotificationFormData,
-  tabResults: TabSubmitResultWithId[]
+  mainForm: MainNotificationFormData,
+  tabResults: TabSubmitResult[]
 ): MainNotificationFormData {
-  const payload = { ...mainFormData };
+  const payload: MainNotificationFormData = { ...mainForm };
 
-  tabResults.forEach((result) => {
-    if (result.success && result.id) {
-      // eslint-disable-next-line default-case
-      switch (result.tab) {
-        case 'sms':
-          payload.smsConfigId = result.id;
-          break;
-        case 'email':
-          payload.emailConfigId = result.id;
-          break;
-        case 'appNotification':
-          payload.appNotificationConfigId = result.id;
-          break;
-        case 'webNotification':
-          payload.webNotificationConfigId = result.id;
-          break;
-      }
+  tabResults.forEach((r) => {
+    if (!r.success || !r.id) return;
+
+    // eslint-disable-next-line default-case
+    switch (r.tab) {
+      case 'SMS':
+        payload.smsConfigId = r.id;
+        break;
+
+      case 'EMAIL':
+        payload.emailConfigId = r.id;
+        break;
+
+      case 'APP_PUSH':
+        payload.appPushConfigId = r.id;
+        break;
+
+      case 'WEB_PUSH':
+        payload.webPushConfigId = r.id;
+        break;
     }
   });
 
   return payload;
 }
 
-export function summarizeSubmitResults(
-  mainSuccess: boolean,
-  tabResults: TabSubmitResultWithId[]
-): {
-  overallSuccess: boolean;
-  message: string;
-} {
-  const failedTabs = tabResults.filter((r) => !r.success);
-
-  if (mainSuccess && failedTabs.length === 0) {
-    return {
-      overallSuccess: true,
-      message: 'تمام تنظیمات با موفقیت ذخیره شد',
-    };
-  }
+export function summarizeSubmitResults(mainSuccess: boolean, tabResults: TabSubmitResult[]) {
+  const tabFailures = tabResults.filter((t) => !t.success);
 
   if (!mainSuccess) {
     return {
-      overallSuccess: false,
-      message: 'خطا در ذخیره‌سازی اطلاعات اصلی',
+      success: false,
+      message: 'Main notification creation failed',
+      mainSuccess,
+      tabResults,
+    };
+  }
+
+  if (tabFailures.length > 0) {
+    return {
+      success: false,
+      message: 'Some channel configurations failed',
+      mainSuccess,
+      tabResults,
     };
   }
 
   return {
-    overallSuccess: false,
-    message: `خطا در ذخیره‌سازی ${failedTabs.length} تب`,
+    success: true,
+    message: 'Notification configuration saved successfully',
+    mainSuccess,
+    tabResults,
   };
 }

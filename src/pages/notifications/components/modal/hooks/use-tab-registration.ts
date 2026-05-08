@@ -1,47 +1,75 @@
-import type { UseFormReturn } from 'react-hook-form';
-import type { TabKey, TabController } from 'src/types/tab-controller.types';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
+import type { TabKey, TabController, TabSubmitResult } from 'src/types/tab-controller.types';
 
 import { useEffect } from 'react';
 
 import { useNotificationConfigContext } from '../modal-context';
 
-export const useTabRegistration = <TFormData extends Record<string, any>>(
-  tabKey: TabKey,
-  methods: UseFormReturn<TFormData>,
-  isDirtyCheck?: (values: TFormData) => boolean
-) => {
+type Options<T extends FieldValues> = {
+  tabKey: TabKey;
+  form: UseFormReturn<T>;
+  submitFn: (data: T) => Promise<{ id: string }>;
+  isEmptyFn?: (data: T) => boolean;
+};
+
+export function useTabRegistration<T extends FieldValues>({
+  tabKey,
+  form,
+  submitFn,
+  isEmptyFn,
+}: Options<T>) {
   const { registerTab, unregisterTab } = useNotificationConfigContext();
 
   useEffect(() => {
-    const controller: TabController = {
+    const controller: TabController<T> = {
       key: tabKey,
+      form,
 
-      form: methods,
+      validate: async () => form.trigger(),
 
-      validate: async () => {
-        const valid = await methods.trigger();
-        return valid;
+      getValues: () => form.getValues(),
+
+      getId: () => {
+        const values: any = form.getValues();
+        return values?.id;
       },
 
-      getValues: () => methods.getValues(),
+      isDirty: () => form.formState.isDirty,
 
-      getId: () => {},
+      isEmpty: () => {
+        const values = form.getValues();
+        if (isEmptyFn) return isEmptyFn(values);
+        return Object.values(values ?? {}).every((v) => !v);
+      },
 
-      isDirty: () => {
-        if (isDirtyCheck) {
-          return isDirtyCheck(methods.getValues());
+      resetWithServerData: (data) => {
+        form.reset(data as any);
+      },
+
+      reset: () => form.reset(),
+
+      submit: async (): Promise<TabSubmitResult> => {
+        try {
+          const valid = await form.trigger();
+          if (!valid) {
+            return { tab: tabKey, success: false };
+          }
+
+          const values = form.getValues();
+          const result = await submitFn(values);
+
+          return {
+            tab: tabKey,
+            success: true,
+            id: result?.id,
+          };
+        } catch (error) {
+          return {
+            tab: tabKey,
+            success: false,
+            error,
+          };
         }
-        return methods.formState.isDirty;
-      },
-
-      isEmpty: () => methods.getValues() === methods.formState.defaultValues,
-
-      // submit: methods.handleSubmit,
-
-      resetWithServerData: () => {},
-
-      reset: (values?: unknown) => {
-        methods.reset(values as TFormData);
       },
     };
 
@@ -50,5 +78,5 @@ export const useTabRegistration = <TFormData extends Record<string, any>>(
     return () => {
       unregisterTab(tabKey);
     };
-  }, [tabKey, methods, registerTab, unregisterTab, isDirtyCheck]);
-};
+  }, [form, tabKey]);
+}

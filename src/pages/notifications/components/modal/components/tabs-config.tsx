@@ -6,7 +6,7 @@ import { SmsConfigForm } from '../forms/sms-form';
 // فرم‌های موقت برای تب‌های دیگه
 const AppPushPlaceholder = () => <div>App Notification Form (Coming Soon)</div>;
 const WebPushPlaceholder = () => <div>Web Notification Form (Coming Soon)</div>;
-const EmailFormPlaceholder = () => <div>Web Notification Form (Coming Soon)</div>;
+const EmailFormPlaceholder = () => <div>Email Form (Coming Soon)</div>;
 
 export type TabConfig = {
   key: TabKey;
@@ -21,22 +21,22 @@ type TabsConfigProps = {
 export const getTabsConfig = ({ submitFn }: TabsConfigProps): TabConfig[] => [
   {
     key: 'EMAIL',
-    label: 'ایمیل',
+    label: 'email',
     content: <EmailFormPlaceholder />,
   },
   {
     key: 'SMS',
-    label: 'پیامک',
-    content: <SmsConfigForm submitFn={submitFn} />,
+    label: 'sms',
+    content: <SmsConfigForm onSubmit={submitFn} />,
   },
   {
     key: 'APP_PUSH',
-    label: 'اعلان اپ',
+    label: 'app-push',
     content: <AppPushPlaceholder />,
   },
   {
     key: 'WEB_PUSH',
-    label: 'اعلان وب',
+    label: 'web-push',
     content: <WebPushPlaceholder />,
   },
 ];

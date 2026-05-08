@@ -127,7 +127,7 @@ const Notifications: FC = () => {
 
       {/* مدال‌ها */}
       {selectedModal && (
-        <NotificationConfigProvider notificationConfig={selectedModal}>
+        <NotificationConfigProvider>
           <NotificationConfigsModal
             open={Boolean(selectedModal)}
             onClose={() => setSelectedModal(null)}

@@ -1,65 +1,50 @@
-import type { TabSubmitResult } from 'src/types/tab-controller.types';
+import type { UseFormReturn } from 'react-hook-form';
 import type { MainNotificationFormData } from 'src/types/notification-config.types';
-
-import { useState } from 'react';
 
 import { buildMainPayload, summarizeSubmitResults } from 'src/utils/notification-submit.utils';
 
 import { useNotificationConfigContext } from '../modal-context';
 
-export function useNotificationConfigSubmit(
-  submitMainFn: (data: MainNotificationFormData) => Promise<void>
-) {
-  const { getAllTabControllers, setMainSubmitting } = useNotificationConfigContext();
-  const [summary, setSummary] = useState<{
-    overallSuccess: boolean;
-    message: string;
-  } | null>(null);
+type Props = {
+  mainForm: UseFormReturn<MainNotificationFormData>;
+  submitMainFn: (data: MainNotificationFormData) => Promise<void>;
+};
 
-  const handleSubmit = async (mainFormData: MainNotificationFormData) => {
+export function useNotificationConfigSubmit({ mainForm, submitMainFn }: Props) {
+  const { getAllTabControllers, setMainSubmitting, setSubmitSummary } =
+    useNotificationConfigContext();
+
+  const submit = async () => {
     setMainSubmitting(true);
-    setSummary(null);
-
-    const controllers = Array.from(getAllTabControllers().values());
-
-    const dirtyControllers = controllers.filter(
-      (controller) => controller.isDirty() && !controller.isEmpty()
-    );
-
-    const tabResults: TabSubmitResult[] = [];
 
     try {
-      // 1️⃣ submit only dirty tabs
-      for (const controller of dirtyControllers) {
-        const result = await controller.submit();
-        tabResults.push(result);
+      const controllers = getAllTabControllers();
 
-        if (!result.success) {
-          throw new Error(`Tab ${result.tab} failed`);
-        }
+      const activeTabs = controllers.filter((c) => c.isDirty() && !c.isEmpty());
+
+      const tabResults = await Promise.all(activeTabs.map((c) => c.submit()));
+
+      const mainValues = mainForm.getValues();
+      const payload = buildMainPayload(mainValues, tabResults);
+
+      let mainSuccess = false;
+
+      try {
+        await submitMainFn(payload);
+        mainSuccess = true;
+      } catch {
+        mainSuccess = false;
       }
 
-      // 2️⃣ build main payload with returned ids
-      const mainPayload = buildMainPayload(mainFormData, tabResults);
+      const summary = summarizeSubmitResults(mainSuccess, tabResults);
 
-      // 3️⃣ submit main notification
-      await submitMainFn(mainPayload);
+      setSubmitSummary(summary);
 
-      const resultSummary = summarizeSubmitResults(true, tabResults);
-      setSummary(resultSummary);
-
-      return resultSummary;
-    } catch (error) {
-      const resultSummary = summarizeSubmitResults(false, tabResults);
-      setSummary(resultSummary);
-      return resultSummary;
+      return summary;
     } finally {
       setMainSubmitting(false);
     }
   };
 
-  return {
-    handleSubmit,
-    summary,
-  };
+  return { submit };
 }
