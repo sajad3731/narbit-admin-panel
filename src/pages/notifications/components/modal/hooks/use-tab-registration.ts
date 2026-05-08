@@ -5,16 +5,18 @@ import { useEffect } from 'react';
 
 import { useNotificationConfigContext } from '../modal-context';
 
-export function useTabRegistration<TFormData extends Record<string, any>>(
+export const useTabRegistration = <TFormData extends Record<string, any>>(
   tabKey: TabKey,
   methods: UseFormReturn<TFormData>,
   isDirtyCheck?: (values: TFormData) => boolean
-) {
+) => {
   const { registerTab, unregisterTab } = useNotificationConfigContext();
 
   useEffect(() => {
     const controller: TabController = {
       key: tabKey,
+
+      form: methods,
 
       validate: async () => {
         const valid = await methods.trigger();
@@ -23,12 +25,20 @@ export function useTabRegistration<TFormData extends Record<string, any>>(
 
       getValues: () => methods.getValues(),
 
+      getId: () => {},
+
       isDirty: () => {
         if (isDirtyCheck) {
           return isDirtyCheck(methods.getValues());
         }
         return methods.formState.isDirty;
       },
+
+      isEmpty: () => methods.getValues() === methods.formState.defaultValues,
+
+      // submit: methods.handleSubmit,
+
+      resetWithServerData: () => {},
 
       reset: (values?: unknown) => {
         methods.reset(values as TFormData);
@@ -41,4 +51,4 @@ export function useTabRegistration<TFormData extends Record<string, any>>(
       unregisterTab(tabKey);
     };
   }, [tabKey, methods, registerTab, unregisterTab, isDirtyCheck]);
-}
+};

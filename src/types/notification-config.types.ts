@@ -1,4 +1,4 @@
-export type TabKey = 'sms' | 'email' | 'appNotification' | 'webNotification';
+import type { TabKey } from './tab-controller.types';
 
 export type MainNotificationFormData = {
   title: string;

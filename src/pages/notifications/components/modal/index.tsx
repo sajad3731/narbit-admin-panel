@@ -1,9 +1,8 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { XCircle } from 'lucide-react';
+import { type FC, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
-import { type FC, useMemo, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -36,18 +35,13 @@ import { useNotificationConfigContext } from './modal-context';
 
 type FormValues = typeof defaultValues;
 
-export type NotificationConfigsModalProps = DialogProps & {
-  notificationConfig?: MappedSearchNotificationConfigs | null;
-};
+export type NotificationConfigsModalProps = DialogProps & {};
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Component
 // ──────────────────────────────────────────────────────────────────────────────
 
-export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
-  notificationConfig,
-  ...dialogProps
-}) => {
+export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({ ...dialogProps }) => {
   const { t } = useTranslate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -56,18 +50,12 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   // Modal state management
   // ────────────────────────────────────────────────
   const {
-    initializer,
-    close,
+    // initializer,
+    // close,
     setActiveTab: switchTab,
     activeTab: selectedTab,
-    notifConfig,
+    // notifConfig,
   } = useNotificationConfigContext();
-
-  useEffect(() => {
-    if (notificationConfig) {
-      initializer(notificationConfig);
-    }
-  }, [notificationConfig, initializer]);
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
@@ -124,13 +112,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
             sx={{ mt: 3 }}
           >
             {tabs.map((tab) => (
-              <Tab
-                key={tab.key}
-                value={tab.key}
-                icon={tab.icon}
-                iconPosition="start"
-                label={tab.label}
-              />
+              <Tab key={tab.key} value={tab.key} iconPosition="start" label={tab.label} />
             ))}
           </Tabs>
 

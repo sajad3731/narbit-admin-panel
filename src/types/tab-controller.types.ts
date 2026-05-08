@@ -1,6 +1,6 @@
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
-export type TabKey = 'sms' | 'email' | 'appNotification' | 'webNotification';
+export type TabKey = 'SMS' | 'EMAIL' | 'APP_PUSH' | 'WEB_PUSH';
 
 export type TabSubmitResult = {
   tab: TabKey;
@@ -19,4 +19,5 @@ export interface TabController<TFormData extends FieldValues = any> {
   isEmpty: () => boolean;
   submit: () => Promise<TabSubmitResult>;
   resetWithServerData: (data: Partial<TFormData>) => void;
+  reset: (values?: unknown) => void;
 }

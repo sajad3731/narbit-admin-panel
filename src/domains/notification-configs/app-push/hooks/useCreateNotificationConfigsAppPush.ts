@@ -16,7 +16,7 @@ type OnSuccessCallback = (
   context: unknown
 ) => void;
 
-type UseUpdateNotificationConfigsOptions = Omit<
+type UseCreateNotificationConfigsOptions = Omit<
   UseMutationOptions<
     AppPushConfigOutputDTOV1,
     any,
@@ -26,10 +26,10 @@ type UseUpdateNotificationConfigsOptions = Omit<
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
-export const useUpdateNotificationConfigs = (
+export const useCreateNotificationConfigs = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
-  options?: UseUpdateNotificationConfigsOptions
+  options?: UseCreateNotificationConfigsOptions
 ) => {
   const queryClient = useQueryClient();
 

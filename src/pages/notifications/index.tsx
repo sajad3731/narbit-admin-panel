@@ -126,13 +126,14 @@ const Notifications: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
-      <NotificationConfigProvider>
-        <NotificationConfigsModal
-          open={Boolean(selectedModal)}
-          onClose={() => setSelectedModal(null)}
-          notificationConfig={selectedModal}
-        />
-      </NotificationConfigProvider>
+      {selectedModal && (
+        <NotificationConfigProvider notificationConfig={selectedModal}>
+          <NotificationConfigsModal
+            open={Boolean(selectedModal)}
+            onClose={() => setSelectedModal(null)}
+          />
+        </NotificationConfigProvider>
+      )}
     </Stack>
   );
 };
