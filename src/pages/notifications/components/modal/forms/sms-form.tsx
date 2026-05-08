@@ -1,25 +1,32 @@
-import type { SmsConfigFormData } from 'src/types/notification-config.types';
+import type { FC } from 'react';
 
-import { useForm } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 
-import { useTabRegistration } from '../hooks/use-tab-registration';
+import Stack from '@mui/material/Stack';
 
-type Props = {
-  defaultValues?: Partial<SmsConfigFormData>;
-  onSubmit: (data: SmsConfigFormData) => Promise<{ id: string }>;
+import { useTranslate } from 'src/locales';
+
+import { Field } from 'src/components/hook-form';
+
+interface SmsConfigFormProps {}
+
+export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
+  const { t } = useTranslate();
+
+  const { watch } = useFormContext();
+
+  const isActive = watch('status') === 'ACTIVE';
+
+  return (
+    <Stack direction="column">
+      <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
+        <Field.Switch name="status" label={t('activation')} />
+        {isActive && (
+          <Stack>
+            <Field.Text name="message" rows={3} />
+          </Stack>
+        )}
+      </Stack>
+    </Stack>
+  );
 };
-
-export function SmsConfigForm({ defaultValues, onSubmit }: Props) {
-  const form = useForm<SmsConfigFormData>({
-    defaultValues,
-  });
-
-  useTabRegistration({
-    tabKey: 'SMS',
-    form,
-    submitFn: onSubmit,
-    isEmptyFn: (d) => !d.phoneNumber && !d.message,
-  });
-
-  return null;
-}

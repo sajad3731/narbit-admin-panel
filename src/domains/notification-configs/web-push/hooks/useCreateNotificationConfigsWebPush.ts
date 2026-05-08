@@ -26,7 +26,7 @@ type UseCreateNotificationConfigsOptions = Omit<
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
-export const useCreateNotificationConfigs = (
+export const useCreateNotificationConfigsWebPush = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseCreateNotificationConfigsOptions

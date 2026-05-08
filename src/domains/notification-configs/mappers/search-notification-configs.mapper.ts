@@ -11,8 +11,8 @@ export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
   type?: string | null;
-  status?: string | null;
-  includeArchived?: boolean;
+  // status?: string | null;
+  // includeArchived?: boolean;
 }
 
 export const mapSearchNotificationConfigsInput = (
@@ -21,8 +21,9 @@ export const mapSearchNotificationConfigsInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   notification_type: input.type,
-  status_type: input.status,
-  include_archived: input.includeArchived,
+  // TODO: need to add should persist key due to filter based on it
+  // status_type: input.status,
+  // include_archived: input.includeArchived,
 });
 
 // ----------------------------------------------------------------------------- //

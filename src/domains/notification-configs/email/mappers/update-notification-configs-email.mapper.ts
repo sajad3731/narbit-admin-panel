@@ -1,12 +1,9 @@
-import type {
-  ActivationStatusTypeInput,
-  UpdateEmailConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+import type { UpdateEmailConfigRestInputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedUpdateNotificationConfigsEmailInput {
   id: string;
   message: string;
-  status: ActivationStatusTypeInput;
+  status: boolean;
 }
 
 export const mapUpdateNotificationConfigsEmailInput = (
@@ -14,5 +11,5 @@ export const mapUpdateNotificationConfigsEmailInput = (
 ): UpdateEmailConfigRestInputDTOV1 & { id: string } => ({
   id: input.id,
   message: input.message,
-  status_type: input.status,
+  status_type: input.status ? 'ACTIVE' : 'INACTIVE',
 });

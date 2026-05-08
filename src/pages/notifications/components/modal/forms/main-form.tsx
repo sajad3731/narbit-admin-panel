@@ -1,39 +1,23 @@
 import type { FC } from 'react';
-import type { MainNotificationFormData } from 'src/types/notification-config.types';
 
-import { t } from 'i18next';
-import { useFormContext } from 'react-hook-form';
+import { Stack } from '@mui/material';
 
-import { Stack, Switch, TextField, FormControlLabel } from '@mui/material';
+import { useTranslate } from 'src/locales';
 
-type MainNotificationFormProps = {
-  notificationType?: string;
-  category?: string;
-};
+import { Field } from 'src/components/hook-form';
 
-export const MainNotificationForm: FC<MainNotificationFormProps> = ({
-  notificationType,
-  category,
-}) => {
-  const { register, watch } = useFormContext<MainNotificationFormData>();
+type MainNotificationFormProps = {};
 
-  const isActive = watch('isActive');
+export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
+  const { t } = useTranslate();
+
+  // const {} = useFormContext<NotificationConfigFormValues>();
 
   return (
     <Stack direction="column" gap={2} sx={{ pt: 2 }}>
-      <TextField
-        value={notificationType ? t(`notification-types.${notificationType}`) : '-'}
-        label={t('notification-type')}
-        disabled
-      />
-      <TextField value={category || '-'} label={t('category')} disabled />
-      <TextField
-        {...register('description')}
-        label={t('description')}
-        multiline
-        rows={3}
-        sx={{ mb: 1 }}
-      />
+      <Field.Text name="" label={t('notification-type')} disabled />
+      <Field.Text name="" label={t('category')} disabled />
+      <Field.Text name="" label={t('description')} sx={{ mb: 1 }} disabled />
       <Stack
         direction="row"
         alignItems="center"
@@ -44,10 +28,7 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({
         borderRadius={1}
         px={2}
       >
-        <FormControlLabel
-          label={t('display-in-panel')}
-          control={<Switch {...register('isActive')} checked={isActive} />}
-        />
+        <Field.Switch name="shouldPersist" label={t('display-in-panel')} />
       </Stack>
     </Stack>
   );

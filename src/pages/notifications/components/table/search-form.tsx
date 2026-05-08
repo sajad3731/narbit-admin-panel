@@ -99,6 +99,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           slotProps={{
             select: { native: true },
           }}
+          disabled
         >
           <option value="" style={{ display: 'none' }} />
           {NOTIFICATION_STATUS.map((item, index) => (

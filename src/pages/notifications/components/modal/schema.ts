@@ -1,22 +1,94 @@
 import { z } from 'zod';
 
-import { NotificationType, KYCAssessStatusType } from 'src/api/generated/api';
-
-import { schemaUtils } from 'src/components/hook-form';
-
 type TranslateFn = (key: string) => string;
 
-export const getFormSchema = (t: TranslateFn) =>
+// -------------------- NOTIFICATION_CONFIG -------------------- //
+
+export const getNotificationConfigFormSchema = (t: TranslateFn) =>
   z.object({
-    type: schemaUtils.enum(NotificationType).optional(),
-    category: z.string().optional(),
-    status: schemaUtils.enum(KYCAssessStatusType).optional(),
+    smsId: z.string().optional().nullable(),
+    emailId: z.string().optional().nullable(),
+    webPushId: z.string().optional().nullable(),
+    appPushId: z.string().optional().nullable(),
+    shouldPersist: z.boolean().optional(),
   });
 
-export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
+export type NotificationConfigFormValues = z.infer<
+  ReturnType<typeof getNotificationConfigFormSchema>
+>;
 
-export const defaultValues: FormValues = {
-  type: '' as any,
-  category: '',
-  status: '' as any,
+export const notificationConfigDefaultValues: NotificationConfigFormValues = {
+  smsId: '',
+  emailId: '',
+  webPushId: '',
+  appPushId: '',
+  shouldPersist: false,
+};
+
+// -------------------- EMAIL -------------------- //
+
+export const getEmailFormSchema = (t: TranslateFn) =>
+  z.object({
+    id: z.string().optional(),
+    message: z.string().optional(),
+    status: z.boolean().optional(),
+  });
+
+export type EmailFormValues = z.infer<ReturnType<typeof getEmailFormSchema>>;
+
+export const emailDefaultValues: EmailFormValues = {
+  id: undefined,
+  message: '',
+  status: false,
+};
+
+// -------------------- SMS -------------------- //
+
+export const getSmsFormSchema = (t: TranslateFn) =>
+  z.object({
+    id: z.string().optional(),
+    message: z.string().optional(),
+    status: z.boolean().optional(),
+  });
+
+export type SmsFormValues = z.infer<ReturnType<typeof getSmsFormSchema>>;
+
+export const smsDefaultValues: SmsFormValues = {
+  id: undefined,
+  message: '',
+  status: false,
+};
+
+// -------------------- APP_PUSH -------------------- //
+
+export const getAppPushFormSchema = (t: TranslateFn) =>
+  z.object({
+    id: z.string().optional(),
+    message: z.string().optional(),
+    status: z.boolean().optional(),
+  });
+
+export type AppPushFormValues = z.infer<ReturnType<typeof getAppPushFormSchema>>;
+
+export const appPushDefaultValues: AppPushFormValues = {
+  id: undefined,
+  message: '',
+  status: false,
+};
+
+// -------------------- WEB_PUSH -------------------- //
+
+export const getWebPushFormSchema = (t: TranslateFn) =>
+  z.object({
+    id: z.string().optional(),
+    message: z.string().optional(),
+    status: z.boolean().optional(),
+  });
+
+export type WebPushFormValues = z.infer<ReturnType<typeof getWebPushFormSchema>>;
+
+export const webPushDefaultValues: WebPushFormValues = {
+  id: undefined,
+  message: '',
+  status: false,
 };

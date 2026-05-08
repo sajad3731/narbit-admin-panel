@@ -91,7 +91,7 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       </TableCell>
       {/* نمایش در پنل */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.status === 'ACTIVE')} />
+        <StatusChip status={row.shouldPersist} />
       </TableCell>
       {/* پست الکترونیکی */}
       <TableCell align="center">

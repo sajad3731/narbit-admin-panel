@@ -24,7 +24,6 @@ import {
 
 import { SearchForm } from './components/table/search-form';
 import { NotificationConfigsModal } from './components/modal';
-import { NotificationConfigProvider } from './components/modal/modal-context';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
 
@@ -126,14 +125,11 @@ const Notifications: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
-      {selectedModal && (
-        <NotificationConfigProvider>
-          <NotificationConfigsModal
-            open={Boolean(selectedModal)}
-            onClose={() => setSelectedModal(null)}
-          />
-        </NotificationConfigProvider>
-      )}
+      <NotificationConfigsModal
+        open={Boolean(selectedModal)}
+        onClose={() => setSelectedModal(null)}
+        notificationConfig={selectedModal}
+      />
     </Stack>
   );
 };

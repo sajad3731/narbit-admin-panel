@@ -10,7 +10,7 @@ import { useTranslate } from 'src/locales';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { emailDefaultValues, getEmailFormSchema, type EmailFormValues } from './schema';
+import { emailDefaultValues, getEmailFormSchema, type EmailFormValues } from '../schema';
 
 interface EmailFormProps {
   data?: MappedSearchNotificationConfigs | null;
@@ -29,7 +29,6 @@ export const EmailForm: FC<EmailFormProps> = ({ data }) => {
 
   return (
     <Form methods={methods}>
-      {t('')}
       <Stack
         direction="row"
         alignItems="center"

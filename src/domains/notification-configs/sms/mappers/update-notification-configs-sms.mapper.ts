@@ -1,15 +1,11 @@
-import type {
-  SMSType,
-  ActivationStatusTypeInput,
-  UpdateSMSConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+import type { UpdateSMSConfigRestInputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedUpdateNotificationConfigsSmsInput {
   id: string;
+  status: boolean;
   message: string;
-  status: ActivationStatusTypeInput;
-  type: SMSType;
-  templateName?: string | null;
+  // type: SMSType;
+  // templateName?: string | null;
 }
 
 export const mapUpdateNotificationConfigsSmsInput = (
@@ -17,7 +13,7 @@ export const mapUpdateNotificationConfigsSmsInput = (
 ): UpdateSMSConfigRestInputDTOV1 & { id: string } => ({
   id: input.id,
   message: input.message,
-  status_type: input.status,
-  sms_type: input.type,
-  template_name: input.templateName,
+  status_type: input.status ? 'ACTIVE' : 'INACTIVE',
+  sms_type: 'PLAIN_TEXT',
+  // template_name: input.templateName,
 });

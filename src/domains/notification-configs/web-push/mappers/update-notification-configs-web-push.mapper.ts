@@ -1,12 +1,9 @@
-import type {
-  ActivationStatusTypeInput,
-  UpdateWebPushConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+import type { UpdateWebPushConfigRestInputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedUpdateNotificationConfigsWebPushInput {
   id: string;
   message: string;
-  status: ActivationStatusTypeInput;
+  status: boolean;
 }
 
 export const mapUpdateNotificationConfigsWebPushInput = (
@@ -14,5 +11,5 @@ export const mapUpdateNotificationConfigsWebPushInput = (
 ): UpdateWebPushConfigRestInputDTOV1 & { id: string } => ({
   id: input.id,
   message: input.message,
-  status_type: input.status,
+  status_type: input.status ? 'ACTIVE' : 'INACTIVE',
 });

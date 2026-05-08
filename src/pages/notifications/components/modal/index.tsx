@@ -1,9 +1,17 @@
 import type { DialogProps } from '@mui/material';
-import type { MainNotificationFormData } from 'src/types/notification-config.types';
+import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type {
+  SmsFormValues,
+  EmailFormValues,
+  AppPushFormValues,
+  WebPushFormValues,
+  NotificationConfigFormValues,
+} from './schema';
 
-import { XCircle } from 'lucide-react';
-import { type FC, useMemo } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { X } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { type FC, useState, useEffect } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
   Tab,
@@ -11,203 +19,277 @@ import {
   Stack,
   Dialog,
   Button,
-  useTheme,
   IconButton,
   DialogTitle,
-  useMediaQuery,
   DialogContent,
   DialogActions,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { useUpdateNotificationConfigs } from 'src/domains/notification-configs/hooks/useUpdateNotificationConfigs';
+import { useCreateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useCreateNotificationConfigsSms';
+import { useUpdateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useUpdateNotificationConfigsSms';
+import { useCreateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useCreateNotificationConfigsEmail';
+import { useUpdateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useUpdateNotificationConfigsEmail';
+import { useUpdateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useUpdateNotificationConfigsAppPush';
+import { useCreateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useCreateNotificationConfigsAppPush';
+import { useUpdateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
+import { useCreateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
 
+import { Form } from 'src/components/hook-form/form-provider';
+
+import { SmsConfigForm } from './forms/sms-form';
 import { TabPanel } from './components/tab-panel';
-import { getTabsConfig } from './components/tabs-config';
 import { MainNotificationForm } from './forms/main-form';
-import { useNotificationConfigContext } from './modal-context';
-import { useNotificationConfigSubmit } from './hooks/use-notification-config-submit';
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Types
-// ──────────────────────────────────────────────────────────────────────────────
+import {
+  getSmsFormSchema,
+  smsDefaultValues,
+  emailDefaultValues,
+  getEmailFormSchema,
+  getAppPushFormSchema,
+  appPushDefaultValues,
+  webPushDefaultValues,
+  getWebPushFormSchema,
+  getNotificationConfigFormSchema,
+  notificationConfigDefaultValues,
+} from './schema';
 
 export type NotificationConfigsModalProps = DialogProps & {
-  onClose: () => void;
-  notificationId?: string;
-  notificationType?: string;
-  category?: string;
+  notificationConfig: MappedSearchNotificationConfigs | null;
 };
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Component
-// ──────────────────────────────────────────────────────────────────────────────
-
 export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
-  onClose,
-  notificationId,
-  notificationType,
-  category,
+  notificationConfig,
   ...dialogProps
 }) => {
+  const [selectedTab, setSelectedTab] = useState<string>('EMAIL');
   const { t } = useTranslate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Context
-  // ─────────────────────────────────────────────────────────────────────────
-  const { state, setActiveTab } = useNotificationConfigContext();
+  // ========================= FORMS ========================= //
+  const notifConfigForm = useForm<NotificationConfigFormValues>({
+    resolver: zodResolver(getNotificationConfigFormSchema(t)),
+    defaultValues: notificationConfigDefaultValues,
+    mode: 'onChange',
+  });
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Form
-  // ─────────────────────────────────────────────────────────────────────────
-  const methods = useForm<MainNotificationFormData>({
-    defaultValues: {
-      type: notificationType || '',
-      category: category || '',
-      description: '',
-      isActive: true,
-      priority: 'medium',
-      smsConfigId: undefined,
-      emailConfigId: undefined,
-      appPushConfigId: undefined,
-      webPushConfigId: undefined,
+  const smsForm = useForm<SmsFormValues>({
+    resolver: zodResolver(getSmsFormSchema(t)),
+    defaultValues: smsDefaultValues,
+    mode: 'onChange',
+  });
+
+  const emailForm = useForm<EmailFormValues>({
+    resolver: zodResolver(getEmailFormSchema(t)),
+    defaultValues: emailDefaultValues,
+    mode: 'onChange',
+  });
+
+  const appPushForm = useForm<AppPushFormValues>({
+    resolver: zodResolver(getAppPushFormSchema(t)),
+    defaultValues: appPushDefaultValues,
+    mode: 'onChange',
+  });
+
+  const webPushForm = useForm<WebPushFormValues>({
+    resolver: zodResolver(getWebPushFormSchema(t)),
+    defaultValues: webPushDefaultValues,
+    mode: 'onChange',
+  });
+
+  // ========================= FILL FORMS ========================= //
+  useEffect(() => {
+    if (!notificationConfig) return;
+    notifConfigForm.setValue('shouldPersist', notificationConfig.shouldPersist);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notificationConfig]);
+
+  // ========================= APIs ========================= //
+  const { mutateAsync: updateNotifConfigFn } = useUpdateNotificationConfigs();
+
+  const { mutateAsync: createSmsConfigFn } = useCreateNotificationConfigsSms();
+  const { mutateAsync: updateSmsConfigFn } = useUpdateNotificationConfigsSms();
+
+  const { mutateAsync: createEmailConfigFn } = useCreateNotificationConfigsEmail();
+  const { mutateAsync: updateEmailConfigFn } = useUpdateNotificationConfigsEmail();
+
+  const { mutateAsync: createAppPushConfigFn } = useCreateNotificationConfigsAppPush();
+  const { mutateAsync: updateAppPushConfigFn } = useUpdateNotificationConfigsAppPush();
+
+  const { mutateAsync: createWebPushConfigFn } = useCreateNotificationConfigsWebPush();
+  const { mutateAsync: updateWebPushConfigFn } = useUpdateNotificationConfigsWebPush();
+
+  // ========================= TABS ========================= //
+  const tabs = [
+    {
+      key: 'EMAIL',
+      label: 'email',
+      content: (
+        <Form methods={emailForm}>
+          <SmsConfigForm />
+        </Form>
+      ),
     },
-    mode: 'onSubmit',
-  });
+    {
+      key: 'SMS',
+      label: 'sms',
+      content: (
+        <Form methods={smsForm}>
+          <SmsConfigForm />
+        </Form>
+      ),
+    },
+    {
+      key: 'APP_PUSH',
+      label: 'app-push',
+      content: (
+        <Form methods={appPushForm}>
+          <SmsConfigForm />
+        </Form>
+      ),
+    },
+    {
+      key: 'WEB_PUSH',
+      label: 'web-push',
+      content: (
+        <Form methods={webPushForm}>
+          <SmsConfigForm />
+        </Form>
+      ),
+    },
+  ];
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Submit handler
-  // ─────────────────────────────────────────────────────────────────────────
-  const submitMainFn = async (data: MainNotificationFormData) => {
-    console.log('Submitting main notification config:', data);
-    // TODO: اینجا API call واقعی برای ذخیره داده اصلی
-    // مثال:
-    // await updateNotificationConfig(notificationId, data);
+  // ========================= CLOSE FORM ========================= //
+  const closeForm = () => {
+    if (!dialogProps.onClose) return;
+    dialogProps.onClose({}, 'escapeKeyDown');
   };
 
-  const { submit } = useNotificationConfigSubmit({
-    mainForm: methods,
-    submitMainFn,
-  });
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Tabs config
-  // ─────────────────────────────────────────────────────────────────────────
-  const tabs = useMemo(
-    () =>
-      getTabsConfig({
-        submitFn: async () => ({ id: 'temp-id' }),
-      }),
-    []
-  );
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Handlers
-  // ─────────────────────────────────────────────────────────────────────────
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: string) => {
-    setActiveTab(newValue as typeof state.activeTab);
-  };
-
+  // ========================= SUBMIT ========================= //
   const handleSubmit = async () => {
+    if (!notificationConfig?.id) return;
+    const notifConfigFormValues = notifConfigForm.getValues();
+    const smsFormValues = smsForm.getValues();
+    const emailFormValues = emailForm.getValues();
+    const appPushFormValues = appPushForm.getValues();
+    const webPushFormValues = webPushForm.getValues();
     try {
-      const result = await submit();
+      const results = await Promise.allSettled([
+        smsFormValues
+          ? notificationConfig?.smsId
+            ? updateSmsConfigFn(smsFormValues as any)
+            : createSmsConfigFn(smsFormValues as any)
+          : Promise.resolve(null),
+        emailFormValues
+          ? notificationConfig?.emailId
+            ? updateEmailConfigFn(emailFormValues as any)
+            : createEmailConfigFn(emailFormValues as any)
+          : Promise.resolve(null),
+        appPushFormValues
+          ? notificationConfig?.appPushId
+            ? updateAppPushConfigFn(appPushFormValues as any)
+            : createAppPushConfigFn(appPushFormValues as any)
+          : Promise.resolve(null),
+        webPushFormValues
+          ? notificationConfig?.webPushId
+            ? updateWebPushConfigFn(webPushFormValues as any)
+            : createWebPushConfigFn(webPushFormValues as any)
+          : Promise.resolve(null),
+      ]);
 
-      if (result.success) {
-        console.log('✅ Submit successful');
-        onClose();
-      } else {
-        console.error('❌ Submit failed:', result.message);
-        // TODO: نمایش toast یا alert
+      await updateNotifConfigFn({
+        id: notificationConfig?.id,
+        status: true,
+        shouldPersist: notifConfigFormValues.shouldPersist || false,
+        smsId: results[0].status === 'fulfilled' ? results[0].value?.sms_config_uuid : undefined,
+        emailId:
+          results[1].status === 'fulfilled' ? results[1].value?.email_config_uuid : undefined,
+        appPushId:
+          results[2].status === 'fulfilled' ? results[2].value?.app_push_config_uuid : undefined,
+        webPushId:
+          results[3].status === 'fulfilled' ? results[3].value?.web_push_config_uuid : undefined,
+      });
+
+      const failures = results.filter((r) => r.status === 'rejected');
+      if (failures.length > 0) {
+        // Warning notification به جای error
+        // showWarning(`${failures.length} مورد با خطا مواجه شد`);
       }
     } catch (error) {
-      console.error('❌ Submit error:', error);
-      // TODO: نمایش toast یا alert
+      console.error(error);
+      // فقط اگه API پنجم fail کرد
+      // showError('ذخیره نهایی با خطا مواجه شد');
     }
   };
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Render
-  // ─────────────────────────────────────────────────────────────────────────
   return (
-    <Dialog
-      {...dialogProps}
-      onClose={onClose}
-      maxWidth="md"
-      fullWidth
-      fullScreen={isMobile}
-      PaperProps={{
-        sx: {
-          minHeight: isMobile ? '100vh' : '600px',
-        },
-      }}
-    >
+    <Dialog {...dialogProps}>
       {/* Header */}
       <DialogTitle
         sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: 1,
-          borderColor: 'divider',
           pb: 2,
         }}
       >
-        {t('notification.config.title')}
-        <IconButton onClick={onClose} size="small" edge="end">
-          <XCircle />
+        {t('edit-notification')}
+        <IconButton onClick={closeForm} size="small" edge="end">
+          <X />
         </IconButton>
       </DialogTitle>
 
       {/* Content */}
-      <DialogContent sx={{ p: 0 }}>
-        <FormProvider {...methods}>
-          <Stack direction="column" sx={{ height: '100%' }}>
-            {/* Main Form */}
-            <Stack sx={{ p: 3, borderBottom: 1, borderColor: 'divider' }}>
-              <MainNotificationForm />
-            </Stack>
+      <DialogContent>
+        <Stack direction="column" sx={{ height: '100%' }}>
+          {/* Main Form */}
+          <Form methods={notifConfigForm}>
+            <MainNotificationForm />
+          </Form>
 
-            {/* Tabs */}
-            <Tabs
-              value={state.activeTab}
-              onChange={handleTabChange}
-              variant="scrollable"
-              scrollButtons="auto"
-              sx={{
-                borderBottom: 1,
-                // borderColor: 'divider',
-                px: 2,
-              }}
-            >
-              {tabs.map((tab) => (
-                <Tab key={tab.key} value={tab.key} label={t(tab.label)} iconPosition="start" />
-              ))}
-            </Tabs>
-
-            {/* Tab Panels */}
+          {/* Tabs */}
+          <Tabs
+            value={selectedTab}
+            onChange={(e, newValue) => {
+              setSelectedTab(newValue);
+            }}
+            variant="fullWidth"
+            scrollButtons="auto"
+            sx={{
+              borderBottom: 1,
+              px: 2,
+              mt: 3,
+            }}
+          >
             {tabs.map((tab) => (
-              <TabPanel key={tab.key} value={tab.key} activeValue={state.activeTab}>
+              <Tab key={tab.key} value={tab.key} label={t(tab.label)} iconPosition="start" />
+            ))}
+          </Tabs>
+
+          {/* Tab Panels */}
+          {dialogProps.open ? (
+            tabs.map((tab) => (
+              <TabPanel key={tab.key} value={tab.key} activeValue={selectedTab}>
                 {tab.content}
               </TabPanel>
-            ))}
-          </Stack>
-        </FormProvider>
+            ))
+          ) : (
+            <></>
+          )}
+        </Stack>
       </DialogContent>
 
       {/* Actions */}
       <DialogActions
         sx={{
-          borderTop: 1,
-          borderColor: 'divider',
+          mt: 3,
           px: 3,
-          py: 2,
+          py: 3,
         }}
       >
-        <Button onClick={onClose} variant="outlined" color="inherit">
+        <Button onClick={closeForm} variant="outlined" color="inherit">
           {t('cancel')}
         </Button>
-        <Button onClick={handleSubmit} variant="contained" loading={state.mainSubmitting}>
+        <Button onClick={handleSubmit} variant="contained">
           {t('confirm')}
         </Button>
       </DialogActions>

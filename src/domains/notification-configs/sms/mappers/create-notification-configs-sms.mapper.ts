@@ -7,7 +7,7 @@ import type {
 export interface MappedCreateNotificationConfigsSmsInput {
   type: SMSType;
   status: ActivationStatusTypeInput;
-  name?: string | null;
+  templateName?: string | null;
   message?: string | null;
 }
 
@@ -16,6 +16,6 @@ export const mapCreateNotificationConfigsSmsInput = (
 ): CreateSMSConfigRestInputDTOV1 => ({
   sms_type: input.type,
   status_type: input.status,
-  template_name: input.name,
+  template_name: input.templateName,
   message: input.message,
 });
