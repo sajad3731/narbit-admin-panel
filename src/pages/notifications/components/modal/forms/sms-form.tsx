@@ -15,18 +15,14 @@ export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
 
   const { watch } = useFormContext();
 
-  const isActive = watch('status') === 'ACTIVE';
+  const isActive = watch('status');
 
   return (
     <Stack direction="column">
       <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
         <Field.Switch name="status" label={t('activation')} />
-        {isActive && (
-          <Stack>
-            <Field.Text name="message" rows={3} />
-          </Stack>
-        )}
       </Stack>
+      {isActive && <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />}
     </Stack>
   );
 };

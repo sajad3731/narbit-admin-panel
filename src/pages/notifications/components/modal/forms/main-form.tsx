@@ -11,8 +11,6 @@ type MainNotificationFormProps = {};
 export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
   const { t } = useTranslate();
 
-  // const {} = useFormContext<NotificationConfigFormValues>();
-
   return (
     <Stack direction="column" gap={2} sx={{ pt: 2 }}>
       <Field.Text name="" label={t('notification-type')} disabled />

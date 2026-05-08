@@ -1,7 +1,7 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { AppPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut } from 'src/api/generated/api';
 
@@ -30,15 +30,10 @@ export const useUpdateNotificationConfigsAppPush = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
-) => {
-  const queryClient = useQueryClient();
+) =>
+  // const queryClient = useQueryClient();
 
-  return useMutation<
-    AppPushConfigOutputDTOV1,
-    any,
-    MappedUpdateNotificationConfigsAppPushInput,
-    unknown
-  >({
+  useMutation<AppPushConfigOutputDTOV1, any, MappedUpdateNotificationConfigsAppPushInput, unknown>({
     mutationKey: ['updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsAppPushInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsAppPushInput(rawData);
@@ -51,12 +46,12 @@ export const useUpdateNotificationConfigsAppPush = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] ===
-          'https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs',
-      });
+      // queryClient.invalidateQueries({
+      //   predicate: (query) => {
+      //     const queryKey = String(query.queryKey[0] || '');
+      //     return queryKey.includes('/api/v1/admin/notification-configs');
+      //   },
+      // });
     },
     ...options,
   });
-};

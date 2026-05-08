@@ -128,7 +128,7 @@ const Notifications: FC = () => {
       <NotificationConfigsModal
         open={Boolean(selectedModal)}
         onClose={() => setSelectedModal(null)}
-        notificationConfig={selectedModal}
+        notificationConfigId={selectedModal?.id}
       />
     </Stack>
   );

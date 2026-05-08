@@ -1,14 +1,11 @@
-import type {
-  EmailConfigOutputDTOV1,
-  SrcModelsTypesEnumsActivationStatusType,
-} from 'src/api/generated/api';
+import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsEmail {
   id: string;
   message: string;
-  status: SrcModelsTypesEnumsActivationStatusType;
+  status: boolean;
   isArchived: boolean;
   originId: string | null;
   createdAt: string;
@@ -22,7 +19,7 @@ export const mapNotificationConfigsEmail = (
 ): MappedNotificationConfigsEmail => ({
   id: email.email_config_uuid,
   message: email.message,
-  status: email.status_type,
+  status: Boolean(email.status_type),
   isArchived: email.is_archived,
   originId: email.origin_uuid,
   createdAt: email.created_at,

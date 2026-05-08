@@ -1,7 +1,7 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { MappedCreateNotificationConfigsSmsInput } from '../mappers/create-notification-configs-sms.mapper';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import {
   type SMSConfigOutputDTOV1,
@@ -24,7 +24,7 @@ type UseCreateNotificationConfigsSmsOptions = Omit<
 };
 
 export function useCreateNotificationConfigsSms(options?: UseCreateNotificationConfigsSmsOptions) {
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   return useMutation<SMSConfigOutputDTOV1, any, MappedCreateNotificationConfigsSmsInput, unknown>({
     mutationKey: ['createSmsConfigApiV1AdminNotificationConfigsSmsPost'],
@@ -33,11 +33,12 @@ export function useCreateNotificationConfigsSms(options?: UseCreateNotificationC
       return createSmsConfigApiV1AdminNotificationConfigsSmsPost(data);
     },
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] ===
-          'https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs',
-      });
+      // queryClient.invalidateQueries({
+      //   predicate: (query) => {
+      //     const queryKey = String(query.queryKey[0] || '');
+      //     return queryKey.includes('/api/v1/admin/notification-configs');
+      //   },
+      // });
       options?.onSuccess?.(data, variables, context);
     },
     ...options,

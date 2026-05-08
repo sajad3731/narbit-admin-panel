@@ -1,46 +1,28 @@
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type { FC } from 'react';
 
-import { type FC } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useFormContext } from 'react-hook-form';
 
 import Stack from '@mui/material/Stack';
 
 import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field } from 'src/components/hook-form';
 
-import { emailDefaultValues, getEmailFormSchema, type EmailFormValues } from '../schema';
+interface EmailConfigFormProps {}
 
-interface EmailFormProps {
-  data?: MappedSearchNotificationConfigs | null;
-}
-
-export const EmailForm: FC<EmailFormProps> = ({ data }) => {
+export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
   const { t } = useTranslate();
 
-  //   const { data } = use;
+  const { watch } = useFormContext();
 
-  const methods = useForm<EmailFormValues>({
-    resolver: zodResolver(getEmailFormSchema(t)),
-    defaultValues: emailDefaultValues,
-    mode: 'onSubmit',
-  });
+  const isActive = watch('status');
 
   return (
-    <Form methods={methods}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="start"
-        height={86}
-        border={1}
-        borderColor={(tm) => tm.palette.grey[300]}
-        borderRadius={1}
-        px={2}
-      >
+    <Stack direction="column">
+      <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
         <Field.Switch name="status" label={t('activation')} />
       </Stack>
-    </Form>
+      {isActive && <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />}
+    </Stack>
   );
 };

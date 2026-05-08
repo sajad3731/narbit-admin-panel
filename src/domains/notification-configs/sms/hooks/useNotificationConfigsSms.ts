@@ -6,11 +6,11 @@ export type OriginalQueryOptions = Parameters<
   typeof useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet
 >;
 
-export const useNotificationConfigsSms = (id?: string, options?: OriginalQueryOptions[1]) =>
+export const useNotificationConfigsSms = (id?: string | null, options?: OriginalQueryOptions[1]) =>
   useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet(id ?? '', {
     query: {
       ...options?.query,
-      select: (data) => Object.values(data).map(mapNotificationConfigsSms),
+      select: (data) => mapNotificationConfigsSms(data),
       enabled: Boolean(id),
     },
   });

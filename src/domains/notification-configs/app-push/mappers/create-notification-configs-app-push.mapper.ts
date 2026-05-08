@@ -1,16 +1,13 @@
-import type {
-  ActivationStatusTypeInput,
-  CreateAppPushConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+import type { CreateAppPushConfigRestInputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedCreateNotificationConfigsAppPushInput {
   message: string;
-  status: ActivationStatusTypeInput;
+  status: boolean;
 }
 
 export const mapCreateNotificationConfigsAppPushInput = (
   input: MappedCreateNotificationConfigsAppPushInput
 ): CreateAppPushConfigRestInputDTOV1 => ({
   message: input.message,
-  status_type: input.status,
+  status_type: input.status ? 'ACTIVE' : 'INACTIVE',
 });

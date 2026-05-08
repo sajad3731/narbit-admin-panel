@@ -1,14 +1,11 @@
-import type {
-  EmailConfigOutputDTOV1,
-  SrcModelsTypesEnumsActivationStatusType,
-} from 'src/api/generated/api';
+import type { AppPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsAppPush {
   id: string;
   message: string;
-  status: SrcModelsTypesEnumsActivationStatusType;
+  status: boolean;
   isArchived: boolean;
   originId: string | null;
   createdAt: string;
@@ -18,11 +15,11 @@ export interface MappedNotificationConfigsAppPush {
 }
 
 export const mapNotificationConfigsAppPush = (
-  appPush: EmailConfigOutputDTOV1
+  appPush: AppPushConfigOutputDTOV1
 ): MappedNotificationConfigsAppPush => ({
-  id: appPush.email_config_uuid,
+  id: appPush.app_push_config_uuid,
   message: appPush.message,
-  status: appPush.status_type,
+  status: Boolean(appPush.status_type),
   isArchived: appPush.is_archived,
   originId: appPush.origin_uuid,
   createdAt: appPush.created_at,

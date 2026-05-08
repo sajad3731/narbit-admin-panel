@@ -1,7 +1,7 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { WebPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { createWebPushConfigApiV1AdminNotificationConfigsWebPushPost } from 'src/api/generated/api';
 
@@ -30,15 +30,10 @@ export const useCreateNotificationConfigsWebPush = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseCreateNotificationConfigsOptions
-) => {
-  const queryClient = useQueryClient();
+) =>
+  // const queryClient = useQueryClient();
 
-  return useMutation<
-    WebPushConfigOutputDTOV1,
-    any,
-    MappedCreateNotificationConfigsWebPushInput,
-    unknown
-  >({
+  useMutation<WebPushConfigOutputDTOV1, any, MappedCreateNotificationConfigsWebPushInput, unknown>({
     mutationKey: ['createWebPushConfigApiV1AdminNotificationConfigsWebPushPost'],
     mutationFn: (rawData: MappedCreateNotificationConfigsWebPushInput) => {
       const data = mapCreateNotificationConfigsWebPushInput(rawData);
@@ -47,12 +42,12 @@ export const useCreateNotificationConfigsWebPush = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] ===
-          'https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs',
-      });
+      // queryClient.invalidateQueries({
+      //   predicate: (query) => {
+      //     const queryKey = String(query.queryKey[0] || '');
+      //     return queryKey.includes('/api/v1/admin/notification-configs');
+      //   },
+      // });
     },
     ...options,
   });
-};

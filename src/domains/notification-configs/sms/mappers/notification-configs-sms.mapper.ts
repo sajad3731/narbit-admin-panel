@@ -1,15 +1,11 @@
-import type {
-  SMSConfigOutputDTOV1,
-  SMSType,
-  SrcModelsTypesEnumsActivationStatusType,
-} from 'src/api/generated/api';
+import type { SMSType, SMSConfigOutputDTOV1 } from 'src/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsSms {
   id: string;
   type: SMSType;
-  status: SrcModelsTypesEnumsActivationStatusType;
+  status: boolean;
   templateName: string | null;
   message: string | null;
   isArchived: boolean;
@@ -25,7 +21,7 @@ export const mapNotificationConfigsSms = (
 ): MappedNotificationConfigsSms => ({
   id: sms.sms_config_uuid,
   type: sms.sms_type,
-  status: sms.status_type,
+  status: Boolean(sms.status_type),
   templateName: sms.template_name,
   message: sms.message,
   isArchived: sms.is_archived,

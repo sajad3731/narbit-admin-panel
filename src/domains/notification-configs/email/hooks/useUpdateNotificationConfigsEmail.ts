@@ -1,7 +1,7 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut } from 'src/api/generated/api';
 
@@ -30,15 +30,10 @@ export const useUpdateNotificationConfigsEmail = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
-) => {
-  const queryClient = useQueryClient();
+) =>
+  // const queryClient = useQueryClient();
 
-  return useMutation<
-    EmailConfigOutputDTOV1,
-    any,
-    MappedUpdateNotificationConfigsEmailInput,
-    unknown
-  >({
+  useMutation<EmailConfigOutputDTOV1, any, MappedUpdateNotificationConfigsEmailInput, unknown>({
     mutationKey: ['updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsEmailInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsEmailInput(rawData);
@@ -51,12 +46,12 @@ export const useUpdateNotificationConfigsEmail = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] ===
-          'https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs',
-      });
+      // queryClient.invalidateQueries({
+      //   predicate: (query) => {
+      //     const queryKey = String(query.queryKey[0] || '');
+      //     return queryKey.includes('/api/v1/admin/notification-configs');
+      //   },
+      // });
     },
     ...options,
   });
-};

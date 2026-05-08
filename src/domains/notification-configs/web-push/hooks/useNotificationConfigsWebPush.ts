@@ -6,11 +6,14 @@ export type OriginalQueryOptions = Parameters<
   typeof useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet
 >;
 
-export const useNotificationConfigsWebPush = (id?: string, options?: OriginalQueryOptions[1]) =>
+export const useNotificationConfigsWebPush = (
+  id?: string | null,
+  options?: OriginalQueryOptions[1]
+) =>
   useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet(id ?? '', {
     query: {
       ...options?.query,
-      select: (data) => Object.values(data).map(mapNotificationConfigsWebPush),
+      select: (data) => mapNotificationConfigsWebPush(data),
       enabled: Boolean(id),
     },
   });
