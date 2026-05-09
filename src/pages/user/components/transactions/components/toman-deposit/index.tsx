@@ -110,7 +110,7 @@ export const TomanDeposit: FC = () => {
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={rows.length}
+        count={data?.total || 0}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
