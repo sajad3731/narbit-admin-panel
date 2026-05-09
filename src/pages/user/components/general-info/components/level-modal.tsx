@@ -2,8 +2,8 @@ import type { DialogProps } from '@mui/material';
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
 
-import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -37,10 +37,12 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
     defaultValues: levelDefaultValues,
   });
 
+  const id = useWatch({ control: methods.control, name: 'id' });
+
   useEffect(() => {
-    if (!userId || methods.watch('id')) return;
+    if (!userId || id) return;
     methods.setValue('id', userId);
-  }, [methods, userId]);
+  }, [id, methods, userId]);
 
   const closeForm = () => {
     if (!props.onClose) return;

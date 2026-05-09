@@ -43,7 +43,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
   const id = useWatch({ control: methods.control, name: 'id' });
 
   useEffect(() => {
-    if (!userId || !id) return;
+    if (!userId || id) return;
     methods.setValue('id', userId);
   }, [id, methods, userId]);
 
@@ -57,6 +57,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
     useUpdateStatus(closeForm);
 
   const onSubmit = (values: MappedUserStatusInput) => {
+    console.log('values.id: ', values.id);
     updateUserStatus(cleanEmptyParams(values) as MappedUserStatusInput);
   };
 
