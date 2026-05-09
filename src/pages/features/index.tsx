@@ -1,0 +1,136 @@
+import type { TableHeadCellProps } from 'src/components/table';
+import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+
+import { type FC, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
+import { useTranslate } from 'src/locales';
+import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
+
+import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from 'src/components/hook-form/form-provider';
+import {
+  useTable,
+  TableNoData,
+  TableSkeleton,
+  TableHeadCustom,
+  TablePaginationCustom,
+} from 'src/components/table';
+
+import { SearchForm } from './components/table/search-form';
+import { FeaturesTableRow } from './components/table/features-table-row';
+import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
+
+// ------------------------------------------------------------ //
+
+const Features: FC = () => {
+  // =============== STATES =============== //
+  const [selectedModal, setSelectedModal] = useState<MappedSearchNotificationConfigs | null>(null);
+
+  // =============== HOOKS =============== //
+  const { t } = useTranslate('common');
+  const table = useTable();
+
+  // =============== TABLE DATA =============== //
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(getFormSchema(t)),
+    defaultValues,
+    mode: 'onSubmit',
+  });
+
+  const type = useWatch({ control: methods.control, name: 'type' });
+  const status = useWatch({ control: methods.control, name: 'status' });
+
+  // const debouncedSearch = useDebounce(search!, 1000);
+
+  const { data, isPending, isFetching } = useSearchNotificationConfigs(
+    cleanEmptyParams({
+      ...table,
+      type,
+      status,
+    })
+  );
+  const rows = data?.rows ?? [];
+  const isLoading = isPending || isFetching;
+
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
+    { label: t('row') },
+    { label: t('notification-type'), id: 'type' },
+    { label: t('description') },
+    { label: t('category') },
+    { label: t('display-in-panel'), id: 'shouldPersist' },
+    { label: t('email'), id: 'emailId' },
+    { label: t('sms'), id: 'smsId' },
+    { label: t('app-push'), id: 'appPushId' },
+    { label: t('web-push'), id: 'webPushId' },
+    { label: t('action') },
+  ];
+
+  return (
+    <Stack direction="column" width="100%" rowGap={3} my={3}>
+      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
+        {/* جدول */}
+        <Typography variant="h4">{t('notifications')}</Typography>
+      </Stack>
+      <Paper className="ss02">
+        <Form methods={methods}>
+          <SearchForm />
+        </Form>
+
+        <Scrollbar>
+          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+            <TableHeadCustom
+              order={table.order}
+              orderBy={table.orderBy}
+              headCells={TABLE_HEAD}
+              rowCount={rows.length}
+              numSelected={table.selected.length}
+              onSort={table.onSort}
+            />
+            <TableBody>
+              {isLoading ? (
+                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+              ) : (
+                <>
+                  {rows.map((row, index) => (
+                    <FeaturesTableRow
+                      key={row.id}
+                      row={row}
+                      rowNumber={table.page * table.rowsPerPage + index + 1}
+                      onRowAction={() => {
+                        setSelectedModal(row);
+                      }}
+                    />
+                  ))}
+                  <TableNoData notFound={!rows.length} />
+                </>
+              )}
+            </TableBody>
+          </Table>
+        </Scrollbar>
+
+        <TablePaginationCustom
+          page={table.page}
+          count={data?.total || 0}
+          rowsPerPage={table.rowsPerPage}
+          onPageChange={table.onChangePage}
+          onRowsPerPageChange={table.onChangeRowsPerPage}
+        />
+      </Paper>
+
+      {/* مدال‌ها */}
+      {/* <NotificationConfigsModal
+        open={Boolean(selectedModal)}
+        onClose={() => setSelectedModal(null)}
+        notificationConfigId={selectedModal?.id}
+      /> */}
+    </Stack>
+  );
+};
+
+export default Features;

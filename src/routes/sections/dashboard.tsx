@@ -19,6 +19,7 @@ const UsersPage = lazy(() => import('src/pages/users'));
 const UserPage = lazy(() => import('src/pages/user'));
 const KYCPage = lazy(() => import('src/pages/kyc'));
 const NotificationPage = lazy(() => import('src/pages/notifications'));
+const FeaturesPage = lazy(() => import('src/pages/features'));
 
 // ----------------------------------------------------------------------
 
@@ -46,6 +47,7 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.users.details, element: <UserPage /> },
       { path: paths.kyc.root, element: <KYCPage /> },
       { path: paths.notifications.root, element: <NotificationPage /> },
+      { path: paths.features.root, element: <FeaturesPage /> },
     ],
   },
 ];
