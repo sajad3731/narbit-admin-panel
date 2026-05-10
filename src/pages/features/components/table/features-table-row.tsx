@@ -4,7 +4,7 @@ import type { MappedSearchNotificationConfigs } from 'src/domains/notification-c
 
 import { X, SquarePen, CheckCircle2 } from 'lucide-react';
 
-import { Chip, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
+import { Chip, Stack, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -71,51 +71,43 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
-      {/* نوع اعلان */}
+      {/* آیدی فیچر */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {t(`notification-types.${row.type}`)}
-        </Typography>
+        <Typography variant="body2" noWrap />
+      </TableCell>
+      {/* نام فیچر */}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr" />
       </TableCell>
       {/* توضیحات */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {/* TODO: need to complete later */}-
-        </Typography>
+        <Typography variant="body2" dir="ltr" />
       </TableCell>
-      {/* دسته‌بندی */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {/* TODO: need to complete later */}-
-        </Typography>
-      </TableCell>
-      {/* نمایش در پنل */}
+      {/* وضعیت پیشفرض */}
       <TableCell align="center">
         <StatusChip status={row.shouldPersist} />
       </TableCell>
-      {/* پست الکترونیکی */}
+      {/* تگ پیشفرض */}
       <TableCell align="center">
         <StatusChip status={Boolean(row.emailId)} onlyIcon />
       </TableCell>
-      {/* پیامک */}
+      {/* والد */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.smsId)} onlyIcon />
+        <Typography variant="body2" dir="ltr" />
       </TableCell>
-      {/* اپ پوش */}
+      {/* ساخته شده توسط */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.appPushId)} onlyIcon />
-      </TableCell>
-      {/* وب پوش */}
-      <TableCell align="center">
-        <StatusChip status={Boolean(row.webPushId)} onlyIcon />
+        <Typography variant="body2" dir="ltr" />
       </TableCell>
       {/* عملیات */}
       <TableCell align="center">
-        <Tooltip title={t('edit-notification')}>
-          <IconButton onClick={onRowAction}>
-            <SquarePen />
-          </IconButton>
-        </Tooltip>
+        <Stack direction="row" alignItems="center" justifyContent="center">
+          <Tooltip title={t('edit-notification')}>
+            <IconButton onClick={onRowAction}>
+              <SquarePen />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       </TableCell>
     </TableRow>
   );

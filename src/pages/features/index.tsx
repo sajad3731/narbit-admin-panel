@@ -1,16 +1,21 @@
 import type { TableHeadCellProps } from 'src/components/table';
+import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { type FC, useState } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
+import { useSearchDetector } from 'src/hooks/use-search-detector';
+
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
+import { kycSearchConfig } from 'src/configs/search-configs';
+import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -43,16 +48,25 @@ const Features: FC = () => {
     mode: 'onSubmit',
   });
 
-  const type = useWatch({ control: methods.control, name: 'type' });
-  const status = useWatch({ control: methods.control, name: 'status' });
+  const tags = useWatch({ control: methods.control, name: 'tags' });
+  const statuses = useWatch({ control: methods.control, name: 'statuses' });
+  const types = useWatch({ control: methods.control, name: 'types' });
+  const search = useWatch({ control: methods.control, name: 'search' });
 
-  // const debouncedSearch = useDebounce(search!, 1000);
+  const debouncedSearch = useDebounce(search!, 1000);
 
-  const { data, isPending, isFetching } = useSearchNotificationConfigs(
+  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
+    debouncedSearch,
+    kycSearchConfig
+  );
+
+  const { data, isPending, isFetching } = useSearchFeatures(
     cleanEmptyParams({
       ...table,
-      type,
-      status,
+      types,
+      statuses,
+      tags,
+      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
   const rows = data?.rows ?? [];
@@ -60,14 +74,13 @@ const Features: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
-    { label: t('notification-type'), id: 'type' },
-    { label: t('description') },
-    { label: t('category') },
-    { label: t('display-in-panel'), id: 'shouldPersist' },
-    { label: t('email'), id: 'emailId' },
-    { label: t('sms'), id: 'smsId' },
-    { label: t('app-push'), id: 'appPushId' },
-    { label: t('web-push'), id: 'webPushId' },
+    { label: t('feature-id'), id: 'feature-id' },
+    { label: t('feature-name'), id: 'feature-name' },
+    { label: t('description'), id: 'description' },
+    { label: t('default-status'), id: 'default-status' },
+    { label: t('default-tag'), id: 'default-tag' },
+    { label: t('parent'), id: 'parent' },
+    { label: t('created-by'), id: 'created-by' },
     { label: t('action') },
   ];
 
@@ -75,7 +88,7 @@ const Features: FC = () => {
     <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
         {/* جدول */}
-        <Typography variant="h4">{t('notifications')}</Typography>
+        <Typography variant="h4">{t('features')}</Typography>
       </Stack>
       <Paper className="ss02">
         <Form methods={methods}>
@@ -124,7 +137,7 @@ const Features: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
-      {/* <NotificationConfigsModal
+      {/* <CreateFeaturesModal
         open={Boolean(selectedModal)}
         onClose={() => setSelectedModal(null)}
         notificationConfigId={selectedModal?.id}

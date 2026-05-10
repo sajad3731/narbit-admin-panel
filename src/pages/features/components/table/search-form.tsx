@@ -21,9 +21,7 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
-  const { reset, watch, setValue } = useFormContext<FormValues>();
-
-  const typeValue = watch('type');
+  const { reset } = useFormContext<FormValues>();
 
   return (
     <Grid
@@ -33,11 +31,16 @@ export const SearchForm: FC<SearchFormProps> = () => {
       p={2}
       spacing={2}
     >
-      {/* -------- Type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      {/* -------- Search -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+        <Field.Text name="search" label={t('search')} />
+      </Grid>
+
+      {/* -------- Statuses -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
         <Field.Select
-          name="type"
-          label={t('notification-type')}
+          name="statuses"
+          label={t('statuses')}
           slotProps={{
             select: { native: true },
           }}
@@ -50,33 +53,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-      {/* <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text
-          name="type"
-          label={t('search-by-type')}
-          slotProps={{
-            input: {
-              endAdornment: typeValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('type', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
-      </Grid> */}
 
       {/* -------- Category -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
         <Field.Select
-          name="category"
-          label={t('category')}
+          name="types"
+          label={t('types')}
           slotProps={{
             select: { native: true },
           }}
@@ -92,10 +74,10 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Display -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
         <Field.Select
-          name="status"
-          label={t('display')}
+          name="tags"
+          label={t('tags')}
           slotProps={{
             select: { native: true },
           }}
@@ -111,7 +93,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Reset Button -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
         <Button
           fullWidth
           variant="contained"
