@@ -89,7 +89,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       </TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.emailId)} onlyIcon />
+        <Chip label="" color="black" variant="soft" />
       </TableCell>
       {/* والد */}
       <TableCell align="center">
