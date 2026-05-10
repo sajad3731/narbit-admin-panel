@@ -282,5 +282,11 @@
     "KYC_LEVEL2_APPROVED": "تایید احراز هویت سطح ۲",
     "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "کاربر قبلاً ثبت‌نام کرده (انتقال به صفحه ورود)",
     "USER_NOT_REGISTERED": "کاربر ثبت‌نام نشده"
+  },
+  "feature-display-types": {
+    "SHOW": "نمایش",
+    "HIDDEN": "پنهان",
+    "DISABLE": "غیرفعال",
+    "COMING_SOON": "به زودی"
   }
 }

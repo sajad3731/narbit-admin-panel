@@ -1,6 +1,7 @@
 import type {
   KYCLevelType,
   NotificationType,
+  FeatureDisplayType,
   KYCAssessStatusType,
   UserActivationStatusType,
   SrcModelsTypesEnumsActivationStatusType,
@@ -57,4 +58,14 @@ export const NOTIFICATION_TYPE: {
     label: 'notification-types.ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
   },
   { value: 'USER_NOT_REGISTERED', label: 'notification-types.USER_NOT_REGISTERED' },
+];
+
+export const FEATURE_DISPLAY_TYPE: {
+  value: FeatureDisplayType;
+  label: string;
+}[] = [
+  { value: 'SHOW', label: 'feature-display-type.SHOW' },
+  { value: 'HIDDEN', label: 'feature-display-type.HIDDEN' },
+  { value: 'DISABLE', label: 'feature-display-type.DISABLE' },
+  { value: 'COMING_SOON', label: 'feature-display-type.COMING_SOON' },
 ];
