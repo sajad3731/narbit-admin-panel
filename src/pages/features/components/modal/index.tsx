@@ -1,40 +1,28 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
-import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
 
-import { type FC, useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Dialog, Button, DialogTitle, DialogActions, DialogContent } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { KYCLevelType } from 'src/api/generated/api';
-import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
+import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { levelFormSchema, levelDefaultValues } from './schema';
+import { formSchema, defaultValues, type FormSchema } from './schema';
 
-interface LevelModalProps extends DialogProps {
-  userId: string;
-  userLevel?: MappedUser['level'] | null;
-}
+interface CreateFeatureProps extends DialogProps {}
 
-export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props }) => {
+export const CreateFeature: FC<CreateFeatureProps> = ({ ...props }) => {
   const { t } = useTranslate('common');
 
-  const methods = useForm<MappedUserSearchInput>({
-    resolver: zodResolver(levelFormSchema),
-    defaultValues: levelDefaultValues,
+  const methods = useForm<FormSchema>({
+    resolver: zodResolver(formSchema(t)),
+    defaultValues,
   });
-
-  const id = useWatch({ control: methods.control, name: 'id' });
-
-  useEffect(() => {
-    if (!userId || id) return;
-    methods.setValue('id', userId);
-  }, [id, methods, userId]);
 
   const closeForm = () => {
     if (!props.onClose) return;
@@ -42,10 +30,10 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
     methods.reset();
   };
 
-  const { mutate: updateUserLevel, isPending: updateUserLevelLoading } = useUpdateKyc(closeForm);
+  const { mutate: createFeature, isPending: createFeatureLoading } = useCreateFeature(closeForm);
 
-  const onSubmit = (values: MappedUserSearchInput) => {
-    updateUserLevel(values);
+  const onSubmit = (values: FormSchema) => {
+    createFeature(values);
   };
 
   return (
@@ -71,11 +59,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             >
               <option value="parent" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
-                <option
-                  key={`parent feature select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
-                >
+                <option key={`parent feature select - ${item + index}`} value={item}>
                   {item}
                 </option>
               ))}
@@ -90,11 +74,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             >
               <option value="" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
-                <option
-                  key={`default status select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
-                >
+                <option key={`default status select - ${item + index}`} value={item}>
                   {item}
                 </option>
               ))}
@@ -109,11 +89,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             >
               <option value="" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
-                <option
-                  key={`default tag select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
-                >
+                <option key={`default tag select - ${item + index}`} value={item}>
                   {item}
                 </option>
               ))}
@@ -125,7 +101,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             <Button type="button" variant="outlined" onClick={closeForm}>
               {t('cancel')}
             </Button>
-            <Button type="submit" loading={updateUserLevelLoading} variant="contained">
+            <Button type="submit" loading={createFeatureLoading} variant="contained">
               {t('confirm')}
             </Button>
           </Stack>
