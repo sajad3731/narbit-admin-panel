@@ -1,6 +1,7 @@
 import type { AxiosRequestConfig } from 'axios';
 
 import axios from 'axios';
+import { toast } from 'sonner';
 
 import keycloak from 'src/lib/keycloak';
 import { CONFIG } from 'src/global-config';
@@ -39,8 +40,10 @@ _axios.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const status = error?.response?.status;
+    const errorData = error?.response?.data;
 
-    if (error?.response?.status === 401 && !originalRequest._retry) {
+    if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
@@ -51,6 +54,43 @@ _axios.interceptors.response.use(
         keycloak.logout();
         return Promise.reject(new Error('Session expired. Please login again.'));
       }
+    }
+
+    // نمایش toast برای خطاهای 401، 500 و 503
+    if ([401, 500, 503].includes(status)) {
+      const currentLang = localStorage.getItem('i18nextLng') || 'fa';
+
+      // پیام‌های پیشفرض
+      const defaultMessages = {
+        fa: 'متاسفانه مشکلی پیش آمده است',
+        en: 'An error occurred',
+      };
+
+      let message = defaultMessages.fa; // پیشفرض فارسی
+
+      if (errorData?.detail) {
+        // اگر زبان انگلیسی بود و message_en وجود داشت
+        if (currentLang === 'en' && errorData.detail.message_en) {
+          message = errorData.detail.message_en;
+        }
+        // در غیر این صورت فارسی (پیشفرض)
+        else if (errorData.detail.message_fa) {
+          message = errorData.detail.message_fa;
+        }
+        // اگر هیچکدوم نبود، از message_en استفاده کن
+        else if (errorData.detail.message_en) {
+          message = errorData.detail.message_en;
+        }
+        // اگر هیچ پیامی نبود، از پیشفرض زبان فعلی استفاده کن
+        else {
+          message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
+        }
+      } else {
+        // اگر اصلاً detail نبود، از پیشفرض زبان فعلی استفاده کن
+        message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
+      }
+
+      toast.error(message);
     }
 
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
