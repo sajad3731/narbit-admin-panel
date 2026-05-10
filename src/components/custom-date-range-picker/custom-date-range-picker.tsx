@@ -13,6 +13,8 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import FormHelperText from '@mui/material/FormHelperText';
 import { dateCalendarClasses } from '@mui/x-date-pickers/DateCalendar';
 
+import { useTranslate } from 'src/locales';
+
 // ----------------------------------------------------------------------
 
 export type CustomDateRangePickerProps = DialogProps &
@@ -36,6 +38,7 @@ export function CustomDateRangePicker({
   title = 'Select date range',
   ...other
 }: CustomDateRangePickerProps) {
+  const { t } = useTranslate('common');
   const mdUp = useMediaQuery((theme) => theme.breakpoints.up('md'));
 
   const isCalendarView = mdUp && variant === 'calendar';
@@ -102,10 +105,10 @@ export function CustomDateRangePicker({
 
       <DialogActions>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          Cancel
+          {t('cancel')}
         </Button>
         <Button disabled={error} variant="contained" onClick={handleSubmit}>
-          Apply
+          {t('apply')}
         </Button>
       </DialogActions>
     </Dialog>
