@@ -1,8 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { LoadingIcon } from 'yet-another-react-lightbox';
-
-import { Box, Stack } from '@mui/material';
+import { Box, Stack, CircularProgress } from '@mui/material';
 
 type TabPanelProps = {
   children: ReactNode;
@@ -36,7 +34,7 @@ export const TabPanel: FC<TabPanelProps> = ({ children, value, activeValue, load
         alignItems="center"
         justifyContent="center"
       >
-        <LoadingIcon />
+        <CircularProgress size={32} />
       </Stack>
     )}
     {children}

@@ -261,6 +261,9 @@
     "ASSESS_CONSENT_DOCUMENT": "بررسی سند رضایت",
     "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی"
   },
+  "notification-save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
+  "notification-save-error": "ذخیره تنظیمات اعلان با خطا مواجه شد",
+  "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-types": {
     "REGISTER": "ثبت‌نام",
     "FORGET_PASSWORD": "فراموشی رمز عبور",
