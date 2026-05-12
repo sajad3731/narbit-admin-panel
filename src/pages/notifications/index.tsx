@@ -66,7 +66,7 @@ const Notifications: FC = () => {
     { label: t('category') },
     { label: t('display-in-panel'), id: 'shouldPersist' },
     { label: t('email'), id: 'emailId' },
-    { label: t('sms'), id: 'smsId' },
+    { label: t('sms') },
     { label: t('app-push'), id: 'appPushId' },
     { label: t('web-push'), id: 'webPushId' },
     { label: t('action') },

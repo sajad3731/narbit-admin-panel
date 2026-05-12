@@ -182,15 +182,16 @@
   "feature-id": "آیدی فیچر",
   "feature-name": "نام فیچر",
   "default-status": "وضعیت پیشفرض",
-  "default-tag": "تگ پیشفرض",
+  "default-badge": "تگ پیشفرض",
   "parent": "والد",
   "created-by": "ساخته شده توسط",
   "statuses": "وضعیت‌ها",
-  "types": "انواع",
-  "tags": "تگ‌ها",
+  "badge": "تگ‌ها",
   "features": "فیچرها",
   "user-flag-template": "قالب فلگ کاربران",
   "create-new-feature": "ایجاد فیچر جدید",
+  "kinds": "انواع",
+  "display-type": "وضعیت‌ها",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
@@ -290,6 +291,10 @@
     "SHOW": "نمایش",
     "HIDDEN": "پنهان",
     "DISABLE": "غیرفعال",
+    "COMING_SOON": "به زودی"
+  },
+  "feature-badges": {
+    "NEW": "جدید",
     "COMING_SOON": "به زودی"
   }
 }

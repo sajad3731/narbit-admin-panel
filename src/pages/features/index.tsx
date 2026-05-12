@@ -51,9 +51,9 @@ const Features: FC = () => {
     mode: 'onSubmit',
   });
 
-  const tags = useWatch({ control: methods.control, name: 'tags' });
-  const statuses = useWatch({ control: methods.control, name: 'statuses' });
-  const types = useWatch({ control: methods.control, name: 'types' });
+  const badges = useWatch({ control: methods.control, name: 'badges' });
+  // const statuses = useWatch({ control: methods.control, name: 'statuses' });
+  const displayTypes = useWatch({ control: methods.control, name: 'displayTypes' });
   const search = useWatch({ control: methods.control, name: 'search' });
 
   const debouncedSearch = useDebounce(search!, 1000);
@@ -66,9 +66,8 @@ const Features: FC = () => {
   const { data, isPending, isFetching } = useSearchFeatures(
     cleanEmptyParams({
       ...table,
-      types,
-      statuses,
-      tags,
+      displayTypes,
+      badges,
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
     })
   );
@@ -81,7 +80,7 @@ const Features: FC = () => {
     { label: t('feature-name'), id: 'name' },
     { label: t('description') },
     { label: t('default-status'), id: 'displayType' },
-    { label: t('default-tag'), id: 'badge' },
+    { label: t('default-badge'), id: 'badge' },
     { label: t('parent'), id: 'parent' },
     { label: t('created-by') },
     { label: t('action') },

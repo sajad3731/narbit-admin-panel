@@ -1,6 +1,7 @@
 import type {
   KYCLevelType,
   NotificationType,
+  FeatureBadgeType,
   FeatureDisplayType,
   KYCAssessStatusType,
   UserActivationStatusType,
@@ -64,8 +65,16 @@ export const FEATURE_DISPLAY_TYPE: {
   value: FeatureDisplayType;
   label: string;
 }[] = [
-  { value: 'SHOW', label: 'feature-display-type.SHOW' },
-  { value: 'HIDDEN', label: 'feature-display-type.HIDDEN' },
-  { value: 'DISABLE', label: 'feature-display-type.DISABLE' },
-  { value: 'COMING_SOON', label: 'feature-display-type.COMING_SOON' },
+  { value: 'SHOW', label: 'feature-display-types.SHOW' },
+  { value: 'HIDDEN', label: 'feature-display-types.HIDDEN' },
+  { value: 'DISABLE', label: 'feature-display-types.DISABLE' },
+  { value: 'COMING_SOON', label: 'feature-display-types.COMING_SOON' },
+];
+
+export const FEATURE_BADGE: {
+  value: FeatureBadgeType;
+  label: string;
+}[] = [
+  { value: 'NEW', label: 'feature-badges.NEW' },
+  { value: 'COMING_SOON', label: 'feature-badges.COMING_SOON' },
 ];

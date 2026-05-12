@@ -86,7 +86,7 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       {/* دسته‌بندی */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {/* TODO: need to complete later */}-
+          {row.category}
         </Typography>
       </TableCell>
       {/* نمایش در پنل */}
@@ -99,7 +99,7 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       </TableCell>
       {/* پیامک */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.smsId)} onlyIcon />
+        <StatusChip status={Boolean(row.smsConfig?.isActive)} onlyIcon />
       </TableCell>
       {/* اپ پوش */}
       <TableCell align="center">

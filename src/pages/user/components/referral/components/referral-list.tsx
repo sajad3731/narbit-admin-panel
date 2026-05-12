@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { Users } from 'lucide-react';
 
-import { Chip, Paper, Stack, Divider, Typography } from '@mui/material';
+import { Chip, Paper, Stack, Divider, useTheme, Typography, CircularProgress } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { useUserReferralConfigs } from 'src/domains/referral/hooks/useUserReferralConfigs';
@@ -34,11 +34,31 @@ interface ReferralItemProps {
 export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
   const { t } = useTranslate();
 
-  const { data } = useUserReferralConfigs(userId!, { query: { enabled: Boolean(userId) } });
+  const theme = useTheme();
+
+  const { data, isPending } = useUserReferralConfigs(userId!, {
+    query: { enabled: Boolean(userId) },
+  });
 
   return (
-    <Paper sx={{ p: 2, height: { md: 640 }, overflow: 'auto' }}>
-      <Stack divider={<Divider flexItem />} alignItems="center" justifyContent="space-between">
+    <Paper sx={{ p: 2 }}>
+      <Stack
+        divider={<Divider flexItem />}
+        sx={{ height: { md: 608 }, overflow: 'auto' }}
+        alignItems="center"
+        justifyContent="space-between"
+      >
+        {isPending && (
+          <Stack
+            width="100%"
+            height="100%"
+            alignItems="center"
+            justifyContent="center"
+            sx={{ backdropFilter: 'blue(2px)' }}
+          >
+            <CircularProgress size={32} />
+          </Stack>
+        )}
         {data?.map((item) => (
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -64,7 +84,7 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
             </Stack>
             <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} gap={3}>
               <Stack direction="row" columnGap={0.8}>
-                <Users strokeWidth={1} color="#09090B" />
+                <Users strokeWidth={1} color={theme.palette.action.disabled} />
                 {t('people-invited-', { count: item.count })}
               </Stack>
               <Stack direction="row" gap={3}>

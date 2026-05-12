@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { CircleUser } from 'lucide-react';
 
 import { blue } from '@mui/material/colors';
-import { Grid, Paper, Stack, Divider, Typography } from '@mui/material';
+import { Grid, Paper, Stack, Divider, Typography, CircularProgress } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';
@@ -19,11 +19,24 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
 
   const table = useTable();
 
-  const { data } = useUserReferrals(userId!, table, { query: { enabled: Boolean(userId) } });
+  const { data, isPending } = useUserReferrals(userId!, table, {
+    query: { enabled: Boolean(userId) },
+  });
 
   return (
     <Paper sx={{ p: 2, pb: 1 }}>
       <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
+        {isPending && (
+          <Stack
+            width="100%"
+            height="100%"
+            alignItems="center"
+            justifyContent="center"
+            sx={{ backdropFilter: 'blue(2px)' }}
+          >
+            <CircularProgress size={32} />
+          </Stack>
+        )}
         {data?.rows.map((item) => (
           <Grid container key={item.referralId} alignItems="center" p={2.63} spacing={2}>
             <Grid size={{ xs: 12, sm: 4 }}>

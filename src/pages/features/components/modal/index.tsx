@@ -8,6 +8,7 @@ import { Stack, Dialog, Button, DialogTitle, DialogActions, DialogContent } from
 
 import { useTranslate } from 'src/locales';
 import { KYCLevelType } from 'src/api/generated/api';
+import { FEATURE_BADGE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -56,6 +57,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ ...props }) =>
               slotProps={{
                 select: { native: true },
               }}
+              disabled
             >
               <option value="parent" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
@@ -66,31 +68,31 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ ...props }) =>
             </Field.Select>
             <Field.Select
               required
-              name="default status"
-              label={t('default-status')}
+              name="displayType"
+              label={t('display-type')}
               slotProps={{
                 select: { native: true },
               }}
             >
               <option value="" style={{ display: 'none' }} />
-              {Object.values(KYCLevelType).map((item, index) => (
-                <option key={`default status select - ${item + index}`} value={item}>
-                  {item}
+              {FEATURE_DISPLAY_TYPE.map((item, index) => (
+                <option key={`default status select - ${item.value + index}`} value={item.value}>
+                  {t(item.label)}
                 </option>
               ))}
             </Field.Select>
             <Field.Select
               required
-              name="default-tag"
-              label={t('default-tag')}
+              name="badge"
+              label={t('default-badge')}
               slotProps={{
                 select: { native: true },
               }}
             >
               <option value="" style={{ display: 'none' }} />
-              {Object.values(KYCLevelType).map((item, index) => (
-                <option key={`default tag select - ${item + index}`} value={item}>
-                  {item}
+              {FEATURE_BADGE.map((item, index) => (
+                <option key={`default badge select - ${item.value + index}`} value={item.value}>
+                  {t(item.label)}
                 </option>
               ))}
             </Field.Select>

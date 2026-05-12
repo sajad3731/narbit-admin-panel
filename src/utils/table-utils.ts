@@ -40,3 +40,9 @@ export const tablePageCorrection = (page: number | null | undefined): number => 
 
   return page + 1;
 };
+
+export const convertStatusToBoolean = (status: 'ACTIVE' | 'INACTIVE'): boolean =>
+  status === 'ACTIVE';
+
+export const convertBooleanToStatus = (status: boolean): 'ACTIVE' | 'INACTIVE' =>
+  status ? 'ACTIVE' : 'INACTIVE';
