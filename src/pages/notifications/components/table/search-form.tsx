@@ -1,9 +1,10 @@
 import type { FC } from 'react';
 import type { FormValues } from './schema';
 
+import { X } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
-import { Grid, Button } from '@mui/material';
+import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { NOTIFICATION_TYPE, NOTIFICATION_STATUS } from 'src/constants/selects';
@@ -40,7 +41,21 @@ export const SearchForm: FC<SearchFormProps> = () => {
           label={t('notification-type')}
           slotProps={{
             select: { native: true },
+            input: {
+              endAdornment: typeValue ? (
+                <InputAdornment position="end" sx={{ mr: 2 }}>
+                  <IconButton
+                    size="small"
+                    aria-label={t('clear')}
+                    onClick={() => setValue('type', '' as any, { shouldDirty: true })}
+                  >
+                    <X size={16} />
+                  </IconButton>
+                </InputAdornment>
+              ) : undefined,
+            },
           }}
+          sx={{ '& select': { pr: typeValue ? 6 : undefined } }}
         >
           <option value="" style={{ display: 'none' }} />
           {NOTIFICATION_TYPE.map((item, index) => (
@@ -50,27 +65,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-      {/* <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text
-          name="type"
-          label={t('search-by-type')}
-          slotProps={{
-            input: {
-              endAdornment: typeValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('type', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
-      </Grid> */}
 
       {/* -------- Category -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>

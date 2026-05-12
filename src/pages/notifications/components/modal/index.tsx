@@ -12,7 +12,6 @@ import { useForm } from 'react-hook-form';
 import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { LoadingIcon } from 'yet-another-react-lightbox';
 
 import {
   Tab,
@@ -25,6 +24,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  CircularProgress,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
@@ -45,6 +45,7 @@ import { useCreateNotificationConfigsAppPush } from 'src/domains/notification-co
 import { useUpdateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
 import { useCreateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
 
+import { toast } from 'src/components/snackbar';
 import { Form } from 'src/components/hook-form/form-provider';
 
 import { SmsConfigForm } from './forms/sms-form';
@@ -76,7 +77,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
 }) => {
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<string>('EMAIL');
-  const { t } = useTranslate();
+  const { t } = useTranslate('common');
 
   // ========================= QUERY CLIENT ========================= //
   const queryClient = useQueryClient();
@@ -260,8 +261,9 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
     const emailFormValues = emailForm.getValues();
     const appPushFormValues = appPushForm.getValues();
     const webPushFormValues = webPushForm.getValues();
+
+    setSubmitLoading(true);
     try {
-      setSubmitLoading(true);
       const results = await Promise.allSettled([
         smsFormValues?.id
           ? updateSmsConfigFn(cleanEmptyParams(smsFormValues) as any)
@@ -285,29 +287,43 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
             : Promise.resolve(null),
       ]);
 
-      await updateNotifConfigFn({
-        id: notificationConfig?.id,
-        status: true,
-        shouldPersist: notifConfigFormValues.shouldPersist || false,
-        smsId: results[0].status === 'fulfilled' ? results[0].value?.sms_config_uuid : undefined,
-        emailId:
-          results[1].status === 'fulfilled' ? results[1].value?.email_config_uuid : undefined,
-        appPushId:
-          results[2].status === 'fulfilled' ? results[2].value?.app_push_config_uuid : undefined,
-        webPushId:
-          results[3].status === 'fulfilled' ? results[3].value?.web_push_config_uuid : undefined,
-      });
-      setSubmitLoading(false);
-
       const failures = results.filter((r) => r.status === 'rejected');
       if (failures.length > 0) {
-        // Warning notification به جای error
-        // showWarning(`${failures.length} مورد با خطا مواجه شد`);
+        toast.warning(t('notification-partial-save-warning', { count: failures.length }));
       }
+
+      await updateNotifConfigFn({
+        id: notificationConfig.id,
+        status: true,
+        shouldPersist: notifConfigFormValues.shouldPersist || false,
+        smsId:
+          results[0].status === 'fulfilled'
+            ? (results[0].value?.sms_config_uuid ?? notifConfigFormValues.smsId ?? undefined)
+            : undefined,
+        emailId:
+          results[1].status === 'fulfilled'
+            ? (results[1].value?.email_config_uuid ?? notifConfigFormValues.emailId ?? undefined)
+            : undefined,
+        appPushId:
+          results[2].status === 'fulfilled'
+            ? (results[2].value?.app_push_config_uuid ??
+              notifConfigFormValues.appPushId ??
+              undefined)
+            : undefined,
+        webPushId:
+          results[3].status === 'fulfilled'
+            ? (results[3].value?.web_push_config_uuid ??
+              notifConfigFormValues.webPushId ??
+              undefined)
+            : undefined,
+      });
+
+      toast.success(t('notification-save-success'));
     } catch (error) {
       console.error(error);
-      // فقط اگه API پنجم fail کرد
-      // showError('ذخیره نهایی با خطا مواجه شد');
+      toast.error(t('notification-save-error'));
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -348,7 +364,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
                   alignItems="center"
                   justifyContent="center"
                 >
-                  <LoadingIcon />
+                  <CircularProgress size={32} />
                 </Stack>
               )}
               <MainNotificationForm />
