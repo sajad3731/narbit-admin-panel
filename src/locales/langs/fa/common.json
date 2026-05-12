@@ -192,6 +192,20 @@
   "create-new-feature": "ایجاد فیچر جدید",
   "kinds": "انواع",
   "display-type": "وضعیت‌ها",
+  "banners": "بنرها",
+  "all": "همه",
+  "banner": "بنر",
+  "create-new-banner": "ایجاد بنر جدید",
+  "desktop": "دسکتاپ",
+  "dark": "تاریک",
+  "light": "روشن",
+  "mobile": "موبایل",
+  "edit-banner": "ویرایش بنر",
+  "edit-banner-image": "ویرایش تصویر بنر",
+  "banner-name": "نام بنر",
+  "banner-link": "لینک بنر",
+  "priority": "اولویت",
+  "enable-banner": "فعال‌ کردن بنر",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
@@ -238,10 +252,24 @@
   },
   "modal": {
     "title": {
-      "2fa-deactivation": "غیرفعال‌سازی ورود دوعاملی"
+      "2fa-deactivation": "غیرفعال‌سازی ورود دوعاملی",
+      "enable-banner": "فعال‌ کردن بنر",
+      "disable-banner": "غیر فعال‌ کردن بنر",
+      "remove-banner": "حذف بنر"
     },
     "warning-text": {
-      "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟"
+      "disable-2fa": "آیا از غیرفعال‌سازی ورود دو عاملی مطمئن هستید؟",
+      "enable-banner": "آیا از فعال کردن این بنر مطمئن هستید؟",
+      "disable-banner": "آیا از غیر فعال کردن این بنر مطمئن هستید؟",
+      "remove-banner": "آیا از حذف این بنر مطمئن هستید؟"
+    },
+    "submit-btn": {
+      "enable-banner": "بله، فعال کردن",
+      "disable-banner": "بله، غیرفعال کردن",
+      "remove-banner": "بله، حذف کردن"
+    },
+    "cancel-btn": {
+      "banner": "خیر، بازگشت"
     }
   },
   "kyc-document-type": {

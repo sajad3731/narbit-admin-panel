@@ -34,7 +34,16 @@ export const UseNavData = () => {
     {
       title: t('header.items.configs'),
       path: paths.configs.root,
-      disabled: true,
+      children: [
+        {
+          items: [
+            {
+              title: t('banners'),
+              path: paths.configs.banners.root,
+            },
+          ],
+        },
+      ],
     },
   ];
   return { navData };

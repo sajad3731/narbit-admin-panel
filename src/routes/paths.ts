@@ -19,8 +19,6 @@ export const paths = {
   // KYC
   kyc: {
     root: `${ROOTS.KYC}`,
-    root1: `${ROOTS.KYC}/1`,
-    root2: `${ROOTS.KYC}/2`,
   },
   // FINANCIAL
   financial: {
@@ -37,6 +35,10 @@ export const paths = {
   // CONFIGS
   configs: {
     root: `${ROOTS.CONFIGS}`,
+    banners: {
+      root: `${ROOTS.CONFIGS}/banners`,
+      details: `${ROOTS.CONFIGS}/banners/:id`,
+    },
   },
   // ERRORS
   errors: {
