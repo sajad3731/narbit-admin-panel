@@ -463,9 +463,21 @@ export const FeatureDisplayType = {
   COMING_SOON: 'COMING_SOON',
 } as const;
 
+/**
+ * Feature Badge type enumeration.
+ */
+export type FeatureBadgeType = typeof FeatureBadgeType[keyof typeof FeatureBadgeType];
+
+
+export const FeatureBadgeType = {
+  NEW: 'NEW',
+  COMING_SOON: 'COMING_SOON',
+} as const;
+
 export interface AssignFeatureFlagRestInputDTOV1 {
   user_uuid: string;
   display_type: FeatureDisplayType;
+  badge_type?: FeatureBadgeType | null;
 }
 
 export interface BankMeta {
@@ -527,7 +539,6 @@ export interface BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPat
 
 export interface BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost {
   element_order: number;
-  scope_type: string;
   device_type: string;
   color_type: string;
   is_active?: boolean;
@@ -543,7 +554,6 @@ export interface BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost
 
 export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
   element_order: number;
-  scope_type: string;
   device_type: string;
   is_active: boolean;
   content?: string | null;
@@ -612,6 +622,7 @@ export interface CreateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
+  badge_type?: FeatureBadgeType | null;
   parent_uuid?: string | null;
 }
 
@@ -666,9 +677,6 @@ export interface CreateMarketProvisionRestInputDTOV1 {
   coefficient?: number | string | null;
 }
 
-/**
- * Notification type enumeration.
- */
 export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 
 
@@ -798,8 +806,18 @@ export type UIComponentType = typeof UIComponentType[keyof typeof UIComponentTyp
 export const UIComponentType = {
   REGISTER_HEADER: 'REGISTER_HEADER',
   LOGIN_HEADER: 'LOGIN_HEADER',
-  SPLASH: 'SPLASH',
   DASHBOARD_HEADER: 'DASHBOARD_HEADER',
+  SPLASH: 'SPLASH',
+  REGISTER: 'REGISTER',
+  LOGIN: 'LOGIN',
+  DASHBOARD: 'DASHBOARD',
+  MAIN_PAGE: 'MAIN_PAGE',
+  WALLET: 'WALLET',
+  BLOG: 'BLOG',
+  REFERRAL: 'REFERRAL',
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAW: 'WITHDRAW',
+  MARKETS: 'MARKETS',
 } as const;
 
 export interface CreateUIComponentConfigRestInputDTOV1 {
@@ -832,7 +850,6 @@ export type DeviceType = typeof DeviceType[keyof typeof DeviceType];
 export const DeviceType = {
   MOBILE: 'MOBILE',
   DESKTOP: 'DESKTOP',
-  ALL: 'ALL',
 } as const;
 
 export interface EmailConfigOutputDTOV1 {
@@ -847,11 +864,27 @@ export interface EmailConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface FeatureDTO {
+  feature_uuid: string;
+  name: string;
+  identifier: string;
+  display_type: FeatureDisplayType;
+  badge_type?: FeatureBadgeType | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  parent?: FeatureDTO | null;
+  children?: FeatureDTO[] | null;
+  parent_uuid?: string | null;
+}
+
 export interface FeatureOutputDTOV1 {
   feature_uuid: string;
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
+  badge_type: FeatureBadgeType | null;
   parent_uuid: string | null;
   created_at: string;
   updated_at: string;
@@ -1040,6 +1073,7 @@ export type JournalEntryItemStatusType = typeof JournalEntryItemStatusType[keyof
 
 
 export const JournalEntryItemStatusType = {
+  PENDING: 'PENDING',
   COMPLETED: 'COMPLETED',
   REVERSED: 'REVERSED',
 } as const;
@@ -1098,6 +1132,7 @@ export type JournalEntryStatusType = typeof JournalEntryStatusType[keyof typeof 
 
 
 export const JournalEntryStatusType = {
+  PENDING: 'PENDING',
   COMPLETED: 'COMPLETED',
   REVERSED: 'REVERSED',
 } as const;
@@ -1196,11 +1231,28 @@ export interface MarketProvisionOutputDTOV1 {
   readonly quote_currency_meta: CurrencyMeta | null;
 }
 
+export interface SMSConfigDTOV1 {
+  sms_config_uuid: string;
+  sms_type: SMSType;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+  template_name: string | null;
+  message: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface NotificationMeta {
+  category_type: CategoryType;
+}
+
 export interface NotificationConfigOutputDTOV1 {
   notification_config_uuid: string;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   notification_type: NotificationType;
   sms_config_uuid: string | null;
+  sms_config?: SMSConfigDTOV1 | null;
   email_config_uuid: string | null;
   web_push_config_uuid: string | null;
   app_push_config_uuid: string | null;
@@ -1211,6 +1263,7 @@ export interface NotificationConfigOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  readonly notification_type_meta: NotificationMeta;
 }
 
 /**
@@ -1520,6 +1573,18 @@ export interface SearchBankAccountsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchFeaturesOutputDTOV1 {
+  items: FeatureDTO[];
+  total: number;
+}
+
+export type SearchFeaturesSortColumnsType = typeof SearchFeaturesSortColumnsType[keyof typeof SearchFeaturesSortColumnsType];
+
+
+export const SearchFeaturesSortColumnsType = {
+  created_at: 'created_at',
+} as const;
+
 export interface SearchFiatConfigsOutputDTOV1 {
   items: FiatConfigOutputDTOV1[];
   total: number;
@@ -1558,8 +1623,6 @@ export interface SearchMarketProvisionsOutputDTOV1 {
 export interface SearchNotificationConfigsOutputDTOV1 {
   items: NotificationConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SearchNotificationsOutputDTOV1 {
@@ -1671,6 +1734,24 @@ export interface SearchUserOutputDTOV1 {
   page_size: number;
 }
 
+/**
+ * Enumeration of sorting order types.
+
+This enum defines the types of sorting orders that can be applied to data,
+such as ascending or descending.
+
+Attributes:
+    ASCENDING (str): Represents sorting in ascending order.
+    DESCENDING (str): Represents sorting in descending order.
+ */
+export type SortOrderType = typeof SortOrderType[keyof typeof SortOrderType];
+
+
+export const SortOrderType = {
+  ascending: 'ascending',
+  descending: 'descending',
+} as const;
+
 export interface TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
   status_type: string;
 }
@@ -1679,16 +1760,6 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
   is_active: boolean;
 }
 
-/**
- * Visibility scope for a UI element.
- */
-export type UIElementScopeType = typeof UIElementScopeType[keyof typeof UIElementScopeType];
-
-
-export const UIElementScopeType = {
-  GLOBAL: 'GLOBAL',
-} as const;
-
 export interface UIElementOutputDTOV1 {
   ui_element_uuid: string;
   ui_component_config_uuid: string;
@@ -1696,7 +1767,6 @@ export interface UIElementOutputDTOV1 {
   file_path: string | null;
   navigate_link: string | null;
   element_order: number;
-  scope_type: UIElementScopeType;
   device_type: DeviceType;
   is_active: boolean;
   is_deleted: boolean;
@@ -1731,6 +1801,7 @@ export interface UpdateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
+  badge_type?: FeatureBadgeType | null;
   parent_uuid?: string | null;
 }
 
@@ -1834,6 +1905,7 @@ export interface UserFeatureFlagOutputDTOV1 {
   user_uuid: string;
   feature_uuid: string;
   display_type: FeatureDisplayType;
+  badge_type: FeatureBadgeType | null;
   created_at: string;
   updated_at: string;
 }
@@ -6898,10 +6970,29 @@ export type DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivate
   detail?: DeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivatePatch503Detail;
 };
 
+export type SearchFeaturesApiV1AdminFeaturesGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sort_column?: SearchFeaturesSortColumnsType;
+sort_order?: SortOrderType;
+name?: string | null;
+identifier?: string | null;
+display_types?: FeatureDisplayType[] | null;
+badge_types?: FeatureBadgeType[] | null;
+parent_uuid?: string | null;
+};
+
 /**
  * Detailed error information
  */
-export type GetAllFeaturesApiV1AdminFeaturesGet401Detail = {
+export type SearchFeaturesApiV1AdminFeaturesGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6912,14 +7003,14 @@ export type GetAllFeaturesApiV1AdminFeaturesGet401Detail = {
   http_status: number;
 };
 
-export type GetAllFeaturesApiV1AdminFeaturesGet401 = {
+export type SearchFeaturesApiV1AdminFeaturesGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet401Detail;
+  detail?: SearchFeaturesApiV1AdminFeaturesGet401Detail;
 };
 
-export type GetAllFeaturesApiV1AdminFeaturesGet422DetailItem = {
+export type SearchFeaturesApiV1AdminFeaturesGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -6928,16 +7019,16 @@ export type GetAllFeaturesApiV1AdminFeaturesGet422DetailItem = {
   value?: string;
 };
 
-export type GetAllFeaturesApiV1AdminFeaturesGet422 = {
+export type SearchFeaturesApiV1AdminFeaturesGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet422DetailItem[];
+  detail?: SearchFeaturesApiV1AdminFeaturesGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type GetAllFeaturesApiV1AdminFeaturesGet500Detail = {
+export type SearchFeaturesApiV1AdminFeaturesGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6948,17 +7039,17 @@ export type GetAllFeaturesApiV1AdminFeaturesGet500Detail = {
   http_status: number;
 };
 
-export type GetAllFeaturesApiV1AdminFeaturesGet500 = {
+export type SearchFeaturesApiV1AdminFeaturesGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet500Detail;
+  detail?: SearchFeaturesApiV1AdminFeaturesGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type GetAllFeaturesApiV1AdminFeaturesGet503Detail = {
+export type SearchFeaturesApiV1AdminFeaturesGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6969,11 +7060,11 @@ export type GetAllFeaturesApiV1AdminFeaturesGet503Detail = {
   http_status: number;
 };
 
-export type GetAllFeaturesApiV1AdminFeaturesGet503 = {
+export type SearchFeaturesApiV1AdminFeaturesGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetAllFeaturesApiV1AdminFeaturesGet503Detail;
+  detail?: SearchFeaturesApiV1AdminFeaturesGet503Detail;
 };
 
 /**
@@ -16342,7 +16433,6 @@ export const createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidEle
 
       const formData = new FormData();
 formData.append(`element_order`, bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.element_order.toString())
-formData.append(`scope_type`, bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.scope_type);
 formData.append(`device_type`, bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.device_type);
 formData.append(`color_type`, bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.color_type);
 if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.is_active !== undefined) {
@@ -16423,7 +16513,6 @@ export const updateUiElementApiV1AdminUiElementsUiElementUuidPut = (
 
       const formData = new FormData();
 formData.append(`element_order`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.element_order.toString())
-formData.append(`scope_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.scope_type);
 formData.append(`device_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type);
 formData.append(`is_active`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active.toString())
 if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.content !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.content !== null) {
@@ -17431,16 +17520,17 @@ export const useDeactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeacti
     }
 
 /**
- * @summary Get All Features
+ * @summary Search Features
  */
-export const getAllFeaturesApiV1AdminFeaturesGet = (
-
+export const searchFeaturesApiV1AdminFeaturesGet = (
+    params?: SearchFeaturesApiV1AdminFeaturesGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<FeatureOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`, method: 'GET', signal
+      return axiosInstance<SearchFeaturesOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -17448,69 +17538,69 @@ export const getAllFeaturesApiV1AdminFeaturesGet = (
 
 
 
-export const getGetAllFeaturesApiV1AdminFeaturesGetQueryKey = () => {
+export const getSearchFeaturesApiV1AdminFeaturesGetQueryKey = (params?: SearchFeaturesApiV1AdminFeaturesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features`
+    `https://beta-backoffice.devnar.surf/api/v1/admin/features`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetAllFeaturesApiV1AdminFeaturesGetQueryOptions = <TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
+export const getSearchFeaturesApiV1AdminFeaturesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503>(params?: SearchFeaturesApiV1AdminFeaturesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAllFeaturesApiV1AdminFeaturesGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getSearchFeaturesApiV1AdminFeaturesGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>> = ({ signal }) => getAllFeaturesApiV1AdminFeaturesGet(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>> = ({ signal }) => searchFeaturesApiV1AdminFeaturesGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetAllFeaturesApiV1AdminFeaturesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>>
-export type GetAllFeaturesApiV1AdminFeaturesGetQueryError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503
+export type SearchFeaturesApiV1AdminFeaturesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>>
+export type SearchFeaturesApiV1AdminFeaturesGetQueryError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503
 
 
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
+export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503>(
+ params: undefined |  SearchFeaturesApiV1AdminFeaturesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>,
+          Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>,
           TError,
-          Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>
+          Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
+export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503>(
+ params?: SearchFeaturesApiV1AdminFeaturesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>,
+          Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>,
           TError,
-          Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>
+          Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
+export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503>(
+ params?: SearchFeaturesApiV1AdminFeaturesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get All Features
+ * @summary Search Features
  */
 
-export function useGetAllFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError = GetAllFeaturesApiV1AdminFeaturesGet401 | GetAllFeaturesApiV1AdminFeaturesGet422 | GetAllFeaturesApiV1AdminFeaturesGet500 | GetAllFeaturesApiV1AdminFeaturesGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
+export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError = SearchFeaturesApiV1AdminFeaturesGet401 | SearchFeaturesApiV1AdminFeaturesGet422 | SearchFeaturesApiV1AdminFeaturesGet500 | SearchFeaturesApiV1AdminFeaturesGet503>(
+ params?: SearchFeaturesApiV1AdminFeaturesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFeaturesApiV1AdminFeaturesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetAllFeaturesApiV1AdminFeaturesGetQueryOptions(options)
+  const queryOptions = getSearchFeaturesApiV1AdminFeaturesGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

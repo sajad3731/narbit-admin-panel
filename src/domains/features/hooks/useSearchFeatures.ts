@@ -1,4 +1,4 @@
-import { useGetAllFeaturesApiV1AdminFeaturesGet } from 'src/api/generated/api';
+import { useSearchFeaturesApiV1AdminFeaturesGet } from 'src/api/generated/api';
 
 import {
   mapSearchFeatures,
@@ -6,13 +6,13 @@ import {
   type MappedSearchFeaturesInput,
 } from '../mappers/search-features.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useGetAllFeaturesApiV1AdminFeaturesGet>;
+type OriginalQueryOptions = Parameters<typeof useSearchFeaturesApiV1AdminFeaturesGet>;
 
 export const useSearchFeatures = (
   params?: MappedSearchFeaturesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetAllFeaturesApiV1AdminFeaturesGet(params ? mapSearchFeaturesInput(params) : undefined, {
+  useSearchFeaturesApiV1AdminFeaturesGet(params ? mapSearchFeaturesInput(params) : undefined, {
     query: {
       ...options?.query,
       select: ({ items, ...data }) => ({

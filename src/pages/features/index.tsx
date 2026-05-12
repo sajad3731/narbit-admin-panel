@@ -1,13 +1,14 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
 import { type FC, useState } from 'react';
+import { CirclePlus } from 'lucide-react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
+import { Paper, Stack, Table, Button, TableBody, Typography } from '@mui/material';
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
@@ -27,6 +28,7 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
+import { CreateFeatureModal } from './components/modal';
 import { SearchForm } from './components/table/search-form';
 import { FeaturesTableRow } from './components/table/features-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
@@ -35,11 +37,12 @@ import { getFormSchema, defaultValues, type FormValues } from './components/tabl
 
 const Features: FC = () => {
   // =============== STATES =============== //
-  const [selectedModal, setSelectedModal] = useState<MappedSearchNotificationConfigs | null>(null);
+  const [createModalStatus, setCreateModalStatus] = useState<boolean>(false);
+  // const [selectedModal, setSelectedModal] = useState<MappedSearchFeatures | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({ defaultOrderBy: 'createdAt' });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -72,15 +75,15 @@ const Features: FC = () => {
   const rows = data?.rows ?? [];
   const isLoading = isPending || isFetching;
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchFeatures>[] = [
     { label: t('row') },
-    { label: t('feature-id'), id: 'feature-id' },
-    { label: t('feature-name'), id: 'feature-name' },
-    { label: t('description'), id: 'description' },
-    { label: t('default-status'), id: 'default-status' },
-    { label: t('default-tag'), id: 'default-tag' },
+    { label: t('feature-id'), id: 'id' },
+    { label: t('feature-name'), id: 'name' },
+    { label: t('description') },
+    { label: t('default-status'), id: 'displayType' },
+    { label: t('default-tag'), id: 'badge' },
     { label: t('parent'), id: 'parent' },
-    { label: t('created-by'), id: 'created-by' },
+    { label: t('created-by') },
     { label: t('action') },
   ];
 
@@ -89,6 +92,15 @@ const Features: FC = () => {
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
         {/* جدول */}
         <Typography variant="h4">{t('features')}</Typography>
+        <Button
+          variant="outlined"
+          startIcon={<CirclePlus strokeWidth={1} size={16} />}
+          onClick={() => {
+            setCreateModalStatus(true);
+          }}
+        >
+          {t('create-new-feature')}
+        </Button>
       </Stack>
       <Paper className="ss02">
         <Form methods={methods}>
@@ -103,7 +115,7 @@ const Features: FC = () => {
               headCells={TABLE_HEAD}
               rowCount={rows.length}
               numSelected={table.selected.length}
-              onSort={table.onSort}
+              onSort={() => table.onSort('createdAt')}
             />
             <TableBody>
               {isLoading ? (
@@ -115,9 +127,9 @@ const Features: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onRowAction={() => {
-                        setSelectedModal(row);
-                      }}
+                      // onRowAction={() => {
+                      //   setSelectedModal(row);
+                      // }}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -137,11 +149,11 @@ const Features: FC = () => {
       </Paper>
 
       {/* مدال‌ها */}
-      {/* <CreateFeaturesModal
-        open={Boolean(selectedModal)}
-        onClose={() => setSelectedModal(null)}
-        notificationConfigId={selectedModal?.id}
-      /> */}
+      <CreateFeatureModal
+        open={createModalStatus}
+        onClose={() => setCreateModalStatus(false)}
+        // notificationConfigId={selectedModal?.id}
+      />
     </Stack>
   );
 };

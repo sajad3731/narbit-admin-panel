@@ -14,9 +14,9 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { formSchema, defaultValues, type FormSchema } from './schema';
 
-interface CreateFeatureProps extends DialogProps {}
+interface CreateFeatureModalProps extends DialogProps {}
 
-export const CreateFeature: FC<CreateFeatureProps> = ({ ...props }) => {
+export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ ...props }) => {
   const { t } = useTranslate('common');
 
   const methods = useForm<FormSchema>({

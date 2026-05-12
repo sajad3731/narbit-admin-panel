@@ -1,4 +1,5 @@
 import type { SortDirection } from '@mui/material';
+import type { SortOrderType } from 'src/api/generated/api';
 import type { EnhancedSortOrder } from 'src/types/table.types';
 
 /**
@@ -9,14 +10,15 @@ import type { EnhancedSortOrder } from 'src/types/table.types';
  * Default value = ""
  */
 export const sortOrderCorrection = (
-  order: SortDirection | 'asc' | 'desc' | undefined | string | null
-): EnhancedSortOrder | string => {
+  order: SortDirection | 'asc' | 'desc' | undefined | string | null,
+  toLowerCase?: boolean
+): EnhancedSortOrder | SortOrderType | string => {
   if (!order) return '';
 
   if (order === 'asc') {
-    return 'ASCENDING';
+    return toLowerCase ? 'ASCENDING'.toLowerCase() : 'ASCENDING';
   } else if (order === 'desc') {
-    return 'DESCENDING';
+    return toLowerCase ? 'DESCENDING'.toLowerCase() : 'DESCENDING';
   } else {
     throw new Error(
       `Invalid sort order: ${order}. Sort order most be of type "SortDirection" (= 'asc' | 'desc'). (sortOrderEnhancer)`

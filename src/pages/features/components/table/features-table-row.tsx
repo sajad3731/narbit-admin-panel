@@ -1,12 +1,14 @@
 import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
 import { X, SquarePen, CheckCircle2 } from 'lucide-react';
 
 import { Chip, Stack, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+
+import { useAuthContext } from 'src/auth/context/use-auth-context';
 
 // ----------------------------------------------------------------------
 
@@ -52,7 +54,7 @@ const StatusChip: FC<StatusChip> = ({ status, onlyIcon = false }) => {
 
 type FeaturesTableRowProps = {
   rowNumber: number;
-  row: MappedSearchNotificationConfigs;
+  row: MappedSearchFeatures;
   selected?: boolean;
   onRowAction?: () => void;
 };
@@ -65,6 +67,8 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
+  const { user: admin } = useAuthContext();
+
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* ردیف */}
@@ -73,11 +77,15 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       </TableCell>
       {/* آیدی فیچر */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap />
+        <Typography variant="body2" noWrap>
+          {row.id}
+        </Typography>
       </TableCell>
       {/* نام فیچر */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr" />
+        <Typography variant="body2" dir="ltr">
+          {row.name}
+        </Typography>
       </TableCell>
       {/* توضیحات */}
       <TableCell align="left">
@@ -85,19 +93,25 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       </TableCell>
       {/* وضعیت پیشفرض */}
       <TableCell align="center">
-        <StatusChip status={row.shouldPersist} />
+        {row.displayType}
+        {/* <StatusChip status={row.displayType} /> */}
       </TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
-        <Chip label="" color="black" variant="soft" />
+        {row.badge}
+        {/* <Chip label="" color="black" variant="soft" /> */}
       </TableCell>
       {/* والد */}
       <TableCell align="center">
-        <Typography variant="body2" dir="ltr" />
+        <Typography variant="body2" dir="ltr">
+          {row.parent?.name}
+        </Typography>
       </TableCell>
       {/* ساخته شده توسط */}
-      <TableCell align="center">
-        <Typography variant="body2" dir="ltr" />
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr">
+          {row.createdByAdmin ? admin?.name : t('user')}
+        </Typography>
       </TableCell>
       {/* عملیات */}
       <TableCell align="center">
