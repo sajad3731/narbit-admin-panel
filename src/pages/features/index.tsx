@@ -38,11 +38,11 @@ import { getFormSchema, defaultValues, type FormValues } from './components/tabl
 const Features: FC = () => {
   // =============== STATES =============== //
   const [createModalStatus, setCreateModalStatus] = useState<boolean>(false);
-  // const [selectedModal, setSelectedModal] = useState<MappedSearchFeatures | null>(null);
+  const [selectedModal, setSelectedModal] = useState<MappedSearchFeatures | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable({ defaultOrderBy: 'createdAt' });
+  const table = useTable({ defaultOrderBy: 'createdAt', defaultOrder: 'desc' });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -126,9 +126,9 @@ const Features: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      // onRowAction={() => {
-                      //   setSelectedModal(row);
-                      // }}
+                      onRowAction={() => {
+                        setSelectedModal(row);
+                      }}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -149,9 +149,12 @@ const Features: FC = () => {
 
       {/* مدال‌ها */}
       <CreateFeatureModal
-        open={createModalStatus}
-        onClose={() => setCreateModalStatus(false)}
-        // notificationConfigId={selectedModal?.id}
+        open={Boolean(createModalStatus || selectedModal)}
+        onClose={() => {
+          setCreateModalStatus(false);
+          setSelectedModal(null);
+        }}
+        featureId={selectedModal?.id}
       />
     </Stack>
   );

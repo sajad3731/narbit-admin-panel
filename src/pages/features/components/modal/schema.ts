@@ -1,11 +1,10 @@
 import type { TranslateFn } from 'src/types/schema.types';
-import type { MappedCreateFeatureInput } from 'src/domains/features/mappers/create-feature.mapper';
 
 import z from 'zod';
 
-import { FeatureDisplayType } from 'src/api/generated/api';
+import { FeatureBadgeType, FeatureDisplayType } from 'src/api/generated/api';
 
-import { schemaUtils } from 'src/components/hook-form';
+import { schemaUtils, optionalField } from 'src/components/hook-form';
 
 export const formSchema = (t: TranslateFn) =>
   z.object({
@@ -13,13 +12,15 @@ export const formSchema = (t: TranslateFn) =>
     identifier: z.string().min(3),
     displayType: schemaUtils.enum(FeatureDisplayType),
     parentId: z.string().nullable().optional(),
+    badge: optionalField(schemaUtils.enum(FeatureBadgeType)).optional(),
   });
 
 export type FormSchema = z.infer<ReturnType<typeof formSchema>>;
 
-export const defaultValues: MappedCreateFeatureInput = {
+export const defaultValues: FormSchema = {
   name: '',
   identifier: '',
   displayType: '' as any,
   parentId: '',
+  badge: undefined,
 };

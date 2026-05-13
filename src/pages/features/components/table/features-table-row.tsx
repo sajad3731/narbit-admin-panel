@@ -1,54 +1,14 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
+import type { FeatureDisplayType } from 'src/api/generated/api';
 import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
-import { X, SquarePen, CheckCircle2 } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 
 import { Chip, Stack, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
-
-// ----------------------------------------------------------------------
-
-interface StatusChip {
-  status: boolean;
-  onlyIcon?: boolean;
-}
-
-const StatusChip: FC<StatusChip> = ({ status, onlyIcon = false }) => {
-  const { t } = useTranslate();
-
-  const label: ChipProps['label'] = status ? t('active') : t('not-active');
-  const color: ChipProps['color'] = status ? 'success' : 'error';
-  const icon: ChipProps['icon'] = status ? <CheckCircle2 size={16} /> : <X size={16} />;
-
-  if (onlyIcon) {
-    return (
-      <Chip
-        component="div"
-        variant="soft"
-        color={color}
-        icon={icon}
-        slotProps={{
-          label: {
-            sx: {
-              display: 'none',
-            },
-          },
-        }}
-        sx={{
-          width: 34,
-          height: 24,
-          pr: 1.3,
-        }}
-      />
-    );
-  } else {
-    return <Chip component="div" variant="soft" label={label} color={color} />;
-  }
-};
 
 // ----------------------------------------------------------------------
 
@@ -69,6 +29,13 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
 
   const { user: admin } = useAuthContext();
 
+  const displayTypeMapper: Record<FeatureDisplayType, any> = {
+    COMING_SOON: <Chip label={t(`feature-display-types.COMING_SOON`)} color="info" />,
+    DISABLE: <Chip label={t(`feature-display-types.DISABLE`)} color="error" />,
+    HIDDEN: <Chip label={t(`feature-display-types.HIDDEN`)} color="black" />,
+    SHOW: <Chip label={t(`feature-display-types.SHOW`)} color="success" />,
+  };
+
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* ردیف */}
@@ -78,7 +45,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       {/* آیدی فیچر */}
       <TableCell align="left">
         <Typography variant="body2" noWrap>
-          {row.id}
+          {row.identifier}
         </Typography>
       </TableCell>
       {/* نام فیچر */}
@@ -89,22 +56,20 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       </TableCell>
       {/* توضیحات */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr" />
+        <Typography variant="body2" dir="ltr">
+          {t('unknown')}
+        </Typography>
       </TableCell>
       {/* وضعیت پیشفرض */}
-      <TableCell align="center">
-        {row.displayType}
-        {/* <StatusChip status={row.displayType} /> */}
-      </TableCell>
+      <TableCell align="center">{displayTypeMapper[row.displayType]}</TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
-        {row.badge}
-        {/* <Chip label="" color="black" variant="soft" /> */}
+        <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
       </TableCell>
       {/* والد */}
       <TableCell align="center">
         <Typography variant="body2" dir="ltr">
-          {row.parent?.name}
+          {row.parent?.name || '-'}
         </Typography>
       </TableCell>
       {/* ساخته شده توسط */}
