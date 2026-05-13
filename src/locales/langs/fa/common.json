@@ -206,6 +206,7 @@
   "banner-link": "لینک بنر",
   "priority": "اولویت",
   "enable-banner": "فعال‌ کردن بنر",
+  "banner-pages": "صفحات بنرها",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
