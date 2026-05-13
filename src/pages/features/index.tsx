@@ -1,6 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
-import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
+import type {
+  MappedSearchFeatures,
+  MappedSearchFeaturesInput,
+} from 'src/domains/features/mappers/search-features.mapper';
 
 import { type FC, useState } from 'react';
 import { CirclePlus } from 'lucide-react';
@@ -15,7 +17,7 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { kycSearchConfig } from 'src/configs/search-configs';
+import { featuresSearchConfig } from 'src/configs/search-configs';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
 
 import { Scrollbar } from 'src/components/scrollbar';
@@ -52,15 +54,14 @@ const Features: FC = () => {
   });
 
   const badges = useWatch({ control: methods.control, name: 'badges' });
-  // const statuses = useWatch({ control: methods.control, name: 'statuses' });
   const displayTypes = useWatch({ control: methods.control, name: 'displayTypes' });
   const search = useWatch({ control: methods.control, name: 'search' });
 
   const debouncedSearch = useDebounce(search!, 1000);
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
+  const detectedSearch = useSearchDetector<keyof MappedSearchFeaturesInput>(
     debouncedSearch,
-    kycSearchConfig
+    featuresSearchConfig
   );
 
   const { data, isPending, isFetching } = useSearchFeatures(
@@ -126,9 +127,7 @@ const Features: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onRowAction={() => {
-                        setSelectedModal(row);
-                      }}
+                      onEditAction={() => setSelectedModal(row)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />

@@ -1,16 +1,5 @@
-export type SearchFieldType =
-  | 'nationalCode'
-  | 'phone'
-  | 'email'
-  | 'text'
-  | 'number'
-  | 'bankName'
-  | 'accountNumber'
-  | 'sheba'
-  | 'cardNumber';
-
 export interface SearchFieldConfig<TApiKey extends string = string> {
-  type: SearchFieldType;
+  type?: string;
   regex: RegExp;
   apiKey: TApiKey;
   priority?: number;
@@ -18,7 +7,7 @@ export interface SearchFieldConfig<TApiKey extends string = string> {
 
 export interface SearchConfig<TApiKey extends string = string> {
   fields: SearchFieldConfig<TApiKey>[];
-  defaultField?: TApiKey; // اختیاری شد
+  defaultField?: TApiKey;
 }
 
 /**

@@ -10,20 +10,20 @@ import { useTranslate } from 'src/locales';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
 
-// ----------------------------------------------------------------------
+// ---------------------------------------------------------------------- //
 
 type FeaturesTableRowProps = {
   rowNumber: number;
   row: MappedSearchFeatures;
   selected?: boolean;
-  onRowAction?: () => void;
+  onEditAction?: () => void;
 };
 
 export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
   rowNumber,
   row,
   selected,
-  onRowAction,
+  onEditAction,
 }) => {
   const { t } = useTranslate('common');
 
@@ -37,7 +37,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
   };
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1}>
       {/* ردیف */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
@@ -82,7 +82,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       <TableCell align="center">
         <Stack direction="row" alignItems="center" justifyContent="center">
           <Tooltip title={t('edit-notification')}>
-            <IconButton onClick={onRowAction}>
+            <IconButton onClick={onEditAction}>
               <SquarePen />
             </IconButton>
           </Tooltip>
