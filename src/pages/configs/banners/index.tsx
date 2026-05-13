@@ -1,12 +1,13 @@
 import { type FC, useState } from 'react';
 
-import { Grid, Paper, Stack, Select, MenuItem, Typography } from '@mui/material';
+import { Grid, Paper, Stack, Select, MenuItem, Typography, CircularProgress } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { BANNER_STATUS } from 'src/constants/selects';
-import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { useSearchUiComponents } from 'src/domains/ui-components/hooks/useSearchUiComponents';
 
 import { BannerCard } from './components/banner-card';
 
@@ -14,36 +15,66 @@ import { BannerCard } from './components/banner-card';
 
 const Banners: FC = () => {
   // =============== STATES =============== //
-  const [bannerStatus, setBannerStatus] = useState<(typeof BANNER_STATUS)[0]['value']>('all');
+  const [bannerStatus, setBannerStatus] = useState<(typeof BANNER_STATUS)[0]['value'] | 'all'>(
+    'all'
+  );
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
+  const { push } = useRouter();
 
-  const { data, isPending, isFetching } = useSearchFeatures(cleanEmptyParams({}));
+  // =============== API CALL =============== //
+  const { data, isFetching } = useSearchUiComponents({
+    isActive: bannerStatus === 'all' ? null : bannerStatus ? true : false,
+    uiComponentType: null,
+  });
+
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Typography variant="h4">{t('banner-pages')}</Typography>
-      <Paper className="ss02">
+      <Paper className="ss02" sx={{ p: 3, position: 'relative', minHeight: '' }}>
+        {isFetching && (
+          <Stack
+            sx={{
+              position: 'absolute',
+              width: '100%',
+              height: '100%',
+              inset: 0,
+              backdropFilter: 'blur(2px)',
+              zIndex: 10,
+            }}
+            alignItems="center"
+            justifyContent="center"
+          >
+            <CircularProgress />
+          </Stack>
+        )}
         <Select
-          sx={{ mb: 2 }}
+          sx={{ mb: 2, width: { xs: '100%', sm: 218 } }}
           value={bannerStatus}
           onChange={(e, newValue) => {
             setBannerStatus(newValue as typeof bannerStatus);
           }}
+          defaultValue={t('all')}
         >
+          <MenuItem value="all">{t('all')}</MenuItem>
           {BANNER_STATUS.map(({ value, label }) => (
             <MenuItem value={value}>{t(label)}</MenuItem>
           ))}
         </Select>
-        <Grid container>
-          <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-            <BannerCard />
-          </Grid>
+        <Grid container spacing={2}>
+          {rows.map(({ type, id, isActive }) => (
+            <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+              <BannerCard
+                label={t(`ui-components.${type}`) || '-'}
+                status={isActive ? 'enable' : 'disable'}
+                onClick={() => push(paths.configs.banners.details.replace(':id', id))}
+              />
+            </Grid>
+          ))}
         </Grid>
-        {/* ================= */}
       </Paper>
     </Stack>
   );

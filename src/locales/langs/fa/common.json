@@ -325,5 +325,21 @@
   "feature-badges": {
     "NEW": "جدید",
     "COMING_SOON": "به زودی"
+  },
+  "ui-components": {
+    "REGISTER_HEADER": "سربرگ ثبت نام",
+    "LOGIN_HEADER": "سربرگ ورود",
+    "DASHBOARD_HEADER": "سربرگ داشبورد",
+    "SPLASH": "اسپلش",
+    "REGISTER": "ثبت نام",
+    "LOGIN": "ورود",
+    "DASHBOARD": "داشبورد",
+    "MAIN_PAGE": "صفحه اصلی",
+    "WALLET": "کیف پول",
+    "BLOG": "وبلاگ",
+    "REFERRAL": "ارجاع",
+    "DEPOSIT": "واریز",
+    "WITHDRAW": "برداشت",
+    "MARKETS": "بازارها"
   }
 }
