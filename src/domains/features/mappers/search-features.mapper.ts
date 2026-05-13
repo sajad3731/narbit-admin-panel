@@ -15,7 +15,6 @@ import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils'
 const searchFeaturesSortMapper: Partial<
   Record<Partial<keyof MappedSearchFeatures>, Partial<SearchFeaturesSortColumnsType>>
 > = {
-  // createdAt: 'created_at',
   createdAt: 'created_at',
 };
 
@@ -25,7 +24,6 @@ export interface MappedSearchFeaturesInput {
   page?: number;
   rowsPerPage?: number;
   orderBy?: keyof MappedSearchFeatures;
-  // orderBy?: SearchFeaturesSortColumnsType;
   order?: SortDirection;
   name?: string | null;
   identifier?: string | null;
