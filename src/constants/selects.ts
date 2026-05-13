@@ -78,3 +78,12 @@ export const FEATURE_BADGE: {
   { value: 'NEW', label: 'feature-badges.NEW' },
   { value: 'COMING_SOON', label: 'feature-badges.COMING_SOON' },
 ];
+
+export const BANNER_STATUS: {
+  value: 'enable' | 'disable' | 'all';
+  label: string;
+}[] = [
+  { value: 'all', label: 'all' },
+  { value: 'enable', label: 'active' },
+  { value: 'disable', label: 'not-active' },
+];
