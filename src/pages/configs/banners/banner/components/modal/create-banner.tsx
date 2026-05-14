@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
 
 import {
+  Stack,
   Dialog,
   Button,
   IconButton,
@@ -20,24 +21,29 @@ import { Field } from 'src/components/hook-form';
 
 interface CreateBannerModalProps extends DialogProps {
   itemsCount?: number;
+  onSubmit?: () => void;
 }
 
 export const CreateBannerModal: FC<CreateBannerModalProps> = ({
-  itemsCount = 0,
+  itemsCount = 1,
+  onSubmit,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
 
-  const { control, reset } = useFormContext<FormValues>();
+  const { reset } = useFormContext<FormValues>();
 
   const closeForm = () => {
     if (!dialogProps.onClose) return;
     dialogProps.onClose({}, 'escapeKeyDown');
+    reset();
   };
 
-  const onSubmit = () => {
-    closeForm();
-    reset();
+  const submitHandler = () => {
+    if (!dialogProps.onClose) return;
+    dialogProps.onClose({}, 'escapeKeyDown');
+    if (!onSubmit) return;
+    onSubmit();
   };
 
   return (
@@ -50,43 +56,32 @@ export const CreateBannerModal: FC<CreateBannerModalProps> = ({
           pb: 2,
         }}
       >
-        {t('edit-notification')}
+        {t('create-new-banner')}
         <IconButton onClick={closeForm} size="small" edge="end">
           <X />
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        <Field.Text name="title" label={t('banner-name')} />
-        <Field.Text name="link" label={t('banner-link')} />
-        <Field.Select
-          name="order"
-          label={t('priority')}
-          slotProps={{
-            select: { native: true },
-          }}
-          required
-        >
-          <option value="parent" style={{ display: 'none' }} />
-          {[...Array(itemsCount)].map((_item, index) => {
-            const showIndex = index + 1;
-            return (
-              <option key={`banner order select - ${showIndex}`} value={showIndex}>
-                {showIndex}
-              </option>
-            );
-          })}
-        </Field.Select>
+        <Stack direction="column" gap={3} pt={2}>
+          <Field.Text name="title" label={t('banner-name')} />
+          <Field.Text name="link" label={t('banner-link')} />
+          <Field.Select name="order" label={t('priority')} required>
+            {[...Array(itemsCount)].map((_item, index) => {
+              const showIndex = index + 1;
+              return (
+                <option key={`banner order select - ${showIndex}`} value={showIndex}>
+                  {showIndex}
+                </option>
+              );
+            })}
+          </Field.Select>
+        </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={closeForm} variant="outlined" color="inherit">
           {t('cancel')}
         </Button>
-        <Button
-          // onClick={handleSubmit}
-          // loading={submitLoading}
-          variant="contained"
-          onClick={onSubmit}
-        >
+        <Button variant="contained" onClick={submitHandler}>
           {t('confirm')}
         </Button>
       </DialogActions>

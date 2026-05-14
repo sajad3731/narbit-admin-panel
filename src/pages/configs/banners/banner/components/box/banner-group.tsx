@@ -49,6 +49,7 @@ export const BannerGroup: FC<BannerGroupProps> = ({
         alignItems="center"
         justifyContent="space-between"
         mb={2}
+        gap={2}
       >
         <Stack direction="row" gap={1} alignItems="center">
           <Typography variant="subtitle1">{title || t('unknown')}</Typography>
