@@ -532,13 +532,14 @@ export interface BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPat
 }
 
 export interface BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost {
-  element_order: number;
+  title?: string | null;
+  alt_text?: string | null;
+  link?: string | null;
+  file?: Blob | null;
+  order: number;
   device_type: string;
   color_type: string;
   is_active?: boolean;
-  content?: string | null;
-  navigate_link?: string | null;
-  file?: Blob | null;
 }
 
 export interface BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost {
@@ -547,11 +548,13 @@ export interface BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost
 }
 
 export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
-  element_order: number;
-  device_type: string;
-  is_active: boolean;
-  content?: string | null;
-  navigate_link?: string | null;
+  order?: number | null;
+  device_type?: string | null;
+  color_type?: string | null;
+  is_active?: boolean | null;
+  title?: string | null;
+  alt_text?: string | null;
+  link?: string | null;
   file?: Blob | null;
 }
 
@@ -576,6 +579,16 @@ export const CategoryType = {
   NEWS: 'NEWS',
   GENERAL: 'GENERAL',
   SECURITY: 'SECURITY',
+} as const;
+
+/**
+ * Target device for a UI element.
+ */
+export type ColorType = (typeof ColorType)[keyof typeof ColorType];
+
+export const ColorType = {
+  DARK: 'DARK',
+  LIGHT: 'LIGHT',
 } as const;
 
 export interface CreateAccountRestInputDTOV1 {
@@ -1742,17 +1755,19 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
 export interface UIElementOutputDTOV1 {
   ui_element_uuid: string;
   ui_component_config_uuid: string;
-  content: string | null;
-  file_path: string | null;
-  navigate_link: string | null;
-  element_order: number;
+  title: string;
+  alt_text?: string | null;
+  file_path?: string | null;
+  link?: string | null;
+  order: number;
   device_type: DeviceType;
+  color_type: ColorType;
   is_active: boolean;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
-  created_by_admin: string | null;
-  updated_by_admin: string | null;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
   readonly file_url: string | null;
 }
 
@@ -5610,7 +5625,8 @@ export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfig
 
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams = {
   include_deleted?: boolean;
-  device_type?: string | null;
+  device_type?: DeviceType | null;
+  color_type?: ColorType | null;
 };
 
 /**
@@ -19171,9 +19187,50 @@ export const createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidEle
   signal?: AbortSignal
 ) => {
   const formData = new FormData();
+  if (
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.title !==
+      undefined &&
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.title !== null
+  ) {
+    formData.append(
+      `title`,
+      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.title
+    );
+  }
+  if (
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.alt_text !==
+      undefined &&
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.alt_text !==
+      null
+  ) {
+    formData.append(
+      `alt_text`,
+      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.alt_text
+    );
+  }
+  if (
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.link !==
+      undefined &&
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.link !== null
+  ) {
+    formData.append(
+      `link`,
+      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.link
+    );
+  }
+  if (
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file !==
+      undefined &&
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file !== null
+  ) {
+    formData.append(
+      `file`,
+      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file
+    );
+  }
   formData.append(
-    `element_order`,
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.element_order.toString()
+    `order`,
+    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.order.toString()
   );
   formData.append(
     `device_type`,
@@ -19190,38 +19247,6 @@ export const createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidEle
     formData.append(
       `is_active`,
       bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.is_active.toString()
-    );
-  }
-  if (
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.content !==
-      undefined &&
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.content !==
-      null
-  ) {
-    formData.append(
-      `content`,
-      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.content
-    );
-  }
-  if (
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.navigate_link !==
-      undefined &&
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.navigate_link !==
-      null
-  ) {
-    formData.append(
-      `navigate_link`,
-      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.navigate_link
-    );
-  }
-  if (
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file !==
-      undefined &&
-    bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file !== null
-  ) {
-    formData.append(
-      `file`,
-      bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost.file
     );
   }
 
@@ -19371,32 +19396,59 @@ export const updateUiElementApiV1AdminUiElementsUiElementUuidPut = (
   signal?: AbortSignal
 ) => {
   const formData = new FormData();
-  formData.append(
-    `element_order`,
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.element_order.toString()
-  );
-  formData.append(
-    `device_type`,
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type
-  );
-  formData.append(
-    `is_active`,
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active.toString()
-  );
   if (
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.content !== undefined &&
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.content !== null
-  ) {
-    formData.append(`content`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.content);
-  }
-  if (
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.navigate_link !== undefined &&
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.navigate_link !== null
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== null
   ) {
     formData.append(
-      `navigate_link`,
-      bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.navigate_link
+      `order`,
+      bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order.toString()
     );
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== null
+  ) {
+    formData.append(
+      `device_type`,
+      bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type
+    );
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== null
+  ) {
+    formData.append(
+      `color_type`,
+      bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type
+    );
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== null
+  ) {
+    formData.append(
+      `is_active`,
+      bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active.toString()
+    );
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== null
+  ) {
+    formData.append(`title`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title);
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== null
+  ) {
+    formData.append(`alt_text`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text);
+  }
+  if (
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== undefined &&
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== null
+  ) {
+    formData.append(`link`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link);
   }
   if (
     bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined &&

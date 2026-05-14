@@ -1,4 +1,5 @@
 import type {
+  ColorType,
   DeviceType,
   UIElementOutputDTOV1,
   BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost,
@@ -8,13 +9,14 @@ import type {
 
 export interface MappedCreateElementInput {
   id: string;
-  order: number;
-  deviceType: string;
-  color: string;
-  isActive?: boolean;
-  content?: string | null;
+  title?: string | null;
+  alt?: string | null;
   link?: string | null;
   file?: Blob | null;
+  order: number;
+  device: string;
+  color: string;
+  isActive?: boolean;
 }
 
 export const mapCreateElementInput = (
@@ -23,13 +25,15 @@ export const mapCreateElementInput = (
   id: string;
 } => ({
   id: input.id,
-  element_order: input.order,
-  device_type: input.deviceType,
-  color_type: input.color,
-  is_active: input.isActive,
-  content: input.content,
-  navigate_link: input.link,
+  title: input.title,
+  alt_text: input.alt,
+  link: input.link,
   file: input.file,
+  order: input.order,
+  device_type: input.device,
+  color_type: input.color,
+  // !By default i set it to be disable, because there is no switch for that in the UI currently
+  is_active: input.isActive || false,
 });
 
 // ================================================================= //
@@ -37,28 +41,32 @@ export const mapCreateElementInput = (
 export interface MappedCreateElement {
   id: string;
   componentId: string;
-  content: string | null;
-  filePath: string | null;
-  link: string | null;
+  title: string;
+  alt?: string | null;
+  filePath?: string | null;
+  link?: string | null;
   order: number;
-  deviceType: DeviceType;
+  device: DeviceType;
+  color: ColorType;
   isActive: boolean;
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
-  createdByAdmin: string | null;
-  updatedByAdmin: string | null;
-  fileUrl: string | null;
+  createdByAdmin?: string | null;
+  updatedByAdmin?: string | null;
+  readonly fileUrl: string | null;
 }
 
 export const mapCreateElement = (element: UIElementOutputDTOV1): MappedCreateElement => ({
   id: element.ui_element_uuid,
   componentId: element.ui_component_config_uuid,
-  content: element.content,
+  title: element.title,
+  alt: element.alt_text,
   filePath: element.file_path,
-  link: element.navigate_link,
-  order: element.element_order,
-  deviceType: element.device_type,
+  link: element.link,
+  order: element.order,
+  device: element.device_type,
+  color: element.color_type,
   isActive: element.is_active,
   isDeleted: element.is_deleted,
   createdAt: element.created_at,

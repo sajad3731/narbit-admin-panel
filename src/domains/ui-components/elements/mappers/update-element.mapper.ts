@@ -4,10 +4,12 @@ import type { BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut } from 'sr
 
 export interface MappedUpdateElementInput {
   id: string;
-  order: number;
-  deviceType: string;
-  isActive: boolean;
-  content?: string | null;
+  order?: number | null;
+  device?: string | null;
+  color?: string | null;
+  isActive?: boolean | null;
+  title?: string | null;
+  alt?: string | null;
   link?: string | null;
   file?: Blob | null;
 }
@@ -18,10 +20,12 @@ export const mapUpdateElementInput = (
   id: string;
 } => ({
   id: input.id,
-  element_order: input.order,
-  device_type: input.deviceType,
+  order: input.order,
+  device_type: input.device,
+  color_type: input.color,
   is_active: input.isActive,
-  content: input.content,
-  navigate_link: input.link,
+  title: input.title,
+  alt_text: input.alt,
+  link: input.link,
   file: input.file,
 });
