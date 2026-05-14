@@ -4,7 +4,7 @@ import {
   mapSearchUiComponents,
   mapSearchUiComponentsInput,
   type MappedSearchUiComponentsInput,
-} from '../mappers/search-ui-components-mapper';
+} from '../mappers/search-components.mapper';
 
 type OriginalQueryOptions = Parameters<
   typeof useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet

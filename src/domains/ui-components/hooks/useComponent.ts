@@ -1,6 +1,6 @@
 import { useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet } from 'src/api/generated/api';
 
-import { mapUiComponent } from '../mappers/ui-component.mapper';
+import { mapUiComponent } from '../mappers/component.mapper';
 
 type OriginalQueryOptions = Parameters<
   typeof useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet

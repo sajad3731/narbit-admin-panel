@@ -7,7 +7,7 @@ import { useRouter } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 import { BANNER_STATUS } from 'src/constants/selects';
-import { useSearchUiComponents } from 'src/domains/ui-components/hooks/useSearchUiComponents';
+import { useSearchUiComponents } from 'src/domains/ui-components/hooks/useSearchComponents';
 
 import { BannerCard } from './components/banner-card';
 
