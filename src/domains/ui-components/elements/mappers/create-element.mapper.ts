@@ -29,7 +29,7 @@ export const mapCreateElementInput = (
   alt_text: input.alt,
   link: input.link,
   file: input.file,
-  order: input.order,
+  order: Number(input.order),
   device_type: input.device,
   color_type: input.color,
   // !By default i set it to be disable, because there is no switch for that in the UI currently

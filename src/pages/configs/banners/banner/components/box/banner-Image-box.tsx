@@ -14,7 +14,9 @@ interface BannerImageBoxProps {
   device: DeviceType;
   alt?: string | null;
   filePath?: string | null;
+  fileUrl?: string | null;
   onClick?: MouseEventHandler<HTMLDivElement>;
+  onEdit?: MouseEventHandler<HTMLButtonElement>;
 }
 
 export const BannerImageBox: FC<BannerImageBoxProps> = ({
@@ -22,14 +24,15 @@ export const BannerImageBox: FC<BannerImageBoxProps> = ({
   device,
   alt,
   filePath,
+  fileUrl,
   onClick,
+  onEdit,
 }) => {
   const { t } = useTranslate();
 
   return (
     <Box
       p={3}
-      onClick={onClick}
       sx={{
         borderRadius: 2,
         p: 2,
@@ -52,18 +55,22 @@ export const BannerImageBox: FC<BannerImageBoxProps> = ({
           />
         </Stack>
         <Stack direction="row" alignItems="center">
-          <IconButton size="small">
-            <SquarePen size={16} />
-          </IconButton>
+          {onEdit && (
+            <IconButton size="small" onClick={onEdit}>
+              <SquarePen size={16} />
+            </IconButton>
+          )}
           <Typography variant="caption" sx={{ direction: 'rtl' }}>
             alt: {alt ? alt : ''}
           </Typography>
         </Stack>
       </Stack>
       <UploadBoxPlaceholder
-        onClick={() => {}}
+        fileUrl={fileUrl}
+        onClick={onClick}
         sx={{
           my: 1,
+          cursor: onClick ? 'pointer' : 'default',
         }}
       />
       <Stack direction="row" justifyContent="end">

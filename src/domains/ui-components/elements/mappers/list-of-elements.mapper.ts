@@ -49,6 +49,13 @@ type GroupedElement = {
   items: MappedSearchUiElements[];
 };
 
+export const BANNER_GROUP_POSITIONS = [
+  { color: 'DARK', device: 'DESKTOP' },
+  { color: 'LIGHT', device: 'DESKTOP' },
+  { color: 'DARK', device: 'MOBILE' },
+  { color: 'LIGHT', device: 'MOBILE' },
+] as const;
+
 export const elementsGrouper = (elements: MappedSearchUiElements[]): GroupedElement[] => {
   const grouped = new Map<string, MappedSearchUiElements[]>();
 
@@ -61,26 +68,20 @@ export const elementsGrouper = (elements: MappedSearchUiElements[]): GroupedElem
     grouped.get(key)!.push(item);
   });
 
-  // فقط گروه‌های چهارتایی
-  const validGroups = Array.from(grouped.entries()).filter(([_, group]) => group.length === 4);
+  const allGroups = Array.from(grouped.entries());
 
-  return validGroups.map(([key, items]) => {
-    // مرتب‌سازی items به ترتیب دلخواه
+  return allGroups.map(([key, items]) => {
+    // مرتب‌سازی items به ترتیب دلخواه طبق BANNER_GROUP_POSITIONS
     const sortedItems = items.sort((a, b) => {
-      const order = [
-        { color: 'DARK', device: 'DESKTOP' },
-        { color: 'LIGHT', device: 'DESKTOP' },
-        { color: 'DARK', device: 'MOBILE' },
-        { color: 'LIGHT', device: 'MOBILE' },
-      ];
-
-      const indexA = order.findIndex((o) => o.color === a.color && o.device === a.device);
-      const indexB = order.findIndex((o) => o.color === b.color && o.device === b.device);
-
+      const indexA = BANNER_GROUP_POSITIONS.findIndex(
+        (pos) => pos.color === a.color && pos.device === a.device
+      );
+      const indexB = BANNER_GROUP_POSITIONS.findIndex(
+        (pos) => pos.color === b.color && pos.device === b.device
+      );
       return indexA - indexB;
     });
 
-    // استخراج کلیدهای مشترک از اولین آیتم
     const first = sortedItems[0];
 
     return {
