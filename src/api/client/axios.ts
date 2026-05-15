@@ -10,9 +10,9 @@ import { CONFIG } from 'src/global-config';
 
 const _axios = axios.create({
   baseURL: `${CONFIG.serverUrl}/api/v1`,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  // headers: {
+  //   'Content-Type': 'application/json',
+  // },
 });
 
 // ----------------------------------------------------------------------
@@ -31,6 +31,12 @@ _axios.interceptors.request.use(async (config) => {
   if (keycloak.token) {
     config.headers.Authorization = `Bearer ${keycloak.token}`;
   }
+
+  // ✅ فقط برای non-FormData درخواست‌ها
+  if (!(config.data instanceof FormData)) {
+    config.headers['Content-Type'] = 'application/json';
+  }
+  // در غیر این صورت، Axios خودش Content-Type رو برای FormData تنظیم می‌کنه
 
   return config;
 });

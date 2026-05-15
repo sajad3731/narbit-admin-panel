@@ -7,9 +7,9 @@ import { Box, Chip, Stack, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { UploadBoxPlaceholder } from './upload-box-placeholder';
+import { ImagePlaceholder } from './image-placeholder';
 
-interface BannerImageBoxProps {
+interface ImageBoxProps {
   color: ColorType;
   device: DeviceType;
   alt?: string | null;
@@ -19,7 +19,7 @@ interface BannerImageBoxProps {
   onEdit?: MouseEventHandler<HTMLButtonElement>;
 }
 
-export const BannerImageBox: FC<BannerImageBoxProps> = ({
+export const ImageBox: FC<ImageBoxProps> = ({
   color,
   device,
   alt,
@@ -65,7 +65,7 @@ export const BannerImageBox: FC<BannerImageBoxProps> = ({
           </Typography>
         </Stack>
       </Stack>
-      <UploadBoxPlaceholder
+      <ImagePlaceholder
         fileUrl={fileUrl}
         onClick={onClick}
         sx={{

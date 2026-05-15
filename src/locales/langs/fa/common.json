@@ -212,6 +212,7 @@
   "notification-save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
   "notification-save-error": "ذخیره تنظیمات اعلان با خطا مواجه شد",
   "banner-group-remove-success": "گروه مورد نظر با موفقیت حذف شد",
+  "request-was-successful": "درخواست با موفقیت انجام شد",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",

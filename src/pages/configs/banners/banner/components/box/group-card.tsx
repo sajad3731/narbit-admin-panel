@@ -13,7 +13,7 @@ import {
 
 import { useTranslate } from 'src/locales';
 
-interface BannerGroupProps {
+interface GroupCardProps {
   link?: string | null;
   title?: string | null;
   onSwitch?: (newValue: boolean) => void;
@@ -23,7 +23,7 @@ interface BannerGroupProps {
   isActive?: boolean | null;
 }
 
-export const BannerGroup: FC<BannerGroupProps> = ({
+export const GroupCard: FC<GroupCardProps> = ({
   title,
   link,
   children,

@@ -7,13 +7,13 @@ import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
 
-interface UploadBoxPlaceholderProps {
+interface ImagePlaceholderProps {
   fileUrl?: string | null;
   onClick?: MouseEventHandler<HTMLDivElement>;
   sx?: SxProps<Theme>;
 }
 
-export const UploadBoxPlaceholder: FC<UploadBoxPlaceholderProps> = ({ fileUrl, onClick, sx }) => {
+export const ImagePlaceholder: FC<ImagePlaceholderProps> = ({ fileUrl, onClick, sx }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
 

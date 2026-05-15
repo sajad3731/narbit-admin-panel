@@ -38,9 +38,9 @@ import { toast } from 'src/components/snackbar';
 import { Form } from 'src/components/hook-form/form-provider';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
+import { ImageBox } from './components/box/image-box';
 import { defaultValues, getFormSchema } from './schema';
-import { BannerGroup } from './components/box/banner-group';
-import { BannerImageBox } from './components/box/banner-Image-box';
+import { GroupCard } from './components/box/group-card';
 import { CreateGroupModal } from './components/modal/create-group';
 import { CreateElementModal } from './components/modal/create-element';
 
@@ -61,6 +61,30 @@ const Banner: FC = () => {
   const { t } = useTranslate('common');
   const { id } = useParams();
 
+  // ========================= FORM ========================= //
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(getFormSchema(t)),
+    defaultValues,
+    mode: 'onChange',
+  });
+  const link = useWatch({ control: methods.control, name: 'link' });
+  const title = useWatch({ control: methods.control, name: 'title' });
+  const showGroupPlaceholder = useMemo(
+    () => Boolean((link || title) && !createGroupModal && !ids && !selectedImageId),
+    [createGroupModal, ids, link, selectedImageId, title]
+  );
+
+  // ========================= RESTART COMPONENT ========================= //
+  const restart = () => {
+    setCreateGroupModal(false);
+    setCreateElementModal(false);
+    setIds(null);
+    setSelectedImageId(null);
+    methods.reset(defaultValues);
+    // *Component activation status sync with API
+    // setIsComponentActive(false);
+  };
+
   // ========================= APIs ========================= //
   const { data: componentData, isFetching: componentDataLoading } = useUiComponent(id, {
     query: { enabled: !!id },
@@ -68,16 +92,11 @@ const Banner: FC = () => {
   const { data: elementsData, isFetching: elementsDataLoading } = useListOfElements(id, undefined, {
     query: { enabled: !!id },
   });
-  const { mutateAsync: toggleComponent, isPending: toggleComponentLoading } = useToggleComponent();
-  const { mutateAsync: createElement, isPending: createElementLoading } = useCreateElement(() => {
-    methods.reset(defaultValues);
-  });
-  const { mutateAsync: deleteElement, isPending: deleteElementLoading } = useDeleteElement();
-  const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement(() => {
-    methods.reset(defaultValues);
-    setIds(null);
-    setSelectedImageId(null);
-  });
+  const { mutateAsync: toggleComponent, isPending: toggleComponentLoading } =
+    useToggleComponent(restart);
+  const { mutateAsync: createElement, isPending: createElementLoading } = useCreateElement(restart);
+  const { mutateAsync: deleteElement, isPending: deleteElementLoading } = useDeleteElement(restart);
+  const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement(restart);
   const queryClient = useQueryClient();
   const listOfGroupedElements = elementsData?.grouped || [];
   const isLoading =
@@ -98,19 +117,6 @@ const Banner: FC = () => {
     if (!id) return;
     toggleComponent({ id, isActive: checked });
   };
-
-  // ========================= FORM ========================= //
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
-    defaultValues,
-    mode: 'onChange',
-  });
-  const link = useWatch({ control: methods.control, name: 'link' });
-  const title = useWatch({ control: methods.control, name: 'title' });
-  const showGroupPlaceholder = useMemo(
-    () => Boolean((link || title) && !createGroupModal),
-    [createGroupModal, link, title]
-  );
 
   // ========================= SUBMIT ========================= //
   const formSubmitHandler = (values: FormValues) => {
@@ -170,7 +176,7 @@ const Banner: FC = () => {
       if (failures.length > 0) {
         toast.warning(t('banner-group-partial-remove-error', { count: failures.length }));
       } else {
-        toast.success(t('banner-group-remove-success', { count: failures.length }));
+        toast.success(t('request-was-successful'));
       }
     } catch (error) {
       console.error(error);
@@ -280,7 +286,7 @@ const Banner: FC = () => {
           const normalizedItems = normalizeItems(items); // [item | undefined, item | undefined, ...]
 
           return (
-            <BannerGroup
+            <GroupCard
               key={`${rest.title || ''}_${rest.link || ''}_${rest.order}_${index}`}
               {...rest}
               onSwitch={(switchNewValue) => {
@@ -308,7 +314,7 @@ const Banner: FC = () => {
                 {normalizedItems.map((normalizedItem, idx) => (
                   <Grid key={idx} size={{ xs: 12, md: 6 }}>
                     {normalizedItem ? (
-                      <BannerImageBox
+                      <ImageBox
                         {...normalizedItem}
                         onEdit={() => {
                           imageOnClick(
@@ -320,7 +326,7 @@ const Banner: FC = () => {
                         }}
                       />
                     ) : (
-                      <BannerImageBox
+                      <ImageBox
                         onClick={() => {
                           imageOnClick(
                             BANNER_GROUP_POSITIONS[idx].color,
@@ -339,7 +345,7 @@ const Banner: FC = () => {
                   </Grid>
                 ))}
               </Grid>
-            </BannerGroup>
+            </GroupCard>
           );
         })}
       </Stack>
@@ -347,7 +353,7 @@ const Banner: FC = () => {
       <Box px={{ xs: 0, lg: 2.1 }} mt={2}>
         <Form methods={methods}>
           {showGroupPlaceholder && (
-            <BannerGroup
+            <GroupCard
               link={link}
               title={title}
               onDelete={() => {
@@ -360,35 +366,35 @@ const Banner: FC = () => {
             >
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <BannerImageBox
+                  <ImageBox
                     color="DARK"
                     device="DESKTOP"
                     onClick={() => imageOnClick('DARK', 'DESKTOP')}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <BannerImageBox
+                  <ImageBox
                     color="LIGHT"
                     device="DESKTOP"
                     onClick={() => imageOnClick('LIGHT', 'DESKTOP')}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <BannerImageBox
+                  <ImageBox
                     color="DARK"
                     device="MOBILE"
                     onClick={() => imageOnClick('DARK', 'MOBILE')}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <BannerImageBox
+                  <ImageBox
                     color="LIGHT"
                     device="MOBILE"
                     onClick={() => imageOnClick('LIGHT', 'MOBILE')}
                   />
                 </Grid>
               </Grid>
-            </BannerGroup>
+            </GroupCard>
           )}
 
           {/* ---------------------- MODALS ---------------------- */}
