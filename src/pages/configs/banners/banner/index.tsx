@@ -98,7 +98,7 @@ const Banner: FC = () => {
   const { mutateAsync: deleteElement, isPending: deleteElementLoading } = useDeleteElement(restart);
   const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement(restart);
   const queryClient = useQueryClient();
-  const listOfGroupedElements = elementsData?.grouped || [];
+  const groupList = elementsData?.grouped || [];
   const isLoading =
     elementsDataLoading ||
     toggleComponentLoading ||
@@ -136,32 +136,33 @@ const Banner: FC = () => {
     isActive?: boolean,
     isDeleting?: boolean
   ) => {
-    const newValues = isActive
-      ? {
-          isActive,
-        }
-      : values
+    const newValues =
+      typeof isActive === 'boolean'
         ? {
-            order: values.order,
-            link: values.link,
-            title: values.title,
+            isActive,
           }
-        : {};
+        : values
+          ? {
+              order: values.order,
+              link: values.link,
+              title: values.title,
+            }
+          : {};
 
     try {
       const results = await Promise.allSettled(
         isDeleting
           ? [
-              arrayOfIds[0] && updateElement({ id: arrayOfIds[0], ...newValues }),
-              arrayOfIds[1] && updateElement({ id: arrayOfIds[1], ...newValues }),
-              arrayOfIds[2] && updateElement({ id: arrayOfIds[2], ...newValues }),
-              arrayOfIds[3] && updateElement({ id: arrayOfIds[3], ...newValues }),
-            ]
-          : [
               arrayOfIds[0] && deleteElement(arrayOfIds[0]),
               arrayOfIds[1] && deleteElement(arrayOfIds[1]),
               arrayOfIds[2] && deleteElement(arrayOfIds[2]),
               arrayOfIds[3] && deleteElement(arrayOfIds[3]),
+            ]
+          : [
+              arrayOfIds[0] && updateElement({ id: arrayOfIds[0], ...newValues }),
+              arrayOfIds[1] && updateElement({ id: arrayOfIds[1], ...newValues }),
+              arrayOfIds[2] && updateElement({ id: arrayOfIds[2], ...newValues }),
+              arrayOfIds[3] && updateElement({ id: arrayOfIds[3], ...newValues }),
             ]
       );
 
@@ -282,18 +283,20 @@ const Banner: FC = () => {
             <CircularProgress />
           </Stack>
         )}
-        {listOfGroupedElements.map(({ items, ...rest }, index) => {
+        {groupList.map(({ items, ...rest }, index) => {
           const normalizedItems = normalizeItems(items); // [item | undefined, item | undefined, ...]
 
           return (
             <GroupCard
               key={`${rest.title || ''}_${rest.link || ''}_${rest.order}_${index}`}
               {...rest}
+              isActive={items[0].isActive}
               onSwitch={(switchNewValue) => {
                 updateGroupElements(
                   items.map((i) => i.id),
                   undefined,
-                  switchNewValue
+                  switchNewValue,
+                  false
                 );
               }}
               onDelete={() => {
@@ -399,6 +402,7 @@ const Banner: FC = () => {
 
           {/* ---------------------- MODALS ---------------------- */}
           <CreateGroupModal
+            itemsCount={groupList ? groupList.length + 1 : undefined}
             open={createGroupModal}
             onClose={() => {
               setCreateGroupModal(false);

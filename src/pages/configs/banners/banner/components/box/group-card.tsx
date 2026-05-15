@@ -38,8 +38,6 @@ export const GroupCard: FC<GroupCardProps> = ({
     | ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void)
     | undefined = (_event, checked) => {
     if (onSwitch) onSwitch(checked);
-    // if (!id) return;
-    // updateUiComponent({ id, isActive: checked, priority: 0 });
   };
 
   return (

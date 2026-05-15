@@ -74,7 +74,9 @@ export const ImageBox: FC<ImageBoxProps> = ({
         }}
       />
       <Stack direction="row" justifyContent="end">
-        <Typography variant="caption">{filePath ? filePath : 'Upload'}</Typography>
+        <Typography variant="caption" textOverflow="ellipsis" maxWidth="100%" noWrap>
+          {filePath ? filePath : 'Upload'}
+        </Typography>
       </Stack>
     </Box>
   );
