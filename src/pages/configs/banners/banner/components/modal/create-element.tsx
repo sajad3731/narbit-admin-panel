@@ -32,7 +32,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const { control } = useFormContext<FormValues>();
+  const { control, setValue } = useFormContext<FormValues>();
 
   const file = useWatch({ control, name: 'file' });
 
@@ -64,7 +64,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
       </DialogTitle>
       <DialogContent>
         <Stack direction="column" gap={3} pt={2}>
-          <Field.Upload name="file" />
+          <Field.Upload name="file" onRemove={() => setValue('file', undefined)} />
           <Typography variant="caption" color="action.active" textAlign="right">
             {file?.name}
           </Typography>

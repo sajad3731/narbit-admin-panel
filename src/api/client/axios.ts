@@ -62,8 +62,8 @@ _axios.interceptors.response.use(
       }
     }
 
-    // نمایش toast برای خطاهای 401، 500 و 503
-    if ([401, 500, 503].includes(status)) {
+    // نمایش toast برای خطاهای 401 ،409، 500 و 503
+    if ([401, 409, 500, 503].includes(status)) {
       const currentLang = localStorage.getItem('i18nextLng') || 'fa';
 
       // پیام‌های پیشفرض

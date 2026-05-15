@@ -76,13 +76,6 @@ export const ImageBox: FC<ImageBoxProps> = ({
       <Stack direction="row" justifyContent="end">
         <Typography variant="caption">{filePath ? filePath : 'Upload'}</Typography>
       </Stack>
-      {/* <Typography color="textPrimary" variant="h5" mb={1.25}>
-        {label}
-      </Typography>
-      <Stack direction="row" alignItems="center" justifyContent="start" gap={1.25}>
-        <Chip size="small" label={`${count || 0} ${t('banner')}`} color="black" variant="filled" />
-        {status && statusMapper[status]}
-      </Stack> */}
     </Box>
   );
 };
