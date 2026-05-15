@@ -16,6 +16,7 @@ import {
   Switch,
   Typography,
   FormControlLabel,
+  CircularProgress,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -40,7 +41,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { defaultValues, getFormSchema } from './schema';
 import { BannerGroup } from './components/box/banner-group';
 import { BannerImageBox } from './components/box/banner-Image-box';
-import { CreateBannerModal } from './components/modal/create-banner';
+import { CreateGroupModal } from './components/modal/create-group';
 import { CreateElementModal } from './components/modal/create-element';
 
 export const normalizeItems = (items: MappedSearchUiElements[]) =>
@@ -50,10 +51,11 @@ export const normalizeItems = (items: MappedSearchUiElements[]) =>
 
 const Banner: FC = () => {
   // ========================= STATES ========================= //
-  const [groupIds, setGroupIds] = useState<string[] | null>(null);
-  const [createBannerModal, setCreateBannerModal] = useState(false);
+  const [createGroupModal, setCreateGroupModal] = useState(false);
   const [createElementModal, setCreateElementModal] = useState(false);
-  const [activeComponent, setActiveComponent] = useState(false);
+  const [isComponentActive, setIsComponentActive] = useState(false);
+  const [ids, setIds] = useState<string[] | null>(null);
+  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
 
   // ========================= HOOKS ========================= //
   const { t } = useTranslate('common');
@@ -68,21 +70,28 @@ const Banner: FC = () => {
   });
   const { mutateAsync: toggleComponent, isPending: toggleComponentLoading } = useToggleComponent();
   const { mutateAsync: createElement, isPending: createElementLoading } = useCreateElement(() => {
-    methods.reset();
+    methods.reset(defaultValues);
   });
   const { mutateAsync: deleteElement, isPending: deleteElementLoading } = useDeleteElement();
-  const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement();
-
+  const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement(() => {
+    methods.reset(defaultValues);
+    setIds(null);
+    setSelectedImageId(null);
+  });
   const queryClient = useQueryClient();
-
   const listOfGroupedElements = elementsData?.grouped || [];
+  const isLoading =
+    elementsDataLoading ||
+    toggleComponentLoading ||
+    createElementLoading ||
+    deleteElementLoading ||
+    updateElementLoading;
 
-  // ==================== UI COMPONENT TOGGLE BUTTON ==================== //
+  // ==================== COMPONENT ACTIVATION TOGGLE ==================== //
   useEffect(() => {
     if (typeof componentData?.isActive !== 'boolean') return;
-    setActiveComponent(componentData.isActive);
+    setIsComponentActive(componentData.isActive);
   }, [componentData]);
-
   const switchBtnOnChange:
     | ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void)
     | undefined = (event, checked) => {
@@ -96,33 +105,31 @@ const Banner: FC = () => {
     defaultValues,
     mode: 'onChange',
   });
-
   const link = useWatch({ control: methods.control, name: 'link' });
   const title = useWatch({ control: methods.control, name: 'title' });
-
   const showGroupPlaceholder = useMemo(
-    () => Boolean((link || title) && !createBannerModal),
-    [createBannerModal, link, title]
+    () => Boolean((link || title) && !createGroupModal),
+    [createGroupModal, link, title]
   );
 
   // ========================= SUBMIT ========================= //
-  const createBannerHandler = (values: FormValues) => {
+  const formSubmitHandler = (values: FormValues) => {
     if (!id) return;
-    if (groupIds) {
-      updateGroupElement(values);
+    if (selectedImageId) {
+      updateElement({ id: selectedImageId, ...values });
     } else {
+      setSelectedImageId(null);
       createElement({ id, ...values });
     }
   };
 
   // ========================= ELEMENTS GROUP EVENTS ========================= //
-  const updateGroupElement = async (
+  const updateGroupElements = async (
+    arrayOfIds: string[],
     values?: FormValues,
     isActive?: boolean,
     isDeleting?: boolean
   ) => {
-    if (!groupIds) return;
-
     const newValues = isActive
       ? {
           isActive,
@@ -139,16 +146,16 @@ const Banner: FC = () => {
       const results = await Promise.allSettled(
         isDeleting
           ? [
-              groupIds[0] && updateElement({ id: groupIds[0], ...newValues }),
-              groupIds[1] && updateElement({ id: groupIds[1], ...newValues }),
-              groupIds[2] && updateElement({ id: groupIds[2], ...newValues }),
-              groupIds[3] && updateElement({ id: groupIds[3], ...newValues }),
+              arrayOfIds[0] && updateElement({ id: arrayOfIds[0], ...newValues }),
+              arrayOfIds[1] && updateElement({ id: arrayOfIds[1], ...newValues }),
+              arrayOfIds[2] && updateElement({ id: arrayOfIds[2], ...newValues }),
+              arrayOfIds[3] && updateElement({ id: arrayOfIds[3], ...newValues }),
             ]
           : [
-              groupIds[0] && deleteElement(groupIds[0]),
-              groupIds[1] && deleteElement(groupIds[1]),
-              groupIds[2] && deleteElement(groupIds[2]),
-              groupIds[3] && deleteElement(groupIds[3]),
+              arrayOfIds[0] && deleteElement(arrayOfIds[0]),
+              arrayOfIds[1] && deleteElement(arrayOfIds[1]),
+              arrayOfIds[2] && deleteElement(arrayOfIds[2]),
+              arrayOfIds[3] && deleteElement(arrayOfIds[3]),
             ]
       );
 
@@ -169,18 +176,28 @@ const Banner: FC = () => {
       console.error(error);
       toast.error(t('banner-save-error'));
     } finally {
-      setGroupIds(null);
+      setIds(null);
     }
   };
 
-  // ========================= IMAGE BOX EVENTS ========================= //
-  const imageOnClick = (color: ColorType, device: DeviceType) => {
-    methods.setValue('color', color);
-    methods.setValue('device', device);
+  // ========================= ELEMENT EVENTS ========================= //
+  const imageOnClick = (
+    color: ColorType,
+    device: DeviceType,
+    formValues?: FormValues,
+    imageId?: string
+  ) => {
+    if (formValues) {
+      methods.reset(formValues);
+    } else {
+      methods.setValue('color', color);
+      methods.setValue('device', device);
+    }
+    if (imageId) {
+      setSelectedImageId(imageId);
+    }
     setCreateElementModal(true);
   };
-
-  const imageOnEdit = () => {};
 
   // ========================= RENDER ========================= //
   return (
@@ -204,7 +221,7 @@ const Banner: FC = () => {
               alignItems="center"
               justifyContent="center"
               pr={1}
-              bgcolor={activeComponent ? 'success.lighter' : 'action.hover'}
+              bgcolor={isComponentActive ? 'success.lighter' : 'action.hover'}
               borderRadius={1}
             >
               <FormControlLabel
@@ -213,29 +230,31 @@ const Banner: FC = () => {
                 slotProps={{
                   typography: {
                     sx: {
-                      color: activeComponent ? 'success.main' : 'action.disable',
+                      color: isComponentActive ? 'success.main' : 'action.disable',
                     },
                   },
                 }}
                 control={
                   <Switch
-                    name={t(activeComponent ? 'active' : 'not-active')}
+                    name={t(isComponentActive ? 'active' : 'not-active')}
                     size="small"
-                    color={activeComponent ? 'success' : 'default'}
-                    checked={activeComponent}
+                    color={isComponentActive ? 'success' : 'default'}
+                    checked={isComponentActive}
                     onChange={switchBtnOnChange}
                   />
                 }
-                label={t(activeComponent ? 'active' : 'not-active')}
+                label={t(isComponentActive ? 'active' : 'not-active')}
               />
             </Stack>
           </Stack>
           <Button
+            disabled={isLoading}
             variant="outlined"
             startIcon={<CirclePlus size={16} strokeWidth={1} />}
             onClick={() => {
               methods.reset(defaultValues);
-              setCreateBannerModal(true);
+              setIds(null);
+              setCreateGroupModal(true);
             }}
           >
             {t('create-new-banner')}
@@ -243,7 +262,20 @@ const Banner: FC = () => {
         </Stack>
       </Paper>
       {/* ---------------------- SERVER GROUPS ---------------------- */}
-      <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3}>
+      <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative">
+        {isLoading && (
+          <Stack
+            width="100%"
+            height="100%"
+            sx={{ inset: 0, backdropFilter: 'blur(2px)' }}
+            alignItems="center"
+            justifyContent="center"
+            position="absolute"
+            zIndex={10}
+          >
+            <CircularProgress />
+          </Stack>
+        )}
         {listOfGroupedElements.map(({ items, ...rest }, index) => {
           const normalizedItems = normalizeItems(items); // [item | undefined, item | undefined, ...]
 
@@ -251,36 +283,53 @@ const Banner: FC = () => {
             <BannerGroup
               key={`${rest.title || ''}_${rest.link || ''}_${rest.order}_${index}`}
               {...rest}
-              onSwitch={(v) => {
-                setGroupIds(items.map((i) => i.id));
-                updateGroupElement(undefined, v);
+              onSwitch={(switchNewValue) => {
+                updateGroupElements(
+                  items.map((i) => i.id),
+                  undefined,
+                  switchNewValue
+                );
               }}
               onDelete={() => {
-                setGroupIds(items.map((i) => i.id));
-                updateGroupElement(undefined, undefined, true);
+                updateGroupElements(
+                  items.map((i) => i.id),
+                  undefined,
+                  undefined,
+                  true
+                );
               }}
               onEdit={() => {
+                setIds(items.map((i) => i.id));
                 methods.reset(rest);
-                setGroupIds(items.map((i) => i.id));
-                setCreateBannerModal(true);
+                setCreateGroupModal(true);
               }}
             >
               <Grid container spacing={2}>
                 {normalizedItems.map((normalizedItem, idx) => (
                   <Grid key={idx} size={{ xs: 12, md: 6 }}>
                     {normalizedItem ? (
-                      <BannerImageBox {...normalizedItem} onEdit={imageOnEdit} />
+                      <BannerImageBox
+                        {...normalizedItem}
+                        onEdit={() => {
+                          imageOnClick(
+                            normalizedItem.color,
+                            normalizedItem.device,
+                            normalizedItem,
+                            normalizedItem.id
+                          );
+                        }}
+                      />
                     ) : (
                       <BannerImageBox
                         onClick={() => {
-                          methods.reset({
-                            ...rest,
-                            color: BANNER_GROUP_POSITIONS[idx].color,
-                            device: BANNER_GROUP_POSITIONS[idx].device,
-                          });
                           imageOnClick(
                             BANNER_GROUP_POSITIONS[idx].color,
-                            BANNER_GROUP_POSITIONS[idx].device
+                            BANNER_GROUP_POSITIONS[idx].device,
+                            {
+                              ...rest,
+                              color: BANNER_GROUP_POSITIONS[idx].color,
+                              device: BANNER_GROUP_POSITIONS[idx].device,
+                            }
                           );
                         }}
                         color={BANNER_GROUP_POSITIONS[idx].color}
@@ -305,8 +354,8 @@ const Banner: FC = () => {
                 methods.reset(defaultValues);
               }}
               onEdit={() => {
-                setGroupIds(null);
-                setCreateBannerModal(true);
+                setIds(null);
+                setCreateGroupModal(true);
               }}
             >
               <Grid container spacing={2}>
@@ -343,17 +392,23 @@ const Banner: FC = () => {
           )}
 
           {/* ---------------------- MODALS ---------------------- */}
-          <CreateBannerModal
-            open={createBannerModal}
+          <CreateGroupModal
+            open={createGroupModal}
             onClose={() => {
-              setGroupIds(null);
-              setCreateBannerModal(false);
+              setCreateGroupModal(false);
+            }}
+            onSubmit={() => {
+              if (!ids) return;
+              updateGroupElements(ids, methods.getValues());
             }}
           />
           <CreateElementModal
             open={createElementModal}
-            onClose={() => setCreateElementModal(false)}
-            onSubmit={methods.handleSubmit(createBannerHandler)}
+            onClose={() => {
+              setCreateElementModal(false);
+              // methods.reset(defaultValues);
+            }}
+            onSubmit={methods.handleSubmit(formSubmitHandler)}
           />
         </Form>
       </Box>

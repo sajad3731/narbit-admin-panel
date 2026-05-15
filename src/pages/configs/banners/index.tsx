@@ -66,7 +66,7 @@ const Banners: FC = () => {
         </Select>
         <Grid container spacing={2}>
           {rows.map(({ type, id, isActive }) => (
-            <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+            <Grid size={{ xs: 6, sm: 4, md: 3 }} key={`banners_list_item_${id}`}>
               <BannerCard
                 label={t(`ui-components.${type}`) || '-'}
                 status={isActive ? 'enable' : 'disable'}

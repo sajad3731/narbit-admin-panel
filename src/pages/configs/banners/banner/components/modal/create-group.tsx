@@ -19,12 +19,12 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-interface CreateBannerModalProps extends DialogProps {
+interface CreateGroupModalProps extends DialogProps {
   itemsCount?: number;
   onSubmit?: () => void;
 }
 
-export const CreateBannerModal: FC<CreateBannerModalProps> = ({
+export const CreateGroupModal: FC<CreateGroupModalProps> = ({
   itemsCount = 1,
   onSubmit,
   ...dialogProps
