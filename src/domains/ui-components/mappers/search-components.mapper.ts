@@ -12,7 +12,9 @@ export interface MappedSearchUiComponentsInput {
   page?: number;
   rowsPerPage?: number;
   uiComponentType: string | null;
-  isActive?: boolean | null;
+  isActive: 'enable' | 'disable' | 'all';
+  // TODO: need to change "isActive" key type from "enable, disable, all" to boolean
+  // isActive?: boolean | null;
   includeArchived?: boolean;
 }
 
@@ -22,7 +24,7 @@ export const mapSearchUiComponentsInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   ui_component_type: input.uiComponentType,
-  is_active: input.isActive,
+  is_active: input.isActive === 'enable' ? true : input.isActive === 'disable' ? false : null,
   include_archived: input.includeArchived,
 });
 

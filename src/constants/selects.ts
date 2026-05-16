@@ -80,9 +80,10 @@ export const FEATURE_BADGE: {
 ];
 
 export const BANNER_STATUS: {
-  value: 'enable' | 'disable';
+  value: 'enable' | 'disable' | 'all';
   label: string;
 }[] = [
+  { value: 'all', label: 'all' },
   { value: 'enable', label: 'active' },
   { value: 'disable', label: 'not-active' },
 ];

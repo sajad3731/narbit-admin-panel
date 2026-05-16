@@ -15,9 +15,7 @@ import { BannerCard } from './components/banner-card';
 
 const Banners: FC = () => {
   // =============== STATES =============== //
-  const [bannerStatus, setBannerStatus] = useState<(typeof BANNER_STATUS)[0]['value'] | 'all'>(
-    'all'
-  );
+  const [bannerStatus, setBannerStatus] = useState<(typeof BANNER_STATUS)[0]['value']>('all');
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -25,7 +23,7 @@ const Banners: FC = () => {
 
   // =============== API CALL =============== //
   const { data, isFetching } = useSearchUiComponents({
-    isActive: bannerStatus === 'all' ? null : bannerStatus ? true : false,
+    isActive: bannerStatus,
     uiComponentType: null,
   });
 
@@ -54,12 +52,10 @@ const Banners: FC = () => {
         <Select
           sx={{ mb: 2, width: { xs: '100%', sm: 218 } }}
           value={bannerStatus}
-          onChange={(e, newValue) => {
-            setBannerStatus(newValue as typeof bannerStatus);
+          onChange={({ target: { value } }) => {
+            setBannerStatus(value);
           }}
-          defaultValue={t('all')}
         >
-          <MenuItem value="all">{t('all')}</MenuItem>
           {BANNER_STATUS.map(({ value, label }) => (
             <MenuItem value={value}>{t(label)}</MenuItem>
           ))}
