@@ -13,7 +13,7 @@ export interface MappedCreateElementInput {
   alt?: string | null;
   link?: string | null;
   file?: Blob | null;
-  order: number;
+  order: number | string;
   device: string;
   color: string;
   isActive?: boolean;
@@ -29,7 +29,7 @@ export const mapCreateElementInput = (
   alt_text: input.alt,
   link: input.link,
   file: input.file,
-  order: Number(input.order),
+  order: typeof input.order === 'string' ? Number(input.order) : input.order,
   device_type: input.device,
   color_type: input.color,
   // !By default i set it to be disable, because there is no switch for that in the UI currently

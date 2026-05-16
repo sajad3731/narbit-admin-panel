@@ -269,7 +269,7 @@ const Banner: FC = () => {
         </Stack>
       </Paper>
       {/* ---------------------- SERVER GROUPS ---------------------- */}
-      <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative">
+      <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative" gap={3}>
         {isLoading && (
           <Stack
             width="100%"

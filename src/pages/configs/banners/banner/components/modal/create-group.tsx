@@ -31,7 +31,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const { reset } = useFormContext<FormValues>();
+  const { reset, setValue } = useFormContext<FormValues>();
 
   const closeForm = () => {
     if (!dialogProps.onClose) return;
@@ -65,11 +65,23 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
         <Stack direction="column" gap={3} pt={2}>
           <Field.Text name="title" label={t('banner-name')} />
           <Field.Text name="link" label={t('banner-link')} />
-          <Field.Select name="order" label={t('priority')} required>
+          <Field.Select
+            name="order"
+            label={t('priority')}
+            required
+            type="number"
+            slotProps={{
+              select: { native: true, type: 'number' },
+            }}
+          >
             {[...Array(itemsCount)].map((_item, index) => {
               const showIndex = index + 1;
               return (
-                <option key={`banner order select - ${showIndex}`} value={showIndex}>
+                <option
+                  style={{ cursor: 'pointer', backgroundColor: 'red !important' }}
+                  key={`banner order select - ${showIndex}`}
+                  value={showIndex}
+                >
                   {showIndex}
                 </option>
               );

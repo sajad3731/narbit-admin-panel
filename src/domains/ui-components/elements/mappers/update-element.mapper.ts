@@ -4,7 +4,7 @@ import type { BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut } from 'sr
 
 export interface MappedUpdateElementInput {
   id: string;
-  order?: number | null;
+  order?: number | string | null;
   device?: string | null;
   color?: string | null;
   isActive?: boolean | null;
@@ -20,7 +20,7 @@ export const mapUpdateElementInput = (
   id: string;
 } => ({
   id: input.id,
-  order: input.order,
+  order: typeof input.order === 'string' ? Number(input.order) : input.order,
   device_type: input.device,
   color_type: input.color,
   is_active: input.isActive,

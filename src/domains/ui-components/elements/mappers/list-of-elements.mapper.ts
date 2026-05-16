@@ -9,7 +9,7 @@ export interface MappedSearchUiElements {
   alt?: string | null;
   filePath?: string | null;
   link?: string | null;
-  order: number;
+  order: number | string;
   device: DeviceType;
   color: ColorType;
   isActive: boolean;
@@ -28,7 +28,7 @@ export const mapListOfElements = (element: UIElementOutputDTOV1): MappedSearchUi
   alt: element.alt_text,
   filePath: element.file_path,
   link: element.link,
-  order: element.order,
+  order: typeof element.order === 'string' ? Number(element.order) : element.order,
   device: element.device_type,
   color: element.color_type,
   isActive: element.is_active,
@@ -45,7 +45,7 @@ export const mapListOfElements = (element: UIElementOutputDTOV1): MappedSearchUi
 type GroupedElement = {
   title: string | null;
   link?: string | null;
-  order: number;
+  order: number | string;
   items: MappedSearchUiElements[];
 };
 
@@ -70,25 +70,32 @@ export const elementsGrouper = (elements: MappedSearchUiElements[]): GroupedElem
 
   const allGroups = Array.from(grouped.entries());
 
-  return allGroups.map(([key, items]) => {
-    // مرتب‌سازی items به ترتیب دلخواه طبق BANNER_GROUP_POSITIONS
-    const sortedItems = items.sort((a, b) => {
-      const indexA = BANNER_GROUP_POSITIONS.findIndex(
-        (pos) => pos.color === a.color && pos.device === a.device
-      );
-      const indexB = BANNER_GROUP_POSITIONS.findIndex(
-        (pos) => pos.color === b.color && pos.device === b.device
-      );
-      return indexA - indexB;
+  return allGroups
+    .map(([key, items]) => {
+      // مرتب‌سازی items درون هر گروه بر اساس BANNER_GROUP_POSITIONS
+      const sortedItems = items.sort((a, b) => {
+        const indexA = BANNER_GROUP_POSITIONS.findIndex(
+          (pos) => pos.color === a.color && pos.device === a.device
+        );
+        const indexB = BANNER_GROUP_POSITIONS.findIndex(
+          (pos) => pos.color === b.color && pos.device === b.device
+        );
+        return indexA - indexB;
+      });
+
+      const first = sortedItems[0];
+
+      return {
+        title: first.title,
+        ...(first.link !== null && { link: first.link }),
+        order: first.order,
+        items: sortedItems,
+      };
+    })
+    .sort((a, b) => {
+      // تبدیل order به عدد برای مقایسه، ولی تایپ رو حفظ می‌کنیم
+      const orderA = typeof a.order === 'string' ? Number(a.order) : a.order;
+      const orderB = typeof b.order === 'string' ? Number(b.order) : b.order;
+      return orderA - orderB;
     });
-
-    const first = sortedItems[0];
-
-    return {
-      title: first.title,
-      ...(first.link !== null && { link: first.link }),
-      order: first.order,
-      items: sortedItems,
-    };
-  });
 };
