@@ -33,6 +33,7 @@ build
 .vercel
 .netlify
 .vscode
+.cursor
 tsconfig.tsbuildinfo
 .ncurc.js
 
