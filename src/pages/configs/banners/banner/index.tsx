@@ -28,6 +28,7 @@ import { useToggleComponent } from 'src/domains/ui-components/hooks/useToggleCpo
 import { useCreateElement } from 'src/domains/ui-components/elements/hooks/useCreateElement';
 import { useDeleteElement } from 'src/domains/ui-components/elements/hooks/useDeleteElement';
 import { useUpdateElement } from 'src/domains/ui-components/elements/hooks/useUpdateElement';
+import { useMutationQueue } from 'src/domains/ui-components/elements/hooks/useMutationQueue';
 import { useListOfElements } from 'src/domains/ui-components/elements/hooks/useListOfElements';
 import {
   BANNER_GROUP_POSITIONS,
@@ -60,6 +61,7 @@ const Banner: FC = () => {
   // ========================= HOOKS ========================= //
   const { t } = useTranslate('common');
   const { id } = useParams();
+  const { enqueue, isProcessing } = useMutationQueue();
 
   // ========================= FORM ========================= //
   const methods = useForm<FormValues>({
@@ -92,19 +94,14 @@ const Banner: FC = () => {
   const { data: elementsData, isFetching: elementsDataLoading } = useListOfElements(id, undefined, {
     query: { enabled: !!id },
   });
-  const { mutateAsync: toggleComponent, isPending: toggleComponentLoading } =
-    useToggleComponent(restart);
-  const { mutateAsync: createElement, isPending: createElementLoading } = useCreateElement(restart);
-  const { mutateAsync: deleteElement, isPending: deleteElementLoading } = useDeleteElement(restart);
-  const { mutateAsync: updateElement, isPending: updateElementLoading } = useUpdateElement(restart);
+  const { mutateAsync: toggleComponent } = useToggleComponent();
+  const { mutateAsync: createElement } = useCreateElement();
+  const { mutateAsync: updateElement } = useUpdateElement();
+  const { mutateAsync: deleteElement } = useDeleteElement();
+
   const queryClient = useQueryClient();
   const groupList = elementsData?.grouped || [];
-  const isLoading =
-    elementsDataLoading ||
-    toggleComponentLoading ||
-    createElementLoading ||
-    deleteElementLoading ||
-    updateElementLoading;
+  const isLoading = elementsDataLoading;
 
   // ==================== COMPONENT ACTIVATION TOGGLE ==================== //
   useEffect(() => {
@@ -115,17 +112,27 @@ const Banner: FC = () => {
     | ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void)
     | undefined = (event, checked) => {
     if (!id) return;
-    toggleComponent({ id, isActive: checked });
+    enqueue({
+      id: 'toggle-component',
+      execute: () => toggleComponent({ id, isActive: checked }),
+    });
   };
 
   // ========================= SUBMIT ========================= //
   const formSubmitHandler = (values: FormValues) => {
-    if (!id) return;
     if (selectedImageId) {
-      updateElement({ id: selectedImageId, ...values });
+      enqueue({
+        id: `update-${selectedImageId}`,
+        execute: () => updateElement({ id: selectedImageId, ...values }),
+        onSuccess: restart,
+      });
     } else {
-      setSelectedImageId(null);
-      createElement({ id, ...values });
+      const date = new Date();
+      enqueue({
+        id: `create-${date.getDate()}`,
+        execute: () => createElement({ id, ...values }),
+        onSuccess: restart,
+      });
     }
   };
 
@@ -150,35 +157,12 @@ const Banner: FC = () => {
           : {};
 
     try {
-      const results = await Promise.allSettled(
-        isDeleting
-          ? [
-              arrayOfIds[0] && deleteElement(arrayOfIds[0]),
-              arrayOfIds[1] && deleteElement(arrayOfIds[1]),
-              arrayOfIds[2] && deleteElement(arrayOfIds[2]),
-              arrayOfIds[3] && deleteElement(arrayOfIds[3]),
-            ]
-          : [
-              arrayOfIds[0] && updateElement({ id: arrayOfIds[0], ...newValues }),
-              arrayOfIds[1] && updateElement({ id: arrayOfIds[1], ...newValues }),
-              arrayOfIds[2] && updateElement({ id: arrayOfIds[2], ...newValues }),
-              arrayOfIds[3] && updateElement({ id: arrayOfIds[3], ...newValues }),
-            ]
-      );
-
-      queryClient.invalidateQueries({
-        predicate: (query) => {
-          const queryKey = String(query.queryKey[0] || '');
-          return queryKey.includes('/api/v1/admin/ui-component-configs');
-        },
+      arrayOfIds.forEach((i) => {
+        enqueue({
+          id: `${isDeleting ? 'delete' : 'update'}-${id}`,
+          execute: () => (isDeleting ? deleteElement(i) : updateElement({ id: i, ...newValues })),
+        });
       });
-
-      const failures = results.filter((r) => r.status === 'rejected');
-      if (failures.length > 0) {
-        toast.warning(t('banner-group-partial-remove-error', { count: failures.length }));
-      } else {
-        toast.success(t('request-was-successful'));
-      }
     } catch (error) {
       console.error(error);
       toast.error(t('banner-save-error'));
@@ -232,7 +216,7 @@ const Banner: FC = () => {
               borderRadius={1}
             >
               <FormControlLabel
-                disabled={componentDataLoading || toggleComponentLoading}
+                disabled={componentDataLoading}
                 sx={{ m: 0.5 }}
                 slotProps={{
                   typography: {
@@ -248,6 +232,7 @@ const Banner: FC = () => {
                     color={isComponentActive ? 'success' : 'default'}
                     checked={isComponentActive}
                     onChange={switchBtnOnChange}
+                    disabled={isProcessing}
                   />
                 }
                 label={t(isComponentActive ? 'active' : 'not-active')}
@@ -255,7 +240,7 @@ const Banner: FC = () => {
             </Stack>
           </Stack>
           <Button
-            disabled={isLoading}
+            disabled={isProcessing}
             variant="outlined"
             startIcon={<CirclePlus size={16} strokeWidth={1} />}
             onClick={() => {

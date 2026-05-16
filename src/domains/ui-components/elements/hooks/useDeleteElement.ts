@@ -1,35 +1,21 @@
-import type { UseMutationOptions } from '@tanstack/react-query';
-
 import { useMutation } from '@tanstack/react-query';
 
 import { deleteUiElementApiV1AdminUiElementsUiElementUuidDelete } from 'src/api/generated/api';
 
-type OnSuccessCallback = (data: void, variables: string, context: unknown) => void;
-
-type UseDeleteElementOptions = Omit<
-  UseMutationOptions<void, any, string, unknown>,
-  'mutationKey' | 'mutationFn' | 'onSuccess'
->;
-
-export const useDeleteElement = (
-  onSuccess?: OnSuccessCallback,
-  signal?: AbortSignal,
-  options?: UseDeleteElementOptions
-) =>
-  // const queryClient = useQueryClient();
-
-  useMutation<void, any, string, unknown>({
+export const useDeleteElement = (onSuccess?: () => void) => {
+  const mutation = useMutation({
     mutationKey: ['deleteUiElementApiV1AdminUiElementsUiElementUuidDelete'],
-    mutationFn: (id: string) => deleteUiElementApiV1AdminUiElementsUiElementUuidDelete(id, signal),
-    onSuccess: (data, variables, context) => {
-      onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/ui-component-configs');
-      //   },
-      // });
+    mutationFn: async ({ id, signal }: { id: string; signal?: AbortSignal }) =>
+      deleteUiElementApiV1AdminUiElementsUiElementUuidDelete(id, signal),
+    onSuccess: () => {
+      onSuccess?.();
     },
-    ...options,
   });
+
+  const mutateAsync = (id: string, signal?: AbortSignal) => mutation.mutateAsync({ id, signal });
+
+  return {
+    mutateAsync,
+    isPending: mutation.isPending,
+  };
+};
