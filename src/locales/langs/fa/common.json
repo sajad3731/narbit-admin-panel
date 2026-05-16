@@ -309,7 +309,14 @@
     "INQUIRY_IDENTITY_INFO": "استعلام هویت",
     "INQUIRY_POSTAL_CODE_INFO": "استعلام کدپستی",
     "ASSESS_CONSENT_DOCUMENT": "بررسی سند رضایت",
-    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی"
+    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی",
+    "REGISTER": "ثبت‌نام",
+    "KYC_LEVEL1_REJECTED": "رد احراز هویت سطح ۱",
+    "KYC_LEVEL1_APPROVED": "تایید احراز هویت سطح ۱",
+    "KYC_LEVEL2_REJECTED": "رد احراز هویت سطح ۲",
+    "KYC_LEVEL2_APPROVED": "تایید احراز هویت سطح ۲",
+    "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "کاربر قبلاً ثبت‌نام کرده (انتقال به صفحه ورود)",
+    "USER_NOT_REGISTERED": "کاربر ثبت‌نام نشده"
   },
   "notification-types": {
     "REGISTER": "ثبت‌نام",

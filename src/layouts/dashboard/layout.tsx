@@ -183,7 +183,7 @@ export function DashboardLayout({
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
-      <Container sx={{ pb: 5 }}>{renderMain()}</Container>
+      <Container sx={{ pb: 5, overflowX: 'hidden' }}>{renderMain()}</Container>
     </LayoutSection>
   );
 }

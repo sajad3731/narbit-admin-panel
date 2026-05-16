@@ -229,7 +229,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
               variant="body1"
               fontWeight="bold"
               noWrap
-              maxWidth={600}
+              maxWidth={{ xs: 200, sm: 600 }}
               textOverflow="ellipsis"
             >
               {user?.address || '-'}
