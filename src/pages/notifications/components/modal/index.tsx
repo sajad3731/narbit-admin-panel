@@ -161,6 +161,8 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   // ========================= PUT OLD DATA IN FORM ========================= //
   useEffect(() => {
     if (!notificationConfig) return;
+    notifConfigForm.setValue('type', notificationConfig.type);
+    notifConfigForm.setValue('category', notificationConfig.category);
     notifConfigForm.setValue('shouldPersist', notificationConfig.shouldPersist);
     notifConfigForm.setValue('smsId', notificationConfig.smsId);
     notifConfigForm.setValue('emailId', notificationConfig.emailId);
@@ -174,7 +176,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
     smsForm.reset({
       id: smsConfigData.id,
       message: smsConfigData.message || '',
-      status: smsConfigData.status || false,
+      status: smsConfigData.status,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [smsConfigData]);

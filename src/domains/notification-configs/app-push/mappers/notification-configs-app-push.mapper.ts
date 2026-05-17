@@ -1,5 +1,7 @@
 import type { AppPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
+import { convertStatusToBoolean } from 'src/utils/table-utils';
+
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsAppPush {
@@ -19,7 +21,7 @@ export const mapNotificationConfigsAppPush = (
 ): MappedNotificationConfigsAppPush => ({
   id: appPush.app_push_config_uuid,
   message: appPush.message,
-  status: Boolean(appPush.status_type),
+  status: convertStatusToBoolean(appPush.status_type),
   isArchived: appPush.is_archived,
   originId: appPush.origin_uuid,
   createdAt: appPush.created_at,

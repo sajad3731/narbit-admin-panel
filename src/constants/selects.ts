@@ -1,5 +1,6 @@
 import type {
   KYCLevelType,
+  CategoryType,
   NotificationType,
   FeatureBadgeType,
   FeatureDisplayType,
@@ -86,4 +87,13 @@ export const BANNER_STATUS: {
   { value: 'all', label: 'all' },
   { value: 'enable', label: 'active' },
   { value: 'disable', label: 'not-active' },
+];
+
+export const NOTIFICATION_CATEGORY: {
+  value: CategoryType;
+  label: string;
+}[] = [
+  { value: 'GENERAL', label: 'notification-categories.GENERAL' },
+  { value: 'NEWS', label: 'notification-categories.NEWS' },
+  { value: 'SECURITY', label: 'notification-categories.SECURITY' },
 ];

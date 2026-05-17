@@ -40,7 +40,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
         <Field.MultiSelect
           name="displayTypes"
-          label={t('display-type')}
+          label={t('statuses')}
           options={FEATURE_DISPLAY_TYPE.map(({ label, value }) => ({
             value,
             label: t(label),

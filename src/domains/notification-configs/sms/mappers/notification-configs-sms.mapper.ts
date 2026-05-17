@@ -1,5 +1,7 @@
 import type { SMSType, SMSConfigOutputDTOV1 } from 'src/api/generated/api';
 
+import { convertStatusToBoolean } from 'src/utils/table-utils';
+
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsSms {
@@ -21,7 +23,7 @@ export const mapNotificationConfigsSms = (
 ): MappedNotificationConfigsSms => ({
   id: sms.sms_config_uuid,
   type: sms.sms_type,
-  status: Boolean(sms.status_type),
+  status: convertStatusToBoolean(sms.status_type),
   templateName: sms.template_name,
   message: sms.message,
   isArchived: sms.is_archived,

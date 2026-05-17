@@ -113,7 +113,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
             </Field.Select>
             <Field.Select
               name="displayType"
-              label={t('display-type')}
+              label={t('statuses')}
               slotProps={{
                 select: { native: true },
               }}

@@ -57,7 +57,6 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
     useUpdateStatus(closeForm);
 
   const onSubmit = (values: MappedUserStatusInput) => {
-    console.log('values.id: ', values.id);
     updateUserStatus(cleanEmptyParams(values) as MappedUserStatusInput);
   };
 

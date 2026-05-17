@@ -1,5 +1,7 @@
 import type { WebPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
+import { convertStatusToBoolean } from 'src/utils/table-utils';
+
 // ----------------------------------------------------------------------------- //
 
 export interface MappedNotificationConfigsWebPush {
@@ -19,7 +21,7 @@ export const mapNotificationConfigsWebPush = (
 ): MappedNotificationConfigsWebPush => ({
   id: email.web_push_config_uuid,
   message: email.message,
-  status: Boolean(email.status_type),
+  status: convertStatusToBoolean(email.status_type),
   isArchived: email.is_archived,
   originId: email.origin_uuid,
   createdAt: email.created_at,

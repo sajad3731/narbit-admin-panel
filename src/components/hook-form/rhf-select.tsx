@@ -69,18 +69,19 @@ export function RHFSelect({
           slotProps={merge(baseSlotProps, {
             inputLabel: { shrink: !!field.value },
             input: {
-              endAdornment: field.value ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    edge="end"
-                    onClick={() => field.onChange('')}
-                    sx={{ mr: 2 }}
-                  >
-                    <X size={14} />
-                  </IconButton>
-                </InputAdornment>
-              ) : null,
+              endAdornment:
+                !other.disabled && field.value ? (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      edge="end"
+                      onClick={() => field.onChange('')}
+                      sx={{ mr: 2 }}
+                    >
+                      <X size={14} />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
             },
             ...slotProps,
           })}

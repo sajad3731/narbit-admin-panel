@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
+import { NotificationType } from 'src/api/generated/api';
+
+import { schemaUtils } from 'src/components/hook-form';
+
 type TranslateFn = (key: string) => string;
 
 // -------------------- NOTIFICATION_CONFIG -------------------- //
 
 export const getNotificationConfigFormSchema = (t: TranslateFn) =>
   z.object({
+    type: schemaUtils.enum(NotificationType),
+    category: z.string().optional().nullable(),
     smsId: z.string().optional().nullable(),
     emailId: z.string().optional().nullable(),
     webPushId: z.string().optional().nullable(),
@@ -18,6 +24,8 @@ export type NotificationConfigFormValues = z.infer<
 >;
 
 export const notificationConfigDefaultValues: NotificationConfigFormValues = {
+  type: '' as any,
+  category: '',
   smsId: '',
   emailId: '',
   webPushId: '',

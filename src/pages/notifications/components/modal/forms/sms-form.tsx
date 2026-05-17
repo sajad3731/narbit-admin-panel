@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { useFormContext } from 'react-hook-form';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import Stack from '@mui/material/Stack';
 
@@ -13,9 +13,9 @@ interface SmsConfigFormProps {}
 export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
   const { t } = useTranslate();
 
-  const { watch } = useFormContext();
+  const { control } = useFormContext();
 
-  const isActive = watch('status');
+  const isActive = useWatch({ control, name: 'status' });
 
   return (
     <Stack direction="column">
