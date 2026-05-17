@@ -40,3 +40,12 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
     { regex: /^[a-zA-Z0-9]+$/, apiKey: 'identifier' },
   ],
 };
+
+// ========================= FEATURES ========================= //
+
+export const financialSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
+  fields: [
+    { regex: /^\d{10}$/, apiKey: 'nationalCode' },
+    { regex: /^09\d{9}$/, apiKey: 'phone' },
+  ],
+};

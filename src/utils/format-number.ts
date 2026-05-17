@@ -134,8 +134,6 @@ export const fThousandSeparator = (
   return decimal ? `${formatted}.${decimal}` : formatted;
 };
 
-// src/utils/currency.ts
-
 /**
  * تبدیل ریال به تومان
  */

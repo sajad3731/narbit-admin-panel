@@ -10,7 +10,7 @@ import { KYC_DOCUMENT_TYPE } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
-import { defaultValues } from './schema';
+import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
 

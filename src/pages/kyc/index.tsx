@@ -50,7 +50,7 @@ import { SearchForm } from './components/table/search-form';
 import { useModalManager } from './components/use-modal-manager';
 import { KycRejectModal } from './components/modal/reject-reason';
 import { SearchKycTableRow } from './components/table/search-kyc-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
+import { getFormSchema, defaultValues, type FormValues } from './components/schema';
 
 // ------------------------------------------------------------ //
 
