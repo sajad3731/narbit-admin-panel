@@ -20,8 +20,10 @@ const UserPage = lazy(() => import('src/pages/user'));
 const KYCPage = lazy(() => import('src/pages/kyc'));
 const NotificationPage = lazy(() => import('src/pages/notifications'));
 const FeaturesPage = lazy(() => import('src/pages/features'));
-const BannersPage = lazy(() => import('src/pages/configs/banners'));
-const BannerPage = lazy(() => import('src/pages/configs/banners/banner'));
+const BannersPage = lazy(() => import('src/pages/banners'));
+const BannerPage = lazy(() => import('src/pages/banners/banner'));
+const ConfigsPage = lazy(() => import('src/pages/configs'));
+const ConfigPage = lazy(() => import('src/pages/configs/config'));
 
 // ----------------------------------------------------------------------
 
@@ -50,8 +52,10 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.kyc.root, element: <KYCPage /> },
       { path: paths.notifications.root, element: <NotificationPage /> },
       { path: paths.features.root, element: <FeaturesPage /> },
-      { path: paths.configs.banners.root, element: <BannersPage /> },
-      { path: paths.configs.banners.details, element: <BannerPage /> },
+      { path: paths.banners.root, element: <BannersPage /> },
+      { path: paths.banners.details, element: <BannerPage /> },
+      { path: paths.configs.root, element: <ConfigsPage /> },
+      { path: paths.configs.details, element: <ConfigPage /> },
     ],
   },
 ];

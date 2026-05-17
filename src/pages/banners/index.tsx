@@ -66,7 +66,7 @@ const Banners: FC = () => {
               <BannerCard
                 label={t(`ui-components.${type}`) || '-'}
                 status={isActive ? 'enable' : 'disable'}
-                onClick={() => push(paths.configs.banners.details.replace(':id', id))}
+                onClick={() => push(paths.banners.details.replace(':id', id))}
               />
             </Grid>
           ))}

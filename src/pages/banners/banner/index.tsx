@@ -237,7 +237,7 @@ const Banner: FC = () => {
       {/* ---------------------- BREADCRUMBS ---------------------- */}
       <CustomBreadcrumbs
         links={[
-          { name: t('banner-pages'), href: paths.configs.banners.root },
+          { name: t('banner-pages'), href: paths.banners.root },
           { name: componentData?.type ? t(`ui-components.${componentData?.type}`) : t('unknown') },
         ]}
         sx={{ my: 3 }}

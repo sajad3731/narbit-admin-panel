@@ -5,6 +5,7 @@ const ROOTS = {
   FEATURES: '/features',
   NOTIFICATIONS: '/notifications',
   CONFIGS: '/configs',
+  BANNERS: '/banners',
 };
 
 // ----------------------------------------------------------------------
@@ -35,10 +36,12 @@ export const paths = {
   // CONFIGS
   configs: {
     root: `${ROOTS.CONFIGS}`,
-    banners: {
-      root: `${ROOTS.CONFIGS}/banners`,
-      details: `${ROOTS.CONFIGS}/banners/:id`,
-    },
+    details: `${ROOTS.CONFIGS}/:id`,
+  },
+  // BANNERS
+  banners: {
+    root: `${ROOTS.BANNERS}`,
+    details: `${ROOTS.BANNERS}/:id`,
   },
   // ERRORS
   errors: {
