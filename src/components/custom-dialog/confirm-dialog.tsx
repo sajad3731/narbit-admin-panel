@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import type { ConfirmDialogProps } from './types';
 
 import Button from '@mui/material/Button';
@@ -10,14 +11,14 @@ import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
-export function ConfirmDialog({
+export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   open,
   title,
   action,
   content,
   onClose,
   ...other
-}: ConfirmDialogProps) {
+}) => {
   const { t } = useTranslate('common');
 
   return (
@@ -35,4 +36,4 @@ export function ConfirmDialog({
       </DialogActions>
     </Dialog>
   );
-}
+};

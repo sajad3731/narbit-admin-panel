@@ -4,7 +4,6 @@ import type { ColorType, DeviceType } from 'src/api/generated/api';
 import { CirclePlus } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { type FC, useMemo, useState, useEffect, type ChangeEvent } from 'react';
 
 import {
@@ -57,6 +56,9 @@ const Banner: FC = () => {
   const [isComponentActive, setIsComponentActive] = useState(false);
   const [ids, setIds] = useState<string[] | null>(null);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<
+    'ACTIVATION' | 'DE_ACTIVATION' | 'DELETE' | null
+  >(null);
 
   // ========================= HOOKS ========================= //
   const { t } = useTranslate('common');
@@ -82,7 +84,7 @@ const Banner: FC = () => {
     setCreateElementModal(false);
     setIds(null);
     setSelectedImageId(null);
-    methods.reset(defaultValues);
+    methods.reset();
     // *Component activation status sync with API
     // setIsComponentActive(false);
   };
@@ -99,9 +101,8 @@ const Banner: FC = () => {
   const { mutateAsync: updateElement } = useUpdateElement();
   const { mutateAsync: deleteElement } = useDeleteElement();
 
-  const queryClient = useQueryClient();
   const groupList = elementsData?.grouped || [];
-  const isLoading = elementsDataLoading;
+  const isLoading = isProcessing || componentDataLoading || elementsDataLoading;
 
   // ==================== COMPONENT ACTIVATION TOGGLE ==================== //
   useEffect(() => {
@@ -191,6 +192,46 @@ const Banner: FC = () => {
   };
 
   // ========================= RENDER ========================= //
+  // const renderConfirmDialog = () => {
+  //   let onClose: ConfirmDialogProps['onClose'] = () => {};
+  //   let confirmDialogTitle: string = '';
+  //   let content: ConfirmDialogProps['content'] = '';
+  //   let action: ConfirmDialogProps['action'] = <Button />;
+
+  //   switch (confirmDialog) {
+  //     case 'ACTIVATION':
+  //       onClose = () => {};
+  //       confirmDialogTitle = '';
+  //       content = '';
+  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
+  //       break;
+  //     case 'DE_ACTIVATION':
+  //       onClose = () => {};
+  //       confirmDialogTitle = '';
+  //       content = '';
+  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
+  //       break;
+  //     case 'DELETE':
+  //       onClose = () => {};
+  //       confirmDialogTitle = '';
+  //       content = '';
+  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
+  //       break;
+  //     default:
+  //       break;
+  //   }
+
+  //   return (
+  //     <ConfirmDialog
+  //       open={Boolean(confirmDialog)}
+  //       onClose={onClose}
+  //       title={confirmDialogTitle}
+  //       content={content}
+  //       action={action}
+  //     />
+  //   );
+  // };
+
   return (
     <>
       {/* ---------------------- BREADCRUMBS ---------------------- */}
@@ -259,6 +300,7 @@ const Banner: FC = () => {
           <Stack
             width="100%"
             height="100%"
+            minHeight={groupList.length > 0 ? 300 : undefined}
             sx={{ inset: 0, backdropFilter: 'blur(2px)' }}
             alignItems="center"
             justifyContent="center"
@@ -407,6 +449,7 @@ const Banner: FC = () => {
           />
         </Form>
       </Box>
+      {/* {renderConfirmDialog()} */}
     </>
   );
 };
