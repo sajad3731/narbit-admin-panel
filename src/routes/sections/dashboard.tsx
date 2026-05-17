@@ -24,6 +24,7 @@ const BannersPage = lazy(() => import('src/pages/banners'));
 const BannerPage = lazy(() => import('src/pages/banners/banner'));
 const ConfigsPage = lazy(() => import('src/pages/configs'));
 const ConfigPage = lazy(() => import('src/pages/configs/config'));
+const FinancialPage = lazy(() => import('src/pages/financial'));
 
 // ----------------------------------------------------------------------
 
@@ -56,6 +57,7 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.banners.details, element: <BannerPage /> },
       { path: paths.configs.root, element: <ConfigsPage /> },
       { path: paths.configs.details, element: <ConfigPage /> },
+      { path: paths.financial.root, element: <FinancialPage /> },
     ],
   },
 ];

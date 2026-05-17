@@ -21,7 +21,6 @@ export const UseNavData = () => {
     {
       title: t('header.items.financial-management'),
       path: paths.financial.root,
-      disabled: true,
     },
     {
       title: t('header.items.features'),
@@ -32,7 +31,7 @@ export const UseNavData = () => {
       path: paths.notifications.root,
     },
     {
-      title: t('header.items.banner'),
+      title: t('header.items.banners'),
       path: paths.banners.root,
     },
     {
