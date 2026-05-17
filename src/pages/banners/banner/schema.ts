@@ -10,9 +10,9 @@ export const getFormSchema = (t: TranslateFn) =>
   z.object({
     title: z.string().min(3, t('min-3-chars')).optional().nullable(),
     alt: z.string().min(3, t('min-3-chars')).optional().nullable(),
-    link: z.string().min(3, t('min-3-chars')).optional().nullable(),
+    link: schemaUtils.url().optional().nullable(),
     file: schemaUtils.file().optional().nullable(),
-    order: z.string().min(1).or(z.number()),
+    order: z.string().min(0).or(z.number()),
     device: schemaUtils.enum(DeviceType),
     color: schemaUtils.enum(ColorType),
   });
@@ -24,7 +24,7 @@ export const defaultValues: FormValues = {
   alt: '',
   link: '',
   file: undefined,
-  order: '1',
+  order: '',
   device: '' as any,
   color: '' as any,
 };

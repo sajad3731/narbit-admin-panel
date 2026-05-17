@@ -36,7 +36,6 @@ export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccoun
 
 export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput> = {
   fields: [
-    { regex: /^[\u06F0-\u06F9\d]+$/, apiKey: 'parentId' },
     { regex: /^[\u0600-\u06FF\u06F0-\u06F9\s]+$/, apiKey: 'name' },
     { regex: /^[a-zA-Z0-9]+$/, apiKey: 'identifier' },
   ],

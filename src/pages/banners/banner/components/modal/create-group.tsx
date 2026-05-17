@@ -3,7 +3,7 @@ import type { DialogProps } from '@mui/material';
 import type { FormValues } from '../../schema';
 
 import { X } from 'lucide-react';
-import { useFormContext } from 'react-hook-form';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import {
   Stack,
@@ -22,16 +22,20 @@ import { Field } from 'src/components/hook-form';
 interface CreateGroupModalProps extends DialogProps {
   itemsCount?: number;
   onSubmit?: () => void;
+  // currentOrder?: number | string;
 }
 
 export const CreateGroupModal: FC<CreateGroupModalProps> = ({
   itemsCount = 1,
   onSubmit,
+  // currentOrder,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
 
-  const { reset, setValue } = useFormContext<FormValues>();
+  const { control, reset } = useFormContext<FormValues>();
+
+  const currentOrder = useWatch({ control, name: 'order' });
 
   const closeForm = () => {
     if (!dialogProps.onClose) return;
@@ -65,21 +69,15 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
         <Stack direction="column" gap={3} pt={2}>
           <Field.Text name="title" label={t('banner-name')} />
           <Field.Text name="link" label={t('banner-link')} />
-          <Field.Select
-            name="order"
-            label={t('priority')}
-            required
-            type="number"
-            slotProps={{
-              select: { native: true, type: 'number' },
-            }}
-          >
+          <Field.Select name="order" label={t('priority')} required>
             {[...Array(itemsCount)].map((_item, index) => {
               const showIndex = index + 1;
               return (
                 <option
-                  style={{ cursor: 'pointer', backgroundColor: 'red !important' }}
-                  key={`banner order select - ${showIndex}`}
+                  disabled={currentOrder === showIndex}
+                  tabIndex={showIndex}
+                  style={{ cursor: 'pointer' }}
+                  key={`banner_order_select_${showIndex}`}
                   value={showIndex}
                 >
                   {showIndex}

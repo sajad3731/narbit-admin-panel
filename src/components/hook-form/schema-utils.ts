@@ -155,6 +155,19 @@ export const schemaUtils = {
     }),
 
   /**
+   * URL (HTTPS only)
+   * Apply for URL inputs that must start with https.
+   */
+  url: (props?: { error?: SchemaErrorMessages }) =>
+    z
+      .string()
+      .min(1, { message: props?.error?.required ?? 'لینک الزامی است!' })
+      .url({ message: props?.error?.invalid ?? 'فرمت لینک نامعتبر است!' })
+      .refine((val) => val.startsWith('https://'), {
+        message: props?.error?.invalid ?? 'لینک باید با https شروع شود!',
+      }),
+
+  /**
    * String (most be more than 3 characters)
    */
   string: (props?: { error?: SchemaErrorMessages }) => z.string().min(3),

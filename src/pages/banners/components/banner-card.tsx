@@ -34,7 +34,7 @@ export const BannerCard: FC<BannerCardProps> = ({ label, count, status, onClick 
         {label}
       </Typography>
       <Stack direction="row" alignItems="center" justifyContent="start" gap={1.25}>
-        <Chip size="small" label={`${count || 0} ${t('banner')}`} color="black" variant="filled" />
+        {/* <Chip size="small" label={`${count || 0} ${t('banner')}`} color="black" variant="filled" /> */}
         {status && statusMapper[status]}
       </Stack>
     </Box>
