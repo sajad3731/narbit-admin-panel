@@ -2,6 +2,7 @@ import type {
   SMSType,
   CategoryType,
   NotificationType,
+  ActivationStatusTypeInput,
   NotificationConfigOutputDTOV1,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
@@ -11,8 +12,8 @@ import { tablePageCorrection, convertStatusToBoolean } from 'src/utils/table-uti
 export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
-  type?: string | null;
-  status?: string | null;
+  type?: NotificationType[] | null;
+  status?: ActivationStatusTypeInput[] | null;
   includeArchived?: boolean;
 }
 

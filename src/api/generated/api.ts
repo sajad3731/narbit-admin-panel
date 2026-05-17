@@ -430,6 +430,16 @@ export const SrcModelsTypesEnumsActivationStatusType = {
   INACTIVE: 'INACTIVE',
 } as const;
 
+export interface AppPushConfigDTOV1 {
+  app_push_config_uuid: string;
+  message: string;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
 export interface AppPushConfigOutputDTOV1 {
   app_push_config_uuid: string;
   message: string;
@@ -850,6 +860,16 @@ export const DeviceType = {
   DESKTOP: 'DESKTOP',
 } as const;
 
+export interface EmailConfigDTOV1 {
+  email_config_uuid: string;
+  message: string;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
 export interface EmailConfigOutputDTOV1 {
   email_config_uuid: string;
   message: string;
@@ -1238,6 +1258,16 @@ export interface SMSConfigDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface WebPushConfigDTOV1 {
+  web_push_config_uuid: string;
+  message: string;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
 export interface NotificationMeta {
   category_type: CategoryType;
 }
@@ -1249,8 +1279,11 @@ export interface NotificationConfigOutputDTOV1 {
   sms_config_uuid: string | null;
   sms_config?: SMSConfigDTOV1 | null;
   email_config_uuid: string | null;
+  email_config?: EmailConfigDTOV1 | null;
   web_push_config_uuid: string | null;
+  web_push_config?: WebPushConfigDTOV1 | null;
   app_push_config_uuid: string | null;
+  app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
   is_archived: boolean;
   origin_uuid: string | null;
@@ -8589,8 +8622,8 @@ export type SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams = {
    * @maximum 100
    */
   page_size?: number;
-  notification_type?: string | null;
-  status_type?: string | null;
+  notification_type?: NotificationType[] | null;
+  status_type?: ActivationStatusTypeInput[] | null;
   include_archived?: boolean;
 };
 
