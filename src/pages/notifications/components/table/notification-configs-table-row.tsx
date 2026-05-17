@@ -86,7 +86,7 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       {/* دسته‌بندی */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.category}
+          {t(`notification-categories.${row.category}`)}
         </Typography>
       </TableCell>
       {/* نمایش در پنل */}
