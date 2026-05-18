@@ -2,7 +2,7 @@ import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { type FC } from 'react';
+import { type FC, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,6 +27,8 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
+import { AcceptModal } from './modal/accept';
+import { RejectModal } from './modal/reject';
 import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
 import { AccountToAccountTableRow } from './table/table-row';
@@ -34,6 +36,10 @@ import { AccountToAccountTableRow } from './table/table-row';
 // ------------------------------------------------------------ //
 
 export const AccountToAccount: FC = () => {
+  // =============== STATES =============== //
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable();
@@ -107,6 +113,10 @@ export const AccountToAccount: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
+                    onPaymentConfirmation={() => {
+                      setSelectedRow(row.id);
+                      setModalType('ACCEPT');
+                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -125,66 +135,25 @@ export const AccountToAccount: FC = () => {
       />
 
       {/* مدال‌ها */}
-      {/* <KycReviewModal
-        open={modalState.nationalCardReview || modalState.commitmentReview}
-        onClose={closeAllModals}
-        data={{
-          label: modalState.nationalCardReview ? t('review-national-card') : t('review-commitment'),
-          imageLabel: modalState.nationalCardReview
-            ? t('national-card-image')
-            : t('commitment-image'),
-          imageUrl: modalState.nationalCardReview
-            ? modalState.row?.nationalCardFile?.url
-            : modalState.row?.commitmentFile?.url,
-          ...modalState.row!,
+      <AcceptModal
+        open={modalType === 'ACCEPT'}
+        onClose={() => {
+          setModalType(null);
+          setSelectedRow(null);
         }}
-        onConfirm={() => {
-          if (modalState.nationalCardReview) {
-            if (modalState.row?.commitmentStatus !== 'APPROVED')
-              openModal('commitmentReview', modalState.row);
-            else closeAllModals();
-          } else closeAllModals();
-        }}
+        id={selectedRow}
         onReject={() => {
-          if (modalState.nationalCardReview) openModal('nationalCardReject', modalState.row);
-          else openModal('commitmentReject', modalState.row);
-        }}
-        className="ss02"
-      />
-
-      <KycRejectModal
-        open={modalState.nationalCardReject || modalState.commitmentReject}
-        onClose={closeAllModals}
-        data={{
-          label: modalState.nationalCardReject
-            ? t('reject-reason-national-card')
-            : t('reject-reason-commitment'),
-          ...modalState.row!,
-        }}
-        onConfirm={closeAllModals}
-        onReject={() => {
-          if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
-          else openModal('commitmentReview', modalState.row);
-        }}
-        slotProps={{
-          paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
+          setModalType('REJECT');
         }}
       />
-
-      <KycViewModal
-        open={modalState.nationalCardView || modalState.commitmentView}
-        onClose={closeAllModals}
-        data={{
-          label: modalState.nationalCardView ? t('view-national-card') : t('view-commitment'),
-          imageLabel: modalState.nationalCardView
-            ? t('national-card-image')
-            : t('commitment-image'),
-          imageUrl: modalState.nationalCardView
-            ? modalState.row?.nationalCardFile?.url
-            : modalState.row?.commitmentFile?.url,
-          ...modalState.row!,
+      <RejectModal
+        open={modalType === 'REJECT'}
+        onClose={() => {
+          setModalType(null);
+          setSelectedRow(null);
         }}
-      /> */}
+        id={selectedRow}
+      />
     </>
   );
 };

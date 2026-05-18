@@ -3,7 +3,7 @@ import type { ChipProps } from '@mui/material';
 import type { KYCRequestStatusType } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { Box, Stack, Button, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -13,7 +13,6 @@ type CardToCardTableRowProps = {
   rowNumber: number;
   row: MappedSearchKyc;
   selected?: boolean;
-  onSelectRow?: () => void;
   onRowAction?: () => void;
 };
 
@@ -36,38 +35,6 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
     UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
   };
 
-  const actionButtonRender = () => (
-    <Stack direction="column" gap={0.5}>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('payment-confirmation')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('deposit-slip')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('refund')}
-      </Button>
-    </Stack>
-  );
-
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
@@ -87,7 +54,7 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
           <Typography variant="body2" />
         </Stack>
       </TableCell>
-      {/* sheba */}
+      {/* card number */}
       <TableCell align="left">
         <Typography variant="body2" />
       </TableCell>
@@ -96,14 +63,6 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
       {/* deposit-amount */}
       <TableCell align="left">
         <Typography variant="body2">{/* {fThousandSeparator(row.depositAmount)} */}</Typography>
-      </TableCell>
-      {/* deposit-type */}
-      <TableCell align="left">
-        <Typography variant="body2" />
-      </TableCell>
-      {/* ref-id */}
-      <TableCell align="left">
-        <Typography variant="body2" />
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
@@ -117,8 +76,6 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
       <TableCell align="left">
         {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
       </TableCell>
-      {/* action */}
-      <TableCell>{actionButtonRender()}</TableCell>
     </TableRow>
   );
 };

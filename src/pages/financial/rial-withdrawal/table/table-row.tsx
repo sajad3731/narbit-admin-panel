@@ -9,19 +9,20 @@ import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
-type SearchFinancialTableRowProps = {
+type RialWithdrawalTableRowProps = {
   rowNumber: number;
   row: MappedSearchKyc;
   selected?: boolean;
-  onSelectRow?: () => void;
   onRowAction?: () => void;
+  showDetails?: () => void;
 };
 
-export const SearchFinancialTableRow: FC<SearchFinancialTableRowProps> = ({
+export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
   rowNumber,
   row,
   selected,
   onRowAction,
+  showDetails,
 }) => {
   const { t } = useTranslate('common');
 
@@ -35,38 +36,6 @@ export const SearchFinancialTableRow: FC<SearchFinancialTableRowProps> = ({
     SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
     UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
   };
-
-  const actionButtonRender = () => (
-    <Stack direction="column" gap={0.5}>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('payment-confirmation')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('deposit-slip')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={() => {}}
-      >
-        {t('refund')}
-      </Button>
-    </Stack>
-  );
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
@@ -87,10 +56,6 @@ export const SearchFinancialTableRow: FC<SearchFinancialTableRowProps> = ({
           <Typography variant="body2" />
         </Stack>
       </TableCell>
-      {/* sheba */}
-      <TableCell align="left">
-        <Typography variant="body2" />
-      </TableCell>
       {/* status */}
       <TableCell align="left">{/* {financialStatusMapper[row.status]} */}</TableCell>
       {/* deposit-amount */}
@@ -101,11 +66,11 @@ export const SearchFinancialTableRow: FC<SearchFinancialTableRowProps> = ({
       <TableCell align="left">
         <Typography variant="body2" />
       </TableCell>
-      {/* ref-id */}
+      {/* tracking-code */}
       <TableCell align="left">
         <Typography variant="body2" />
       </TableCell>
-      {/* tracking-code */}
+      {/* sheba */}
       <TableCell align="left">
         <Typography variant="body2" />
       </TableCell>
@@ -113,12 +78,18 @@ export const SearchFinancialTableRow: FC<SearchFinancialTableRowProps> = ({
       <TableCell align="left">
         {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
       </TableCell>
-      {/* update */}
-      <TableCell align="left">
-        {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
-      </TableCell>
       {/* action */}
-      <TableCell>{actionButtonRender()}</TableCell>
+      <TableCell>
+        <Button
+          size="small"
+          sx={{ padding: 0, fontWeight: 'medium' }}
+          variant="soft"
+          color="info"
+          onClick={showDetails}
+        >
+          {t('details')}
+        </Button>
+      </TableCell>
     </TableRow>
   );
 };

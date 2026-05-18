@@ -228,6 +228,7 @@
   "deposit-slip-image": "تصویر فیش واریزی",
   "reason-for-deposit-slip-rejection": "دلیل رد فیش واریزی",
   "financial-management": "مدیریت مالی",
+  "details": "جزئیات",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",

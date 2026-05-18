@@ -13,8 +13,10 @@ type AccountToAccountTableRowProps = {
   rowNumber: number;
   row: MappedSearchKyc;
   selected?: boolean;
-  onSelectRow?: () => void;
   onRowAction?: () => void;
+  onPaymentConfirmation?: () => void;
+  onDepositSlip?: () => void;
+  onRefund?: () => void;
 };
 
 export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
@@ -22,6 +24,9 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
   row,
   selected,
   onRowAction,
+  onPaymentConfirmation,
+  onDepositSlip,
+  onRefund,
 }) => {
   const { t } = useTranslate('common');
 
@@ -43,7 +48,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         sx={{ padding: 0, fontWeight: 'medium' }}
         variant="soft"
         color="info"
-        onClick={() => {}}
+        onClick={onPaymentConfirmation}
       >
         {t('payment-confirmation')}
       </Button>
@@ -52,7 +57,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         sx={{ padding: 0, fontWeight: 'medium' }}
         variant="soft"
         color="info"
-        onClick={() => {}}
+        onClick={onDepositSlip}
       >
         {t('deposit-slip')}
       </Button>
@@ -61,7 +66,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         sx={{ padding: 0, fontWeight: 'medium' }}
         variant="soft"
         color="info"
-        onClick={() => {}}
+        onClick={onRefund}
       >
         {t('refund')}
       </Button>

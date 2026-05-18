@@ -36,7 +36,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
         <Field.Text
           name="search"
           label={t('search')}
@@ -59,7 +59,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       </Grid>
 
       {/* -------- Status -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
         <Field.Select
           name="status"
           label={t('status')}
@@ -76,7 +76,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
         </Field.Select>
       </Grid>
       {/* -------- Bank -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
         <Field.Select
           name="bank"
           label={t('bank')}
@@ -92,8 +92,25 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           ))}
         </Field.Select>
       </Grid>
+      {/* -------- Type -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
+        <Field.Select
+          name="type"
+          label={t('deposit-type')}
+          slotProps={{
+            select: { native: true },
+          }}
+        >
+          <option value="bank" style={{ display: 'none' }} />
+          {FEATURE_DISPLAY_TYPE.map((item, index) => (
+            <option key={`bank id select - ${item.value + index}`} value={item.value}>
+              {t(item.label)}
+            </option>
+          ))}
+        </Field.Select>
+      </Grid>
       {/* -------- Actions -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
         <Button
           fullWidth
           variant="contained"
@@ -106,8 +123,8 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           {t('remove-all-filters')}
         </Button>
       </Grid>
-      {/* -------- Create Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      {/* -------- Modal -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
         <Button
           fullWidth
           variant="text"

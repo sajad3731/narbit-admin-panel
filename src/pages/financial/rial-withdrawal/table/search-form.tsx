@@ -70,7 +70,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           <option value="status" style={{ display: 'none' }} />
           {FEATURE_DISPLAY_TYPE.map((item, index) => (
             <option key={`status id select - ${item.value + index}`} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </option>
           ))}
         </Field.Select>
@@ -87,7 +87,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           <option value="bank" style={{ display: 'none' }} />
           {FEATURE_DISPLAY_TYPE.map((item, index) => (
             <option key={`bank id select - ${item.value + index}`} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </option>
           ))}
         </Field.Select>
@@ -106,7 +106,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           {t('remove-all-filters')}
         </Button>
       </Grid>
-      {/* -------- Create Modal -------- */}
+      {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <Button
           fullWidth

@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
-import { X, CirclePlus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
@@ -36,7 +36,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Text
           name="search"
           label={t('search')}
@@ -59,7 +59,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       </Grid>
 
       {/* -------- Status -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
         <Field.Select
           name="status"
           label={t('status')}
@@ -70,13 +70,13 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           <option value="status" style={{ display: 'none' }} />
           {FEATURE_DISPLAY_TYPE.map((item, index) => (
             <option key={`status id select - ${item.value + index}`} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </option>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Bank -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
         <Field.Select
           name="bank"
           label={t('bank')}
@@ -87,13 +87,13 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           <option value="bank" style={{ display: 'none' }} />
           {FEATURE_DISPLAY_TYPE.map((item, index) => (
             <option key={`bank id select - ${item.value + index}`} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </option>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Actions -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Button
           fullWidth
           variant="contained"
@@ -104,19 +104,6 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           sx={{ mt: 0.5 }}
         >
           {t('remove-all-filters')}
-        </Button>
-      </Grid>
-      {/* -------- Create Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Button
-          fullWidth
-          variant="text"
-          size="large"
-          onClick={onCreate}
-          sx={{ mt: 0.5 }}
-          startIcon={<CirclePlus strokeWidth={1} size={16} />}
-        >
-          {t('manual-transaction-registration')}
         </Button>
       </Grid>
     </Grid>

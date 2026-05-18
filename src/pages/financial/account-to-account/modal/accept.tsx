@@ -4,9 +4,12 @@ import type { DialogProps } from '@mui/material';
 import { X, XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
+  Box,
   Grid,
+  Stack,
   Dialog,
   Button,
+  Divider,
   useTheme,
   IconButton,
   Typography,
@@ -15,13 +18,18 @@ import {
   DialogActions,
 } from '@mui/material';
 
+import { fThousandSeparator } from 'src/utils/format-number';
+
 import { useTranslate } from 'src/locales';
+
+import { VerticalItem } from 'src/components/vertical-item';
 
 interface AcceptModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
+  onReject: () => void;
 }
 
-export const AcceptModal: FC<AcceptModalProps> = ({ id, ...dialogProps }) => {
+export const AcceptModal: FC<AcceptModalProps> = ({ onReject, id, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
 
@@ -30,7 +38,7 @@ export const AcceptModal: FC<AcceptModalProps> = ({ id, ...dialogProps }) => {
     dialogProps.onClose({}, 'escapeKeyDown');
   };
 
-  const onReject = () => {};
+  // const onReject = () => {};
   const onSubmit = () => {};
 
   return (
@@ -49,7 +57,18 @@ export const AcceptModal: FC<AcceptModalProps> = ({ id, ...dialogProps }) => {
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        <Typography />
+        <Stack direction="column" divider={<Divider flexItem />} gap={6} py={3}>
+          <VerticalItem title={t('full-name')} text="" />
+          <VerticalItem title={t('sheba-number')} text="" />
+          <VerticalItem title={t('amount')} text={`${fThousandSeparator(0)} ${t('toman')}`} />
+          <VerticalItem title={t('tracking-code')} text="" />
+          <Stack direction="column" gap={1}>
+            <Typography variant="subtitle1">{t('deposit-slip-image')}</Typography>
+            <Box borderRadius={1} overflow="hidden">
+              {/* <img src={} alt="" style={{ width: '100%', height: '100%', borderRadius: '8px' }} /> */}
+            </Box>
+          </Stack>
+        </Stack>
       </DialogContent>
       <DialogActions>
         <Grid container alignItems="center" spacing={1.5} width="100%">
