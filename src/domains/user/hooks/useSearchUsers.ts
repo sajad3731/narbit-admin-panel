@@ -10,6 +10,7 @@ export const useSearchUsers = (
 ) =>
   useSearchUsersApiV1AdminUsersGet(params ? mapSearchUsersInput(params) : undefined, {
     query: {
+      queryKey: ['users'],
       ...options?.query,
       select: (data) => ({
         rows: data.items?.map(mapSearchUsers) ?? [],

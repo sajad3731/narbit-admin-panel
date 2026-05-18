@@ -20,6 +20,7 @@ export const useUserAccounts = (
     params ? mapUserAccountsInput(params) : undefined,
     {
       query: {
+        queryKey: ['user', id, 'accounts'],
         ...options?.query,
         select: ({ total_value_in_usdt, total_value_in_irr, items, ...data }) => ({
           ...data,

@@ -399,7 +399,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
                 key={tab.key}
                 value={tab.key}
                 activeValue={selectedTab}
-                loading={tab.loading}
+                loading={tab.loading || notificationConfigLoading}
               >
                 {tab.content}
               </TabPanel>

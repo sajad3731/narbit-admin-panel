@@ -38,9 +38,7 @@ export const useCreateBankAccount = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
-      queryClient.invalidateQueries({
-        queryKey: ['searchUsersApiV1AdminUsersGet'],
-      });
+      queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
     },
     ...options,
   });

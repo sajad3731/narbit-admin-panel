@@ -9,6 +9,7 @@ type OriginalQueryOptions = Parameters<typeof useSearchKycRequestsApiV1AdminKycR
 export const useSearchKyc = (params?: MappedSearchKycInput, options?: OriginalQueryOptions[1]) =>
   useSearchKycRequestsApiV1AdminKycRequestsGet(params ? mapSearchKycInput(params) : undefined, {
     query: {
+      queryKey: ['kyc'],
       ...options?.query,
       select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapSearchKyc) ?? [] }),
     },

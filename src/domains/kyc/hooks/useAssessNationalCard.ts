@@ -34,12 +34,8 @@ export const useAssessNationalCard = (
       return assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch(userUuid, data, signal);
     },
     onSuccess: (data, variables, context) => {
+      queryClient.invalidateQueries({ queryKey: ['kyc'] });
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests',
-      });
     },
     ...options,
   });

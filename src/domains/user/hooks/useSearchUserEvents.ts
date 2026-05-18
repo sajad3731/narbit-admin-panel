@@ -21,6 +21,7 @@ export const useSearchUserEvents = (
     params ? mapSearchUserEventsInput(params) : undefined,
     {
       query: {
+        queryKey: ['users', 'user', id],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
