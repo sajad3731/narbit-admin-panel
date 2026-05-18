@@ -59,7 +59,7 @@ const Users: FC = () => {
     usersSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchUsers(
+  const { data, isFetching } = useSearchUsers(
     cleanEmptyParams({
       ...table,
       createdAtFrom,
@@ -76,7 +76,6 @@ const Users: FC = () => {
   };
 
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { label: t('row') },
@@ -121,7 +120,7 @@ const Users: FC = () => {
             />
 
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>

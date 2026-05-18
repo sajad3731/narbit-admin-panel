@@ -10,6 +10,7 @@ import { toJalali } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
 
+import { LoadingSection } from 'src/components/loading-section';
 import { EmailVerification } from 'src/components/email-verification';
 
 import { LevelModal } from './components/level-modal';
@@ -113,9 +114,10 @@ function modalReducer(state: ModalState, action: ModalAction): ModalState {
 
 interface GeneralInfoProps {
   user?: MappedUser;
+  isLoading?: boolean;
 }
 
-export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
+export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
   const [modals, setModals] = useReducer(modalReducer, initialState);
   const { t } = useTranslate();
 
@@ -242,7 +244,8 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user }) => {
 
   return (
     <>
-      <Grid container spacing={3}>
+      <Grid container spacing={3} position="relative">
+        {isLoading && <LoadingSection />}
         <Grid size={{ xs: 12, lg: 4 }}>
           <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>
         </Grid>
