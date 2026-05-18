@@ -46,6 +46,9 @@ export const AccountToAccount: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
+  const status = useWatch({ control: methods.control, name: 'status' });
+  const bank = useWatch({ control: methods.control, name: 'bank' });
+  const type = useWatch({ control: methods.control, name: 'type' });
 
   const debouncedSearch = useDebounce(search!, 1000);
 

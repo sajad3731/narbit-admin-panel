@@ -1,6 +1,5 @@
 import type {
-  UIComponentType,
-  UIComponentConfigOutputDTOV1,
+  FiatDepositOutputDTOV1,
   SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
 } from 'src/api/generated/api';
 
@@ -11,11 +10,11 @@ import { tablePageCorrection } from 'src/utils/table-utils';
 export interface MappedSearchDepositsInput {
   page?: number;
   rowsPerPage?: number;
-  uiComponentType: string | null;
-  isActive: 'enable' | 'disable' | 'all';
-  // TODO: need to change "isActive" key type from "enable, disable, all" to boolean
-  // isActive?: boolean | null;
-  includeArchived?: boolean;
+  userId?: string | null;
+  status?: string | null;
+  type?: string | null;
+  from?: string | null;
+  to?: string | null;
 }
 
 export const mapSearchDepositsInput = (
@@ -23,37 +22,55 @@ export const mapSearchDepositsInput = (
 ): SearchFiatDepositsApiV1AdminFiatDepositsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  ui_component_type: input.uiComponentType,
-  is_active: input.isActive === 'enable' ? true : input.isActive === 'disable' ? false : null,
-  include_archived: input.includeArchived,
+  user_uuid: input.userId,
+  deposit_status_type: input.status,
+  deposit_type: input.type,
+  date_from: input.from,
+  date_to: input.to,
 });
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedSearchDeposits {
   id: string;
-  type: UIComponentType;
-  priority: number;
-  isActive: boolean;
-  isArchived: boolean;
-  originId: string | null;
+  userId: string;
+  userAccountId: string;
+  userBankAccountId: string;
+  platformBankAccountConfigId: string;
+  receiptFileId: string | null;
+  receiptFileUrl?: string | null;
+  amount: string;
+  serviceFee: string | null;
+  paymentServiceFee: string | null;
+  bankTransactionId: string | null;
+  paymentServiceTransactionId: string | null;
+  status: string;
+  type: string;
+  isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
 }
 
-export const mapSearchDeposits = (
-  component: UIComponentConfigOutputDTOV1
-): MappedSearchDeposits => ({
-  id: component.ui_component_config_uuid,
-  type: component.ui_component_type,
-  priority: component.priority,
-  isActive: component.is_active,
-  isArchived: component.is_archived,
-  originId: component.origin_uuid,
-  createdAt: component.created_at,
-  updatedAt: component.updated_at,
-  createdByAdmin: component.created_by_admin,
-  updatedByAdmin: component.updated_by_admin,
+export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearchDeposits => ({
+  id: deposit.fiat_deposit_uuid,
+  userId: deposit.user_uuid,
+  userAccountId: deposit.user_account_uuid,
+  userBankAccountId: deposit.user_bank_account_uuid,
+  platformBankAccountConfigId: deposit.platform_bank_account_config_uuid,
+  receiptFileId: deposit.receipt_file_uuid,
+  receiptFileUrl: deposit.receipt_file_url,
+  amount: deposit.amount,
+  serviceFee: deposit.service_fee,
+  paymentServiceFee: deposit.payment_service_fee,
+  bankTransactionId: deposit.bank_transaction_id,
+  paymentServiceTransactionId: deposit.payment_service_transaction_id,
+  status: deposit.deposit_status_type,
+  type: deposit.deposit_type,
+  isDeleted: deposit.is_deleted,
+  createdAt: deposit.created_at,
+  updatedAt: deposit.updated_at,
+  createdByAdmin: deposit.created_by_admin,
+  updatedByAdmin: deposit.updated_by_admin,
 });

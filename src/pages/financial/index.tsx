@@ -6,7 +6,7 @@ import { Box, Tab, Tabs, Stack, Paper, useTheme, Typography, useMediaQuery } fro
 
 import { useTranslate } from 'src/locales';
 
-import { AccountToAccount } from './components/account-to-account';
+import { AccountToAccount } from './account-to-account';
 
 // ------------------------------------------------------------ //
 
