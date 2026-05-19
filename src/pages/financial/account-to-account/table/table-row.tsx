@@ -102,7 +102,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
           {/* <Box sx={{ width: 24, height: 24 }}>
             <img src={row} style={{ width: '100%', height: '100%' }} />
           </Box> */}
-          <Typography variant="body2">{row.userBankAccount.bank_type || '-'}</Typography>
+          <Tooltip title={row.userBankAccount.bank_type}>
+            <Typography variant="body2" noWrap maxWidth={50}>
+              {row.userBankAccount.bank_type || '-'}
+            </Typography>
+          </Tooltip>
         </Stack>
       </TableCell>
       {/* sheba */}
