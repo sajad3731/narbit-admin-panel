@@ -121,7 +121,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           sx={{ mt: 0.5 }}
           startIcon={<CirclePlus strokeWidth={1} size={16} />}
         >
-          {t('manual-transaction-registration')}
+          {t('register-new-withdrawal')}
         </Button>
       </Grid>
     </Grid>

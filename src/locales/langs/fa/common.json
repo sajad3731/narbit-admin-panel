@@ -219,6 +219,7 @@
   "rial-withdrawal": "برداشت ریال",
   "crypto-withdrawal": "برداشت کریپتو",
   "manual-transaction-registration": "ثبت دستی تراکنش",
+  "register-new-withdrawal": "ثبت برداشت جدید",
   "deposit-amount": "مقدار واریز",
   "ref-id": "Ref ID",
   "payment-confirmation": "تایید پرداخت",
