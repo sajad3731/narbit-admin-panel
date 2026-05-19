@@ -1,9 +1,17 @@
 import type {
+  BankType,
+  UserDTOV1,
+  DepositType,
+  SortOrderType,
+  BankAccountDTOV1,
+  FiatDepositStatusType,
   FiatDepositOutputDTOV1,
+  SearchFiatDepositsSortColumnsType,
   SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { addPhoneCountryPrefix } from 'src/utils/format-number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 // ----------------------------------------------------------------------------- //
 
@@ -11,10 +19,19 @@ export interface MappedSearchDepositsInput {
   page?: number;
   rowsPerPage?: number;
   userId?: string | null;
-  status?: string | null;
-  type?: string | null;
+  status?: FiatDepositStatusType | null;
+  type?: DepositType | null;
   from?: string | null;
   to?: string | null;
+  orderBy?: SearchFiatDepositsSortColumnsType;
+  order?: SortOrderType;
+  fullName?: string | null;
+  phone?: string | null;
+  nationalCode?: string | null;
+  bank?: BankType | null;
+  cardNumber?: string | null;
+  sheba?: string | null;
+  accountNumber?: string | null;
 }
 
 export const mapSearchDepositsInput = (
@@ -22,7 +39,11 @@ export const mapSearchDepositsInput = (
 ): SearchFiatDepositsApiV1AdminFiatDepositsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
+  sort_column: input.orderBy,
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.userId,
+  phone_number: addPhoneCountryPrefix(input.phone),
+  national_code: input.nationalCode,
   deposit_status_type: input.status,
   deposit_type: input.type,
   date_from: input.from,
@@ -34,18 +55,20 @@ export const mapSearchDepositsInput = (
 export interface MappedSearchDeposits {
   id: string;
   userId: string;
+  user: UserDTOV1;
   userAccountId: string;
   userBankAccountId: string;
+  userBankAccount: BankAccountDTOV1;
   platformBankAccountConfigId: string;
-  receiptFileId: string | null;
+  receiptFileId?: string | null;
   receiptFileUrl?: string | null;
   amount: string;
-  serviceFee: string | null;
+  serviceFee?: string | null;
   paymentServiceFee: string | null;
   bankTransactionId: string | null;
   paymentServiceTransactionId: string | null;
-  status: string;
-  type: string;
+  status: FiatDepositStatusType;
+  type: DepositType;
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
@@ -56,8 +79,10 @@ export interface MappedSearchDeposits {
 export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearchDeposits => ({
   id: deposit.fiat_deposit_uuid,
   userId: deposit.user_uuid,
+  user: deposit.user,
   userAccountId: deposit.user_account_uuid,
   userBankAccountId: deposit.user_bank_account_uuid,
+  userBankAccount: deposit.user_bank_account,
   platformBankAccountConfigId: deposit.platform_bank_account_config_uuid,
   receiptFileId: deposit.receipt_file_uuid,
   receiptFileUrl: deposit.receipt_file_url,

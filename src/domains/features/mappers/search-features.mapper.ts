@@ -1,7 +1,6 @@
 import type { SortDirection } from '@mui/material/TableCell';
 import type {
   FeatureDTO,
-  SortOrderType,
   FeatureBadgeType,
   FeatureDisplayType,
   SearchFeaturesSortColumnsType,
@@ -38,7 +37,7 @@ export const mapSearchFeaturesInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? searchFeaturesSortMapper[input.orderBy] : undefined,
-  sort_order: sortOrderCorrection(input.order, true) as SortOrderType,
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   name: input.name,
   identifier: input.identifier,
   display_types: input.displayTypes,

@@ -37,7 +37,7 @@ export const mapSearchUsersInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: sortOrderCorrection(input.order),
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   first_name: input.firstName,
   last_name: input.lastName,
   full_name: input.fullName,

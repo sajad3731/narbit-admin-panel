@@ -6,7 +6,7 @@ import type {
   MappedSearchKycInput,
 } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -131,22 +131,40 @@ const KYC: FC = () => {
   const nationalCardStatus = useWatch({ control: methods.control, name: 'nationalCardStatus' });
   const commitmentStatus = useWatch({ control: methods.control, name: 'commitmentStatus' });
 
-  const debouncedSearch = useDebounce(search!, 1000);
+  const debouncedSearch = useDebounce(search || '', 500);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
     debouncedSearch,
     kycSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchKyc(
-    cleanEmptyParams({
-      ...table,
+  const rawParams: MappedSearchKycInput = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       ...(isAllRequiredState
         ? { nationalCardStatus, commitmentStatus }
         : API_PARAMS_MAP[selectedTab]),
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    })
+    }),
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      isAllRequiredState,
+      nationalCardStatus,
+      commitmentStatus,
+      selectedTab,
+      detectedSearch,
+    ]
   );
+
+  const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isPending, isFetching } = useSearchKyc(params);
   const rows = data?.rows ?? [];
   const isLoading = isPending || isFetching;
 

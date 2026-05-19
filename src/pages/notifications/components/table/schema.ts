@@ -1,22 +1,22 @@
 import { z } from 'zod';
 
-import { NotificationType, KYCAssessStatusType } from 'src/api/generated/api';
+import { CategoryType, NotificationType } from 'src/api/generated/api';
 
-import { schemaUtils } from 'src/components/hook-form';
+import { schemaUtils, optionalField } from 'src/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 
 export const getFormSchema = (t: TranslateFn) =>
   z.object({
-    type: schemaUtils.enum(NotificationType).optional(),
-    category: z.string().optional(),
-    status: schemaUtils.enum(KYCAssessStatusType).optional(),
+    type: optionalField(schemaUtils.enum(NotificationType)).optional(),
+    category: optionalField(schemaUtils.enum(CategoryType)).optional(),
+    shouldPersist: schemaUtils.boolean().optional().nullable(),
   });
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
   type: '' as any,
-  category: '',
-  status: '' as any,
+  category: '' as any,
+  shouldPersist: null,
 };

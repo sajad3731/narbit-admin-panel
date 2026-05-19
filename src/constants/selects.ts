@@ -1,3 +1,4 @@
+import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
   KYCLevelType,
   CategoryType,
@@ -6,7 +7,6 @@ import type {
   FeatureDisplayType,
   KYCAssessStatusType,
   UserActivationStatusType,
-  SrcModelsTypesEnumsActivationStatusType,
 } from 'src/api/generated/api';
 
 export const USER_LEVEL: {
@@ -37,8 +37,8 @@ export const KYC_DOCUMENT_TYPE: {
   { value: 'REJECTED', label: 'kyc-assess-type.rejected' },
 ];
 
-export const NOTIFICATION_STATUS: {
-  value: SrcModelsTypesEnumsActivationStatusType;
+export const NOTIFICATION_SHOULD_PERSIST: {
+  value: Exclude<MappedSearchNotificationConfigsInput['shouldPersist'], null | undefined>;
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'active' },

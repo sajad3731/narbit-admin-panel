@@ -485,6 +485,51 @@ export interface AssignFeatureFlagRestInputDTOV1 {
   badge_type?: FeatureBadgeType | null;
 }
 
+export type BankType = (typeof BankType)[keyof typeof BankType];
+
+export const BankType = {
+  MARKAZI: 'MARKAZI',
+  SANAT_VA_MADAN: 'SANAT_VA_MADAN',
+  MELLAT: 'MELLAT',
+  REFAH: 'REFAH',
+  MASKAN: 'MASKAN',
+  SEPAH: 'SEPAH',
+  KESHAVARZI: 'KESHAVARZI',
+  MELLI: 'MELLI',
+  TEJARAT: 'TEJARAT',
+  SADERAT: 'SADERAT',
+  TOSEAH_SADERAT: 'TOSEAH_SADERAT',
+  POST: 'POST',
+  TOSEAH_TAAVON: 'TOSEAH_TAAVON',
+  KARAFARIN: 'KARAFARIN',
+  PARSIAN: 'PARSIAN',
+  EGHTESAD_NOVIN: 'EGHTESAD_NOVIN',
+  SAMAN: 'SAMAN',
+  PASARGAD: 'PASARGAD',
+  SARMAYEH: 'SARMAYEH',
+  SINA: 'SINA',
+  MEHR_IRAN: 'MEHR_IRAN',
+  SHAHR: 'SHAHR',
+  AYANDEH: 'AYANDEH',
+  GARDESHGARI: 'GARDESHGARI',
+  DAY: 'DAY',
+  IRANZAMIN: 'IRANZAMIN',
+  RESALAT: 'RESALAT',
+  MELAL: 'MELAL',
+  KHAVARMIANEH: 'KHAVARMIANEH',
+  NOOR: 'NOOR',
+  IRAN_VENEZUELA: 'IRAN_VENEZUELA',
+  UNKNOWN: 'UNKNOWN',
+} as const;
+
+export interface BankAccountDTOV1 {
+  user_bank_account_uuid: string;
+  bank_type: BankType;
+  card_number: string | null;
+  account_number: string;
+  sheba_number: string;
+}
+
 export interface BankMeta {
   code: string;
   english_name: string;
@@ -851,6 +896,17 @@ export interface DebitAccountRestInputDTOV1 {
 }
 
 /**
+ * How the fiat deposit was initiated.
+ */
+export type DepositType = (typeof DepositType)[keyof typeof DepositType];
+
+export const DepositType = {
+  ACCOUNT_TO_ACCOUNT: 'ACCOUNT_TO_ACCOUNT',
+  CARD_TO_CARD: 'CARD_TO_CARD',
+  MANUAL: 'MANUAL',
+} as const;
+
+/**
  * Target device for a UI element.
  */
 export type DeviceType = (typeof DeviceType)[keyof typeof DeviceType];
@@ -938,22 +994,99 @@ export interface FiatConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface UserDTOV1 {
+  user_uuid: string;
+  phone_number: string;
+  national_code: string | null;
+  first_name: string | null;
+  last_name: string | null;
+}
+
+/**
+ * Fiat deposit lifecycle status.
+ */
+export type FiatDepositStatusType =
+  (typeof FiatDepositStatusType)[keyof typeof FiatDepositStatusType];
+
+export const FiatDepositStatusType = {
+  PENDING: 'PENDING',
+  SUCCESSFUL: 'SUCCESSFUL',
+  FAILED: 'FAILED',
+  WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
+  ADMIN_APPROVED: 'ADMIN_APPROVED',
+  ADMIN_REJECTED: 'ADMIN_REJECTED',
+} as const;
+
 export interface FiatDepositOutputDTOV1 {
   fiat_deposit_uuid: string;
   user_uuid: string;
+  user: UserDTOV1;
   user_account_uuid: string;
   user_bank_account_uuid: string;
+  user_bank_account: BankAccountDTOV1;
   platform_bank_account_config_uuid: string;
-  receipt_file_uuid: string | null;
+  receipt_file_uuid?: string | null;
   receipt_file_url?: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
-  service_fee: string | null;
+  service_fee?: string | null;
   payment_service_fee: string | null;
   bank_transaction_id: string | null;
   payment_service_transaction_id: string | null;
-  deposit_status_type: string;
-  deposit_type: string;
+  deposit_status_type: FiatDepositStatusType;
+  deposit_type: DepositType;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+/**
+ * Fiat withdraw lifecycle status.
+ */
+export type FiatWithdrawStatusType =
+  (typeof FiatWithdrawStatusType)[keyof typeof FiatWithdrawStatusType];
+
+export const FiatWithdrawStatusType = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  SUCCESSFUL: 'SUCCESSFUL',
+  FAILED: 'FAILED',
+  REVERSED: 'REVERSED',
+  WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
+  ADMIN_APPROVED: 'ADMIN_APPROVED',
+  ADMIN_REJECTED: 'ADMIN_REJECTED',
+} as const;
+
+/**
+ * How the fiat withdraw is settled.
+ */
+export type WithdrawType = (typeof WithdrawType)[keyof typeof WithdrawType];
+
+export const WithdrawType = {
+  INSTANT: 'INSTANT',
+  ACCOUNT_TO_ACCOUNT: 'ACCOUNT_TO_ACCOUNT',
+  CARD_TO_CARD: 'CARD_TO_CARD',
+  MANUAL: 'MANUAL',
+} as const;
+
+export interface FiatWithdrawOutputDTOV1 {
+  fiat_withdraw_uuid: string;
+  user_uuid: string;
+  user: UserDTOV1;
+  user_account_uuid: string;
+  user_bank_account_uuid: string;
+  user_bank_account: BankAccountDTOV1;
+  platform_bank_account_config_uuid: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  service_fee?: string | null;
+  payment_service_fee: string | null;
+  bank_transaction_id: string | null;
+  payment_service_transaction_id: string | null;
+  withdraw_status_type: FiatWithdrawStatusType;
+  withdraw_type: WithdrawType;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -1621,9 +1754,30 @@ export interface SearchFiatConfigsOutputDTOV1 {
 export interface SearchFiatDepositsOutputDTOV1 {
   items: FiatDepositOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchFiatDepositsSortColumnsType =
+  (typeof SearchFiatDepositsSortColumnsType)[keyof typeof SearchFiatDepositsSortColumnsType];
+
+export const SearchFiatDepositsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  amount: 'amount',
+} as const;
+
+export interface SearchFiatWithdrawalsOutputDTOV1 {
+  items: FiatWithdrawOutputDTOV1[];
+  total: number;
+}
+
+export type SearchFiatWithdrawalsSortColumnsType =
+  (typeof SearchFiatWithdrawalsSortColumnsType)[keyof typeof SearchFiatWithdrawalsSortColumnsType];
+
+export const SearchFiatWithdrawalsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  amount: 'amount',
+} as const;
 
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
@@ -1949,6 +2103,156 @@ export interface WebPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  sort_column?: SearchFiatWithdrawalsSortColumnsType;
+  sort_order?: SortOrderType;
+  user_uuid?: string | null;
+  full_name?: string | null;
+  phone_number?: string | null;
+  national_code?: string | null;
+  bank_type?: BankType | null;
+  card_number?: string | null;
+  sheba_number?: string | null;
+  account_number?: string | null;
+  withdraw_status_type?: FiatWithdrawStatusType | null;
+  withdraw_type?: WithdrawType | null;
+  date_from?: string | null;
+  date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail;
+};
+
 export type SearchFiatDepositsApiV1AdminFiatDepositsGetParams = {
   /**
    * @minimum 1
@@ -1959,9 +2263,18 @@ export type SearchFiatDepositsApiV1AdminFiatDepositsGetParams = {
    * @maximum 100
    */
   page_size?: number;
+  sort_column?: SearchFiatDepositsSortColumnsType;
+  sort_order?: SortOrderType;
   user_uuid?: string | null;
-  deposit_status_type?: string | null;
-  deposit_type?: string | null;
+  full_name?: string | null;
+  phone_number?: string | null;
+  national_code?: string | null;
+  bank_type?: BankType | null;
+  card_number?: string | null;
+  sheba_number?: string | null;
+  account_number?: string | null;
+  deposit_status_type?: FiatDepositStatusType | null;
+  deposit_type?: DepositType | null;
   date_from?: string | null;
   date_to?: string | null;
 };
@@ -2031,27 +2344,6 @@ export type SearchFiatDepositsApiV1AdminFiatDepositsGet404 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatDepositsApiV1AdminFiatDepositsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchFiatDepositsApiV1AdminFiatDepositsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatDepositsApiV1AdminFiatDepositsGet409Detail;
 };
 
 export type SearchFiatDepositsApiV1AdminFiatDepositsGet422DetailItem = {
@@ -2176,27 +2468,6 @@ export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404 = {
   detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409Detail;
-};
-
 export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -2317,27 +2588,6 @@ export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch4
   detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409Detail;
-};
-
 export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -2456,27 +2706,6 @@ export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404
   error?: string;
   /** Detailed error information */
   detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409Detail;
 };
 
 export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422DetailItem = {
@@ -2618,27 +2847,6 @@ export type SearchFiatConfigsApiV1AdminFiatConfigsGet404 = {
   detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type SearchFiatConfigsApiV1AdminFiatConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchFiatConfigsApiV1AdminFiatConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatConfigsApiV1AdminFiatConfigsGet409Detail;
-};
-
 export type SearchFiatConfigsApiV1AdminFiatConfigsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -2761,27 +2969,6 @@ export type CreateFiatConfigApiV1AdminFiatConfigsPost404 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateFiatConfigApiV1AdminFiatConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateFiatConfigApiV1AdminFiatConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateFiatConfigApiV1AdminFiatConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost409Detail;
 };
 
 export type CreateFiatConfigApiV1AdminFiatConfigsPost422DetailItem = {
@@ -2908,27 +3095,6 @@ export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404 = {
   detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409Detail;
-};
-
 export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3051,27 +3217,6 @@ export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail;
 };
 
 export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422DetailItem = {
@@ -3215,27 +3360,6 @@ export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCon
   detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409Detail;
-};
-
 export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422DetailItem =
   {
     /** Field name that failed validation */
@@ -3359,27 +3483,6 @@ export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConf
   error?: string;
   /** Detailed error information */
   detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409Detail;
 };
 
 export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422DetailItem =
@@ -3511,29 +3614,6 @@ export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigs
     error?: string;
     /** Detailed error information */
     detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404Detail;
-  };
-
-/**
- * Detailed error information
- */
-export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409 =
-  {
-    /** Error code identifier */
-    error?: string;
-    /** Detailed error information */
-    detail?: GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409Detail;
   };
 
 export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422DetailItem =
@@ -3672,29 +3752,6 @@ export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConf
     detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404Detail;
   };
 
-/**
- * Detailed error information
- */
-export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409 =
-  {
-    /** Error code identifier */
-    error?: string;
-    /** Detailed error information */
-    detail?: UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409Detail;
-  };
-
 export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422DetailItem =
   {
     /** Field name that failed validation */
@@ -3829,29 +3886,6 @@ export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccou
     error?: string;
     /** Detailed error information */
     detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404Detail;
-  };
-
-/**
- * Detailed error information
- */
-export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409 =
-  {
-    /** Error code identifier */
-    error?: string;
-    /** Detailed error information */
-    detail?: TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409Detail;
   };
 
 export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422DetailItem =
@@ -3999,27 +4033,6 @@ export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
   detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409Detail;
-};
-
 export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4142,27 +4155,6 @@ export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404
   error?: string;
   /** Detailed error information */
   detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409Detail;
 };
 
 export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422DetailItem = {
@@ -4293,29 +4285,6 @@ export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSer
     error?: string;
     /** Detailed error information */
     detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404Detail;
-  };
-
-/**
- * Detailed error information
- */
-export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409 =
-  {
-    /** Error code identifier */
-    error?: string;
-    /** Detailed error information */
-    detail?: GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409Detail;
   };
 
 export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422DetailItem =
@@ -4454,29 +4423,6 @@ export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPayment
     detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404Detail;
   };
 
-/**
- * Detailed error information
- */
-export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409 =
-  {
-    /** Error code identifier */
-    error?: string;
-    /** Detailed error information */
-    detail?: UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409Detail;
-  };
-
 export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422DetailItem =
   {
     /** Field name that failed validation */
@@ -4607,27 +4553,6 @@ export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatc
   detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409Detail;
-};
-
 export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4753,28 +4678,6 @@ export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeacti
   error?: string;
   /** Detailed error information */
   detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409Detail =
-  {
-    /** Error code identifier */
-    code: string;
-    /** Error message in English */
-    message_en: string;
-    /** Error message in Persian */
-    message_fa: string;
-    /** HTTP status code */
-    http_status: number;
-  };
-
-export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409Detail;
 };
 
 export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422DetailItem =
@@ -12982,27 +12885,6 @@ export type CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost40
   detail?: CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409Detail;
-};
-
 export type CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -13121,27 +13003,6 @@ export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost404 
   error?: string;
   /** Detailed error information */
   detail?: DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409Detail;
 };
 
 export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost422DetailItem = {
@@ -13566,27 +13427,6 @@ export type CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCre
   detail?: CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost404Detail;
 };
 
-/**
- * Detailed error information
- */
-export type CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409Detail;
-};
-
 export type CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost422DetailItem =
   {
     /** Field name that failed validation */
@@ -13706,27 +13546,6 @@ export type DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebi
   error?: string;
   /** Detailed error information */
   detail?: DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409Detail;
 };
 
 export type DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost422DetailItem =
@@ -14389,6 +14208,198 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<
 }
 
 /**
+ * @summary Search Fiat Withdrawals
+ */
+export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+  TError =
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503,
+>(
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+  > = ({ signal }) => searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+>;
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryError =
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+  | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503;
+
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<
+  TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+  TError =
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503,
+>(
+  params: undefined | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<
+  TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+  TError =
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503,
+>(
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<
+  TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+  TError =
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503,
+>(
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Search Fiat Withdrawals
+ */
+
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<
+  TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+  TError =
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500
+    | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503,
+>(
+  params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Search Fiat Deposits
  */
 export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
@@ -14418,7 +14429,6 @@ export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryOptions = <
     | SearchFiatDepositsApiV1AdminFiatDepositsGet400
     | SearchFiatDepositsApiV1AdminFiatDepositsGet401
     | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-    | SearchFiatDepositsApiV1AdminFiatDepositsGet409
     | SearchFiatDepositsApiV1AdminFiatDepositsGet422
     | SearchFiatDepositsApiV1AdminFiatDepositsGet500
     | SearchFiatDepositsApiV1AdminFiatDepositsGet503,
@@ -14457,7 +14467,6 @@ export type SearchFiatDepositsApiV1AdminFiatDepositsGetQueryError =
   | SearchFiatDepositsApiV1AdminFiatDepositsGet400
   | SearchFiatDepositsApiV1AdminFiatDepositsGet401
   | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-  | SearchFiatDepositsApiV1AdminFiatDepositsGet409
   | SearchFiatDepositsApiV1AdminFiatDepositsGet422
   | SearchFiatDepositsApiV1AdminFiatDepositsGet500
   | SearchFiatDepositsApiV1AdminFiatDepositsGet503;
@@ -14468,7 +14477,6 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<
     | SearchFiatDepositsApiV1AdminFiatDepositsGet400
     | SearchFiatDepositsApiV1AdminFiatDepositsGet401
     | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-    | SearchFiatDepositsApiV1AdminFiatDepositsGet409
     | SearchFiatDepositsApiV1AdminFiatDepositsGet422
     | SearchFiatDepositsApiV1AdminFiatDepositsGet500
     | SearchFiatDepositsApiV1AdminFiatDepositsGet503,
@@ -14499,7 +14507,6 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<
     | SearchFiatDepositsApiV1AdminFiatDepositsGet400
     | SearchFiatDepositsApiV1AdminFiatDepositsGet401
     | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-    | SearchFiatDepositsApiV1AdminFiatDepositsGet409
     | SearchFiatDepositsApiV1AdminFiatDepositsGet422
     | SearchFiatDepositsApiV1AdminFiatDepositsGet500
     | SearchFiatDepositsApiV1AdminFiatDepositsGet503,
@@ -14530,7 +14537,6 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<
     | SearchFiatDepositsApiV1AdminFiatDepositsGet400
     | SearchFiatDepositsApiV1AdminFiatDepositsGet401
     | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-    | SearchFiatDepositsApiV1AdminFiatDepositsGet409
     | SearchFiatDepositsApiV1AdminFiatDepositsGet422
     | SearchFiatDepositsApiV1AdminFiatDepositsGet500
     | SearchFiatDepositsApiV1AdminFiatDepositsGet503,
@@ -14557,7 +14563,6 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<
     | SearchFiatDepositsApiV1AdminFiatDepositsGet400
     | SearchFiatDepositsApiV1AdminFiatDepositsGet401
     | SearchFiatDepositsApiV1AdminFiatDepositsGet404
-    | SearchFiatDepositsApiV1AdminFiatDepositsGet409
     | SearchFiatDepositsApiV1AdminFiatDepositsGet422
     | SearchFiatDepositsApiV1AdminFiatDepositsGet500
     | SearchFiatDepositsApiV1AdminFiatDepositsGet503,
@@ -14611,7 +14616,6 @@ export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryOptio
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-    | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503,
@@ -14652,7 +14656,6 @@ export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryError =
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-  | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
   | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503;
@@ -14663,7 +14666,6 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-    | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503,
@@ -14694,7 +14696,6 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-    | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503,
@@ -14725,7 +14726,6 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-    | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503,
@@ -14752,7 +14752,6 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet400
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet401
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet404
-    | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet409
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet422
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet500
     | GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet503,
@@ -14804,7 +14803,6 @@ export const getApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePa
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404
-      | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500
       | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503,
@@ -14858,7 +14856,6 @@ export type ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatchM
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404
-  | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500
   | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503;
@@ -14871,7 +14868,6 @@ export const useApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePa
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch400
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch401
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch404
-    | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch409
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch422
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch500
     | ApproveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch503,
@@ -14922,7 +14918,6 @@ export const getRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatc
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404
-    | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503,
@@ -14969,7 +14964,6 @@ export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatchMut
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404
-  | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500
   | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503;
@@ -14982,7 +14976,6 @@ export const useRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatc
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch400
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch401
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch404
-    | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch409
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch422
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch500
     | RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503,
@@ -15039,7 +15032,6 @@ export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryOptions = <
     | SearchFiatConfigsApiV1AdminFiatConfigsGet400
     | SearchFiatConfigsApiV1AdminFiatConfigsGet401
     | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-    | SearchFiatConfigsApiV1AdminFiatConfigsGet409
     | SearchFiatConfigsApiV1AdminFiatConfigsGet422
     | SearchFiatConfigsApiV1AdminFiatConfigsGet500
     | SearchFiatConfigsApiV1AdminFiatConfigsGet503,
@@ -15078,7 +15070,6 @@ export type SearchFiatConfigsApiV1AdminFiatConfigsGetQueryError =
   | SearchFiatConfigsApiV1AdminFiatConfigsGet400
   | SearchFiatConfigsApiV1AdminFiatConfigsGet401
   | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-  | SearchFiatConfigsApiV1AdminFiatConfigsGet409
   | SearchFiatConfigsApiV1AdminFiatConfigsGet422
   | SearchFiatConfigsApiV1AdminFiatConfigsGet500
   | SearchFiatConfigsApiV1AdminFiatConfigsGet503;
@@ -15089,7 +15080,6 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<
     | SearchFiatConfigsApiV1AdminFiatConfigsGet400
     | SearchFiatConfigsApiV1AdminFiatConfigsGet401
     | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-    | SearchFiatConfigsApiV1AdminFiatConfigsGet409
     | SearchFiatConfigsApiV1AdminFiatConfigsGet422
     | SearchFiatConfigsApiV1AdminFiatConfigsGet500
     | SearchFiatConfigsApiV1AdminFiatConfigsGet503,
@@ -15120,7 +15110,6 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<
     | SearchFiatConfigsApiV1AdminFiatConfigsGet400
     | SearchFiatConfigsApiV1AdminFiatConfigsGet401
     | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-    | SearchFiatConfigsApiV1AdminFiatConfigsGet409
     | SearchFiatConfigsApiV1AdminFiatConfigsGet422
     | SearchFiatConfigsApiV1AdminFiatConfigsGet500
     | SearchFiatConfigsApiV1AdminFiatConfigsGet503,
@@ -15151,7 +15140,6 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<
     | SearchFiatConfigsApiV1AdminFiatConfigsGet400
     | SearchFiatConfigsApiV1AdminFiatConfigsGet401
     | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-    | SearchFiatConfigsApiV1AdminFiatConfigsGet409
     | SearchFiatConfigsApiV1AdminFiatConfigsGet422
     | SearchFiatConfigsApiV1AdminFiatConfigsGet500
     | SearchFiatConfigsApiV1AdminFiatConfigsGet503,
@@ -15178,7 +15166,6 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<
     | SearchFiatConfigsApiV1AdminFiatConfigsGet400
     | SearchFiatConfigsApiV1AdminFiatConfigsGet401
     | SearchFiatConfigsApiV1AdminFiatConfigsGet404
-    | SearchFiatConfigsApiV1AdminFiatConfigsGet409
     | SearchFiatConfigsApiV1AdminFiatConfigsGet422
     | SearchFiatConfigsApiV1AdminFiatConfigsGet500
     | SearchFiatConfigsApiV1AdminFiatConfigsGet503,
@@ -15225,7 +15212,6 @@ export const getCreateFiatConfigApiV1AdminFiatConfigsPostMutationOptions = <
     | CreateFiatConfigApiV1AdminFiatConfigsPost400
     | CreateFiatConfigApiV1AdminFiatConfigsPost401
     | CreateFiatConfigApiV1AdminFiatConfigsPost404
-    | CreateFiatConfigApiV1AdminFiatConfigsPost409
     | CreateFiatConfigApiV1AdminFiatConfigsPost422
     | CreateFiatConfigApiV1AdminFiatConfigsPost500
     | CreateFiatConfigApiV1AdminFiatConfigsPost503,
@@ -15270,7 +15256,6 @@ export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationError =
   | CreateFiatConfigApiV1AdminFiatConfigsPost400
   | CreateFiatConfigApiV1AdminFiatConfigsPost401
   | CreateFiatConfigApiV1AdminFiatConfigsPost404
-  | CreateFiatConfigApiV1AdminFiatConfigsPost409
   | CreateFiatConfigApiV1AdminFiatConfigsPost422
   | CreateFiatConfigApiV1AdminFiatConfigsPost500
   | CreateFiatConfigApiV1AdminFiatConfigsPost503;
@@ -15283,7 +15268,6 @@ export const useCreateFiatConfigApiV1AdminFiatConfigsPost = <
     | CreateFiatConfigApiV1AdminFiatConfigsPost400
     | CreateFiatConfigApiV1AdminFiatConfigsPost401
     | CreateFiatConfigApiV1AdminFiatConfigsPost404
-    | CreateFiatConfigApiV1AdminFiatConfigsPost409
     | CreateFiatConfigApiV1AdminFiatConfigsPost422
     | CreateFiatConfigApiV1AdminFiatConfigsPost500
     | CreateFiatConfigApiV1AdminFiatConfigsPost503,
@@ -15338,7 +15322,6 @@ export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryOptions 
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-    | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503,
@@ -15378,7 +15361,6 @@ export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryError =
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-  | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
   | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503;
@@ -15389,7 +15371,6 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-    | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503,
@@ -15420,7 +15401,6 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-    | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503,
@@ -15451,7 +15431,6 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-    | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503,
@@ -15478,7 +15457,6 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet400
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet401
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet404
-    | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet409
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet422
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet500
     | GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet503,
@@ -15529,7 +15507,6 @@ export const getUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationOp
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404
-    | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
@@ -15575,7 +15552,6 @@ export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationError 
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404
-  | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500
   | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503;
@@ -15588,7 +15564,6 @@ export const useUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = <
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404
-    | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500
     | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
@@ -15647,7 +15622,6 @@ export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccoun
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-      | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
       | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503,
@@ -15705,7 +15679,6 @@ export type SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCon
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-  | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
   | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503;
@@ -15718,7 +15691,6 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-    | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503,
@@ -15765,7 +15737,6 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-    | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503,
@@ -15810,7 +15781,6 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-    | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503,
@@ -15843,7 +15813,6 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet400
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet401
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet404
-    | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet409
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet422
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet500
     | SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet503,
@@ -15899,7 +15868,6 @@ export const getCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404
-      | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500
       | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503,
@@ -15961,7 +15929,6 @@ export type CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConf
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404
-    | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503;
@@ -15974,7 +15941,6 @@ export const useCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost400
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost401
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost404
-    | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost409
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost422
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost500
     | CreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost503,
@@ -16039,7 +16005,6 @@ export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-      | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
       | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503,
@@ -16108,7 +16073,6 @@ export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigs
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-    | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503;
@@ -16123,7 +16087,6 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-    | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503,
@@ -16170,7 +16133,6 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-    | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503,
@@ -16217,7 +16179,6 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-    | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503,
@@ -16252,7 +16213,6 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet400
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet401
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet404
-    | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet409
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet422
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet500
     | GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet503,
@@ -16310,7 +16270,6 @@ export const getUpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404
-      | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503,
@@ -16382,7 +16341,6 @@ export type UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConf
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404
-    | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500
     | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503;
@@ -16396,7 +16354,6 @@ export const useUpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut400
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut401
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut404
-      | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut409
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut422
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut500
       | UpdatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut503,
@@ -16460,7 +16417,6 @@ export const getTogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankA
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404
-      | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503,
@@ -16538,7 +16494,6 @@ export type TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccou
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404
-    | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500
     | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503;
@@ -16552,7 +16507,6 @@ export const useTogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankA
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch400
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch401
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch404
-      | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch409
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch422
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch500
       | TogglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch503,
@@ -16627,7 +16581,6 @@ export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGe
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-    | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503,
@@ -16671,7 +16624,6 @@ export type SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQue
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-  | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
   | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503;
@@ -16684,7 +16636,6 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-    | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503,
@@ -16723,7 +16674,6 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-    | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503,
@@ -16762,7 +16712,6 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-    | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503,
@@ -16793,7 +16742,6 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet400
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet401
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet404
-    | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet409
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet422
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet500
     | SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet503,
@@ -16846,7 +16794,6 @@ export const getCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPos
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404
-    | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503,
@@ -16893,7 +16840,6 @@ export type CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPostMut
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404
-  | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500
   | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503;
@@ -16906,7 +16852,6 @@ export const useCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPos
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost400
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost401
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost404
-    | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost409
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost422
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost500
     | CreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost503,
@@ -16963,7 +16908,6 @@ export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-      | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
       | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503,
@@ -17032,7 +16976,6 @@ export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSer
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-    | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503;
@@ -17047,7 +16990,6 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-    | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503,
@@ -17094,7 +17036,6 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-    | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503,
@@ -17141,7 +17082,6 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-    | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503,
@@ -17176,7 +17116,6 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet400
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet401
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet404
-    | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet409
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet422
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet500
     | GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet503,
@@ -17234,7 +17173,6 @@ export const getUpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404
-      | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503,
@@ -17303,7 +17241,6 @@ export type UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPayment
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404
-    | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500
     | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503;
@@ -17317,7 +17254,6 @@ export const useUpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch400
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch401
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch404
-      | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch409
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch422
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch500
       | UpdatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidPatch503,
@@ -17374,7 +17310,6 @@ export const getVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerify
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404
-      | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500
       | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503,
@@ -17428,7 +17363,6 @@ export type VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatc
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404
-  | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500
   | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503;
@@ -17441,7 +17375,6 @@ export const useVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerify
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404
-    | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch409
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500
     | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503,
@@ -17492,7 +17425,6 @@ export const getDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDe
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404
-      | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500
       | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503,
@@ -17559,7 +17491,6 @@ export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeacti
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404
-    | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503;
@@ -17572,7 +17503,6 @@ export const useDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDe
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch400
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch401
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch404
-    | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch409
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch422
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch500
     | DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503,
@@ -21256,9 +21186,6 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
     method: 'GET',
     params,
     signal,
-    paramsSerializer: {
-      indexes: null, // این باعث میشه آرایه‌ها بدون براکت سریالیز بشن
-    },
   });
 };
 
@@ -30160,7 +30087,6 @@ export const getCreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPo
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost400
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost401
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost404
-      | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost422
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost500
       | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost503,
@@ -30211,7 +30137,6 @@ export type CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPostMu
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost400
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost401
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost404
-  | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost422
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost500
   | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost503;
@@ -30224,7 +30149,6 @@ export const useCreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPo
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost400
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost401
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost404
-    | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost409
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost422
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost500
     | CreditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost503,
@@ -30275,7 +30199,6 @@ export const getDebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost400
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost401
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost404
-    | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost422
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost500
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503,
@@ -30322,7 +30245,6 @@ export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPostMuta
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost400
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost401
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost404
-  | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost422
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost500
   | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503;
@@ -30335,7 +30257,6 @@ export const useDebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost400
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost401
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost404
-    | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost409
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost422
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost500
     | DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503,
@@ -30954,7 +30875,6 @@ export const getCreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUui
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost400
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost401
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost404
-      | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost422
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost500
       | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost503,
@@ -31020,7 +30940,6 @@ export type CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCre
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost400
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost401
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost404
-    | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost422
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost500
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost503;
@@ -31033,7 +30952,6 @@ export const useCreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUui
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost400
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost401
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost404
-    | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost409
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost422
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost500
     | CreditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCreditPost503,
@@ -31092,7 +31010,6 @@ export const getDebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuid
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost400
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost401
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost404
-      | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost422
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost500
       | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost503,
@@ -31153,7 +31070,6 @@ export type DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebi
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost400
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost401
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost404
-  | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost422
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost500
   | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost503;
@@ -31166,7 +31082,6 @@ export const useDebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuid
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost400
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost401
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost404
-    | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost409
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost422
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost500
     | DebitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDebitPost503,

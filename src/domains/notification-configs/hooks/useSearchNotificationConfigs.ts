@@ -18,6 +18,7 @@ export const useSearchNotificationConfigs = (
     params ? mapSearchNotificationConfigsInput(params) : undefined,
     {
       query: {
+        queryKey: ['kyc', params],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,

@@ -7,7 +7,11 @@ import { useFormContext } from 'react-hook-form';
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { NOTIFICATION_TYPE, NOTIFICATION_STATUS } from 'src/constants/selects';
+import {
+  NOTIFICATION_TYPE,
+  NOTIFICATION_CATEGORY,
+  NOTIFICATION_SHOULD_PERSIST,
+} from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
@@ -77,7 +81,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           disabled
         >
           <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_STATUS.map((item, index) => (
+          {NOTIFICATION_CATEGORY.map((item, index) => (
             <option key={`notification_configs_category_${index}`} value={item.value}>
               {t(item.label)}
             </option>
@@ -96,7 +100,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           disabled
         >
           <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_STATUS.map((item, index) => (
+          {NOTIFICATION_SHOULD_PERSIST.map((item, index) => (
             <option key={`notification_configs_display_status_${index}`} value={item.value}>
               {t(item.label)}
             </option>
