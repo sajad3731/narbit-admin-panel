@@ -55,24 +55,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
         />
       </Grid>
 
-      {/* -------- Latest -------- */}
-      {/* <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select
-          name="latest"
-          label={t('latest')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
-          <option value="" style={{ display: 'none' }} />
-          {LATEST_MOCK.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </Field.Select>
-      </Grid> */}
-
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select

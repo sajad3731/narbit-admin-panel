@@ -1,5 +1,6 @@
 import type { SortDirection } from '@mui/material';
 import type {
+  UserType,
   KYCLevelType,
   UserSummaryOutputDTOV1,
   VerificationStatusType,
@@ -7,8 +8,8 @@ import type {
   SearchUsersApiV1AdminUsersGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
 import { fullNameCreator } from 'src/utils/fullname-creator';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
 
 export interface MappedSearchUsersInput {
@@ -36,7 +37,7 @@ export const mapSearchUsersInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: input.order ? (input.order === 'asc' ? 'ASCENDING' : 'DESCENDING') : undefined,
+  sort_order: sortOrderCorrection(input.order),
   first_name: input.firstName,
   last_name: input.lastName,
   full_name: input.fullName,
@@ -60,7 +61,11 @@ export interface MappedSearchUsers {
   status: UserActivationStatusType;
   email: string | null;
   emailVerification: VerificationStatusType | null;
-  registeredAt: string;
+  firstName: string | null;
+  lastName: string | null;
+  type: UserType;
+  isDeleted: boolean;
+  createdAt: string;
 }
 
 type MapSearchUsersFn = (user: UserSummaryOutputDTOV1) => MappedSearchUsers;
@@ -74,5 +79,9 @@ export const mapSearchUsers: MapSearchUsersFn = (user) => ({
   status: user.status_type,
   email: user.email,
   emailVerification: user.email_verification_status_type,
-  registeredAt: user.created_at,
+  firstName: user.first_name,
+  lastName: user.last_name,
+  type: user.user_type,
+  isDeleted: user.is_deleted,
+  createdAt: user.created_at,
 });

@@ -46,23 +46,27 @@ const Users: FC = () => {
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
+    mode: 'onBlur',
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
   const status = useWatch({ control: methods.control, name: 'status' });
   const createdAtFrom = useWatch({ control: methods.control, name: 'createdAtFrom' });
   const level = useWatch({ control: methods.control, name: 'level' });
+
   const debouncedSearch = useDebounce(search || '', 500);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
     debouncedSearch,
     usersSearchConfig
   );
+  console.log('detectedSearch: ', detectedSearch && { [detectedSearch.key]: detectedSearch.value });
 
   const { data, isFetching } = useSearchUsers(
     cleanEmptyParams({
       ...table,
       createdAtFrom,
+      // TODO: need to fix when ever the date range picker be ok
       createdAtTo: createdAtFrom,
       status,
       level,

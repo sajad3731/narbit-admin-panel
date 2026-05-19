@@ -102,7 +102,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
 
       {/* تاریخ ثبت نام */}
       <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.registeredAt)}</Typography>
+        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
 
       {/* عملیات */}
