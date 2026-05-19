@@ -4,6 +4,7 @@ import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.ma
 import type { MappedUserOtcTradesInput } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 import type { MappedSearchFeaturesInput } from 'src/domains/features/mappers/search-features.mapper';
 import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
+import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
 // ========================= USERS ========================= //
@@ -61,9 +62,23 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
   ],
 };
 
-// ========================= FINANCIAL ========================= //
+// ========================= ACCOUNT_TO_ACCOUNT ========================= //
+// ========================= CARD_TO_CARD ========================= //
 
 export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput> = {
+  fields: [
+    { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
+    { regex: /^09\d{9}$/, apiKey: 'phone' },
+    { regex: /^\d{10}$/, apiKey: 'nationalCode' },
+    { regex: /^\d{10,16}$/, apiKey: 'accountNumber' },
+    { regex: /^\d{16}$/, apiKey: 'cardNumber' },
+    { regex: /^\d{24}$/, apiKey: 'sheba' },
+  ],
+};
+
+// ========================= WITHDRAWALS ========================= //
+
+export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawalsInput> = {
   fields: [
     { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },

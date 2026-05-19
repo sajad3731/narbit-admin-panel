@@ -9,6 +9,7 @@ import type {
   OTCTradeStatusType,
   KYCAssessStatusType,
   FiatDepositStatusType,
+  FiatWithdrawStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
 
@@ -114,6 +115,20 @@ export const DEPOSIT_STATUS: {
   },
   { value: 'ADMIN_APPROVED', label: 'deposit-statuses.ADMIN_APPROVED' },
   { value: 'ADMIN_REJECTED', label: 'deposit-statuses.ADMIN_REJECTED' },
+];
+
+export const WITHDRAW_STATUS: {
+  value: FiatWithdrawStatusType;
+  label: string;
+}[] = [
+  { value: 'PENDING', label: 'withdraw-statuses.PENDING' },
+  { value: 'SENT', label: 'withdraw-statuses.SENT' },
+  { value: 'SUCCESSFUL', label: 'withdraw-statuses.SUCCESSFUL' },
+  { value: 'FAILED', label: 'withdraw-statuses.FAILED' },
+  { value: 'REVERSED', label: 'withdraw-statuses.REVERSED' },
+  { value: 'WAITING_FOR_ADMIN_APPROVAL', label: 'withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL' },
+  { value: 'ADMIN_APPROVED', label: 'withdraw-statuses.ADMIN_APPROVED' },
+  { value: 'ADMIN_REJECTED', label: 'withdraw-statuses.ADMIN_REJECTED' },
 ];
 
 export const DEPOSIT_TYPE: {

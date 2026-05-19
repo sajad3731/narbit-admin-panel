@@ -391,6 +391,16 @@
     "ADMIN_APPROVED": "تایید شده توسط مدیر",
     "ADMIN_REJECTED": "رد شده توسط مدیر"
   },
+  "withdraw-statuses": {
+    "PENDING": "در انتظار",
+    "SENT": "ارسال شده",
+    "SUCCESSFUL": "موفق",
+    "FAILED": "ناموفق",
+    "REVERSED": "معکوس",
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر"
+  },
   "deposit-types": {
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
