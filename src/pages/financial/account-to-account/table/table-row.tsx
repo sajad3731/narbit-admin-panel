@@ -3,7 +3,7 @@ import type { ChipProps } from '@mui/material';
 import type { FiatDepositStatusType } from 'src/api/generated/api';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-components.mapper';
 
-import { Chip, Stack, Button, TableRow, TableCell, Typography } from '@mui/material';
+import { Chip, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fThousandSeparator } from 'src/utils/format-number';
@@ -66,10 +66,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         variant="soft"
         color="info"
         onClick={onDepositSlip}
+        disabled
       >
         {t('deposit-slip')}
       </Button>
-      <Button
+      {/* <Button
         size="small"
         sx={{ padding: 0, fontWeight: 'medium' }}
         variant="soft"
@@ -77,7 +78,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         onClick={onRefund}
       >
         {t('refund')}
-      </Button>
+      </Button> */}
     </Stack>
   );
 
@@ -89,9 +90,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* name */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-        </Typography>
+        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
+          <Typography variant="body2" noWrap maxWidth={70}>
+            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* bank */}
       <TableCell align="left">
@@ -104,12 +107,20 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.sheba_number || '-'}</Typography>
+        <Tooltip title={row.userBankAccount.sheba_number}>
+          <Typography variant="body2" noWrap maxWidth={60}>
+            {row.userBankAccount.sheba_number || '-'}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* status */}
       <TableCell align="left">
         {row.status ? (
           <Chip
+            slotProps={{
+              label: { sx: { padding: '1px 4px !important' } },
+            }}
+            size="small"
             color={financialStatusMapper[row.status].color}
             label={financialStatusMapper[row.status].label}
           />
@@ -123,7 +134,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">
-        <Typography variant="body2">{row.type}</Typography>
+        <Typography variant="body2">{t(`deposit-types.${row.type}`)}</Typography>
       </TableCell>
       {/* ref-id */}
       <TableCell align="left">
@@ -142,7 +153,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         <Typography variant="body2">{toJalali(row?.updatedAt)}</Typography>
       </TableCell>
       {/* action */}
-      <TableCell>{actionButtonRender()}</TableCell>
+      <TableCell>{row.status === 'WAITING_FOR_ADMIN_APPROVAL' && actionButtonRender()}</TableCell>
     </TableRow>
   );
 };

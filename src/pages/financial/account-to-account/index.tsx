@@ -48,7 +48,7 @@ export const AccountToAccount: FC = () => {
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
-    mode: 'onBlur',
+    mode: 'onSubmit',
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
@@ -75,7 +75,18 @@ export const AccountToAccount: FC = () => {
         type,
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedSearchDepositsInput,
-    [table.page, table.rowsPerPage, table.order, table.orderBy, status, bank, type, detectedSearch]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      status,
+      bank,
+      type,
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
   );
 
   const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);

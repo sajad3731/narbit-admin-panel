@@ -16,6 +16,7 @@ export const useSearchDeposits = (
     params ? mapSearchDepositsInput(params) : undefined,
     {
       query: {
+        queryKey: ['deposits', params],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,

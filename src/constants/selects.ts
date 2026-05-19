@@ -1,11 +1,13 @@
 import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
+  DepositType,
   KYCLevelType,
   CategoryType,
   NotificationType,
   FeatureBadgeType,
   FeatureDisplayType,
   KYCAssessStatusType,
+  FiatDepositStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
 
@@ -96,4 +98,28 @@ export const NOTIFICATION_CATEGORY: {
   { value: 'GENERAL', label: 'notification-categories.GENERAL' },
   { value: 'NEWS', label: 'notification-categories.NEWS' },
   { value: 'SECURITY', label: 'notification-categories.SECURITY' },
+];
+
+export const DEPOSIT_STATUS: {
+  value: FiatDepositStatusType;
+  label: string;
+}[] = [
+  { value: 'PENDING', label: 'deposit-statuses.PENDING' },
+  { value: 'SUCCESSFUL', label: 'deposit-statuses.SUCCESSFUL' },
+  { value: 'FAILED', label: 'deposit-statuses.FAILED' },
+  {
+    value: 'WAITING_FOR_ADMIN_APPROVAL',
+    label: 'deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+  },
+  { value: 'ADMIN_APPROVED', label: 'deposit-statuses.ADMIN_APPROVED' },
+  { value: 'ADMIN_REJECTED', label: 'deposit-statuses.ADMIN_REJECTED' },
+];
+
+export const DEPOSIT_TYPE: {
+  value: DepositType;
+  label: string;
+}[] = [
+  { value: 'ACCOUNT_TO_ACCOUNT', label: 'deposit-types.ACCOUNT_TO_ACCOUNT' },
+  { value: 'CARD_TO_CARD', label: 'deposit-types.CARD_TO_CARD' },
+  { value: 'MANUAL', label: 'deposit-types.MANUAL' },
 ];

@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import type { FormValues } from './schema';
 
 import { X } from 'lucide-react';
-import { useFormContext } from 'react-hook-form';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
@@ -26,9 +26,11 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
-  const { reset, watch, setValue } = useFormContext<FormValues>();
+  const { control, reset, setValue } = useFormContext<FormValues>();
 
-  const typeValue = watch('type');
+  const typeValue = useWatch({ control, name: 'type' });
+  const categoryValue = useWatch({ control, name: 'category' });
+  const shouldPersistValue = useWatch({ control, name: 'shouldPersist' });
 
   return (
     <Grid
@@ -44,7 +46,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           name="type"
           label={t('notification-type')}
           slotProps={{
-            select: { native: true },
             input: {
               endAdornment: typeValue ? (
                 <InputAdornment position="end" sx={{ mr: 2 }}>
@@ -62,9 +63,15 @@ export const SearchForm: FC<SearchFormProps> = () => {
           sx={{ '& select': { pr: typeValue ? 6 : undefined } }}
         >
           <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_TYPE.map((item, index) => (
-            <option key={`notification_configs_display_status_${index}`} value={item.value}>
-              {t(item.label)}
+          {NOTIFICATION_TYPE.map(({ label, value }, index) => (
+            <option
+              tabIndex={index}
+              disabled={value === typeValue}
+              style={{ cursor: 'pointer' }}
+              key={`notification_configs_display_status_${index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
@@ -81,15 +88,21 @@ export const SearchForm: FC<SearchFormProps> = () => {
           disabled
         >
           <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_CATEGORY.map((item, index) => (
-            <option key={`notification_configs_category_${index}`} value={item.value}>
-              {t(item.label)}
+          {NOTIFICATION_CATEGORY.map(({ label, value }, index) => (
+            <option
+              tabIndex={index}
+              disabled={value === categoryValue}
+              style={{ cursor: 'pointer' }}
+              key={`notification_configs_category_${index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
       </Grid>
 
-      {/* -------- Display -------- */}
+      {/* -------- Should persist -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Select
           name="status"
@@ -101,7 +114,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
         >
           <option value="" style={{ display: 'none' }} />
           {NOTIFICATION_SHOULD_PERSIST.map((item, index) => (
-            <option key={`notification_configs_display_status_${index}`} value={item.value}>
+            <option key={`notification_configs_should_persist_${index}`} value={item.value}>
               {t(item.label)}
             </option>
           ))}

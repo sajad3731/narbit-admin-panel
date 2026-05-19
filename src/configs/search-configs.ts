@@ -64,7 +64,11 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
 
 export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput> = {
   fields: [
-    { regex: /^\d{10}$/, apiKey: 'nationalCode' },
+    { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },
+    { regex: /^\d{10}$/, apiKey: 'nationalCode' },
+    { regex: /^\d{10,16}$/, apiKey: 'accountNumber' },
+    { regex: /^\d{16}$/, apiKey: 'cardNumber' },
+    { regex: /^\d{24}$/, apiKey: 'sheba' },
   ],
 };

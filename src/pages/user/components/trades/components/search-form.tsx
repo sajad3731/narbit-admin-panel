@@ -47,17 +47,11 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
         {/* -------- All Markets -------- */}
         <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-          <Field.Select
-            name="all-markets"
-            label={t('all-markets')}
-            slotProps={{
-              select: { native: true },
-            }}
-          >
+          <Field.Select name="all-markets" label={t('all-markets')} disabled>
             <option value="" style={{ display: 'none' }} />
-            {USER_LEVEL.map((item, index) => (
-              <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-                {item.label}
+            {USER_LEVEL.map(({ label, value }, index) => (
+              <option tabIndex={index} key={`latest mock select - ${value + index}`} value={value}>
+                {t(label)}
               </option>
             ))}
           </Field.Select>
