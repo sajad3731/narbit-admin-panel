@@ -1,8 +1,8 @@
+import type { SortDirection } from '@mui/material';
 import type {
   BankType,
   UserDTOV1,
   DepositType,
-  SortOrderType,
   BankAccountDTOV1,
   FiatDepositStatusType,
   FiatDepositOutputDTOV1,
@@ -15,16 +15,24 @@ import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils'
 
 // ----------------------------------------------------------------------------- //
 
+const orderByMapper: Partial<
+  Record<keyof MappedSearchDeposits, SearchFiatDepositsSortColumnsType>
+> = {
+  amount: 'amount',
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+};
+
 export interface MappedSearchDepositsInput {
   page?: number;
   rowsPerPage?: number;
+  orderBy?: 'amount' | 'createdAt' | 'updatedAt';
+  order?: SortDirection;
   userId?: string | null;
   status?: FiatDepositStatusType | null;
   type?: DepositType | null;
   from?: string | null;
   to?: string | null;
-  orderBy?: SearchFiatDepositsSortColumnsType;
-  order?: SortOrderType;
   fullName?: string | null;
   phone?: string | null;
   nationalCode?: string | null;
@@ -39,11 +47,16 @@ export const mapSearchDepositsInput = (
 ): SearchFiatDepositsApiV1AdminFiatDepositsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  sort_column: input.orderBy,
+  sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.userId,
+  full_name: input.fullName,
   phone_number: addPhoneCountryPrefix(input.phone),
   national_code: input.nationalCode,
+  bank_type: input.bank,
+  card_number: input.cardNumber,
+  sheba_number: input.sheba,
+  account_number: input.accountNumber,
   deposit_status_type: input.status,
   deposit_type: input.type,
   date_from: input.from,
