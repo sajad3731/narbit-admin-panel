@@ -4,7 +4,7 @@ import {
   mapSearchDeposits,
   mapSearchDepositsInput,
   type MappedSearchDepositsInput,
-} from '../mappers/search-components.mapper';
+} from '../mappers/search-deposits.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchFiatDepositsApiV1AdminFiatDepositsGet>;
 

@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
 import type { FiatDepositStatusType } from 'src/api/generated/api';
-import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-components.mapper';
+import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { Chip, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 

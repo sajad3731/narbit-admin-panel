@@ -1,6 +1,6 @@
 import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-components.mapper';
+import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -15,7 +15,7 @@ import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { financialSearchConfig } from 'src/configs/search-configs';
-import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchComponents';
+import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';

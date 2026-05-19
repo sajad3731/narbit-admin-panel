@@ -3,7 +3,7 @@ import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.ma
 import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 import type { MappedUserOtcTradesInput } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 import type { MappedSearchFeaturesInput } from 'src/domains/features/mappers/search-features.mapper';
-import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-components.mapper';
+import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
 // ========================= USERS ========================= //
