@@ -1,4 +1,7 @@
 import type { FC } from 'react';
+import type { FormValues } from './schema';
+
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 
@@ -18,6 +21,10 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
 
+  const { control } = useFormContext<FormValues>();
+
+  const networkValue = useWatch({ control, name: 'network' });
+
   return (
     <Grid
       container
@@ -30,19 +37,21 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
         <Field.Text name="search" label={t('search')} />
       </Grid>
 
-      {/* -------- All Markets -------- */}
+      {/* -------- Network -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Select
-          name="network"
-          label={t('network')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="network" label={t('network')} disabled>
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
+          {USER_LEVEL.map(({ label, value }, index) => (
+            <option
+              disabled={value === networkValue}
+              style={{
+                cursor: 'pointer',
+              }}
+              tabIndex={index}
+              key={`trade_network_select_${value}_${index}`}
+              value={value}
+            >
+              {label}
             </option>
           ))}
         </Field.Select>

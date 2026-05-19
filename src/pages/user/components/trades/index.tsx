@@ -1,15 +1,23 @@
 import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type {
+  MappedUserOtcTrades,
+  MappedUserOtcTradesInput,
+} from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { type FC, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
+import { useSearchDetector } from 'src/hooks/use-search-detector';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
+import { tradesSearchConfig } from 'src/configs/search-configs';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
 
 import { Scrollbar } from 'src/components/scrollbar';
@@ -37,27 +45,43 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const table = useTable();
 
-  const methods = useForm<FormValues>({
+  const { control } = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const { search, markets } = methods.watch();
+  const search = useWatch({ control, name: 'search' });
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data, isPending, isFetching } = useUserOtcTrades(
-    {
-      id,
-      ...table,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
+  const detectedSearch = useSearchDetector<keyof MappedUserOtcTradesInput>(
+    debouncedSearch,
+    tradesSearchConfig
   );
+
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
+      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
+  );
+
+  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isFetching } = useUserOtcTrades(params);
+
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
     { label: t('row') },
@@ -90,7 +114,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
             />
 
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>

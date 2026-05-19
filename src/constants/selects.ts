@@ -6,6 +6,7 @@ import type {
   NotificationType,
   FeatureBadgeType,
   FeatureDisplayType,
+  OTCTradeStatusType,
   KYCAssessStatusType,
   FiatDepositStatusType,
   UserActivationStatusType,
@@ -122,4 +123,14 @@ export const DEPOSIT_TYPE: {
   { value: 'ACCOUNT_TO_ACCOUNT', label: 'deposit-types.ACCOUNT_TO_ACCOUNT' },
   { value: 'CARD_TO_CARD', label: 'deposit-types.CARD_TO_CARD' },
   { value: 'MANUAL', label: 'deposit-types.MANUAL' },
+];
+
+export const TRADE_STATUS: {
+  value: OTCTradeStatusType;
+  label: string;
+}[] = [
+  { value: 'INITIAL', label: 'trade-status.initial' },
+  { value: 'SENT', label: 'trade-status.sent' },
+  { value: 'COMPLETED', label: 'trade-status.complete' },
+  { value: 'INCOMPLETE', label: 'trade-status.incomplete' },
 ];

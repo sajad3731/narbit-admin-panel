@@ -1,14 +1,19 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type {
+  MappedUserOtcTrades,
+  MappedUserOtcTradesInput,
+} from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Button, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
@@ -38,21 +43,40 @@ export const CryptocurrencyWithdrawal: FC = () => {
     defaultValues,
   });
 
-  // const { cryptocurrency, network, status, date} = methods.watch();
+  const network = useWatch({ control: methods.control, name: 'network' });
+  const cryptocurrency = useWatch({ control: methods.control, name: 'cryptocurrency' });
+  const date = useWatch({ control: methods.control, name: 'date' });
+  const status = useWatch({ control: methods.control, name: 'status' });
 
-  const { data, refetch, isPending, isFetching } = useUserOtcTrades(
-    {
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       id,
-      ...table,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
+      network,
+      date,
+      cryptocurrency,
+      status,
+    }),
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      id,
+      network,
+      date,
+      cryptocurrency,
+      status,
+    ]
   );
+
+  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, refetch, isFetching } = useUserOtcTrades(params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const onSubmit = (values: FormValues) => {
     console.log('فرم معتبر است ✅', data);
@@ -101,7 +125,7 @@ export const CryptocurrencyWithdrawal: FC = () => {
           />
 
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <TableNoData notFound={!rows.length} />

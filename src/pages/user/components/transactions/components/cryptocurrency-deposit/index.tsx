@@ -1,14 +1,19 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type {
+  MappedUserOtcTrades,
+  MappedUserOtcTradesInput,
+} from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Button, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
@@ -38,28 +43,30 @@ export const CryptocurrencyDeposit: FC = () => {
     defaultValues,
   });
 
-  // const { search, network, date } = methods.watch();
+  // const search = useWatch({ control: methods.control, name: 'search' });
+  const network = useWatch({ control: methods.control, name: 'network' });
+  const date = useWatch({ control: methods.control, name: 'date' });
   // const debouncedSearch = useDebounce(search, 500);
 
-  const { data, refetch, isPending, isFetching } = useUserOtcTrades(
-    {
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       id,
-      ...table,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
+      network,
+      date,
+    }),
+    [table.page, table.rowsPerPage, table.order, table.orderBy, id, network, date]
   );
+
+  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, refetch, isFetching } = useUserOtcTrades(params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
-  const onSubmit = (values: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
-
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
     { label: t('row'), id: 'id' },
     { label: t('cryptocurrency'), id: 'paymentCurrency' },
     { label: t('registration-date'), id: 'paymentAmount' },
@@ -67,12 +74,12 @@ export const CryptocurrencyDeposit: FC = () => {
     { label: t('network'), id: 'receivedAmount' },
     { label: t('fee'), id: 'unitPrice' },
     { label: t('source-address'), id: 'status' },
-    { label: t('action'), id: 'date' },
+    { label: t('action') },
   ];
 
   return (
     <>
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+      <Form methods={methods}>
         <SearchForm
           leftSection={
             <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
@@ -100,7 +107,7 @@ export const CryptocurrencyDeposit: FC = () => {
           />
 
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <TableNoData notFound={!rows.length} />

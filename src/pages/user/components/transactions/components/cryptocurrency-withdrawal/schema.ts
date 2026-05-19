@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { KYCLevelType } from 'src/api/generated/api';
+import { KYCLevelType, OTCTradeStatusType } from 'src/api/generated/api';
 
 import { schemaUtils } from 'src/components/hook-form';
 
 export const FormSchema = z.object({
   cryptocurrency: schemaUtils.enum(KYCLevelType),
   network: schemaUtils.enum(KYCLevelType),
-  status: schemaUtils.enum(KYCLevelType),
+  status: schemaUtils.enum(OTCTradeStatusType),
   date: schemaUtils.date(),
 });
 

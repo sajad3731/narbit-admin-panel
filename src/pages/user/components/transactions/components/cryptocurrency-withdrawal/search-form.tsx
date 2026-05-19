@@ -1,13 +1,14 @@
 import type { FC } from 'react';
+import type { FormValues } from './schema';
+
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { USER_LEVEL } from 'src/constants/selects';
+import { USER_LEVEL, TRADE_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
-
-import { type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -20,9 +21,11 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
 
-  const onSubmit = (data: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
+  const { control } = useFormContext<FormValues>();
+
+  const cryptocurrencyValue = useWatch({ control, name: 'cryptocurrency' });
+  const networkValue = useWatch({ control, name: 'network' });
+  const statusValue = useWatch({ control, name: 'status' });
 
   return (
     <Grid
@@ -33,17 +36,19 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
     >
       {/* -------- Cryptocurrency -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select
-          name="cryptocurrency"
-          label={t('cryptocurrency')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="cryptocurrency" label={t('cryptocurrency')} disabled>
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
+          {USER_LEVEL.map(({ label, value }, index) => (
+            <option
+              disabled={value === cryptocurrencyValue}
+              style={{
+                cursor: 'pointer',
+              }}
+              tabIndex={index}
+              key={`latest mock select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
@@ -51,34 +56,36 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
 
       {/* -------- Network -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select
-          name="network"
-          label={t('network')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="network" label={t('network')} disabled>
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
+          {USER_LEVEL.map(({ label, value }, index) => (
+            <option
+              disabled={value === networkValue}
+              style={{
+                cursor: 'pointer',
+              }}
+              tabIndex={index}
+              key={`latest mock select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select
-          name="status"
-          label={t('status')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="status" label={t('status')}>
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
+          {TRADE_STATUS.map(({ label, value }, index) => (
+            <option
+              disabled={value === statusValue}
+              style={{ cursor: 'pointer' }}
+              tabIndex={index}
+              key={`cryptocurrency-select-${value}${index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>

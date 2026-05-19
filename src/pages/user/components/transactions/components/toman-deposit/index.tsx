@@ -1,7 +1,10 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type {
+  MappedUserOtcTrades,
+  MappedUserOtcTradesInput,
+} from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,6 +12,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Stack, Table, Button, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
+
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
@@ -38,41 +43,38 @@ export const TomanDeposit: FC = () => {
     defaultValues,
   });
 
-  // const { bank, status, date } = methods.watch();
-
-  const { data, refetch, isPending, isFetching } = useUserOtcTrades(
-    {
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       id,
-      ...table,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
+    }),
+    [id, table.page, table.rowsPerPage, table.order, table.orderBy]
   );
+
+  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, refetch, isFetching } = useUserOtcTrades(params);
+
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
-  const onSubmit = (values: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
-
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
     { label: t('row'), id: 'id' },
-    { label: t('bank'), id: '' },
-    { label: t('registration-date'), id: '' },
-    { label: t('update-date'), id: '' },
-    { label: t('amount'), id: '' },
-    { label: t('fee'), id: '' },
-    { label: t('source-account'), id: '' },
-    { label: t('source-card-number'), id: '' },
+    { label: t('bank') },
+    { label: t('registration-date') },
+    { label: t('update-date') },
+    { label: t('amount') },
+    { label: t('fee') },
+    { label: t('source-account') },
+    { label: t('source-card-number') },
     { label: t('deposit-type'), id: 'status' },
   ];
 
   return (
     <>
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+      <Form methods={methods}>
         <SearchForm
           leftSection={
             <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
@@ -100,7 +102,7 @@ export const TomanDeposit: FC = () => {
           />
 
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <TableNoData notFound={!rows.length} />

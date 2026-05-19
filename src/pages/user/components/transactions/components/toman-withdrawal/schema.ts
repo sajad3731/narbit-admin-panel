@@ -1,19 +1,19 @@
 import { z } from 'zod';
 
-import { KYCLevelType } from 'src/api/generated/api';
+import { OTCTradeStatusType } from 'src/api/generated/api';
 
 import { schemaUtils } from 'src/components/hook-form';
 
 export const FormSchema = z.object({
-  bank: schemaUtils.enum(KYCLevelType),
-  status: schemaUtils.enum(KYCLevelType),
+  bank: z.string().optional().nullable(),
+  status: schemaUtils.enum(OTCTradeStatusType),
   date: schemaUtils.date(),
 });
 
 export type FormValues = z.infer<typeof FormSchema>;
 
 export const defaultValues: FormValues = {
-  bank: '' as any,
+  bank: '',
   status: '' as any,
   date: '',
 };
