@@ -92,7 +92,8 @@ export const RialWithdrawal: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching } = useSearchWithdrawals(params);
+  const { data, isFetching, isPending } = useSearchWithdrawals(params);
+  const isLoading = isFetching || isPending;
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchWithdrawals>[] = [
@@ -125,7 +126,7 @@ export const RialWithdrawal: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isFetching ? (
+            {isLoading ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>

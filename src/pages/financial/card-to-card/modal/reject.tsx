@@ -101,7 +101,7 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
               loading={isPending}
               sx={{ minWidth: 'fit-content' }}
             >
-              {t('authentication-rejection')}
+              {t('reject')}
             </Button>
           </Stack>
         </DialogActions>

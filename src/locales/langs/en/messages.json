@@ -3,5 +3,11 @@
     "success": "Language has been changed!",
     "error": "Error changing language!",
     "loading": "Loading..."
+  },
+  "financial-management": {
+    "deposit": {
+      "successful-approve": "Deposit slip approved successfully.",
+      "successful-reject": "Deposit slip rejected successfully."
+    }
   }
 }

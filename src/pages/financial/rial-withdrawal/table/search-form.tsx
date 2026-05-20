@@ -1,10 +1,12 @@
 import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
-import { X, CirclePlus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
 import { useTranslate } from 'src/locales';
 import { WITHDRAW_STATUS } from 'src/constants/selects';
@@ -13,21 +15,21 @@ import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAc
 import { Field } from 'src/components/hook-form';
 
 import { defaultValues } from '../schema';
+import { FutureActionButton } from '../../components/future-action-button';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {
-  onCreate?: () => void;
-}
+interface SearchFormProps {}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
-  const { t } = useTranslate();
+export const SearchForm: FC<SearchFormProps> = () => {
+  const { t } = useTranslate('common');
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
   const bankValue = useWatch({ control, name: 'bank' });
@@ -103,6 +105,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}
@@ -113,16 +116,13 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Button
+        <FutureActionButton
           fullWidth
           variant="text"
           size="large"
-          onClick={onCreate}
+          label={t('register-new-withdrawal')}
           sx={{ mt: 0.5 }}
-          startIcon={<CirclePlus strokeWidth={1} size={16} />}
-        >
-          {t('register-new-withdrawal')}
-        </Button>
+        />
       </Grid>
     </Grid>
   );

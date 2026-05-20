@@ -9,6 +9,8 @@ import { useTranslate } from 'src/locales';
 import { CardToCard } from './card-to-card';
 import { RialWithdrawal } from './rial-withdrawal';
 import { AccountToAccount } from './account-to-account';
+import { ComingSoonTab } from './components/coming-soon-tab';
+import { TabLabelWithNew } from './components/tab-label-with-new';
 
 // ------------------------------------------------------------ //
 
@@ -29,7 +31,7 @@ const Financial: FC = () => {
     ACCOUNT_TO_ACCOUNT: AccountToAccount,
     CARD_TO_CARD: CardToCard,
     RIAL_WITHDRAWAL: RialWithdrawal,
-    CRYPTO_WITHDRAWAL: AccountToAccount,
+    CRYPTO_WITHDRAWAL: ComingSoonTab,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -48,7 +50,10 @@ const Financial: FC = () => {
           <Tab value="ACCOUNT_TO_ACCOUNT" label={t('account-to-account')} />
           <Tab value="CARD_TO_CARD" label={t('card-to-card')} />
           <Tab value="RIAL_WITHDRAWAL" label={t('rial-withdrawal')} />
-          <Tab value="CRYPTO_WITHDRAWAL" label={t('crypto-withdrawal')} />
+          <Tab
+            value="CRYPTO_WITHDRAWAL"
+            label={<TabLabelWithNew>{t('crypto-withdrawal')}</TabLabelWithNew>}
+          />
         </Tabs>
       </Box>
       <Paper>

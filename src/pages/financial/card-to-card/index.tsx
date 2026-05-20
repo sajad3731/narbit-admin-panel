@@ -89,7 +89,8 @@ export const CardToCard: FC = () => {
 
   const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
 
-  const { data, isFetching } = useSearchDeposits(params);
+  const { data, isFetching, isPending } = useSearchDeposits(params);
+  const isLoading = isFetching || isPending;
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<any>[] = [
@@ -121,7 +122,7 @@ export const CardToCard: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isFetching ? (
+            {isLoading ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>

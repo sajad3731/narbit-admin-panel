@@ -6,6 +6,8 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+
 import { useTranslate } from 'src/locales';
 import { DEPOSIT_STATUS } from 'src/constants/selects';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
@@ -21,11 +23,12 @@ interface SearchFormProps {}
 // ----------------------------------------------------------------------
 
 export const SearchForm: FC<SearchFormProps> = () => {
-  const { t } = useTranslate();
+  const { t } = useTranslate('common');
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
   const bankValue = useWatch({ control, name: 'bank' });
@@ -101,6 +104,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

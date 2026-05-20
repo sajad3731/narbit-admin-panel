@@ -99,7 +99,7 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{t('unknown')}</Typography>
+        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
