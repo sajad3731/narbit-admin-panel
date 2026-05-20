@@ -1,5 +1,5 @@
 # ── Stage 1: Builder ────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM docker.io/node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ COPY . .
 RUN yarn build
 
 # ── Stage 2: Production (nginx) ──────────────────────────────────────────────
-FROM nginx:alpine AS production
+FROM docker.io/nginx:alpine AS production
 
 # Remove the default nginx config
 RUN rm /etc/nginx/conf.d/default.conf

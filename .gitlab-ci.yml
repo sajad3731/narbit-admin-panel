@@ -1,0 +1,96 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  ARVAN_API_URL: https://example.com/caas/v2/zones/ir-thr-ba1/apis/apps/v1
+
+.build_template: &build_template
+  stage: build
+  image: docker.io/docker:27-cli
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+  tags:
+    - buildlib
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build
+        --build-arg VITE_SERVER_URL=$VITE_SERVER_URL
+        --build-arg VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL
+        --build-arg VITE_KEYCLOAK_REALM=$VITE_KEYCLOAK_REALM
+        --build-arg VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
+        --build-arg VITE_REDIRECT_URI=$VITE_REDIRECT_URI
+        -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+
+build:dev:
+  <<: *build_template
+  environment: dev
+  only:
+    - /^.*-dev$/
+
+build:beta:
+  <<: *build_template
+  environment: beta
+  variables:
+    VITE_SERVER_URL: http://localhost:8080
+    VITE_KEYCLOAK_URL: https://beta-sso.devnar.surf
+    VITE_KEYCLOAK_REALM: narbit
+    VITE_KEYCLOAK_CLIENT_ID: admin-panel
+    VITE_REDIRECT_URI: https://beta-admin.devnar.surf
+  only:
+    - /^.*-beta$/
+
+build:prod:
+  <<: *build_template
+  environment: production
+  only:
+    - /^.*-prod$/
+
+.deploy_template: &deploy_template
+  stage: deploy
+  image: docker.io/curlimages/curl:latest
+  tags:
+    - buildlib
+  script:
+    - |
+      set -e
+      DEPLOYMENT="${CI_PROJECT_NAME}"
+      echo "Patching deployment ${DEPLOYMENT} in ${ARVAN_NAMESPACE}..."
+      curl -sfS -X PATCH \
+        "${ARVAN_API_URL}/namespaces/${ARVAN_NAMESPACE}/deployments/${DEPLOYMENT}" \
+        -H "Authorization: Bearer ${ARVAN_API_TOKEN}" \
+        -H "Content-Type: application/strategic-merge-patch+json" \
+        -d "{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"${DEPLOYMENT}\",\"image\":\"${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}\"}]}}}}"
+    - echo "Deployed ${CI_COMMIT_TAG} to ${ARVAN_NAMESPACE} (${CI_PROJECT_NAME})"
+
+deploy:dev:
+  <<: *deploy_template
+  variables:
+    ARVAN_NAMESPACE: dev
+  environment: dev
+  needs:
+    - build:dev
+  only:
+    - /^.*-dev$/
+
+deploy:beta:
+  <<: *deploy_template
+  variables:
+    ARVAN_NAMESPACE: beta
+  environment: beta
+  needs:
+    - build:beta
+  only:
+    - /^.*-beta$/
+
+deploy:prod:
+  <<: *deploy_template
+  variables:
+    ARVAN_NAMESPACE: prod
+  environment: production
+  needs:
+    - build:prod
+  only:
+    - /^.*-prod$/
