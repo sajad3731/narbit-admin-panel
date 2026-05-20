@@ -5,6 +5,8 @@ import { useFormContext } from 'react-hook-form';
 
 import { Grid, Button } from '@mui/material';
 
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+
 import { useTranslate } from 'src/locales';
 import { FEATURE_BADGE, NOTIFICATION_TYPE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 
@@ -22,6 +24,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
   const { reset } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   return (
     <Grid
@@ -85,6 +88,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

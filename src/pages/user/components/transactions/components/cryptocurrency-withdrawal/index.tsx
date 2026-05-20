@@ -29,7 +29,7 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './search-form';
-import { FormSchema, defaultValues, type FormValues } from './schema';
+import { getFormSchema, defaultValues, type FormValues } from './schema';
 
 export const CryptocurrencyWithdrawal: FC = () => {
   const { t } = useTranslate('common');
@@ -39,7 +39,7 @@ export const CryptocurrencyWithdrawal: FC = () => {
   const table = useTable();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 

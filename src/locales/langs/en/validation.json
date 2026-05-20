@@ -1,0 +1,8 @@
+{
+  "is-required": "This field is required",
+  "textfield-is-required-": "{{fieldName}} is required",
+  "select-is-required-": "Selecting {{fieldName}} is required",
+  "minimum": "Enter at least {{minimum}} characters",
+  "maximum": "Enter at most {{maximum}} characters",
+  "not-valid-": "{{fieldname}} is not valid"
+}

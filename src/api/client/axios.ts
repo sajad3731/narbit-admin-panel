@@ -60,6 +60,11 @@ _axios.interceptors.response.use(
         keycloak.logout();
         return Promise.reject(new Error('Session expired. Please login again.'));
       }
+    } else {
+      // Don't show toast if the error is due to Axios cancellation
+      if (!error.__CANCEL__) {
+        toast.error('مشکلی پیش آمده است.');
+      }
     }
 
     // نمایش toast برای خطاهای 401 ،409، 500 و 503
@@ -111,7 +116,9 @@ export default _axios;
 
 // ✅ mutator مورد استفاده توسط orval
 export const axiosInstance = <T>(config: AxiosRequestConfig): Promise<T> =>
-  _axios(config).then((res) => res.data);
+  _axios(config)
+    .then((res) => res.data)
+    .catch((err) => err);
 
 // ----------------------------------------------------------------------
 

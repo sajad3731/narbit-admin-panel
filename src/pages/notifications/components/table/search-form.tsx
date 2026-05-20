@@ -6,6 +6,8 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+
 import { useTranslate } from 'src/locales';
 import {
   NOTIFICATION_TYPE,
@@ -27,10 +29,10 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   const typeValue = useWatch({ control, name: 'type' });
   const categoryValue = useWatch({ control, name: 'category' });
-  const shouldPersistValue = useWatch({ control, name: 'shouldPersist' });
 
   return (
     <Grid
@@ -105,7 +107,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- Should persist -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Select
-          name="status"
+          name="shouldPersist"
           label={t('display')}
           slotProps={{
             select: { native: true },
@@ -127,6 +129,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

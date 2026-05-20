@@ -37,7 +37,7 @@ import { useAuthContext } from 'src/auth/context/use-auth-context';
 import { SearchForm } from './table/search-form';
 import { AddBankAccountModal } from './add-account-modal';
 import { BankAccountsTableRow } from './table/bank-accounts-table-row';
-import { FormSchema, defaultValues, type FormValues } from './table/schema';
+import { getFormSchema, defaultValues, type FormValues } from './table/schema';
 
 export const BankAccounts: FC = () => {
   const [openModal, setOpenModal] = useState(false);
@@ -50,7 +50,7 @@ export const BankAccounts: FC = () => {
   const table = useTable();
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 

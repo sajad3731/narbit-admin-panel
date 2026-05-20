@@ -25,7 +25,7 @@ import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { statusFormSchema, statusDefaultValues } from './schema';
+import { getStatusFormSchema, statusDefaultValues } from './schema';
 
 interface StatusModalProps extends DialogProps {
   userId: string;
@@ -36,7 +36,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
   const { t } = useTranslate('common');
 
   const methods = useForm<MappedUserStatusInput>({
-    resolver: zodResolver(statusFormSchema),
+    resolver: zodResolver(getStatusFormSchema(t)),
     defaultValues: statusDefaultValues,
   });
 

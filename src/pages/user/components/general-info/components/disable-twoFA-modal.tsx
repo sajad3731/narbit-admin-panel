@@ -21,7 +21,7 @@ import { useDisableTwoFA } from 'src/domains/user/hooks/useDisableTwoFA';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { disableTwoFA_FormSchema, disableTwoFA_DefaultValues } from './schema';
+import { getDisableTwoFAFormSchema, disableTwoFA_DefaultValues } from './schema';
 
 interface DisableTwoFAModalProps extends DialogProps {
   userId: string;
@@ -32,7 +32,7 @@ export const DisableTwoFAModal: FC<DisableTwoFAModalProps> = ({ userId, userLeve
   const { t } = useTranslate('common');
 
   const methods = useForm<MappedDisableTwoFA_Input>({
-    resolver: zodResolver(disableTwoFA_FormSchema),
+    resolver: zodResolver(getDisableTwoFAFormSchema(t)),
     defaultValues: disableTwoFA_DefaultValues,
   });
 

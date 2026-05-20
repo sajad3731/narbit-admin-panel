@@ -6,6 +6,8 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+
 import { useTranslate } from 'src/locales';
 import { USER_LEVEL, ACCOUNT_STATUS } from 'src/constants/selects';
 
@@ -23,6 +25,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const searchValue = useWatch({ control, name: 'search' });
   const createdAtFrom = useWatch({ control, name: 'createdAtFrom' });
   const statusValue = useWatch({ control, name: 'status' });
@@ -132,6 +135,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

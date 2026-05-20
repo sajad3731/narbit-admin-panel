@@ -19,7 +19,7 @@ interface SearchFormProps {}
 // ----------------------------------------------------------------------
 
 export const SearchForm: FC<SearchFormProps> = () => {
-  const { t } = useTranslate();
+  const { t } = useTranslate('common');
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),

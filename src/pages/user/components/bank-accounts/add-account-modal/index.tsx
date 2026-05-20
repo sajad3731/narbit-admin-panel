@@ -33,7 +33,7 @@ import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankA
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { defaultValues, validationSchema } from './schema';
+import { defaultValues, getValidationSchema } from './schema';
 
 // -------------------------------------------------------------------------------- //
 
@@ -90,7 +90,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
   // ==================== STATES & HOOKS ==================== //
   const [inputType, setInputType] = useState<InputType>('CARD');
 
-  const { t } = useTranslate();
+  const { t } = useTranslate('common');
 
   // ==================== TAB ==================== //
   const handleChangeTab = useCallback(
@@ -107,7 +107,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
 
   // ==================== FORM ==================== //
   const methods = useForm<FormValues>({
-    resolver: zodResolver(validationSchema),
+    resolver: zodResolver(getValidationSchema(t)),
     defaultValues,
   });
   const { watch, setValue, handleSubmit, reset } = methods;

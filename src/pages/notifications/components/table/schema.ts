@@ -1,17 +1,20 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import { z } from 'zod';
 
 import { CategoryType, NotificationType } from 'src/api/generated/api';
 
-import { schemaUtils, optionalField } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from 'src/components/hook-form';
 
-type TranslateFn = (key: string) => string;
+export const getFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
 
-export const getFormSchema = (t: TranslateFn) =>
-  z.object({
+  return z.object({
     type: optionalField(schemaUtils.enum(NotificationType)).optional(),
     category: optionalField(schemaUtils.enum(CategoryType)).optional(),
-    shouldPersist: schemaUtils.boolean().optional().nullable(),
+    shouldPersist: z.boolean().optional().nullable(),
   });
+};
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
