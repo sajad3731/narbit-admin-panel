@@ -99,7 +99,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{t('unknown')}</Typography>
+        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
       </TableCell>
       {/* sheba */}
       <TableCell align="left">

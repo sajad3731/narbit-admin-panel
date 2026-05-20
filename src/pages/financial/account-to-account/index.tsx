@@ -1,6 +1,9 @@
 import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
+import type {
+  MappedSearchDeposits,
+  MappedSearchDepositsInput,
+} from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -95,18 +98,18 @@ export const AccountToAccount: FC = () => {
 
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<any>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchDeposits>[] = [
     { label: t('row') },
-    { label: t('name'), id: 'name' },
-    { label: t('bank'), id: 'bank' },
-    { label: t('sheba'), id: 'sheba' },
+    { label: t('name') },
+    { label: t('bank') },
+    { label: t('sheba') },
     { label: t('status'), id: 'status' },
-    { label: t('deposit-amount') },
+    { label: t('deposit-amount'), id: 'amount' },
     { label: t('deposit-type') },
-    { label: t('ref-id'), id: 'ref-id' },
-    { label: t('tracking-code'), id: 'tracking-code' },
-    { label: t('creation-date'), id: 'creation-date' },
-    { label: t('update'), id: 'update' },
+    { label: t('ref-id'), id: 'bankTransactionId' },
+    { label: t('tracking-code'), id: 'paymentServiceTransactionId' },
+    { label: t('created_at'), id: 'createdAt' },
+    { label: t('update'), id: 'updatedAt' },
     { label: t('action') },
   ];
 

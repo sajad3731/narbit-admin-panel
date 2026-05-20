@@ -142,11 +142,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* ref-id */}
       <TableCell align="left">
-        <Typography variant="body2">{t('unknown')}</Typography>
+        <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{t('unknown')}</Typography>
+        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">

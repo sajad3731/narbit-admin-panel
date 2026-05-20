@@ -82,17 +82,17 @@ export const CryptocurrencyWithdrawal: FC = () => {
     console.log('فرم معتبر است ✅', data);
   };
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades | ''>[] = [
-    { label: t('row'), id: 'id' },
-    { label: t('cryptocurrency'), id: '' },
-    { label: t('creation-date'), id: '' },
-    { label: t('update'), id: '' },
-    { label: t('amount'), id: '' },
-    { label: t('network'), id: '' },
-    { label: t('fee'), id: '' },
-    { label: t('source-wallet'), id: '' },
-    { label: t('status'), id: 'status' },
-    { label: t('action'), id: '' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
+    { label: t('row') },
+    { label: t('cryptocurrency') },
+    { label: t('creation-date') },
+    { label: t('update') },
+    { label: t('amount') },
+    { label: t('network') },
+    { label: t('fee') },
+    { label: t('source-wallet') },
+    { label: t('status') },
+    { label: t('action') },
   ];
 
   return (
