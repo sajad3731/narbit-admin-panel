@@ -63,7 +63,6 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           }}
         />
       </Grid>
-
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
         <Field.Select name="status" label={t('status')}>
@@ -100,19 +99,21 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       </Grid>
       {/* -------- Type -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
-        <Field.Select name="type" label={t('deposit-type')}>
+        <Field.Select name="type" label={t('deposit-type')} clearable={false}>
           <option value="" style={{ display: 'none' }} />
-          {DEPOSIT_TYPE.map(({ label, value }, index) => (
-            <option
-              disabled={Boolean(typeValue === value)}
-              style={{ cursor: 'pointer' }}
-              tabIndex={index}
-              key={`deposit type select - ${value + index}`}
-              value={value}
-            >
-              {t(label)}
-            </option>
-          ))}
+          {DEPOSIT_TYPE.filter(({ value }) => value !== 'CARD_TO_CARD').map(
+            ({ label, value }, index) => (
+              <option
+                disabled={Boolean(typeValue === value)}
+                style={{ cursor: 'pointer' }}
+                tabIndex={index}
+                key={`deposit type select - ${value + index}`}
+                value={value}
+              >
+                {t(label)}
+              </option>
+            )
+          )}
         </Field.Select>
       </Grid>
       {/* -------- Actions -------- */}

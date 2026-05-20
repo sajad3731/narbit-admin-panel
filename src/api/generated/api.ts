@@ -453,7 +453,7 @@ export interface AppPushConfigOutputDTOV1 {
 }
 
 export interface ApproveFiatDepositRestInputDTOV1 {
-  description: string;
+  description?: string;
   admin_note?: string | null;
 }
 

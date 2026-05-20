@@ -49,38 +49,55 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
     ADMIN_REJECTED: { color: 'error', label: t('deposit-statuses.ADMIN_REJECTED') },
   };
 
-  const actionButtonRender = () => (
-    <Stack direction="column" gap={0.5}>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onPaymentConfirmation}
-      >
-        {t('payment-confirmation')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onDepositSlip}
-        disabled
-      >
-        {t('deposit-slip')}
-      </Button>
-      {/* <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onRefund}
-      >
-        {t('refund')}
-      </Button> */}
-    </Stack>
-  );
+  const actionButtonRender = () => {
+    switch (row.status) {
+      case 'WAITING_FOR_ADMIN_APPROVAL':
+        return (
+          <Button
+            size="small"
+            sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+            variant="soft"
+            color="info"
+            onClick={onPaymentConfirmation}
+          >
+            {t('payment-confirmation')}
+          </Button>
+        );
+
+      default:
+        return (
+          <Stack direction="column" gap={0.5}>
+            {/* <Button
+              size="small"
+              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+              variant="soft"
+              color="info"
+              onClick={onPaymentConfirmation}
+            >
+              {t('payment-confirmation')}
+            </Button>
+            <Button
+              size="small"
+              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+              variant="soft"
+              color="info"
+              onClick={onDepositSlip}
+            >
+              {t('deposit-slip')}
+            </Button>
+            <Button
+              size="small"
+              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+              variant="soft"
+              color="info"
+              onClick={onRefund}
+            >
+              {t('refund')}
+            </Button> */}
+          </Stack>
+        );
+    }
+  };
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
@@ -121,9 +138,6 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       <TableCell align="left">
         {row.status ? (
           <Chip
-            slotProps={{
-              label: { sx: { padding: '1px 4px !important' } },
-            }}
             size="small"
             color={financialStatusMapper[row.status].color}
             label={financialStatusMapper[row.status].label}
@@ -133,8 +147,12 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         )}
       </TableCell>
       {/* deposit-amount */}
-      <TableCell align="left">
-        <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
+      <TableCell align="left" sx={{ direction: 'rtl' }}>
+        <Tooltip title={fThousandSeparator(row.amount)}>
+          <Typography variant="body2" noWrap maxWidth={60} textAlign="left">
+            {fThousandSeparator(row.amount)}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">
@@ -142,7 +160,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* ref-id */}
       <TableCell align="left">
-        <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
+        <Tooltip title={row.bankTransactionId}>
+          <Typography variant="body2" noWrap maxWidth={60}>
+            {row.bankTransactionId || '-'}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
@@ -150,14 +172,18 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
+        <Typography variant="body2" noWrap maxWidth={75}>
+          {toJalali(row?.createdAt)}
+        </Typography>
       </TableCell>
       {/* update */}
       <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.updatedAt)}</Typography>
+        <Typography variant="body2" noWrap maxWidth={75}>
+          {toJalali(row?.updatedAt)}
+        </Typography>
       </TableCell>
       {/* action */}
-      <TableCell>{row.status === 'WAITING_FOR_ADMIN_APPROVAL' && actionButtonRender()}</TableCell>
+      <TableCell>{actionButtonRender()}</TableCell>
     </TableRow>
   );
 };

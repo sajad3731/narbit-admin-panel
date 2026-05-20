@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { X } from 'lucide-react';
 
@@ -23,10 +24,10 @@ import { useTranslate } from 'src/locales';
 import { VerticalItem } from 'src/components/vertical-item';
 
 interface OrderDetailsModalProps extends Omit<DialogProps, 'id'> {
-  id?: string | null;
+  data?: MappedSearchWithdrawals | null;
 }
 
-export const OrderDetailsModal: FC<OrderDetailsModalProps> = ({ id, ...dialogProps }) => {
+export const OrderDetailsModal: FC<OrderDetailsModalProps> = ({ data, ...dialogProps }) => {
   const { t } = useTranslate('common');
 
   const handleCloseModal = () => {

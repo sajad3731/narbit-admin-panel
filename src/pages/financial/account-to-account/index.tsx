@@ -30,8 +30,8 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
-import { AcceptModal } from './modal/accept';
 import { RejectModal } from './modal/reject';
+import { ApproveModal } from './modal/approve';
 import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
 import { AccountToAccountTableRow } from './table/table-row';
@@ -108,7 +108,7 @@ export const AccountToAccount: FC = () => {
     { label: t('deposit-type') },
     { label: t('ref-id'), id: 'bankTransactionId' },
     { label: t('tracking-code'), id: 'paymentServiceTransactionId' },
-    { label: t('created_at'), id: 'createdAt' },
+    { label: t('created-at'), id: 'createdAt' },
     { label: t('update'), id: 'updatedAt' },
     { label: t('action') },
   ];
@@ -161,7 +161,7 @@ export const AccountToAccount: FC = () => {
       />
 
       {/* مدال‌ها */}
-      <AcceptModal
+      <ApproveModal
         open={modalType === 'ACCEPT'}
         onClose={() => {
           setModalType(null);

@@ -3,5 +3,11 @@
     "success": "زبان با موفقیت تغییر کرد!",
     "error": "تغییر زبان با خطا مواجه شد!",
     "loading": "در حال بارگذاری ..."
+  },
+  "financial-management": {
+    "deposit": {
+      "successful-approve": "فیش واریز با موفقیت تایید شد.",
+      "successful-reject": "فیش واریز با موفقیت رد شد."
+    }
   }
 }

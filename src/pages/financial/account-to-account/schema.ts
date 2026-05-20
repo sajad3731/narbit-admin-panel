@@ -23,5 +23,5 @@ export const defaultValues: FormValues = {
   search: '',
   status: '' as any,
   bank: '',
-  type: '' as any,
+  type: 'ACCOUNT_TO_ACCOUNT',
 };

@@ -402,12 +402,12 @@
     "SECURITY": "امنیت"
   },
   "deposit-statuses": {
-    "PENDING": "در انتظار",
+    "PENDING": "در حال پردازش",
     "SUCCESSFUL": "موفق",
     "FAILED": "ناموفق",
-    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
-    "ADMIN_APPROVED": "تایید شده توسط مدیر",
-    "ADMIN_REJECTED": "رد شده توسط مدیر"
+    "WAITING_FOR_ADMIN_APPROVAL": "در انتظار اقدام",
+    "ADMIN_APPROVED": "تایید شده",
+    "ADMIN_REJECTED": "رد شده"
   },
   "withdraw-statuses": {
     "PENDING": "در انتظار",

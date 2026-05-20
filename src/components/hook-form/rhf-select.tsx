@@ -27,6 +27,7 @@ import { HelperText } from './help-text';
 type RHFSelectProps = TextFieldProps & {
   name: string;
   children: React.ReactNode;
+  clearable?: boolean;
 };
 
 export function RHFSelect({
@@ -34,6 +35,7 @@ export function RHFSelect({
   children,
   helperText,
   slotProps = {},
+  clearable = true,
   ...other
 }: RHFSelectProps) {
   const { control } = useFormContext();
@@ -70,7 +72,7 @@ export function RHFSelect({
             inputLabel: { shrink: !!field.value },
             input: {
               endAdornment:
-                !other.disabled && field.value ? (
+                !other.disabled && field.value && clearable ? (
                   <InputAdornment position="end">
                     <IconButton
                       size="small"

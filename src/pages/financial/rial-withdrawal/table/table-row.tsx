@@ -3,7 +3,7 @@ import type { ChipProps } from '@mui/material';
 import type { FiatWithdrawStatusType } from 'src/api/generated/api';
 import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Chip, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Chip, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fullNameCreator } from 'src/utils/fullname-creator';
@@ -114,7 +114,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
         <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
       {/* action */}
-      <TableCell>
+      {/* <TableCell>
         <Button
           size="small"
           sx={{ padding: 0, fontWeight: 'medium' }}
@@ -124,7 +124,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
         >
           {t('details')}
         </Button>
-      </TableCell>
+      </TableCell> */}
     </TableRow>
   );
 };

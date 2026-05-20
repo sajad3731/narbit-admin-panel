@@ -245,7 +245,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
   return (
     <>
       <Grid container spacing={3} position="relative">
-        {isLoading && <LoadingSection />}
+        <LoadingSection show={isLoading} />
         <Grid size={{ xs: 12, lg: 4 }}>
           <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>
         </Grid>

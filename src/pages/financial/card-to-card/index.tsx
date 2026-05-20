@@ -27,8 +27,8 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
-import { AcceptModal } from './modal/accept';
 import { RejectModal } from './modal/reject';
+import { ApproveModal } from './modal/approve';
 import { SearchForm } from './table/search-form';
 import { CardToCardTableRow } from './table/table-row';
 import { defaultValues, getFormSchema } from './schema';
@@ -71,6 +71,7 @@ export const CardToCard: FC = () => {
         orderBy: table.orderBy,
         status,
         bank,
+        type: 'CARD_TO_CARD',
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedSearchDepositsInput,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,7 +152,7 @@ export const CardToCard: FC = () => {
       />
 
       {/* مدال‌ها */}
-      <AcceptModal
+      <ApproveModal
         open={modalType === 'ACCEPT'}
         onClose={() => {
           setModalType(null);
