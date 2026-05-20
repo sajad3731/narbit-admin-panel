@@ -10,11 +10,16 @@ import MarketsConfig from './markets';
 
 // ------------------------------------------------------------ //
 
-type TABS_TYPE = 'MARKETS' | 'CARD_TO_CARD' | 'RIAL_WITHDRAWAL' | 'CRYPTO_WITHDRAWAL';
-
+type TABS_TYPE =
+  | 'GENERAL'
+  | 'MARKETS'
+  | 'DEPOSIT_WITHDRAW'
+  | 'KYC'
+  | 'TRADES'
+  | 'NETWORK_CRYPTOCURRENCIES';
 const Configs: FC = () => {
   // =============== STATES =============== //
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('ACCOUNT_TO_ACCOUNT');
+  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('MARKETS');
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');

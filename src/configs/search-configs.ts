@@ -11,25 +11,10 @@ import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/map
 
 export const usersSearchConfig: SearchConfig<keyof MappedSearchUsers> = {
   fields: [
-    // ۱. نام (فقط فارسی، بدون فاصله)
-    { regex: /^[\u0600-\u06FF]+$/, apiKey: 'firstName' },
-
-    // ۲. نام خانوادگی (فقط فارسی، بدون فاصله)
-    { regex: /^[\u0600-\u06FF]+$/, apiKey: 'lastName' },
-
-    // ۳. نام کامل (فارسی با فاصله)
-    { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
-
-    // ۴. شماره تلفن (موبایل)
+    { regex: /^[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },
-
-    // ۵. ایمیل
     { regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, apiKey: 'email' },
-
-    // ۶. کدملی
     { regex: /^\d{10}$/, apiKey: 'nationalCode' },
-
-    // ۷. UUID
     { regex: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, apiKey: 'id' },
   ],
 };
@@ -67,7 +52,7 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
 
 export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput> = {
   fields: [
-    { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
+    { regex: /^[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },
     { regex: /^\d{10}$/, apiKey: 'nationalCode' },
     { regex: /^\d{10,16}$/, apiKey: 'accountNumber' },
@@ -80,7 +65,7 @@ export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput
 
 export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawalsInput> = {
   fields: [
-    { regex: /^[\u0600-\u06FF]+\s+[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
+    { regex: /^[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },
     { regex: /^\d{10}$/, apiKey: 'nationalCode' },
     { regex: /^\d{10,16}$/, apiKey: 'accountNumber' },
