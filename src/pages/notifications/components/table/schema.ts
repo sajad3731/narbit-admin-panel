@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { CategoryType, NotificationType } from 'src/api/generated/api';
 
-import { getSchemaUtils, optionalField } from 'src/components/hook-form';
+import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
