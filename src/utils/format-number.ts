@@ -20,15 +20,33 @@ function processInput(inputValue: InputNumberValue): number | null {
 
 // ----------------------------------------------------------------------
 
+function getFractionDigitsFromString(input: string): number | null {
+  const normalized = input.replace(/,/g, '').trim();
+
+  const match = normalized.match(/^-?\d+(\.(\d+))?$/);
+  if (!match) return null;
+
+  const frac = match[2];
+  if (!frac) return 0;
+
+  const trimmed = frac.replace(/0+$/, '');
+  return trimmed.length;
+}
+
+// ----------------------------------------------------------------------
+
 export function fNumber(inputValue: InputNumberValue, options?: Options) {
   const locale = formatNumberLocale() || DEFAULT_LOCALE;
+
+  const inferredMaxFractionDigits =
+    typeof inputValue === 'string' ? getFractionDigitsFromString(inputValue) : null;
 
   const number = processInput(inputValue);
   if (number === null) return '';
 
   const fm = new Intl.NumberFormat(locale.code, {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: options?.maximumFractionDigits ?? inferredMaxFractionDigits ?? 2,
     ...options,
   }).format(number);
 
@@ -123,14 +141,11 @@ export const fThousandSeparator = (
 
   if (num === null) return null;
 
-  // جدا کردن قسمت صحیح و اعشار
   const fixed = num.toFixed(decimals);
   const [integer, decimal] = fixed.split('.');
 
-  // اضافه کردن جداکننده سه‌رقمی از راست
   const formatted = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 
-  // اگر اعشار داریم، اضافه می‌کنیم
   return decimal ? `${formatted}.${decimal}` : formatted;
 };
 
@@ -152,6 +167,7 @@ export const tomanToRial = (toman: number | null | undefined): number | null => 
   if (toman == null) return null;
   return toman * 10;
 };
+
 const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
@@ -185,8 +201,8 @@ export const parseNumber = (value: string | number | null | undefined): number |
   return Number.isNaN(num) ? null : num;
 };
 
-const IRAN_PHONE_LENGTH = 10; // بدون صفر اول
-const IRAN_PHONE_WITH_ZERO_LENGTH = 11; // با صفر اول
+const IRAN_PHONE_LENGTH = 10;
+const IRAN_PHONE_WITH_ZERO_LENGTH = 11;
 
 /**
  * افزودن +98 به ابتدای شماره همراه
@@ -196,7 +212,6 @@ export const addPhoneCountryPrefix = (phone: string | null | undefined): string 
 
   let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
 
-  // حذف + و 98 و 0 از اول برای normalize کردن
   if (cleaned.startsWith('+98')) {
     cleaned = cleaned.substring(3);
   } else if (cleaned.startsWith('98')) {
@@ -205,14 +220,12 @@ export const addPhoneCountryPrefix = (phone: string | null | undefined): string 
     cleaned = cleaned.substring(1);
   }
 
-  // چک طول شماره (باید 10 رقم باشه)
   if (cleaned.length !== IRAN_PHONE_LENGTH) {
     throw new Error(
       `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after country code, got ${cleaned.length}. (addPhoneCountryPrefix)`
     );
   }
 
-  // چک شروع با 9 (شماره‌های موبایل ایران)
   if (!cleaned.startsWith('9')) {
     throw new Error(
       `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (addPhoneCountryPrefix)`
@@ -230,7 +243,6 @@ export const removePhoneCountryPrefix = (phone: string | null | undefined): stri
 
   let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
 
-  // اگر با 0 شروع شده، چک کن و برگردون
   if (cleaned.startsWith('0')) {
     if (cleaned.length !== IRAN_PHONE_WITH_ZERO_LENGTH) {
       throw new Error(
@@ -245,21 +257,18 @@ export const removePhoneCountryPrefix = (phone: string | null | undefined): stri
     return cleaned;
   }
 
-  // حذف +98 یا 98
   if (cleaned.startsWith('+98')) {
     cleaned = cleaned.substring(3);
   } else if (cleaned.startsWith('98')) {
     cleaned = cleaned.substring(2);
   }
 
-  // چک طول
   if (cleaned.length !== IRAN_PHONE_LENGTH) {
     throw new Error(
       `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after removing country code, got ${cleaned.length}. (removePhoneCountryPrefix)`
     );
   }
 
-  // چک شروع با 9
   if (!cleaned.startsWith('9')) {
     throw new Error(
       `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (removePhoneCountryPrefix)`

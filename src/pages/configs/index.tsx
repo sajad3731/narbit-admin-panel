@@ -17,6 +17,7 @@ type TABS_TYPE =
   | 'KYC'
   | 'TRADES'
   | 'NETWORK_CRYPTOCURRENCIES';
+
 const Configs: FC = () => {
   // =============== STATES =============== //
   const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('MARKETS');
@@ -30,9 +31,11 @@ const Configs: FC = () => {
 
   const tabs: Record<TABS_TYPE, FC> = {
     GENERAL: MarketsConfig,
-    CARD_TO_CARD: CardToCard,
-    RIAL_WITHDRAWAL: RialWithdrawal,
-    CRYPTO_WITHDRAWAL: AccountToAccount,
+    MARKETS: MarketsConfig,
+    DEPOSIT_WITHDRAW: MarketsConfig,
+    KYC: MarketsConfig,
+    TRADES: MarketsConfig,
+    NETWORK_CRYPTOCURRENCIES: MarketsConfig,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -48,10 +51,12 @@ const Configs: FC = () => {
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="ACCOUNT_TO_ACCOUNT" label={t('account-to-account')} />
-          <Tab value="CARD_TO_CARD" label={t('card-to-card')} />
-          <Tab value="RIAL_WITHDRAWAL" label={t('rial-withdrawal')} />
-          <Tab value="CRYPTO_WITHDRAWAL" label={t('crypto-withdrawal')} />
+          <Tab value="GENERAL" label={t('general')} />
+          <Tab value="MARKETS" label={t('markets')} />
+          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
+          <Tab value="KYC" label={t('kyc')} />
+          <Tab value="TRADES" label={t('trades')} />
+          <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
         </Tabs>
       </Box>
       <Paper>

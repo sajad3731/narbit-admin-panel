@@ -25,291 +25,22 @@ import { axiosInstance } from '../client/axios';
 export type CurrencyType = (typeof CurrencyType)[keyof typeof CurrencyType];
 
 export const CurrencyType = {
-  AAVE: 'AAVE',
   ADA: 'ADA',
-  AERO: 'AERO',
-  AEVO: 'AEVO',
-  AKT: 'AKT',
-  ALGO: 'ALGO',
-  ALICE: 'ALICE',
-  ALT: 'ALT',
-  ANKR: 'ANKR',
-  APE: 'APE',
-  API3: 'API3',
-  APT: 'APT',
-  AR: 'AR',
-  ARB: 'ARB',
-  ARKM: 'ARKM',
-  ASTR: 'ASTR',
-  ATOM: 'ATOM',
-  AUDIO: 'AUDIO',
-  AVAX: 'AVAX',
-  AXS: 'AXS',
-  BABYDOGE: 'BABYDOGE',
-  BAL: 'BAL',
-  BANANA: 'BANANA',
-  BAND: 'BAND',
-  BAT: 'BAT',
-  BB: 'BB',
   BCH: 'BCH',
-  BEAM: 'BEAM',
-  BGB: 'BGB',
-  BIGTIME: 'BIGTIME',
-  BLAST: 'BLAST',
-  BLUR: 'BLUR',
   BNB: 'BNB',
-  BOME: 'BOME',
-  BONK: 'BONK',
-  BRETT: 'BRETT',
-  BSV: 'BSV',
   BTC: 'BTC',
-  BTT: 'BTT',
-  C98: 'C98',
-  CAKE: 'CAKE',
-  CATI: 'CATI',
-  CELO: 'CELO',
-  CELR: 'CELR',
-  CHILLGUY: 'CHILLGUY',
-  CHZ: 'CHZ',
-  CKB: 'CKB',
-  COMP: 'COMP',
-  CORE: 'CORE',
-  COTI: 'COTI',
-  CRO: 'CRO',
-  CRV: 'CRV',
-  CSPR: 'CSPR',
-  CTSI: 'CTSI',
-  CVX: 'CVX',
-  CYBER: 'CYBER',
-  DAI: 'DAI',
-  DAR: 'DAR',
-  DASH: 'DASH',
-  DEGO: 'DEGO',
-  DGB: 'DGB',
   DOGE: 'DOGE',
-  DOGS: 'DOGS',
-  DOT: 'DOT',
-  DRIFT: 'DRIFT',
-  DUSK: 'DUSK',
-  DYDX: 'DYDX',
-  DYM: 'DYM',
-  EDU: 'EDU',
-  EGLD: 'EGLD',
-  EIGEN: 'EIGEN',
-  ENA: 'ENA',
-  ENS: 'ENS',
-  EOS: 'EOS',
-  ETC: 'ETC',
   ETH: 'ETH',
-  ETHFI: 'ETHFI',
-  EURS: 'EURS',
-  EURT: 'EURT',
-  EVER: 'EVER',
-  FET: 'FET',
-  FIL: 'FIL',
-  FLOKI: 'FLOKI',
-  FLOW: 'FLOW',
-  FLR: 'FLR',
-  FTM: 'FTM',
-  GALA: 'GALA',
-  GAS: 'GAS',
-  GLM: 'GLM',
-  GLMR: 'GLMR',
-  GMT: 'GMT',
-  GMX: 'GMX',
-  GNS: 'GNS',
-  GOATS: 'GOATS',
-  GODS: 'GODS',
-  GRASS: 'GRASS',
-  GRT: 'GRT',
-  GT: 'GT',
-  HBAR: 'HBAR',
-  HIGH: 'HIGH',
-  HMSTR: 'HMSTR',
-  HNT: 'HNT',
-  HOOK: 'HOOK',
-  HT: 'HT',
-  HTX: 'HTX',
   HYPE: 'HYPE',
-  ICP: 'ICP',
-  ICX: 'ICX',
-  ID: 'ID',
-  ILV: 'ILV',
-  IMX: 'IMX',
-  '1INCH': '1INCH',
-  INJ: 'INJ',
-  IO: 'IO',
-  IOTA: 'IOTA',
-  IOTX: 'IOTX',
   IRR: 'IRR',
-  JASMY: 'JASMY',
-  JST: 'JST',
-  JTO: 'JTO',
-  JUP: 'JUP',
-  KAIA: 'KAIA',
-  KAS: 'KAS',
-  KAVA: 'KAVA',
-  KCS: 'KCS',
-  KDA: 'KDA',
-  KMNO: 'KMNO',
-  KSM: 'KSM',
-  LDO: 'LDO',
-  LEVER: 'LEVER',
-  LINA: 'LINA',
   LINK: 'LINK',
-  LISTA: 'LISTA',
-  LPT: 'LPT',
-  LQTY: 'LQTY',
-  LRC: 'LRC',
-  LTC: 'LTC',
-  LUCE: 'LUCE',
-  LUNA: 'LUNA',
-  LUNC: 'LUNC',
-  MAJOR: 'MAJOR',
-  MANA: 'MANA',
-  MANTA: 'MANTA',
-  MASK: 'MASK',
-  MAV: 'MAV',
-  MAVIA: 'MAVIA',
-  MELANIA: 'MELANIA',
-  MEME: 'MEME',
-  MEMEFI: 'MEMEFI',
-  MERL: 'MERL',
-  METIS: 'METIS',
-  MEW: 'MEW',
-  MINA: 'MINA',
-  MKR: 'MKR',
-  MOCA: 'MOCA',
-  MOG: 'MOG',
-  MOODENG: 'MOODENG',
-  MORPHO: 'MORPHO',
-  MOVE: 'MOVE',
-  MOVR: 'MOVR',
-  MYRIA: 'MYRIA',
-  MYRO: 'MYRO',
-  NEAR: 'NEAR',
-  NEIRO: 'NEIRO',
-  NEO: 'NEO',
-  NEXO: 'NEXO',
-  NFT: 'NFT',
-  NKN: 'NKN',
-  NOT: 'NOT',
-  NTRN: 'NTRN',
-  OGN: 'OGN',
-  OKB: 'OKB',
-  OM: 'OM',
-  OMNI: 'OMNI',
-  ONDO: 'ONDO',
-  ONE: 'ONE',
-  '1CAT': '1CAT',
-  ONT: 'ONT',
-  OP: 'OP',
-  ORCA: 'ORCA',
-  ORDI: 'ORDI',
-  OSMO: 'OSMO',
-  PAXG: 'PAXG',
-  PENDLE: 'PENDLE',
-  PEOPLE: 'PEOPLE',
-  PEPE: 'PEPE',
-  PERP: 'PERP',
-  PIXEL: 'PIXEL',
-  PNUT: 'PNUT',
-  POL: 'POL',
-  POLS: 'POLS',
-  PONKE: 'PONKE',
-  POPCAT: 'POPCAT',
-  PORTAL: 'PORTAL',
-  PRCL: 'PRCL',
-  PYTH: 'PYTH',
-  PYUSD: 'PYUSD',
-  QNT: 'QNT',
-  QTUM: 'QTUM',
-  QUICK: 'QUICK',
-  RACA: 'RACA',
-  RATS: 'RATS',
-  RAY: 'RAY',
-  RDNT: 'RDNT',
-  REN: 'REN',
-  RENDER: 'RENDER',
-  REQ: 'REQ',
-  REZ: 'REZ',
-  RLC: 'RLC',
-  RNDR: 'RNDR',
-  RON: 'RON',
-  ROSE: 'ROSE',
-  RSR: 'RSR',
-  RUNE: 'RUNE',
-  RVN: 'RVN',
-  S: 'S',
-  SAFE: 'SAFE',
-  SAGA: 'SAGA',
-  SAND: 'SAND',
-  SATS: 'SATS',
-  SCR: 'SCR',
-  SEI: 'SEI',
-  SFP: 'SFP',
-  SHIB: 'SHIB',
-  SKL: 'SKL',
-  SLERF: 'SLERF',
-  SLP: 'SLP',
-  SNX: 'SNX',
   SOL: 'SOL',
-  STG: 'STG',
-  STORJ: 'STORJ',
-  STRK: 'STRK',
-  STX: 'STX',
   SUI: 'SUI',
-  SUN: 'SUN',
-  SUPER: 'SUPER',
-  SUSHI: 'SUSHI',
-  SWEAT: 'SWEAT',
-  SWELL: 'SWELL',
-  SYN: 'SYN',
-  TAIKO: 'TAIKO',
-  TAO: 'TAO',
-  THETA: 'THETA',
-  TIA: 'TIA',
-  TLM: 'TLM',
-  TNSR: 'TNSR',
-  TON: 'TON',
-  TRB: 'TRB',
-  TRUMP: 'TRUMP',
   TRX: 'TRX',
-  TURBO: 'TURBO',
-  UMA: 'UMA',
-  UNI: 'UNI',
   USDC: 'USDC',
-  USDE: 'USDE',
   USDT: 'USDT',
-  USTC: 'USTC',
-  UXLINK: 'UXLINK',
-  VET: 'VET',
-  VIRTUAL: 'VIRTUAL',
-  VOXEL: 'VOXEL',
-  W: 'W',
-  WBTC: 'WBTC',
-  WEMIX: 'WEMIX',
-  WETH: 'WETH',
-  WIF: 'WIF',
-  WIN: 'WIN',
-  WLD: 'WLD',
-  WOO: 'WOO',
-  X: 'X',
-  XAUt: 'XAUt',
-  XDC: 'XDC',
-  XEM: 'XEM',
   XLM: 'XLM',
-  XMR: 'XMR',
   XRP: 'XRP',
-  XTZ: 'XTZ',
-  YFI: 'YFI',
-  YGG: 'YGG',
-  ZEC: 'ZEC',
-  ZEN: 'ZEN',
-  ZETA: 'ZETA',
-  ZIL: 'ZIL',
-  ZRO: 'ZRO',
-  ZRX: 'ZRX',
 } as const;
 
 /**
@@ -709,9 +440,10 @@ export interface CreateFileOutputDTOV1 {
 /**
  * Strategy type enumeration (price/OTC).
  */
-export type StrategyType = (typeof StrategyType)[keyof typeof StrategyType];
+export type NarbitDomainLibModelsTypesPriceTypesStrategyType =
+  (typeof NarbitDomainLibModelsTypesPriceTypesStrategyType)[keyof typeof NarbitDomainLibModelsTypesPriceTypesStrategyType];
 
-export const StrategyType = {
+export const NarbitDomainLibModelsTypesPriceTypesStrategyType = {
   CROSS: 'CROSS',
   TRIANGLE: 'TRIANGLE',
 } as const;
@@ -731,7 +463,7 @@ export interface CreateMarketProvisionRestInputDTOV1 {
   base_currency_type: string;
   quote_currency_type: string;
   priority: number;
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
 }
@@ -741,6 +473,8 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 export const NotificationType = {
   REGISTER: 'REGISTER',
   FORGET_PASSWORD: 'FORGET_PASSWORD',
+  VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
+  CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
   KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
@@ -767,6 +501,17 @@ export interface CreateOTCFeeConfigRestInputDTOV1 {
 }
 
 /**
+ * Strategy type enumeration (OTC/price).
+ */
+export type NarbitDomainLibModelsTypesOtcTypesStrategyType =
+  (typeof NarbitDomainLibModelsTypesOtcTypesStrategyType)[keyof typeof NarbitDomainLibModelsTypesOtcTypesStrategyType];
+
+export const NarbitDomainLibModelsTypesOtcTypesStrategyType = {
+  CROSS: 'CROSS',
+  TRIANGLE: 'TRIANGLE',
+} as const;
+
+/**
  * OTC market status type enumeration.
  */
 export type OTCMarketStatusType = (typeof OTCMarketStatusType)[keyof typeof OTCMarketStatusType];
@@ -779,7 +524,7 @@ export const OTCMarketStatusType = {
 
 export interface CreateOTCMarketConfigRestInputDTOV1 {
   market_type: string;
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   price_tick_size: number | string;
   quote_amount_tick_size: number | string;
@@ -1108,6 +853,10 @@ export interface GetBankAccountsConfigOutputDTOV1 {
   [key: string]: BankMeta;
 }
 
+export interface GetCurrenciesConfigOutputDTOV1 {
+  [key: string]: CurrencyMeta;
+}
+
 export type KYCRequestStatusType = (typeof KYCRequestStatusType)[keyof typeof KYCRequestStatusType];
 
 export const KYCRequestStatusType = {
@@ -1309,6 +1058,41 @@ export interface JournalEntryOutputDTOV1 {
   items?: JournalEntryItemOutputDTOV1[];
 }
 
+export type NarbitDomainLibModelsTypesUserTypesActivationStatusType =
+  (typeof NarbitDomainLibModelsTypesUserTypesActivationStatusType)[keyof typeof NarbitDomainLibModelsTypesUserTypesActivationStatusType];
+
+export const NarbitDomainLibModelsTypesUserTypesActivationStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export interface KYCLimitationConfigOutputDTOV1 {
+  kyc_limitation_config_uuid: string;
+  kyc_level_type: KYCLevelType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  fiat_maximum_deposit_amount_24h_irr: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  fiat_maximum_withdraw_amount_24h_irr: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  fiat_maximum_automatic_withdraw_amount_24h_irr: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  crypto_maximum_deposit_amount_24h_irr: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  crypto_maximum_withdraw_amount_24h_irr: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  crypto_maximum_automatic_withdraw_amount_24h_irr: string;
+  fiat_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  fiat_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  crypto_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  crypto_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  origin_uuid: string | null;
+  is_archived: boolean;
+}
+
 export interface KYCRequestOutputDTOV1 {
   user_uuid: string;
   first_name: string | null;
@@ -1366,7 +1150,7 @@ export interface MarketProvisionOutputDTOV1 {
   base_currency_type: string;
   quote_currency_type: string;
   priority: number;
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
   status_type: ProvisionStatusType;
   coefficient: string | null;
   is_archived: boolean;
@@ -1473,8 +1257,9 @@ export interface OTCFeeConfigOutputDTOV1 {
 
 export interface OTCMarketConfigOutputDTOV1 {
   otc_market_config_uuid: string;
-  market_type: string;
-  strategy_type: StrategyType;
+  base_currency: CurrencyType;
+  quote_currency: CurrencyType;
+  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   price_tick_size: string;
@@ -1595,7 +1380,7 @@ export interface OTCTradeOutputDTOV1 {
   base_currency: string;
   quote_currency: string;
   side_type: TradeSideType;
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCTradeStatusType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   input_amount: string;
@@ -1786,6 +1571,19 @@ export interface SearchJournalEntriesOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchKYCLimitationConfigsOutputDTOV1 {
+  items: KYCLimitationConfigOutputDTOV1[];
+  total: number;
+}
+
+export type SearchKYCLimitationConfigsSortColumnsType =
+  (typeof SearchKYCLimitationConfigsSortColumnsType)[keyof typeof SearchKYCLimitationConfigsSortColumnsType];
+
+export const SearchKYCLimitationConfigsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
 export interface SearchKYCRequestsOutputDTOV1 {
   items: KYCRequestOutputDTOV1[];
   total: number;
@@ -1822,9 +1620,15 @@ export interface SearchOTCFeeConfigsOutputDTOV1 {
 export interface SearchOTCMarketConfigsOutputDTOV1 {
   items: OTCMarketConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchOTCMarketConfigsSortColumnsType =
+  (typeof SearchOTCMarketConfigsSortColumnsType)[keyof typeof SearchOTCMarketConfigsSortColumnsType];
+
+export const SearchOTCMarketConfigsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchOTCProviderInventoryConfigsOutputDTOV1 {
   items: OTCProviderInventoryConfigOutputDTOV1[];
@@ -1999,12 +1803,25 @@ export interface UpdateFiatConfigRestInputDTOV1 {
   deposit_status_type: string;
 }
 
+export interface UpdateKYCLimitationConfigRestInputDTOV1 {
+  fiat_maximum_deposit_amount_24h_irr: number | string;
+  fiat_maximum_withdraw_amount_24h_irr: number | string;
+  fiat_maximum_automatic_withdraw_amount_24h_irr: number | string;
+  crypto_maximum_deposit_amount_24h_irr: number | string;
+  crypto_maximum_withdraw_amount_24h_irr: number | string;
+  crypto_maximum_automatic_withdraw_amount_24h_irr: number | string;
+  fiat_deposit_status_type: ActivationStatusTypeInput;
+  fiat_withdraw_status_type: ActivationStatusTypeInput;
+  crypto_deposit_status_type: ActivationStatusTypeInput;
+  crypto_withdraw_status_type: ActivationStatusTypeInput;
+}
+
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
   base_currency_type: string;
   quote_currency_type: string;
   priority: number;
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
 }
@@ -2025,7 +1842,7 @@ export interface UpdateOTCFeeConfigRestInputDTOV1 {
 }
 
 export interface UpdateOTCMarketConfigRestInputDTOV1 {
-  strategy_type: StrategyType;
+  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   price_tick_size: number | string;
   quote_amount_tick_size: number | string;
@@ -4739,6 +4556,282 @@ export type DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeacti
   /** Detailed error information */
   detail?: DeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeactivatePatch503Detail;
 };
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  kyc_level_type?: KYCLevelType | null;
+  include_archived?: boolean;
+  sort_column?: SearchKYCLimitationConfigsSortColumnsType;
+  sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404Detail;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404Detail;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503Detail;
+  };
 
 /**
  * Detailed error information
@@ -11247,9 +11340,11 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams = {
    * @maximum 100
    */
   page_size?: number;
-  market_type?: string | null;
-  strategy_type?: string | null;
-  status_type?: string | null;
+  sort_column?: SearchOTCMarketConfigsSortColumnsType;
+  sort_order?: SortOrderType;
+  base_currency?: string | null;
+  strategy_type?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  status_type?: OTCMarketStatusType | null;
   include_archived?: boolean;
 };
 
@@ -12034,8 +12129,8 @@ export type SearchOtcTradesApiV1AdminOtcTradesGetParams = {
   base_currency?: CurrencyType | null;
   quote_currency?: CurrencyType | null;
   side_type?: string | null;
-  strategy_type?: string | null;
-  status_type?: string | null;
+  strategy_type?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  status_type?: OTCMarketStatusType | null;
   is_parent?: boolean | null;
   date_from?: string | null;
   date_to?: string | null;
@@ -14199,6 +14294,143 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Currencies
+ */
+export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (signal?: AbortSignal) => {
+  return axiosInstance<GetCurrenciesConfigOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey = () => {
+  return [`https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`] as const;
+};
+
+export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+      TError,
+      TData
+    >
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>
+  > = ({ signal }) => getCurrenciesApiV1AdminConfigsCurrenciesGet(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCurrenciesApiV1AdminConfigsCurrenciesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>
+>;
+export type GetCurrenciesApiV1AdminConfigsCurrenciesGetQueryError = unknown;
+
+export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<
+  TData = Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<
+  TData = Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<
+  TData = Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Currencies
+ */
+
+export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<
+  TData = Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrenciesApiV1AdminConfigsCurrenciesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -17536,6 +17768,358 @@ export const useDeactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDe
     queryClient
   );
 };
+
+/**
+ * @summary Search Kyc Limitation Configs
+ */
+export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchKYCLimitationConfigsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryKey = (
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+  >,
+  TError =
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503,
+>(
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>
+  > = ({ signal }) =>
+    searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryResult =
+  NonNullable<
+    Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>
+  >;
+export type SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryError =
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+  | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503;
+
+export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet<
+  TData = Awaited<
+    ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+  >,
+  TError =
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503,
+>(
+  params: undefined | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet<
+  TData = Awaited<
+    ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+  >,
+  TError =
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503,
+>(
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet<
+  TData = Awaited<
+    ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+  >,
+  TError =
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503,
+>(
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Search Kyc Limitation Configs
+ */
+
+export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet<
+  TData = Awaited<
+    ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>
+  >,
+  TError =
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet400
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet401
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet404
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet422
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet500
+    | SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet503,
+>(
+  params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Kyc Limitation Config
+ */
+export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut =
+  (
+    kycLimitationConfigUuid: string,
+    updateKYCLimitationConfigRestInputDTOV1: UpdateKYCLimitationConfigRestInputDTOV1,
+    signal?: AbortSignal
+  ) => {
+    return axiosInstance<KYCLimitationConfigOutputDTOV1>({
+      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateKYCLimitationConfigRestInputDTOV1,
+      signal,
+    });
+  };
+
+export const getUpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPutMutationOptions =
+  <
+    TError =
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+        >
+      >,
+      TError,
+      { kycLimitationConfigUuid: string; data: UpdateKYCLimitationConfigRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+      >
+    >,
+    TError,
+    { kycLimitationConfigUuid: string; data: UpdateKYCLimitationConfigRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = [
+      'updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+        >
+      >,
+      { kycLimitationConfigUuid: string; data: UpdateKYCLimitationConfigRestInputDTOV1 }
+    > = (props) => {
+      const { kycLimitationConfigUuid, data } = props ?? {};
+
+      return updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut(
+        kycLimitationConfigUuid,
+        data
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPutMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+      >
+    >
+  >;
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPutMutationBody =
+  UpdateKYCLimitationConfigRestInputDTOV1;
+export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPutMutationError =
+
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500
+    | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503;
+
+/**
+ * @summary Update Kyc Limitation Config
+ */
+export const useUpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut =
+  <
+    TError =
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut400
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut401
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut404
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut422
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut500
+      | UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503,
+    TContext = unknown,
+  >(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+          >
+        >,
+        TError,
+        { kycLimitationConfigUuid: string; data: UpdateKYCLimitationConfigRestInputDTOV1 },
+        TContext
+      >;
+    },
+    queryClient?: QueryClient
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+      >
+    >,
+    TError,
+    { kycLimitationConfigUuid: string; data: UpdateKYCLimitationConfigRestInputDTOV1 },
+    TContext
+  > => {
+    return useMutation(
+      getUpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPutMutationOptions(
+        options
+      ),
+      queryClient
+    );
+  };
 
 /**
  * @summary Get Active App Config

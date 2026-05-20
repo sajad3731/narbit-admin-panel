@@ -250,6 +250,7 @@
   "spread": "Spread",
   "general": "عمومی",
   "markets": "بازارها",
+  "kyc": "احراز هویت",
   "deposits-and-withdrawals": "واریز و برداشت",
   "network-and-cryptocurrencies": "شبکه و رمزارزها",
   "basic-market": "بازار پایه",
@@ -443,5 +444,10 @@
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
     "MANUAL": "دستی"
+  },
+  "market-status": {
+    "ACTIVE": "فعال",
+    "INACTIVATED_BY_ADMIN": "غیرفعال توسط ادمین",
+    "INACTIVATED_BY_PLATFORM": "غیرفعال"
   }
 }

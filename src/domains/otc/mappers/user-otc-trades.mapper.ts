@@ -4,7 +4,9 @@ import type {
   TradeSideType,
   OTCTradeStatusType,
   OTCTradeOutputDTOV1,
+  OTCMarketStatusType,
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
+  NarbitDomainLibModelsTypesOtcTypesStrategyType,
 } from 'src/api/generated/api';
 
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
@@ -20,8 +22,8 @@ export interface MappedUserOtcTradesInput {
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
-  strategy?: string | null;
-  status?: string | null;
+  strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  status?: OTCMarketStatusType | null;
   isParent?: boolean | null;
   from?: string | null;
   to?: string | null;

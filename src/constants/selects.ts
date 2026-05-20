@@ -8,6 +8,7 @@ import type {
   FeatureDisplayType,
   OTCTradeStatusType,
   KYCAssessStatusType,
+  OTCMarketStatusType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
   UserActivationStatusType,
@@ -148,4 +149,13 @@ export const TRADE_STATUS: {
   { value: 'SENT', label: 'trade-status.sent' },
   { value: 'COMPLETED', label: 'trade-status.complete' },
   { value: 'INCOMPLETE', label: 'trade-status.incomplete' },
+];
+
+export const MARKET_CONFIGS_STATUS: {
+  value: OTCMarketStatusType;
+  label: string;
+}[] = [
+  { value: 'ACTIVE', label: 'market-status.ACTIVE' },
+  { value: 'INACTIVATED_BY_ADMIN', label: 'market-status.INACTIVATED_BY_ADMIN' },
+  { value: 'INACTIVATED_BY_PLATFORM', label: 'market-status.INACTIVATED_BY_PLATFORM' },
 ];

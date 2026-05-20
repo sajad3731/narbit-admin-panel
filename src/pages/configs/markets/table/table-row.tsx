@@ -1,129 +1,94 @@
 import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
-import type { KYCRequestStatusType } from 'src/api/generated/api';
-import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { OTCMarketStatusType } from 'src/api/generated/api';
+import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { Box, Stack, Button, TableRow, TableCell, Typography } from '@mui/material';
+import { ChevronLeft } from 'lucide-react';
+
+import { Box, Chip, Stack, TableRow, TableCell, Typography } from '@mui/material';
+
+import { fNumber } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
 
-type AccountToAccountTableRowProps = {
+type MarketConfigsTableRowProps = {
   rowNumber: number;
-  row: MappedSearchKyc;
+  row: MappedSearchMarketConfigs;
   selected?: boolean;
   onRowAction?: () => void;
-  onPaymentConfirmation?: () => void;
-  onDepositSlip?: () => void;
-  onRefund?: () => void;
 };
 
-export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
+export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
   rowNumber,
   row,
   selected,
   onRowAction,
-  onPaymentConfirmation,
-  onDepositSlip,
-  onRefund,
 }) => {
   const { t } = useTranslate('common');
 
-  const financialStatusMapper: Record<
-    KYCRequestStatusType,
+  const marketStatusMapper: Record<
+    OTCMarketStatusType,
     { color: ChipProps['color']; label: string }
   > = {
-    APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
-    PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
-    REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
-    SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
-    UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
+    ACTIVE: { color: 'success', label: t('kyc-document-type.approved') },
+    INACTIVATED_BY_ADMIN: { color: 'error', label: t('kyc-document-type.pending') },
+    INACTIVATED_BY_PLATFORM: { color: 'warning', label: t('kyc-document-type.rejected') },
   };
 
-  const actionButtonRender = () => (
-    <Stack direction="column" gap={0.5}>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onPaymentConfirmation}
-      >
-        {t('payment-confirmation')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onDepositSlip}
-      >
-        {t('deposit-slip')}
-      </Button>
-      <Button
-        size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
-        variant="soft"
-        color="info"
-        onClick={onRefund}
-      >
-        {t('refund')}
-      </Button>
-    </Stack>
-  );
-
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow
+      hover
+      selected={selected}
+      aria-checked={selected}
+      tabIndex={-1}
+      onClick={onRowAction}
+      sx={{ cursor: 'pointer' }}
+    >
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
-      {/* name */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.fullName}</Typography>
-      </TableCell>
-      {/* bank */}
+      {/* base currency */}
       <TableCell align="left">
         <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img style={{ width: '100%', height: '100%' }} />
+          <Box sx={{ width: 24, height: 24 }} borderRadius="50%">
+            <img
+              src={row.baseCurrency?.logo_url}
+              style={{ width: '100%', height: '100%', borderRadius: '50%' }}
+            />
           </Box>
-          <Typography variant="body2" />
+          <Typography variant="body2">{row.baseCurrency?.persian_name}</Typography>
         </Stack>
       </TableCell>
-      {/* sheba */}
+      {/* quote market */}
       <TableCell align="left">
-        <Typography variant="body2" />
+        <Typography variant="body2">{row.quoteCurrency?.persian_name}</Typography>
+      </TableCell>
+      {/* market type */}
+      <TableCell align="left">
+        <Typography variant="body2">{row.strategy}</Typography>
+      </TableCell>
+      {/* spread */}
+      <TableCell align="left">
+        <Typography variant="body2" sx={{ direction: 'rtl' }}>
+          {fNumber(row.spreadRate)}&nbsp;&nbsp;&nbsp;%
+        </Typography>
       </TableCell>
       {/* status */}
-      <TableCell align="left">{/* {financialStatusMapper[row.status]} */}</TableCell>
-      {/* deposit-amount */}
       <TableCell align="left">
-        <Typography variant="body2">{/* {fThousandSeparator(row.depositAmount)} */}</Typography>
-      </TableCell>
-      {/* deposit-type */}
-      <TableCell align="left">
-        <Typography variant="body2" />
-      </TableCell>
-      {/* ref-id */}
-      <TableCell align="left">
-        <Typography variant="body2" />
-      </TableCell>
-      {/* tracking-code */}
-      <TableCell align="left">
-        <Typography variant="body2" />
-      </TableCell>
-      {/* creation-date */}
-      <TableCell align="left">
-        {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
-      </TableCell>
-      {/* update */}
-      <TableCell align="left">
-        {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
+        <Chip
+          label={marketStatusMapper[row.status].label}
+          color={marketStatusMapper[row.status].color}
+        />
       </TableCell>
       {/* action */}
-      <TableCell>{actionButtonRender()}</TableCell>
+      <TableCell align="center">
+        <Stack alignItems="center" justifyContent="center">
+          <ChevronLeft strokeWidth={1} />
+        </Stack>
+      </TableCell>
     </TableRow>
   );
 };

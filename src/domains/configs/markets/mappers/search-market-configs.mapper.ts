@@ -1,20 +1,33 @@
+import type { SortDirection } from '@mui/material/TableCell';
 import type {
-  StrategyType,
   CurrencyMeta,
   OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
+  SearchOTCMarketConfigsSortColumnsType,
+  NarbitDomainLibModelsTypesOtcTypesStrategyType,
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+
+// ----------------------------------------------------------------------------- //
+
+const searchMarketConfigsSortMapper: Partial<
+  Record<Partial<keyof MappedSearchMarketConfigs>, Partial<SearchOTCMarketConfigsSortColumnsType>>
+> = {
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+};
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedSearchMarketConfigsInput {
   page?: number;
   rowsPerPage?: number;
-  type?: string | null;
-  strategy?: StrategyType;
+  orderBy?: keyof MappedSearchMarketConfigs;
+  order?: SortDirection;
+  baseCurrency?: string | null;
+  strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status?: OTCMarketStatusType;
   isArchived?: boolean;
 }
@@ -24,7 +37,9 @@ export const mapSearchMarketConfigsInput = (
 ): SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  market_type: input.type,
+  sort_column: input.orderBy ? searchMarketConfigsSortMapper[input.orderBy] : undefined,
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
+  base_currency: input.baseCurrency,
   strategy_type: input.strategy,
   status_type: input.status,
   include_archived: input.isArchived,
@@ -34,8 +49,7 @@ export const mapSearchMarketConfigsInput = (
 
 export interface MappedSearchMarketConfigs {
   id: string;
-  type: string;
-  strategy: StrategyType;
+  strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status: OTCMarketStatusType;
   priceTickSize: string;
   quoteAmountTickSize: string;
@@ -62,7 +76,6 @@ export const mapSearchMarketConfigs = (
   config: OTCMarketConfigOutputDTOV1
 ): MappedSearchMarketConfigs => ({
   id: config.otc_market_config_uuid,
-  type: config.market_type,
   strategy: config.strategy_type,
   status: config.status_type,
   priceTickSize: config.price_tick_size,

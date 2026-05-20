@@ -36,7 +36,10 @@ export const paths = {
   // CONFIGS
   configs: {
     root: `${ROOTS.CONFIGS}`,
-    // markets: `${ROOTS.CONFIGS}/markets/:id`,
+    markets: {
+      root: `${ROOTS.CONFIGS}/markets`,
+      details: `${ROOTS.CONFIGS}/markets/:id`,
+    },
   },
   // BANNERS
   banners: {
