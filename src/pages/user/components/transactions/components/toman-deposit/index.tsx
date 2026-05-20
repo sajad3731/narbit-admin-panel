@@ -1,8 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
-  MappedUserOtcTrades,
-  MappedUserOtcTradesInput,
-} from 'src/domains/otc/mappers/user-otc-trades.mapper';
+  MappedSearchDeposits,
+  MappedSearchDepositsInput,
+} from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -16,7 +16,7 @@ import { useParams } from 'src/routes/hooks';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -54,16 +54,16 @@ export const TomanDeposit: FC = () => {
     [id, table.page, table.rowsPerPage, table.order, table.orderBy]
   );
 
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
 
-  const { data, refetch, isFetching } = useUserOtcTrades(params);
+  const { data, refetch, isFetching } = useSearchDeposits(params);
 
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
-    { label: t('row'), id: 'id' },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchDeposits>[] = [
+    { label: t('row') },
     { label: t('bank') },
-    { label: t('registration-date') },
+    { label: t('registration-date'), id: 'createdAt' },
     { label: t('update-date') },
     { label: t('amount') },
     { label: t('fee') },
