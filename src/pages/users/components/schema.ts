@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import type { TranslateFn } from 'src/types/schema.types';
 
-type TranslateFn = (key: string) => string;
+import { z } from 'zod';
 
 export const getFormSchema = (t: TranslateFn) =>
   z.object({

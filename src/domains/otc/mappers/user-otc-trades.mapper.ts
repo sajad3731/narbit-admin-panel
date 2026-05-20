@@ -1,5 +1,6 @@
 import type { SortDirection } from '@mui/material';
 import type {
+  CurrencyType,
   TradeSideType,
   OTCTradeStatusType,
   OTCTradeOutputDTOV1,
@@ -16,12 +17,12 @@ export interface MappedUserOtcTradesInput {
   orderBy?: string;
   order?: SortDirection;
   id?: string | null;
-  baseCurrency?: string | null;
-  quoteCurrency?: string | null;
+  baseCurrency?: CurrencyType | null;
+  quoteCurrency?: CurrencyType | null;
   side?: string | null;
   strategy?: string | null;
   status?: string | null;
-  parent?: boolean | null;
+  isParent?: boolean | null;
   from?: string | null;
   to?: string | null;
 }
@@ -32,12 +33,12 @@ export const mapTradesInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: sortOrderCorrection(input.order),
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.id,
   side_type: input.side,
   strategy_type: input.strategy,
   status_type: input.status,
-  is_parent: input.parent,
+  is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
 });

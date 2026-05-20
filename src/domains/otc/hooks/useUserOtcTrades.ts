@@ -14,5 +14,6 @@ export const useUserOtcTrades = (
     query: {
       ...options?.query,
       select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapTrades) ?? [] }),
+      enabled: Boolean(params?.id),
     },
   });

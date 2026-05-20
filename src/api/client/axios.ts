@@ -16,7 +16,6 @@ const _axios = axios.create({
 });
 
 // ----------------------------------------------------------------------
-
 // Request interceptor: token رو از keycloak می‌خونیم (نه localStorage)
 _axios.interceptors.request.use(async (config) => {
   if (keycloak.isTokenExpired(30)) {
@@ -41,7 +40,8 @@ _axios.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Response interceptor: اگه 401 گرفتیم، یه بار دیگه token refresh می‌کنیم
+// ----------------------------------------------------------------------
+// Response interceptor
 _axios.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -49,6 +49,7 @@ _axios.interceptors.response.use(
     const status = error?.response?.status;
     const errorData = error?.response?.data;
 
+    // ✅ اگر 401 و هنوز retry نکردیم: تلاش مجدد با refresh token
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -62,7 +63,12 @@ _axios.interceptors.response.use(
       }
     }
 
-    // نمایش toast برای خطاهای 401 ،409، 500 و 503
+    // ✅ Don't show toast if the error is due to Axios cancellation
+    if (!error.__CANCEL__) {
+      toast.error('مشکلی پیش آمده است.');
+    }
+
+    // ✅ نمایش toast برای خطاهای 401، 409، 500 و 503 با پیام‌های چندزبانه
     if ([401, 409, 500, 503].includes(status)) {
       const currentLang = localStorage.getItem('i18nextLng') || 'fa';
 
@@ -99,19 +105,25 @@ _axios.interceptors.response.use(
       toast.error(message);
     }
 
+    // ✅ اینجا دیگه فقط لاگ می‌گیریم، ولی خود error اصلی رو reject می‌کنیم
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
     console.error('Axios error:', message);
-    return Promise.reject(new Error(message));
+
+    // نکته‌ی مهم: خود error رو reject کن تا داخل react-query به response و status دسترسی داشته باشی
+    return Promise.reject(error);
   }
 );
 
 // ----------------------------------------------------------------------
-
-export default _axios;
-
 // ✅ mutator مورد استفاده توسط orval
 export const axiosInstance = <T>(config: AxiosRequestConfig): Promise<T> =>
-  _axios(config).then((res) => res.data);
+  _axios(config)
+    .then((res) => res.data as T)
+    .catch((err) => {
+      // اینجا خیلی مهمه که error رو throw کنیم، نه return
+      // تا useMutation/useQuery اینو به عنوان error ببینن
+      throw err;
+    });
 
 // ----------------------------------------------------------------------
 
@@ -127,3 +139,5 @@ export const fetcher = async <T = unknown>(
     throw error;
   }
 };
+
+export default _axios;

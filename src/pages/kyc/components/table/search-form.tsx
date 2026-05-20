@@ -5,6 +5,8 @@ import { useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+
 import { useTranslate } from 'src/locales';
 import { KYC_DOCUMENT_TYPE } from 'src/constants/selects';
 
@@ -24,8 +26,9 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const { t } = useTranslate();
 
   const { reset, watch, setValue } = useFormContext();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const searchValue = watch('search');
-  const dateValue = watch('createdAt');
+  const dateValue = watch('date');
 
   return (
     <Grid
@@ -100,7 +103,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
       {/* -------- Date -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
         <Field.DatePicker
-          name="createdAt"
+          name="date"
           label={t('date')}
           format="yyyy/MM/dd"
           disableFuture
@@ -108,7 +111,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           slotProps={{
             field: {
               clearable: true,
-              onClear: () => setValue('createdAt', '', { shouldDirty: true }),
+              onClear: () => setValue('date', '', { shouldDirty: true }),
             },
             textField: {
               InputProps: dateValue
@@ -118,7 +121,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
                         <IconButton
                           size="small"
                           aria-label={t('clear')}
-                          onClick={() => setValue('createdAt', '', { shouldDirty: true })}
+                          onClick={() => setValue('date', '', { shouldDirty: true })}
                         >
                           <X size={16} />
                         </IconButton>
@@ -135,6 +138,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

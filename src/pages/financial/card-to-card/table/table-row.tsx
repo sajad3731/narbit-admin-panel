@@ -1,9 +1,13 @@
 import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
-import type { KYCRequestStatusType } from 'src/api/generated/api';
-import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { FiatDepositStatusType } from 'src/api/generated/api';
+import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
+import { Chip, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+
+import { toJalali } from 'src/utils/format-time';
+import { fullNameCreator } from 'src/utils/fullname-creator';
+import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
@@ -11,7 +15,7 @@ import { useTranslate } from 'src/locales';
 
 type CardToCardTableRowProps = {
   rowNumber: number;
-  row: MappedSearchKyc;
+  row: MappedSearchDeposits;
   selected?: boolean;
   onRowAction?: () => void;
 };
@@ -25,14 +29,18 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
   const { t } = useTranslate('common');
 
   const financialStatusMapper: Record<
-    KYCRequestStatusType,
+    FiatDepositStatusType,
     { color: ChipProps['color']; label: string }
   > = {
-    APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
-    PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
-    REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
-    SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
-    UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
+    PENDING: { color: 'warning', label: t('deposit-statuses.PENDING') },
+    SUCCESSFUL: { color: 'success', label: t('deposit-statuses.SUCCESSFUL') },
+    FAILED: { color: 'error', label: t('deposit-statuses.FAILED') },
+    WAITING_FOR_ADMIN_APPROVAL: {
+      color: 'warning',
+      label: t('deposit-statuses.WAITING_FOR_ADMIN_APPROVAL'),
+    },
+    ADMIN_APPROVED: { color: 'success', label: t('deposit-statuses.ADMIN_APPROVED') },
+    ADMIN_REJECTED: { color: 'error', label: t('deposit-statuses.ADMIN_REJECTED') },
   };
 
   return (
@@ -43,38 +51,63 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
       </TableCell>
       {/* name */}
       <TableCell align="left">
-        <Typography variant="body2">{row.fullName}</Typography>
+        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
+          <Typography variant="body2" noWrap maxWidth={70}>
+            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* bank */}
       <TableCell align="left">
         <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img style={{ width: '100%', height: '100%' }} />
-          </Box>
-          <Typography variant="body2" />
+          {/* <Box sx={{ width: 24, height: 24 }}>
+            <img src={row} style={{ width: '100%', height: '100%' }} />
+          </Box> */}
+          <Tooltip title={row.userBankAccount.bank_type}>
+            <Typography variant="body2" noWrap maxWidth={50}>
+              {row.userBankAccount.bank_type || '-'}
+            </Typography>
+          </Tooltip>
         </Stack>
       </TableCell>
       {/* card number */}
       <TableCell align="left">
-        <Typography variant="body2" />
+        <Tooltip title={row.userBankAccount.card_number}>
+          <Typography variant="body2" noWrap maxWidth={60}>
+            {row.userBankAccount.card_number || '-'}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* status */}
-      <TableCell align="left">{/* {financialStatusMapper[row.status]} */}</TableCell>
+      <TableCell align="left">
+        {row.status ? (
+          <Chip
+            slotProps={{
+              label: { sx: { padding: '1px 4px !important' } },
+            }}
+            size="small"
+            color={financialStatusMapper[row.status].color}
+            label={financialStatusMapper[row.status].label}
+          />
+        ) : (
+          t('unknown')
+        )}
+      </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <Typography variant="body2">{/* {fThousandSeparator(row.depositAmount)} */}</Typography>
+        <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2" />
+        <Typography variant="body2">{t('unknown')}</Typography>
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
-        {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
+        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
       {/* update */}
       <TableCell align="left">
-        {/* <Typography variant="body2">{toJalali(row?.createAt)}</Typography> */}
+        <Typography variant="body2">{toJalali(row?.updatedAt)}</Typography>
       </TableCell>
     </TableRow>
   );

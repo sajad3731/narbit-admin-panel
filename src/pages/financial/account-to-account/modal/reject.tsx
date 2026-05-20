@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
 
+import z from 'zod';
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,10 +17,10 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { useRejectDeposit } from 'src/domains/deposits/hooks/useRejectDeposit';
 
-import { Form, Field } from 'src/components/hook-form';
-
-import { defaultValues, getFormSchema, type FormValues } from '../schema';
+import { toast } from 'src/components/snackbar';
+import { Form, Field, getSchemaUtils } from 'src/components/hook-form';
 
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
@@ -27,21 +28,33 @@ interface RejectModalProps extends Omit<DialogProps, 'id'> {
 
 export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t) as any),
-    defaultValues,
+  const methods = useForm({
+    resolver: zodResolver(
+      z.object({
+        description: getSchemaUtils(t).string(),
+      })
+    ),
+    defaultValues: { description: '' },
   });
 
-  const modalCloseHandler = (e: any) => {
+  const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
-    dialogProps.onClose(e, 'escapeKeyDown');
+    dialogProps.onClose({}, 'escapeKeyDown');
     methods.reset();
   };
 
   // ==================== API CALL ==================== //
+  const { mutateAsync: rejectDeposit, isPending } = useRejectDeposit(() => {
+    closeFormHandler();
+    toast.success(m('financial-management.deposit.successful-reject'));
+  });
 
-  const onSubmit = async (values: FormValues) => {};
+  const onSubmit = (values: { description: string }) => {
+    if (!id) return;
+    rejectDeposit({ id, ...values });
+  };
 
   return (
     <Dialog {...dialogProps}>
@@ -49,7 +62,7 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
         {t('reason-for-deposit-slip-rejection')}
         <IconButton
           aria-label="close"
-          onClick={modalCloseHandler}
+          onClick={closeFormHandler}
           sx={{
             position: 'absolute',
             right: 8,
@@ -78,14 +91,14 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
             spacing={1.5}
             width="100%"
           >
-            <Button type="button" variant="outlined" onClick={modalCloseHandler}>
+            <Button type="button" variant="outlined" onClick={closeFormHandler}>
               {t('back')}
             </Button>
             <Button
               type="submit"
               color="error"
               variant="contained"
-              // loading={assessNationalCardLoading || assessCommitmentLoading}
+              loading={isPending}
               sx={{ minWidth: 'fit-content' }}
             >
               {t('authentication-rejection')}

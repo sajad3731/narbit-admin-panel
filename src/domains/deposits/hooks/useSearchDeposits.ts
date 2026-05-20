@@ -4,7 +4,7 @@ import {
   mapSearchDeposits,
   mapSearchDepositsInput,
   type MappedSearchDepositsInput,
-} from '../mappers/search-components.mapper';
+} from '../mappers/search-deposits.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchFiatDepositsApiV1AdminFiatDepositsGet>;
 
@@ -16,6 +16,7 @@ export const useSearchDeposits = (
     params ? mapSearchDepositsInput(params) : undefined,
     {
       query: {
+        queryKey: ['deposits', params],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,

@@ -1,17 +1,23 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import { z } from 'zod';
 
-import { KYCLevelType } from 'src/api/generated/api';
+import { KYCLevelType, OTCTradeStatusType } from 'src/api/generated/api';
 
-import { schemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils } from 'src/components/hook-form';
 
-export const FormSchema = z.object({
-  cryptocurrency: schemaUtils.enum(KYCLevelType),
-  network: schemaUtils.enum(KYCLevelType),
-  status: schemaUtils.enum(KYCLevelType),
-  date: schemaUtils.date(),
-});
+export const getFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
 
-export type FormValues = z.infer<typeof FormSchema>;
+  return z.object({
+    cryptocurrency: schemaUtils.enum(KYCLevelType),
+    network: schemaUtils.enum(KYCLevelType),
+    status: schemaUtils.enum(OTCTradeStatusType),
+    date: schemaUtils.date(),
+  });
+};
+
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
   cryptocurrency: '' as any,

@@ -18,7 +18,7 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
   const { t } = useTranslate();
 
-  const { data } = useBankAccountsConfigs();
+  const { data, isFetching } = useBankAccountsConfigs();
 
   return (
     <Grid
@@ -33,17 +33,16 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Select
-          name="bank"
-          label={t('bank')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="bank" label={t('bank')} disabled={isFetching}>
           <option value="" style={{ display: 'none' }} />
-          {data?.map((item, index) => (
-            <option key={`bank accounts configs - ${item.code + index}`} value={item.code}>
-              {item.name}
+          {data?.map(({ name, code }, index) => (
+            <option
+              style={{ cursor: 'pointer' }}
+              tabIndex={index}
+              key={`bank accounts configs - ${code + index}`}
+              value={code}
+            >
+              {name}
             </option>
           ))}
         </Field.Select>

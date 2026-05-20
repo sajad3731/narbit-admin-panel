@@ -1,12 +1,16 @@
+import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
+  DepositType,
   KYCLevelType,
   CategoryType,
   NotificationType,
   FeatureBadgeType,
   FeatureDisplayType,
+  OTCTradeStatusType,
   KYCAssessStatusType,
+  FiatDepositStatusType,
+  FiatWithdrawStatusType,
   UserActivationStatusType,
-  SrcModelsTypesEnumsActivationStatusType,
 } from 'src/api/generated/api';
 
 export const USER_LEVEL: {
@@ -37,8 +41,8 @@ export const KYC_DOCUMENT_TYPE: {
   { value: 'REJECTED', label: 'kyc-assess-type.rejected' },
 ];
 
-export const NOTIFICATION_STATUS: {
-  value: SrcModelsTypesEnumsActivationStatusType;
+export const NOTIFICATION_SHOULD_PERSIST: {
+  value: Exclude<MappedSearchNotificationConfigsInput['shouldPersist'], null | undefined>;
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'active' },
@@ -96,4 +100,52 @@ export const NOTIFICATION_CATEGORY: {
   { value: 'GENERAL', label: 'notification-categories.GENERAL' },
   { value: 'NEWS', label: 'notification-categories.NEWS' },
   { value: 'SECURITY', label: 'notification-categories.SECURITY' },
+];
+
+export const DEPOSIT_STATUS: {
+  value: FiatDepositStatusType;
+  label: string;
+}[] = [
+  { value: 'PENDING', label: 'deposit-statuses.PENDING' },
+  { value: 'SUCCESSFUL', label: 'deposit-statuses.SUCCESSFUL' },
+  { value: 'FAILED', label: 'deposit-statuses.FAILED' },
+  {
+    value: 'WAITING_FOR_ADMIN_APPROVAL',
+    label: 'deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+  },
+  { value: 'ADMIN_APPROVED', label: 'deposit-statuses.ADMIN_APPROVED' },
+  { value: 'ADMIN_REJECTED', label: 'deposit-statuses.ADMIN_REJECTED' },
+];
+
+export const WITHDRAW_STATUS: {
+  value: FiatWithdrawStatusType;
+  label: string;
+}[] = [
+  { value: 'PENDING', label: 'withdraw-statuses.PENDING' },
+  { value: 'SENT', label: 'withdraw-statuses.SENT' },
+  { value: 'SUCCESSFUL', label: 'withdraw-statuses.SUCCESSFUL' },
+  { value: 'FAILED', label: 'withdraw-statuses.FAILED' },
+  { value: 'REVERSED', label: 'withdraw-statuses.REVERSED' },
+  { value: 'WAITING_FOR_ADMIN_APPROVAL', label: 'withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL' },
+  { value: 'ADMIN_APPROVED', label: 'withdraw-statuses.ADMIN_APPROVED' },
+  { value: 'ADMIN_REJECTED', label: 'withdraw-statuses.ADMIN_REJECTED' },
+];
+
+export const DEPOSIT_TYPE: {
+  value: DepositType;
+  label: string;
+}[] = [
+  { value: 'ACCOUNT_TO_ACCOUNT', label: 'deposit-types.ACCOUNT_TO_ACCOUNT' },
+  { value: 'CARD_TO_CARD', label: 'deposit-types.CARD_TO_CARD' },
+  { value: 'MANUAL', label: 'deposit-types.MANUAL' },
+];
+
+export const TRADE_STATUS: {
+  value: OTCTradeStatusType;
+  label: string;
+}[] = [
+  { value: 'INITIAL', label: 'trade-status.initial' },
+  { value: 'SENT', label: 'trade-status.sent' },
+  { value: 'COMPLETED', label: 'trade-status.complete' },
+  { value: 'INCOMPLETE', label: 'trade-status.incomplete' },
 ];

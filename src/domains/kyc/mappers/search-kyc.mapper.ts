@@ -29,7 +29,7 @@ export const mapSearchKycInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,
-  sort_order: sortOrderCorrection(input.order),
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.userId,
   phone_number: addPhoneCountryPrefix(input.phone),
   national_code: input.nationalCode,

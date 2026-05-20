@@ -1,8 +1,11 @@
 import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type {
+  MappedSearchDeposits,
+  MappedSearchDepositsInput,
+} from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,8 +17,8 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 import { financialSearchConfig } from 'src/configs/search-configs';
+import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -27,8 +30,8 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
-import { AcceptModal } from './modal/accept';
 import { RejectModal } from './modal/reject';
+import { ApproveModal } from './modal/approve';
 import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
 import { AccountToAccountTableRow } from './table/table-row';
@@ -42,13 +45,13 @@ export const AccountToAccount: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({ defaultOrderBy: 'createdAt' });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
-    mode: 'onBlur',
+    mode: 'onSubmit',
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
@@ -56,34 +59,57 @@ export const AccountToAccount: FC = () => {
   const bank = useWatch({ control: methods.control, name: 'bank' });
   const type = useWatch({ control: methods.control, name: 'type' });
 
-  const debouncedSearch = useDebounce(search!, 1000);
+  const debouncedSearch = useDebounce(search || '', 500);
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
+  const detectedSearch = useSearchDetector<keyof MappedSearchDepositsInput>(
     debouncedSearch,
     financialSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchKyc(
-    cleanEmptyParams({
-      ...table,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    })
+  const rawParams = useMemo(
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        status,
+        bank,
+        type,
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      }) as MappedSearchDepositsInput,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      status,
+      bank,
+      type,
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
   );
-  const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
-  const TABLE_HEAD: TableHeadCellProps<any>[] = [
+  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isFetching } = useSearchDeposits(params);
+
+  const rows = data?.rows ?? [];
+
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchDeposits>[] = [
     { label: t('row') },
-    { label: t('name'), id: 'name' },
-    { label: t('bank'), id: 'bank' },
-    { label: t('sheba'), id: 'sheba' },
+    { label: t('name') },
+    { label: t('bank') },
+    { label: t('sheba') },
     { label: t('status'), id: 'status' },
-    { label: t('deposit-amount') },
+    { label: t('deposit-amount'), id: 'amount' },
     { label: t('deposit-type') },
-    { label: t('ref-id'), id: 'ref-id' },
-    { label: t('tracking-code'), id: 'tracking-code' },
-    { label: t('creation-date'), id: 'creation-date' },
-    { label: t('update'), id: 'update' },
+    { label: t('ref-id'), id: 'bankTransactionId' },
+    { label: t('tracking-code'), id: 'paymentServiceTransactionId' },
+    { label: t('created-at'), id: 'createdAt' },
+    { label: t('update'), id: 'updatedAt' },
     { label: t('action') },
   ];
 
@@ -104,7 +130,7 @@ export const AccountToAccount: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>
@@ -135,7 +161,7 @@ export const AccountToAccount: FC = () => {
       />
 
       {/* مدال‌ها */}
-      <AcceptModal
+      <ApproveModal
         open={modalType === 'ACCEPT'}
         onClose={() => {
           setModalType(null);

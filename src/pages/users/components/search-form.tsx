@@ -1,9 +1,12 @@
 import type { FC } from 'react';
+import type { FormValues } from './schema';
 
 import { X } from 'lucide-react';
-import { useFormContext } from 'react-hook-form';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
 import { useTranslate } from 'src/locales';
 import { USER_LEVEL, ACCOUNT_STATUS } from 'src/constants/selects';
@@ -21,9 +24,12 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
-  const { reset, watch, setValue } = useFormContext();
-  const searchValue = watch('search');
-  const createdAtFrom = watch('createdAtFrom');
+  const { control, reset, setValue } = useFormContext<FormValues>();
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
+  const searchValue = useWatch({ control, name: 'search' });
+  const createdAtFrom = useWatch({ control, name: 'createdAtFrom' });
+  const statusValue = useWatch({ control, name: 'status' });
+  const levelValue = useWatch({ control, name: 'level' });
 
   return (
     <Grid
@@ -55,37 +61,19 @@ export const SearchForm: FC<SearchFormProps> = () => {
         />
       </Grid>
 
-      {/* -------- Latest -------- */}
-      {/* <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select
-          name="latest"
-          label={t('latest')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
-          <option value="" style={{ display: 'none' }} />
-          {LATEST_MOCK.map((item, index) => (
-            <option key={`latest mock select - ${item.value + index}`} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </Field.Select>
-      </Grid> */}
-
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select
-          name="status"
-          label={t('account-status')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="status" label={t('account-status')}>
           <option value="" style={{ display: 'none' }} />
-          {ACCOUNT_STATUS.map((item, index) => (
-            <option key={`account status select - ${item.value + index}`} value={item.value}>
-              {t(item.label)}
+          {ACCOUNT_STATUS.map(({ label, value }, index) => (
+            <option
+              disabled={statusValue === value}
+              style={{ cursor: 'pointer' }}
+              tabIndex={index}
+              key={`account status select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
@@ -93,17 +81,17 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- User Level -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select
-          name="level"
-          label={t('user-level')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="level" label={t('user-level')}>
           <option value="" style={{ display: 'none' }} />
-          {USER_LEVEL.map((item, index) => (
-            <option key={`account status select - ${item.value + index}`} value={item.value}>
-              {t(item.label)}
+          {USER_LEVEL.map(({ label, value }, index) => (
+            <option
+              disabled={levelValue === value}
+              style={{ cursor: 'pointer' }}
+              tabIndex={index}
+              key={`account status select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>
@@ -147,6 +135,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           fullWidth
           variant="contained"
           size="large"
+          disabled={!hasActiveFilters}
           onClick={() => {
             reset(defaultValues);
           }}

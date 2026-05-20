@@ -2,7 +2,6 @@ import type {
   SMSType,
   CategoryType,
   NotificationType,
-  ActivationStatusTypeInput,
   NotificationConfigOutputDTOV1,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
@@ -13,8 +12,9 @@ export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
   type?: NotificationType[] | null;
-  status?: ActivationStatusTypeInput[] | null;
+  shouldPersist?: 'ACTIVE' | 'INACTIVE' | null;
   includeArchived?: boolean;
+  category?: CategoryType | null;
 }
 
 export const mapSearchNotificationConfigsInput = (
@@ -23,7 +23,9 @@ export const mapSearchNotificationConfigsInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   notification_type: input.type,
-  status_type: input.status,
+  // TODO: need to be enable after API update and cover this filter
+  // should_persist: convertStatusToBoolean(input?.shouldPersist),
+  // category: input.category,
   include_archived: input.includeArchived,
 });
 

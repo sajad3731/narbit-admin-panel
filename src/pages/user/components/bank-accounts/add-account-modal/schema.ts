@@ -1,29 +1,35 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import { z } from 'zod';
 
-import { schemaUtils, optionalField } from 'src/components/hook-form';
+import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
-export const validationSchema = z
-  .object({
-    userId: z.string(),
-    cardNumber: optionalField(schemaUtils.cardNumber()).nullish(),
-    sheba: optionalField(schemaUtils.sheba()).nullish(),
-  })
-  .superRefine((data, ctx) => {
-    if (!data.cardNumber && !data.sheba) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است.',
-        path: ['cardNumber'],
-      });
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است.',
-        path: ['sheba'],
-      });
-    }
-  });
+export const getValidationSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
 
-export type FormValues = z.infer<typeof validationSchema>;
+  return z
+    .object({
+      userId: z.string(),
+      cardNumber: optionalField(schemaUtils.cardNumber()).nullish(),
+      sheba: optionalField(schemaUtils.sheba()).nullish(),
+    })
+    .superRefine((data, ctx) => {
+      if (!data.cardNumber && !data.sheba) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('card-or-sheba-required'),
+          path: ['cardNumber'],
+        });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('card-or-sheba-required'),
+          path: ['sheba'],
+        });
+      }
+    });
+};
+
+export type FormValues = z.infer<ReturnType<typeof getValidationSchema>>;
 
 export const defaultValues: FormValues = {
   userId: '',

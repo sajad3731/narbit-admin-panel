@@ -1,15 +1,17 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import { z } from 'zod';
 
 import { NotificationType } from 'src/api/generated/api';
 
-import { schemaUtils } from 'src/components/hook-form';
-
-type TranslateFn = (key: string) => string;
+import { getSchemaUtils } from 'src/components/hook-form';
 
 // -------------------- NOTIFICATION_CONFIG -------------------- //
 
-export const getNotificationConfigFormSchema = (t: TranslateFn) =>
-  z.object({
+export const getNotificationConfigFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z.object({
     type: schemaUtils.enum(NotificationType),
     category: z.string().optional().nullable(),
     smsId: z.string().optional().nullable(),
@@ -18,6 +20,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) =>
     appPushId: z.string().optional().nullable(),
     shouldPersist: z.boolean().optional(),
   });
+};
 
 export type NotificationConfigFormValues = z.infer<
   ReturnType<typeof getNotificationConfigFormSchema>
@@ -35,7 +38,7 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
 
 // -------------------- EMAIL -------------------- //
 
-export const getEmailFormSchema = (t: TranslateFn) =>
+export const getEmailFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
     message: z.string().optional(),
@@ -52,7 +55,7 @@ export const emailDefaultValues: EmailFormValues = {
 
 // -------------------- SMS -------------------- //
 
-export const getSmsFormSchema = (t: TranslateFn) =>
+export const getSmsFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
     message: z.string().optional(),
@@ -69,7 +72,7 @@ export const smsDefaultValues: SmsFormValues = {
 
 // -------------------- APP_PUSH -------------------- //
 
-export const getAppPushFormSchema = (t: TranslateFn) =>
+export const getAppPushFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
     message: z.string().optional(),
@@ -86,7 +89,7 @@ export const appPushDefaultValues: AppPushFormValues = {
 
 // -------------------- WEB_PUSH -------------------- //
 
-export const getWebPushFormSchema = (t: TranslateFn) =>
+export const getWebPushFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
     message: z.string().optional(),

@@ -1,7 +1,10 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type {
+  MappedSearchNotificationConfigs,
+  MappedSearchNotificationConfigsInput,
+} from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -39,25 +42,35 @@ const Notifications: FC = () => {
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
+    resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
     mode: 'onSubmit',
   });
 
   const type = useWatch({ control: methods.control, name: 'type' });
-  const status = useWatch({ control: methods.control, name: 'status' });
+  // const shouldPersist = useWatch({ control: methods.control, name: 'shouldPersist' });
+  // const category = useWatch({ control: methods.control, name: 'category' });
 
-  // const debouncedSearch = useDebounce(search!, 1000);
-
-  const { data, isPending, isFetching } = useSearchNotificationConfigs(
-    cleanEmptyParams({
-      ...table,
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       type,
-      status,
-    })
+      // shouldPersist,
+      // category,
+    }),
+    [table.page, table.rowsPerPage, table.order, table.orderBy, type]
   );
+
+  const params: MappedSearchNotificationConfigsInput = useMemo(
+    () => cleanEmptyParams(rawParams),
+    [rawParams]
+  );
+
+  const { data, isFetching } = useSearchNotificationConfigs(params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
@@ -94,7 +107,7 @@ const Notifications: FC = () => {
               onSort={table.onSort}
             />
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>

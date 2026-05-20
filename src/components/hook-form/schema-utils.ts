@@ -1,3 +1,5 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import * as z from 'zod';
 import dayjs from 'dayjs';
 
@@ -13,165 +15,166 @@ type SchemaErrorMessages = {
   invalid?: string;
 };
 
-export const schemaUtils = {
-  /**
-   * Phone number
-   * Apply for phone number input.
-   */
-  phoneNumber: (props?: { error?: SchemaErrorMessages; isValid?: (val: string) => boolean }) =>
-    z
-      .string()
-      .min(1, { error: props?.error?.required ?? 'Phone number is required!' })
-      .refine((val) => props?.isValid?.(val), {
-        error: props?.error?.invalid ?? 'Invalid phone number!',
+export function getSchemaUtils(t: TranslateFn) {
+  return {
+    /**
+     * Phone number
+     * Apply for phone number input.
+     */
+    phoneNumber: (props?: { error?: SchemaErrorMessages; isValid?: (val: string) => boolean }) =>
+      z
+        .string()
+        .min(1, { error: props?.error?.required ?? t('phone-required') })
+        .refine((val) => props?.isValid?.(val), {
+          error: props?.error?.invalid ?? t('invalid-phone'),
+        }),
+
+    /**
+     * Email
+     * Apply for email input.
+     */
+    email: (props?: { error?: SchemaErrorMessages }) =>
+      z.email({
+        error: ({ input, code }) =>
+          input && code.startsWith('invalid')
+            ? (props?.error?.invalid ?? t('invalid-email'))
+            : (props?.error?.required ?? t('email-required')),
       }),
 
-  /**
-   * Email
-   * Apply for email input.
-   */
-  email: (props?: { error?: SchemaErrorMessages }) =>
-    z.email({
-      error: ({ input, code }) =>
-        input && code.startsWith('invalid')
-          ? (props?.error?.invalid ?? 'Email must be a valid email address!')
-          : (props?.error?.required ?? 'Email is required!'),
-    }),
-
-  /**
-   * Date
-   * Apply for date pickers.
-   */
-  date: (props?: { error?: SchemaErrorMessages }) =>
-    z.union([z.string(), z.date()]).refine(
-      (val) => {
-        if (!val) return false;
-        return dayjs(val).isValid();
-      },
-      { message: props?.error?.invalid ?? 'Invalid date!' }
-    ),
-
-  /**
-   * Editor
-   * Apply for editor
-   */
-  editor: (props?: { error?: string }) =>
-    z.string().refine(
-      (val) => {
-        const cleanedValue = val.trim();
-        return cleanedValue !== '' && cleanedValue !== '<p></p>';
-      },
-      { error: props?.error ?? 'Content is required!' }
-    ),
-
-  /**
-   * Nullable Input
-   * Apply for input, select... with null value.
-   */
-  nullableInput: <T extends z.ZodTypeAny>(schema: T, options?: { error?: string }) =>
-    schema.nullable().refine((val) => val !== null && val !== undefined, {
-      error: options?.error ?? 'Field is required!',
-    }),
-
-  /**
-   * Boolean
-   * Apply for checkbox, switch...
-   */
-  boolean: (props?: { error?: string }) =>
-    z.boolean().refine((val) => val === true, {
-      error: props?.error ?? 'Field is required!',
-    }),
-
-  /**
-   * Slider range
-   * Apply for slider with range [min, max].
-   */
-  sliderRange: (props: { error?: string; min: number; max: number }) =>
-    z
-      .number()
-      .array()
-      .refine((val) => val[0] >= props.min && val[1] <= props.max, {
-        error: props.error ?? `Range must be between ${props.min} and ${props.max}`,
-      }),
-
-  /**
-   * File
-   * Apply for upload single file.
-   */
-  // file: () => z.instanceof(Blob).nullable().optional(),
-  file: () => z.instanceof(File).nullable().optional(),
-
-  /**
-   * Files
-   * Apply for upload multiple files.
-   */
-  files: (props?: { error: string; minFiles?: number }) =>
-    z
-      .array(z.union([z.string(), z.file()]))
-      .min(1, { error: props?.error ?? 'Files is required!' }),
-
-  /**
-   * Enum
-   * Create enum schema from TypeScript const object or enum.
-   */
-  enum: <T extends Record<string, string>>(enumObj: T) => {
-    const values = Object.values(enumObj) as [T[keyof T], ...T[keyof T][]];
-    return z.enum(values);
-  },
-
-  /**
-   * Card Number (Iranian bank cards - 16 digits)
-   * Validates using Luhn algorithm.
-   */
-  cardNumber: (props?: { error?: SchemaErrorMessages }) =>
-    z
-      .string()
-      .regex(/^\d{16}$/, { error: props?.error?.invalid ?? 'شماره کارت باید ۱۶ رقم باشد!' })
-      .refine(
+    /**
+     * Date
+     * Apply for date pickers.
+     */
+    date: (props?: { error?: SchemaErrorMessages }) =>
+      z.union([z.string(), z.date()]).refine(
         (val) => {
-          let sum = 0;
-          let isEven = false;
-          for (let i = val.length - 1; i >= 0; i--) {
-            let digit = parseInt(val[i]);
-            if (isEven) {
-              digit *= 2;
-              if (digit > 9) digit -= 9;
-            }
-            sum += digit;
-            isEven = !isEven;
-          }
-          return sum % 10 === 0;
+          if (!val) return false;
+          return dayjs(val).isValid();
         },
-        { error: props?.error?.invalid ?? 'شماره کارت نامعتبر است!' }
+        { error: props?.error?.invalid ?? t('invalid-date') }
       ),
 
-  /**
-   * Sheba Number (Iranian bank cards - 16 digits)
-   * Validates using Luhn algorithm.
-   */
-  sheba: (props?: { error?: SchemaErrorMessages }) =>
-    z.string().regex(/^\d{24}$/, {
-      error: props?.error?.invalid ?? 'شماره شبا باید ۲۴ رقم داشته باشد !',
-    }),
+    /**
+     * Editor
+     * Apply for editor
+     */
+    editor: (props?: { error?: string }) =>
+      z.string().refine(
+        (val) => {
+          const cleanedValue = val.trim();
+          return cleanedValue !== '' && cleanedValue !== '<p></p>';
+        },
+        { error: props?.error ?? t('content-required') }
+      ),
 
-  /**
-   * URL (HTTPS only)
-   * Apply for URL inputs that must start with https.
-   */
-  url: (props?: { error?: SchemaErrorMessages }) =>
-    z
-      .string()
-      .min(1, { message: props?.error?.required ?? 'لینک الزامی است!' })
-      .url({ message: props?.error?.invalid ?? 'فرمت لینک نامعتبر است!' })
-      .refine((val) => val.startsWith('https://'), {
-        message: props?.error?.invalid ?? 'لینک باید با https شروع شود!',
+    /**
+     * Nullable Input
+     * Apply for input, select... with null value.
+     */
+    nullableInput: <T extends z.ZodTypeAny>(schema: T, options?: { error?: string }) =>
+      schema.nullable().refine((val) => val !== null && val !== undefined, {
+        error: options?.error ?? t('field-required'),
       }),
 
-  /**
-   * String (most be more than 3 characters)
-   */
-  string: (props?: { error?: SchemaErrorMessages }) => z.string().min(3),
-};
+    /**
+     * Boolean
+     * Apply for checkbox, switch...
+     */
+    boolean: (props?: { error?: string }) =>
+      z.boolean().refine((val) => val === true, {
+        error: props?.error ?? t('field-required'),
+      }),
+
+    /**
+     * Slider range
+     * Apply for slider with range [min, max].
+     */
+    sliderRange: (props: { error?: string; min: number; max: number }) =>
+      z
+        .number()
+        .array()
+        .refine((val) => val[0] >= props.min && val[1] <= props.max, {
+          error: props.error ?? t('range-between', { min: props.min, max: props.max }),
+        }),
+
+    /**
+     * File
+     * Apply for upload single file.
+     */
+    file: () => z.instanceof(File).nullable().optional(),
+
+    /**
+     * Files
+     * Apply for upload multiple files.
+     */
+    files: (props?: { error: string; minFiles?: number }) =>
+      z
+        .array(z.union([z.string(), z.file()]))
+        .min(1, { error: props?.error ?? t('files-required') }),
+
+    /**
+     * Enum
+     * Create enum schema from TypeScript const object or enum.
+     */
+    enum: <T extends Record<string, string>>(enumObj: T) => {
+      const values = Object.values(enumObj) as [T[keyof T], ...T[keyof T][]];
+      return z.enum(values, { error: t('invalid-option') });
+    },
+
+    /**
+     * Card Number (Iranian bank cards - 16 digits)
+     * Validates using Luhn algorithm.
+     */
+    cardNumber: (props?: { error?: SchemaErrorMessages }) =>
+      z
+        .string()
+        .regex(/^\d{16}$/, { error: props?.error?.invalid ?? t('card-number-16-digits') })
+        .refine(
+          (val) => {
+            let sum = 0;
+            let isEven = false;
+            for (let i = val.length - 1; i >= 0; i--) {
+              let digit = parseInt(val[i]);
+              if (isEven) {
+                digit *= 2;
+                if (digit > 9) digit -= 9;
+              }
+              sum += digit;
+              isEven = !isEven;
+            }
+            return sum % 10 === 0;
+          },
+          { error: props?.error?.invalid ?? t('invalid-card-number') }
+        ),
+
+    /**
+     * Sheba Number (Iranian bank sheba - 24 digits)
+     */
+    sheba: (props?: { error?: SchemaErrorMessages }) =>
+      z.string().regex(/^\d{24}$/, {
+        error: props?.error?.invalid ?? t('sheba-24-digits'),
+      }),
+
+    /**
+     * URL (HTTPS only)
+     * Apply for URL inputs that must start with https.
+     */
+    url: (props?: { error?: SchemaErrorMessages }) =>
+      z
+        .string()
+        .min(1, { error: props?.error?.required ?? t('url-required') })
+        .url({ error: props?.error?.invalid ?? t('invalid-url') })
+        .refine((val) => val.startsWith('https://'), {
+          error: props?.error?.invalid ?? t('url-must-https'),
+        }),
+
+    /**
+     * String (must be more than 3 characters)
+     */
+    string: (props?: { error?: SchemaErrorMessages }) =>
+      z.string().min(3, { error: props?.error?.invalid ?? t('min-3-chars') }),
+  };
+}
 
 // ----------------------------------------------------------------------
 
@@ -198,31 +201,3 @@ export function testCase<T extends z.ZodTypeAny>(schema: T, values: unknown[]) {
     console.info(`${label} ${type}:`, JSON.stringify(payload, null, 2));
   });
 }
-
-// Example usage:
-// testCase(schemaUtils.boolean(), [true, false, 'true', 'false', '', 1, 0, null, undefined]);
-
-// testCase(schemaUtils.date(), [
-//   '2025-04-10',
-//   1712736000000,
-//   new Date(),
-//   '2025-02-30',
-//   '04/10/2025',
-//   'not-a-date',
-//   '',
-//   null,
-//   undefined,
-// ]);
-
-// testCase(
-//   schemaUtils.nullableInput(
-//     z.coerce
-//       .number()
-//       .int()
-//       .min(1, { error: 'Age is required!' })
-//       .min(18, { error: 'Age must be between 18 and 80' })
-//       .max(80, { error: 'Age must be between 18 and 80' }),
-//     { error: 'Age is required!' }
-//   ),
-//   [2, '2', 18, '18', 79, '79', 81, '81', null, undefined]
-// );

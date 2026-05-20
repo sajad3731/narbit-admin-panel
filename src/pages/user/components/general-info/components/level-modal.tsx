@@ -22,7 +22,7 @@ import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { levelFormSchema, levelDefaultValues } from './schema';
+import { getLevelFormSchema, levelDefaultValues } from './schema';
 
 interface LevelModalProps extends DialogProps {
   userId: string;
@@ -33,7 +33,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
   const { t } = useTranslate('common');
 
   const methods = useForm<MappedUserSearchInput>({
-    resolver: zodResolver(levelFormSchema),
+    resolver: zodResolver(getLevelFormSchema(t)),
     defaultValues: levelDefaultValues,
   });
 

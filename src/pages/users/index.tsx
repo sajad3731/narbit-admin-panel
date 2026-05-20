@@ -1,9 +1,12 @@
 import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
+import type {
+  MappedSearchUsers,
+  MappedSearchUsersInput,
+} from 'src/domains/user/mappers/search-users.mapper';
 
-import { type FC } from 'react';
 import { Download } from 'lucide-react';
+import { useMemo, type FC } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -46,12 +49,14 @@ const Users: FC = () => {
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
+    mode: 'onBlur',
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
   const status = useWatch({ control: methods.control, name: 'status' });
   const createdAtFrom = useWatch({ control: methods.control, name: 'createdAtFrom' });
   const level = useWatch({ control: methods.control, name: 'level' });
+
   const debouncedSearch = useDebounce(search || '', 500);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
@@ -59,16 +64,35 @@ const Users: FC = () => {
     usersSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchUsers(
-    cleanEmptyParams({
-      ...table,
+  const rawParams = useMemo(
+    () => ({
+      page: table.page,
+      rowsPerPage: table.rowsPerPage,
+      order: table.order,
+      orderBy: table.orderBy,
       createdAtFrom,
       createdAtTo: createdAtFrom,
       status,
       level,
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    })
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      createdAtFrom,
+      status,
+      level,
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
   );
+
+  const params: MappedSearchUsersInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isFetching } = useSearchUsers(params);
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
@@ -76,7 +100,6 @@ const Users: FC = () => {
   };
 
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { label: t('row') },
@@ -121,7 +144,7 @@ const Users: FC = () => {
             />
 
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>

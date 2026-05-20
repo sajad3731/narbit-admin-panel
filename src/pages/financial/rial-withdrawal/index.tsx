@@ -1,8 +1,11 @@
 import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type {
+  MappedSearchWithdrawals,
+  MappedSearchWithdrawalsInput,
+} from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,8 +17,8 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
-import { financialSearchConfig } from 'src/configs/search-configs';
+import { withdrawalsSearchConfig } from 'src/configs/search-configs';
+import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
@@ -29,14 +32,13 @@ import {
 
 import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
-import { OrderDetailsModal } from './modal/order-details';
 import { RialWithdrawalTableRow } from './table/table-row';
 
 // ------------------------------------------------------------ //
 
 export const RialWithdrawal: FC = () => {
   // =============== STATES =============== //
-  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [selectedRow, setSelectedRow] = useState<MappedSearchWithdrawals | null>(null);
   const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
 
   // =============== HOOKS =============== //
@@ -54,33 +56,56 @@ export const RialWithdrawal: FC = () => {
   const status = useWatch({ control: methods.control, name: 'status' });
   const bank = useWatch({ control: methods.control, name: 'bank' });
 
-  const debouncedSearch = useDebounce(search!, 1000);
+  const debouncedSearch = useDebounce(search || '', 500);
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
+  const detectedSearch = useSearchDetector<keyof MappedSearchWithdrawalsInput>(
     debouncedSearch,
-    financialSearchConfig
+    withdrawalsSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchKyc(
-    cleanEmptyParams({
-      ...table,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    })
+  const rawParams = useMemo(
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        status,
+        bank,
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      }) as MappedSearchWithdrawalsInput,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
+      status,
+      bank,
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
   );
+
+  const params: MappedSearchWithdrawalsInput = useMemo(
+    () => cleanEmptyParams(rawParams),
+    [rawParams]
+  );
+
+  const { data, isFetching } = useSearchWithdrawals(params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
-  const TABLE_HEAD: TableHeadCellProps<any>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchWithdrawals>[] = [
     { label: t('row') },
-    { label: t('name'), id: 'name' },
-    { label: t('bank'), id: 'bank' },
-    { label: t('status'), id: 'status' },
+    { label: t('name') },
+    { label: t('bank') },
+    { label: t('status') },
     { label: t('deposit-amount') },
     { label: t('deposit-type') },
-    { label: t('tracking-code'), id: 'tracking-code' },
-    { label: t('sheba'), id: 'sheba' },
-    { label: t('creation-date'), id: 'creation-date' },
-    { label: t('action') },
+    { label: t('tracking-code') },
+    { label: t('sheba') },
+    { label: t('creation-date') },
+    // { label: t('action') },
   ];
 
   return (
@@ -100,7 +125,7 @@ export const RialWithdrawal: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>
@@ -110,7 +135,7 @@ export const RialWithdrawal: FC = () => {
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     showDetails={() => {
-                      setSelectedRow(row.id);
+                      setSelectedRow(row);
                       setModalType('ACCEPT');
                     }}
                   />
@@ -131,14 +156,14 @@ export const RialWithdrawal: FC = () => {
       />
 
       {/* مدال‌ها */}
-      <OrderDetailsModal
+      {/* <OrderDetailsModal
         open={modalType === 'ACCEPT'}
         onClose={() => {
           setModalType(null);
           setSelectedRow(null);
         }}
-        id={selectedRow}
-      />
+        data={selectedRow}
+      /> */}
     </>
   );
 };

@@ -49,7 +49,7 @@ const User: FC = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { id } = useParams();
-  const { data: user } = useUser(id);
+  const { data: user, isFetching } = useUser(id);
 
   const handleCopy = async (text: string) => {
     try {
@@ -75,7 +75,7 @@ const User: FC = () => {
   const tabs = [
     {
       label: t('general-information'),
-      content: <GeneralInfo user={user} />,
+      content: <GeneralInfo user={user} isLoading={isFetching} />,
       icon: <IdCard />,
     },
     { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
