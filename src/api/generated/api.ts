@@ -184,7 +184,7 @@ export interface AppPushConfigOutputDTOV1 {
 }
 
 export interface ApproveFiatDepositRestInputDTOV1 {
-  description?: string;
+  description?: string | null;
   admin_note?: string | null;
 }
 
@@ -518,12 +518,12 @@ export type OTCMarketStatusType = (typeof OTCMarketStatusType)[keyof typeof OTCM
 
 export const OTCMarketStatusType = {
   ACTIVE: 'ACTIVE',
-  INACTIVATED_BY_ADMIN: 'INACTIVATED_BY_ADMIN',
-  INACTIVATED_BY_PLATFORM: 'INACTIVATED_BY_PLATFORM',
+  INACTIVE: 'INACTIVE',
 } as const;
 
 export interface CreateOTCMarketConfigRestInputDTOV1 {
-  market_type: string;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   price_tick_size: number | string;
@@ -532,8 +532,6 @@ export interface CreateOTCMarketConfigRestInputDTOV1 {
   max_order_attempt_count?: number;
   min_order_value: number | string;
   max_order_value: number | string;
-  min_price_deviation_pct: number | string;
-  max_price_deviation_pct: number | string;
   spread_rate: number | string;
   price_validity_seconds: number;
   display_position: number;
@@ -1257,8 +1255,8 @@ export interface OTCFeeConfigOutputDTOV1 {
 
 export interface OTCMarketConfigOutputDTOV1 {
   otc_market_config_uuid: string;
-  base_currency: CurrencyType;
-  quote_currency: CurrencyType;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
@@ -1272,10 +1270,6 @@ export interface OTCMarketConfigOutputDTOV1 {
   min_order_value: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   max_order_value: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
-  min_price_deviation_pct: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
-  max_price_deviation_pct: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   spread_rate: string;
   price_validity_seconds: number;
@@ -1842,7 +1836,7 @@ export interface UpdateOTCFeeConfigRestInputDTOV1 {
 }
 
 export interface UpdateOTCMarketConfigRestInputDTOV1 {
-  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  // strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status_type: OTCMarketStatusType;
   price_tick_size: number | string;
   quote_amount_tick_size: number | string;
@@ -11424,6 +11418,27 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400Detail;
 };
 
 /**
@@ -28319,6 +28334,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
 
 export const getCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationOptions = <
   TError =
+    | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422
@@ -28363,6 +28379,7 @@ export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationResult = 
 export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationBody =
   CreateOTCMarketConfigRestInputDTOV1;
 export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationError =
+  | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400
   | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401
   | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409
   | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422
@@ -28374,6 +28391,7 @@ export type CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPostMutationError =
  */
 export const useCreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost = <
   TError =
+    | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost400
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost401
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost409
     | CreateOtcMarketConfigApiV1AdminOtcMarketConfigsPost422

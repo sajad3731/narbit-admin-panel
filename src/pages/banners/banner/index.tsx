@@ -56,6 +56,7 @@ const Banner: FC = () => {
   const [isComponentActive, setIsComponentActive] = useState(false);
   const [ids, setIds] = useState<string[] | null>(null);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
+  // TODO: need to add
   const [confirmDialog, setConfirmDialog] = useState<
     'ACTIVATION' | 'DE_ACTIVATION' | 'DELETE' | null
   >(null);

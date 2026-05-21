@@ -18,7 +18,7 @@ export const useSearchMarketConfigs = (
     params ? mapSearchMarketConfigsInput(params) : undefined,
     {
       query: {
-        queryKey: ['configs', params],
+        queryKey: ['markets', params],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,

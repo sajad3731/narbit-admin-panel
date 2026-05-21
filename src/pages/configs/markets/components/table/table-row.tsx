@@ -33,8 +33,7 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
     { color: ChipProps['color']; label: string }
   > = {
     ACTIVE: { color: 'success', label: t('kyc-document-type.approved') },
-    INACTIVATED_BY_ADMIN: { color: 'error', label: t('kyc-document-type.pending') },
-    INACTIVATED_BY_PLATFORM: { color: 'warning', label: t('kyc-document-type.rejected') },
+    INACTIVE: { color: 'error', label: t('kyc-document-type.pending') },
   };
 
   return (
@@ -55,16 +54,16 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
         <Stack direction="row" gap={1} alignItems="center">
           <Box sx={{ width: 24, height: 24 }} borderRadius="50%">
             <img
-              src={row.baseCurrency?.logo_url}
+              src={row.baseCurrencyData?.logo_url}
               style={{ width: '100%', height: '100%', borderRadius: '50%' }}
             />
           </Box>
-          <Typography variant="body2">{row.baseCurrency?.persian_name}</Typography>
+          <Typography variant="body2">{row.baseCurrencyData?.persian_name}</Typography>
         </Stack>
       </TableCell>
       {/* quote market */}
       <TableCell align="left">
-        <Typography variant="body2">{row.quoteCurrency?.persian_name}</Typography>
+        <Typography variant="body2">{row.quoteCurrencyData?.persian_name}</Typography>
       </TableCell>
       {/* market type */}
       <TableCell align="left">

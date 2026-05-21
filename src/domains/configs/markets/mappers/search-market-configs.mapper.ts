@@ -1,6 +1,7 @@
 import type { SortDirection } from '@mui/material/TableCell';
 import type {
   CurrencyMeta,
+  CurrencyType,
   OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
   SearchOTCMarketConfigsSortColumnsType,
@@ -49,16 +50,18 @@ export const mapSearchMarketConfigsInput = (
 
 export interface MappedSearchMarketConfigs {
   id: string;
+  baseCurrency: CurrencyType;
+  quoteCurrency: CurrencyType;
   strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
   status: OTCMarketStatusType;
   priceTickSize: string;
   quoteAmountTickSize: string;
   baseAmountTickSize: string;
-  maxOrderCount: number;
-  minOrder: string;
-  maxOrder: string;
-  minPriceDeviationPct: string;
-  maxPriceDeviationPct: string;
+  maxOrderAttemptCount: number;
+  minOrderValue: string;
+  maxOrderValue: string;
+  // minPrice: string;
+  // maxPrice: string;
   spreadRate: string;
   priceValidity: number;
   displayPosition: number;
@@ -68,24 +71,26 @@ export interface MappedSearchMarketConfigs {
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
-  readonly baseCurrency: CurrencyMeta | null;
-  readonly quoteCurrency: CurrencyMeta | null;
+  readonly baseCurrencyData: CurrencyMeta | null;
+  readonly quoteCurrencyData: CurrencyMeta | null;
 }
 
 export const mapSearchMarketConfigs = (
   config: OTCMarketConfigOutputDTOV1
 ): MappedSearchMarketConfigs => ({
   id: config.otc_market_config_uuid,
+  baseCurrency: config.base_currency_type,
+  quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
   status: config.status_type,
   priceTickSize: config.price_tick_size,
   quoteAmountTickSize: config.quote_amount_tick_size,
   baseAmountTickSize: config.base_amount_tick_size,
-  maxOrderCount: config.max_order_attempt_count,
-  minOrder: config.min_order_value,
-  maxOrder: config.max_order_value,
-  minPriceDeviationPct: config.min_price_deviation_pct,
-  maxPriceDeviationPct: config.max_price_deviation_pct,
+  maxOrderAttemptCount: config.max_order_attempt_count,
+  minOrderValue: config.min_order_value,
+  maxOrderValue: config.max_order_value,
+  // minPrice: config.min_price_deviation_pct,
+  // maxPrice: config.max_price_deviation_pct,
   spreadRate: config.spread_rate,
   priceValidity: config.price_validity_seconds,
   displayPosition: config.display_position,
@@ -95,6 +100,6 @@ export const mapSearchMarketConfigs = (
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,
   updatedByAdmin: config.updated_by_admin,
-  baseCurrency: config.base_currency_meta,
-  quoteCurrency: config.quote_currency_meta,
+  baseCurrencyData: config.base_currency_meta,
+  quoteCurrencyData: config.quote_currency_meta,
 });

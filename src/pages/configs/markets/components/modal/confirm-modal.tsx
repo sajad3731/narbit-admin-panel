@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { FormValues } from '../../schema';
 
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -19,7 +20,7 @@ import { useTranslate } from 'src/locales';
 
 import { Form, Field } from 'src/components/hook-form';
 
-import { defaultValues, getFormSchema, type FormValues } from '../schema';
+import { defaultValues, getFormSchema } from '../../schema';
 
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;

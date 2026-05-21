@@ -5,7 +5,7 @@ import type {
   MappedSearchMarketConfigsInput,
 } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { type FC, useMemo } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,13 +30,17 @@ import {
   TablePaginationCustom,
 } from 'src/components/table';
 
-import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
-import { MarketConfigsTableRow } from './table/table-row';
+import { SearchForm } from './components/table/search-form';
+import { MarketConfigsTableRow } from './components/table/table-row';
+import { CreateMarketConfigModal } from './components/modal/create-modal';
 
 // ------------------------------------------------------------ //
 
 const MarketsConfig: FC = () => {
+  // =============== STATES =============== //
+  const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable();
@@ -87,7 +91,7 @@ const MarketsConfig: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <SearchForm />
+        <SearchForm onCreate={() => setShowCreateModal(true)} />
       </Form>
 
       <Scrollbar>
@@ -108,7 +112,7 @@ const MarketsConfig: FC = () => {
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     onRowAction={() => {
-                      push(paths.configs.markets.details.replace(':id', row.id));
+                      push(paths.configs.markets.edit.replace(':id', row.id));
                     }}
                   />
                 ))}
@@ -125,6 +129,12 @@ const MarketsConfig: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+      <CreateMarketConfigModal
+        open={showCreateModal}
+        onClose={() => {
+          setShowCreateModal(false);
+        }}
       />
     </>
   );

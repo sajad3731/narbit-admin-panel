@@ -156,6 +156,5 @@ export const MARKET_CONFIGS_STATUS: {
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'market-status.ACTIVE' },
-  { value: 'INACTIVATED_BY_ADMIN', label: 'market-status.INACTIVATED_BY_ADMIN' },
-  { value: 'INACTIVATED_BY_PLATFORM', label: 'market-status.INACTIVATED_BY_PLATFORM' },
+  { value: 'INACTIVE', label: 'market-status.INACTIVE' },
 ];

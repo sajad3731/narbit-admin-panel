@@ -22,8 +22,10 @@ const NotificationPage = lazy(() => import('src/pages/notifications'));
 const FeaturesPage = lazy(() => import('src/pages/features'));
 const BannersPage = lazy(() => import('src/pages/banners'));
 const BannerPage = lazy(() => import('src/pages/banners/banner'));
-const ConfigsPage = lazy(() => import('src/pages/configs'));
 const FinancialPage = lazy(() => import('src/pages/financial'));
+const ConfigsPage = lazy(() => import('src/pages/configs'));
+const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
+const CreateMarketPage = lazy(() => import('src/pages/configs/markets/create'));
 
 // ----------------------------------------------------------------------
 
@@ -54,8 +56,10 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.features.root, element: <FeaturesPage /> },
       { path: paths.banners.root, element: <BannersPage /> },
       { path: paths.banners.details, element: <BannerPage /> },
-      { path: paths.configs.root, element: <ConfigsPage /> },
       { path: paths.financial.root, element: <FinancialPage /> },
+      { path: paths.configs.root, element: <ConfigsPage /> },
+      { path: paths.configs.markets.root, element: <CreateMarketPage /> },
+      { path: paths.configs.markets.edit, element: <EditMarketPage /> },
     ],
   },
 ];

@@ -1,17 +1,18 @@
 import type { FC } from 'react';
-import type { FormValues } from '../schema';
 
 import { X, CirclePlus } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
+import { useRouter } from 'src/routes/hooks';
+
 import { useTranslate } from 'src/locales';
 import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
-import { defaultValues } from '../schema';
+import { defaultValues, type FormValues } from '../../schema';
 
 // ----------------------------------------------------------------------
 
@@ -23,6 +24,8 @@ interface SearchFormProps {
 
 export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
+
+  const { push } = useRouter();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
   const searchValue = useWatch({ control, name: 'search' });

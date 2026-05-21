@@ -1,19 +1,16 @@
-import type { BoxProps } from '@mui/material/Box';
-import type { SwitchProps } from '@mui/material/Switch';
-import type { FormGroupProps } from '@mui/material/FormGroup';
-import type { FormLabelProps } from '@mui/material/FormLabel';
-import type { FormControlProps } from '@mui/material/FormControl';
-import type { FormHelperTextProps } from '@mui/material/FormHelperText';
-import type { FormControlLabelProps } from '@mui/material/FormControlLabel';
+import type {
+  BoxProps,
+  SwitchProps,
+  FormGroupProps,
+  FormLabelProps,
+  FormControlProps,
+  FormHelperTextProps,
+  FormControlLabelProps,
+} from '@mui/material';
 
 import { Controller, useFormContext } from 'react-hook-form';
 
-import Box from '@mui/material/Box';
-import Switch from '@mui/material/Switch';
-import FormGroup from '@mui/material/FormGroup';
-import FormLabel from '@mui/material/FormLabel';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
+import { Box, Switch, FormGroup, FormLabel, FormControl, FormControlLabel } from '@mui/material';
 
 import { HelperText } from './help-text';
 
@@ -25,6 +22,7 @@ export type RHFSwitchProps = Omit<FormControlLabelProps, 'control'> & {
   slotProps?: {
     wrapper?: BoxProps;
     switch?: SwitchProps;
+    controlLabel?: FormControlLabelProps['slotProps'];
     helperText?: FormHelperTextProps;
   };
 };
@@ -37,9 +35,11 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
+        // const isChecked = Boolean(field.value);
         <Box {...slotProps?.wrapper}>
           <FormControlLabel
             label={label}
+            slotProps={slotProps?.controlLabel}
             control={
               <Switch
                 {...field}
@@ -69,6 +69,77 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
     />
   );
 }
+
+// ----------------------------------------------------------------------
+
+// export type RHFCustomSwitchProps = Omit<FormControlLabelProps, 'control'> & {
+//   name: string;
+//   helperText?: React.ReactNode;
+//   slotProps?: {
+//     wrapper?: StackProps;
+//     switch?: SwitchProps;
+//     helperText?: FormHelperTextProps;
+//   };
+//   disabled?: boolean;
+// };
+
+// export function RHFCustomSwitch({
+//   name,
+//   helperText,
+//   label,
+//   slotProps,
+//   sx,
+//   disabled,
+//   ...other
+// }: RHFCustomSwitchProps) {
+//   const { control } = useFormContext();
+
+//   return (
+//     <Controller
+//       name={name}
+//       control={control}
+//       render={({ field, fieldState: { error } }) => (
+//         <>
+//           <Stack
+//             alignItems="center"
+//             justifyContent="center"
+//             pr={1}
+//             borderRadius={1}
+//             {...slotProps?.wrapper}
+//           >
+//             <FormControlLabel
+//               label={label}
+//               disabled={disabled}
+//               sx={{ m: 0.5 }}
+//               control={
+//                 <Switch
+//                   {...field}
+//                   checked={field.value}
+//                   {...slotProps?.switch}
+//                   slotProps={{
+//                     ...slotProps?.switch?.slotProps,
+//                     input: {
+//                       id: `${name}-switch`,
+//                       ...(!label && { 'aria-label': `${name} switch` }),
+//                       ...slotProps?.switch?.slotProps?.input,
+//                     },
+//                   }}
+//                   sx={[{ mx: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
+//                   {...other}
+//                 />
+//               }
+//             />
+//           </Stack>
+//           <HelperText
+//             {...slotProps?.helperText}
+//             errorMessage={error?.message}
+//             helperText={helperText}
+//           />
+//         </>
+//       )}
+//     />
+//   );
+// }
 
 // ----------------------------------------------------------------------
 
