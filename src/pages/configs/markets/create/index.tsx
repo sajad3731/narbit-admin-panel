@@ -15,6 +15,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { MarketConfigsTopBox } from '../components/top-box';
 import { useMarketsQuery } from '../components/use-markets-query';
+import { MarketProvidersForm } from '../components/market-providers-form';
 // import { MarketProvidersForm } from '../components/market-providers-form';
 import { MarketInformationForm } from '../components/market-information-form';
 import { getFormSchema, detailsConfigDefaultValues, type DetailsConfigFormValues } from '../schema';
@@ -88,7 +89,9 @@ const CreateMarket: FC = () => {
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketInformationForm isEditMode />
           </Grid>
-          <Grid size={{ xs: 12, md: 6 }}>{/* <MarketProvidersForm /> */}</Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <MarketProvidersForm />
+          </Grid>
         </Grid>
       </Form>
     </>
