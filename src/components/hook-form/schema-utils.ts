@@ -6,7 +6,9 @@ import dayjs from 'dayjs';
 // ----------------------------------------------------------------------
 
 export const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
-  z.union([z.literal(''), z.null(), z.undefined(), schema]).transform((val) => (val ? val : null));
+  z
+    .union([z.literal(''), z.null(), z.undefined(), schema])
+    .transform((val) => (val === '' || val === undefined ? null : val));
 
 // ----------------------------------------------------------------------
 
@@ -76,14 +78,13 @@ export function getSchemaUtils(t: TranslateFn) {
         error: options?.error ?? t('field-required'),
       }),
 
-    /**
-     * Boolean
-     * Apply for checkbox, switch...
-     */
+    // boolean واقعی: true/false مجاز
     boolean: (props?: { error?: string }) =>
-      z.boolean().refine((val) => val === true, {
-        error: props?.error ?? t('field-required'),
-      }),
+      z.boolean({ error: props?.error ?? t('field-required') }),
+
+    // برای checkboxهای «حتماً باید تیک بخورد»
+    mustBeTrue: (props?: { error?: string }) =>
+      z.boolean().refine((v) => v === true, { error: props?.error ?? t('field-required') }),
 
     /**
      * Slider range

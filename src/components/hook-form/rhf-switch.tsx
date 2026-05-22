@@ -41,15 +41,11 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
             slotProps={slotProps?.controlLabel}
             control={
               <Switch
-                // ❌ به جای پخش کردن کل field:
-                // {...field}
-
-                // ✅ فیلدها رو دقیق و مدیریت‌شده مپ کن:
                 name={field.name}
                 onBlur={field.onBlur}
-                inputRef={field.ref} // ref رو حتماً به اینپوتِ زیرین پاس بده
-                checked={!!field.value} // مطمئن باش که حتماً یک بولین می‌گیره
-                onChange={(e, checked) => field.onChange(checked)} // بولینِ خالص رو به RHF بفرست
+                inputRef={field.ref}
+                checked={!!field.value}
+                onChange={(e, checked) => field.onChange(checked)}
                 {...slotProps?.switch}
                 slotProps={{
                   ...slotProps?.switch?.slotProps,
@@ -64,7 +60,6 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
             sx={[{ mx: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
             {...other}
           />
-
           <HelperText
             {...slotProps?.helperText}
             errorMessage={error?.message}
