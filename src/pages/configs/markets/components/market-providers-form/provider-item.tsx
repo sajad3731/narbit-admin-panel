@@ -4,14 +4,14 @@ import { type FC } from 'react';
 import { Menu } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Stack, IconButton, Typography } from '@mui/material';
+import { Chip, Stack, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
 type ProviderItemProps = {
-  mode: 'EDIT';
+  mode?: 'EDIT' | null;
   index: number;
 };
 
@@ -38,7 +38,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode }) => {
         size="small"
       />
       <Stack direction="row" alignItems="center" gap={1}>
-        {mode && (
+        {mode === 'EDIT' ? (
           <Stack
             alignItems="center"
             justifyContent="center"
@@ -65,11 +65,19 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode }) => {
               }}
             />
           </Stack>
+        ) : (
+          <Chip
+            size="small"
+            label={t(isActive ? 'active' : 'not-active')}
+            color={isActive ? 'success' : 'default'}
+          />
         )}
         <Typography pl={1}>{name}</Typography>
-        <IconButton disableRipple disableTouchRipple onClick={() => {}}>
-          <Menu />
-        </IconButton>
+        {mode === 'EDIT' && (
+          <IconButton disableRipple disableTouchRipple onClick={() => {}}>
+            <Menu />
+          </IconButton>
+        )}
       </Stack>
     </Stack>
   );

@@ -39,8 +39,6 @@ const CreateMarket: FC = () => {
   const { id } = useParams();
   const { push } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
-
-  // ===================== STATES ===================== //
   const goMarketsPage = () => push(marketConfigsPage);
 
   // ===================== API CALLs ===================== //
@@ -49,6 +47,8 @@ const CreateMarket: FC = () => {
   const { mutateAsync: createProvision, isPending: createProvisionLoading } = useCreateProvision();
   const { mutateAsync: updateProvision, isPending: updateProvisionLoading } = useUpdateProvision();
 
+  const mutationLoading = createMarketLoading || createProvisionLoading || updateProvisionLoading;
+
   // ===================== FORM ===================== //
   const methods = useForm<DetailsConfigFormValues>({
     resolver: zodResolver(getDetailsFormSchema(t) as any),
@@ -56,40 +56,44 @@ const CreateMarket: FC = () => {
   });
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
-    await createMarket(cleanEmptyParams(rest) as MappedCreateMarketConfigsInput);
+    try {
+      await createMarket(cleanEmptyParams(rest) as MappedCreateMarketConfigsInput);
 
-    const noneEmptyList = provisions.filter(
-      (item) =>
-        (item.isActive || item.provisionId) &&
-        item.baseCurrency &&
-        item.quoteCurrency &&
-        typeof item.priority === 'number' &&
-        item.strategy &&
-        item.coefficient
-    );
+      const noneEmptyList = provisions.filter(
+        (item) =>
+          (item.isActive || item.provisionId) &&
+          item.baseCurrency &&
+          item.quoteCurrency &&
+          typeof item.priority === 'number' &&
+          item.strategy &&
+          item.coefficient
+      );
 
-    console.log('submit isActive:', rest.isActive, typeof rest.isActive);
+      await Promise.all(
+        noneEmptyList.map((item) => {
+          const sharedObject: MappedCreateProvisionInput = {
+            priceProviderId: item.providerId,
+            baseCurrency: item.baseCurrency!,
+            quoteCurrency: item.quoteCurrency!,
+            priority: item.priority!,
+            strategy: item.strategy!,
+            isActive: item.isActive ?? true,
+            coefficient: item.coefficient,
+          };
 
-    await Promise.all(
-      noneEmptyList.map((item) => {
-        const sharedObject: MappedCreateProvisionInput = {
-          priceProviderId: item.providerId,
-          baseCurrency: item.baseCurrency!,
-          quoteCurrency: item.quoteCurrency!,
-          priority: item.priority!,
-          strategy: item.strategy!,
-          isActive: item.isActive ?? true,
-          coefficient: item.coefficient,
-        };
-
-        return item.provisionId
-          ? updateProvision({
-              id: item.provisionId,
-              ...sharedObject,
-            })
-          : createProvision(sharedObject);
-      })
-    );
+          return item.provisionId
+            ? updateProvision({
+                id: item.provisionId,
+                ...sharedObject,
+              })
+            : createProvision(sharedObject);
+        })
+      );
+    } catch (error) {
+      console.log('error: ', error);
+    } finally {
+      push(paths.configs.root);
+    }
   };
 
   // ===================== CHECK QUERY PARAMS ===================== //
@@ -100,7 +104,7 @@ const CreateMarket: FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseCurrency, quoteCurrency, strategy]);
 
-  // ===================== SET QUERY PARAMS ===================== //
+  // ===================== SET QUERY PARAMS IN FORM ===================== //
   useEffect(() => {
     if (!baseCurrency || !quoteCurrency || !strategy) return;
 
@@ -136,14 +140,14 @@ const CreateMarket: FC = () => {
               quoteCurrency={quoteCurrency}
               mode="CREATE"
               onCancel={goMarketsPage}
-              isSubmitting={createMarketLoading || createProvisionLoading || updateProvisionLoading}
+              isSubmitting={mutationLoading}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode />
+            <MarketInformationForm isEditMode={!mutationLoading} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketProvidersForm mode="EDIT" />
+            <MarketProvidersForm mode={mutationLoading ? null : 'EDIT'} />
           </Grid>
         </Grid>
       </Form>

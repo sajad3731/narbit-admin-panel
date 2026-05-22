@@ -57,7 +57,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
       case 'CREATE':
         return (
           <>
-            <Button variant="contained" onClick={onCancel}>
+            <Button variant="contained" onClick={onCancel} disabled={isSubmitting}>
               {t('cancel')}
             </Button>
             <Button type="submit" variant="outlined" loading={isSubmitting}>
@@ -68,7 +68,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
       case 'EDIT':
         return (
           <>
-            <Button variant="contained" onClick={onCancel}>
+            <Button variant="contained" onClick={onCancel} disabled={isSubmitting}>
               {t('cancel')}
             </Button>
             <Button type="submit" variant="outlined" loading={isSubmitting}>
@@ -121,7 +121,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
                     name: t(isConfigActive ? 'active' : 'not-active'),
                     size: 'small',
                     color: isConfigActive ? 'success' : 'default',
-                    // disabled: isProcessing,
+                    disabled: isSubmitting,
                   },
                 }}
               />

@@ -20,29 +20,29 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
       <Grid container columnSpacing={2} rowSpacing={3}>
         {/* ================ STRATEGY ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Field.Text name="strategy" label={t('strategy')} disabled />
+          <Field.Text name="strategy" label={t('strategy')} disabled={!isEditMode} />
         </Grid>
-        {/* ================ SPREAD ================ */}
+        {/* ================ SPREAD RATE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Field.Text name="spread" label={t('spread')} disabled={!isEditMode} />
+          <Field.Text name="spreadRate" label={t('spread')} disabled={!isEditMode} />
         </Grid>
-        {/* ================ MIN VALUE ================ */}
+        {/* ================ MIN ORDER VALUE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Field.Text
-            name="minValue"
+            name="minOrderValue"
             label={t('minimum-order-value-toman')}
             disabled={!isEditMode}
           />
         </Grid>
-        {/* ================ MAX VALUE ================ */}
+        {/* ================ MAX ORDER VALUE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Field.Text
-            name="maxValue"
+            name="maxOrderValue"
             label={t('maximum-order-value-toman')}
             disabled={!isEditMode}
           />
         </Grid>
-        {/* ================ TICK SIZE BASE ================ */}
+        {/* ================ BASE AMOUNT TICK SIZE ================ */}
         <Grid size={{ xs: 12, sm: 4 }}>
           <Field.Text
             name="baseAmountTickSize"
@@ -50,7 +50,7 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
             disabled={!isEditMode}
           />
         </Grid>
-        {/* ================ TICK SIZE QUOTE ================ */}
+        {/* ================ QUOTE AMOUNT TICK SIZE ================ */}
         <Grid size={{ xs: 12, sm: 4 }}>
           <Field.Text
             name="quoteAmountTickSize"
@@ -58,13 +58,17 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
             disabled={!isEditMode}
           />
         </Grid>
-        {/* ================ TICK SIZE PRICE ================ */}
+        {/* ================ PRICE TICK SIZE ================ */}
         <Grid size={{ xs: 12, sm: 4 }}>
           <Field.Text name="priceTickSize" label={t('tick-size-price')} disabled={!isEditMode} />
         </Grid>
-        {/* ================ ATTEMPT COUNT ================ */}
+        {/* ================ MAX ORDER ATTEMPT COUNT ================ */}
         <Grid size={{ xs: 12 }}>
           <Field.Text
+            type="number"
+            slotProps={{
+              htmlInput: { type: 'number' },
+            }}
             name="maxOrderAttemptCount"
             label={t('number-of-retries')}
             disabled={!isEditMode}
@@ -72,11 +76,23 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
         </Grid>
         {/* ================ DISPLAY POSITION ================ */}
         <Grid size={{ xs: 12 }}>
-          <Field.Text name="displayPosition" label={t('display-position')} disabled={!isEditMode} />
+          <Field.Text
+            type="number"
+            slotProps={{
+              htmlInput: { type: 'number' },
+            }}
+            name="displayPosition"
+            label={t('display-position')}
+            disabled={!isEditMode}
+          />
         </Grid>
         {/* ================ PRICE VALIDITY ================ */}
         <Grid size={{ xs: 12 }}>
           <Field.Text
+            type="number"
+            slotProps={{
+              htmlInput: { type: 'number' },
+            }}
             name="priceValidity"
             label={t('price-validity-time-seconds')}
             disabled={!isEditMode}

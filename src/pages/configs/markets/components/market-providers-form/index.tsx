@@ -16,10 +16,11 @@ import { ProviderItem } from './provider-item';
 // ------------------------------------------------------------- //
 
 export interface MarketProvidersFormProps {
-  mode: 'EDIT';
+  mode?: 'EDIT' | null;
+  isLoading?: boolean;
 }
 
-export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode }) => {
+export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoading }) => {
   const { t } = useTranslate('common');
 
   const { control } = useFormContext<DetailsConfigFormValues>();
