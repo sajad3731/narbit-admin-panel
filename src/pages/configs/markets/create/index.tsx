@@ -90,7 +90,7 @@ const CreateMarket: FC = () => {
             <MarketInformationForm isEditMode />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketProvidersForm />
+            <MarketProvidersForm mode="EDIT" />
           </Grid>
         </Grid>
       </Form>

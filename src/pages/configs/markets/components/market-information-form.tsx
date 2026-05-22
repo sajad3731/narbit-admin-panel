@@ -20,7 +20,7 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
       <Grid container columnSpacing={2} rowSpacing={3}>
         {/* ================ STRATEGY ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Field.Text name="strategy" label={t('strategy')} disabled={!isEditMode} />
+          <Field.Text name="strategy" label={t('strategy')} disabled />
         </Grid>
         {/* ================ SPREAD ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
