@@ -1,7 +1,6 @@
 import type {
   CurrencyType,
   CurrencyMeta,
-  ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   CreateMarketProvisionRestInputDTOV1,
   NarbitDomainLibModelsTypesPriceTypesStrategyType,
@@ -15,7 +14,7 @@ export interface MappedCreateProvisionInput {
   quoteCurrency: CurrencyType;
   priority: number;
   strategy: NarbitDomainLibModelsTypesPriceTypesStrategyType;
-  status: ProvisionStatusType;
+  isActive: boolean;
   coefficient?: number | string | null;
 }
 
@@ -27,7 +26,7 @@ export const mapCreateProvisionInput = (
   quote_currency_type: input.quoteCurrency,
   priority: input.priority,
   strategy_type: input.strategy,
-  status_type: input.status,
+  status_type: input.isActive ? 'ACTIVE' : 'INACTIVE',
   coefficient: input.coefficient,
 });
 
@@ -40,7 +39,7 @@ export interface MappedCreateProvision {
   quoteCurrency: CurrencyType;
   priority: number;
   strategy: NarbitDomainLibModelsTypesPriceTypesStrategyType;
-  status: ProvisionStatusType;
+  isActive: boolean;
   coefficient: string | null;
   isArchived: boolean;
   originId: string | null;
@@ -61,7 +60,7 @@ export const mapCreateProvision = (
   quoteCurrency: provision.quote_currency_type as CurrencyType,
   priority: provision.priority,
   strategy: provision.strategy_type,
-  status: provision.status_type,
+  isActive: provision.status_type === 'ACTIVE',
   coefficient: provision.coefficient,
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,

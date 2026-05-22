@@ -10,7 +10,7 @@ import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 
-// ============================= MARKET CONFIGS TABLE =============================//
+// ============================= MARKET CONFIGS TABLE ============================= //
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -28,7 +28,7 @@ export const defaultValues: FormValues = {
   status: '' as any,
 };
 
-// ============================= MARKET CONFIG DETAILS =============================//
+// ============================= MARKET CONFIG DETAILS ============================= //
 
 export const getDetailsFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -49,6 +49,17 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
     spreadRate: z.number().or(z.string()),
     priceValidity: z.number(),
     displayPosition: z.number(),
+    provisions: z.array(
+      z.object({
+        priceProviderId: z.string(),
+        baseCurrency: schemaUtils.enum(CurrencyType),
+        quoteCurrency: schemaUtils.enum(CurrencyType),
+        priority: z.number(),
+        strategy: schemaUtils.enum(NarbitDomainLibModelsTypesOtcTypesStrategyType),
+        isActive: schemaUtils.boolean(),
+        coefficient: z.string().or(z.number()).nullable().optional,
+      })
+    ),
   });
 };
 
@@ -70,9 +81,10 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   spreadRate: '',
   priceValidity: 0,
   displayPosition: 0,
+  provisions: [],
 };
 
-// ============================= CREATE MARKET CONFIG MODAL =============================//
+// ============================= CREATE MARKET CONFIG MODAL ============================= //
 
 export const getCreateFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

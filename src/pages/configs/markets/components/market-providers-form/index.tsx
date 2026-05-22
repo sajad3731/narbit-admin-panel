@@ -1,4 +1,5 @@
 import { type FC } from 'react';
+import { useFieldArray, useFormContext } from 'react-hook-form';
 
 import { Paper, Stack, Divider, Typography } from '@mui/material';
 
@@ -15,6 +16,8 @@ export interface MarketProvidersFormProps {
 export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode }) => {
   const { t } = useTranslate('common');
 
+  const { control } = useFormContext();
+
   const { data: providers, isFetched: providersLoading } = useListOfProviders();
   const { data: provisions, isFetched: provisionsLoading } = useSearchProvisions(
     {
@@ -27,15 +30,20 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode }) => {
     { query: { enabled: Boolean(providers) } }
   );
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'accounts',
+  });
+
   return (
     <Paper sx={{ px: 3, py: 4 }}>
       <Typography variant="body1" fontWeight="bold">
         {t('providers')}
       </Typography>
       <Stack direction="column" divider={<Divider flexItem />} mt={3} gap={3}>
-        <ProviderItem name="1" mode={mode} />
-        <ProviderItem name="12" mode={mode} />
-        <ProviderItem name="123" mode={mode} />
+        {providers?.map(({ name, id }) => (
+          <ProviderItem name={name} mode={mode} key={id} />
+        ))}
       </Stack>
     </Paper>
   );

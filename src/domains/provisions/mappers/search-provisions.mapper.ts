@@ -1,7 +1,6 @@
 import type {
   CurrencyType,
   CurrencyMeta,
-  OTCMarketStatusType,
   MarketProvisionOutputDTOV1,
   NarbitDomainLibModelsTypesOtcTypesStrategyType,
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
@@ -20,7 +19,7 @@ export interface MappedSearchProvisionsInput {
   quoteCurrency?: CurrencyType | null;
   priceProviderId?: string | null;
   strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType;
-  status?: OTCMarketStatusType;
+  isActive?: boolean;
   isArchived?: boolean;
 }
 
@@ -35,7 +34,7 @@ export const mapSearchProvisionsInput = (
   quote_currency_type: input.quoteCurrency,
   price_provider_uuid: input.priceProviderId,
   strategy_type: input.strategy,
-  status_type: input.status,
+  status_type: input.isActive ? 'ACTIVE' : 'INACTIVE',
   include_archived: input.isArchived,
 });
 
@@ -48,7 +47,7 @@ export interface MappedSearchProvisions {
   priceProviderId: string;
   priority: number;
   strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
-  status: OTCMarketStatusType;
+  isActive: boolean;
   coefficient: string | null;
   isArchived: boolean;
   originId: string | null;
@@ -69,7 +68,7 @@ export const mapSearchProvisions = (
   priceProviderId: provision.price_provider_uuid,
   priority: provision.priority,
   strategy: provision.strategy_type,
-  status: provision.status_type,
+  isActive: provision.status_type === 'ACTIVE',
   coefficient: provision.coefficient,
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,

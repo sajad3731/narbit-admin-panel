@@ -8,7 +8,9 @@ import { paths } from 'src/routes/paths';
 import { useParams, useRouter } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
+import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
 import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
+import { useCreateMarketConfigs } from 'src/domains/configs/markets/hooks/useCreateMarketConfigs';
 
 import { Form } from 'src/components/hook-form';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -34,6 +36,8 @@ const CreateMarket: FC = () => {
 
   // ===================== API CALLs ===================== //
   const { data: marketConfigs, isFetching } = useMarketConfigs(id);
+  const { mutateAsync: createMarket, isPending: createMarketLoading } = useCreateMarketConfigs();
+  const { mutateAsync: createProvision, isPending: createProvisionLoading } = useCreateProvision();
 
   // ===================== FORM ===================== //
   const methods = useForm<DetailsConfigFormValues>({
@@ -41,7 +45,10 @@ const CreateMarket: FC = () => {
     defaultValues: detailsConfigDefaultValues,
   });
 
-  const onSubmit = (values: DetailsConfigFormValues) => {};
+  const onSubmit = async (values: DetailsConfigFormValues) => {
+    // await createMarket({});
+    // await createProvision({});
+  };
 
   // ===================== CHECK QUERY PARAMS ===================== //
   useEffect(() => {
@@ -71,7 +78,11 @@ const CreateMarket: FC = () => {
       <CustomBreadcrumbs
         links={[
           { name: t('banner-pages'), href: paths.configs.root },
-          { name: id ? t('') : t('new-market') },
+          {
+            name: id
+              ? `${marketConfigs?.baseCurrency}/${marketConfigs?.quoteCurrency}`
+              : t('new-market'),
+          },
         ]}
         sx={{ my: 3 }}
       />
@@ -83,7 +94,7 @@ const CreateMarket: FC = () => {
               quoteCurrency={quoteCurrency}
               mode="CREATE"
               onCancel={goMarketsPage}
-              onSubmit={() => methods.handleSubmit(onSubmit)}
+              onSubmit={methods.handleSubmit(onSubmit)}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
