@@ -68,6 +68,8 @@ const CreateMarket: FC = () => {
         item.coefficient
     );
 
+    console.log('submit isActive:', rest.isActive, typeof rest.isActive);
+
     await Promise.all(
       noneEmptyList.map((item) => {
         const sharedObject: MappedCreateProvisionInput = {

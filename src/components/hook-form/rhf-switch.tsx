@@ -35,15 +35,21 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
-        // const isChecked = Boolean(field.value);
         <Box {...slotProps?.wrapper}>
           <FormControlLabel
             label={label}
             slotProps={slotProps?.controlLabel}
             control={
               <Switch
-                {...field}
-                checked={field.value}
+                // ❌ به جای پخش کردن کل field:
+                // {...field}
+
+                // ✅ فیلدها رو دقیق و مدیریت‌شده مپ کن:
+                name={field.name}
+                onBlur={field.onBlur}
+                inputRef={field.ref} // ref رو حتماً به اینپوتِ زیرین پاس بده
+                checked={!!field.value} // مطمئن باش که حتماً یک بولین می‌گیره
+                onChange={(e, checked) => field.onChange(checked)} // بولینِ خالص رو به RHF بفرست
                 {...slotProps?.switch}
                 slotProps={{
                   ...slotProps?.switch?.slotProps,
@@ -69,77 +75,6 @@ export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: 
     />
   );
 }
-
-// ----------------------------------------------------------------------
-
-// export type RHFCustomSwitchProps = Omit<FormControlLabelProps, 'control'> & {
-//   name: string;
-//   helperText?: React.ReactNode;
-//   slotProps?: {
-//     wrapper?: StackProps;
-//     switch?: SwitchProps;
-//     helperText?: FormHelperTextProps;
-//   };
-//   disabled?: boolean;
-// };
-
-// export function RHFCustomSwitch({
-//   name,
-//   helperText,
-//   label,
-//   slotProps,
-//   sx,
-//   disabled,
-//   ...other
-// }: RHFCustomSwitchProps) {
-//   const { control } = useFormContext();
-
-//   return (
-//     <Controller
-//       name={name}
-//       control={control}
-//       render={({ field, fieldState: { error } }) => (
-//         <>
-//           <Stack
-//             alignItems="center"
-//             justifyContent="center"
-//             pr={1}
-//             borderRadius={1}
-//             {...slotProps?.wrapper}
-//           >
-//             <FormControlLabel
-//               label={label}
-//               disabled={disabled}
-//               sx={{ m: 0.5 }}
-//               control={
-//                 <Switch
-//                   {...field}
-//                   checked={field.value}
-//                   {...slotProps?.switch}
-//                   slotProps={{
-//                     ...slotProps?.switch?.slotProps,
-//                     input: {
-//                       id: `${name}-switch`,
-//                       ...(!label && { 'aria-label': `${name} switch` }),
-//                       ...slotProps?.switch?.slotProps?.input,
-//                     },
-//                   }}
-//                   sx={[{ mx: 0 }, ...(Array.isArray(sx) ? sx : [sx])]}
-//                   {...other}
-//                 />
-//               }
-//             />
-//           </Stack>
-//           <HelperText
-//             {...slotProps?.helperText}
-//             errorMessage={error?.message}
-//             helperText={helperText}
-//           />
-//         </>
-//       )}
-//     />
-//   );
-// }
 
 // ----------------------------------------------------------------------
 

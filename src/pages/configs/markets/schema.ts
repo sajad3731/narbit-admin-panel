@@ -53,7 +53,7 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
           priority: z.number().optional(),
           strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
-          isActive: schemaUtils.boolean(),
+          isActive: schemaUtils.boolean().optional().default(false),
           coefficient: z.string().optional(),
         })
       )
