@@ -62,8 +62,6 @@ export interface MappedSearchMarketConfigs {
   maxOrderAttemptCount: number;
   minOrderValue: string;
   maxOrderValue: string;
-  // minPrice: string;
-  // maxPrice: string;
   spreadRate: string;
   priceValidity: number;
   displayPosition: number;
@@ -91,8 +89,6 @@ export const mapSearchMarketConfigs = (
   maxOrderAttemptCount: config.max_order_attempt_count,
   minOrderValue: config.min_order_value,
   maxOrderValue: config.max_order_value,
-  // minPrice: config.min_price_deviation_pct,
-  // maxPrice: config.max_price_deviation_pct,
   spreadRate: config.spread_rate,
   priceValidity: config.price_validity_seconds,
   displayPosition: config.display_position,

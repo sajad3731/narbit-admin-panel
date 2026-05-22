@@ -8,14 +8,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Grid } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-import { useParams, useRouter } from 'src/routes/hooks';
+import { useRouter } from 'src/routes/hooks';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
 import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
-import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
 import { useCreateMarketConfigs } from 'src/domains/configs/markets/hooks/useCreateMarketConfigs';
 
 import { Form } from 'src/components/hook-form';
@@ -36,13 +35,11 @@ const marketConfigsPage = paths.configs.root;
 const CreateMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
-  const { id } = useParams();
   const { push } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
   const goMarketsPage = () => push(marketConfigsPage);
 
   // ===================== API CALLs ===================== //
-  const { data: marketConfigs, isFetching } = useMarketConfigs(id);
   const { mutateAsync: createMarket, isPending: createMarketLoading } = useCreateMarketConfigs();
   const { mutateAsync: createProvision, isPending: createProvisionLoading } = useCreateProvision();
   const { mutateAsync: updateProvision, isPending: updateProvisionLoading } = useUpdateProvision();
@@ -125,9 +122,7 @@ const CreateMarket: FC = () => {
         links={[
           { name: t('banner-pages'), href: paths.configs.root },
           {
-            name: id
-              ? `${marketConfigs?.baseCurrency}/${marketConfigs?.quoteCurrency}`
-              : t('new-market'),
+            name: t('new-market'),
           },
         ]}
         sx={{ my: 3 }}

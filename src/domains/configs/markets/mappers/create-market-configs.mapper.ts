@@ -17,8 +17,6 @@ export interface MappedCreateMarketConfigsInput {
   maxOrderAttemptCount?: number;
   minOrderValue: number | string;
   maxOrderValue: number | string;
-  // minPrice: number | string;
-  // maxPrice: number | string;
   spreadRate: number | string;
   priceValidity: number;
   displayPosition: number;
@@ -37,8 +35,6 @@ export const mapCreateMarketConfigsInput = (
   max_order_attempt_count: input.maxOrderAttemptCount,
   min_order_value: input.minOrderValue,
   max_order_value: input.maxOrderValue,
-  // min_price_deviation_pct: input.minPrice,
-  // max_price_deviation_pct: input.maxPrice,
   spread_rate: input.spreadRate,
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,

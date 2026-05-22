@@ -24,8 +24,8 @@ const BannersPage = lazy(() => import('src/pages/banners'));
 const BannerPage = lazy(() => import('src/pages/banners/banner'));
 const FinancialPage = lazy(() => import('src/pages/financial'));
 const ConfigsPage = lazy(() => import('src/pages/configs'));
-const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
 const CreateMarketPage = lazy(() => import('src/pages/configs/markets/create'));
+const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
 
 // ----------------------------------------------------------------------
 

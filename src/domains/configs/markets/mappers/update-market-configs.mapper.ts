@@ -11,9 +11,6 @@ import type {
 
 export interface MappedUpdateMarketConfigsInput {
   id: string;
-  // baseCurrency: CurrencyType;
-  // quoteCurrency: CurrencyType;
-  // strategy: StrategyType;
   isActive: boolean;
   priceTickSize: number | string;
   quoteAmountTickSize: number | string;
@@ -21,8 +18,6 @@ export interface MappedUpdateMarketConfigsInput {
   maxOrderAttemptCount: number;
   minOrderValue: number | string;
   maxOrderValue: number | string;
-  // minPrice: number | string;
-  // maxPrice: number | string;
   spreadRate: number | string;
   priceValidity: number;
   displayPosition: number;
@@ -39,8 +34,6 @@ export const mapUpdateMarketConfigsInput = (
   max_order_attempt_count: input.maxOrderAttemptCount,
   min_order_value: input.minOrderValue,
   max_order_value: input.maxOrderValue,
-  // min_price_deviation_pct: input.minPrice,
-  // max_price_deviation_pct: input.maxPrice,
   spread_rate: input.spreadRate,
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,
@@ -60,8 +53,6 @@ export interface MappedCreateFeature {
   maxOrderAttemptCount: number;
   minOrderValue: string;
   maxOrderValue: string;
-  // minPrice: string;
-  // maxPrice: string;
   spreadRate: string;
   priceValidity: number;
   displayPosition: number;
@@ -87,8 +78,6 @@ export const mapCreateFeature = (config: OTCMarketConfigOutputDTOV1): MappedCrea
   maxOrderAttemptCount: config.max_order_attempt_count,
   minOrderValue: config.min_order_value,
   maxOrderValue: config.max_order_value,
-  // minPrice: config.min_price_deviation_pct,
-  // maxPrice: config.max_price_deviation_pct,
   spreadRate: config.spread_rate,
   priceValidity: config.price_validity_seconds,
   displayPosition: config.display_position,
