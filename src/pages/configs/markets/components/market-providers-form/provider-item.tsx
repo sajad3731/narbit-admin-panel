@@ -1,5 +1,8 @@
+import type { DetailsConfigFormValues } from '../../schema';
+
 import { type FC } from 'react';
 import { Menu } from 'lucide-react';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Stack, IconButton, Typography } from '@mui/material';
 
@@ -7,26 +10,30 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-export interface ProviderItemProps {
+type ProviderItemProps = {
   mode: 'EDIT';
-  name?: string | null;
-  isActive?: boolean;
-  //   priceMultiplier?: string | number;
-}
+  index: number;
+};
 
-export const ProviderItem: FC<ProviderItemProps> = ({ mode, name, isActive }) => {
+export const ProviderItem: FC<ProviderItemProps> = ({ index, mode }) => {
   const { t } = useTranslate('common');
 
-  //   const { control } = useFormContext();
+  const { control } = useFormContext<DetailsConfigFormValues>();
 
-  //   const isActive = useWatch({ control, name: 'priceMultiplier' });
+  const item = useWatch({
+    control,
+    name: `provisions.${index}`,
+  });
+
+  const isActive = item?.isActive;
+  const name = item?.name;
 
   return (
     <Stack direction="row" alignItems="center" justifyContent="space-between">
       <Field.Text
         disabled={mode !== 'EDIT'}
-        name="priceMultiplier"
-        label={t('price-multiplier')}
+        name={`provisions.${index}.coefficient`}
+        label={t('price-coefficient')}
         sx={{ width: 170 }}
         size="small"
       />
@@ -40,7 +47,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ mode, name, isActive }) =>
             borderRadius={1}
           >
             <Field.Switch
-              name="isActive"
+              name={`provisions.${index}.isActive`}
               label={t(isActive ? 'active' : 'not-active')}
               slotProps={{
                 controlLabel: {
@@ -54,7 +61,6 @@ export const ProviderItem: FC<ProviderItemProps> = ({ mode, name, isActive }) =>
                   name: t(isActive ? 'active' : 'not-active'),
                   size: 'small',
                   color: isActive ? 'success' : 'default',
-                  // disabled: isProcessing,
                 },
               }}
             />

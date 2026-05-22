@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-  CurrencyType,
-  OTCMarketStatusType,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
-} from 'src/api/generated/api';
+import { CurrencyType, StrategyType, OTCMarketStatusType } from 'src/api/generated/api';
 
 import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
@@ -36,30 +32,32 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
   return z.object({
     baseCurrency: schemaUtils.enum(CurrencyType),
     quoteCurrency: schemaUtils.enum(CurrencyType),
-    strategy: schemaUtils.enum(NarbitDomainLibModelsTypesOtcTypesStrategyType),
+    strategy: schemaUtils.enum(StrategyType),
     isActive: schemaUtils.boolean(),
-    priceTickSize: z.number().or(z.string()),
-    quoteAmountTickSize: z.number().or(z.string()),
-    baseAmountTickSize: z.number().or(z.string()),
-    maxOrderAttemptCount: z.number(),
-    minOrderValue: z.number().or(z.string()),
-    maxOrderValue: z.number().or(z.string()),
-    // minPrice: z.number().or(z.string()),
-    // maxPrice: z.number().or(z.string()),
-    spreadRate: z.number().or(z.string()),
-    priceValidity: z.number(),
-    displayPosition: z.number(),
-    provisions: z.array(
-      z.object({
-        priceProviderId: z.string(),
-        baseCurrency: schemaUtils.enum(CurrencyType),
-        quoteCurrency: schemaUtils.enum(CurrencyType),
-        priority: z.number(),
-        strategy: schemaUtils.enum(NarbitDomainLibModelsTypesOtcTypesStrategyType),
-        isActive: schemaUtils.boolean(),
-        coefficient: z.string().or(z.number()).nullable().optional,
-      })
-    ),
+    priceTickSize: z.number().min(0).or(z.string().min(1)),
+    quoteAmountTickSize: z.number().min(0).or(z.string().min(1)),
+    baseAmountTickSize: z.number().min(0).or(z.string().min(1)),
+    maxOrderAttemptCount: z.number().min(0),
+    minOrderValue: z.number().min(0).or(z.string().min(1)),
+    maxOrderValue: z.number().min(0).or(z.string().min(1)),
+    spreadRate: z.number().min(0).or(z.string().min(1)),
+    priceValidity: z.number().min(0),
+    displayPosition: z.number().min(0),
+    provisions: z
+      .array(
+        z.object({
+          name: z.string(),
+          providerId: z.string(),
+          provisionId: z.string().optional(),
+          baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
+          quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
+          priority: z.number().optional(),
+          strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
+          isActive: schemaUtils.boolean(),
+          coefficient: z.string().optional(),
+        })
+      )
+      .min(1),
   });
 };
 
@@ -76,8 +74,6 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   maxOrderAttemptCount: 0,
   minOrderValue: '',
   maxOrderValue: '',
-  // minPrice: '',
-  // maxPrice: '',
   spreadRate: '',
   priceValidity: 0,
   displayPosition: 0,
@@ -92,7 +88,7 @@ export const getCreateFormSchema = (t: TranslateFn) => {
   return z.object({
     baseCurrency: schemaUtils.enum(CurrencyType),
     quoteCurrency: schemaUtils.enum(CurrencyType),
-    strategy: schemaUtils.enum(NarbitDomainLibModelsTypesOtcTypesStrategyType),
+    strategy: schemaUtils.enum(StrategyType),
   });
 };
 

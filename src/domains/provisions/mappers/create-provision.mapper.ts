@@ -1,9 +1,9 @@
 import type {
   CurrencyType,
   CurrencyMeta,
+  StrategyType,
   MarketProvisionOutputDTOV1,
   CreateMarketProvisionRestInputDTOV1,
-  NarbitDomainLibModelsTypesPriceTypesStrategyType,
 } from 'src/api/generated/api';
 
 // ================================================================= //
@@ -13,7 +13,7 @@ export interface MappedCreateProvisionInput {
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
   priority: number;
-  strategy: NarbitDomainLibModelsTypesPriceTypesStrategyType;
+  strategy: StrategyType;
   isActive: boolean;
   coefficient?: number | string | null;
 }
@@ -38,7 +38,7 @@ export interface MappedCreateProvision {
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
   priority: number;
-  strategy: NarbitDomainLibModelsTypesPriceTypesStrategyType;
+  strategy: StrategyType;
   isActive: boolean;
   coefficient: string | null;
   isArchived: boolean;

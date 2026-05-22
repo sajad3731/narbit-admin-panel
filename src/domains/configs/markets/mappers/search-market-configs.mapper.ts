@@ -2,10 +2,10 @@ import type { SortDirection } from '@mui/material/TableCell';
 import type {
   CurrencyMeta,
   CurrencyType,
+  StrategyType,
   OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
   SearchOTCMarketConfigsSortColumnsType,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
 } from 'src/api/generated/api';
 
@@ -27,8 +27,9 @@ export interface MappedSearchMarketConfigsInput {
   rowsPerPage?: number;
   orderBy?: keyof MappedSearchMarketConfigs;
   order?: SortDirection;
-  baseCurrency?: string | null;
-  strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  baseCurrency?: CurrencyType | null;
+  quoteCurrency?: CurrencyType | null;
+  strategy?: StrategyType;
   status?: OTCMarketStatusType;
   isArchived?: boolean;
 }
@@ -41,6 +42,7 @@ export const mapSearchMarketConfigsInput = (
   sort_column: input.orderBy ? searchMarketConfigsSortMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   base_currency: input.baseCurrency,
+  quote_currency: input.quoteCurrency,
   strategy_type: input.strategy,
   status_type: input.status,
   include_archived: input.isArchived,
@@ -52,7 +54,7 @@ export interface MappedSearchMarketConfigs {
   id: string;
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
-  strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy: StrategyType;
   status: OTCMarketStatusType;
   priceTickSize: string;
   quoteAmountTickSize: string;

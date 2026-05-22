@@ -1,10 +1,10 @@
 import type {
   CurrencyMeta,
   CurrencyType,
+  StrategyType,
   OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
   UpdateOTCMarketConfigRestInputDTOV1,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
 } from 'src/api/generated/api';
 
 // ================================================================= //
@@ -13,7 +13,7 @@ export interface MappedUpdateMarketConfigsInput {
   id: string;
   // baseCurrency: CurrencyType;
   // quoteCurrency: CurrencyType;
-  // strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  // strategy: StrategyType;
   isActive: boolean;
   priceTickSize: number | string;
   quoteAmountTickSize: number | string;
@@ -21,8 +21,8 @@ export interface MappedUpdateMarketConfigsInput {
   maxOrderAttemptCount: number;
   minOrderValue: number | string;
   maxOrderValue: number | string;
-  minPrice: number | string;
-  maxPrice: number | string;
+  // minPrice: number | string;
+  // maxPrice: number | string;
   spreadRate: number | string;
   priceValidity: number;
   displayPosition: number;
@@ -39,8 +39,8 @@ export const mapUpdateMarketConfigsInput = (
   max_order_attempt_count: input.maxOrderAttemptCount,
   min_order_value: input.minOrderValue,
   max_order_value: input.maxOrderValue,
-  min_price_deviation_pct: input.minPrice,
-  max_price_deviation_pct: input.maxPrice,
+  // min_price_deviation_pct: input.minPrice,
+  // max_price_deviation_pct: input.maxPrice,
   spread_rate: input.spreadRate,
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,
@@ -52,7 +52,7 @@ export interface MappedCreateFeature {
   id: string;
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
-  strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy: StrategyType;
   status: OTCMarketStatusType;
   priceTickSize: string;
   quoteAmountTickSize: string;

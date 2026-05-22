@@ -1,12 +1,12 @@
 import type { SortDirection } from '@mui/material';
 import type {
   CurrencyType,
+  StrategyType,
   TradeSideType,
   OTCTradeStatusType,
   OTCTradeOutputDTOV1,
   OTCMarketStatusType,
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
 } from 'src/api/generated/api';
 
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
@@ -22,7 +22,7 @@ export interface MappedUserOtcTradesInput {
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
-  strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  strategy?: StrategyType | null;
   status?: OTCMarketStatusType | null;
   isParent?: boolean | null;
   from?: string | null;

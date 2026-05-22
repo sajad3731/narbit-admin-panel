@@ -1,8 +1,8 @@
 import type {
   CurrencyType,
   CurrencyMeta,
+  StrategyType,
   MarketProvisionOutputDTOV1,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
 } from 'src/api/generated/api';
 
@@ -18,7 +18,7 @@ export interface MappedSearchProvisionsInput {
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   priceProviderId?: string | null;
-  strategy?: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy?: StrategyType;
   isActive?: boolean;
   isArchived?: boolean;
 }
@@ -46,7 +46,7 @@ export interface MappedSearchProvisions {
   quoteCurrency: CurrencyType;
   priceProviderId: string;
   priority: number;
-  strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy: StrategyType;
   isActive: boolean;
   coefficient: string | null;
   isArchived: boolean;

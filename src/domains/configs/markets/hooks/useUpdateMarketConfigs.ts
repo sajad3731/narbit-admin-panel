@@ -3,7 +3,7 @@ import type { OTCMarketConfigOutputDTOV1 } from 'src/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut } from 'src/api/generated/api';
+import { updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch } from 'src/api/generated/api';
 
 import {
   mapUpdateMarketConfigsInput,
@@ -29,10 +29,10 @@ export const useUpdateMarketConfigs = (
   const queryClient = useQueryClient();
 
   return useMutation<OTCMarketConfigOutputDTOV1, any, MappedUpdateMarketConfigsInput, unknown>({
-    mutationKey: ['updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut'],
+    mutationKey: ['updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch'],
     mutationFn: (rawData: MappedUpdateMarketConfigsInput) => {
       const { id, ...data } = mapUpdateMarketConfigsInput(rawData);
-      return updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut(
+      return updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch(
         id,
         data,
         signal

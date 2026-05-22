@@ -1,3 +1,6 @@
+import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
+import type { MappedCreateMarketConfigsInput } from 'src/domains/configs/markets/mappers/create-market-configs.mapper';
+
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,8 +10,11 @@ import { Grid } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useParams, useRouter } from 'src/routes/hooks';
 
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
+import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
 import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
 import { useCreateMarketConfigs } from 'src/domains/configs/markets/hooks/useCreateMarketConfigs';
 
@@ -18,9 +24,12 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { MarketConfigsTopBox } from '../components/top-box';
 import { useMarketsQuery } from '../components/use-markets-query';
 import { MarketProvidersForm } from '../components/market-providers-form';
-// import { MarketProvidersForm } from '../components/market-providers-form';
 import { MarketInformationForm } from '../components/market-information-form';
-import { getFormSchema, detailsConfigDefaultValues, type DetailsConfigFormValues } from '../schema';
+import {
+  getDetailsFormSchema,
+  detailsConfigDefaultValues,
+  type DetailsConfigFormValues,
+} from '../schema';
 
 const marketConfigsPage = paths.configs.root;
 
@@ -38,16 +47,47 @@ const CreateMarket: FC = () => {
   const { data: marketConfigs, isFetching } = useMarketConfigs(id);
   const { mutateAsync: createMarket, isPending: createMarketLoading } = useCreateMarketConfigs();
   const { mutateAsync: createProvision, isPending: createProvisionLoading } = useCreateProvision();
+  const { mutateAsync: updateProvision, isPending: updateProvisionLoading } = useUpdateProvision();
 
   // ===================== FORM ===================== //
   const methods = useForm<DetailsConfigFormValues>({
-    resolver: zodResolver(getFormSchema(t) as any),
+    resolver: zodResolver(getDetailsFormSchema(t) as any),
     defaultValues: detailsConfigDefaultValues,
   });
 
-  const onSubmit = async (values: DetailsConfigFormValues) => {
-    // await createMarket({});
-    // await createProvision({});
+  const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
+    await createMarket(cleanEmptyParams(rest) as MappedCreateMarketConfigsInput);
+
+    const noneEmptyList = provisions.filter(
+      (item) =>
+        (item.isActive || item.provisionId) &&
+        item.baseCurrency &&
+        item.quoteCurrency &&
+        typeof item.priority === 'number' &&
+        item.strategy &&
+        item.coefficient
+    );
+
+    await Promise.all(
+      noneEmptyList.map((item) => {
+        const sharedObject: MappedCreateProvisionInput = {
+          priceProviderId: item.providerId,
+          baseCurrency: item.baseCurrency!,
+          quoteCurrency: item.quoteCurrency!,
+          priority: item.priority!,
+          strategy: item.strategy!,
+          isActive: item.isActive ?? true,
+          coefficient: item.coefficient,
+        };
+
+        return item.provisionId
+          ? updateProvision({
+              id: item.provisionId,
+              ...sharedObject,
+            })
+          : createProvision(sharedObject);
+      })
+    );
   };
 
   // ===================== CHECK QUERY PARAMS ===================== //
@@ -94,7 +134,7 @@ const CreateMarket: FC = () => {
               quoteCurrency={quoteCurrency}
               mode="CREATE"
               onCancel={goMarketsPage}
-              onSubmit={methods.handleSubmit(onSubmit)}
+              isSubmitting={createMarketLoading || createProvisionLoading || updateProvisionLoading}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>

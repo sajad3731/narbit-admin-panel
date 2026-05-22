@@ -307,13 +307,26 @@ export const KYCAssessStatusType = {
   REJECTED: 'REJECTED',
 } as const;
 
+export type KYCAssessRejectionReasonType =
+  (typeof KYCAssessRejectionReasonType)[keyof typeof KYCAssessRejectionReasonType];
+
+export const KYCAssessRejectionReasonType = {
+  IMAGE_QUALITY_LOW: 'IMAGE_QUALITY_LOW',
+  BORDERS_OR_CORNERS_CROPPED: 'BORDERS_OR_CORNERS_CROPPED',
+  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
+  DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
+  FACE_OR_HOLDER_NOT_VISIBLE: 'FACE_OR_HOLDER_NOT_VISIBLE',
+} as const;
+
 export interface BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch {
   assess_type: KYCAssessStatusType;
+  rejection_reason_type?: KYCAssessRejectionReasonType | null;
   description?: string | null;
 }
 
 export interface BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch {
   assess_type: KYCAssessStatusType;
+  rejection_reason_type?: KYCAssessRejectionReasonType | null;
   description?: string | null;
 }
 
@@ -438,12 +451,11 @@ export interface CreateFileOutputDTOV1 {
 }
 
 /**
- * Strategy type enumeration (price/OTC).
+ * Strategy type enumeration (OTC/price).
  */
-export type NarbitDomainLibModelsTypesPriceTypesStrategyType =
-  (typeof NarbitDomainLibModelsTypesPriceTypesStrategyType)[keyof typeof NarbitDomainLibModelsTypesPriceTypesStrategyType];
+export type StrategyType = (typeof StrategyType)[keyof typeof StrategyType];
 
-export const NarbitDomainLibModelsTypesPriceTypesStrategyType = {
+export const StrategyType = {
   CROSS: 'CROSS',
   TRIANGLE: 'TRIANGLE',
 } as const;
@@ -463,7 +475,7 @@ export interface CreateMarketProvisionRestInputDTOV1 {
   base_currency_type: string;
   quote_currency_type: string;
   priority: number;
-  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
 }
@@ -501,17 +513,6 @@ export interface CreateOTCFeeConfigRestInputDTOV1 {
 }
 
 /**
- * Strategy type enumeration (OTC/price).
- */
-export type NarbitDomainLibModelsTypesOtcTypesStrategyType =
-  (typeof NarbitDomainLibModelsTypesOtcTypesStrategyType)[keyof typeof NarbitDomainLibModelsTypesOtcTypesStrategyType];
-
-export const NarbitDomainLibModelsTypesOtcTypesStrategyType = {
-  CROSS: 'CROSS',
-  TRIANGLE: 'TRIANGLE',
-} as const;
-
-/**
  * OTC market status type enumeration.
  */
 export type OTCMarketStatusType = (typeof OTCMarketStatusType)[keyof typeof OTCMarketStatusType];
@@ -524,7 +525,7 @@ export const OTCMarketStatusType = {
 export interface CreateOTCMarketConfigRestInputDTOV1 {
   base_currency_type: CurrencyType;
   quote_currency_type: CurrencyType;
-  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: OTCMarketStatusType;
   price_tick_size: number | string;
   quote_amount_tick_size: number | string;
@@ -875,7 +876,9 @@ export interface GetUserKYCOutputDTOV1 {
   landline_number: string | null;
   phone_ownership_verified: boolean;
   national_card_assess_type: KYCAssessStatusType | null;
+  national_card_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   consent_document_assess_type: KYCAssessStatusType | null;
+  consent_document_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   request_status_type: KYCRequestStatusType | null;
@@ -1104,7 +1107,9 @@ export interface KYCRequestOutputDTOV1 {
   landline_number: string | null;
   phone_ownership_verified: boolean;
   national_card_assess_type: KYCAssessStatusType | null;
+  national_card_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   consent_document_assess_type: KYCAssessStatusType | null;
+  consent_document_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   request_status_type: KYCRequestStatusType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
@@ -1145,10 +1150,10 @@ export interface ManualCompleteTradeRestInputDTOV1 {
 export interface MarketProvisionOutputDTOV1 {
   market_provision_uuid: string;
   price_provider_uuid: string;
-  base_currency_type: string;
-  quote_currency_type: string;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   priority: number;
-  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: ProvisionStatusType;
   coefficient: string | null;
   is_archived: boolean;
@@ -1257,7 +1262,7 @@ export interface OTCMarketConfigOutputDTOV1 {
   otc_market_config_uuid: string;
   base_currency_type: CurrencyType;
   quote_currency_type: CurrencyType;
-  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: OTCMarketStatusType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   price_tick_size: string;
@@ -1374,7 +1379,7 @@ export interface OTCTradeOutputDTOV1 {
   base_currency: string;
   quote_currency: string;
   side_type: TradeSideType;
-  strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: OTCTradeStatusType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   input_amount: string;
@@ -1588,8 +1593,6 @@ export interface SearchKYCRequestsOutputDTOV1 {
 export interface SearchMarketProvisionsOutputDTOV1 {
   items: MarketProvisionOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SearchNotificationConfigsOutputDTOV1 {
@@ -1622,6 +1625,14 @@ export type SearchOTCMarketConfigsSortColumnsType =
 export const SearchOTCMarketConfigsSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
+} as const;
+
+export type SearchOTCMarketProvisionsSortColumnsType =
+  (typeof SearchOTCMarketProvisionsSortColumnsType)[keyof typeof SearchOTCMarketProvisionsSortColumnsType];
+
+export const SearchOTCMarketProvisionsSortColumnsType = {
+  created_at: 'created_at',
+  priority: 'priority',
 } as const;
 
 export interface SearchOTCProviderInventoryConfigsOutputDTOV1 {
@@ -1815,7 +1826,7 @@ export interface UpdateMarketProvisionRestInputDTOV1 {
   base_currency_type: string;
   quote_currency_type: string;
   priority: number;
-  strategy_type: NarbitDomainLibModelsTypesPriceTypesStrategyType;
+  strategy_type: StrategyType;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
 }
@@ -1836,19 +1847,16 @@ export interface UpdateOTCFeeConfigRestInputDTOV1 {
 }
 
 export interface UpdateOTCMarketConfigRestInputDTOV1 {
-  // strategy_type: NarbitDomainLibModelsTypesOtcTypesStrategyType;
-  status_type: OTCMarketStatusType;
-  price_tick_size: number | string;
-  quote_amount_tick_size: number | string;
-  base_amount_tick_size: number | string;
-  max_order_attempt_count: number;
-  min_order_value: number | string;
-  max_order_value: number | string;
-  min_price_deviation_pct: number | string;
-  max_price_deviation_pct: number | string;
-  spread_rate: number | string;
-  price_validity_seconds: number;
-  display_position: number;
+  status_type?: OTCMarketStatusType | null;
+  price_tick_size?: number | string | null;
+  quote_amount_tick_size?: number | string | null;
+  base_amount_tick_size?: number | string | null;
+  max_order_attempt_count?: number | null;
+  min_order_value?: number | string | null;
+  max_order_value?: number | string | null;
+  spread_rate?: number | string | null;
+  price_validity_seconds?: number | null;
+  display_position?: number | null;
 }
 
 export interface UpdateOTCProviderInventoryConfigRestInputDTOV1 {
@@ -10899,12 +10907,14 @@ export type SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams = {
    * @maximum 100
    */
   page_size?: number;
-  base_currency_type?: string | null;
-  quote_currency_type?: string | null;
+  base_currency_type?: CurrencyType | null;
+  quote_currency_type?: CurrencyType | null;
   price_provider_uuid?: string | null;
-  strategy_type?: string | null;
-  status_type?: string | null;
+  strategy_type?: StrategyType | null;
+  status_type?: ProvisionStatusType | null;
   include_archived?: boolean;
+  sort_column?: SearchOTCMarketProvisionsSortColumnsType | null;
+  sort_order?: SortOrderType | null;
 };
 
 /**
@@ -11336,8 +11346,9 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams = {
   page_size?: number;
   sort_column?: SearchOTCMarketConfigsSortColumnsType;
   sort_order?: SortOrderType;
-  base_currency?: string | null;
-  strategy_type?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  base_currency?: CurrencyType | null;
+  quote_currency?: CurrencyType | null;
+  strategy_type?: StrategyType | null;
   status_type?: OTCMarketStatusType | null;
   include_archived?: boolean;
 };
@@ -11642,7 +11653,7 @@ export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet50
 /**
  * Detailed error information
  */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401Detail = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -11653,17 +11664,17 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   http_status: number;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401 = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401Detail;
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404Detail = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -11674,14 +11685,35 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   http_status: number;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404 = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404Detail;
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401Detail;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404Detail;
+};
+
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -11690,16 +11722,16 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   value?: string;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422 = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422 = {
   /** Error code identifier */
   error?: string;
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422DetailItem[];
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500Detail = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -11710,17 +11742,17 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   http_status: number;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500 = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500Detail;
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503Detail = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -11731,11 +11763,11 @@ export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPu
   http_status: number;
 };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503 = {
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503Detail;
+  detail?: UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503Detail;
 };
 
 export type SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams = {
@@ -12144,7 +12176,7 @@ export type SearchOtcTradesApiV1AdminOtcTradesGetParams = {
   base_currency?: CurrencyType | null;
   quote_currency?: CurrencyType | null;
   side_type?: string | null;
-  strategy_type?: NarbitDomainLibModelsTypesOtcTypesStrategyType | null;
+  strategy_type?: StrategyType | null;
   status_type?: OTCMarketStatusType | null;
   is_parent?: boolean | null;
   date_from?: string | null;
@@ -21225,6 +21257,16 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
     bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.assess_type
   );
   if (
+    bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type !==
+      undefined &&
+    bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type !== null
+  ) {
+    formUrlEncoded.append(
+      `rejection_reason_type`,
+      bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type
+    );
+  }
+  if (
     bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description !== undefined &&
     bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description !== null
   ) {
@@ -21345,6 +21387,17 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
     `assess_type`,
     bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.assess_type
   );
+  if (
+    bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type !==
+      undefined &&
+    bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type !==
+      null
+  ) {
+    formUrlEncoded.append(
+      `rejection_reason_type`,
+      bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type
+    );
+  }
   if (
     bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.description !==
       undefined &&
@@ -28641,33 +28694,34 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
 /**
  * @summary Update Otc Market Config
  */
-export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut = (
+export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch = (
   otcMarketConfigUuid: string,
   updateOTCMarketConfigRestInputDTOV1: UpdateOTCMarketConfigRestInputDTOV1,
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCMarketConfigOutputDTOV1>({
     url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`,
-    method: 'PUT',
+    method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateOTCMarketConfigRestInputDTOV1,
     signal,
   });
 };
 
-export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationOptions =
+export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatchMutationOptions =
   <
     TError =
-      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401
-      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404
-      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422
-      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500
-      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500
+      | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503,
     TContext = unknown,
   >(options?: {
     mutation?: UseMutationOptions<
       Awaited<
-        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>
+        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
       >,
       TError,
       { otcMarketConfigUuid: string; data: UpdateOTCMarketConfigRestInputDTOV1 },
@@ -28675,13 +28729,13 @@ export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
     >;
   }): UseMutationOptions<
     Awaited<
-      ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>
+      ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
     >,
     TError,
     { otcMarketConfigUuid: string; data: UpdateOTCMarketConfigRestInputDTOV1 },
     TContext
   > => {
-    const mutationKey = ['updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut'];
+    const mutationKey = ['updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch'];
     const { mutation: mutationOptions } = options
       ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
         ? options
@@ -28690,13 +28744,13 @@ export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
 
     const mutationFn: MutationFunction<
       Awaited<
-        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>
+        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
       >,
       { otcMarketConfigUuid: string; data: UpdateOTCMarketConfigRestInputDTOV1 }
     > = (props) => {
       const { otcMarketConfigUuid, data } = props ?? {};
 
-      return updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut(
+      return updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch(
         otcMarketConfigUuid,
         data
       );
@@ -28705,37 +28759,39 @@ export const getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
     return { mutationFn, ...mutationOptions };
   };
 
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationResult =
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatchMutationResult =
   NonNullable<
     Awaited<
-      ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>
+      ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
     >
   >;
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationBody =
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatchMutationBody =
   UpdateOTCMarketConfigRestInputDTOV1;
-export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationError =
-  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401
-  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404
-  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422
-  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500
-  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503;
+export type UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatchMutationError =
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500
+  | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503;
 
 /**
  * @summary Update Otc Market Config
  */
-export const useUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut = <
+export const useUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch = <
   TError =
-    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut401
-    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut404
-    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut422
-    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut500
-    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut503,
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch400
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch401
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch404
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch422
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch500
+    | UpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch503,
   TContext = unknown,
 >(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<
-        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>
+        ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
       >,
       TError,
       { otcMarketConfigUuid: string; data: UpdateOTCMarketConfigRestInputDTOV1 },
@@ -28744,13 +28800,15 @@ export const useUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
   },
   queryClient?: QueryClient
 ): UseMutationResult<
-  Awaited<ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPut>>,
+  Awaited<
+    ReturnType<typeof updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch>
+  >,
   TError,
   { otcMarketConfigUuid: string; data: UpdateOTCMarketConfigRestInputDTOV1 },
   TContext
 > => {
   return useMutation(
-    getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPutMutationOptions(
+    getUpdateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatchMutationOptions(
       options
     ),
     queryClient

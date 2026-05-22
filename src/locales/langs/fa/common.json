@@ -268,7 +268,7 @@
   "display-position": "جایگاه نمایش",
   "price-validity-time-seconds": "زمان اعتبار قیمت (ثانیه)",
   "providers": "تامین کننده‌ها",
-  "price-multiplier": "ضریب قیمت",
+  "price-coefficient": "ضریب قیمت",
   "save-changes": "ذخیره تغییرات",
   "base-currency": "ارز بیس",
   "quote-currency": "ارز کوت",

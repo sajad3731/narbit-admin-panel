@@ -1,7 +1,7 @@
 import type {
   CurrencyType,
+  StrategyType,
   CreateOTCMarketConfigRestInputDTOV1,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
 } from 'src/api/generated/api';
 
 // ================================================================= //
@@ -9,7 +9,7 @@ import type {
 export interface MappedCreateMarketConfigsInput {
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
-  strategy: NarbitDomainLibModelsTypesOtcTypesStrategyType;
+  strategy: StrategyType;
   isActive: boolean;
   priceTickSize: number | string;
   quoteAmountTickSize: number | string;
@@ -17,8 +17,8 @@ export interface MappedCreateMarketConfigsInput {
   maxOrderAttemptCount?: number;
   minOrderValue: number | string;
   maxOrderValue: number | string;
-  minPrice: number | string;
-  maxPrice: number | string;
+  // minPrice: number | string;
+  // maxPrice: number | string;
   spreadRate: number | string;
   priceValidity: number;
   displayPosition: number;

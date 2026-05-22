@@ -80,7 +80,6 @@ const EditMarket: FC = () => {
               quoteCurrency={quoteCurrency}
               mode="CREATE"
               onCancel={goMarketsPage}
-              onSubmit={() => methods.handleSubmit(onSubmit)}
             />
           </Grid>
           <Grid size={{ xs: 12 }} />

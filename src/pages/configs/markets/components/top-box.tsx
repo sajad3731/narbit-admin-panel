@@ -17,8 +17,8 @@ export interface MarketConfigsTopBoxProps {
   baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType;
   onCancel?: () => void;
-  onSubmit?: () => void;
   onEdit?: () => void;
+  isSubmitting?: boolean;
 }
 
 export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
@@ -26,8 +26,8 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   baseCurrency,
   quoteCurrency,
   onCancel,
-  onSubmit,
   onEdit,
+  isSubmitting,
 }) => {
   const { t } = useTranslate();
 
@@ -60,7 +60,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
             <Button variant="contained" onClick={onCancel}>
               {t('cancel')}
             </Button>
-            <Button variant="outlined" onClick={onSubmit}>
+            <Button type="submit" variant="outlined" loading={isSubmitting}>
               {t('create-market')}
             </Button>
           </>
@@ -71,7 +71,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
             <Button variant="contained" onClick={onCancel}>
               {t('cancel')}
             </Button>
-            <Button variant="outlined" onClick={onSubmit}>
+            <Button type="submit" variant="outlined" loading={isSubmitting}>
               {t('save-changes')}
             </Button>
           </>

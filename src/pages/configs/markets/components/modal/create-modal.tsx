@@ -21,11 +21,8 @@ import { useRouter } from 'src/routes/hooks';
 import { buildPath } from 'src/utils/build-path';
 
 import { useTranslate } from 'src/locales';
+import { CurrencyType, StrategyType } from 'src/api/generated/api';
 import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
-import {
-  CurrencyType,
-  NarbitDomainLibModelsTypesOtcTypesStrategyType,
-} from 'src/api/generated/api';
 
 import { Form, Field } from 'src/components/hook-form';
 
@@ -53,6 +50,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   const baseCurrencyValue = useWatch({ control: methods.control, name: 'baseCurrency' });
   const quoteCurrencyValue = useWatch({ control: methods.control, name: 'quoteCurrency' });
+  const strategyValue = useWatch({ control: methods.control, name: 'strategy' });
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -71,8 +69,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       page: 1,
       rowsPerPage: 100,
       baseCurrency: baseCurrencyValue,
-      // TODO: need to change the search market configs first
-      // quoteCurrency: quoteCurrencyValue,
+      quoteCurrency: quoteCurrencyValue,
     },
     { query: { enabled: Boolean(baseCurrencyValue && quoteCurrencyValue) } }
   );
@@ -149,7 +146,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             </Field.Select>
             <Field.Select disabled name="strategy" label={t('strategy')}>
               <option value="" style={{ display: 'none' }} />
-              {Object.values(NarbitDomainLibModelsTypesOtcTypesStrategyType).map((item, index) => (
+              {Object.values(StrategyType).map((item, index) => (
                 <option
                   disabled
                   tabIndex={index}
@@ -170,7 +167,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             <Button
               variant="contained"
               type="submit"
-              disabled={marketConfigsLoading}
+              disabled={marketConfigsLoading || !!strategyValue}
               loading={marketConfigsLoading}
             >
               {t('confirm')}
