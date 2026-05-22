@@ -167,7 +167,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             <Button
               variant="contained"
               type="submit"
-              disabled={marketConfigsLoading || !!strategyValue}
+              disabled={marketConfigsLoading || !strategyValue}
               loading={marketConfigsLoading}
             >
               {t('confirm')}
