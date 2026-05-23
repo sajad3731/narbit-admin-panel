@@ -10,6 +10,9 @@ import { CONFIG } from 'src/global-config';
 
 const _axios = axios.create({
   baseURL: `${CONFIG.serverUrl}/api/v1`,
+  paramsSerializer: {
+    indexes: null,
+  },
   // headers: {
   //   'Content-Type': 'application/json',
   // },
@@ -109,7 +112,6 @@ _axios.interceptors.response.use(
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
     console.error('Axios error:', message);
 
-    // نکته‌ی مهم: خود error رو reject کن تا داخل react-query به response و status دسترسی داشته باشی
     return Promise.reject(error);
   }
 );
