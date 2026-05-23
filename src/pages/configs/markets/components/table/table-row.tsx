@@ -1,6 +1,4 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { OTCMarketStatusType } from 'src/api/generated/api';
 import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
 import { ChevronLeft } from 'lucide-react';
@@ -28,13 +26,9 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const marketStatusMapper: Record<
-    OTCMarketStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    ACTIVE: { color: 'success', label: t('kyc-document-type.approved') },
-    INACTIVE: { color: 'error', label: t('kyc-document-type.pending') },
-  };
+  const marketStatusMapper = row.isActive
+    ? { color: 'success', label: t('kyc-document-type.approved') }
+    : { color: 'error', label: t('kyc-document-type.pending') };
 
   return (
     <TableRow
@@ -77,10 +71,7 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        <Chip
-          label={marketStatusMapper[row.status].label}
-          color={marketStatusMapper[row.status].color}
-        />
+        <Chip label={marketStatusMapper.label} color={marketStatusMapper.color as any} />
       </TableCell>
       {/* action */}
       <TableCell align="center">

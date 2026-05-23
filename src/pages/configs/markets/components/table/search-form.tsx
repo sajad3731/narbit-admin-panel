@@ -5,8 +5,6 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-
 import { useTranslate } from 'src/locales';
 import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
 
@@ -24,8 +22,6 @@ interface SearchFormProps {
 
 export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
-
-  const { push } = useRouter();
 
   const { control, reset, setValue } = useFormContext<FormValues>();
   const searchValue = useWatch({ control, name: 'search' });

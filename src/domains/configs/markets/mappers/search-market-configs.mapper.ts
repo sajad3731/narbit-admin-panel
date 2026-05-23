@@ -30,6 +30,7 @@ export interface MappedSearchMarketConfigsInput {
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   strategy?: StrategyType;
+  isActive?: boolean;
   status?: OTCMarketStatusType;
   isArchived?: boolean;
 }
@@ -44,7 +45,7 @@ export const mapSearchMarketConfigsInput = (
   base_currency: input.baseCurrency,
   quote_currency: input.quoteCurrency,
   strategy_type: input.strategy,
-  status_type: input.status,
+  status_type: input.status ?? (input.isActive ? 'ACTIVE' : 'INACTIVE'),
   include_archived: input.isArchived,
 });
 
@@ -55,7 +56,7 @@ export interface MappedSearchMarketConfigs {
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
   strategy: StrategyType;
-  status: OTCMarketStatusType;
+  isActive: boolean;
   priceTickSize: string;
   quoteAmountTickSize: string;
   baseAmountTickSize: string;
@@ -82,7 +83,7 @@ export const mapSearchMarketConfigs = (
   baseCurrency: config.base_currency_type,
   quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
-  status: config.status_type,
+  isActive: config.status_type === 'ACTIVE',
   priceTickSize: config.price_tick_size,
   quoteAmountTickSize: config.quote_amount_tick_size,
   baseAmountTickSize: config.base_amount_tick_size,
