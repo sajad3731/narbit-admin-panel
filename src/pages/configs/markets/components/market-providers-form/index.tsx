@@ -2,6 +2,8 @@ import type { DetailsConfigFormValues } from '../../schema';
 
 import { type FC, useEffect, useCallback } from 'react';
 import { useWatch, useFieldArray, useFormContext } from 'react-hook-form';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 import { Paper, Stack, Divider, Typography } from '@mui/material';
 
@@ -23,7 +25,7 @@ export interface MarketProvidersFormProps {
 export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoading }) => {
   const { t } = useTranslate('common');
 
-  const { control } = useFormContext<DetailsConfigFormValues>();
+  const { control, setValue } = useFormContext<DetailsConfigFormValues>();
 
   const baseCurrencyValue = useWatch({ control, name: 'baseCurrency' });
   const quoteCurrencyValue = useWatch({ control, name: 'quoteCurrency' });
@@ -50,6 +52,24 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
     control,
     name: 'provisions',
   });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = fields.findIndex((item) => item.id === active.id);
+    const newIndex = fields.findIndex((item) => item.id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const newFields = arrayMove(fields, oldIndex, newIndex);
+
+    replace(newFields);
+
+    newFields.forEach((_, index) => {
+      setValue(`provisions.${index}.priority`, index + 1, { shouldDirty: true });
+    });
+  };
 
   const finalMergedListCreator = useCallback(() => {
     if (!providers?.length || !provisions) return;
@@ -91,11 +111,21 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
       <Typography variant="body1" fontWeight="bold">
         {t('providers')}
       </Typography>
-      <Stack direction="column" divider={<Divider flexItem />} mt={3} gap={3}>
-        {fields?.map((item, index) => (
-          <ProviderItem mode={mode} key={`provider items ${item.id}`} index={index} />
-        ))}
-      </Stack>
+      {/* DnD Context */}
+      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
+          <Stack direction="column" divider={<Divider flexItem />} mt={3} gap={3}>
+            {fields?.map((item, index) => (
+              <ProviderItem
+                mode={mode}
+                key={`provider items ${item.id}`}
+                index={index}
+                itemId={item.id}
+              />
+            ))}
+          </Stack>
+        </SortableContext>
+      </DndContext>
     </Paper>
   );
 };

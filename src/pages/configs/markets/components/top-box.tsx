@@ -48,7 +48,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         />
       </Box>
     ) : (
-      <Iconify icon="custom:code-sandbox" />
+      <Iconify icon="custom:code-sandbox" fill="transparent" />
     );
 
   const actionsRender = () => {
@@ -87,7 +87,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   return (
     <Paper sx={{ p: 3 }}>
       <Stack
-        direction={{ xs: 'column', sm: 'row' }}
+        direction={mode ? { xs: 'column', sm: 'row' } : 'row'}
         alignItems="center"
         justifyContent="space-between"
         gap={4}

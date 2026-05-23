@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Grid } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-import { useParams, useRouter } from 'src/routes/hooks';
+import { useParams } from 'src/routes/hooks';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
@@ -31,8 +31,6 @@ import {
   type DetailsConfigFormValues,
 } from '../schema';
 
-const marketConfigsPage = paths.configs.root;
-
 const EditMarket: FC = () => {
   // ===================== STATES ===================== //
   const [editMode, setEditMode] = useState(false);
@@ -40,8 +38,6 @@ const EditMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { id } = useParams();
-  const { push } = useRouter();
-  const goConfigsPage = () => push(marketConfigsPage);
 
   // ===================== API CALLs ===================== //
   const { data: marketConfigs, isFetching } = useMarketConfigs(id);
@@ -124,7 +120,9 @@ const EditMarket: FC = () => {
               baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
               quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
               mode={editMode ? 'EDIT' : null}
-              onCancel={goConfigsPage}
+              onCancel={() => {
+                setEditMode(false);
+              }}
               isSubmitting={mutationLoading}
               onEdit={() => {
                 setEditMode(true);
