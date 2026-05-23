@@ -2,7 +2,7 @@ import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/
 import type { MappedUpdateMarketConfigsInput } from 'src/domains/configs/markets/mappers/update-market-configs.mapper';
 
 import { useForm } from 'react-hook-form';
-import { type FC, useEffect } from 'react';
+import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid } from '@mui/material';
@@ -34,6 +34,9 @@ import {
 const marketConfigsPage = paths.configs.root;
 
 const EditMarket: FC = () => {
+  // ===================== STATES ===================== //
+  const [editMode, setEditMode] = useState(false);
+
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { id } = useParams();
@@ -91,7 +94,7 @@ const EditMarket: FC = () => {
     } catch (error) {
       console.log('error: ', error);
     } finally {
-      push(paths.configs.root);
+      setEditMode(false);
     }
   };
 
@@ -120,16 +123,19 @@ const EditMarket: FC = () => {
             <MarketConfigsTopBox
               baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
               quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
-              mode="EDIT"
+              mode={editMode ? 'EDIT' : null}
               onCancel={goConfigsPage}
               isSubmitting={mutationLoading}
+              onEdit={() => {
+                setEditMode(true);
+              }}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading} />
+            <MarketInformationForm isEditMode={!mutationLoading && editMode} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketProvidersForm mode={mutationLoading ? null : 'EDIT'} />
+            <MarketProvidersForm mode={editMode && !mutationLoading ? 'EDIT' : null} />
           </Grid>
         </Grid>
       </Form>
