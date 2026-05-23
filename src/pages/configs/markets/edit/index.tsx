@@ -1,8 +1,8 @@
 import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
 import type { MappedUpdateMarketConfigsInput } from 'src/domains/configs/markets/mappers/update-market-configs.mapper';
 
+import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid } from '@mui/material';
@@ -53,9 +53,6 @@ const EditMarket: FC = () => {
     resolver: zodResolver(getDetailsFormSchema(t) as any),
     defaultValues: detailsConfigDefaultValues,
   });
-
-  const baseCurrency = useWatch({ control: methods.control, name: 'baseCurrency' });
-  const quoteCurrency = useWatch({ control: methods.control, name: 'quoteCurrency' });
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
     try {
@@ -112,7 +109,7 @@ const EditMarket: FC = () => {
         links={[
           { name: t('banner-pages'), href: paths.configs.root },
           {
-            name: `${marketConfigs?.baseCurrency}/${marketConfigs?.quoteCurrency}`,
+            name: `${marketConfigs?.baseCurrencyData?.persian_name} / ${marketConfigs?.quoteCurrencyData?.persian_name}`,
           },
         ]}
         sx={{ my: 3 }}
@@ -121,8 +118,8 @@ const EditMarket: FC = () => {
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox
-              baseCurrency={baseCurrency}
-              quoteCurrency={quoteCurrency}
+              baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
+              quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
               mode="EDIT"
               onCancel={goConfigsPage}
               isSubmitting={mutationLoading}

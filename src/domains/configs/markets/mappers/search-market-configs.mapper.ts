@@ -45,7 +45,9 @@ export const mapSearchMarketConfigsInput = (
   base_currency: input.baseCurrency,
   quote_currency: input.quoteCurrency,
   strategy_type: input.strategy,
-  status_type: input.status ?? (input.isActive ? 'ACTIVE' : 'INACTIVE'),
+  status_type:
+    input.status ??
+    (typeof input.isActive === 'boolean' ? (input.isActive ? 'ACTIVE' : 'INACTIVE') : undefined),
   include_archived: input.isArchived,
 });
 

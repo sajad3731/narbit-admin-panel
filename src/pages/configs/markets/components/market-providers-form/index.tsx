@@ -32,7 +32,7 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   const { data: providers, isFetching: providersLoading } = useListOfProviders();
   const { data: provisions, isFetching: provisionsLoading } = useSearchProvisions(
     {
-      page: 1,
+      page: 0,
       rowsPerPage: 100,
       isArchived: false,
       baseCurrency: baseCurrencyValue,
@@ -52,11 +52,15 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   });
 
   const finalMergedListCreator = useCallback(() => {
-    if (!providers?.length) return;
+    if (!providers?.length || !provisions) return;
     const normalized: DetailsConfigFormValues['provisions'] = providers.map((provider, index) => {
-      const matchedProvision = provisions?.rows?.find(
-        (item) => item.priceProviderId === provider.id
-      );
+      const matchedProvision = provisions?.rows?.find((provision) => {
+        if (provision.priceProviderId === provider.id) {
+          return true;
+        } else {
+          return false;
+        }
+      });
 
       return {
         name: provider.name,
@@ -75,7 +79,8 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   }, [baseCurrencyValue, providers, provisions?.rows, quoteCurrencyValue]);
 
   useEffect(() => {
-    if (!providers || providers.length === 0 || watchedProvisions?.length > 0) return;
+    if (!providers || providers.length === 0 || watchedProvisions?.length === providers.length)
+      return;
     finalMergedListCreator();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [providers, provisions?.rows, watchedProvisions?.length]);

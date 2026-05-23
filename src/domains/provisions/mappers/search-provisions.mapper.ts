@@ -13,8 +13,6 @@ import { tablePageCorrection } from 'src/utils/table-utils';
 export interface MappedSearchProvisionsInput {
   page?: number;
   rowsPerPage?: number;
-  // orderBy?: keyof MappedSearchProvisions;
-  // order?: SortDirection;
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   priceProviderId?: string | null;
@@ -28,13 +26,12 @@ export const mapSearchProvisionsInput = (
 ): SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  // sort_column: input.orderBy ? searchProvisionsSortMapper[input.orderBy] : undefined,
-  // sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   base_currency_type: input.baseCurrency,
   quote_currency_type: input.quoteCurrency,
   price_provider_uuid: input.priceProviderId,
   strategy_type: input.strategy,
-  status_type: input.isActive ? 'ACTIVE' : 'INACTIVE',
+  status_type:
+    typeof input.isActive === 'boolean' ? (input.isActive ? 'ACTIVE' : 'INACTIVE') : undefined,
   include_archived: input.isArchived,
 });
 

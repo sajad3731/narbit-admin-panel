@@ -1,5 +1,4 @@
 import type { DetailsConfigFormValues } from '../schema';
-import type { CurrencyType } from 'src/api/generated/api';
 
 import { type FC } from 'react';
 import { SquarePen } from 'lucide-react';
@@ -14,8 +13,8 @@ import { Field } from 'src/components/hook-form';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
-  baseCurrency?: CurrencyType;
-  quoteCurrency?: CurrencyType;
+  baseCurrency?: string;
+  quoteCurrency?: string;
   onCancel?: () => void;
   onEdit?: () => void;
   isSubmitting?: boolean;
@@ -49,7 +48,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         />
       </Box>
     ) : (
-      <Iconify icon="custom:code-sandbox" stroke="white" />
+      <Iconify icon="custom:code-sandbox" />
     );
 
   const actionsRender = () => {
@@ -96,7 +95,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
           {imageRender()}
           <Typography variant="body1" fontWeight="Bold">
-            {`${baseCurrency}/${quoteCurrency}`}
+            {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
           {mode && (
             <Stack

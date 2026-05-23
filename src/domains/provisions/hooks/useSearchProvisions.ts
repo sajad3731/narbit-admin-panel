@@ -18,7 +18,7 @@ export const useSearchProvisions = (
     params ? mapSearchProvisionsInput(params) : undefined,
     {
       query: {
-        queryKey: ['markets', params],
+        queryKey: ['provisions'],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
