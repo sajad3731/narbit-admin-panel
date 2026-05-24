@@ -1,0 +1,366 @@
+import type { FC } from 'react';
+import type { DragEndEvent } from '@dnd-kit/core';
+import type { MappedCategoryMembership } from 'src/domains/content/categories/memberships/mappers/membership.mapper';
+
+import { toast } from 'sonner';
+import { CSS } from '@dnd-kit/utilities';
+import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { Trash2, RotateCcw, CirclePlus, GripVertical } from 'lucide-react';
+import {
+  arrayMove,
+  useSortable,
+  SortableContext,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  useSensor,
+  DndContext,
+  useSensors,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+} from '@dnd-kit/core';
+
+import {
+  Box,
+  Chip,
+  Paper,
+  Stack,
+  Button,
+  Dialog,
+  IconButton,
+  Typography,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  MenuItem,
+} from '@mui/material';
+
+import { useTranslate } from 'src/locales';
+import { useListMemberships } from 'src/domains/content/categories/memberships/hooks/useListMemberships';
+import { useCreateMembership } from 'src/domains/content/categories/memberships/hooks/useCreateMembership';
+import { useDeleteMembership } from 'src/domains/content/categories/memberships/hooks/useDeleteMembership';
+import { useRestoreMembership } from 'src/domains/content/categories/memberships/hooks/useRestoreMembership';
+import { useReorderMemberships } from 'src/domains/content/categories/memberships/hooks/useReorderMemberships';
+
+import { Form, Field } from 'src/components/hook-form';
+
+import { ConfirmModal } from './modal/confirm-modal';
+import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
+
+// ----------------------------------------------------------------------
+
+interface SortableMembershipRowProps {
+  membership: MappedCategoryMembership;
+  onDelete: () => void;
+  onRestore: () => void;
+}
+
+const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
+  membership,
+  onDelete,
+  onRestore,
+}) => {
+  const { t } = useTranslate('common');
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: membership.id,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <Stack
+      ref={setNodeRef}
+      style={style}
+      direction="row"
+      alignItems="center"
+      sx={{
+        p: 1.5,
+        bgcolor: membership.isDeleted ? 'action.disabledBackground' : 'background.paper',
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 1,
+      }}
+      spacing={1}
+    >
+      <IconButton size="small" {...attributes} {...listeners} sx={{ cursor: 'grab' }}>
+        <GripVertical size={16} />
+      </IconButton>
+      <Typography variant="body2" sx={{ flex: 1 }}>
+        {membership.currencyType}
+      </Typography>
+      {membership.isDeleted && <Chip label={t('content.deleted')} color="error" size="small" />}
+      <Typography variant="caption" color="text.secondary">
+        #{membership.displayOrder}
+      </Typography>
+      {membership.isDeleted ? (
+        <IconButton size="small" onClick={onRestore}>
+          <RotateCcw size={16} />
+        </IconButton>
+      ) : (
+        <IconButton size="small" color="error" onClick={onDelete}>
+          <Trash2 size={16} />
+        </IconButton>
+      )}
+    </Stack>
+  );
+};
+
+// ----------------------------------------------------------------------
+
+interface AddMembershipDialogProps {
+  open: boolean;
+  onClose: () => void;
+  categoryId: string;
+}
+
+const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, categoryId }) => {
+  const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
+
+  const methods = useForm<MembershipFormValues>({
+    resolver: zodResolver(getMembershipSchema(t) as any),
+    defaultValues: membershipDefaultValues,
+  });
+
+  const { mutateAsync, isPending } = useCreateMembership(() => {
+    toast.success(tMessages('content.created'));
+    methods.reset(membershipDefaultValues);
+    onClose();
+  });
+
+  const onSubmit = async (values: MembershipFormValues) => {
+    try {
+      await mutateAsync({
+        categoryId,
+        currencyType: values.currencyType,
+        displayOrder: values.displayOrder,
+      });
+    } catch {
+      // interceptor toasts
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
+      <DialogTitle>{t('content.category.add-member')}</DialogTitle>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+        <DialogContent>
+          <Stack spacing={2} py={1}>
+            <Field.Select name="currencyType" label={t('content.article.currency-type')}>
+              <MenuItem value="" />
+              {[
+                'ADA',
+                'BCH',
+                'BNB',
+                'BTC',
+                'DOGE',
+                'ETH',
+                'HYPE',
+                'IRR',
+                'LINK',
+                'SOL',
+                'SUI',
+                'TRX',
+                'USDC',
+                'USDT',
+                'XLM',
+                'XRP',
+              ].map((c) => (
+                <MenuItem key={c} value={c}>
+                  {c}
+                </MenuItem>
+              ))}
+            </Field.Select>
+            <Field.Text
+              name="displayOrder"
+              type="number"
+              label={t('content.category.display-order')}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Stack direction="row" spacing={1.5}>
+            <Button variant="outlined" onClick={onClose}>
+              {t('cancel')}
+            </Button>
+            <Button variant="contained" type="submit" loading={isPending}>
+              {t('confirm')}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Form>
+    </Dialog>
+  );
+};
+
+// ----------------------------------------------------------------------
+
+interface MembershipsSectionProps {
+  categoryId: string;
+}
+
+export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) => {
+  const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
+
+  const [showAdd, setShowAdd] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<MappedCategoryMembership | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<MappedCategoryMembership | null>(null);
+  const [localList, setLocalList] = useState<MappedCategoryMembership[]>([]);
+  const [dirty, setDirty] = useState(false);
+
+  const { data: memberships } = useListMemberships(categoryId);
+  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
+
+  useEffect(() => {
+    if (memberships) {
+      setLocalList([...memberships].sort((a, b) => a.displayOrder - b.displayOrder));
+      setDirty(false);
+    }
+  }, [memberships]);
+
+  const { mutateAsync: deleteAsync, isPending: deleteLoading } = useDeleteMembership(() => {
+    toast.success(tMessages('content.deleted'));
+    setDeleteTarget(null);
+  });
+
+  const { mutateAsync: restoreAsync, isPending: restoreLoading } = useRestoreMembership(() => {
+    toast.success(tMessages('content.restored'));
+    setRestoreTarget(null);
+  });
+
+  const { mutateAsync: reorderAsync, isPending: reorderLoading } = useReorderMemberships(() => {
+    toast.success(tMessages('content.reordered'));
+    setDirty(false);
+  });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = localList.findIndex((m) => m.id === active.id);
+    const newIndex = localList.findIndex((m) => m.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const reordered = arrayMove(localList, oldIndex, newIndex).map((m, i) => ({
+      ...m,
+      displayOrder: i,
+    }));
+    setLocalList(reordered);
+    setDirty(true);
+  };
+
+  const handleSaveOrder = async () => {
+    try {
+      await reorderAsync({
+        categoryId,
+        items: localList.map((m, i) => ({ id: m.id, displayOrder: i })),
+      });
+    } catch {
+      // interceptor toasts
+    }
+  };
+
+  return (
+    <Paper sx={{ p: 3 }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+        <Typography variant="h6">{t('content.category.memberships')}</Typography>
+        <Stack direction="row" spacing={1}>
+          {dirty && (
+            <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
+              {t('content.category.save-order')}
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            startIcon={<CirclePlus size={16} />}
+            onClick={() => setShowAdd(true)}
+          >
+            {t('content.category.add-member')}
+          </Button>
+        </Stack>
+      </Stack>
+      {localList.length === 0 ? (
+        <Box sx={{ py: 4, textAlign: 'center' }}>
+          <Typography variant="body2" color="text.secondary">
+            {t('content.category.no-members')}
+          </Typography>
+        </Box>
+      ) : (
+        <>
+          <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
+            {t('content.category.drag-to-reorder')}
+          </Typography>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis]}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={localList.map((m) => m.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <Stack spacing={1}>
+                {localList.map((m) => (
+                  <SortableMembershipRow
+                    key={m.id}
+                    membership={m}
+                    onDelete={() => setDeleteTarget(m)}
+                    onRestore={() => setRestoreTarget(m)}
+                  />
+                ))}
+              </Stack>
+            </SortableContext>
+          </DndContext>
+        </>
+      )}
+
+      <AddMembershipDialog
+        open={showAdd}
+        onClose={() => setShowAdd(false)}
+        categoryId={categoryId}
+      />
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title={t('content.delete')}
+        description={deleteTarget?.currencyType}
+        confirmColor="error"
+        confirmLabel={t('content.delete')}
+        loading={deleteLoading}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await deleteAsync({ categoryId, membershipId: deleteTarget.id });
+          } catch {
+            // interceptor toasts
+          }
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
+      <ConfirmModal
+        open={Boolean(restoreTarget)}
+        title={t('content.restore')}
+        description={restoreTarget?.currencyType}
+        confirmColor="primary"
+        confirmLabel={t('content.restore')}
+        loading={restoreLoading}
+        onConfirm={async () => {
+          if (!restoreTarget) return;
+          try {
+            await restoreAsync({ categoryId, membershipId: restoreTarget.id });
+          } catch {
+            // interceptor toasts
+          }
+        }}
+        onClose={() => setRestoreTarget(null)}
+      />
+    </Paper>
+  );
+};

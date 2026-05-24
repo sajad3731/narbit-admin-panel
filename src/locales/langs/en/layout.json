@@ -6,7 +6,15 @@
       "financial-management": "Financial management",
       "features": "Features",
       "notifications": "Notifications",
-      "configs": "Configurations"
+      "banners": "Banners",
+      "configs": "Configurations",
+      "content": "Content",
+      "content-categories": "Categories",
+      "content-articles": "Articles",
+      "content-faqs": "FAQs",
+      "content-descriptions": "Coin descriptions",
+      "content-site": "Site content",
+      "content-files": "Media files"
     },
     "logout": "Logout"
   },

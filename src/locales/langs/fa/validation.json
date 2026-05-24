@@ -4,5 +4,12 @@
   "select-is-required-": "انتخاب {{fieldName}} الزامی است",
   "minimum": "حداقل {{minimum}} کارکتر وارد کنید",
   "maximum": "حداکثر {{maximum}} کارکتر وارد کنید",
-  "not-valid-": "{{fieldname}} معتبر نیست"
+  "not-valid-": "{{fieldname}} معتبر نیست",
+  "content": {
+    "slug-pattern": "اسلاگ باید با الگوی a-z، 0-9 و خط تیره مطابقت داشته باشد",
+    "site-key-pattern": "کلید باید با a-z شروع شود و فقط شامل a-z، 0-9 و _ باشد",
+    "scope-conflict": "تنها یکی از ارز یا دسته باید انتخاب شود",
+    "file-too-large": "حجم فایل بیش از ۵ مگابایت است",
+    "file-type-not-allowed": "فرمت فایل پشتیبانی نمی‌شود"
+  }
 }

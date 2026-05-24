@@ -9,5 +9,31 @@
       "successful-approve": "Deposit slip approved successfully.",
       "successful-reject": "Deposit slip rejected successfully."
     }
+  },
+  "content": {
+    "created": "Created successfully.",
+    "updated": "Updated successfully.",
+    "deleted": "Deleted successfully.",
+    "restored": "Restored successfully.",
+    "uploaded": "File uploaded successfully.",
+    "reordered": "Order saved successfully.",
+    "errors": {
+      "CONTENT_ENTITY_NOT_FOUND": "Entity not found.",
+      "CONTENT_INVALID_SLUG": "Invalid slug. Only lowercase letters, digits and dashes are allowed.",
+      "CONTENT_CATEGORY_SLUG_ALREADY_EXISTS": "This slug is already in use.",
+      "CONTENT_CATEGORY_SLUG_IMMUTABLE": "Cannot change the slug of a published category.",
+      "CONTENT_INVALID_CURRENCY_TYPE": "Invalid currency type.",
+      "CONTENT_DUPLICATE_MEMBERSHIP": "This coin is already a member of the category.",
+      "CONTENT_ARTICLE_SCOPE_CONFLICT": "An article cannot be scoped to both a coin and a category.",
+      "CONTENT_FAQ_SCOPE_CONFLICT": "A FAQ cannot be scoped to both a coin and a category.",
+      "CONTENT_DUPLICATE_DESCRIPTION": "An active description already exists for this coin.",
+      "CONTENT_DESCRIPTION_CONFLICT_ON_RESTORE": "Restoring this description would conflict with an existing active one.",
+      "CONTENT_INVALID_SITE_CONTENT_KEY": "Invalid content key. Allowed pattern: a-z, 0-9, _.",
+      "CONTENT_SITE_CONTENT_KEY_ALREADY_EXISTS": "This content key is already in use.",
+      "CONTENT_SITE_CONTENT_KEY_IMMUTABLE": "The content key cannot be changed.",
+      "CONTENT_INVALID_FILE_MIME_TYPE": "Unsupported file type. Only PNG, JPEG, WebP, SVG are allowed.",
+      "CONTENT_FILE_SIZE_EXCEEDED": "File is larger than the 5MB limit.",
+      "CONTENT_STORAGE_UNAVAILABLE": "Storage service unavailable. Try again later."
+    }
   }
 }

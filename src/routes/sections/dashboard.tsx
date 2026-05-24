@@ -27,6 +27,20 @@ const ConfigsPage = lazy(() => import('src/pages/configs'));
 const CreateMarketPage = lazy(() => import('src/pages/configs/markets/create'));
 const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
 
+// Content domain pages
+const ContentFilesPage = lazy(() => import('src/pages/content/content-files'));
+const CoinCategoriesPage = lazy(() => import('src/pages/content/categories'));
+const CreateCoinCategoryPage = lazy(() => import('src/pages/content/categories/create'));
+const EditCoinCategoryPage = lazy(() => import('src/pages/content/categories/edit'));
+const CoinArticlesPage = lazy(() => import('src/pages/content/articles'));
+const CreateCoinArticlePage = lazy(() => import('src/pages/content/articles/create'));
+const EditCoinArticlePage = lazy(() => import('src/pages/content/articles/edit'));
+const CoinFaqsPage = lazy(() => import('src/pages/content/faqs'));
+const CoinDescriptionsPage = lazy(() => import('src/pages/content/descriptions'));
+const CreateCoinDescriptionPage = lazy(() => import('src/pages/content/descriptions/create'));
+const EditCoinDescriptionPage = lazy(() => import('src/pages/content/descriptions/edit'));
+const SiteContentPage = lazy(() => import('src/pages/content/site-content'));
+
 // ----------------------------------------------------------------------
 
 const DashboardOutlet = () => {
@@ -60,6 +74,19 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.configs.root, element: <ConfigsPage /> },
       { path: paths.configs.markets.root, element: <CreateMarketPage /> },
       { path: paths.configs.markets.edit, element: <EditMarketPage /> },
+      // Content
+      { path: paths.content.files.root, element: <ContentFilesPage /> },
+      { path: paths.content.categories.root, element: <CoinCategoriesPage /> },
+      { path: paths.content.categories.create, element: <CreateCoinCategoryPage /> },
+      { path: paths.content.categories.edit, element: <EditCoinCategoryPage /> },
+      { path: paths.content.articles.root, element: <CoinArticlesPage /> },
+      { path: paths.content.articles.create, element: <CreateCoinArticlePage /> },
+      { path: paths.content.articles.edit, element: <EditCoinArticlePage /> },
+      { path: paths.content.faqs.root, element: <CoinFaqsPage /> },
+      { path: paths.content.descriptions.root, element: <CoinDescriptionsPage /> },
+      { path: paths.content.descriptions.create, element: <CreateCoinDescriptionPage /> },
+      { path: paths.content.descriptions.edit, element: <EditCoinDescriptionPage /> },
+      { path: paths.content.site.root, element: <SiteContentPage /> },
     ],
   },
 ];

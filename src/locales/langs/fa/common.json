@@ -453,5 +453,105 @@
   "market-status": {
     "ACTIVE": "فعال",
     "INACTIVE": "غیرفعال"
+  },
+  "content": {
+    "title": "محتوا",
+    "categories": "دسته‌بندی‌ها",
+    "articles": "مقالات",
+    "faqs": "سوالات متداول",
+    "descriptions": "توضیحات ارز",
+    "site": "محتوای سایت",
+    "files": "فایل‌های رسانه",
+    "memberships": "ارزهای دسته",
+    "create-new": "ایجاد جدید",
+    "create-category": "ایجاد دسته‌بندی جدید",
+    "edit-category": "ویرایش دسته‌بندی",
+    "create-article": "ایجاد مقاله جدید",
+    "edit-article": "ویرایش مقاله",
+    "create-faq": "ایجاد سوال جدید",
+    "edit-faq": "ویرایش سوال",
+    "create-description": "ایجاد توضیح ارز جدید",
+    "edit-description": "ویرایش توضیح ارز",
+    "create-site": "ایجاد محتوای سایت",
+    "edit-site": "ویرایش محتوای سایت",
+    "upload-file": "آپلود فایل جدید",
+    "edit-file": "ویرایش فایل",
+    "delete": "حذف",
+    "restore": "بازیابی",
+    "deleted": "حذف شده",
+    "is-published": "منتشر شده",
+    "is-featured": "ویژه",
+    "show-deleted": "نمایش حذف شده‌ها",
+    "all-statuses": "همه وضعیت‌ها",
+    "published": "منتشر شده",
+    "draft": "پیش‌نویس",
+    "category": {
+      "slug": "اسلاگ",
+      "name-fa": "نام فارسی",
+      "name-en": "نام انگلیسی",
+      "short-description": "توضیح کوتاه",
+      "long-description": "توضیح بلند",
+      "cover": "کاور",
+      "icon": "آیکون",
+      "display-order": "ترتیب نمایش",
+      "seo-title": "عنوان سئو",
+      "seo-description": "توضیح سئو",
+      "memberships": "ارزهای عضو دسته",
+      "add-member": "افزودن ارز",
+      "no-members": "هنوز ارزی به این دسته اضافه نشده است",
+      "drag-to-reorder": "برای تغییر ترتیب، آیتم‌ها را بکشید",
+      "save-order": "ذخیره ترتیب"
+    },
+    "article": {
+      "title": "عنوان",
+      "body": "متن مقاله",
+      "cover": "تصویر کاور",
+      "reading-time": "زمان مطالعه (دقیقه)",
+      "view-count": "تعداد بازدید",
+      "scope": "محدوده نمایش",
+      "scope-global": "عمومی",
+      "scope-coin": "مرتبط با ارز",
+      "scope-category": "مرتبط با دسته",
+      "currency-type": "ارز",
+      "coin-category": "دسته‌بندی",
+      "display-order": "ترتیب نمایش"
+    },
+    "faq": {
+      "question": "سوال",
+      "answer": "پاسخ",
+      "scope": "محدوده",
+      "scope-global": "عمومی",
+      "scope-coin": "مرتبط با ارز",
+      "scope-category": "مرتبط با دسته",
+      "display-order": "ترتیب نمایش"
+    },
+    "description": {
+      "currency-type": "ارز",
+      "short-intro": "خلاصه معرفی",
+      "long-description": "توضیح کامل"
+    },
+    "site": {
+      "content-key": "کلید محتوا",
+      "body": "بدنه HTML"
+    },
+    "file": {
+      "name": "نام فایل",
+      "mime-type": "نوع فایل",
+      "size": "اندازه",
+      "alt-text": "متن جایگزین",
+      "preview": "پیش‌نمایش",
+      "drop-or-click": "فایل را اینجا رها کنید یا کلیک کنید",
+      "accepted-formats": "فرمت‌های مجاز: PNG، JPEG، WebP، SVG (حداکثر ۵ مگابایت)",
+      "select-file": "انتخاب فایل از کتابخانه",
+      "clear": "حذف فایل",
+      "uploaded-files": "فایل‌های موجود",
+      "no-files": "فایلی موجود نیست"
+    },
+    "filters": {
+      "search": "جستجو",
+      "currency": "ارز",
+      "category": "دسته",
+      "status": "وضعیت"
+    }
   }
 }
