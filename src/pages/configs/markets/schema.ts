@@ -58,7 +58,7 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
           priority: z.number().optional(),
           strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
-          status: optionalField(schemaUtils.enum(ProvisionStatusType)).default('INACTIVE'),
+          status: optionalField(schemaUtils.enum(ProvisionStatusType)),
           coefficient: z.string().optional(),
         })
       )
@@ -72,7 +72,7 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   baseCurrency: '' as any,
   quoteCurrency: '' as any,
   strategy: '' as any,
-  status: '' as any,
+  status: 'INACTIVATED_BY_ADMIN',
   priceTickSize: '',
   quoteAmountTickSize: '',
   baseAmountTickSize: '',

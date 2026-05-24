@@ -9,7 +9,7 @@ import { Box, Paper, Stack, Button, IconButton, Typography } from '@mui/material
 import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
-import { Field } from 'src/components/hook-form';
+import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
@@ -99,33 +99,13 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
           {mode && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              pr={1}
-              bgcolor={isConfigActive ? 'success.lighter' : 'action.hover'}
-              borderRadius={1}
-            >
-              <Field.Switch
-                name="status"
-                label={t(isConfigActive ? 'active' : 'not-active')}
-                slotProps={{
-                  controlLabel: {
-                    typography: {
-                      sx: {
-                        color: isConfigActive ? 'success.main' : 'action.disable',
-                      },
-                    },
-                  },
-                  switch: {
-                    name: t(isConfigActive ? 'active' : 'not-active'),
-                    size: 'small',
-                    color: isConfigActive ? 'success' : 'default',
-                    disabled: isSubmitting,
-                  },
-                }}
-              />
-            </Stack>
+            <RHFEnumSwitchWrapper
+              name="status"
+              activeEnum="ACTIVE"
+              inactiveEnum="INACTIVATED_BY_ADMIN"
+              activeLabel={t('active')}
+              inactiveLabel={t('not-active')}
+            />
           )}
         </Stack>
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">

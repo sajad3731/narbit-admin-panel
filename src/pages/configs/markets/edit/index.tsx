@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Grid } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-import { useParams } from 'src/routes/hooks';
+import { useParams, useRouter } from 'src/routes/hooks';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
@@ -38,6 +38,7 @@ const EditMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { id } = useParams();
+  const { push } = useRouter();
 
   // ===================== API CALLs ===================== //
   const { data: marketConfigs, isFetching } = useMarketConfigs(id);
@@ -90,7 +91,7 @@ const EditMarket: FC = () => {
     } catch (error) {
       console.log('error: ', error);
     } finally {
-      setEditMode(false);
+      push(paths.configs.root);
     }
   };
 
