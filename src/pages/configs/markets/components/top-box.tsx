@@ -32,7 +32,8 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
 
   const { control } = useFormContext<DetailsConfigFormValues>();
 
-  const isConfigActive = useWatch({ control, name: 'isActive' });
+  const statusValue = useWatch({ control, name: 'status' });
+  const isConfigActive = statusValue === 'ACTIVE';
 
   const imageRender = (imageSrc?: string) =>
     imageSrc ? (
@@ -106,7 +107,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
               borderRadius={1}
             >
               <Field.Switch
-                name="isActive"
+                name="status"
                 label={t(isConfigActive ? 'active' : 'not-active')}
                 slotProps={{
                   controlLabel: {

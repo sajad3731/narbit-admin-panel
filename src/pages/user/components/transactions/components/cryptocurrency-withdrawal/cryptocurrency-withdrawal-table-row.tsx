@@ -1,10 +1,10 @@
 import type { FC } from 'react';
-import type { OTCTradeStatusType } from 'src/api/generated/api';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
 import { Chip, Button, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { TradeStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -23,13 +23,6 @@ export const CryptocurrencyWithdrawalTableRow: FC<CryptocurrencyWithdrawalTableR
   onRowAction,
 }) => {
   const { t } = useTranslate('common');
-
-  const transactionStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
-    INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
-    SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,
-    COMPLETED: <Chip label={t('trade-status.complete')} variant="soft" color="success" />,
-    INCOMPLETE: <Chip label={t('trade-status.incomplete')} variant="soft" color="error" />,
-  };
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
@@ -66,7 +59,9 @@ export const CryptocurrencyWithdrawalTableRow: FC<CryptocurrencyWithdrawalTableR
       </TableCell>
 
       {/* fee */}
-      <TableCell align="left">{transactionStatusMapper[row.status]}</TableCell>
+      <TableCell align="left">
+        <Chip {...TradeStatusChipMapper[row.status]} />
+      </TableCell>
 
       {/* source */}
       <TableCell align="left">

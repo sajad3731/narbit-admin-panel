@@ -314,10 +314,11 @@
     "inactive": "غیرفعال"
   },
   "trade-status": {
-    "initial": "ایحاد شده",
-    "sent": "در حال انجام",
-    "complete": "موفق",
-    "incomplete": "ناموفق"
+    "INITIAL": "ایحاد شده",
+    "SENT": "در حال انجام",
+    "COMPLETED": "موفق",
+    "AWAITING_FULFILLMENT": "در انتظار تمکمیل",
+    "INCOMPLETE": "ناموفق"
   },
   "modal": {
     "title": {
@@ -452,6 +453,7 @@
   },
   "market-status": {
     "ACTIVE": "فعال",
-    "INACTIVE": "غیرفعال"
+    "INACTIVATED_BY_ADMIN": "غیرفعال توسط ادمین",
+    "INACTIVATED_BY_PLATFORM": "غیرفعال توسط پلتفرم"
   }
 }

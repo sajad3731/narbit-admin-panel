@@ -85,7 +85,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
             </Typography>
-            <Typography variant="subtitle1">{toJalali(rowData.requestDate)}</Typography>
+            <Typography variant="subtitle1">{toJalali(rowData.createdAt)}</Typography>
           </Stack>
           <Stack
             width="50%"

@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { CurrencyType, StrategyType, OTCMarketStatusType } from 'src/api/generated/api';
+import {
+  CurrencyType,
+  StrategyType,
+  OTCMarketStatusType,
+  ProvisionStatusType,
+} from 'src/api/generated/api';
 
 import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
@@ -33,7 +38,7 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
     baseCurrency: schemaUtils.enum(CurrencyType),
     quoteCurrency: schemaUtils.enum(CurrencyType),
     strategy: schemaUtils.enum(StrategyType),
-    isActive: schemaUtils.boolean(),
+    status: optionalField(schemaUtils.enum(OTCMarketStatusType)).optional().nullable(),
     priceTickSize: z.number().or(z.string()),
     quoteAmountTickSize: z.number().or(z.string()),
     baseAmountTickSize: z.number().or(z.string()),
@@ -53,7 +58,7 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
           priority: z.number().optional(),
           strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
-          isActive: schemaUtils.boolean().optional().default(false),
+          status: optionalField(schemaUtils.enum(ProvisionStatusType)).default('INACTIVE'),
           coefficient: z.string().optional(),
         })
       )
@@ -67,7 +72,7 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   baseCurrency: '' as any,
   quoteCurrency: '' as any,
   strategy: '' as any,
-  isActive: true,
+  status: '' as any,
   priceTickSize: '',
   quoteAmountTickSize: '',
   baseAmountTickSize: '',

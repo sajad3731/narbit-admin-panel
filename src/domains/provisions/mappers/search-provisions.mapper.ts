@@ -2,6 +2,7 @@ import type {
   CurrencyType,
   CurrencyMeta,
   StrategyType,
+  ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
 } from 'src/api/generated/api';
@@ -44,7 +45,7 @@ export interface MappedSearchProvisions {
   priceProviderId: string;
   priority: number;
   strategy: StrategyType;
-  isActive: boolean;
+  status: ProvisionStatusType;
   coefficient: string | null;
   isArchived: boolean;
   originId: string | null;
@@ -65,7 +66,7 @@ export const mapSearchProvisions = (
   priceProviderId: provision.price_provider_uuid,
   priority: provision.priority,
   strategy: provision.strategy_type,
-  isActive: provision.status_type === 'ACTIVE',
+  status: provision.status_type,
   coefficient: provision.coefficient,
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,

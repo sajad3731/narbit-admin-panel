@@ -1,6 +1,7 @@
 import type {
   CurrencyType,
   StrategyType,
+  OTCMarketStatusType,
   CreateOTCMarketConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
@@ -10,7 +11,7 @@ export interface MappedCreateMarketConfigsInput {
   baseCurrency: CurrencyType;
   quoteCurrency: CurrencyType;
   strategy: StrategyType;
-  isActive: boolean;
+  status: OTCMarketStatusType;
   priceTickSize: number | string;
   quoteAmountTickSize: number | string;
   baseAmountTickSize: number | string;
@@ -28,7 +29,7 @@ export const mapCreateMarketConfigsInput = (
   base_currency_type: input.baseCurrency,
   quote_currency_type: input.quoteCurrency,
   strategy_type: input.strategy,
-  status_type: input.isActive ? 'ACTIVE' : ('INACTIVE' as any),
+  status_type: input.status,
   price_tick_size: input.priceTickSize,
   quote_amount_tick_size: input.quoteAmountTickSize,
   base_amount_tick_size: input.baseAmountTickSize,

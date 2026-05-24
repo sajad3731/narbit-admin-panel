@@ -11,7 +11,7 @@ import type {
 
 export interface MappedUpdateMarketConfigsInput {
   id: string;
-  isActive: boolean;
+  status: OTCMarketStatusType;
   priceTickSize: number | string;
   quoteAmountTickSize: number | string;
   baseAmountTickSize: number | string;
@@ -27,7 +27,7 @@ export const mapUpdateMarketConfigsInput = (
   input: MappedUpdateMarketConfigsInput
 ): UpdateOTCMarketConfigRestInputDTOV1 & { id: string } => ({
   id: input.id,
-  status_type: input.isActive ? 'ACTIVE' : ('INACTIVE' as any),
+  status_type: input.status,
   price_tick_size: input.priceTickSize,
   quote_amount_tick_size: input.quoteAmountTickSize,
   base_amount_tick_size: input.baseAmountTickSize,

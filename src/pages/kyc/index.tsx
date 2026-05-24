@@ -90,14 +90,14 @@ type TABS_TYPE =
 
 const API_PARAMS_MAP: Record<
   TABS_TYPE,
-  { nationalCardStatus?: KYCAssessStatusType; commitmentDocumentStatus?: KYCAssessStatusType }
+  { nationalCardAssessType?: KYCAssessStatusType; commitmentDocumentStatus?: KYCAssessStatusType }
 > = {
   NEW_REQUEST: {
-    nationalCardStatus: 'PENDING',
+    nationalCardAssessType: 'PENDING',
     commitmentDocumentStatus: 'PENDING',
   },
   NATIONAL_CARD_PENDING: {
-    nationalCardStatus: 'PENDING',
+    nationalCardAssessType: 'PENDING',
   },
   COMMITMENT_CARD_PENDING: {
     commitmentDocumentStatus: 'PENDING',
@@ -114,7 +114,7 @@ const KYC: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({ defaultOrderBy: 'createdAt' });
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -128,8 +128,11 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
-  const nationalCardStatus = useWatch({ control: methods.control, name: 'nationalCardStatus' });
-  const commitmentStatus = useWatch({ control: methods.control, name: 'commitmentStatus' });
+  const nationalCardAssessType = useWatch({
+    control: methods.control,
+    name: 'nationalCardAssessType',
+  });
+  const commitmentStatus = useWatch({ control: methods.control, name: 'requestStatus' });
 
   const debouncedSearch = useDebounce(search || '', 500);
 
@@ -139,23 +142,23 @@ const KYC: FC = () => {
   );
 
   const rawParams: MappedSearchKycInput = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      ...(isAllRequiredState
-        ? { nationalCardStatus, commitmentStatus }
-        : API_PARAMS_MAP[selectedTab]),
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    }),
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: 'createdAt',
+        ...(isAllRequiredState
+          ? { nationalCardAssessType, commitmentStatus }
+          : API_PARAMS_MAP[selectedTab]),
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      }) as MappedSearchKycInput,
     [
       table.page,
       table.rowsPerPage,
       table.order,
-      table.orderBy,
       isAllRequiredState,
-      nationalCardStatus,
+      nationalCardAssessType,
       commitmentStatus,
       selectedTab,
       detectedSearch,
@@ -171,20 +174,20 @@ const KYC: FC = () => {
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
     ? [
         { label: t('row') },
-        { label: t('full-name'), id: 'fullName' },
-        { label: t('phone-number'), id: 'phone' },
-        { label: t('national-code'), id: 'nationalCode' },
-        { label: t('request-date'), id: 'requestDate' },
-        { label: t('national-card-image'), id: 'nationalCardFile' },
-        { label: t('commitment-image'), id: 'commitmentFile' },
+        { label: t('full-name') },
+        { label: t('phone-number') },
+        { label: t('national-code') },
+        { label: t('request-date'), id: 'createdAt' },
+        { label: t('national-card-image') },
+        { label: t('commitment-image') },
         { label: t('action'), align: 'center' },
       ]
     : [
         { label: t('row') },
-        { label: t('full-name'), id: 'fullName' },
-        { label: t('phone-number'), id: 'phone' },
-        { label: t('national-code'), id: 'nationalCode' },
-        { label: t('request-date'), id: 'requestDate' },
+        { label: t('full-name') },
+        { label: t('phone-number') },
+        { label: t('national-code') },
+        { label: t('request-date'), id: 'createdAt' },
         { label: t('action'), align: 'center' },
       ];
 

@@ -23,6 +23,7 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsers> = {
 
 export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
   fields: [
+    { regex: /^[\u0600-\u06FF\s]+$/, apiKey: 'fullName' },
     { regex: /^\d{10}$/, apiKey: 'nationalCode' },
     { regex: /^09\d{9}$/, apiKey: 'phone' },
   ],

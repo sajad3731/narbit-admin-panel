@@ -52,27 +52,14 @@ export interface MappedSearchFeatures {
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  parentId?: string | null;
+  badge?: FeatureBadgeType | null;
   createdAt: string;
   updatedAt: string;
-  badge?: FeatureBadgeType | null;
   createdByAdmin?: string | null;
   updatedByAdmin?: string | null;
-  parent?: {
-    id: string;
-    name: string;
-    identifier: string;
-    displayType: FeatureDisplayType;
-    badge?: FeatureBadgeType | null;
-    createdAt: string;
-    updatedAt: string;
-    createdByAdmin?: string | null;
-    updatedByAdmin?: string | null;
-    parent?: FeatureDTO | null;
-    children?: FeatureDTO[] | null;
-    parentId?: string | null;
-  } | null;
-  children?: FeatureDTO[] | null;
+  parent?: MappedSearchFeatures | null;
+  children?: MappedSearchFeatures[] | null;
+  parentId?: string | null;
 }
 
 export const mapSearchFeatures = (feature: FeatureDTO): MappedSearchFeatures => ({
@@ -86,21 +73,6 @@ export const mapSearchFeatures = (feature: FeatureDTO): MappedSearchFeatures => 
   badge: feature.badge_type,
   createdByAdmin: feature.created_by_admin,
   updatedByAdmin: feature.updated_by_admin,
-  parent: feature.parent
-    ? {
-        id: feature.parent.feature_uuid,
-        name: feature.parent.name,
-        identifier: feature.parent.identifier,
-        displayType: feature.parent.display_type,
-        badge: feature.parent.badge_type,
-        createdAt: feature.parent.created_at,
-        updatedAt: feature.parent.updated_at,
-        createdByAdmin: feature.parent.created_by_admin,
-        updatedByAdmin: feature.parent.updated_by_admin,
-        parent: feature.parent.parent,
-        children: feature.parent.children,
-        parentId: feature.parent.parent_uuid,
-      }
-    : null,
-  children: feature.children,
+  parent: feature.parent ? mapSearchFeatures(feature.parent) : null,
+  children: feature.children?.map(mapSearchFeatures),
 });

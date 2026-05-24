@@ -119,7 +119,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* تاریخ درخواست */}
       <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.requestDate)}</Typography>
+        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
       {/* عملیات */}
       {!isAllRequiredState ? (

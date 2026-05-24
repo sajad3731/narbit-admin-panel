@@ -33,7 +33,7 @@ export const ACCOUNT_STATUS: {
   { value: 'BLOCKED', label: 'user-status.blocked' },
 ];
 
-export const KYC_DOCUMENT_TYPE: {
+export const KYC_ACCESS_STATUS: {
   value: KYCAssessStatusType;
   label: string;
 }[] = [
@@ -74,7 +74,6 @@ export const FEATURE_DISPLAY_TYPE: {
   { value: 'SHOW', label: 'feature-display-types.SHOW' },
   { value: 'HIDDEN', label: 'feature-display-types.HIDDEN' },
   { value: 'DISABLE', label: 'feature-display-types.DISABLE' },
-  { value: 'COMING_SOON', label: 'feature-display-types.COMING_SOON' },
 ];
 
 export const FEATURE_BADGE: {
@@ -145,10 +144,11 @@ export const TRADE_STATUS: {
   value: OTCTradeStatusType;
   label: string;
 }[] = [
-  { value: 'INITIAL', label: 'trade-status.initial' },
-  { value: 'SENT', label: 'trade-status.sent' },
-  { value: 'COMPLETED', label: 'trade-status.complete' },
-  { value: 'INCOMPLETE', label: 'trade-status.incomplete' },
+  { value: 'INITIAL', label: 'trade-status.INITIAL' },
+  { value: 'SENT', label: 'trade-status.SENT' },
+  { value: 'COMPLETED', label: 'trade-status.COMPLETED' },
+  { value: 'AWAITING_FULFILLMENT', label: 'trade-status.AWAITING_FULFILLMENT' },
+  { value: 'INCOMPLETE', label: 'trade-status.INCOMPLETE' },
 ];
 
 export const MARKET_CONFIGS_STATUS: {
@@ -156,5 +156,6 @@ export const MARKET_CONFIGS_STATUS: {
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'market-status.ACTIVE' },
-  { value: 'INACTIVE', label: 'market-status.INACTIVE' },
+  { value: 'INACTIVATED_BY_ADMIN', label: 'market-status.INACTIVATED_BY_ADMIN' },
+  { value: 'INACTIVATED_BY_PLATFORM', label: 'market-status.INACTIVATED_BY_PLATFORM' },
 ];

@@ -30,7 +30,6 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
   const { user: admin } = useAuthContext();
 
   const displayTypeMapper: Record<FeatureDisplayType, any> = {
-    COMING_SOON: <Chip label={t(`feature-display-types.COMING_SOON`)} color="info" />,
     DISABLE: <Chip label={t(`feature-display-types.DISABLE`)} color="error" />,
     HIDDEN: <Chip label={t(`feature-display-types.HIDDEN`)} color="black" />,
     SHOW: <Chip label={t(`feature-display-types.SHOW`)} color="success" />,

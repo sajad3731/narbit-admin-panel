@@ -90,7 +90,7 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
         quoteCurrency: matchedProvision?.quoteCurrency ?? quoteCurrencyValue,
         priority: matchedProvision?.priority ?? index + 1,
         strategy: matchedProvision?.strategy ?? strategyValue,
-        isActive: matchedProvision?.isActive ?? false,
+        status: matchedProvision?.status ?? 'INACTIVE',
         coefficient: matchedProvision?.coefficient || '1',
       };
     });

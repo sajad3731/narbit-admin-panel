@@ -45,6 +45,15 @@ export const CurrencyType = {
 
 /**
  * Account type enumeration.
+
+Non-negative invariant: TRADE, SAVING, and FEE accounts must have
+`available >= 0` and `blocked >= 0` at all times.
+
+Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
+accounts permitted to hold a negative balance. They represent the platform's
+net obligation to externals (admin credits, fiat deposits, auto-swept bank
+deposits). The non-negative invariant is enforced at the DB level via a
+trigger; see ADR-3.
  */
 export type AccountType = (typeof AccountType)[keyof typeof AccountType];
 
@@ -52,7 +61,7 @@ export const AccountType = {
   TRADE: 'TRADE',
   SAVING: 'SAVING',
   FEE: 'FEE',
-  CREDIT: 'CREDIT',
+  LIABILITY: 'LIABILITY',
 } as const;
 
 export interface CurrencyMeta {
@@ -173,7 +182,13 @@ export interface AppPushConfigDTOV1 {
 
 export interface AppPushConfigOutputDTOV1 {
   app_push_config_uuid: string;
+  title?: string | null;
   message: string;
+  image_url?: string | null;
+  click_action?: string | null;
+  android_channel_id?: string | null;
+  sound?: string | null;
+  priority?: string;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
@@ -197,7 +212,6 @@ export const FeatureDisplayType = {
   SHOW: 'SHOW',
   HIDDEN: 'HIDDEN',
   DISABLE: 'DISABLE',
-  COMING_SOON: 'COMING_SOON',
 } as const;
 
 /**
@@ -208,6 +222,8 @@ export type FeatureBadgeType = (typeof FeatureBadgeType)[keyof typeof FeatureBad
 export const FeatureBadgeType = {
   NEW: 'NEW',
   COMING_SOON: 'COMING_SOON',
+  No_BADGE: 'No_BADGE',
+  TESTING: 'TESTING',
 } as const;
 
 export interface AssignFeatureFlagRestInputDTOV1 {
@@ -370,14 +386,17 @@ export interface BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch {
 }
 
 /**
- * Category type enumeration.
+ * High-level grouping users / admins use to filter their notification feed.
  */
 export type CategoryType = (typeof CategoryType)[keyof typeof CategoryType];
 
 export const CategoryType = {
-  NEWS: 'NEWS',
   GENERAL: 'GENERAL',
   SECURITY: 'SECURITY',
+  KYC: 'KYC',
+  TRANSACTION: 'TRANSACTION',
+  NEWS: 'NEWS',
+  OPS: 'OPS',
 } as const;
 
 /**
@@ -408,7 +427,13 @@ export interface CreateAppConfigRestInputDTOV1 {
 }
 
 export interface CreateAppPushConfigRestInputDTOV1 {
+  title?: string | null;
   message: string;
+  image_url?: string | null;
+  click_action?: string | null;
+  android_channel_id?: string | null;
+  sound?: string | null;
+  priority?: string;
   status_type: ActivationStatusTypeInput;
 }
 
@@ -419,7 +444,9 @@ export interface CreateBankAccountRestInputDTOV1 {
 }
 
 export interface CreateEmailConfigRestInputDTOV1 {
+  subject?: string | null;
   message: string;
+  is_html?: boolean;
   status_type: ActivationStatusTypeInput;
 }
 
@@ -472,27 +499,86 @@ export const ProvisionStatusType = {
 
 export interface CreateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
-  base_currency_type: string;
-  quote_currency_type: string;
-  priority: number;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   strategy_type: StrategyType;
+  priority: number;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
 }
 
+/**
+ * All notification events the platform produces.
+
+Producers call ``NotificationLogic.create_notification`` with one of these
+values. The active ``NotificationConfig`` row for the type decides which
+channels actually dispatch and what text each channel sends -- both
+admin-controlled at runtime.
+ */
 export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType];
 
 export const NotificationType = {
   REGISTER: 'REGISTER',
+  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
+  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
+  LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
   FORGET_PASSWORD: 'FORGET_PASSWORD',
   VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
   CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
-  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
+  TWO_FA_ENABLED: 'TWO_FA_ENABLED',
+  TWO_FA_DISABLED: 'TWO_FA_DISABLED',
+  SESSION_INVALIDATED: 'SESSION_INVALIDATED',
+  ANTI_FRAUD_FREEZE: 'ANTI_FRAUD_FREEZE',
+  ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
+  RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
+  RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
-  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
+  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
-  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
-  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
+  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
+  CHANGE_PHONE_REQUESTED: 'CHANGE_PHONE_REQUESTED',
+  CHANGE_PHONE_VERIFIED: 'CHANGE_PHONE_VERIFIED',
+  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
+  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+  BANK_CARD_ADDED: 'BANK_CARD_ADDED',
+  BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
+  BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
+  BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
+  DEVICE_ADDED: 'DEVICE_ADDED',
+  OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
+  OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
+  OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
+  OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
+  FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
+  FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
+  FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
+  FIAT_DEPOSIT_FAILED: 'FIAT_DEPOSIT_FAILED',
+  FIAT_WITHDRAW_REQUESTED: 'FIAT_WITHDRAW_REQUESTED',
+  FIAT_WITHDRAW_PENDING_APPROVAL: 'FIAT_WITHDRAW_PENDING_APPROVAL',
+  FIAT_WITHDRAW_APPROVED: 'FIAT_WITHDRAW_APPROVED',
+  FIAT_WITHDRAW_SENT: 'FIAT_WITHDRAW_SENT',
+  FIAT_WITHDRAW_SUCCESSFUL: 'FIAT_WITHDRAW_SUCCESSFUL',
+  FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
+  FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
+  FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
+  OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
+  OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
+  OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
+  OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
+  ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
+  ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
+  KUCOIN_API_UNAVAILABLE: 'KUCOIN_API_UNAVAILABLE',
+  FIAT_WITHDRAW_AWAITING_APPROVAL: 'FIAT_WITHDRAW_AWAITING_APPROVAL',
+  FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL: 'FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL',
+  FIAT_JIBIT_TOKEN_REFRESH_FAILED: 'FIAT_JIBIT_TOKEN_REFRESH_FAILED',
+  FIAT_JIBIT_JOB_FAILED: 'FIAT_JIBIT_JOB_FAILED',
+  KYC_SUBMISSION_QUEUED: 'KYC_SUBMISSION_QUEUED',
+  KYC_ASSESSMENT_RETRY_ENQUEUED: 'KYC_ASSESSMENT_RETRY_ENQUEUED',
+  LEDGER_SETTLEMENT_MISMATCH: 'LEDGER_SETTLEMENT_MISMATCH',
+  LEDGER_DAILY_SNAPSHOT_FAILED: 'LEDGER_DAILY_SNAPSHOT_FAILED',
+  SCHEDULER_JOB_FAILED: 'SCHEDULER_JOB_FAILED',
 } as const;
 
 export interface CreateNotificationConfigRestInputDTOV1 {
@@ -519,7 +605,8 @@ export type OTCMarketStatusType = (typeof OTCMarketStatusType)[keyof typeof OTCM
 
 export const OTCMarketStatusType = {
   ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
+  INACTIVATED_BY_ADMIN: 'INACTIVATED_BY_ADMIN',
+  INACTIVATED_BY_PLATFORM: 'INACTIVATED_BY_PLATFORM',
 } as const;
 
 export interface CreateOTCMarketConfigRestInputDTOV1 {
@@ -542,6 +629,10 @@ export interface CreateOTCProviderInventoryConfigRestInputDTOV1 {
   provider_name: string;
   currency_type: string;
   desired_balance: number | string;
+  track_movements?: boolean;
+  enforcement_mode?: string;
+  warn_deviation_percent?: number | string | null;
+  alert_deviation_percent?: number | string | null;
 }
 
 export interface CreatePaymentServiceConfigRestInputDTOV1 {
@@ -625,7 +716,12 @@ export interface CreateUIComponentConfigRestInputDTOV1 {
 }
 
 export interface CreateWebPushConfigRestInputDTOV1 {
+  title?: string | null;
   message: string;
+  icon_url?: string | null;
+  badge_url?: string | null;
+  click_url?: string | null;
+  tag?: string | null;
   status_type: ActivationStatusTypeInput;
 }
 
@@ -672,7 +768,9 @@ export interface EmailConfigDTOV1 {
 
 export interface EmailConfigOutputDTOV1 {
   email_config_uuid: string;
+  subject?: string | null;
   message: string;
+  is_html?: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
@@ -966,6 +1064,85 @@ export interface GetUserOutputDTOV1 {
 }
 
 /**
+ * One row per (provider, currency) on the inventory health dashboard.
+ */
+export interface InventoryDashboardRowOutputDTOV1 {
+  otc_provider_inventory_config_uuid: string;
+  provider_name: string;
+  currency_type: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  desired_balance: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  current_balance: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  delta: string;
+  deviation_percent: string | null;
+  enforcement_mode: string;
+  track_movements: boolean;
+  warn_deviation_percent: string | null;
+  alert_deviation_percent: string | null;
+  state: string;
+  readonly currency_meta: CurrencyMeta | null;
+}
+
+export interface InventoryDashboardOutputDTOV1 {
+  rows: InventoryDashboardRowOutputDTOV1[];
+  generated_at: string;
+}
+
+export interface InventoryDigestRowOutputDTOV1 {
+  provider_name: string;
+  currency_type: string;
+  movement_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  net_signed_amount: string;
+  trade_fill_count: number;
+  rebalance_topup_count: number;
+  rebalance_withdrawal_count: number;
+  correction_count: number;
+}
+
+export interface InventoryDigestOutputDTOV1 {
+  period_from: string;
+  period_to: string;
+  rows: InventoryDigestRowOutputDTOV1[];
+}
+
+/**
+ * Per (provider, currency) booked-vs-realized variance over a period.
+
+'Booked' = volume-weighted average unit_price across TRADE_FILL movements
+           (i.e. the price the platform credited internally for that flow).
+'Realized' = volume-weighted average unit_price across REBALANCE_TOPUP and
+             REBALANCE_WITHDRAWAL movements (the actual sourcing cost ops paid).
+If either side has no recorded unit_price, that side is None.
+Variance per unit = booked - realized; positive means the platform booked at a
+higher price than it actually sourced at (favorable).
+ */
+export interface InventoryPnlRowOutputDTOV1 {
+  provider_name: string;
+  currency_type: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  trade_fill_volume: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  trade_fill_volume_signed: string;
+  booked_avg_unit_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  rebalance_volume: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  rebalance_volume_signed: string;
+  realized_avg_unit_price: string | null;
+  variance_per_unit: string | null;
+  total_variance: string | null;
+}
+
+export interface InventoryPnlReportOutputDTOV1 {
+  period_from: string;
+  period_to: string;
+  rows: InventoryPnlRowOutputDTOV1[];
+}
+
+/**
  * Journal entry item status type enumeration.
  */
 export type JournalEntryItemStatusType =
@@ -984,6 +1161,9 @@ export type JournalEntryItemType = (typeof JournalEntryItemType)[keyof typeof Jo
 
 export const JournalEntryItemType = {
   OTC_TRADE: 'OTC_TRADE',
+  OTC_INPUT: 'OTC_INPUT',
+  OTC_OUTPUT: 'OTC_OUTPUT',
+  OTC_FEE: 'OTC_FEE',
   FIAT_WITHDRAW: 'FIAT_WITHDRAW',
   FIAT_WITHDRAW_FEE: 'FIAT_WITHDRAW_FEE',
   NETWORK_FEE: 'NETWORK_FEE',
@@ -991,6 +1171,8 @@ export const JournalEntryItemType = {
   FIAT_DEPOSIT_FEE: 'FIAT_DEPOSIT_FEE',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
+  FUND_BLOCK: 'FUND_BLOCK',
+  FUND_UNBLOCK: 'FUND_UNBLOCK',
 } as const;
 
 /**
@@ -1005,6 +1187,8 @@ export const JournalEntryItemReferenceType = {
   FIAT_DEPOSIT: 'FIAT_DEPOSIT',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
+  FUND_BLOCK: 'FUND_BLOCK',
+  FUND_UNBLOCK: 'FUND_UNBLOCK',
 } as const;
 
 export interface JournalEntryItemOutputDTOV1 {
@@ -1047,6 +1231,8 @@ export const JournalEntryReferenceType = {
   FIAT_DEPOSIT: 'FIAT_DEPOSIT',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
+  FUND_BLOCK: 'FUND_BLOCK',
+  FUND_UNBLOCK: 'FUND_UNBLOCK',
 } as const;
 
 export interface JournalEntryOutputDTOV1 {
@@ -1115,6 +1301,13 @@ export interface KYCRequestOutputDTOV1 {
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface KYCRequestsStatsOutputDTOV1 {
+  national_card_assess_type_pending: number;
+  consent_document_assess_type_pending: number;
+  request_status_type_pending: number;
+  request_status_type_approved: number;
 }
 
 export interface ListUserAccountsOutputDTOV1 {
@@ -1188,8 +1381,16 @@ export interface WebPushConfigDTOV1 {
   updated_by_admin: string | null;
 }
 
+/**
+ * Static, per-type metadata used by producers.
+
+Holds only what's intrinsic to the event itself. Per-channel rendering is
+not here -- those templates live on the channel-config rows and are
+admin-editable.
+ */
 export interface NotificationMeta {
   category_type: CategoryType;
+  title: string;
 }
 
 export interface NotificationConfigOutputDTOV1 {
@@ -1230,6 +1431,8 @@ export interface NotificationOutputDTOV1 {
   notification_uuid: string;
   title: string;
   message: string | null;
+  image_url?: string | null;
+  navigation_link?: string | null;
   receptor: string | null;
   notification_config_uuid: string;
   user_uuid: string | null;
@@ -1297,9 +1500,11 @@ export type OTCOrderAttemptStatusType =
 
 export const OTCOrderAttemptStatusType = {
   INITIAL: 'INITIAL',
+  PENDING: 'PENDING',
   SENT: 'SENT',
   FULL_FILLED: 'FULL_FILLED',
   INCOMPLETE: 'INCOMPLETE',
+  FAILED: 'FAILED',
   CANCELED: 'CANCELED',
 } as const;
 
@@ -1325,12 +1530,32 @@ export interface OTCProviderInventoryConfigOutputDTOV1 {
   currency_type: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
+  track_movements: boolean;
+  enforcement_mode: string;
+  warn_deviation_percent: string | null;
+  alert_deviation_percent: string | null;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  readonly currency_meta: CurrencyMeta | null;
+}
+
+export interface OTCProviderInventoryMovementOutputDTOV1 {
+  otc_provider_inventory_movement_uuid: string;
+  provider_name: string;
+  currency_type: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  signed_amount: string;
+  movement_type: string;
+  unit_price: string | null;
+  reference_type: string | null;
+  reference_uuid: string | null;
+  created_by_admin: string | null;
+  notes: string | null;
+  created_at: string;
   readonly currency_meta: CurrencyMeta | null;
 }
 
@@ -1352,6 +1577,7 @@ export type OTCTradeStatusType = (typeof OTCTradeStatusType)[keyof typeof OTCTra
 export const OTCTradeStatusType = {
   INITIAL: 'INITIAL',
   SENT: 'SENT',
+  AWAITING_FULFILLMENT: 'AWAITING_FULFILLMENT',
   COMPLETED: 'COMPLETED',
   INCOMPLETE: 'INCOMPLETE',
 } as const;
@@ -1456,6 +1682,21 @@ export interface PriceProviderOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+}
+
+/**
+ * Body for ops topup, withdrawal, or correction.
+
+For topup: amount must be positive.
+For withdrawal: amount must be positive (server records it as a negative signed_amount).
+For correction: amount is the SIGNED delta (positive or negative) and notes is required.
+ */
+export interface RecordInventoryMovementRestInputDTOV1 {
+  provider_name: string;
+  currency_type: string;
+  amount: number | string;
+  unit_price?: number | string | null;
+  notes?: string | null;
 }
 
 export interface ReferralConfigWithCountOutputDTOV1 {
@@ -1586,9 +1827,14 @@ export const SearchKYCLimitationConfigsSortColumnsType = {
 export interface SearchKYCRequestsOutputDTOV1 {
   items: KYCRequestOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchKYCRequestsSortColumnsType =
+  (typeof SearchKYCRequestsSortColumnsType)[keyof typeof SearchKYCRequestsSortColumnsType];
+
+export const SearchKYCRequestsSortColumnsType = {
+  created_at: 'created_at',
+} as const;
 
 export interface SearchMarketProvisionsOutputDTOV1 {
   items: MarketProvisionOutputDTOV1[];
@@ -1637,6 +1883,13 @@ export const SearchOTCMarketProvisionsSortColumnsType = {
 
 export interface SearchOTCProviderInventoryConfigsOutputDTOV1 {
   items: OTCProviderInventoryConfigOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchOTCProviderInventoryMovementsOutputDTOV1 {
+  items: OTCProviderInventoryMovementOutputDTOV1[];
   total: number;
   page: number;
   page_size: number;
@@ -1778,12 +2031,20 @@ export interface UpdateAppConfigRestInputDTOV1 {
 }
 
 export interface UpdateAppPushConfigRestInputDTOV1 {
+  title?: string | null;
   message: string;
+  image_url?: string | null;
+  click_action?: string | null;
+  android_channel_id?: string | null;
+  sound?: string | null;
+  priority?: string;
   status_type: ActivationStatusTypeInput;
 }
 
 export interface UpdateEmailConfigRestInputDTOV1 {
+  subject?: string | null;
   message: string;
+  is_html?: boolean;
   status_type: ActivationStatusTypeInput;
 }
 
@@ -1823,8 +2084,8 @@ export interface UpdateKYCLimitationConfigRestInputDTOV1 {
 
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
-  base_currency_type: string;
-  quote_currency_type: string;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   priority: number;
   strategy_type: StrategyType;
   status_type: ProvisionStatusType;
@@ -1861,6 +2122,10 @@ export interface UpdateOTCMarketConfigRestInputDTOV1 {
 
 export interface UpdateOTCProviderInventoryConfigRestInputDTOV1 {
   desired_balance: number | string;
+  track_movements?: boolean | null;
+  enforcement_mode?: string | null;
+  warn_deviation_percent?: number | string | null;
+  alert_deviation_percent?: number | string | null;
 }
 
 export interface UpdatePaymentServiceConfigRestInputDTOV1 {
@@ -1896,7 +2161,12 @@ export interface UpdateUIComponentConfigRestInputDTOV1 {
 }
 
 export interface UpdateWebPushConfigRestInputDTOV1 {
+  title?: string | null;
   message: string;
+  icon_url?: string | null;
+  badge_url?: string | null;
+  click_url?: string | null;
+  tag?: string | null;
   status_type: ActivationStatusTypeInput;
 }
 
@@ -1912,7 +2182,12 @@ export interface UserFeatureFlagOutputDTOV1 {
 
 export interface WebPushConfigOutputDTOV1 {
   web_push_config_uuid: string;
+  title?: string | null;
   message: string;
+  icon_url?: string | null;
+  badge_url?: string | null;
+  click_url?: string | null;
+  tag?: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
@@ -6576,6 +6851,84 @@ export type GetUserKycApiV1AdminUsersUserUuidKycGet503 = {
   detail?: GetUserKycApiV1AdminUsersUserUuidKycGet503Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401Detail;
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503Detail;
+};
+
 export type SearchKycRequestsApiV1AdminKycRequestsGetParams = {
   /**
    * @minimum 1
@@ -6586,13 +6939,15 @@ export type SearchKycRequestsApiV1AdminKycRequestsGetParams = {
    * @maximum 100
    */
   page_size?: number;
-  sort_column?: string;
-  sort_order?: string;
+  sort_column?: SearchKYCRequestsSortColumnsType;
+  sort_order?: SortOrderType;
   user_uuid?: string | null;
+  full_name?: string | null;
   phone_number?: string | null;
   national_code?: string | null;
   national_card_assess_type?: KYCAssessStatusType | null;
   consent_document_assess_type?: KYCAssessStatusType | null;
+  request_status_type?: KYCRequestStatusType | null;
 };
 
 /**
@@ -11217,6 +11572,27 @@ export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet503
 /**
  * Detailed error information
  */
+export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401Detail = {
   /** Error code identifier */
   code: string;
@@ -11346,7 +11722,7 @@ export type SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams = {
   page_size?: number;
   sort_column?: SearchOTCMarketConfigsSortColumnsType;
   sort_order?: SortOrderType;
-  base_currency?: CurrencyType | null;
+  base_currency?: string | null;
   quote_currency?: CurrencyType | null;
   strategy_type?: StrategyType | null;
   status_type?: OTCMarketStatusType | null;
@@ -12501,6 +12877,147 @@ export type CompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost503 = {
   detail?: CompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost503Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409Detail;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503Detail;
+};
+
 export type SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams = {
   /**
    * @minimum 1
@@ -12782,6 +13299,930 @@ export type UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfig
     /** Detailed error information */
     detail?: UpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut503Detail;
   };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 500
+   */
+  page_size?: number;
+  provider_name?: string | null;
+  currency_type?: string | null;
+  movement_type?: string | null;
+  reference_uuid?: string | null;
+  date_from?: string | null;
+  date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401Detail;
+};
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503Detail;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams = {
+  provider_name: string;
+  currency_type: string;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401Detail;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401Detail;
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401Detail;
+};
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401Detail;
+};
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401Detail;
+};
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401Detail;
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503Detail;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams = {
+  /**
+   * @minimum 1
+   * @maximum 500
+   */
+  limit?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401Detail;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503Detail;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams = {
+  /**
+   * UTC start (inclusive)
+   */
+  period_from: string;
+  /**
+   * UTC end (exclusive)
+   */
+  period_to: string;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDigestApiV1AdminOtcInventoryDigestGet401Detail;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetInventoryDigestApiV1AdminOtcInventoryDigestGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDigestApiV1AdminOtcInventoryDigestGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryDigestApiV1AdminOtcInventoryDigestGet503Detail;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams = {
+  /**
+   * UTC start (inclusive)
+   */
+  period_from: string;
+  /**
+   * UTC end (exclusive)
+   */
+  period_to: string;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401Detail;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503Detail;
+};
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams = {
+  provider_name?: string | null;
+  currency_type?: string | null;
+  movement_type?: string | null;
+  date_from?: string | null;
+  date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401Detail;
+};
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503Detail;
+};
 
 export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams = {
   include_deleted?: boolean;
@@ -21067,6 +22508,167 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<
 }
 
 /**
+ * @summary Get Kyc Requests Stats
+ */
+export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (signal?: AbortSignal) => {
+  return axiosInstance<KYCRequestsStatsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey = () => {
+  return [`https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`] as const;
+};
+
+export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+  TError =
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+      TError,
+      TData
+    >
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>
+  > = ({ signal }) => getKycRequestsStatsApiV1AdminKycRequestsStatsGet(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>
+>;
+export type GetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryError =
+  | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+  | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+  | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+  | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503;
+
+export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<
+  TData = Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+  TError =
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<
+  TData = Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+  TError =
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<
+  TData = Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+  TError =
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Kyc Requests Stats
+ */
+
+export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<
+  TData = Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+  TError =
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet401
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet422
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet500
+    | GetKycRequestsStatsApiV1AdminKycRequestsStatsGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getKycRequestsStatsApiV1AdminKycRequestsStatsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Search Kyc Requests
  */
 export const searchKycRequestsApiV1AdminKycRequestsGet = (
@@ -28090,6 +29692,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
 export const getUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationOptions =
   <
     TError =
+      | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400
       | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401
       | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404
       | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409
@@ -28145,6 +29748,7 @@ export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut
 export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationBody =
   UpdateMarketProvisionRestInputDTOV1;
 export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPutMutationError =
+  | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400
   | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401
   | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404
   | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409
@@ -28157,6 +29761,7 @@ export type UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut
  */
 export const useUpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut = <
   TError =
+    | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut400
     | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut401
     | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut404
     | UpdateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut409
@@ -29852,6 +31457,111 @@ export const useCompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = <
 };
 
 /**
+ * @summary Incomplete Otc Trade
+ */
+export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
+  otcTradeUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<OTCTradeOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getIncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePostMutationOptions = <
+  TError =
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>,
+    TError,
+    { otcTradeUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>,
+  TError,
+  { otcTradeUuid: string },
+  TContext
+> => {
+  const mutationKey = ['incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>,
+    { otcTradeUuid: string }
+  > = (props) => {
+    const { otcTradeUuid } = props ?? {};
+
+    return incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost(otcTradeUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePostMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>
+  >;
+
+export type IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePostMutationError =
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500
+  | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503;
+
+/**
+ * @summary Incomplete Otc Trade
+ */
+export const useIncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = <
+  TError =
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost400
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost401
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost404
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost409
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost422
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost500
+    | IncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>,
+      TError,
+      { otcTradeUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost>>,
+  TError,
+  { otcTradeUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getIncompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
  * @summary Search Otc Provider Inventory Configs
  */
 export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet = (
@@ -30357,6 +32067,1865 @@ export const useUpdateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryCo
       queryClient
     );
   };
+
+/**
+ * @summary Search Otc Provider Inventory Movements
+ */
+export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet = (
+  params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchOTCProviderInventoryMovementsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryKey =
+  (
+    params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams
+  ) => {
+    return [
+      `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`,
+      ...(params ? [params] : []),
+    ] as const;
+  };
+
+export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+      >
+    >,
+    TError =
+      | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+      | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+      | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+      | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503,
+  >(
+    params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryKey(
+        params
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+        >
+      >
+    > = ({ signal }) =>
+      searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet(params, signal);
+
+    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+        >
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+      >
+    >
+  >;
+export type SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryError =
+
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503;
+
+export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet<
+  TData = Awaited<
+    ReturnType<typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet>
+  >,
+  TError =
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503,
+>(
+  params:
+    | undefined
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet<
+  TData = Awaited<
+    ReturnType<typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet>
+  >,
+  TError =
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503,
+>(
+  params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet<
+  TData = Awaited<
+    ReturnType<typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet>
+  >,
+  TError =
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503,
+>(
+  params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Search Otc Provider Inventory Movements
+ */
+
+export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet<
+  TData = Awaited<
+    ReturnType<typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet>
+  >,
+  TError =
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet401
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet422
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet500
+    | SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet503,
+>(
+  params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryOptions(
+      params,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Otc Provider Inventory Balance
+ */
+export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet = (
+  params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<unknown>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryKey = (
+  params?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+    >,
+    TError =
+      | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+      | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+      | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+      | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503,
+  >(
+    params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryKey(params);
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+      >
+    > = ({ signal }) =>
+      getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet(params, signal);
+
+    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+    >
+  >;
+export type GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryError =
+  | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+  | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+  | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+  | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503;
+
+export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet<
+  TData = Awaited<
+    ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+  >,
+  TError =
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503,
+>(
+  params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet<
+  TData = Awaited<
+    ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+  >,
+  TError =
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503,
+>(
+  params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet<
+  TData = Awaited<
+    ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+  >,
+  TError =
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503,
+>(
+  params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Otc Provider Inventory Balance
+ */
+
+export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet<
+  TData = Awaited<
+    ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+  >,
+  TError =
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet401
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet422
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet500
+    | GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet503,
+>(
+  params: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryOptions(
+      params,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Record Topup
+ */
+export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
+  recordInventoryMovementRestInputDTOV1: RecordInventoryMovementRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/topup`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: recordInventoryMovementRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getRecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPostMutationOptions = <
+  TError =
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>,
+    TError,
+    { data: RecordInventoryMovementRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>,
+  TError,
+  { data: RecordInventoryMovementRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>,
+    { data: RecordInventoryMovementRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>
+>;
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPostMutationBody =
+  RecordInventoryMovementRestInputDTOV1;
+export type RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPostMutationError =
+  | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401
+  | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422
+  | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500
+  | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503;
+
+/**
+ * @summary Record Topup
+ */
+export const useRecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = <
+  TError =
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost401
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost422
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost500
+    | RecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost>>,
+  TError,
+  { data: RecordInventoryMovementRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getRecordTopupApiV1AdminOtcProviderInventoryMovementsTopupPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Record Withdrawal
+ */
+export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost = (
+  recordInventoryMovementRestInputDTOV1: RecordInventoryMovementRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/withdrawal`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: recordInventoryMovementRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getRecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationOptions =
+  <
+    TError =
+      | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401
+      | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422
+      | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500
+      | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>
+    >,
+    TError,
+    { data: RecordInventoryMovementRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = ['recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>
+      >,
+      { data: RecordInventoryMovementRestInputDTOV1 }
+    > = (props) => {
+      const { data } = props ?? {};
+
+      return recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost(data);
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>
+    >
+  >;
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationBody =
+  RecordInventoryMovementRestInputDTOV1;
+export type RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationError =
+  | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401
+  | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422
+  | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500
+  | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503;
+
+/**
+ * @summary Record Withdrawal
+ */
+export const useRecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost = <
+  TError =
+    | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401
+    | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422
+    | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500
+    | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>>,
+  TError,
+  { data: RecordInventoryMovementRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getRecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Record Correction
+ */
+export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost = (
+  recordInventoryMovementRestInputDTOV1: RecordInventoryMovementRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/correction`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: recordInventoryMovementRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getRecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationOptions =
+  <
+    TError =
+      | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401
+      | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422
+      | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500
+      | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>
+    >,
+    TError,
+    { data: RecordInventoryMovementRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = ['recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>
+      >,
+      { data: RecordInventoryMovementRestInputDTOV1 }
+    > = (props) => {
+      const { data } = props ?? {};
+
+      return recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost(data);
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>
+    >
+  >;
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationBody =
+  RecordInventoryMovementRestInputDTOV1;
+export type RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationError =
+  | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401
+  | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422
+  | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500
+  | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503;
+
+/**
+ * @summary Record Correction
+ */
+export const useRecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost = <
+  TError =
+    | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401
+    | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422
+    | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500
+    | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>>,
+  TError,
+  { data: RecordInventoryMovementRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getRecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Record Initial Seed
+ */
+export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost = (
+  recordInventoryMovementRestInputDTOV1: RecordInventoryMovementRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/initial-seed`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: recordInventoryMovementRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getRecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPostMutationOptions =
+  <
+    TError =
+      | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401
+      | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422
+      | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500
+      | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+    >,
+    TError,
+    { data: RecordInventoryMovementRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = ['recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+      >,
+      { data: RecordInventoryMovementRestInputDTOV1 }
+    > = (props) => {
+      const { data } = props ?? {};
+
+      return recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost(data);
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+    >
+  >;
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPostMutationBody =
+  RecordInventoryMovementRestInputDTOV1;
+export type RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPostMutationError =
+  | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401
+  | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422
+  | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500
+  | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503;
+
+/**
+ * @summary Record Initial Seed
+ */
+export const useRecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost = <
+  TError =
+    | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost401
+    | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost422
+    | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost500
+    | RecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+      >,
+      TError,
+      { data: RecordInventoryMovementRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost>
+  >,
+  TError,
+  { data: RecordInventoryMovementRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getRecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPostMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Get Inventory Dashboard
+ */
+export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (signal?: AbortSignal) => {
+  return axiosInstance<InventoryDashboardOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey = () => {
+  return [`https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`] as const;
+};
+
+export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+  TError =
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+      TError,
+      TData
+    >
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>
+  > = ({ signal }) => getInventoryDashboardApiV1AdminOtcInventoryDashboardGet(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>
+>;
+export type GetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryError =
+  | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+  | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+  | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+  | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503;
+
+export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<
+  TData = Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+  TError =
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<
+  TData = Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+  TError =
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<
+  TData = Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+  TError =
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Inventory Dashboard
+ */
+
+export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<
+  TData = Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+  TError =
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet401
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet422
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet500
+    | GetInventoryDashboardApiV1AdminOtcInventoryDashboardGet503,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDashboardApiV1AdminOtcInventoryDashboardGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Inventory Alerts
+ */
+export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<unknown>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey = (
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+  TError =
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503,
+>(
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>
+  > = ({ signal }) => getInventoryAlertsApiV1AdminOtcInventoryAlertsGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>
+>;
+export type GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryError =
+  | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+  | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+  | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+  | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503;
+
+export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<
+  TData = Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+  TError =
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503,
+>(
+  params: undefined | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<
+  TData = Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+  TError =
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503,
+>(
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<
+  TData = Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+  TError =
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503,
+>(
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Inventory Alerts
+ */
+
+export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<
+  TData = Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+  TError =
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet401
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet422
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet500
+    | GetInventoryAlertsApiV1AdminOtcInventoryAlertsGet503,
+>(
+  params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryAlertsApiV1AdminOtcInventoryAlertsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Inventory Digest
+ */
+export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<InventoryDigestOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey = (
+  params?: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+  TError =
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503,
+>(
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>
+  > = ({ signal }) => getInventoryDigestApiV1AdminOtcInventoryDigestGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>
+>;
+export type GetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryError =
+  | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+  | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+  | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+  | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503;
+
+export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<
+  TData = Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+  TError =
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503,
+>(
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<
+  TData = Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+  TError =
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503,
+>(
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<
+  TData = Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+  TError =
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503,
+>(
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Inventory Digest
+ */
+
+export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<
+  TData = Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+  TError =
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet401
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet422
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet500
+    | GetInventoryDigestApiV1AdminOtcInventoryDigestGet503,
+>(
+  params: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryDigestApiV1AdminOtcInventoryDigestGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Inventory Pnl Report
+ */
+export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<InventoryPnlReportOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey = (
+  params?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+  TError =
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503,
+>(
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>
+  > = ({ signal }) => getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>
+>;
+export type GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryError =
+  | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+  | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+  | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+  | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503;
+
+export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<
+  TData = Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+  TError =
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503,
+>(
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<
+  TData = Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+  TError =
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503,
+>(
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+          TError,
+          Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<
+  TData = Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+  TError =
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503,
+>(
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Inventory Pnl Report
+ */
+
+export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<
+  TData = Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+  TError =
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet401
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet422
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet500
+    | GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet503,
+>(
+  params: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * CSV export of movements matching the filters (un-paginated up to 100k rows).
+ * @summary Export Inventory Movements Csv
+ */
+export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet = (
+  params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<unknown>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryKey = (
+  params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+    >,
+    TError =
+      | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+      | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+      | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+      | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503,
+  >(
+    params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryKey(params);
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+      >
+    > = ({ signal }) =>
+      exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet(params, signal);
+
+    return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+    >
+  >;
+export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryError =
+  | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+  | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+  | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+  | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503;
+
+export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet<
+  TData = Awaited<
+    ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+  >,
+  TError =
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503,
+>(
+  params:
+    | undefined
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet<
+  TData = Awaited<
+    ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+  >,
+  TError =
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503,
+>(
+  params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet<
+  TData = Awaited<
+    ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+  >,
+  TError =
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503,
+>(
+  params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Export Inventory Movements Csv
+ */
+
+export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet<
+  TData = Awaited<
+    ReturnType<typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet>
+  >,
+  TError =
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet401
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet422
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet500
+    | ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503,
+>(
+  params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryOptions(
+      params,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List Platform Accounts

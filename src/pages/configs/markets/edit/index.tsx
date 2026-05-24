@@ -59,7 +59,7 @@ const EditMarket: FC = () => {
 
       const noneEmptyList = provisions.filter(
         (item) =>
-          (item.isActive || item.provisionId) &&
+          (item.status === 'ACTIVE' || item.provisionId) &&
           item.baseCurrency &&
           item.quoteCurrency &&
           typeof item.priority === 'number' &&
@@ -75,7 +75,7 @@ const EditMarket: FC = () => {
             quoteCurrency: item.quoteCurrency!,
             priority: item.priority!,
             strategy: item.strategy!,
-            isActive: item.isActive ?? true,
+            status: item.status ?? 'INACTIVE',
             coefficient: item.coefficient,
           };
 

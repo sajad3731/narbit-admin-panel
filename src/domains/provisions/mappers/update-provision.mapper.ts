@@ -2,6 +2,7 @@ import type {
   CurrencyType,
   CurrencyMeta,
   StrategyType,
+  ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   UpdateMarketProvisionRestInputDTOV1,
 } from 'src/api/generated/api';
@@ -15,7 +16,7 @@ export interface MappedUpdateProvisionInput {
   quoteCurrency: CurrencyType;
   priority: number;
   strategy: StrategyType;
-  isActive: boolean;
+  status: ProvisionStatusType;
   coefficient?: number | string | null;
 }
 
@@ -28,7 +29,7 @@ export const mapUpdateProvisionInput = (
   quote_currency_type: input.quoteCurrency,
   priority: input.priority,
   strategy_type: input.strategy,
-  status_type: input.isActive ? 'ACTIVE' : 'INACTIVE',
+  status_type: input.status,
   coefficient: input.coefficient,
 });
 
@@ -41,7 +42,7 @@ export interface MappedUpdateProvision {
   quoteCurrency: CurrencyType;
   priority: number;
   strategy: StrategyType;
-  isActive: boolean;
+  status: ProvisionStatusType;
   coefficient: string | null;
   isArchived: boolean;
   originId: string | null;
@@ -62,7 +63,7 @@ export const mapUpdateProvision = (
   quoteCurrency: provision.quote_currency_type as CurrencyType,
   priority: provision.priority,
   strategy: provision.strategy_type,
-  isActive: provision.status_type === 'ACTIVE',
+  status: provision.status_type,
   coefficient: provision.coefficient,
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,

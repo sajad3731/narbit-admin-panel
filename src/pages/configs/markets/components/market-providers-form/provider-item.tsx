@@ -24,7 +24,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
 
   const item = useWatch({ control, name: `provisions.${index}` });
 
-  const isActive = item?.isActive;
+  const isActive = item?.status === 'ACTIVE';
   const name = item?.name;
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -64,7 +64,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
             borderRadius={1}
           >
             <Field.Switch
-              name={`provisions.${index}.isActive`}
+              name={`provisions.${index}.status`}
               label={t(isActive ? 'active' : 'not-active')}
               slotProps={{
                 controlLabel: {
