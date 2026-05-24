@@ -68,6 +68,8 @@ const EditMarket: FC = () => {
           item.coefficient
       );
 
+      if (rest.status !== 'ACTIVE') return;
+
       await Promise.all(
         noneEmptyList.map((item) => {
           const sharedObject: MappedCreateProvisionInput = {
