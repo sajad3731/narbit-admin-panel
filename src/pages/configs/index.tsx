@@ -2,11 +2,12 @@ import type { TabsOwnProps } from '@mui/material';
 
 import { type FC, useState } from 'react';
 
-import { Box, Tab, Tabs, Stack, Paper, useTheme, Typography, useMediaQuery } from '@mui/material';
+import { Box, Tab, Tabs, Stack, useTheme, Typography, useMediaQuery } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import MarketsConfig from './markets';
+import MarketsConfigs from './markets';
+import KycLimitationConfigs from './kyc';
 
 // ------------------------------------------------------------ //
 
@@ -30,12 +31,12 @@ const Configs: FC = () => {
   const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
 
   const tabs: Record<TABS_TYPE, FC> = {
-    GENERAL: MarketsConfig,
-    MARKETS: MarketsConfig,
-    DEPOSIT_WITHDRAW: MarketsConfig,
-    KYC: MarketsConfig,
-    TRADES: MarketsConfig,
-    NETWORK_CRYPTOCURRENCIES: MarketsConfig,
+    GENERAL: MarketsConfigs,
+    MARKETS: MarketsConfigs,
+    DEPOSIT_WITHDRAW: MarketsConfigs,
+    KYC: KycLimitationConfigs,
+    TRADES: MarketsConfigs,
+    NETWORK_CRYPTOCURRENCIES: MarketsConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -59,9 +60,7 @@ const Configs: FC = () => {
           <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
         </Tabs>
       </Box>
-      <Paper>
-        <TabContent />
-      </Paper>
+      <TabContent />
     </Stack>
   );
 };

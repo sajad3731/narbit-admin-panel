@@ -93,14 +93,6 @@ export interface AccountOutputDTOV1 {
   readonly currency_meta: CurrencyMeta | null;
 }
 
-export type ActivationStatusTypeInput =
-  (typeof ActivationStatusTypeInput)[keyof typeof ActivationStatusTypeInput];
-
-export const ActivationStatusTypeInput = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-} as const;
-
 /**
  * File purpose type enumeration.
  */
@@ -385,6 +377,11 @@ export interface BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch {
   file?: Blob | null;
 }
 
+export interface BodyUploadContentFileApiV1AdminContentFilesPost {
+  file: Blob;
+  alt_text?: string | null;
+}
+
 /**
  * High-level grouping users / admins use to filter their notification feed.
  */
@@ -399,6 +396,89 @@ export const CategoryType = {
   OPS: 'OPS',
 } as const;
 
+export interface CoinArticleOutputDTOV1 {
+  coin_article_uuid: string;
+  title: string;
+  body_html: string;
+  cover_file_uuid: string | null;
+  reading_time_minutes: number;
+  display_order: number;
+  view_count: number;
+  is_published: boolean;
+  currency_type: string | null;
+  coin_category_uuid: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface CoinCategoryMembershipOutputDTOV1 {
+  coin_category_membership_uuid: string;
+  coin_category_uuid: string;
+  currency_type: string;
+  display_order: number;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface CoinCategoryMembershipListOutputDTOV1 {
+  items: CoinCategoryMembershipOutputDTOV1[];
+}
+
+export interface CoinCategoryOutputDTOV1 {
+  coin_category_uuid: string;
+  slug: string;
+  name_fa: string;
+  name_en: string | null;
+  short_description: string | null;
+  long_description_html: string | null;
+  cover_file_uuid: string | null;
+  icon_file_uuid: string | null;
+  display_order: number;
+  is_published: boolean;
+  is_featured: boolean;
+  seo_title: string | null;
+  seo_description: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface CoinDescriptionOutputDTOV1 {
+  coin_description_uuid: string;
+  currency_type: string;
+  short_intro: string | null;
+  long_description_html: string;
+  is_published: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface CoinFaqOutputDTOV1 {
+  coin_faq_uuid: string;
+  question: string;
+  answer: string;
+  display_order: number;
+  is_published: boolean;
+  currency_type: string | null;
+  coin_category_uuid: string | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
 /**
  * Target device for a UI element.
  */
@@ -408,6 +488,21 @@ export const ColorType = {
   DARK: 'DARK',
   LIGHT: 'LIGHT',
 } as const;
+
+export interface ContentFileOutputDTOV1 {
+  content_file_uuid: string;
+  file_name: string;
+  path: string;
+  url?: string | null;
+  alt_text: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
 
 export interface CreateAccountRestInputDTOV1 {
   user_uuid: string;
@@ -434,7 +529,7 @@ export interface CreateAppPushConfigRestInputDTOV1 {
   android_channel_id?: string | null;
   sound?: string | null;
   priority?: string;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface CreateBankAccountRestInputDTOV1 {
@@ -443,11 +538,58 @@ export interface CreateBankAccountRestInputDTOV1 {
   sheba_number?: string | null;
 }
 
+export interface CreateCoinArticleRestInputDTOV1 {
+  title: string;
+  body_html: string;
+  cover_file_uuid?: string | null;
+  reading_time_minutes?: number;
+  display_order?: number;
+  is_published?: boolean;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+}
+
+export interface CreateCoinCategoryMembershipRestInputDTOV1 {
+  currency_type: string;
+  display_order?: number;
+}
+
+export interface CreateCoinCategoryRestInputDTOV1 {
+  slug: string;
+  name_fa: string;
+  name_en?: string | null;
+  short_description?: string | null;
+  long_description_html?: string | null;
+  cover_file_uuid?: string | null;
+  icon_file_uuid?: string | null;
+  display_order?: number;
+  is_published?: boolean;
+  is_featured?: boolean;
+  seo_title?: string | null;
+  seo_description?: string | null;
+}
+
+export interface CreateCoinDescriptionRestInputDTOV1 {
+  currency_type: string;
+  short_intro?: string | null;
+  long_description_html: string;
+  is_published?: boolean;
+}
+
+export interface CreateCoinFaqRestInputDTOV1 {
+  question: string;
+  answer: string;
+  display_order?: number;
+  is_published?: boolean;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+}
+
 export interface CreateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface CreateFeatureRestInputDTOV1 {
@@ -458,9 +600,32 @@ export interface CreateFeatureRestInputDTOV1 {
   parent_uuid?: string | null;
 }
 
+/**
+ * How fiat moves between platform and user accounts.
+ */
+export type TransferMethodType = (typeof TransferMethodType)[keyof typeof TransferMethodType];
+
+export const TransferMethodType = {
+  INSTANT: 'INSTANT',
+  ACCOUNT_TO_ACCOUNT: 'ACCOUNT_TO_ACCOUNT',
+  CARD_TO_CARD: 'CARD_TO_CARD',
+  MANUAL: 'MANUAL',
+} as const;
+
+/**
+ * Activation status type enumeration.
+ */
+export type NarbitDomainLibModelsTypesAuthTypesActivationStatusType =
+  (typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType)[keyof typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType];
+
+export const NarbitDomainLibModelsTypesAuthTypesActivationStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
 export interface CreateFiatConfigRestInputDTOV1 {
-  currency_type: string;
-  transfer_method_type: string;
+  currency_type: CurrencyType;
+  transfer_method_type: TransferMethodType;
   minimum_deposit_amount: number | string;
   deposit_fee_percent: number | string;
   minimum_deposit_fee_amount: number | string;
@@ -469,8 +634,8 @@ export interface CreateFiatConfigRestInputDTOV1 {
   withdraw_fee_percent: number | string;
   minimum_withdraw_fee_amount: number | string;
   maximum_withdraw_fee_amount: number | string;
-  withdraw_status_type?: string;
-  deposit_status_type?: string;
+  withdraw_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface CreateFileOutputDTOV1 {
@@ -583,7 +748,7 @@ export const NotificationType = {
 
 export interface CreateNotificationConfigRestInputDTOV1 {
   notification_type: NotificationType;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -682,9 +847,15 @@ export const SMSType = {
 
 export interface CreateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name?: string | null;
   message?: string | null;
+}
+
+export interface CreateSiteContentRestInputDTOV1 {
+  content_key: string;
+  body_html: string;
+  is_published?: boolean;
 }
 
 /**
@@ -722,7 +893,7 @@ export interface CreateWebPushConfigRestInputDTOV1 {
   badge_url?: string | null;
   click_url?: string | null;
   tag?: string | null;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface CreditAccountRestInputDTOV1 {
@@ -808,8 +979,8 @@ export interface FeatureOutputDTOV1 {
 
 export interface FiatConfigOutputDTOV1 {
   fiat_config_uuid: string;
-  currency_type: string;
-  transfer_method_type: string;
+  currency_type: CurrencyType;
+  transfer_method_type: TransferMethodType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_amount: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
@@ -826,8 +997,8 @@ export interface FiatConfigOutputDTOV1 {
   minimum_withdraw_fee_amount: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   maximum_withdraw_fee_amount: string;
-  withdraw_status_type: string;
-  deposit_status_type: string;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -1027,17 +1198,6 @@ export const VerificationStatusType = {
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
   VERIFIED: 'VERIFIED',
-} as const;
-
-/**
- * Activation status type enumeration.
- */
-export type NarbitDomainLibModelsTypesAuthTypesActivationStatusType =
-  (typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType)[keyof typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType];
-
-export const NarbitDomainLibModelsTypesAuthTypesActivationStatusType = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
 } as const;
 
 export interface GetUserOutputDTOV1 {
@@ -1716,6 +1876,15 @@ export interface RejectFiatDepositRestInputDTOV1 {
   admin_note?: string | null;
 }
 
+export interface ReorderItemRestInputDTOV1 {
+  membership_uuid: string;
+  display_order: number;
+}
+
+export interface ReorderCoinCategoryMembershipsRestInputDTOV1 {
+  items: ReorderItemRestInputDTOV1[];
+}
+
 export type RestrictionReasonType =
   (typeof RestrictionReasonType)[keyof typeof RestrictionReasonType];
 
@@ -1757,6 +1926,41 @@ export interface SearchBankAccountsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchCoinArticlesOutputDTOV1 {
+  items: CoinArticleOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchCoinCategoriesOutputDTOV1 {
+  items: CoinCategoryOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchCoinDescriptionsOutputDTOV1 {
+  items: CoinDescriptionOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchCoinFaqsOutputDTOV1 {
+  items: CoinFaqOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface SearchContentFilesOutputDTOV1 {
+  items: ContentFileOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface SearchFeaturesOutputDTOV1 {
   items: FeatureDTO[];
   total: number;
@@ -1772,9 +1976,15 @@ export const SearchFeaturesSortColumnsType = {
 export interface SearchFiatConfigsOutputDTOV1 {
   items: FiatConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchFiatConfigsSortColumnsType =
+  (typeof SearchFiatConfigsSortColumnsType)[keyof typeof SearchFiatConfigsSortColumnsType];
+
+export const SearchFiatConfigsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchFiatDepositsOutputDTOV1 {
   items: FiatDepositOutputDTOV1[];
@@ -1916,6 +2126,25 @@ export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SiteContentOutputDTOV1 {
+  site_content_uuid: string;
+  content_key: string;
+  body_html: string;
+  is_published: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+export interface SearchSiteContentsOutputDTOV1 {
+  items: SiteContentOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface UIComponentConfigOutputDTOV1 {
   ui_component_config_uuid: string;
   ui_component_type: UIComponentType;
@@ -2038,14 +2267,63 @@ export interface UpdateAppPushConfigRestInputDTOV1 {
   android_channel_id?: string | null;
   sound?: string | null;
   priority?: string;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
+}
+
+export interface UpdateCoinArticleRestInputDTOV1 {
+  title?: string | null;
+  body_html?: string | null;
+  cover_file_uuid?: string | null;
+  reading_time_minutes?: number | null;
+  display_order?: number | null;
+  is_published?: boolean | null;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+}
+
+export interface UpdateCoinCategoryMembershipRestInputDTOV1 {
+  display_order: number;
+}
+
+export interface UpdateCoinCategoryRestInputDTOV1 {
+  slug?: string | null;
+  name_fa?: string | null;
+  name_en?: string | null;
+  short_description?: string | null;
+  long_description_html?: string | null;
+  cover_file_uuid?: string | null;
+  icon_file_uuid?: string | null;
+  display_order?: number | null;
+  is_published?: boolean | null;
+  is_featured?: boolean | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+}
+
+export interface UpdateCoinDescriptionRestInputDTOV1 {
+  short_intro?: string | null;
+  long_description_html?: string | null;
+  is_published?: boolean | null;
+}
+
+export interface UpdateCoinFaqRestInputDTOV1 {
+  question?: string | null;
+  answer?: string | null;
+  display_order?: number | null;
+  is_published?: boolean | null;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+}
+
+export interface UpdateContentFileRestInputDTOV1 {
+  alt_text?: string | null;
 }
 
 export interface UpdateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface UpdateFeatureRestInputDTOV1 {
@@ -2065,8 +2343,8 @@ export interface UpdateFiatConfigRestInputDTOV1 {
   withdraw_fee_percent: number | string;
   minimum_withdraw_fee_amount: number | string;
   maximum_withdraw_fee_amount: number | string;
-  withdraw_status_type: string;
-  deposit_status_type: string;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface UpdateKYCLimitationConfigRestInputDTOV1 {
@@ -2076,10 +2354,10 @@ export interface UpdateKYCLimitationConfigRestInputDTOV1 {
   crypto_maximum_deposit_amount_24h_irr: number | string;
   crypto_maximum_withdraw_amount_24h_irr: number | string;
   crypto_maximum_automatic_withdraw_amount_24h_irr: number | string;
-  fiat_deposit_status_type: ActivationStatusTypeInput;
-  fiat_withdraw_status_type: ActivationStatusTypeInput;
-  crypto_deposit_status_type: ActivationStatusTypeInput;
-  crypto_withdraw_status_type: ActivationStatusTypeInput;
+  fiat_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  fiat_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  crypto_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
+  crypto_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
 }
 
 export interface UpdateMarketProvisionRestInputDTOV1 {
@@ -2093,7 +2371,7 @@ export interface UpdateMarketProvisionRestInputDTOV1 {
 }
 
 export interface UpdateNotificationConfigRestInputDTOV1 {
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -2150,9 +2428,21 @@ export interface UpdatePriceProviderRestInputDTOV1 {
 
 export interface UpdateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name?: string | null;
   message?: string | null;
+}
+
+/**
+ * Update DTO for SiteContent — content_key is intentionally absent.
+
+If a client sends ``content_key`` in the body, it must be rejected by the
+logic layer with ``SiteContentKeyImmutableError``. To detect that, the
+service layer inspects the raw request payload.
+ */
+export interface UpdateSiteContentRestInputDTOV1 {
+  body_html?: string | null;
+  is_published?: boolean | null;
 }
 
 export interface UpdateUIComponentConfigRestInputDTOV1 {
@@ -2167,7 +2457,7 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   badge_url?: string | null;
   click_url?: string | null;
   tag?: string | null;
-  status_type: ActivationStatusTypeInput;
+  status_type: SrcModelsTypesEnumsActivationStatusType;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -2869,9 +3159,13 @@ export type SearchFiatConfigsApiV1AdminFiatConfigsGetParams = {
    * @maximum 100
    */
   page_size?: number;
-  currency_type?: string | null;
-  transfer_method_type?: string | null;
+  currency_type?: CurrencyType | null;
+  transfer_method_type?: TransferMethodType | null;
+  deposit_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  withdraw_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
   include_archived?: boolean;
+  sort_column?: SearchFiatConfigsSortColumnsType;
+  sort_order?: SortOrderType;
 };
 
 /**
@@ -8976,7 +9270,7 @@ export type SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams = {
    */
   page_size?: number;
   notification_type?: NotificationType[] | null;
-  status_type?: ActivationStatusTypeInput[] | null;
+  status_type?: SrcModelsTypesEnumsActivationStatusType[] | null;
   include_archived?: boolean;
 };
 
@@ -15651,6 +15945,6957 @@ export type AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminUploadStorageOnlyApiV1AdminStorageUploadsPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost409Detail;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UploadContentFileApiV1AdminContentFilesPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadContentFileApiV1AdminContentFilesPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadContentFileApiV1AdminContentFilesPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadContentFileApiV1AdminContentFilesPost503Detail;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  mime_type?: string | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet409Detail;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListContentFilesApiV1AdminContentFilesGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListContentFilesApiV1AdminContentFilesGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListContentFilesApiV1AdminContentFilesGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListContentFilesApiV1AdminContentFilesGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet409Detail;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetContentFileApiV1AdminContentFilesFileUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetContentFileApiV1AdminContentFilesFileUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch409Detail;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateContentFileApiV1AdminContentFilesFileUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409Detail;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409Detail;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost409Detail;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost503Detail;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  /**
+   * Free-text search over name_fa/name_en/slug
+   */
+  q?: string | null;
+  is_published?: boolean | null;
+  is_featured?: boolean | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet409Detail;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409Detail;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409Detail;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409Detail;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409Detail;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409Detail;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409Detail;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail;
+};
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409Detail;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409Detail;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409Detail;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409Detail;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409Detail;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost409Detail;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinArticleApiV1AdminContentArticlesPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinArticleApiV1AdminContentArticlesPost503Detail;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  q?: string | null;
+  /**
+   * 'global' | 'coin' | 'category'
+   */
+  scope_type?: string | null;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+  is_published?: boolean | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet409Detail;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinArticlesApiV1AdminContentArticlesGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinArticlesApiV1AdminContentArticlesGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409Detail;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409Detail;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409Detail;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409Detail;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost409Detail;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinFaqApiV1AdminContentFaqsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinFaqApiV1AdminContentFaqsPost503Detail;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  q?: string | null;
+  scope_type?: string | null;
+  currency_type?: string | null;
+  coin_category_uuid?: string | null;
+  is_published?: boolean | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet409Detail;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinFaqsApiV1AdminContentFaqsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinFaqsApiV1AdminContentFaqsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409Detail;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409Detail;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409Detail;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409Detail;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost409Detail;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost503Detail;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  q?: string | null;
+  currency_type?: string | null;
+  is_published?: boolean | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409Detail;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409Detail;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409Detail;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409Detail;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422 =
+  {
+    /** Error code identifier */
+    error?: string;
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422DetailItem[];
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503 =
+  {
+    /** Error code identifier */
+    error?: string;
+    /** Detailed error information */
+    detail?: GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503Detail;
+  };
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Argument that was invalid */
+    argument?: string;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+    /** Type of resource that was not found */
+    resource_type?: string;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409Detail;
+};
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422DetailItem =
+  {
+    /** Field name that failed validation */
+    field?: string;
+    /** Validation error message */
+    message?: string;
+    /** Invalid value that caused the error */
+    value?: string;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503Detail =
+  {
+    /** Error code identifier */
+    code: string;
+    /** Error message in English */
+    message_en: string;
+    /** Error message in Persian */
+    message_fa: string;
+    /** HTTP status code */
+    http_status: number;
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost409Detail;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateSiteContentApiV1AdminContentSitePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateSiteContentApiV1AdminContentSitePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateSiteContentApiV1AdminContentSitePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateSiteContentApiV1AdminContentSitePost503Detail;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGetParams = {
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  page_size?: number;
+  q?: string | null;
+  is_published?: boolean | null;
+  include_deleted?: boolean;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet409Detail;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ListSiteContentsApiV1AdminContentSiteGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ListSiteContentsApiV1AdminContentSiteGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ListSiteContentsApiV1AdminContentSiteGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409Detail;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409Detail;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409Detail;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409Detail;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409Detail;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503Detail;
 };
 
 /**
@@ -36194,6 +43439,6922 @@ export const useAdminUploadStorageOnlyApiV1AdminStorageUploadsPost = <
 > => {
   return useMutation(
     getAdminUploadStorageOnlyApiV1AdminStorageUploadsPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Upload Content File
+ */
+export const uploadContentFileApiV1AdminContentFilesPost = (
+  bodyUploadContentFileApiV1AdminContentFilesPost: BodyUploadContentFileApiV1AdminContentFilesPost,
+  signal?: AbortSignal
+) => {
+  const formData = new FormData();
+  formData.append(`file`, bodyUploadContentFileApiV1AdminContentFilesPost.file);
+  if (
+    bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined &&
+    bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== null
+  ) {
+    formData.append(`alt_text`, bodyUploadContentFileApiV1AdminContentFilesPost.alt_text);
+  }
+
+  return axiosInstance<ContentFileOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    method: 'POST',
+    data: formData,
+    signal,
+  });
+};
+
+export const getUploadContentFileApiV1AdminContentFilesPostMutationOptions = <
+  TError =
+    | UploadContentFileApiV1AdminContentFilesPost400
+    | UploadContentFileApiV1AdminContentFilesPost401
+    | UploadContentFileApiV1AdminContentFilesPost404
+    | UploadContentFileApiV1AdminContentFilesPost409
+    | UploadContentFileApiV1AdminContentFilesPost422
+    | UploadContentFileApiV1AdminContentFilesPost500
+    | UploadContentFileApiV1AdminContentFilesPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>,
+    TError,
+    { data: BodyUploadContentFileApiV1AdminContentFilesPost },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>,
+  TError,
+  { data: BodyUploadContentFileApiV1AdminContentFilesPost },
+  TContext
+> => {
+  const mutationKey = ['uploadContentFileApiV1AdminContentFilesPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>,
+    { data: BodyUploadContentFileApiV1AdminContentFilesPost }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return uploadContentFileApiV1AdminContentFilesPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadContentFileApiV1AdminContentFilesPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>
+>;
+export type UploadContentFileApiV1AdminContentFilesPostMutationBody =
+  BodyUploadContentFileApiV1AdminContentFilesPost;
+export type UploadContentFileApiV1AdminContentFilesPostMutationError =
+  | UploadContentFileApiV1AdminContentFilesPost400
+  | UploadContentFileApiV1AdminContentFilesPost401
+  | UploadContentFileApiV1AdminContentFilesPost404
+  | UploadContentFileApiV1AdminContentFilesPost409
+  | UploadContentFileApiV1AdminContentFilesPost422
+  | UploadContentFileApiV1AdminContentFilesPost500
+  | UploadContentFileApiV1AdminContentFilesPost503;
+
+/**
+ * @summary Upload Content File
+ */
+export const useUploadContentFileApiV1AdminContentFilesPost = <
+  TError =
+    | UploadContentFileApiV1AdminContentFilesPost400
+    | UploadContentFileApiV1AdminContentFilesPost401
+    | UploadContentFileApiV1AdminContentFilesPost404
+    | UploadContentFileApiV1AdminContentFilesPost409
+    | UploadContentFileApiV1AdminContentFilesPost422
+    | UploadContentFileApiV1AdminContentFilesPost500
+    | UploadContentFileApiV1AdminContentFilesPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>,
+      TError,
+      { data: BodyUploadContentFileApiV1AdminContentFilesPost },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof uploadContentFileApiV1AdminContentFilesPost>>,
+  TError,
+  { data: BodyUploadContentFileApiV1AdminContentFilesPost },
+  TContext
+> => {
+  return useMutation(
+    getUploadContentFileApiV1AdminContentFilesPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Content Files
+ */
+export const listContentFilesApiV1AdminContentFilesGet = (
+  params?: ListContentFilesApiV1AdminContentFilesGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchContentFilesOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListContentFilesApiV1AdminContentFilesGetQueryKey = (
+  params?: ListContentFilesApiV1AdminContentFilesGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListContentFilesApiV1AdminContentFilesGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+  TError =
+    | ListContentFilesApiV1AdminContentFilesGet400
+    | ListContentFilesApiV1AdminContentFilesGet401
+    | ListContentFilesApiV1AdminContentFilesGet404
+    | ListContentFilesApiV1AdminContentFilesGet409
+    | ListContentFilesApiV1AdminContentFilesGet422
+    | ListContentFilesApiV1AdminContentFilesGet500
+    | ListContentFilesApiV1AdminContentFilesGet503,
+>(
+  params?: ListContentFilesApiV1AdminContentFilesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListContentFilesApiV1AdminContentFilesGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+  > = ({ signal }) => listContentFilesApiV1AdminContentFilesGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListContentFilesApiV1AdminContentFilesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+>;
+export type ListContentFilesApiV1AdminContentFilesGetQueryError =
+  | ListContentFilesApiV1AdminContentFilesGet400
+  | ListContentFilesApiV1AdminContentFilesGet401
+  | ListContentFilesApiV1AdminContentFilesGet404
+  | ListContentFilesApiV1AdminContentFilesGet409
+  | ListContentFilesApiV1AdminContentFilesGet422
+  | ListContentFilesApiV1AdminContentFilesGet500
+  | ListContentFilesApiV1AdminContentFilesGet503;
+
+export function useListContentFilesApiV1AdminContentFilesGet<
+  TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+  TError =
+    | ListContentFilesApiV1AdminContentFilesGet400
+    | ListContentFilesApiV1AdminContentFilesGet401
+    | ListContentFilesApiV1AdminContentFilesGet404
+    | ListContentFilesApiV1AdminContentFilesGet409
+    | ListContentFilesApiV1AdminContentFilesGet422
+    | ListContentFilesApiV1AdminContentFilesGet500
+    | ListContentFilesApiV1AdminContentFilesGet503,
+>(
+  params: undefined | ListContentFilesApiV1AdminContentFilesGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListContentFilesApiV1AdminContentFilesGet<
+  TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+  TError =
+    | ListContentFilesApiV1AdminContentFilesGet400
+    | ListContentFilesApiV1AdminContentFilesGet401
+    | ListContentFilesApiV1AdminContentFilesGet404
+    | ListContentFilesApiV1AdminContentFilesGet409
+    | ListContentFilesApiV1AdminContentFilesGet422
+    | ListContentFilesApiV1AdminContentFilesGet500
+    | ListContentFilesApiV1AdminContentFilesGet503,
+>(
+  params?: ListContentFilesApiV1AdminContentFilesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListContentFilesApiV1AdminContentFilesGet<
+  TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+  TError =
+    | ListContentFilesApiV1AdminContentFilesGet400
+    | ListContentFilesApiV1AdminContentFilesGet401
+    | ListContentFilesApiV1AdminContentFilesGet404
+    | ListContentFilesApiV1AdminContentFilesGet409
+    | ListContentFilesApiV1AdminContentFilesGet422
+    | ListContentFilesApiV1AdminContentFilesGet500
+    | ListContentFilesApiV1AdminContentFilesGet503,
+>(
+  params?: ListContentFilesApiV1AdminContentFilesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Content Files
+ */
+
+export function useListContentFilesApiV1AdminContentFilesGet<
+  TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+  TError =
+    | ListContentFilesApiV1AdminContentFilesGet400
+    | ListContentFilesApiV1AdminContentFilesGet401
+    | ListContentFilesApiV1AdminContentFilesGet404
+    | ListContentFilesApiV1AdminContentFilesGet409
+    | ListContentFilesApiV1AdminContentFilesGet422
+    | ListContentFilesApiV1AdminContentFilesGet500
+    | ListContentFilesApiV1AdminContentFilesGet503,
+>(
+  params?: ListContentFilesApiV1AdminContentFilesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListContentFilesApiV1AdminContentFilesGetQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Content File
+ */
+export const getContentFileApiV1AdminContentFilesFileUuidGet = (
+  fileUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<ContentFileOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey = (fileUuid: string) => {
+  return [`https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`] as const;
+};
+
+export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+  TError =
+    | GetContentFileApiV1AdminContentFilesFileUuidGet400
+    | GetContentFileApiV1AdminContentFilesFileUuidGet401
+    | GetContentFileApiV1AdminContentFilesFileUuidGet404
+    | GetContentFileApiV1AdminContentFilesFileUuidGet409
+    | GetContentFileApiV1AdminContentFilesFileUuidGet422
+    | GetContentFileApiV1AdminContentFilesFileUuidGet500
+    | GetContentFileApiV1AdminContentFilesFileUuidGet503,
+>(
+  fileUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey(fileUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>
+  > = ({ signal }) => getContentFileApiV1AdminContentFilesFileUuidGet(fileUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!fileUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetContentFileApiV1AdminContentFilesFileUuidGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>
+>;
+export type GetContentFileApiV1AdminContentFilesFileUuidGetQueryError =
+  | GetContentFileApiV1AdminContentFilesFileUuidGet400
+  | GetContentFileApiV1AdminContentFilesFileUuidGet401
+  | GetContentFileApiV1AdminContentFilesFileUuidGet404
+  | GetContentFileApiV1AdminContentFilesFileUuidGet409
+  | GetContentFileApiV1AdminContentFilesFileUuidGet422
+  | GetContentFileApiV1AdminContentFilesFileUuidGet500
+  | GetContentFileApiV1AdminContentFilesFileUuidGet503;
+
+export function useGetContentFileApiV1AdminContentFilesFileUuidGet<
+  TData = Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+  TError =
+    | GetContentFileApiV1AdminContentFilesFileUuidGet400
+    | GetContentFileApiV1AdminContentFilesFileUuidGet401
+    | GetContentFileApiV1AdminContentFilesFileUuidGet404
+    | GetContentFileApiV1AdminContentFilesFileUuidGet409
+    | GetContentFileApiV1AdminContentFilesFileUuidGet422
+    | GetContentFileApiV1AdminContentFilesFileUuidGet500
+    | GetContentFileApiV1AdminContentFilesFileUuidGet503,
+>(
+  fileUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetContentFileApiV1AdminContentFilesFileUuidGet<
+  TData = Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+  TError =
+    | GetContentFileApiV1AdminContentFilesFileUuidGet400
+    | GetContentFileApiV1AdminContentFilesFileUuidGet401
+    | GetContentFileApiV1AdminContentFilesFileUuidGet404
+    | GetContentFileApiV1AdminContentFilesFileUuidGet409
+    | GetContentFileApiV1AdminContentFilesFileUuidGet422
+    | GetContentFileApiV1AdminContentFilesFileUuidGet500
+    | GetContentFileApiV1AdminContentFilesFileUuidGet503,
+>(
+  fileUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetContentFileApiV1AdminContentFilesFileUuidGet<
+  TData = Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+  TError =
+    | GetContentFileApiV1AdminContentFilesFileUuidGet400
+    | GetContentFileApiV1AdminContentFilesFileUuidGet401
+    | GetContentFileApiV1AdminContentFilesFileUuidGet404
+    | GetContentFileApiV1AdminContentFilesFileUuidGet409
+    | GetContentFileApiV1AdminContentFilesFileUuidGet422
+    | GetContentFileApiV1AdminContentFilesFileUuidGet500
+    | GetContentFileApiV1AdminContentFilesFileUuidGet503,
+>(
+  fileUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Content File
+ */
+
+export function useGetContentFileApiV1AdminContentFilesFileUuidGet<
+  TData = Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+  TError =
+    | GetContentFileApiV1AdminContentFilesFileUuidGet400
+    | GetContentFileApiV1AdminContentFilesFileUuidGet401
+    | GetContentFileApiV1AdminContentFilesFileUuidGet404
+    | GetContentFileApiV1AdminContentFilesFileUuidGet409
+    | GetContentFileApiV1AdminContentFilesFileUuidGet422
+    | GetContentFileApiV1AdminContentFilesFileUuidGet500
+    | GetContentFileApiV1AdminContentFilesFileUuidGet503,
+>(
+  fileUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetContentFileApiV1AdminContentFilesFileUuidGetQueryOptions(
+    fileUuid,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Content File
+ */
+export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
+  fileUuid: string,
+  updateContentFileRestInputDTOV1: UpdateContentFileRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<ContentFileOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateContentFileRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateContentFileApiV1AdminContentFilesFileUuidPatchMutationOptions = <
+  TError =
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch400
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch401
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch404
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch409
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch422
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch500
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>,
+    TError,
+    { fileUuid: string; data: UpdateContentFileRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>,
+  TError,
+  { fileUuid: string; data: UpdateContentFileRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['updateContentFileApiV1AdminContentFilesFileUuidPatch'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>,
+    { fileUuid: string; data: UpdateContentFileRestInputDTOV1 }
+  > = (props) => {
+    const { fileUuid, data } = props ?? {};
+
+    return updateContentFileApiV1AdminContentFilesFileUuidPatch(fileUuid, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>
+>;
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatchMutationBody =
+  UpdateContentFileRestInputDTOV1;
+export type UpdateContentFileApiV1AdminContentFilesFileUuidPatchMutationError =
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch400
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch401
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch404
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch409
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch422
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch500
+  | UpdateContentFileApiV1AdminContentFilesFileUuidPatch503;
+
+/**
+ * @summary Update Content File
+ */
+export const useUpdateContentFileApiV1AdminContentFilesFileUuidPatch = <
+  TError =
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch400
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch401
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch404
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch409
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch422
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch500
+    | UpdateContentFileApiV1AdminContentFilesFileUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>,
+      TError,
+      { fileUuid: string; data: UpdateContentFileRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateContentFileApiV1AdminContentFilesFileUuidPatch>>,
+  TError,
+  { fileUuid: string; data: UpdateContentFileRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateContentFileApiV1AdminContentFilesFileUuidPatchMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Content File
+ */
+export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
+  fileUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteContentFileApiV1AdminContentFilesFileUuidDeleteMutationOptions = <
+  TError =
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>,
+    TError,
+    { fileUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>,
+  TError,
+  { fileUuid: string },
+  TContext
+> => {
+  const mutationKey = ['softDeleteContentFileApiV1AdminContentFilesFileUuidDelete'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>,
+    { fileUuid: string }
+  > = (props) => {
+    const { fileUuid } = props ?? {};
+
+    return softDeleteContentFileApiV1AdminContentFilesFileUuidDelete(fileUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>
+>;
+
+export type SoftDeleteContentFileApiV1AdminContentFilesFileUuidDeleteMutationError =
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500
+  | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503;
+
+/**
+ * @summary Soft Delete Content File
+ */
+export const useSoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete = <
+  TError =
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500
+    | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>,
+      TError,
+      { fileUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>,
+  TError,
+  { fileUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteContentFileApiV1AdminContentFilesFileUuidDeleteMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Restore Content File
+ */
+export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
+  fileUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<ContentFileOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreContentFileApiV1AdminContentFilesFileUuidRestorePostMutationOptions = <
+  TError =
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>,
+    TError,
+    { fileUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>,
+  TError,
+  { fileUuid: string },
+  TContext
+> => {
+  const mutationKey = ['restoreContentFileApiV1AdminContentFilesFileUuidRestorePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>,
+    { fileUuid: string }
+  > = (props) => {
+    const { fileUuid } = props ?? {};
+
+    return restoreContentFileApiV1AdminContentFilesFileUuidRestorePost(fileUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>
+>;
+
+export type RestoreContentFileApiV1AdminContentFilesFileUuidRestorePostMutationError =
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500
+  | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503;
+
+/**
+ * @summary Restore Content File
+ */
+export const useRestoreContentFileApiV1AdminContentFilesFileUuidRestorePost = <
+  TError =
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost400
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost401
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost404
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost409
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost422
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost500
+    | RestoreContentFileApiV1AdminContentFilesFileUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>,
+      TError,
+      { fileUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreContentFileApiV1AdminContentFilesFileUuidRestorePost>>,
+  TError,
+  { fileUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreContentFileApiV1AdminContentFilesFileUuidRestorePostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Coin Category
+ */
+export const createCoinCategoryApiV1AdminContentCategoriesPost = (
+  createCoinCategoryRestInputDTOV1: CreateCoinCategoryRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCoinCategoryRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateCoinCategoryApiV1AdminContentCategoriesPostMutationOptions = <
+  TError =
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost400
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost401
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost404
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost409
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost422
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost500
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>,
+    TError,
+    { data: CreateCoinCategoryRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>,
+  TError,
+  { data: CreateCoinCategoryRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['createCoinCategoryApiV1AdminContentCategoriesPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>,
+    { data: CreateCoinCategoryRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCoinCategoryApiV1AdminContentCategoriesPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCoinCategoryApiV1AdminContentCategoriesPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>
+>;
+export type CreateCoinCategoryApiV1AdminContentCategoriesPostMutationBody =
+  CreateCoinCategoryRestInputDTOV1;
+export type CreateCoinCategoryApiV1AdminContentCategoriesPostMutationError =
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost400
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost401
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost404
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost409
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost422
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost500
+  | CreateCoinCategoryApiV1AdminContentCategoriesPost503;
+
+/**
+ * @summary Create Coin Category
+ */
+export const useCreateCoinCategoryApiV1AdminContentCategoriesPost = <
+  TError =
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost400
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost401
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost404
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost409
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost422
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost500
+    | CreateCoinCategoryApiV1AdminContentCategoriesPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>,
+      TError,
+      { data: CreateCoinCategoryRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createCoinCategoryApiV1AdminContentCategoriesPost>>,
+  TError,
+  { data: CreateCoinCategoryRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getCreateCoinCategoryApiV1AdminContentCategoriesPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Coin Categories
+ */
+export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchCoinCategoriesOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+  TError =
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet503,
+>(
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+  > = ({ signal }) => listCoinCategoriesApiV1AdminContentCategoriesGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCoinCategoriesApiV1AdminContentCategoriesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+>;
+export type ListCoinCategoriesApiV1AdminContentCategoriesGetQueryError =
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+  | ListCoinCategoriesApiV1AdminContentCategoriesGet503;
+
+export function useListCoinCategoriesApiV1AdminContentCategoriesGet<
+  TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+  TError =
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet503,
+>(
+  params: undefined | ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinCategoriesApiV1AdminContentCategoriesGet<
+  TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+  TError =
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet503,
+>(
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinCategoriesApiV1AdminContentCategoriesGet<
+  TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+  TError =
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet503,
+>(
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Coin Categories
+ */
+
+export function useListCoinCategoriesApiV1AdminContentCategoriesGet<
+  TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+  TError =
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet400
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet401
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet404
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet409
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet422
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet500
+    | ListCoinCategoriesApiV1AdminContentCategoriesGet503,
+>(
+  params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Coin Category
+ */
+export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
+  categoryUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKey = (
+  categoryUuid: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+  ] as const;
+};
+
+export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+  TError =
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKey(categoryUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>
+  > = ({ signal }) =>
+    getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet(categoryUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!categoryUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>
+>;
+export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryError =
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+  | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503;
+
+export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+  TError =
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503,
+>(
+  categoryUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+  TError =
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+  TError =
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Category
+ */
+
+export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+  TError =
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet400
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet401
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet404
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet409
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet422
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet500
+    | GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryOptions(
+    categoryUuid,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Coin Category
+ */
+export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
+  categoryUuid: string,
+  updateCoinCategoryRestInputDTOV1: UpdateCoinCategoryRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCoinCategoryRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatchMutationOptions = <
+  TError =
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>,
+    TError,
+    { categoryUuid: string; data: UpdateCoinCategoryRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>,
+  TError,
+  { categoryUuid: string; data: UpdateCoinCategoryRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>,
+    { categoryUuid: string; data: UpdateCoinCategoryRestInputDTOV1 }
+  > = (props) => {
+    const { categoryUuid, data } = props ?? {};
+
+    return updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch(categoryUuid, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatchMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>
+  >;
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatchMutationBody =
+  UpdateCoinCategoryRestInputDTOV1;
+export type UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatchMutationError =
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500
+  | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503;
+
+/**
+ * @summary Update Coin Category
+ */
+export const useUpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = <
+  TError =
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch400
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch401
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch404
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch409
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch422
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch500
+    | UpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>,
+      TError,
+      { categoryUuid: string; data: UpdateCoinCategoryRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch>>,
+  TError,
+  { categoryUuid: string; data: UpdateCoinCategoryRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatchMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Coin Category
+ */
+export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete = (
+  categoryUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDeleteMutationOptions =
+  <
+    TError =
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500
+      | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>
+      >,
+      TError,
+      { categoryUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>>,
+    TError,
+    { categoryUuid: string },
+    TContext
+  > => {
+    const mutationKey = ['softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>
+      >,
+      { categoryUuid: string }
+    > = (props) => {
+      const { categoryUuid } = props ?? {};
+
+      return softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete(categoryUuid);
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDeleteMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>>
+  >;
+
+export type SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDeleteMutationError =
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500
+  | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503;
+
+/**
+ * @summary Soft Delete Coin Category
+ */
+export const useSoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete = <
+  TError =
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete400
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete401
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete404
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete409
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete422
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete500
+    | SoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>
+      >,
+      TError,
+      { categoryUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete>>,
+  TError,
+  { categoryUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDeleteMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Get Coin Category By Slug
+ */
+export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
+  slug: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryKey = (
+  slug: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`,
+  ] as const;
+};
+
+export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+  TError =
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryKey(slug);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>
+  > = ({ signal }) => getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet(slug, signal);
+
+  return { queryKey, queryFn, enabled: !!slug, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>
+>;
+export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryError =
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+  | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503;
+
+export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+  TError =
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503,
+>(
+  slug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+  TError =
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+  TError =
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Category By Slug
+ */
+
+export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet<
+  TData = Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+  TError =
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet400
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet401
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet404
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet409
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet422
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet500
+    | GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet503,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryOptions(
+    slug,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Restore Coin Category
+ */
+export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost = (
+  categoryUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePostMutationOptions =
+  <
+    TError =
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500
+      | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>
+      >,
+      TError,
+      { categoryUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>
+    >,
+    TError,
+    { categoryUuid: string },
+    TContext
+  > => {
+    const mutationKey = ['restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>
+      >,
+      { categoryUuid: string }
+    > = (props) => {
+      const { categoryUuid } = props ?? {};
+
+      return restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost(categoryUuid);
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>
+    >
+  >;
+
+export type RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePostMutationError =
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500
+  | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503;
+
+/**
+ * @summary Restore Coin Category
+ */
+export const useRestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost = <
+  TError =
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost400
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost401
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost404
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost409
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost422
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost500
+    | RestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>
+      >,
+      TError,
+      { categoryUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost>>,
+  TError,
+  { categoryUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePostMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Coin Category Membership
+ */
+export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost = (
+  categoryUuid: string,
+  createCoinCategoryMembershipRestInputDTOV1: CreateCoinCategoryMembershipRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCoinCategoryMembershipRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPostMutationOptions =
+  <
+    TError =
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+        >
+      >,
+      TError,
+      { categoryUuid: string; data: CreateCoinCategoryMembershipRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+      >
+    >,
+    TError,
+    { categoryUuid: string; data: CreateCoinCategoryMembershipRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = [
+      'createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+        >
+      >,
+      { categoryUuid: string; data: CreateCoinCategoryMembershipRestInputDTOV1 }
+    > = (props) => {
+      const { categoryUuid, data } = props ?? {};
+
+      return createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost(
+        categoryUuid,
+        data
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+      >
+    >
+  >;
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPostMutationBody =
+  CreateCoinCategoryMembershipRestInputDTOV1;
+export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPostMutationError =
+
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500
+    | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503;
+
+/**
+ * @summary Create Coin Category Membership
+ */
+export const useCreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost =
+  <
+    TError =
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost400
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost401
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost404
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost409
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost422
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost500
+      | CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost503,
+    TContext = unknown,
+  >(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+          >
+        >,
+        TError,
+        { categoryUuid: string; data: CreateCoinCategoryMembershipRestInputDTOV1 },
+        TContext
+      >;
+    },
+    queryClient?: QueryClient
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+      >
+    >,
+    TError,
+    { categoryUuid: string; data: CreateCoinCategoryMembershipRestInputDTOV1 },
+    TContext
+  > => {
+    return useMutation(
+      getCreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPostMutationOptions(
+        options
+      ),
+      queryClient
+    );
+  };
+
+/**
+ * @summary List Coin Category Memberships
+ */
+export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet = (
+  categoryUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryMembershipListOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey =
+  (categoryUuid: string) => {
+    return [
+      `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+    ] as const;
+  };
+
+export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+      >
+    >,
+    TError =
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+      | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503,
+  >(
+    categoryUuid: string,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey(
+        categoryUuid
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+        >
+      >
+    > = ({ signal }) =>
+      listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet(
+        categoryUuid,
+        signal
+      );
+
+    return { queryKey, queryFn, enabled: !!categoryUuid, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+        >
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+      >
+    >
+  >;
+export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryError =
+
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503;
+
+export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<
+  TData = Awaited<
+    ReturnType<
+      typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+    >
+  >,
+  TError =
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503,
+>(
+  categoryUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<
+  TData = Awaited<
+    ReturnType<
+      typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+    >
+  >,
+  TError =
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<
+  TData = Awaited<
+    ReturnType<
+      typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+    >
+  >,
+  TError =
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Coin Category Memberships
+ */
+
+export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<
+  TData = Awaited<
+    ReturnType<
+      typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+    >
+  >,
+  TError =
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500
+    | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503,
+>(
+  categoryUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions(
+      categoryUuid,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Soft Delete Coin Category Membership
+ */
+export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete =
+  (categoryUuid: string, membershipUuid: string, signal?: AbortSignal) => {
+    return axiosInstance<void>({
+      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`,
+      method: 'DELETE',
+      signal,
+    });
+  };
+
+export const getSoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDeleteMutationOptions =
+  <
+    TError =
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+        >
+      >,
+      TError,
+      { categoryUuid: string; membershipUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+      >
+    >,
+    TError,
+    { categoryUuid: string; membershipUuid: string },
+    TContext
+  > => {
+    const mutationKey = [
+      'softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+        >
+      >,
+      { categoryUuid: string; membershipUuid: string }
+    > = (props) => {
+      const { categoryUuid, membershipUuid } = props ?? {};
+
+      return softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete(
+        categoryUuid,
+        membershipUuid
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDeleteMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+      >
+    >
+  >;
+
+export type SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDeleteMutationError =
+
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500
+    | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503;
+
+/**
+ * @summary Soft Delete Coin Category Membership
+ */
+export const useSoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete =
+  <
+    TError =
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete400
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete401
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete404
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete409
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete422
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete500
+      | SoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete503,
+    TContext = unknown,
+  >(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+          >
+        >,
+        TError,
+        { categoryUuid: string; membershipUuid: string },
+        TContext
+      >;
+    },
+    queryClient?: QueryClient
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+      >
+    >,
+    TError,
+    { categoryUuid: string; membershipUuid: string },
+    TContext
+  > => {
+    return useMutation(
+      getSoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDeleteMutationOptions(
+        options
+      ),
+      queryClient
+    );
+  };
+
+/**
+ * @summary Restore Coin Category Membership
+ */
+export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost =
+  (categoryUuid: string, membershipUuid: string, signal?: AbortSignal) => {
+    return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
+      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`,
+      method: 'POST',
+      signal,
+    });
+  };
+
+export const getRestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePostMutationOptions =
+  <
+    TError =
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+        >
+      >,
+      TError,
+      { categoryUuid: string; membershipUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+      >
+    >,
+    TError,
+    { categoryUuid: string; membershipUuid: string },
+    TContext
+  > => {
+    const mutationKey = [
+      'restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+        >
+      >,
+      { categoryUuid: string; membershipUuid: string }
+    > = (props) => {
+      const { categoryUuid, membershipUuid } = props ?? {};
+
+      return restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost(
+        categoryUuid,
+        membershipUuid
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+      >
+    >
+  >;
+
+export type RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePostMutationError =
+
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500
+    | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503;
+
+/**
+ * @summary Restore Coin Category Membership
+ */
+export const useRestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost =
+  <
+    TError =
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500
+      | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503,
+    TContext = unknown,
+  >(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+          >
+        >,
+        TError,
+        { categoryUuid: string; membershipUuid: string },
+        TContext
+      >;
+    },
+    queryClient?: QueryClient
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+      >
+    >,
+    TError,
+    { categoryUuid: string; membershipUuid: string },
+    TContext
+  > => {
+    return useMutation(
+      getRestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePostMutationOptions(
+        options
+      ),
+      queryClient
+    );
+  };
+
+/**
+ * @summary Reorder Coin Category Memberships
+ */
+export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch =
+  (
+    categoryUuid: string,
+    reorderCoinCategoryMembershipsRestInputDTOV1: ReorderCoinCategoryMembershipsRestInputDTOV1,
+    signal?: AbortSignal
+  ) => {
+    return axiosInstance<CoinCategoryMembershipListOutputDTOV1>({
+      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: reorderCoinCategoryMembershipsRestInputDTOV1,
+      signal,
+    });
+  };
+
+export const getReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatchMutationOptions =
+  <
+    TError =
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+        >
+      >,
+      TError,
+      { categoryUuid: string; data: ReorderCoinCategoryMembershipsRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+      >
+    >,
+    TError,
+    { categoryUuid: string; data: ReorderCoinCategoryMembershipsRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = [
+      'reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+        >
+      >,
+      { categoryUuid: string; data: ReorderCoinCategoryMembershipsRestInputDTOV1 }
+    > = (props) => {
+      const { categoryUuid, data } = props ?? {};
+
+      return reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch(
+        categoryUuid,
+        data
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatchMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+      >
+    >
+  >;
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatchMutationBody =
+  ReorderCoinCategoryMembershipsRestInputDTOV1;
+export type ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatchMutationError =
+
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500
+    | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503;
+
+/**
+ * @summary Reorder Coin Category Memberships
+ */
+export const useReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch =
+  <
+    TError =
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch400
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch401
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch404
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch409
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch422
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch500
+      | ReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch503,
+    TContext = unknown,
+  >(
+    options?: {
+      mutation?: UseMutationOptions<
+        Awaited<
+          ReturnType<
+            typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+          >
+        >,
+        TError,
+        { categoryUuid: string; data: ReorderCoinCategoryMembershipsRestInputDTOV1 },
+        TContext
+      >;
+    },
+    queryClient?: QueryClient
+  ): UseMutationResult<
+    Awaited<
+      ReturnType<
+        typeof reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+      >
+    >,
+    TError,
+    { categoryUuid: string; data: ReorderCoinCategoryMembershipsRestInputDTOV1 },
+    TContext
+  > => {
+    return useMutation(
+      getReorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatchMutationOptions(
+        options
+      ),
+      queryClient
+    );
+  };
+
+/**
+ * @summary Get Coin Category Membership
+ */
+export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet = (
+  membershipUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryKey = (
+  membershipUuid: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+  ] as const;
+};
+
+export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+    >,
+    TError =
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+      | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503,
+  >(
+    membershipUuid: string,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryKey(
+        membershipUuid
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+      >
+    > = ({ signal }) =>
+      getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet(
+        membershipUuid,
+        signal
+      );
+
+    return { queryKey, queryFn, enabled: !!membershipUuid, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+    >
+  >;
+export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryError =
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+  | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503;
+
+export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+  >,
+  TError =
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503,
+>(
+  membershipUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+  >,
+  TError =
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503,
+>(
+  membershipUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+  >,
+  TError =
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503,
+>(
+  membershipUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Category Membership
+ */
+
+export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+  >,
+  TError =
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet400
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet401
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet404
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet409
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet422
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet500
+    | GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet503,
+>(
+  membershipUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryOptions(
+      membershipUuid,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Coin Category Membership
+ */
+export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch = (
+  membershipUuid: string,
+  updateCoinCategoryMembershipRestInputDTOV1: UpdateCoinCategoryMembershipRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCoinCategoryMembershipRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatchMutationOptions =
+  <
+    TError =
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500
+      | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch
+        >
+      >,
+      TError,
+      { membershipUuid: string; data: UpdateCoinCategoryMembershipRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch>
+    >,
+    TError,
+    { membershipUuid: string; data: UpdateCoinCategoryMembershipRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = [
+      'updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch
+        >
+      >,
+      { membershipUuid: string; data: UpdateCoinCategoryMembershipRestInputDTOV1 }
+    > = (props) => {
+      const { membershipUuid, data } = props ?? {};
+
+      return updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch(
+        membershipUuid,
+        data
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatchMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch>
+    >
+  >;
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatchMutationBody =
+  UpdateCoinCategoryMembershipRestInputDTOV1;
+export type UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatchMutationError =
+
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503;
+
+/**
+ * @summary Update Coin Category Membership
+ */
+export const useUpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch = <
+  TError =
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch400
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch401
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch404
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch409
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch422
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch500
+    | UpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch
+        >
+      >,
+      TError,
+      { membershipUuid: string; data: UpdateCoinCategoryMembershipRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatch>
+  >,
+  TError,
+  { membershipUuid: string; data: UpdateCoinCategoryMembershipRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidPatchMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Coin Article
+ */
+export const createCoinArticleApiV1AdminContentArticlesPost = (
+  createCoinArticleRestInputDTOV1: CreateCoinArticleRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinArticleOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCoinArticleRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateCoinArticleApiV1AdminContentArticlesPostMutationOptions = <
+  TError =
+    | CreateCoinArticleApiV1AdminContentArticlesPost400
+    | CreateCoinArticleApiV1AdminContentArticlesPost401
+    | CreateCoinArticleApiV1AdminContentArticlesPost404
+    | CreateCoinArticleApiV1AdminContentArticlesPost409
+    | CreateCoinArticleApiV1AdminContentArticlesPost422
+    | CreateCoinArticleApiV1AdminContentArticlesPost500
+    | CreateCoinArticleApiV1AdminContentArticlesPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>,
+    TError,
+    { data: CreateCoinArticleRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>,
+  TError,
+  { data: CreateCoinArticleRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['createCoinArticleApiV1AdminContentArticlesPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>,
+    { data: CreateCoinArticleRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCoinArticleApiV1AdminContentArticlesPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCoinArticleApiV1AdminContentArticlesPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>
+>;
+export type CreateCoinArticleApiV1AdminContentArticlesPostMutationBody =
+  CreateCoinArticleRestInputDTOV1;
+export type CreateCoinArticleApiV1AdminContentArticlesPostMutationError =
+  | CreateCoinArticleApiV1AdminContentArticlesPost400
+  | CreateCoinArticleApiV1AdminContentArticlesPost401
+  | CreateCoinArticleApiV1AdminContentArticlesPost404
+  | CreateCoinArticleApiV1AdminContentArticlesPost409
+  | CreateCoinArticleApiV1AdminContentArticlesPost422
+  | CreateCoinArticleApiV1AdminContentArticlesPost500
+  | CreateCoinArticleApiV1AdminContentArticlesPost503;
+
+/**
+ * @summary Create Coin Article
+ */
+export const useCreateCoinArticleApiV1AdminContentArticlesPost = <
+  TError =
+    | CreateCoinArticleApiV1AdminContentArticlesPost400
+    | CreateCoinArticleApiV1AdminContentArticlesPost401
+    | CreateCoinArticleApiV1AdminContentArticlesPost404
+    | CreateCoinArticleApiV1AdminContentArticlesPost409
+    | CreateCoinArticleApiV1AdminContentArticlesPost422
+    | CreateCoinArticleApiV1AdminContentArticlesPost500
+    | CreateCoinArticleApiV1AdminContentArticlesPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>,
+      TError,
+      { data: CreateCoinArticleRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createCoinArticleApiV1AdminContentArticlesPost>>,
+  TError,
+  { data: CreateCoinArticleRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getCreateCoinArticleApiV1AdminContentArticlesPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Coin Articles
+ */
+export const listCoinArticlesApiV1AdminContentArticlesGet = (
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchCoinArticlesOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListCoinArticlesApiV1AdminContentArticlesGetQueryKey = (
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCoinArticlesApiV1AdminContentArticlesGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+  TError =
+    | ListCoinArticlesApiV1AdminContentArticlesGet400
+    | ListCoinArticlesApiV1AdminContentArticlesGet401
+    | ListCoinArticlesApiV1AdminContentArticlesGet404
+    | ListCoinArticlesApiV1AdminContentArticlesGet409
+    | ListCoinArticlesApiV1AdminContentArticlesGet422
+    | ListCoinArticlesApiV1AdminContentArticlesGet500
+    | ListCoinArticlesApiV1AdminContentArticlesGet503,
+>(
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCoinArticlesApiV1AdminContentArticlesGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+  > = ({ signal }) => listCoinArticlesApiV1AdminContentArticlesGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCoinArticlesApiV1AdminContentArticlesGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+>;
+export type ListCoinArticlesApiV1AdminContentArticlesGetQueryError =
+  | ListCoinArticlesApiV1AdminContentArticlesGet400
+  | ListCoinArticlesApiV1AdminContentArticlesGet401
+  | ListCoinArticlesApiV1AdminContentArticlesGet404
+  | ListCoinArticlesApiV1AdminContentArticlesGet409
+  | ListCoinArticlesApiV1AdminContentArticlesGet422
+  | ListCoinArticlesApiV1AdminContentArticlesGet500
+  | ListCoinArticlesApiV1AdminContentArticlesGet503;
+
+export function useListCoinArticlesApiV1AdminContentArticlesGet<
+  TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+  TError =
+    | ListCoinArticlesApiV1AdminContentArticlesGet400
+    | ListCoinArticlesApiV1AdminContentArticlesGet401
+    | ListCoinArticlesApiV1AdminContentArticlesGet404
+    | ListCoinArticlesApiV1AdminContentArticlesGet409
+    | ListCoinArticlesApiV1AdminContentArticlesGet422
+    | ListCoinArticlesApiV1AdminContentArticlesGet500
+    | ListCoinArticlesApiV1AdminContentArticlesGet503,
+>(
+  params: undefined | ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinArticlesApiV1AdminContentArticlesGet<
+  TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+  TError =
+    | ListCoinArticlesApiV1AdminContentArticlesGet400
+    | ListCoinArticlesApiV1AdminContentArticlesGet401
+    | ListCoinArticlesApiV1AdminContentArticlesGet404
+    | ListCoinArticlesApiV1AdminContentArticlesGet409
+    | ListCoinArticlesApiV1AdminContentArticlesGet422
+    | ListCoinArticlesApiV1AdminContentArticlesGet500
+    | ListCoinArticlesApiV1AdminContentArticlesGet503,
+>(
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinArticlesApiV1AdminContentArticlesGet<
+  TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+  TError =
+    | ListCoinArticlesApiV1AdminContentArticlesGet400
+    | ListCoinArticlesApiV1AdminContentArticlesGet401
+    | ListCoinArticlesApiV1AdminContentArticlesGet404
+    | ListCoinArticlesApiV1AdminContentArticlesGet409
+    | ListCoinArticlesApiV1AdminContentArticlesGet422
+    | ListCoinArticlesApiV1AdminContentArticlesGet500
+    | ListCoinArticlesApiV1AdminContentArticlesGet503,
+>(
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Coin Articles
+ */
+
+export function useListCoinArticlesApiV1AdminContentArticlesGet<
+  TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+  TError =
+    | ListCoinArticlesApiV1AdminContentArticlesGet400
+    | ListCoinArticlesApiV1AdminContentArticlesGet401
+    | ListCoinArticlesApiV1AdminContentArticlesGet404
+    | ListCoinArticlesApiV1AdminContentArticlesGet409
+    | ListCoinArticlesApiV1AdminContentArticlesGet422
+    | ListCoinArticlesApiV1AdminContentArticlesGet500
+    | ListCoinArticlesApiV1AdminContentArticlesGet503,
+>(
+  params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCoinArticlesApiV1AdminContentArticlesGetQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Coin Article
+ */
+export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
+  articleUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinArticleOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey = (
+  articleUuid: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+  ] as const;
+};
+
+export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+  TError =
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503,
+>(
+  articleUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey(articleUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>
+  > = ({ signal }) => getCoinArticleApiV1AdminContentArticlesArticleUuidGet(articleUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!articleUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>
+>;
+export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryError =
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+  | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503;
+
+export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+  TError =
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503,
+>(
+  articleUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+  TError =
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503,
+>(
+  articleUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+  TError =
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503,
+>(
+  articleUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Article
+ */
+
+export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+  TError =
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet400
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet401
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet404
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet409
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet422
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet500
+    | GetCoinArticleApiV1AdminContentArticlesArticleUuidGet503,
+>(
+  articleUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryOptions(
+    articleUuid,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Coin Article
+ */
+export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
+  articleUuid: string,
+  updateCoinArticleRestInputDTOV1: UpdateCoinArticleRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinArticleOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCoinArticleRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatchMutationOptions = <
+  TError =
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>,
+    TError,
+    { articleUuid: string; data: UpdateCoinArticleRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>,
+  TError,
+  { articleUuid: string; data: UpdateCoinArticleRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>,
+    { articleUuid: string; data: UpdateCoinArticleRestInputDTOV1 }
+  > = (props) => {
+    const { articleUuid, data } = props ?? {};
+
+    return updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch(articleUuid, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>
+>;
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatchMutationBody =
+  UpdateCoinArticleRestInputDTOV1;
+export type UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatchMutationError =
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500
+  | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503;
+
+/**
+ * @summary Update Coin Article
+ */
+export const useUpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = <
+  TError =
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch400
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch401
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch404
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch409
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch422
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch500
+    | UpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>,
+      TError,
+      { articleUuid: string; data: UpdateCoinArticleRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch>>,
+  TError,
+  { articleUuid: string; data: UpdateCoinArticleRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateCoinArticleApiV1AdminContentArticlesArticleUuidPatchMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Coin Article
+ */
+export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
+  articleUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDeleteMutationOptions = <
+  TError =
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>,
+    TError,
+    { articleUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>,
+  TError,
+  { articleUuid: string },
+  TContext
+> => {
+  const mutationKey = ['softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>,
+    { articleUuid: string }
+  > = (props) => {
+    const { articleUuid } = props ?? {};
+
+    return softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete(articleUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDeleteMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>
+  >;
+
+export type SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDeleteMutationError =
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500
+  | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503;
+
+/**
+ * @summary Soft Delete Coin Article
+ */
+export const useSoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = <
+  TError =
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500
+    | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>,
+      TError,
+      { articleUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>,
+  TError,
+  { articleUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDeleteMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Restore Coin Article
+ */
+export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost = (
+  articleUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinArticleOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePostMutationOptions = <
+  TError =
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>,
+    TError,
+    { articleUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>,
+  TError,
+  { articleUuid: string },
+  TContext
+> => {
+  const mutationKey = ['restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>,
+    { articleUuid: string }
+  > = (props) => {
+    const { articleUuid } = props ?? {};
+
+    return restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost(articleUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePostMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>
+  >;
+
+export type RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePostMutationError =
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500
+  | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503;
+
+/**
+ * @summary Restore Coin Article
+ */
+export const useRestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost = <
+  TError =
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost400
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost401
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost404
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost409
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost422
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost500
+    | RestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>,
+      TError,
+      { articleUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost>>,
+  TError,
+  { articleUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Coin Faq
+ */
+export const createCoinFaqApiV1AdminContentFaqsPost = (
+  createCoinFaqRestInputDTOV1: CreateCoinFaqRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinFaqOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCoinFaqRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateCoinFaqApiV1AdminContentFaqsPostMutationOptions = <
+  TError =
+    | CreateCoinFaqApiV1AdminContentFaqsPost400
+    | CreateCoinFaqApiV1AdminContentFaqsPost401
+    | CreateCoinFaqApiV1AdminContentFaqsPost404
+    | CreateCoinFaqApiV1AdminContentFaqsPost409
+    | CreateCoinFaqApiV1AdminContentFaqsPost422
+    | CreateCoinFaqApiV1AdminContentFaqsPost500
+    | CreateCoinFaqApiV1AdminContentFaqsPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>,
+    TError,
+    { data: CreateCoinFaqRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>,
+  TError,
+  { data: CreateCoinFaqRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['createCoinFaqApiV1AdminContentFaqsPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>,
+    { data: CreateCoinFaqRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCoinFaqApiV1AdminContentFaqsPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCoinFaqApiV1AdminContentFaqsPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>
+>;
+export type CreateCoinFaqApiV1AdminContentFaqsPostMutationBody = CreateCoinFaqRestInputDTOV1;
+export type CreateCoinFaqApiV1AdminContentFaqsPostMutationError =
+  | CreateCoinFaqApiV1AdminContentFaqsPost400
+  | CreateCoinFaqApiV1AdminContentFaqsPost401
+  | CreateCoinFaqApiV1AdminContentFaqsPost404
+  | CreateCoinFaqApiV1AdminContentFaqsPost409
+  | CreateCoinFaqApiV1AdminContentFaqsPost422
+  | CreateCoinFaqApiV1AdminContentFaqsPost500
+  | CreateCoinFaqApiV1AdminContentFaqsPost503;
+
+/**
+ * @summary Create Coin Faq
+ */
+export const useCreateCoinFaqApiV1AdminContentFaqsPost = <
+  TError =
+    | CreateCoinFaqApiV1AdminContentFaqsPost400
+    | CreateCoinFaqApiV1AdminContentFaqsPost401
+    | CreateCoinFaqApiV1AdminContentFaqsPost404
+    | CreateCoinFaqApiV1AdminContentFaqsPost409
+    | CreateCoinFaqApiV1AdminContentFaqsPost422
+    | CreateCoinFaqApiV1AdminContentFaqsPost500
+    | CreateCoinFaqApiV1AdminContentFaqsPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>,
+      TError,
+      { data: CreateCoinFaqRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createCoinFaqApiV1AdminContentFaqsPost>>,
+  TError,
+  { data: CreateCoinFaqRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getCreateCoinFaqApiV1AdminContentFaqsPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Coin Faqs
+ */
+export const listCoinFaqsApiV1AdminContentFaqsGet = (
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchCoinFaqsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListCoinFaqsApiV1AdminContentFaqsGetQueryKey = (
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCoinFaqsApiV1AdminContentFaqsGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+  TError =
+    | ListCoinFaqsApiV1AdminContentFaqsGet400
+    | ListCoinFaqsApiV1AdminContentFaqsGet401
+    | ListCoinFaqsApiV1AdminContentFaqsGet404
+    | ListCoinFaqsApiV1AdminContentFaqsGet409
+    | ListCoinFaqsApiV1AdminContentFaqsGet422
+    | ListCoinFaqsApiV1AdminContentFaqsGet500
+    | ListCoinFaqsApiV1AdminContentFaqsGet503,
+>(
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCoinFaqsApiV1AdminContentFaqsGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+  > = ({ signal }) => listCoinFaqsApiV1AdminContentFaqsGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCoinFaqsApiV1AdminContentFaqsGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+>;
+export type ListCoinFaqsApiV1AdminContentFaqsGetQueryError =
+  | ListCoinFaqsApiV1AdminContentFaqsGet400
+  | ListCoinFaqsApiV1AdminContentFaqsGet401
+  | ListCoinFaqsApiV1AdminContentFaqsGet404
+  | ListCoinFaqsApiV1AdminContentFaqsGet409
+  | ListCoinFaqsApiV1AdminContentFaqsGet422
+  | ListCoinFaqsApiV1AdminContentFaqsGet500
+  | ListCoinFaqsApiV1AdminContentFaqsGet503;
+
+export function useListCoinFaqsApiV1AdminContentFaqsGet<
+  TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+  TError =
+    | ListCoinFaqsApiV1AdminContentFaqsGet400
+    | ListCoinFaqsApiV1AdminContentFaqsGet401
+    | ListCoinFaqsApiV1AdminContentFaqsGet404
+    | ListCoinFaqsApiV1AdminContentFaqsGet409
+    | ListCoinFaqsApiV1AdminContentFaqsGet422
+    | ListCoinFaqsApiV1AdminContentFaqsGet500
+    | ListCoinFaqsApiV1AdminContentFaqsGet503,
+>(
+  params: undefined | ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinFaqsApiV1AdminContentFaqsGet<
+  TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+  TError =
+    | ListCoinFaqsApiV1AdminContentFaqsGet400
+    | ListCoinFaqsApiV1AdminContentFaqsGet401
+    | ListCoinFaqsApiV1AdminContentFaqsGet404
+    | ListCoinFaqsApiV1AdminContentFaqsGet409
+    | ListCoinFaqsApiV1AdminContentFaqsGet422
+    | ListCoinFaqsApiV1AdminContentFaqsGet500
+    | ListCoinFaqsApiV1AdminContentFaqsGet503,
+>(
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinFaqsApiV1AdminContentFaqsGet<
+  TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+  TError =
+    | ListCoinFaqsApiV1AdminContentFaqsGet400
+    | ListCoinFaqsApiV1AdminContentFaqsGet401
+    | ListCoinFaqsApiV1AdminContentFaqsGet404
+    | ListCoinFaqsApiV1AdminContentFaqsGet409
+    | ListCoinFaqsApiV1AdminContentFaqsGet422
+    | ListCoinFaqsApiV1AdminContentFaqsGet500
+    | ListCoinFaqsApiV1AdminContentFaqsGet503,
+>(
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Coin Faqs
+ */
+
+export function useListCoinFaqsApiV1AdminContentFaqsGet<
+  TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+  TError =
+    | ListCoinFaqsApiV1AdminContentFaqsGet400
+    | ListCoinFaqsApiV1AdminContentFaqsGet401
+    | ListCoinFaqsApiV1AdminContentFaqsGet404
+    | ListCoinFaqsApiV1AdminContentFaqsGet409
+    | ListCoinFaqsApiV1AdminContentFaqsGet422
+    | ListCoinFaqsApiV1AdminContentFaqsGet500
+    | ListCoinFaqsApiV1AdminContentFaqsGet503,
+>(
+  params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCoinFaqsApiV1AdminContentFaqsGetQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Coin Faq
+ */
+export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
+  faqUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinFaqOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey = (faqUuid: string) => {
+  return [`https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`] as const;
+};
+
+export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+  TError =
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503,
+>(
+  faqUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey(faqUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>
+  > = ({ signal }) => getCoinFaqApiV1AdminContentFaqsFaqUuidGet(faqUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!faqUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>
+>;
+export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryError =
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+  | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503;
+
+export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+  TError =
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503,
+>(
+  faqUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+  TError =
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503,
+>(
+  faqUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+  TError =
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503,
+>(
+  faqUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Faq
+ */
+
+export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<
+  TData = Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+  TError =
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet400
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet401
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet404
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet409
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet422
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet500
+    | GetCoinFaqApiV1AdminContentFaqsFaqUuidGet503,
+>(
+  faqUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryOptions(faqUuid, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Coin Faq
+ */
+export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
+  faqUuid: string,
+  updateCoinFaqRestInputDTOV1: UpdateCoinFaqRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinFaqOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCoinFaqRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatchMutationOptions = <
+  TError =
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>,
+    TError,
+    { faqUuid: string; data: UpdateCoinFaqRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>,
+  TError,
+  { faqUuid: string; data: UpdateCoinFaqRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>,
+    { faqUuid: string; data: UpdateCoinFaqRestInputDTOV1 }
+  > = (props) => {
+    const { faqUuid, data } = props ?? {};
+
+    return updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch(faqUuid, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>
+>;
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatchMutationBody =
+  UpdateCoinFaqRestInputDTOV1;
+export type UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatchMutationError =
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500
+  | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503;
+
+/**
+ * @summary Update Coin Faq
+ */
+export const useUpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = <
+  TError =
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch400
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch401
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch404
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch409
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch422
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch500
+    | UpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>,
+      TError,
+      { faqUuid: string; data: UpdateCoinFaqRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch>>,
+  TError,
+  { faqUuid: string; data: UpdateCoinFaqRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateCoinFaqApiV1AdminContentFaqsFaqUuidPatchMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Coin Faq
+ */
+export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
+  faqUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDeleteMutationOptions = <
+  TError =
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>,
+    TError,
+    { faqUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>,
+  TError,
+  { faqUuid: string },
+  TContext
+> => {
+  const mutationKey = ['softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>,
+    { faqUuid: string }
+  > = (props) => {
+    const { faqUuid } = props ?? {};
+
+    return softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete(faqUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDeleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>
+>;
+
+export type SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDeleteMutationError =
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500
+  | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503;
+
+/**
+ * @summary Soft Delete Coin Faq
+ */
+export const useSoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = <
+  TError =
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500
+    | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>,
+      TError,
+      { faqUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>,
+  TError,
+  { faqUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDeleteMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Restore Coin Faq
+ */
+export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
+  faqUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinFaqOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePostMutationOptions = <
+  TError =
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>,
+    TError,
+    { faqUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>,
+  TError,
+  { faqUuid: string },
+  TContext
+> => {
+  const mutationKey = ['restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>,
+    { faqUuid: string }
+  > = (props) => {
+    const { faqUuid } = props ?? {};
+
+    return restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost(faqUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>
+>;
+
+export type RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePostMutationError =
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500
+  | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503;
+
+/**
+ * @summary Restore Coin Faq
+ */
+export const useRestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = <
+  TError =
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost400
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost401
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost404
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost409
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost422
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost500
+    | RestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>,
+      TError,
+      { faqUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost>>,
+  TError,
+  { faqUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Coin Description
+ */
+export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
+  createCoinDescriptionRestInputDTOV1: CreateCoinDescriptionRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinDescriptionOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createCoinDescriptionRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateCoinDescriptionApiV1AdminContentDescriptionsPostMutationOptions = <
+  TError =
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost400
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost401
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost404
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost409
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost422
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost500
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>,
+    TError,
+    { data: CreateCoinDescriptionRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>,
+  TError,
+  { data: CreateCoinDescriptionRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['createCoinDescriptionApiV1AdminContentDescriptionsPost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>,
+    { data: CreateCoinDescriptionRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCoinDescriptionApiV1AdminContentDescriptionsPost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>
+>;
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPostMutationBody =
+  CreateCoinDescriptionRestInputDTOV1;
+export type CreateCoinDescriptionApiV1AdminContentDescriptionsPostMutationError =
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost400
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost401
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost404
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost409
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost422
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost500
+  | CreateCoinDescriptionApiV1AdminContentDescriptionsPost503;
+
+/**
+ * @summary Create Coin Description
+ */
+export const useCreateCoinDescriptionApiV1AdminContentDescriptionsPost = <
+  TError =
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost400
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost401
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost404
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost409
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost422
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost500
+    | CreateCoinDescriptionApiV1AdminContentDescriptionsPost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>,
+      TError,
+      { data: CreateCoinDescriptionRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createCoinDescriptionApiV1AdminContentDescriptionsPost>>,
+  TError,
+  { data: CreateCoinDescriptionRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getCreateCoinDescriptionApiV1AdminContentDescriptionsPostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Coin Descriptions
+ */
+export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchCoinDescriptionsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+  TError =
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503,
+>(
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+  > = ({ signal }) => listCoinDescriptionsApiV1AdminContentDescriptionsGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+>;
+export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryError =
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+  | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503;
+
+export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<
+  TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+  TError =
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503,
+>(
+  params: undefined | ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<
+  TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+  TError =
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503,
+>(
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+          TError,
+          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<
+  TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+  TError =
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503,
+>(
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Coin Descriptions
+ */
+
+export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<
+  TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+  TError =
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet400
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500
+    | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503,
+>(
+  params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions(
+    params,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Coin Description
+ */
+export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet = (
+  descriptionUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinDescriptionOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryKey = (
+  descriptionUuid: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+  ] as const;
+};
+
+export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+  >,
+  TError =
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503,
+>(
+  descriptionUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryKey(descriptionUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>
+  > = ({ signal }) =>
+    getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet(descriptionUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!descriptionUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryResult =
+  NonNullable<
+    Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>
+  >;
+export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryError =
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+  | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503;
+
+export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+  >,
+  TError =
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503,
+>(
+  descriptionUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+  >,
+  TError =
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503,
+>(
+  descriptionUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+  >,
+  TError =
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503,
+>(
+  descriptionUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Coin Description
+ */
+
+export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet<
+  TData = Awaited<
+    ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+  >,
+  TError =
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet400
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet401
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet404
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet409
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet422
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet500
+    | GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet503,
+>(
+  descriptionUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryOptions(
+      descriptionUuid,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Coin Description
+ */
+export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch = (
+  descriptionUuid: string,
+  updateCoinDescriptionRestInputDTOV1: UpdateCoinDescriptionRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinDescriptionOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateCoinDescriptionRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatchMutationOptions =
+  <
+    TError =
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500
+      | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+      >,
+      TError,
+      { descriptionUuid: string; data: UpdateCoinDescriptionRestInputDTOV1 },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+    >,
+    TError,
+    { descriptionUuid: string; data: UpdateCoinDescriptionRestInputDTOV1 },
+    TContext
+  > => {
+    const mutationKey = ['updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch'];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+      >,
+      { descriptionUuid: string; data: UpdateCoinDescriptionRestInputDTOV1 }
+    > = (props) => {
+      const { descriptionUuid, data } = props ?? {};
+
+      return updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch(
+        descriptionUuid,
+        data
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatchMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+    >
+  >;
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatchMutationBody =
+  UpdateCoinDescriptionRestInputDTOV1;
+export type UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatchMutationError =
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500
+  | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503;
+
+/**
+ * @summary Update Coin Description
+ */
+export const useUpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch = <
+  TError =
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch400
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch401
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch404
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch409
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch422
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch500
+    | UpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+      >,
+      TError,
+      { descriptionUuid: string; data: UpdateCoinDescriptionRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch>
+  >,
+  TError,
+  { descriptionUuid: string; data: UpdateCoinDescriptionRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatchMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Coin Description
+ */
+export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete = (
+  descriptionUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDeleteMutationOptions =
+  <
+    TError =
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500
+      | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete
+        >
+      >,
+      TError,
+      { descriptionUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete>
+    >,
+    TError,
+    { descriptionUuid: string },
+    TContext
+  > => {
+    const mutationKey = [
+      'softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete
+        >
+      >,
+      { descriptionUuid: string }
+    > = (props) => {
+      const { descriptionUuid } = props ?? {};
+
+      return softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete(
+        descriptionUuid
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDeleteMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete>
+    >
+  >;
+
+export type SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDeleteMutationError =
+
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503;
+
+/**
+ * @summary Soft Delete Coin Description
+ */
+export const useSoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete = <
+  TError =
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete400
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete401
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete404
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete409
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete422
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete500
+    | SoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete
+        >
+      >,
+      TError,
+      { descriptionUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete>
+  >,
+  TError,
+  { descriptionUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDeleteMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Get Active Coin Description By Currency
+ */
+export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet =
+  (currencyType: string, signal?: AbortSignal) => {
+    return axiosInstance<CoinDescriptionOutputDTOV1>({
+      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`,
+      method: 'GET',
+      signal,
+    });
+  };
+
+export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey =
+  (currencyType: string) => {
+    return [
+      `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`,
+    ] as const;
+  };
+
+export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryOptions =
+  <
+    TData = Awaited<
+      ReturnType<
+        typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+      >
+    >,
+    TError =
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+      | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503,
+  >(
+    currencyType: string,
+    options?: {
+      query?: Partial<
+        UseQueryOptions<
+          Awaited<
+            ReturnType<
+              typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+            >
+          >,
+          TError,
+          TData
+        >
+      >;
+    }
+  ) => {
+    const { query: queryOptions } = options ?? {};
+
+    const queryKey =
+      queryOptions?.queryKey ??
+      getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey(
+        currencyType
+      );
+
+    const queryFn: QueryFunction<
+      Awaited<
+        ReturnType<
+          typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+        >
+      >
+    > = ({ signal }) =>
+      getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet(
+        currencyType,
+        signal
+      );
+
+    return { queryKey, queryFn, enabled: !!currencyType, ...queryOptions } as UseQueryOptions<
+      Awaited<
+        ReturnType<
+          typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+        >
+      >,
+      TError,
+      TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+  };
+
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+      >
+    >
+  >;
+export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryError =
+
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503;
+
+export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+    >
+  >,
+  TError =
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503,
+>(
+  currencyType: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+    >
+  >,
+  TError =
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503,
+>(
+  currencyType: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+          >
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<
+              typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+            >
+          >,
+          TError,
+          Awaited<
+            ReturnType<
+              typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+            >
+          >
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+    >
+  >,
+  TError =
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503,
+>(
+  currencyType: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Active Coin Description By Currency
+ */
+
+export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet<
+  TData = Awaited<
+    ReturnType<
+      typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+    >
+  >,
+  TError =
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet400
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet401
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet404
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet409
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet422
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet500
+    | GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet503,
+>(
+  currencyType: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<
+            typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet
+          >
+        >,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions =
+    getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryOptions(
+      currencyType,
+      options
+    );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Restore Coin Description
+ */
+export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost = (
+  descriptionUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<CoinDescriptionOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePostMutationOptions =
+  <
+    TError =
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500
+      | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503,
+    TContext = unknown,
+  >(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+        >
+      >,
+      TError,
+      { descriptionUuid: string },
+      TContext
+    >;
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<
+        typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+      >
+    >,
+    TError,
+    { descriptionUuid: string },
+    TContext
+  > => {
+    const mutationKey = [
+      'restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost',
+    ];
+    const { mutation: mutationOptions } = options
+      ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey } };
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<
+          typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+        >
+      >,
+      { descriptionUuid: string }
+    > = (props) => {
+      const { descriptionUuid } = props ?? {};
+
+      return restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost(
+        descriptionUuid
+      );
+    };
+
+    return { mutationFn, ...mutationOptions };
+  };
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePostMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<
+        typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+      >
+    >
+  >;
+
+export type RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePostMutationError =
+
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503;
+
+/**
+ * @summary Restore Coin Description
+ */
+export const useRestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost = <
+  TError =
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost400
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost401
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost404
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost409
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost422
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost500
+    | RestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<
+          typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+        >
+      >,
+      TError,
+      { descriptionUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<
+    ReturnType<typeof restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost>
+  >,
+  TError,
+  { descriptionUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePostMutationOptions(
+      options
+    ),
+    queryClient
+  );
+};
+
+/**
+ * @summary Create Site Content
+ */
+export const createSiteContentApiV1AdminContentSitePost = (
+  createSiteContentRestInputDTOV1: CreateSiteContentRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SiteContentOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    data: createSiteContentRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getCreateSiteContentApiV1AdminContentSitePostMutationOptions = <
+  TError =
+    | CreateSiteContentApiV1AdminContentSitePost400
+    | CreateSiteContentApiV1AdminContentSitePost401
+    | CreateSiteContentApiV1AdminContentSitePost404
+    | CreateSiteContentApiV1AdminContentSitePost409
+    | CreateSiteContentApiV1AdminContentSitePost422
+    | CreateSiteContentApiV1AdminContentSitePost500
+    | CreateSiteContentApiV1AdminContentSitePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>,
+    TError,
+    { data: CreateSiteContentRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>,
+  TError,
+  { data: CreateSiteContentRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['createSiteContentApiV1AdminContentSitePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>,
+    { data: CreateSiteContentRestInputDTOV1 }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSiteContentApiV1AdminContentSitePost(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSiteContentApiV1AdminContentSitePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>
+>;
+export type CreateSiteContentApiV1AdminContentSitePostMutationBody =
+  CreateSiteContentRestInputDTOV1;
+export type CreateSiteContentApiV1AdminContentSitePostMutationError =
+  | CreateSiteContentApiV1AdminContentSitePost400
+  | CreateSiteContentApiV1AdminContentSitePost401
+  | CreateSiteContentApiV1AdminContentSitePost404
+  | CreateSiteContentApiV1AdminContentSitePost409
+  | CreateSiteContentApiV1AdminContentSitePost422
+  | CreateSiteContentApiV1AdminContentSitePost500
+  | CreateSiteContentApiV1AdminContentSitePost503;
+
+/**
+ * @summary Create Site Content
+ */
+export const useCreateSiteContentApiV1AdminContentSitePost = <
+  TError =
+    | CreateSiteContentApiV1AdminContentSitePost400
+    | CreateSiteContentApiV1AdminContentSitePost401
+    | CreateSiteContentApiV1AdminContentSitePost404
+    | CreateSiteContentApiV1AdminContentSitePost409
+    | CreateSiteContentApiV1AdminContentSitePost422
+    | CreateSiteContentApiV1AdminContentSitePost500
+    | CreateSiteContentApiV1AdminContentSitePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>,
+      TError,
+      { data: CreateSiteContentRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createSiteContentApiV1AdminContentSitePost>>,
+  TError,
+  { data: CreateSiteContentRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getCreateSiteContentApiV1AdminContentSitePostMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary List Site Contents
+ */
+export const listSiteContentsApiV1AdminContentSiteGet = (
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SearchSiteContentsOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    method: 'GET',
+    params,
+    signal,
+  });
+};
+
+export const getListSiteContentsApiV1AdminContentSiteGetQueryKey = (
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListSiteContentsApiV1AdminContentSiteGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+  TError =
+    | ListSiteContentsApiV1AdminContentSiteGet400
+    | ListSiteContentsApiV1AdminContentSiteGet401
+    | ListSiteContentsApiV1AdminContentSiteGet404
+    | ListSiteContentsApiV1AdminContentSiteGet409
+    | ListSiteContentsApiV1AdminContentSiteGet422
+    | ListSiteContentsApiV1AdminContentSiteGet500
+    | ListSiteContentsApiV1AdminContentSiteGet503,
+>(
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListSiteContentsApiV1AdminContentSiteGetQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+  > = ({ signal }) => listSiteContentsApiV1AdminContentSiteGet(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListSiteContentsApiV1AdminContentSiteGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+>;
+export type ListSiteContentsApiV1AdminContentSiteGetQueryError =
+  | ListSiteContentsApiV1AdminContentSiteGet400
+  | ListSiteContentsApiV1AdminContentSiteGet401
+  | ListSiteContentsApiV1AdminContentSiteGet404
+  | ListSiteContentsApiV1AdminContentSiteGet409
+  | ListSiteContentsApiV1AdminContentSiteGet422
+  | ListSiteContentsApiV1AdminContentSiteGet500
+  | ListSiteContentsApiV1AdminContentSiteGet503;
+
+export function useListSiteContentsApiV1AdminContentSiteGet<
+  TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+  TError =
+    | ListSiteContentsApiV1AdminContentSiteGet400
+    | ListSiteContentsApiV1AdminContentSiteGet401
+    | ListSiteContentsApiV1AdminContentSiteGet404
+    | ListSiteContentsApiV1AdminContentSiteGet409
+    | ListSiteContentsApiV1AdminContentSiteGet422
+    | ListSiteContentsApiV1AdminContentSiteGet500
+    | ListSiteContentsApiV1AdminContentSiteGet503,
+>(
+  params: undefined | ListSiteContentsApiV1AdminContentSiteGetParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+          TError,
+          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSiteContentsApiV1AdminContentSiteGet<
+  TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+  TError =
+    | ListSiteContentsApiV1AdminContentSiteGet400
+    | ListSiteContentsApiV1AdminContentSiteGet401
+    | ListSiteContentsApiV1AdminContentSiteGet404
+    | ListSiteContentsApiV1AdminContentSiteGet409
+    | ListSiteContentsApiV1AdminContentSiteGet422
+    | ListSiteContentsApiV1AdminContentSiteGet500
+    | ListSiteContentsApiV1AdminContentSiteGet503,
+>(
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+          TError,
+          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSiteContentsApiV1AdminContentSiteGet<
+  TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+  TError =
+    | ListSiteContentsApiV1AdminContentSiteGet400
+    | ListSiteContentsApiV1AdminContentSiteGet401
+    | ListSiteContentsApiV1AdminContentSiteGet404
+    | ListSiteContentsApiV1AdminContentSiteGet409
+    | ListSiteContentsApiV1AdminContentSiteGet422
+    | ListSiteContentsApiV1AdminContentSiteGet500
+    | ListSiteContentsApiV1AdminContentSiteGet503,
+>(
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List Site Contents
+ */
+
+export function useListSiteContentsApiV1AdminContentSiteGet<
+  TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+  TError =
+    | ListSiteContentsApiV1AdminContentSiteGet400
+    | ListSiteContentsApiV1AdminContentSiteGet401
+    | ListSiteContentsApiV1AdminContentSiteGet404
+    | ListSiteContentsApiV1AdminContentSiteGet409
+    | ListSiteContentsApiV1AdminContentSiteGet422
+    | ListSiteContentsApiV1AdminContentSiteGet500
+    | ListSiteContentsApiV1AdminContentSiteGet503,
+>(
+  params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListSiteContentsApiV1AdminContentSiteGetQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get Site Content
+ */
+export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
+  siteContentUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SiteContentOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey = (
+  siteContentUuid: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+  ] as const;
+};
+
+export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+  TError =
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503,
+>(
+  siteContentUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey(siteContentUuid);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>
+  > = ({ signal }) =>
+    getSiteContentApiV1AdminContentSiteSiteContentUuidGet(siteContentUuid, signal);
+
+  return { queryKey, queryFn, enabled: !!siteContentUuid, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>
+>;
+export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryError =
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+  | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503;
+
+export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<
+  TData = Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+  TError =
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503,
+>(
+  siteContentUuid: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<
+  TData = Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+  TError =
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503,
+>(
+  siteContentUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<
+  TData = Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+  TError =
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503,
+>(
+  siteContentUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Site Content
+ */
+
+export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<
+  TData = Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+  TError =
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet400
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet401
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet404
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet409
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet422
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet500
+    | GetSiteContentApiV1AdminContentSiteSiteContentUuidGet503,
+>(
+  siteContentUuid: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryOptions(
+    siteContentUuid,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update Site Content
+ */
+export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
+  siteContentUuid: string,
+  updateSiteContentRestInputDTOV1: UpdateSiteContentRestInputDTOV1,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SiteContentOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    data: updateSiteContentRestInputDTOV1,
+    signal,
+  });
+};
+
+export const getUpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatchMutationOptions = <
+  TError =
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>,
+    TError,
+    { siteContentUuid: string; data: UpdateSiteContentRestInputDTOV1 },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>,
+  TError,
+  { siteContentUuid: string; data: UpdateSiteContentRestInputDTOV1 },
+  TContext
+> => {
+  const mutationKey = ['updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>,
+    { siteContentUuid: string; data: UpdateSiteContentRestInputDTOV1 }
+  > = (props) => {
+    const { siteContentUuid, data } = props ?? {};
+
+    return updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch(siteContentUuid, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatchMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>
+>;
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatchMutationBody =
+  UpdateSiteContentRestInputDTOV1;
+export type UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatchMutationError =
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500
+  | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503;
+
+/**
+ * @summary Update Site Content
+ */
+export const useUpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = <
+  TError =
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch400
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch401
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch404
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch409
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch422
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch500
+    | UpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatch503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>,
+      TError,
+      { siteContentUuid: string; data: UpdateSiteContentRestInputDTOV1 },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch>>,
+  TError,
+  { siteContentUuid: string; data: UpdateSiteContentRestInputDTOV1 },
+  TContext
+> => {
+  return useMutation(
+    getUpdateSiteContentApiV1AdminContentSiteSiteContentUuidPatchMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Soft Delete Site Content
+ */
+export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
+  siteContentUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<void>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    method: 'DELETE',
+    signal,
+  });
+};
+
+export const getSoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDeleteMutationOptions = <
+  TError =
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>,
+    TError,
+    { siteContentUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>,
+  TError,
+  { siteContentUuid: string },
+  TContext
+> => {
+  const mutationKey = ['softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>,
+    { siteContentUuid: string }
+  > = (props) => {
+    const { siteContentUuid } = props ?? {};
+
+    return softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete(siteContentUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDeleteMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>
+  >;
+
+export type SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDeleteMutationError =
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500
+  | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503;
+
+/**
+ * @summary Soft Delete Site Content
+ */
+export const useSoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = <
+  TError =
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete400
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete401
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete404
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete409
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete422
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete500
+    | SoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>,
+      TError,
+      { siteContentUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete>>,
+  TError,
+  { siteContentUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getSoftDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDeleteMutationOptions(options),
+    queryClient
+  );
+};
+
+/**
+ * @summary Get Site Content By Key
+ */
+export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
+  contentKey: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SiteContentOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`,
+    method: 'GET',
+    signal,
+  });
+};
+
+export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryKey = (
+  contentKey: string
+) => {
+  return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`,
+  ] as const;
+};
+
+export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+  TError =
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503,
+>(
+  contentKey: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+        TError,
+        TData
+      >
+    >;
+  }
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryKey(contentKey);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>
+  > = ({ signal }) =>
+    getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet(contentKey, signal);
+
+  return { queryKey, queryFn, enabled: !!contentKey, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>
+>;
+export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryError =
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+  | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503;
+
+export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<
+  TData = Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+  TError =
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503,
+>(
+  contentKey: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<
+  TData = Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+  TError =
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503,
+>(
+  contentKey: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+          TError,
+          Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>
+        >,
+        'initialData'
+      >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<
+  TData = Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+  TError =
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503,
+>(
+  contentKey: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get Site Content By Key
+ */
+
+export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<
+  TData = Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+  TError =
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet400
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet401
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet404
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet409
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet422
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet500
+    | GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet503,
+>(
+  contentKey: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>,
+        TError,
+        TData
+      >
+    >;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryOptions(
+    contentKey,
+    options
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Restore Site Content
+ */
+export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost = (
+  siteContentUuid: string,
+  signal?: AbortSignal
+) => {
+  return axiosInstance<SiteContentOutputDTOV1>({
+    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}/restore`,
+    method: 'POST',
+    signal,
+  });
+};
+
+export const getRestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePostMutationOptions = <
+  TError =
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>,
+    TError,
+    { siteContentUuid: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>,
+  TError,
+  { siteContentUuid: string },
+  TContext
+> => {
+  const mutationKey = ['restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost'];
+  const { mutation: mutationOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>,
+    { siteContentUuid: string }
+  > = (props) => {
+    const { siteContentUuid } = props ?? {};
+
+    return restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost(siteContentUuid);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePostMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>
+  >;
+
+export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePostMutationError =
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500
+  | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503;
+
+/**
+ * @summary Restore Site Content
+ */
+export const useRestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost = <
+  TError =
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost400
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost401
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost404
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost409
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost422
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost500
+    | RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>,
+      TError,
+      { siteContentUuid: string },
+      TContext
+    >;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost>>,
+  TError,
+  { siteContentUuid: string },
+  TContext
+> => {
+  return useMutation(
+    getRestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePostMutationOptions(options),
     queryClient
   );
 };

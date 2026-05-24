@@ -273,6 +273,22 @@
   "base-currency": "ارز بیس",
   "quote-currency": "ارز کوت",
   "strategy": "نوع بازار",
+  "authentication-levels": "سطوح احراز هویت",
+  "basic-level": "سطح پایه",
+  "level-one": "سطح یک",
+  "level-two": "سطح دو",
+  "deposits": "واریز",
+  "withdrawals": "برداشت",
+  "cryptocurrency-withdrawals": "برداشت رمزارز",
+
+  "cryptocurrency-withdrawal-limit-in-24-hours": "سقف برداشت رمزارز در 24 ساعت",
+  "toman-withdrawal-limit-in-24-hours": "سقف برداشت تومانی در 24 ساعت",
+  "cryptocurrency-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار رمزارز در 24 ساعت",
+  "toman-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار تومانی در 24 ساعت",
+
+  "cryptocurrency-deposit-limit-in-24-hours": "سقف واریز رمزارز در 24 ساعت",
+  "toman-deposit-limit-in-24-hours": "سقف واریز تومانی در 24 ساعت",
+
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
@@ -306,7 +322,11 @@
     "zeroth": "سطح صفر",
     "basic": "سطح پایه",
     "one": "سطح یک",
-    "two": "سطح دو"
+    "two": "سطح دو",
+    "ZEROTH": "سطح صفر",
+    "BASIC": "سطح پایه",
+    "ONE": "سطح یک",
+    "TWO": "سطح دو"
   },
   "user-status": {
     "active": "فعال",

@@ -10,7 +10,7 @@ import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Table, TableBody } from '@mui/material';
+import { Paper, Table, TableBody } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
@@ -37,7 +37,7 @@ import { CreateMarketConfigModal } from './components/modal/create-modal';
 
 // ------------------------------------------------------------ //
 
-const MarketsConfig: FC = () => {
+const MarketsConfigs: FC = () => {
   // =============== STATES =============== //
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
 
@@ -89,7 +89,7 @@ const MarketsConfig: FC = () => {
   ];
 
   return (
-    <>
+    <Paper>
       <Form methods={methods}>
         <SearchForm onCreate={() => setShowCreateModal(true)} />
       </Form>
@@ -136,8 +136,8 @@ const MarketsConfig: FC = () => {
           setShowCreateModal(false);
         }}
       />
-    </>
+    </Paper>
   );
 };
 
-export default MarketsConfig;
+export default MarketsConfigs;
