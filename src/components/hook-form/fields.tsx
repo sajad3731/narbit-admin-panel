@@ -5,6 +5,7 @@ import { RHFSlider } from './rhf-slider';
 import { RHFTextField } from './rhf-text-field';
 import { RHFRadioGroup } from './rhf-radio-group';
 import { RHFPhoneInput } from './rhf-phone-input';
+import { RHFEnumSwitch } from './rhf-enum-switch';
 import { RHFNumberInput } from './rhf-number-input';
 import { RHFAutocomplete } from './rhf-autocomplete';
 import { RHFCountrySelect } from './rhf-country-select';
@@ -22,6 +23,7 @@ export const Field = {
   Select: RHFSelect,
   Upload: RHFUpload,
   Switch: RHFSwitch,
+  EnumSwitch: RHFEnumSwitch,
   Slider: RHFSlider,
   Rating: RHFRating,
   Text: RHFTextField,

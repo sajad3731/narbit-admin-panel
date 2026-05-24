@@ -25,9 +25,20 @@ export type RHFSwitchProps = Omit<FormControlLabelProps, 'control'> & {
     controlLabel?: FormControlLabelProps['slotProps'];
     helperText?: FormHelperTextProps;
   };
+  activeEnum?: string;
+  inactiveEnum?: string;
 };
 
-export function RHFSwitch({ name, helperText, label, slotProps, sx, ...other }: RHFSwitchProps) {
+export function RHFSwitch({
+  name,
+  helperText,
+  label,
+  slotProps,
+  sx,
+  activeEnum,
+  inactiveEnum,
+  ...other
+}: RHFSwitchProps) {
   const { control } = useFormContext();
 
   return (

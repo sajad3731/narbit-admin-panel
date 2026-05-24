@@ -58,6 +58,14 @@ export function RHFTextField({
               }),
               autoComplete: 'new-password', // Disable autocomplete and autofill
             },
+            input: {
+              ...slotProps?.input,
+              ...(isNumberType && {
+                sx: {
+                  direction: 'rtl',
+                },
+              }),
+            },
           }}
           {...other}
         />
