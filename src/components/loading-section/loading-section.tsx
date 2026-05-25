@@ -16,6 +16,7 @@ export const LoadingSection: FC<LoadingSectionProps> = ({
       position="absolute"
       alignItems="center"
       justifyContent="center"
+      {...stackProps}
       sx={{
         height: '100%',
         width: '100%',
@@ -24,7 +25,6 @@ export const LoadingSection: FC<LoadingSectionProps> = ({
         zIndex: 10,
         ...stackProps?.sx,
       }}
-      {...stackProps}
     >
       <CircularProgress {...circularProgressProps} />
     </Stack>
