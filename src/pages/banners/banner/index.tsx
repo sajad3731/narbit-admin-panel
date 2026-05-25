@@ -120,7 +120,6 @@ const Banner: FC = () => {
   };
 
   // ========================= SUBMIT ========================= //
-  // console.log('methods.formState.errors: ', methods.formState.errors);
   const formSubmitHandler = (values: FormValues) => {
     if (selectedImageId) {
       enqueue({
@@ -180,11 +179,6 @@ const Banner: FC = () => {
     formValues?: FormValues,
     imageId?: string
   ) => {
-    console.log('color: ', color);
-    console.log('device: ', device);
-    console.log('formValues: ', formValues);
-    console.log('imageId: ', imageId);
-
     if (formValues) {
       methods.reset(formValues);
     } else {
