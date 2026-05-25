@@ -4,7 +4,7 @@ import { type FC } from 'react';
 import { SquarePen } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Box, Paper, Stack, Button, IconButton, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Button, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -33,7 +33,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   const { control } = useFormContext<DetailsConfigFormValues>();
 
   const statusValue = useWatch({ control, name: 'status' });
-  const isConfigActive = statusValue === 'ACTIVE';
+  const isActive = statusValue === 'ACTIVE';
 
   const imageRender = (imageSrc?: string) =>
     imageSrc ? (
@@ -98,7 +98,13 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
           <Typography variant="body1" fontWeight="Bold">
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
-          {mode && (
+          {!mode ? (
+            <Chip
+              size="small"
+              label={t(isActive ? 'active' : 'not-active')}
+              color={isActive ? 'success' : 'default'}
+            />
+          ) : (
             <RHFEnumSwitchWrapper
               name="status"
               activeEnum="ACTIVE"
