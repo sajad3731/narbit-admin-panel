@@ -56,10 +56,6 @@ const Banner: FC = () => {
   const [isComponentActive, setIsComponentActive] = useState(false);
   const [ids, setIds] = useState<string[] | null>(null);
   const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
-  // TODO: need to add
-  const [confirmDialog, setConfirmDialog] = useState<
-    'ACTIVATION' | 'DE_ACTIVATION' | 'DELETE' | null
-  >(null);
 
   // ========================= HOOKS ========================= //
   const { t } = useTranslate('common');
@@ -75,7 +71,10 @@ const Banner: FC = () => {
   const link = useWatch({ control: methods.control, name: 'link' });
   const title = useWatch({ control: methods.control, name: 'title' });
   const showGroupPlaceholder = useMemo(
-    () => Boolean((link || title) && !createGroupModal && !ids && !selectedImageId),
+    () =>
+      Boolean(
+        (link || title) && !createGroupModal && (!ids || ids.length === 0) && !selectedImageId
+      ),
     [createGroupModal, ids, link, selectedImageId, title]
   );
 
@@ -121,6 +120,7 @@ const Banner: FC = () => {
   };
 
   // ========================= SUBMIT ========================= //
+  // console.log('methods.formState.errors: ', methods.formState.errors);
   const formSubmitHandler = (values: FormValues) => {
     if (selectedImageId) {
       enqueue({
@@ -180,6 +180,11 @@ const Banner: FC = () => {
     formValues?: FormValues,
     imageId?: string
   ) => {
+    console.log('color: ', color);
+    console.log('device: ', device);
+    console.log('formValues: ', formValues);
+    console.log('imageId: ', imageId);
+
     if (formValues) {
       methods.reset(formValues);
     } else {
@@ -193,46 +198,6 @@ const Banner: FC = () => {
   };
 
   // ========================= RENDER ========================= //
-  // const renderConfirmDialog = () => {
-  //   let onClose: ConfirmDialogProps['onClose'] = () => {};
-  //   let confirmDialogTitle: string = '';
-  //   let content: ConfirmDialogProps['content'] = '';
-  //   let action: ConfirmDialogProps['action'] = <Button />;
-
-  //   switch (confirmDialog) {
-  //     case 'ACTIVATION':
-  //       onClose = () => {};
-  //       confirmDialogTitle = '';
-  //       content = '';
-  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
-  //       break;
-  //     case 'DE_ACTIVATION':
-  //       onClose = () => {};
-  //       confirmDialogTitle = '';
-  //       content = '';
-  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
-  //       break;
-  //     case 'DELETE':
-  //       onClose = () => {};
-  //       confirmDialogTitle = '';
-  //       content = '';
-  //       action = <Button onClick={() => {}}>{t('confirm')}</Button>;
-  //       break;
-  //     default:
-  //       break;
-  //   }
-
-  //   return (
-  //     <ConfirmDialog
-  //       open={Boolean(confirmDialog)}
-  //       onClose={onClose}
-  //       title={confirmDialogTitle}
-  //       content={content}
-  //       action={action}
-  //     />
-  //   );
-  // };
-
   return (
     <>
       {/* ---------------------- BREADCRUMBS ---------------------- */}

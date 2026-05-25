@@ -22,13 +22,11 @@ import { Field } from 'src/components/hook-form';
 interface CreateGroupModalProps extends DialogProps {
   itemsCount?: number;
   onSubmit?: () => void;
-  // currentOrder?: number | string;
 }
 
 export const CreateGroupModal: FC<CreateGroupModalProps> = ({
   itemsCount = 1,
   onSubmit,
-  // currentOrder,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
