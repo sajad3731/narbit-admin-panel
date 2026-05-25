@@ -280,15 +280,13 @@
   "deposits": "واریز",
   "withdrawals": "برداشت",
   "cryptocurrency-withdrawals": "برداشت رمزارز",
-
   "cryptocurrency-withdrawal-limit-in-24-hours": "سقف برداشت رمزارز در 24 ساعت",
   "toman-withdrawal-limit-in-24-hours": "سقف برداشت تومانی در 24 ساعت",
   "cryptocurrency-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار رمزارز در 24 ساعت",
   "toman-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار تومانی در 24 ساعت",
-
   "cryptocurrency-deposit-limit-in-24-hours": "سقف واریز رمزارز در 24 ساعت",
   "toman-deposit-limit-in-24-hours": "سقف واریز تومانی در 24 ساعت",
-
+  "configs": "کانفیگ‌ها",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",

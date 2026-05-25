@@ -43,7 +43,7 @@ const Configs: FC = () => {
 
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
-      <Typography variant="h4">{t('financial-management')}</Typography>
+      <Typography variant="h4">{t('configs')}</Typography>
       <Box>
         <Tabs
           value={selectedTab}
@@ -52,12 +52,16 @@ const Configs: FC = () => {
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="GENERAL" label={t('general')} />
+          <Tab value="GENERAL" label={t('general')} disabled />
           <Tab value="MARKETS" label={t('markets')} />
-          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
+          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} disabled />
           <Tab value="KYC" label={t('kyc')} />
-          <Tab value="TRADES" label={t('trades')} />
-          <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
+          <Tab value="TRADES" label={t('trades')} disabled />
+          <Tab
+            value="NETWORK_CRYPTOCURRENCIES"
+            label={t('network-and-cryptocurrencies')}
+            disabled
+          />
         </Tabs>
       </Box>
       <TabContent />
