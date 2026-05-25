@@ -1,6 +1,6 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import {
   type OTCMarketConfigOutputDTOV1,
@@ -27,10 +27,10 @@ export const useCreateMarketConfigs = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseCreateMarketConfigsOptions
-) => {
-  const queryClient = useQueryClient();
+) =>
+  // const queryClient = useQueryClient();
 
-  return useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
+  useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
     mutationKey: ['createOtcMarketConfigApiV1AdminOtcMarketConfigsPost'],
     mutationFn: (rawData: MappedCreateMarketConfigsInput) =>
       createOtcMarketConfigApiV1AdminOtcMarketConfigsPost(
@@ -40,8 +40,7 @@ export const useCreateMarketConfigs = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({ queryKey: ['markets'] });
+      // queryClient.invalidateQueries({ queryKey: ['markets'] });
     },
     ...options,
   });
-};

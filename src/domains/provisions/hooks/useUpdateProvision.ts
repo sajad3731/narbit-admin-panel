@@ -1,7 +1,7 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { MarketProvisionOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import { updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut } from 'src/api/generated/api';
 
@@ -27,10 +27,10 @@ export const useUpdateProvision = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateProvisionOptions
-) => {
-  const queryClient = useQueryClient();
+) =>
+  // const queryClient = useQueryClient();
 
-  return useMutation<MarketProvisionOutputDTOV1, any, MappedUpdateProvisionInput, unknown>({
+  useMutation<MarketProvisionOutputDTOV1, any, MappedUpdateProvisionInput, unknown>({
     mutationKey: ['updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut'],
     mutationFn: (rawData: MappedUpdateProvisionInput) => {
       const { id, ...data } = mapUpdateProvisionInput(rawData);
@@ -39,8 +39,7 @@ export const useUpdateProvision = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(mapUpdateProvision(data), variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({ queryKey: ['provisions'] });
+      // queryClient.invalidateQueries({ queryKey: ['provisions'] });
     },
     ...options,
   });
-};

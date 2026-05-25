@@ -4,6 +4,7 @@ import type { MappedCreateMarketConfigsInput } from 'src/domains/configs/markets
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Grid } from '@mui/material';
 
@@ -38,6 +39,7 @@ const CreateMarket: FC = () => {
   const { push } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
   const goMarketsPage = () => push(marketConfigsPage);
+  const queryClient = useQueryClient();
 
   // ===================== API CALLs ===================== //
   const { mutateAsync: createMarket, isPending: createMarketLoading } = useCreateMarketConfigs();
@@ -66,32 +68,42 @@ const CreateMarket: FC = () => {
           item.coefficient
       );
 
-      await Promise.all(
-        noneEmptyList.map((item) => {
-          const sharedObject: MappedCreateProvisionInput = {
-            priceProviderId: item.providerId,
-            baseCurrency: item.baseCurrency!,
-            quoteCurrency: item.quoteCurrency!,
-            priority: item.priority!,
-            strategy: item.strategy!,
-            status: item.status ?? 'INACTIVE',
-            coefficient: item.coefficient,
-          };
+      for (const item of noneEmptyList) {
+        const sharedObject: MappedCreateProvisionInput = {
+          priceProviderId: item.providerId,
+          baseCurrency: item.baseCurrency!,
+          quoteCurrency: item.quoteCurrency!,
+          priority: item.priority!,
+          strategy: item.strategy!,
+          status: item.status ?? 'INACTIVE',
+          coefficient: item.coefficient,
+        };
 
-          return item.provisionId
-            ? updateProvision({
-                id: item.provisionId,
-                ...sharedObject,
-              })
-            : createProvision(sharedObject);
-        })
-      );
+        if (item.provisionId) {
+          await updateProvision({
+            id: item.provisionId,
+            ...sharedObject,
+          });
+        } else {
+          await createProvision(sharedObject);
+        }
+      }
     } catch (error) {
       console.log('error: ', error);
     } finally {
       push(paths.configs.root);
     }
   };
+
+  // =========================== INVALIDATE QUERIES =========================== //
+  useEffect(
+    () => () => {
+      queryClient.invalidateQueries({ queryKey: ['provisions'] });
+      queryClient.invalidateQueries({ queryKey: ['markets'] });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // ===================== CHECK QUERY PARAMS ===================== //
   useEffect(() => {
@@ -120,7 +132,7 @@ const CreateMarket: FC = () => {
     <>
       <CustomBreadcrumbs
         links={[
-          { name: t('banner-pages'), href: paths.configs.root },
+          { name: t('configs'), href: paths.configs.root },
           {
             name: t('new-market'),
           },
