@@ -51,7 +51,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
         disabled={mode !== 'EDIT'}
         name={`provisions.${index}.coefficient`}
         label={t('price-coefficient')}
-        sx={{ width: 170 }}
+        sx={{ width: { xs: 130, sm: 170 } }}
         size="small"
       />
 

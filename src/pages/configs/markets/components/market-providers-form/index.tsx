@@ -74,13 +74,9 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   const finalMergedListCreator = useCallback(() => {
     if (!providers?.length || !provisions) return;
     const normalized: DetailsConfigFormValues['provisions'] = providers.map((provider, index) => {
-      const matchedProvision = provisions?.rows?.find((provision) => {
-        if (provision.priceProviderId === provider.id) {
-          return true;
-        } else {
-          return false;
-        }
-      });
+      const matchedProvision = provisions?.rows?.find(
+        (provision) => provision.priceProviderId === provider.id
+      );
 
       return {
         name: provider.name,
@@ -96,11 +92,10 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
     });
     replace(normalized);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseCurrencyValue, providers, provisions?.rows, quoteCurrencyValue]);
+  }, [providers, provisions?.rows]);
 
   useEffect(() => {
-    if (!providers || providers.length === 0 || watchedProvisions?.length === providers.length)
-      return;
+    if (!providers || providers.length === 0) return;
     finalMergedListCreator();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [providers, provisions?.rows, watchedProvisions?.length]);
