@@ -100,6 +100,9 @@ export const NOTIFICATION_CATEGORY: {
   { value: 'GENERAL', label: 'notification-categories.GENERAL' },
   { value: 'NEWS', label: 'notification-categories.NEWS' },
   { value: 'SECURITY', label: 'notification-categories.SECURITY' },
+  { value: 'KYC', label: 'notification-categories.KYC' },
+  { value: 'TRANSACTION', label: 'notification-categories.TRANSACTION' },
+  { value: 'OPS', label: 'notification-categories.OPS' },
 ];
 
 export const DEPOSIT_STATUS: {

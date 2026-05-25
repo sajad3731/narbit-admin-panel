@@ -3,9 +3,20 @@ import type {
   CategoryType,
   NotificationType,
   NotificationConfigOutputDTOV1,
+  SrcModelsTypesEnumsActivationStatusType,
 } from 'src/api/generated/api';
 
 import { convertStatusToBoolean } from 'src/utils/table-utils';
+
+export interface Config {
+  id: string;
+  message: string;
+  status: SrcModelsTypesEnumsActivationStatusType;
+  createdAt: string;
+  updatedAt: string;
+  createdByAdmin: string | null;
+  updatedByAdmin: string | null;
+}
 
 export interface MappedNotificationConfigs {
   id: string;
@@ -15,7 +26,7 @@ export interface MappedNotificationConfigs {
   smsConfig?: {
     id: string;
     type: SMSType;
-    isActive: boolean;
+    status: SrcModelsTypesEnumsActivationStatusType;
     templateName: string | null;
     message: string | null;
     createdAt: string;
@@ -24,8 +35,11 @@ export interface MappedNotificationConfigs {
     updatedByAdmin: string | null;
   } | null;
   emailId: string | null;
+  emailConfig: Config | null;
   webPushId: string | null;
+  webPushConfig: Config | null;
   appPushId: string | null;
+  appPushConfig: Config | null;
   shouldPersist: boolean;
   isArchived: boolean;
   originId: string | null;
@@ -47,7 +61,7 @@ export const mapNotificationConfigs = (
     ? {
         id: config.sms_config.sms_config_uuid,
         type: config.sms_config.sms_type,
-        isActive: convertStatusToBoolean(config.sms_config.status_type),
+        status: config.sms_config.status_type,
         templateName: config.sms_config.template_name,
         message: config.sms_config.message,
         createdAt: config.sms_config.created_at,
@@ -57,8 +71,41 @@ export const mapNotificationConfigs = (
       }
     : null,
   emailId: config.email_config_uuid,
+  emailConfig: config.email_config
+    ? {
+        id: config.email_config.email_config_uuid,
+        status: config.email_config.status_type,
+        message: config.email_config.message,
+        createdAt: config.email_config.created_at,
+        updatedAt: config.email_config.updated_at,
+        createdByAdmin: config.email_config.created_by_admin,
+        updatedByAdmin: config.email_config.updated_by_admin,
+      }
+    : null,
   webPushId: config.web_push_config_uuid,
+  webPushConfig: config.web_push_config
+    ? {
+        id: config.web_push_config.web_push_config_uuid,
+        status: config.web_push_config.status_type,
+        message: config.web_push_config.message,
+        createdAt: config.web_push_config.created_at,
+        updatedAt: config.web_push_config.updated_at,
+        createdByAdmin: config.web_push_config.created_by_admin,
+        updatedByAdmin: config.web_push_config.updated_by_admin,
+      }
+    : null,
   appPushId: config.app_push_config_uuid,
+  appPushConfig: config.app_push_config
+    ? {
+        id: config.app_push_config.app_push_config_uuid,
+        status: config.app_push_config.status_type,
+        message: config.app_push_config.message,
+        createdAt: config.app_push_config.created_at,
+        updatedAt: config.app_push_config.updated_at,
+        createdByAdmin: config.app_push_config.created_by_admin,
+        updatedByAdmin: config.app_push_config.updated_by_admin,
+      }
+    : null,
   shouldPersist: config.should_persist,
   isArchived: config.is_archived,
   originId: config.origin_uuid,

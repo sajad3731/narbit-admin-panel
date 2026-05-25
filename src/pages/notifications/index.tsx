@@ -69,13 +69,12 @@ const Notifications: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching } = useSearchNotificationConfigs(params);
+  const { data, isFetching, refetch } = useSearchNotificationConfigs(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
     { label: t('notification-type'), id: 'type' },
-    { label: t('description') },
     { label: t('category') },
     { label: t('display-in-panel'), id: 'shouldPersist' },
     { label: t('email'), id: 'emailId' },
@@ -88,7 +87,6 @@ const Notifications: FC = () => {
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        {/* جدول */}
         <Typography variant="h4">{t('notifications')}</Typography>
       </Stack>
       <Paper className="ss02">
@@ -137,10 +135,11 @@ const Notifications: FC = () => {
         />
       </Paper>
 
-      {/* مدال‌ها */}
       <NotificationConfigsModal
         open={Boolean(selectedModal)}
-        onClose={() => setSelectedModal(null)}
+        onClose={() => {
+          setSelectedModal(null);
+        }}
         notificationConfigId={selectedModal?.id}
       />
     </Stack>

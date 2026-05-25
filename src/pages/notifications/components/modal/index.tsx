@@ -115,20 +115,15 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
 
   // ========================= CLOSE FORM ========================= //
   const closeForm = () => {
-    if (!dialogProps.onClose) return;
+    if (!dialogProps.onClose || submitLoading) return;
     dialogProps.onClose({}, 'escapeKeyDown');
-    notifConfigForm.reset();
-    smsForm.reset();
-    emailForm.reset();
-    appPushForm.reset();
-    webPushForm.reset();
+    notifConfigForm.reset(notificationConfigDefaultValues);
+    smsForm.reset(smsDefaultValues);
+    emailForm.reset(emailDefaultValues);
+    appPushForm.reset(appPushDefaultValues);
+    webPushForm.reset(webPushDefaultValues);
     setSelectedTab('EMAIL');
-    queryClient.invalidateQueries({
-      predicate: (query) => {
-        const queryKey = String(query.queryKey[0] || '');
-        return queryKey.includes('/api/v1/admin/notification-configs');
-      },
-    });
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
   };
 
   // ========================= APIs ========================= //
@@ -418,7 +413,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           py: 3,
         }}
       >
-        <Button onClick={closeForm} variant="outlined" color="inherit">
+        <Button onClick={closeForm} variant="outlined" color="inherit" disabled={submitLoading}>
           {t('cancel')}
         </Button>
         <Button

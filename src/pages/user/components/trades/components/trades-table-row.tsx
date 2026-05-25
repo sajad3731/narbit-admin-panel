@@ -3,9 +3,11 @@ import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trade
 
 import { ChevronLeft } from 'lucide-react';
 
-import { Chip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { TradeStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -62,7 +64,7 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 
     {/* status */}
     <TableCell align="left">
-      <Chip {...TradeStatusChipMapper[row.status]} />
+      <TChip {...TradeStatusChipMapper[row.status]} />
     </TableCell>
 
     {/* date */}

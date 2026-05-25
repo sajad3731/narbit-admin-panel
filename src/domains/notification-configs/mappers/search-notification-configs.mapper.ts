@@ -1,12 +1,14 @@
+import type { Config } from './notification-configs.mapper';
 import type {
   SMSType,
   CategoryType,
   NotificationType,
   NotificationConfigOutputDTOV1,
+  SrcModelsTypesEnumsActivationStatusType,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection, convertStatusToBoolean } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table-utils';
 
 export interface MappedSearchNotificationConfigsInput {
   page?: number;
@@ -33,7 +35,7 @@ export const mapSearchNotificationConfigsInput = (
 
 export interface MappedSearchNotificationConfigs {
   id: string;
-  isActive: boolean;
+  status: SrcModelsTypesEnumsActivationStatusType;
   type: NotificationType;
   smsId: string | null;
   emailId: string | null;
@@ -49,7 +51,7 @@ export interface MappedSearchNotificationConfigs {
   smsConfig?: {
     id: string;
     type: SMSType;
-    isActive: boolean;
+    status: SrcModelsTypesEnumsActivationStatusType;
     templateName: string | null;
     message: string | null;
     createdAt: string;
@@ -58,20 +60,23 @@ export interface MappedSearchNotificationConfigs {
     updatedByAdmin: string | null;
   } | null;
   category: CategoryType;
+  emailConfig: Config | null;
+  webPushConfig: Config | null;
+  appPushConfig: Config | null;
 }
 
 export const mapSearchNotificationConfigs = (
   config: NotificationConfigOutputDTOV1
 ): MappedSearchNotificationConfigs => ({
   id: config.notification_config_uuid,
-  isActive: convertStatusToBoolean(config.status_type),
+  status: config.status_type,
   type: config.notification_type,
   smsId: config.sms_config_uuid,
   smsConfig: config.sms_config
     ? {
         id: config.sms_config.sms_config_uuid,
         type: config.sms_config.sms_type,
-        isActive: convertStatusToBoolean(config.sms_config.status_type),
+        status: config.sms_config.status_type,
         templateName: config.sms_config.template_name,
         message: config.sms_config.message,
         createdAt: config.sms_config.created_at,
@@ -91,4 +96,37 @@ export const mapSearchNotificationConfigs = (
   createdByAdmin: config.created_by_admin,
   updatedByAdmin: config.updated_by_admin,
   category: config.notification_type_meta.category_type,
+  emailConfig: config.email_config
+    ? {
+        id: config.email_config.email_config_uuid,
+        status: config.email_config.status_type,
+        message: config.email_config.message,
+        createdAt: config.email_config.created_at,
+        updatedAt: config.email_config.updated_at,
+        createdByAdmin: config.email_config.created_by_admin,
+        updatedByAdmin: config.email_config.updated_by_admin,
+      }
+    : null,
+  webPushConfig: config.web_push_config
+    ? {
+        id: config.web_push_config.web_push_config_uuid,
+        status: config.web_push_config.status_type,
+        message: config.web_push_config.message,
+        createdAt: config.web_push_config.created_at,
+        updatedAt: config.web_push_config.updated_at,
+        createdByAdmin: config.web_push_config.created_by_admin,
+        updatedByAdmin: config.web_push_config.updated_by_admin,
+      }
+    : null,
+  appPushConfig: config.app_push_config
+    ? {
+        id: config.app_push_config.app_push_config_uuid,
+        status: config.app_push_config.status_type,
+        message: config.app_push_config.message,
+        createdAt: config.app_push_config.created_at,
+        updatedAt: config.app_push_config.updated_at,
+        createdByAdmin: config.app_push_config.created_by_admin,
+        updatedByAdmin: config.app_push_config.updated_by_admin,
+      }
+    : null,
 });

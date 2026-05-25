@@ -444,7 +444,10 @@
   "notification-categories": {
     "GENERAL": "عمومی",
     "NEWS": "اخبار",
-    "SECURITY": "امنیت"
+    "SECURITY": "امنیت",
+    "KYC": "احراز هویت",
+    "TRANSACTION": "تراکنش",
+    "OPS": "OPS"
   },
   "deposit-statuses": {
     "PENDING": "در حال پردازش",

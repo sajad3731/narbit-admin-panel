@@ -1,52 +1,14 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
 import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
-import { X, SquarePen, CheckCircle2 } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 
-import { Chip, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
+import { Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { BooleanChipMapper, NotificationStatusChipMapper } from 'src/constants/chips';
 
-// ----------------------------------------------------------------------
-
-interface StatusChip {
-  status: boolean;
-  onlyIcon?: boolean;
-}
-
-const StatusChip: FC<StatusChip> = ({ status, onlyIcon = false }) => {
-  const { t } = useTranslate();
-
-  const label: ChipProps['label'] = status ? t('active') : t('not-active');
-  const color: ChipProps['color'] = status ? 'success' : 'error';
-  const icon: ChipProps['icon'] = status ? <CheckCircle2 size={16} /> : <X size={16} />;
-
-  if (onlyIcon) {
-    return (
-      <Chip
-        component="div"
-        variant="soft"
-        color={color}
-        icon={icon}
-        slotProps={{
-          label: {
-            sx: {
-              display: 'none',
-            },
-          },
-        }}
-        sx={{
-          width: 34,
-          height: 24,
-          pr: 1.3,
-        }}
-      />
-    );
-  } else {
-    return <Chip component="div" variant="soft" label={label} color={color} />;
-  }
-};
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -77,12 +39,6 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
           {t(`notification-types.${row.type}`)}
         </Typography>
       </TableCell>
-      {/* توضیحات */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {/* TODO: need to complete later */}-
-        </Typography>
-      </TableCell>
       {/* دسته‌بندی */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
@@ -91,23 +47,39 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       </TableCell>
       {/* نمایش در پنل */}
       <TableCell align="center">
-        <StatusChip status={row.shouldPersist} />
+        <TChip {...BooleanChipMapper[`${row.shouldPersist}`]} />
       </TableCell>
       {/* پست الکترونیکی */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.emailId)} onlyIcon />
+        {row.emailConfig?.status ? (
+          <TChip {...NotificationStatusChipMapper[row.emailConfig.status]} />
+        ) : (
+          '-'
+        )}
       </TableCell>
       {/* پیامک */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.smsConfig?.isActive)} onlyIcon />
+        {row.smsConfig?.status ? (
+          <TChip {...NotificationStatusChipMapper[row.smsConfig.status]} />
+        ) : (
+          '-'
+        )}
       </TableCell>
       {/* اپ پوش */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.appPushId)} onlyIcon />
+        {row.appPushConfig?.status ? (
+          <TChip {...NotificationStatusChipMapper[row.appPushConfig.status]} />
+        ) : (
+          '-'
+        )}
       </TableCell>
       {/* وب پوش */}
       <TableCell align="center">
-        <StatusChip status={Boolean(row.webPushId)} onlyIcon />
+        {row.webPushConfig?.status ? (
+          <TChip {...NotificationStatusChipMapper[row.webPushConfig.status]} />
+        ) : (
+          '-'
+        )}
       </TableCell>
       {/* عملیات */}
       <TableCell align="center">

@@ -31,16 +31,7 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
           </option>
         ))}
       </Field.Select>
-      <Field.Select
-        name="category"
-        label={t('category')}
-        disabled
-        slotProps={{
-          select: {
-            disabled: true,
-          },
-        }}
-      >
+      <Field.Select name="category" label={t('category')} disabled>
         <option value="" style={{ display: 'none' }} />
         {NOTIFICATION_CATEGORY.map((item, index) => (
           <option key={`notification_category_${index}`} value={item.value}>

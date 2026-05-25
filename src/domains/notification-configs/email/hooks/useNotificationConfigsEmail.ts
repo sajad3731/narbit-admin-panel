@@ -12,6 +12,7 @@ export const useNotificationConfigsEmail = (
 ) =>
   useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet(id ?? '', {
     query: {
+      queryKey: ['notifications', 'email', id],
       ...options?.query,
       select: (data) => mapNotificationConfigsEmail(data),
       enabled: Boolean(id),

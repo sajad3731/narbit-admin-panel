@@ -33,6 +33,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
   const typeValue = useWatch({ control, name: 'type' });
   const categoryValue = useWatch({ control, name: 'category' });
+  // const shouldPersistValue = useWatch({ control, name: 'shouldPersist' });
 
   return (
     <Grid
@@ -81,14 +82,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- Category -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select
-          name="category"
-          label={t('category')}
-          slotProps={{
-            select: { native: true },
-          }}
-          disabled
-        >
+        <Field.Select name="category" label={t('category')} disabled>
           <option value="" style={{ display: 'none' }} />
           {NOTIFICATION_CATEGORY.map(({ label, value }, index) => (
             <option
@@ -106,18 +100,17 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- Should persist -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select
-          name="shouldPersist"
-          label={t('display')}
-          slotProps={{
-            select: { native: true },
-          }}
-          disabled
-        >
+        <Field.Select name="shouldPersist" label={t('display')} disabled>
           <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_SHOULD_PERSIST.map((item, index) => (
-            <option key={`notification_configs_should_persist_${index}`} value={item.value}>
-              {t(item.label)}
+          {NOTIFICATION_SHOULD_PERSIST.map(({ label, value }, index) => (
+            <option
+              tabIndex={index}
+              // disabled={value === shouldPersistValue}
+              style={{ cursor: 'pointer' }}
+              key={`notification_configs_should_persist_${index}`}
+              value={value}
+            >
+              {t(label)}
             </option>
           ))}
         </Field.Select>

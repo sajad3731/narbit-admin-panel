@@ -1,5 +1,8 @@
 import type { ChipProps } from '@mui/material/Chip';
-import type { OTCTradeStatusType } from 'src/api/generated/api';
+import type {
+  OTCTradeStatusType,
+  SrcModelsTypesEnumsActivationStatusType,
+} from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
   OTCTradeStatusType,
@@ -10,4 +13,17 @@ export const TradeStatusChipMapper: Record<
   COMPLETED: { label: 'trade-status.COMPLETED', color: 'success' },
   AWAITING_FULFILLMENT: { label: 'trade-status.AWAITING_FULFILLMENT', color: 'secondary' },
   INCOMPLETE: { label: 'trade-status.INCOMPLETE', color: 'error' },
+};
+
+export const NotificationStatusChipMapper: Record<
+  SrcModelsTypesEnumsActivationStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ACTIVE: { label: 'active', color: 'success' },
+  INACTIVE: { label: 'not-active', color: 'error' },
+};
+
+export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
+  true: { label: 'active', color: 'success' },
+  false: { label: 'not-active', color: 'error' },
 };

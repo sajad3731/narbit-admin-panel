@@ -1,10 +1,12 @@
 import type { FC } from 'react';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { Chip, Button, TableRow, TableCell, Typography } from '@mui/material';
+import { Button, TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -60,7 +62,7 @@ export const CryptocurrencyWithdrawalTableRow: FC<CryptocurrencyWithdrawalTableR
 
       {/* fee */}
       <TableCell align="left">
-        <Chip {...TradeStatusChipMapper[row.status]} />
+        <TChip {...TradeStatusChipMapper[row.status]} />
       </TableCell>
 
       {/* source */}

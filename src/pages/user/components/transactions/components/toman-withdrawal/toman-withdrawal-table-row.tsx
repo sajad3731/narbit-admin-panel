@@ -1,9 +1,11 @@
 import type { FC } from 'react';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { Chip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { TradeStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -64,7 +66,7 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* status */}
     <TableCell align="left">
-      <Chip {...TradeStatusChipMapper[row.status]} />
+      <TChip {...TradeStatusChipMapper[row.status]} />
     </TableCell>
   </TableRow>
 );

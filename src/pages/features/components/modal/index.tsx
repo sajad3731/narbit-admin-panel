@@ -1,10 +1,16 @@
-import type { DialogProps } from '@mui/material';
-
 import { useForm, useWatch } from 'react-hook-form';
 import { useMemo, type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Dialog, Button, DialogTitle, DialogActions, DialogContent } from '@mui/material';
+import {
+  Stack,
+  Dialog,
+  Button,
+  DialogTitle,
+  DialogActions,
+  DialogContent,
+  type DialogProps,
+} from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
@@ -31,6 +37,10 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
     resolver: zodResolver(formSchema(t) as any),
     defaultValues,
   });
+
+  const parentIdValue = useWatch({ control: methods.control, name: 'parentId' });
+  const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
+  const badgeValue = useWatch({ control: methods.control, name: 'badge' });
 
   const closeForm = () => {
     if (!props.onClose) return;
@@ -84,59 +94,52 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
 
   // =============================== RENDER =============================== //
   return (
-    <Dialog
-      {...props}
-      slotProps={{
-        paper: { sx: { minWidth: { sm: 480 } } },
-      }}
-    >
+    <Dialog {...props}>
       <DialogTitle>{t('create-new-feature')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
           <Stack direction="column" rowGap={2}>
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
-            <Field.Select
-              name="parentId"
-              label={t('parent')}
-              slotProps={{
-                select: { native: true },
-              }}
-              disabled={featuresSearchLoading}
-            >
+            <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
               <option value="parent" style={{ display: 'none' }} />
-              {PARENT_LIST.map((item, index) => (
-                <option key={`parent id select - ${item.value + index}`} value={item.value}>
-                  {item.label}
+              {PARENT_LIST.map(({ label, value }, index) => (
+                <option
+                  disabled={value === parentIdValue}
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  key={`parent id select - ${value + index}`}
+                  value={value}
+                >
+                  {label}
                 </option>
               ))}
             </Field.Select>
-            <Field.Select
-              name="displayType"
-              label={t('statuses')}
-              slotProps={{
-                select: { native: true },
-              }}
-              required
-            >
+            <Field.Select name="displayType" label={t('statuses')} required>
               <option value="" style={{ display: 'none' }} />
-              {FEATURE_DISPLAY_TYPE.map((item, index) => (
-                <option key={`default status select - ${item.value + index}`} value={item.value}>
-                  {t(item.label)}
+              {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (
+                <option
+                  disabled={value === displayTypeValue}
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  key={`default status select - ${value + index}`}
+                  value={value}
+                >
+                  {t(label)}
                 </option>
               ))}
             </Field.Select>
-            <Field.Select
-              name="badge"
-              label={t('default-badge')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
+            <Field.Select name="badge" label={t('default-badge')}>
               <option value="" style={{ display: 'none' }} />
-              {FEATURE_BADGE.map((item, index) => (
-                <option key={`default badge select - ${item.value + index}`} value={item.value}>
-                  {t(item.label)}
+              {FEATURE_BADGE.map(({ label, value }, index) => (
+                <option
+                  disabled={value === badgeValue}
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  key={`default badge select - ${value + index}`}
+                  value={value}
+                >
+                  {t(label)}
                 </option>
               ))}
             </Field.Select>

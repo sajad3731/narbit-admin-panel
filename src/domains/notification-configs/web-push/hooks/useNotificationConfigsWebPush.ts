@@ -12,6 +12,7 @@ export const useNotificationConfigsWebPush = (
 ) =>
   useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet(id ?? '', {
     query: {
+      queryKey: ['notifications', 'webPush', id],
       ...options?.query,
       select: (data) => mapNotificationConfigsWebPush(data),
       enabled: Boolean(id),
