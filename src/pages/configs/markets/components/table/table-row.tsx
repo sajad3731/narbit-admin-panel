@@ -7,8 +7,6 @@ import { ChevronLeft } from 'lucide-react';
 
 import { Box, Chip, Stack, TableRow, TableCell, Typography } from '@mui/material';
 
-import { fNumber } from 'src/utils/format-number';
-
 import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
@@ -75,7 +73,7 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
       {/* spread */}
       <TableCell align="left">
         <Typography variant="body2" sx={{ direction: 'rtl' }}>
-          {fNumber(row.spreadRate)}&nbsp;&nbsp;&nbsp;%
+          {row.spreadRate}&nbsp;&nbsp;&nbsp;%
         </Typography>
       </TableCell>
       {/* status */}

@@ -119,9 +119,9 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             <Field.Autocomplete
               name="baseCurrency"
               label={t('base-currency')}
-              options={Object.values(CurrencyType).map((item) => ({ label: item, value: item }))}
-              getOptionLabel={(option) => option.label}
-              isOptionEqualToValue={(option, value) => option.value === value.value}
+              options={Object.values(CurrencyType)}
+              getOptionLabel={(option) => option}
+              isOptionEqualToValue={(option, value) => option === value.value}
             />
             <Field.Select name="quoteCurrency" label={t('quote-currency')}>
               <option value="" style={{ display: 'none' }} />

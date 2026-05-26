@@ -135,6 +135,7 @@ const EditMarket: FC = () => {
               mode={editMode ? 'EDIT' : null}
               onCancel={() => {
                 setEditMode(false);
+                methods.reset(marketConfigs);
               }}
               isSubmitting={mutationLoading}
               onEdit={() => {

@@ -100,7 +100,7 @@ export const getCreateFormSchema = (t: TranslateFn) => {
 export type CreateConfigFormValues = z.infer<ReturnType<typeof getCreateFormSchema>>;
 
 export const createConfigDefaultValues: CreateConfigFormValues = {
-  baseCurrency: '' as any,
+  baseCurrency: null as any,
   quoteCurrency: '' as any,
   strategy: '' as any,
 };
