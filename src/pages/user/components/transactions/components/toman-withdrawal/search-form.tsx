@@ -6,7 +6,7 @@ import { useWatch, useFormContext } from 'react-hook-form';
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { TRADE_STATUS } from 'src/constants/selects';
+import { WITHDRAW_STATUS } from 'src/constants/selects';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
 
 import { Field } from 'src/components/hook-form';
@@ -57,7 +57,7 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="status" label={t('status')}>
           <option value="" style={{ display: 'none' }} />
-          {TRADE_STATUS.map(({ label, value }, index) => (
+          {WITHDRAW_STATUS.map(({ label, value }, index) => (
             <option
               disabled={value === statusValue}
               style={{ cursor: 'pointer' }}

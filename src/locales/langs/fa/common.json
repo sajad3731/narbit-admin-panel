@@ -335,7 +335,7 @@
     "INITIAL": "ایحاد شده",
     "SENT": "در حال انجام",
     "COMPLETED": "موفق",
-    "AWAITING_FULFILLMENT": "در انتظار تمکمیل",
+    "AWAITING_FULFILLMENT": "در انتظار تکمیل",
     "INCOMPLETE": "ناموفق"
   },
   "modal": {

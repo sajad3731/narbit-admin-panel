@@ -277,3 +277,12 @@ export const removePhoneCountryPrefix = (phone: string | null | undefined): stri
 
   return `0${cleaned}`;
 };
+
+export const toPersianDigits = (value: string): string =>
+  value.replace(/\d/g, (d) => persianDigits[Number(d)]);
+
+export const stripSeparators = (value: string): string =>
+  value.replace(/,/g, '').replace(/\s/g, '');
+
+// فقط اعداد و یک نقطه اعشار و منفی را نگه می‌دارد (اختیاری)
+export const keepNumericChars = (value: string): string => value.replace(/[^\d.-]/g, '');

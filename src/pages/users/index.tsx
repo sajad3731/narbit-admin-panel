@@ -42,7 +42,11 @@ import { getFormSchema, defaultValues } from './components/schema';
 const Users: FC = () => {
   const { t } = useTranslate('common');
 
-  const table = useTable({ defaultOrderBy: 'created_at', defaultOrder: 'desc' });
+  const table = useTable({
+    defaultOrderBy: 'created_at',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const { push } = useRouter();
 

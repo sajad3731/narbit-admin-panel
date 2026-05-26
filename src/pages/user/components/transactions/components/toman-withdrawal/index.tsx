@@ -1,8 +1,6 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type {
-  MappedUserOtcTrades,
-  MappedUserOtcTradesInput,
-} from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -16,7 +14,7 @@ import { useParams } from 'src/routes/hooks';
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -48,23 +46,27 @@ export const TomanWithdrawal: FC = () => {
   const from = useWatch({ control: methods.control, name: 'date' });
 
   const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      id,
-      bank,
-      status,
-      from,
-      to: from,
-    }),
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        userId: id,
+        bank,
+        status,
+        from,
+        to: from,
+      }) as MappedSearchWithdrawalsInput,
     [table.page, table.rowsPerPage, table.order, table.orderBy, id, bank, status, from]
   );
 
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+  const params: MappedSearchWithdrawalsInput = useMemo(
+    () => cleanEmptyParams(rawParams),
+    [rawParams]
+  );
 
-  const { data, refetch, isFetching } = useUserOtcTrades(params);
+  const { data, refetch, isFetching } = useSearchWithdrawals(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [

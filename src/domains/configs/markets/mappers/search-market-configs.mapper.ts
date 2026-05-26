@@ -9,6 +9,7 @@ import type {
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
 } from 'src/api/generated/api';
 
+import { fNumber } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 // ----------------------------------------------------------------------------- //
@@ -83,13 +84,13 @@ export const mapSearchMarketConfigs = (
   quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
   status: config.status_type,
-  priceTickSize: config.price_tick_size,
-  quoteAmountTickSize: config.quote_amount_tick_size,
-  baseAmountTickSize: config.base_amount_tick_size,
+  priceTickSize: fNumber(config.price_tick_size, { maximumFractionDigits: 0 }),
+  quoteAmountTickSize: fNumber(config.quote_amount_tick_size, { maximumFractionDigits: 0 }),
+  baseAmountTickSize: fNumber(config.base_amount_tick_size, { maximumFractionDigits: 0 }),
   maxOrderAttemptCount: config.max_order_attempt_count,
-  minOrderValue: config.min_order_value,
-  maxOrderValue: config.max_order_value,
-  spreadRate: config.spread_rate,
+  minOrderValue: fNumber(config.min_order_value, { maximumFractionDigits: 0 }),
+  maxOrderValue: fNumber(config.max_order_value, { maximumFractionDigits: 0 }),
+  spreadRate: fNumber(config.spread_rate, { maximumFractionDigits: 2 }),
   priceValidity: config.price_validity_seconds,
   displayPosition: config.display_position,
   isArchived: config.is_archived,

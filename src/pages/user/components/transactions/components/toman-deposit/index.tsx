@@ -44,13 +44,14 @@ export const TomanDeposit: FC = () => {
   });
 
   const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      id,
-    }),
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        userId: id,
+      }) as MappedSearchDepositsInput,
     [id, table.page, table.rowsPerPage, table.order, table.orderBy]
   );
 

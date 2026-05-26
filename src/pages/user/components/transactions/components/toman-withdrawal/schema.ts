@@ -2,7 +2,7 @@ import type { TranslateFn } from 'src/types/schema.types';
 
 import { z } from 'zod';
 
-import { OTCTradeStatusType } from 'src/api/generated/api';
+import { FiatWithdrawStatusType } from 'src/api/generated/api';
 
 import { getSchemaUtils } from 'src/components/hook-form';
 
@@ -11,7 +11,7 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     bank: z.string().optional().nullable(),
-    status: schemaUtils.enum(OTCTradeStatusType),
+    status: schemaUtils.enum(FiatWithdrawStatusType),
     date: schemaUtils.date(),
   });
 };

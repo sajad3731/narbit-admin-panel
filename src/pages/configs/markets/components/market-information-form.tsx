@@ -24,7 +24,21 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
         </Grid>
         {/* ================ SPREAD RATE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Field.Text type="number" name="spreadRate" label={t('spread')} disabled={!isEditMode} />
+          <Field.Text
+            type="number"
+            name="spreadRate"
+            label={t('spread')}
+            disabled={!isEditMode}
+            // slotProps={{
+            //   input: {
+            //     startAdornment: `%`,
+            //     sx: { p: 2, backgroundColor: 'red' },
+            //   },
+            //   htmlInput: {
+            //     style: {},
+            //   },
+            // }}
+          />
         </Grid>
         {/* ================ MIN ORDER VALUE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>

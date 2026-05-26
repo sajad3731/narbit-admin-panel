@@ -28,9 +28,9 @@ export const UserActivationStatusChipMapper: Record<
   UserActivationStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
-  ACTIVE: { label: 'active', color: 'success' },
-  INACTIVE: { label: 'not-active', color: 'warning' },
-  BLOCKED: { label: 'not-active', color: 'error' },
+  ACTIVE: { label: 'user-status.active', color: 'success' },
+  INACTIVE: { label: 'user-status.inactive', color: 'warning' },
+  BLOCKED: { label: 'user-status.blocked', color: 'error' },
 };
 
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {

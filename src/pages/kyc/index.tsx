@@ -1,4 +1,3 @@
-import type { TabsOwnProps } from '@mui/material';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { KYCAssessStatusType } from 'src/api/generated/api';
 import type {
@@ -20,10 +19,12 @@ import {
   Stack,
   Paper,
   Table,
+  Skeleton,
   useTheme,
   TableBody,
   Typography,
   useMediaQuery,
+  type TabsOwnProps,
 } from '@mui/material';
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
@@ -32,6 +33,7 @@ import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { kycSearchConfig } from 'src/configs/search-configs';
+import { useKycStats } from 'src/domains/kyc/hooks/useKycStats';
 import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
 
 import { Scrollbar } from 'src/components/scrollbar';
@@ -58,9 +60,10 @@ interface InfoCardProps {
   icon?: React.JSX.Element;
   title: string;
   text: string;
+  loading?: boolean;
 }
 
-const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
+const InfoCard: FC<InfoCardProps> = ({ icon, title, text, loading }) => (
   <Paper sx={{ width: '100%', height: 88, p: { xs: 2, md: 0 } }}>
     <Stack
       sx={{ height: '100%' }}
@@ -74,7 +77,11 @@ const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
         <Typography variant="caption" color="text.secondary">
           {title}
         </Typography>
-        <Typography variant="subtitle1">{text}</Typography>
+        {loading ? (
+          <Skeleton variant="text" />
+        ) : (
+          <Typography variant="subtitle1">{text}</Typography>
+        )}
       </Stack>
     </Stack>
   </Paper>
@@ -120,7 +127,7 @@ const KYC: FC = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // =============== TABLE DATA =============== //
+  // =============== FORM =============== //
   const isAllRequiredState = selectedTab === 'ALL_REQUEST';
 
   const methods = useForm<FormValues>({
@@ -135,15 +142,13 @@ const KYC: FC = () => {
   //   name: 'nationalCardAssessType',
   // });
   // const commitmentStatus = useWatch({ control: methods.control, name: 'requestStatus' });
-
+  // =============== API CALL =============== //
   const debouncedSearch = useDebounce(search || '', 500);
 
   const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
     debouncedSearch,
     kycSearchConfig
   );
-
-  console.log('API_PARAMS_MAP[selectedTab]: ', API_PARAMS_MAP[selectedTab]);
 
   const rawParams: MappedSearchKycInput = useMemo(
     () =>
@@ -155,15 +160,17 @@ const KYC: FC = () => {
         ...API_PARAMS_MAP[selectedTab],
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedSearchKycInput,
-    [table.page, table.rowsPerPage, table.order, selectedTab, detectedSearch, API_PARAMS_MAP]
+    [table.page, table.rowsPerPage, table.order, selectedTab, detectedSearch]
   );
 
   const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
 
-  const { data, isPending, isFetching } = useSearchKyc(params);
+  const { data, isFetching } = useSearchKyc(params);
+  const { data: kycStats, isFetching: kycStatsLoading } = useKycStats();
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
+  const isLoading = kycStatsLoading || isFetching;
 
+  // =============== TABLE DATA =============== //
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
     ? [
         { label: t('row') },
@@ -197,21 +204,33 @@ const KYC: FC = () => {
             <InfoCard
               icon={<AlarmClock />}
               title={t('awaiting-review')}
-              text={`0 ${t('request')}`}
+              text={`${kycStats?.request_status_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard icon={<BellDot />} title={t('card-pending')} text={`0 ${t('request')}`} />
+            <InfoCard
+              icon={<BellDot />}
+              title={t('card-pending')}
+              text={`${kycStats?.national_card_assess_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
+            />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<SquareUser />}
               title={t('card-verified-commitment-pending')}
-              text={`0 ${t('request')}`}
+              text={`${kycStats?.consent_document_assess_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard icon={<BadgeCheck />} title={t('completed')} text={`0 ${t('request')}`} />
+            <InfoCard
+              icon={<BadgeCheck />}
+              title={t('completed')}
+              text={`${kycStats?.request_status_type_approved || 0}  ${t('request')}`}
+              loading={kycStatsLoading}
+            />
           </Grid>
         </Grid>
 
