@@ -9,7 +9,9 @@ import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '
 import { toJalali } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
+import { UserActivationStatusChipMapper } from 'src/constants/chips';
 
+import { TChip } from 'src/components/translated-chip';
 import { LoadingSection } from 'src/components/loading-section';
 import { EmailVerification } from 'src/components/email-verification';
 
@@ -182,9 +184,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('status')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
-            {t(`user-status.${user?.status.toLocaleLowerCase()}`)}
-          </Typography>
+          {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
         </Stack>
         <Button
           variant="soft"

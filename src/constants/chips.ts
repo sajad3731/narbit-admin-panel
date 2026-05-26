@@ -1,6 +1,7 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
   OTCTradeStatusType,
+  UserActivationStatusType,
   SrcModelsTypesEnumsActivationStatusType,
 } from 'src/api/generated/api';
 
@@ -21,6 +22,15 @@ export const NotificationStatusChipMapper: Record<
 > = {
   ACTIVE: { label: 'active', color: 'success' },
   INACTIVE: { label: 'not-active', color: 'error' },
+};
+
+export const UserActivationStatusChipMapper: Record<
+  UserActivationStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ACTIVE: { label: 'active', color: 'success' },
+  INACTIVE: { label: 'not-active', color: 'warning' },
+  BLOCKED: { label: 'not-active', color: 'error' },
 };
 
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
