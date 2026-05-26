@@ -403,13 +403,11 @@ const Banner: FC = () => {
             open={createElementModal}
             onClose={() => {
               setCreateElementModal(false);
-              // methods.reset(defaultValues);
             }}
             onSubmit={methods.handleSubmit(formSubmitHandler)}
           />
         </Form>
       </Box>
-      {/* {renderConfirmDialog()} */}
     </>
   );
 };

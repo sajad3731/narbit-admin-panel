@@ -57,12 +57,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
   };
 
   return (
-    <Dialog
-      {...props}
-      slotProps={{
-        paper: { sx: { minWidth: { sm: 480 } } },
-      }}
-    >
+    <Dialog {...props}>
       <DialogTitle>{t('change-level')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
@@ -70,18 +65,15 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             {t('user-current-level')}: {t(`kyc-level.${userLevel?.toLowerCase()}`) || '-'}
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
-            <Field.Select
-              required
-              name="level"
-              label={t('change-level-to')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
+            <Field.Select required name="level" label={t('change-level-to')}>
               <option value="" style={{ display: 'none' }} />
               {Object.values(KYCLevelType).map((item, index) => (
                 <option
-                  key={`latest mock select - ${item + index}`}
+                  tabIndex={index}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                  key={`kyc level select - ${item + index}`}
                   value={item}
                   disabled={item === userLevel}
                 >
