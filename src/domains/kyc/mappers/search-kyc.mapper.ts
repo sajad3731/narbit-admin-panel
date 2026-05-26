@@ -27,7 +27,7 @@ export interface MappedSearchKycInput {
   phone?: string | null;
   nationalCode?: string | null;
   nationalCardAssessType?: KYCAssessStatusType | null;
-  consentDocumentAssessType?: KYCAssessStatusType | null | undefined;
+  commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
   requestStatus?: KYCAssessStatusType | null;
 }
 
@@ -43,7 +43,7 @@ export const mapSearchKycInput = (
   phone_number: addPhoneCountryPrefix(input.phone),
   national_code: input.nationalCode,
   national_card_assess_type: input.nationalCardAssessType,
-  consent_document_assess_type: input.consentDocumentAssessType,
+  consent_document_assess_type: input.commitmentDocumentStatus,
   request_status_type: input.requestStatus,
 });
 

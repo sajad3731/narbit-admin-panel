@@ -98,8 +98,10 @@ const API_PARAMS_MAP: Record<
   },
   NATIONAL_CARD_PENDING: {
     nationalCardAssessType: 'PENDING',
+    commitmentDocumentStatus: 'APPROVED',
   },
   COMMITMENT_CARD_PENDING: {
+    nationalCardAssessType: 'APPROVED',
     commitmentDocumentStatus: 'PENDING',
   },
   ALL_REQUEST: {},
@@ -128,11 +130,11 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
-  const nationalCardAssessType = useWatch({
-    control: methods.control,
-    name: 'nationalCardAssessType',
-  });
-  const commitmentStatus = useWatch({ control: methods.control, name: 'requestStatus' });
+  // const nationalCardAssessType = useWatch({
+  //   control: methods.control,
+  //   name: 'nationalCardAssessType',
+  // });
+  // const commitmentStatus = useWatch({ control: methods.control, name: 'requestStatus' });
 
   const debouncedSearch = useDebounce(search || '', 500);
 
@@ -141,6 +143,8 @@ const KYC: FC = () => {
     kycSearchConfig
   );
 
+  console.log('API_PARAMS_MAP[selectedTab]: ', API_PARAMS_MAP[selectedTab]);
+
   const rawParams: MappedSearchKycInput = useMemo(
     () =>
       ({
@@ -148,21 +152,10 @@ const KYC: FC = () => {
         rowsPerPage: table.rowsPerPage,
         order: table.order,
         orderBy: 'createdAt',
-        ...(isAllRequiredState
-          ? { nationalCardAssessType, commitmentStatus }
-          : API_PARAMS_MAP[selectedTab]),
+        ...API_PARAMS_MAP[selectedTab],
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedSearchKycInput,
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      isAllRequiredState,
-      nationalCardAssessType,
-      commitmentStatus,
-      selectedTab,
-      detectedSearch,
-    ]
+    [table.page, table.rowsPerPage, table.order, selectedTab, detectedSearch, API_PARAMS_MAP]
   );
 
   const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
