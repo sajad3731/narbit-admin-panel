@@ -6,7 +6,7 @@ import type {
 
 import { useMemo, type FC } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Button, TableBody } from '@mui/material';
@@ -29,6 +29,7 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './search-form';
+import { TomanDepositTableRow } from './toman-deposit-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
 
 export const TomanDeposit: FC = () => {
@@ -43,6 +44,9 @@ export const TomanDeposit: FC = () => {
     defaultValues,
   });
 
+  const depositType = useWatch({ control: methods.control, name: 'depositType' });
+  const from = useWatch({ control: methods.control, name: 'date' });
+
   const rawParams = useMemo(
     () =>
       ({
@@ -51,8 +55,11 @@ export const TomanDeposit: FC = () => {
         order: table.order,
         orderBy: table.orderBy,
         userId: id,
+        type: depositType,
+        from,
+        to: from,
       }) as MappedSearchDepositsInput,
-    [id, table.page, table.rowsPerPage, table.order, table.orderBy]
+    [id, table.page, table.rowsPerPage, table.order, table.orderBy, depositType, from]
   );
 
   const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
@@ -106,7 +113,16 @@ export const TomanDeposit: FC = () => {
             {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
-              <TableNoData notFound={!rows.length} />
+              <>
+                {rows.map((row, index) => (
+                  <TomanDepositTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
             )}
           </TableBody>
         </Table>

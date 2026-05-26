@@ -11,7 +11,7 @@ import { tablePageCorrection } from 'src/utils/table-utils';
 export interface MappedUserAccountsInput {
   page?: number;
   rowsPerPage?: number;
-  accountType?: string | null;
+  accountType?: AccountType | null;
   includeDeleted?: boolean;
 }
 

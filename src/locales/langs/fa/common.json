@@ -370,7 +370,10 @@
   "kyc-assess-type": {
     "pending": "در انتظار",
     "approved": "تایید شده",
-    "rejected": "رد شده"
+    "rejected": "رد شده",
+    "PENDING": "در انتظار",
+    "APPROVED": "تایید شده",
+    "REJECTED": "رد شده"
   },
   "event-type": {
     "ACTIVATE": "فعال‌سازی حساب",
@@ -458,6 +461,7 @@
     "ADMIN_REJECTED": "رد شده"
   },
   "withdraw-statuses": {
+    "INITIATED": "آغاز شده",
     "PENDING": "در انتظار",
     "SENT": "ارسال شده",
     "SUCCESSFUL": "موفق",
@@ -476,5 +480,10 @@
     "ACTIVE": "فعال",
     "INACTIVATED_BY_ADMIN": "غیرفعال توسط ادمین",
     "INACTIVATED_BY_PLATFORM": "غیرفعال توسط پلتفرم"
+  },
+  "file-purpose": {
+    "CONSENT_DOCUMENT": "تعهدنامه",
+    "NATIONAL_CARD_IMAGE": "تصویر کارت ملی",
+    "AVATAR": "آواتار"
   }
 }

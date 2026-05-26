@@ -167,7 +167,14 @@ export const SrcModelsTypesEnumsActivationStatusType = {
 
 export interface AppPushConfigDTOV1 {
   app_push_config_uuid: string;
+  title: string | null;
   message: string;
+  image_url: string | null;
+  click_action: string | null;
+  android_channel_id: string | null;
+  sound: string | null;
+  priority: string;
+  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -196,6 +203,38 @@ export interface AppPushConfigOutputDTOV1 {
 export interface ApproveFiatDepositRestInputDTOV1 {
   description?: string | null;
   admin_note?: string | null;
+}
+
+export type KYCAssessStatusType = typeof KYCAssessStatusType[keyof typeof KYCAssessStatusType];
+
+
+export const KYCAssessStatusType = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type KYCAssessRejectionReasonType = typeof KYCAssessRejectionReasonType[keyof typeof KYCAssessRejectionReasonType];
+
+
+export const KYCAssessRejectionReasonType = {
+  IMAGE_QUALITY_LOW: 'IMAGE_QUALITY_LOW',
+  BORDERS_OR_CORNERS_CROPPED: 'BORDERS_OR_CORNERS_CROPPED',
+  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
+  DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
+  FACE_OR_HOLDER_NOT_VISIBLE: 'FACE_OR_HOLDER_NOT_VISIBLE',
+} as const;
+
+export interface AssessConsentDocumentRestInputDTOV1 {
+  assess_type: KYCAssessStatusType;
+  rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  description?: string | null;
+}
+
+export interface AssessNationalCardRestInputDTOV1 {
+  assess_type: KYCAssessStatusType;
+  rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  description?: string | null;
 }
 
 /**
@@ -227,6 +266,10 @@ export interface AssignFeatureFlagRestInputDTOV1 {
   user_uuid: string;
   display_type: FeatureDisplayType;
   badge_type?: FeatureBadgeType | null;
+}
+
+export interface AssignIdentifiedDepositRestInputDTOV1 {
+  user_uuid: string;
 }
 
 export type BankType = typeof BankType[keyof typeof BankType];
@@ -267,14 +310,6 @@ export const BankType = {
   UNKNOWN: 'UNKNOWN',
 } as const;
 
-export interface BankAccountDTOV1 {
-  user_bank_account_uuid: string;
-  bank_type: BankType;
-  card_number: string | null;
-  account_number: string;
-  sheba_number: string;
-}
-
 export interface BankMeta {
   code: string;
   english_name: string;
@@ -282,6 +317,15 @@ export interface BankMeta {
   card_prefix: string[];
   sheba_code: string[];
   readonly logo_url: string;
+}
+
+export interface BankAccountDTOV1 {
+  user_bank_account_uuid: string;
+  bank_type: BankType;
+  card_number: string | null;
+  account_number: string;
+  sheba_number: string;
+  readonly bank_type_meta: BankMeta;
 }
 
 export interface BankAccountOutputDTOV1 {
@@ -313,38 +357,6 @@ export interface BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost {
   purpose_type?: string;
 }
 
-export type KYCAssessStatusType = typeof KYCAssessStatusType[keyof typeof KYCAssessStatusType];
-
-
-export const KYCAssessStatusType = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
-} as const;
-
-export type KYCAssessRejectionReasonType = typeof KYCAssessRejectionReasonType[keyof typeof KYCAssessRejectionReasonType];
-
-
-export const KYCAssessRejectionReasonType = {
-  IMAGE_QUALITY_LOW: 'IMAGE_QUALITY_LOW',
-  BORDERS_OR_CORNERS_CROPPED: 'BORDERS_OR_CORNERS_CROPPED',
-  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
-  DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
-  FACE_OR_HOLDER_NOT_VISIBLE: 'FACE_OR_HOLDER_NOT_VISIBLE',
-} as const;
-
-export interface BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch {
-  assess_type: KYCAssessStatusType;
-  rejection_reason_type?: KYCAssessRejectionReasonType | null;
-  description?: string | null;
-}
-
-export interface BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch {
-  assess_type: KYCAssessStatusType;
-  rejection_reason_type?: KYCAssessRejectionReasonType | null;
-  description?: string | null;
-}
-
 export interface BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost {
   title?: string | null;
   alt_text?: string | null;
@@ -372,8 +384,18 @@ export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
   file?: Blob | null;
 }
 
+export type KYCLevelType = typeof KYCLevelType[keyof typeof KYCLevelType];
+
+
+export const KYCLevelType = {
+  ZEROTH: 'ZEROTH',
+  BASIC: 'BASIC',
+  ONE: 'ONE',
+  TWO: 'TWO',
+} as const;
+
 export interface BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch {
-  kyc_level_type: string;
+  kyc_level_type: KYCLevelType;
   description: string;
   file?: Blob | null;
 }
@@ -822,16 +844,27 @@ export interface CreatePaymentServiceConfigRestInputDTOV1 {
   secret_key: string;
 }
 
+/**
+ * Direction of fiat movement for platform bank configuration.
+ */
+export type FiatTransferType = typeof FiatTransferType[keyof typeof FiatTransferType];
+
+
+export const FiatTransferType = {
+  WITHDRAW: 'WITHDRAW',
+  DEPOSIT: 'DEPOSIT',
+} as const;
+
 export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
   account_name: string;
   account_number: string;
   card_number?: string | null;
   sheba_number: string;
-  bank_type: string;
+  bank_type: BankType;
   is_automated?: boolean;
-  status_type?: string;
-  fiat_transfer_type: string;
-  transfer_method_type: string;
+  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  fiat_transfer_type: FiatTransferType;
+  transfer_method_type: TransferMethodType;
 }
 
 /**
@@ -948,8 +981,11 @@ export const DeviceType = {
 
 export interface EmailConfigDTOV1 {
   email_config_uuid: string;
+  subject: string;
   message: string;
+  is_html: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
+  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1081,6 +1117,7 @@ export type FiatWithdrawStatusType = typeof FiatWithdrawStatusType[keyof typeof 
 
 
 export const FiatWithdrawStatusType = {
+  INITIATED: 'INITIATED',
   PENDING: 'PENDING',
   SENT: 'SENT',
   SUCCESSFUL: 'SUCCESSFUL',
@@ -1142,6 +1179,15 @@ export interface GetBankAccountsConfigOutputDTOV1 {[key: string]: BankMeta}
 
 export interface GetCurrenciesConfigOutputDTOV1 {[key: string]: CurrencyMeta}
 
+export interface KYCAssessRejectionReasonMeta {
+  code: string;
+  english_label: string;
+  persian_label: string;
+  description: string;
+}
+
+export interface GetKycRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
+
 export type KYCRequestStatusType = typeof KYCRequestStatusType[keyof typeof KYCRequestStatusType];
 
 
@@ -1172,16 +1218,6 @@ export interface GetUserKYCOutputDTOV1 {
   created_at: string;
   updated_at: string;
 }
-
-export type KYCLevelType = typeof KYCLevelType[keyof typeof KYCLevelType];
-
-
-export const KYCLevelType = {
-  ZEROTH: 'ZEROTH',
-  BASIC: 'BASIC',
-  ONE: 'ONE',
-  TWO: 'TWO',
-} as const;
 
 /**
  * User type enumeration.
@@ -1236,11 +1272,59 @@ export interface GetUserOutputDTOV1 {
   status_type: UserActivationStatusType;
   email_verification_status_type: VerificationStatusType | null;
   is_deleted: boolean;
+  national_card_file?: AdminFileReferenceOutputDTOV1 | null;
+  consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
   two_factor_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+}
+
+export type IdentifiedDepositOutputDTOV1RawPayload = { [key: string]: unknown } | null;
+
+/**
+ * Lifecycle status of a raw cobank-identified deposit.
+ */
+export type IdentifiedDepositStatusType = typeof IdentifiedDepositStatusType[keyof typeof IdentifiedDepositStatusType];
+
+
+export const IdentifiedDepositStatusType = {
+  UNASSIGNED: 'UNASSIGNED',
+  ASSIGNED: 'ASSIGNED',
+  IGNORED: 'IGNORED',
+  DUPLICATE: 'DUPLICATE',
+} as const;
+
+export interface IdentifiedDepositOutputDTOV1 {
+  identified_deposit_uuid: string;
+  provider_type: string;
+  external_id: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  bank_reference_number: string;
+  source_iban: string;
+  source_account_number: string;
+  source_card_number?: string | null;
+  source_account_holder_name?: string | null;
+  destination_bank_type: string;
+  destination_iban: string;
+  transaction_date: string;
+  status_type: IdentifiedDepositStatusType;
+  user_uuid?: string | null;
+  fiat_deposit_uuid?: string | null;
+  ignored_reason?: string | null;
+  raw_payload?: IdentifiedDepositOutputDTOV1RawPayload;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IgnoreIdentifiedDepositRestInputDTOV1 {
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
 }
 
 /**
@@ -1494,8 +1578,6 @@ export interface KYCRequestsStatsOutputDTOV1 {
 export interface ListUserAccountsOutputDTOV1 {
   items: AccountOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
   readonly total_value_in_usdt: string;
   readonly total_value_in_irr: string;
 }
@@ -1519,6 +1601,15 @@ export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
   executed_price: number | string;
   provider_fee_amount: number | string;
+}
+
+export interface MarkDuplicateRestInputDTOV1 {
+  original_identified_deposit_uuid: string;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
 }
 
 export interface MarketProvisionOutputDTOV1 {
@@ -1546,6 +1637,7 @@ export interface SMSConfigDTOV1 {
   status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
+  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1554,7 +1646,13 @@ export interface SMSConfigDTOV1 {
 
 export interface WebPushConfigDTOV1 {
   web_push_config_uuid: string;
+  title: string | null;
   message: string;
+  icon_url: string | null;
+  badge_url: string | null;
+  click_url: string | null;
+  tag: string | null;
+  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1844,11 +1942,11 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   account_number: string;
   card_number: string | null;
   sheba_number: string;
-  bank_type: string;
+  bank_type: BankType;
   is_automated: boolean;
-  status_type: string;
-  fiat_transfer_type: string;
-  transfer_method_type: string;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  fiat_transfer_type: FiatTransferType;
+  transfer_method_type: TransferMethodType;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -1892,6 +1990,18 @@ export interface ReferralConfigWithCountOutputDTOV1 {
   is_active: boolean | null;
   referral_count: number;
   created_at: string;
+}
+
+/**
+ * Amount=None means full refund; otherwise partial.
+ */
+export interface RefundIdentifiedDepositRestInputDTOV1 {
+  amount?: number | string | null;
+  /**
+     * @minLength 3
+     * @maxLength 500
+     */
+  reason: string;
 }
 
 export interface RejectFiatDepositRestInputDTOV1 {
@@ -2037,6 +2147,13 @@ export const SearchFiatWithdrawalsSortColumnsType = {
   amount: 'amount',
 } as const;
 
+export interface SearchIdentifiedDepositsOutputDTOV1 {
+  items: IdentifiedDepositOutputDTOV1[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
   total: number;
@@ -2145,8 +2262,6 @@ export interface SearchPaymentServiceConfigsOutputDTOV1 {
 export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
   items: PlatformBankAccountConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SiteContentOutputDTOV1 {
@@ -2228,6 +2343,14 @@ export interface SearchUserOutputDTOV1 {
   page_size: number;
 }
 
+export type SearchUsersSortColumnsType = typeof SearchUsersSortColumnsType[keyof typeof SearchUsersSortColumnsType];
+
+
+export const SearchUsersSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
 /**
  * Enumeration of sorting order types.
 
@@ -2247,11 +2370,23 @@ export const SortOrderType = {
 } as const;
 
 export interface TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
-  status_type: string;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface ToggleUIComponentConfigRestInputDTOV1 {
   is_active: boolean;
+}
+
+/**
+ * Returned by the manual sync trigger. In the current backoffice build this surface
+raises NotImplemented and never produces a real payload — kept for forward-compat.
+ */
+export interface TriggerSyncOutputDTOV1 {
+  rows_inserted: number;
+  rows_seen_existing: number;
+  ibans_polled: number;
+  failures: string[];
+  elapsed_ms: number;
 }
 
 export interface UIElementOutputDTOV1 {
@@ -3698,10 +3833,10 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-bank_type?: string | null;
-status_type?: string | null;
-fiat_transfer_type?: string | null;
-transfer_method_type?: string | null;
+bank_type?: BankType | null;
+status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+fiat_transfer_type?: FiatTransferType | null;
+transfer_method_type?: TransferMethodType | null;
 include_archived?: boolean;
 };
 
@@ -5346,6 +5481,894 @@ export type UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimita
   error?: string;
   /** Detailed error information */
   detail?: UpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut503Detail;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+status_type?: IdentifiedDepositStatusType | null;
+user_uuid?: string | null;
+source_iban?: string | null;
+destination_iban?: string | null;
+transaction_date_from?: string | null;
+transaction_date_to?: string | null;
+amount_min?: number | string | null;
+amount_max?: number | string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404Detail;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404Detail;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404Detail;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404Detail;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404Detail;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404Detail;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404Detail;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503Detail;
 };
 
 /**
@@ -14830,7 +15853,9 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-account_type?: string | null;
+sort_column?: SearchUsersSortColumnsType;
+sort_order?: SortOrderType;
+account_type?: AccountType | null;
 include_deleted?: boolean;
 };
 
@@ -22695,7 +23720,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 
       return axiosInstance<GetBankAccountsConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
     },
       );
     }
@@ -22705,7 +23730,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 export const getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/configs/bank-accounts`
+    `http://192.168.1.100:8300/api/v1/admin/configs/bank-accounts`
     ] as const;
     }
 
@@ -22779,6 +23804,99 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<TData = Await
 
 
 /**
+ * @summary Get Kyc Rejection Types
+ */
+export const getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetKycRejectionTypesConfigOutputDTOV1>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryKey = () => {
+    return [
+    `http://192.168.1.100:8300/api/v1/admin/configs/kyc-rejection-types`
+    ] as const;
+    }
+
+
+export const getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryOptions = <TData = Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>> = ({ signal }) => getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryResult = NonNullable<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>>
+export type GetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryError = unknown
+
+
+export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TData = Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TData = Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>,
+          TError,
+          Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TData = Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Kyc Rejection Types
+ */
+
+export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TData = Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
  * @summary Get Currencies
  */
 export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
@@ -22788,7 +23906,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 
       return axiosInstance<GetCurrenciesConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/configs/currencies`, method: 'GET', signal
     },
       );
     }
@@ -22798,7 +23916,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`
+    `http://192.168.1.100:8300/api/v1/admin/configs/currencies`
     ] as const;
     }
 
@@ -22881,7 +23999,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 
       return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/withdrawals`, method: 'GET',
         params, signal
     },
       );
@@ -22892,7 +24010,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -22975,7 +24093,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 
       return axiosInstance<SearchFiatDepositsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits`, method: 'GET',
         params, signal
     },
       );
@@ -22986,7 +24104,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey = (params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -23069,7 +24187,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
     },
       );
     }
@@ -23079,7 +24197,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey = (fiatDepositUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
     ] as const;
     }
 
@@ -23163,7 +24281,7 @@ export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: approveFiatDepositRestInputDTOV1, signal
     },
@@ -23228,7 +24346,7 @@ export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch =
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: rejectFiatDepositRestInputDTOV1, signal
     },
@@ -23292,7 +24410,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 
       return axiosInstance<SearchFiatConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, method: 'GET',
         params, signal
     },
       );
@@ -23303,7 +24421,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey = (params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -23386,7 +24504,7 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFiatConfigRestInputDTOV1, signal
     },
@@ -23450,7 +24568,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -23460,7 +24578,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey = (fiatConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`
     ] as const;
     }
 
@@ -23544,7 +24662,7 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFiatConfigRestInputDTOV1, signal
     },
@@ -23608,7 +24726,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 
       return axiosInstance<SearchPlatformBankAccountConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
         params, signal
     },
       );
@@ -23619,7 +24737,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey = (params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -23702,7 +24820,7 @@ export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPlatformBankAccountConfigRestInputDTOV1, signal
     },
@@ -23766,7 +24884,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -23776,7 +24894,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey = (platformBankAccountConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
     ] as const;
     }
 
@@ -23860,7 +24978,7 @@ export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePlatformBankAccountConfigRestInputDTOV1, signal
     },
@@ -23925,7 +25043,7 @@ export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAcco
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: togglePlatformBankAccountConfigStatusRestInputDTOV1, signal
     },
@@ -23989,7 +25107,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 
       return axiosInstance<SearchPaymentServiceConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
         params, signal
     },
       );
@@ -24000,7 +25118,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryKey = (params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24083,7 +25201,7 @@ export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost =
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPaymentServiceConfigRestInputDTOV1, signal
     },
@@ -24147,7 +25265,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24157,7 +25275,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey = (paymentServiceConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
     ] as const;
     }
 
@@ -24241,7 +25359,7 @@ export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePaymentServiceConfigRestInputDTOV1, signal
     },
@@ -24305,7 +25423,7 @@ export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPat
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
     },
       );
     }
@@ -24367,7 +25485,7 @@ export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeact
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -24429,7 +25547,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 
       return axiosInstance<SearchKYCLimitationConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
         params, signal
     },
       );
@@ -24440,7 +25558,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryKey = (params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24524,7 +25642,7 @@ export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimit
 
 
       return axiosInstance<KYCLimitationConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateKYCLimitationConfigRestInputDTOV1, signal
     },
@@ -24579,6 +25697,515 @@ export const useUpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLi
     }
 
 /**
+ * @summary Search Identified Deposits
+ */
+export const searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet = (
+    params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchIdentifiedDepositsOutputDTOV1>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryKey = (params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams,) => {
+    return [
+    `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503>(params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>> = ({ signal }) => searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>>
+export type SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503
+
+
+export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<TData = Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503>(
+ params: undefined |  SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<TData = Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503>(
+ params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<TData = Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503>(
+ params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Identified Deposits
+ */
+
+export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<TData = Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError = SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet400 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet401 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet404 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet422 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet500 | SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet503>(
+ params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Identified Deposit
+ */
+export const getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet = (
+    identifiedDepositUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<IdentifiedDepositOutputDTOV1>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryKey = (identifiedDepositUuid: string,) => {
+    return [
+    `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`
+    ] as const;
+    }
+
+
+export const getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503>(identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryKey(identifiedDepositUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>> = ({ signal }) => getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet(identifiedDepositUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(identifiedDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>>
+export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503
+
+
+export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet<TData = Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503>(
+ identifiedDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet<TData = Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503>(
+ identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet<TData = Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503>(
+ identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Identified Deposit
+ */
+
+export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet<TData = Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError = GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet400 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet401 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet404 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet422 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet500 | GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet503>(
+ identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryOptions(identifiedDepositUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Trigger Identified Deposit Sync
+ */
+export const triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TriggerSyncOutputDTOV1>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+export const getTriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPostMutationOptions = <TError = TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>, TError,void, TContext> => {
+
+const mutationKey = ['triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>, void> = () => {
+
+
+          return  triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPostMutationResult = NonNullable<Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>>
+
+    export type TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPostMutationError = TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503
+
+    /**
+ * @summary Trigger Identified Deposit Sync
+ */
+export const useTriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost = <TError = TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost400 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost401 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost404 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost422 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost500 | TriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>, TError,void, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getTriggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Assign Identified Deposit
+ */
+export const assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch = (
+    identifiedDepositUuid: string,
+    assignIdentifiedDepositRestInputDTOV1: AssignIdentifiedDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/assign`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: assignIdentifiedDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getAssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationOptions = <TError = AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}> = (props) => {
+          const {identifiedDepositUuid,data} = props ?? {};
+
+          return  assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch(identifiedDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationResult = NonNullable<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>>
+    export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationBody = AssignIdentifiedDepositRestInputDTOV1
+    export type AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationError = AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503
+
+    /**
+ * @summary Assign Identified Deposit
+ */
+export const useAssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch = <TError = AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>,
+        TError,
+        {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getAssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Ignore Identified Deposit
+ */
+export const ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch = (
+    identifiedDepositUuid: string,
+    ignoreIdentifiedDepositRestInputDTOV1: IgnoreIdentifiedDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/ignore`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: ignoreIdentifiedDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getIgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatchMutationOptions = <TError = IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>, {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}> = (props) => {
+          const {identifiedDepositUuid,data} = props ?? {};
+
+          return  ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch(identifiedDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatchMutationResult = NonNullable<Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>>
+    export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatchMutationBody = IgnoreIdentifiedDepositRestInputDTOV1
+    export type IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatchMutationError = IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503
+
+    /**
+ * @summary Ignore Identified Deposit
+ */
+export const useIgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch = <TError = IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch400 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch401 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch404 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch422 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch500 | IgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch>>,
+        TError,
+        {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getIgnoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Mark Identified Deposit Duplicate
+ */
+export const markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch = (
+    identifiedDepositUuid: string,
+    markDuplicateRestInputDTOV1: MarkDuplicateRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/mark-duplicate`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: markDuplicateRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getMarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationOptions = <TError = MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}> = (props) => {
+          const {identifiedDepositUuid,data} = props ?? {};
+
+          return  markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch(identifiedDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationResult = NonNullable<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>>
+    export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationBody = MarkDuplicateRestInputDTOV1
+    export type MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationError = MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503
+
+    /**
+ * @summary Mark Identified Deposit Duplicate
+ */
+export const useMarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch = <TError = MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>,
+        TError,
+        {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Refund Identified Deposit
+ */
+export const refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost = (
+    identifiedDepositUuid: string,
+    refundIdentifiedDepositRestInputDTOV1: RefundIdentifiedDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/refund`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: refundIdentifiedDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getRefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPostMutationOptions = <TError = RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>, {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}> = (props) => {
+          const {identifiedDepositUuid,data} = props ?? {};
+
+          return  refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost(identifiedDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPostMutationResult = NonNullable<Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>>
+    export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPostMutationBody = RefundIdentifiedDepositRestInputDTOV1
+    export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPostMutationError = RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503
+
+    /**
+ * @summary Refund Identified Deposit
+ */
+export const useRefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost = <TError = RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost400 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost401 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost404 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost422 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost500 | RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost>>,
+        TError,
+        {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getRefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPostMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Get Active App Config
  */
 export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
@@ -24588,7 +26215,7 @@ export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/active`, method: 'GET', signal
     },
       );
     }
@@ -24598,7 +26225,7 @@ export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
 
 export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`
+    `http://192.168.1.100:8300/api/v1/admin/app-configs/active`
     ] as const;
     }
 
@@ -24681,7 +26308,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24691,7 +26318,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryKey = (appConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`
     ] as const;
     }
 
@@ -24775,7 +26402,7 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppConfigRestInputDTOV1, signal
     },
@@ -24839,7 +26466,7 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppConfigRestInputDTOV1, signal
     },
@@ -24903,7 +26530,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 
       return axiosInstance<SearchUIComponentConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, method: 'GET',
         params, signal
     },
       );
@@ -24914,7 +26541,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryKey = (params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24997,7 +26624,7 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createUIComponentConfigRestInputDTOV1, signal
     },
@@ -25061,7 +26688,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25071,7 +26698,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryKey = (uiComponentConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
     ] as const;
     }
 
@@ -25155,7 +26782,7 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateUIComponentConfigRestInputDTOV1, signal
     },
@@ -25220,7 +26847,7 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: toggleUIComponentConfigRestInputDTOV1, signal
     },
@@ -25285,7 +26912,7 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 
 
       return axiosInstance<UIElementOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
         params, signal
     },
       );
@@ -25297,7 +26924,7 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey = (uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25405,7 +27032,7 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
  }
 
       return axiosInstance<UIElementOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
        data: formData, signal
     },
       );
@@ -25494,7 +27121,7 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined &&
  }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
        data: formData, signal
     },
       );
@@ -25557,7 +27184,7 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -25619,7 +27246,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 
       return axiosInstance<SearchUserOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users`, method: 'GET',
         params, signal
     },
       );
@@ -25630,7 +27257,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 export const getSearchUsersApiV1AdminUsersGetQueryKey = (params?: SearchUsersApiV1AdminUsersGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/users`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25713,7 +27340,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 
       return axiosInstance<GetUserOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25723,7 +27350,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 export const getGetUserApiV1AdminUsersUserUuidGetQueryKey = (userUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}`
     ] as const;
     }
 
@@ -25813,7 +27440,7 @@ if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && 
  }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
        data: formData, signal
     },
       );
@@ -25883,7 +27510,7 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
  }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
        data: formData, signal
     },
       );
@@ -25952,7 +27579,7 @@ if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== unde
  }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
        data: formData, signal
     },
       );
@@ -26015,7 +27642,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 
       return axiosInstance<GetUserKYCOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
     },
       );
     }
@@ -26025,7 +27652,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryKey = (userUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc`
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc`
     ] as const;
     }
 
@@ -26108,7 +27735,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 
       return axiosInstance<KYCRequestsStatsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
     },
       );
     }
@@ -26118,7 +27745,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`
+    `http://192.168.1.100:8300/api/v1/admin/kyc/requests/stats`
     ] as const;
     }
 
@@ -26201,7 +27828,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 
       return axiosInstance<SearchKYCRequestsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/kyc/requests`, method: 'GET',
         params, signal
     },
       );
@@ -26212,7 +27839,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryKey = (params?: SearchKycRequestsApiV1AdminKycRequestsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26290,23 +27917,15 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
  */
 export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
     userUuid: string,
-    bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch,
+    assessNationalCardRestInputDTOV1: AssessNationalCardRestInputDTOV1,
  signal?: AbortSignal
 ) => {
 
-      const formUrlEncoded = new URLSearchParams();
-formUrlEncoded.append(`assess_type`, bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.assess_type);
-if(bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type !== undefined && bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type !== null) {
- formUrlEncoded.append(`rejection_reason_type`, bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.rejection_reason_type);
- }
-if(bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description !== undefined && bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description !== null) {
- formUrlEncoded.append(`description`, bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description);
- }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', },
-       data: formUrlEncoded, signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: assessNationalCardRestInputDTOV1, signal
     },
       );
     }
@@ -26314,8 +27933,8 @@ if(bodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch.description
 
 
 export const getAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationOptions = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext> => {
 
 const mutationKey = ['assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch'];
 const {mutation: mutationOptions} = options ?
@@ -26327,7 +27946,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, {userUuid: string;data: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, {userUuid: string;data: AssessNationalCardRestInputDTOV1}> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch(userUuid,data,)
@@ -26341,18 +27960,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationResult = NonNullable<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>>
-    export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationBody = BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch
+    export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationBody = AssessNationalCardRestInputDTOV1
     export type AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503
 
     /**
  * @summary Assess National Card
  */
 export const useAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = <TError = AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch400 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch401 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch404 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch422 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch500 | AssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch>>,
         TError,
-        {userUuid: string;data: BodyAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch},
+        {userUuid: string;data: AssessNationalCardRestInputDTOV1},
         TContext
       > => {
       return useMutation(getAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatchMutationOptions(options), queryClient);
@@ -26363,23 +27982,15 @@ export const useAssessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = 
  */
 export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch = (
     userUuid: string,
-    bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch,
+    assessConsentDocumentRestInputDTOV1: AssessConsentDocumentRestInputDTOV1,
  signal?: AbortSignal
 ) => {
 
-      const formUrlEncoded = new URLSearchParams();
-formUrlEncoded.append(`assess_type`, bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.assess_type);
-if(bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type !== undefined && bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type !== null) {
- formUrlEncoded.append(`rejection_reason_type`, bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.rejection_reason_type);
- }
-if(bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.description !== undefined && bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.description !== null) {
- formUrlEncoded.append(`description`, bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.description);
- }
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
-      headers: {'Content-Type': 'application/x-www-form-urlencoded', },
-       data: formUrlEncoded, signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: assessConsentDocumentRestInputDTOV1, signal
     },
       );
     }
@@ -26387,8 +27998,8 @@ if(bodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch.descr
 
 
 export const getAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationOptions = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext> => {
 
 const mutationKey = ['assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch'];
 const {mutation: mutationOptions} = options ?
@@ -26400,7 +28011,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, {userUuid: string;data: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, {userUuid: string;data: AssessConsentDocumentRestInputDTOV1}> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch(userUuid,data,)
@@ -26414,18 +28025,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationResult = NonNullable<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>>
-    export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationBody = BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
+    export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationBody = AssessConsentDocumentRestInputDTOV1
     export type AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503
 
     /**
  * @summary Assess Consent Document
  */
 export const useAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch = <TError = AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch400 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch401 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch404 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch422 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch500 | AssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch>>,
         TError,
-        {userUuid: string;data: BodyAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch},
+        {userUuid: string;data: AssessConsentDocumentRestInputDTOV1},
         TContext
       > => {
       return useMutation(getAssessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatchMutationOptions(options), queryClient);
@@ -26441,7 +28052,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 
       return axiosInstance<RestrictionOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
     },
       );
     }
@@ -26451,7 +28062,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryKey = (userUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/restrictions`
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/restrictions`
     ] as const;
     }
 
@@ -26534,7 +28145,7 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -26596,7 +28207,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 
       return axiosInstance<SearchFeaturesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/features`, method: 'GET',
         params, signal
     },
       );
@@ -26607,7 +28218,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 export const getSearchFeaturesApiV1AdminFeaturesGetQueryKey = (params?: SearchFeaturesApiV1AdminFeaturesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/features`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26690,7 +28301,7 @@ export const createFeatureApiV1AdminFeaturesPost = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/features`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFeatureRestInputDTOV1, signal
     },
@@ -26754,7 +28365,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
     },
       );
     }
@@ -26764,7 +28375,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryKey = (featureUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`
     ] as const;
     }
 
@@ -26848,7 +28459,7 @@ export const updateFeatureApiV1AdminFeaturesFeatureUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFeatureRestInputDTOV1, signal
     },
@@ -26912,7 +28523,7 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -26974,7 +28585,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
     },
       );
     }
@@ -26984,7 +28595,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryKey = (featureUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`
+    `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`
     ] as const;
     }
 
@@ -27068,7 +28679,7 @@ export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: assignFeatureFlagRestInputDTOV1, signal
     },
@@ -27132,7 +28743,7 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
     },
       );
     }
@@ -27194,7 +28805,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
     },
       );
     }
@@ -27204,7 +28815,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryKey = (userUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/feature-flags`
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/feature-flags`
     ] as const;
     }
 
@@ -27287,7 +28898,7 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -27350,7 +28961,7 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 
 
       return axiosInstance<ListUserReferralsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
         params, signal
     },
       );
@@ -27362,7 +28973,7 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
     params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27450,7 +29061,7 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 
       return axiosInstance<ReferralConfigWithCountOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
     },
       );
     }
@@ -27460,7 +29071,7 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referral-configs`
     ] as const;
     }
 
@@ -27543,7 +29154,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 
       return axiosInstance<SearchBankAccountsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -27554,7 +29165,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey = (params?: SearchBankAccountsApiV1AdminBankAccountsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27637,7 +29248,7 @@ export const createBankAccountApiV1AdminBankAccountsPost = (
 
 
       return axiosInstance<BankAccountOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createBankAccountRestInputDTOV1, signal
     },
@@ -27702,7 +29313,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 
 
       return axiosInstance<SearchUserEventsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/events`, method: 'GET',
         params, signal
     },
       );
@@ -27714,7 +29325,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey = (userUuid: string,
     params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27802,7 +29413,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 
       return axiosInstance<SearchNotificationsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notifications`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notifications`, method: 'GET',
         params, signal
     },
       );
@@ -27813,7 +29424,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 export const getSearchNotificationsApiV1AdminNotificationsGetQueryKey = (params?: SearchNotificationsApiV1AdminNotificationsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notifications`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27896,7 +29507,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 
       return axiosInstance<SearchNotificationConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs`, method: 'GET',
         params, signal
     },
       );
@@ -27907,7 +29518,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryKey = (params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27990,7 +29601,7 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createNotificationConfigRestInputDTOV1, signal
     },
@@ -28054,7 +29665,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28064,7 +29675,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryKey = (smsConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
     ] as const;
     }
 
@@ -28148,7 +29759,7 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateSMSConfigRestInputDTOV1, signal
     },
@@ -28212,7 +29823,7 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSMSConfigRestInputDTOV1, signal
     },
@@ -28276,7 +29887,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28286,7 +29897,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryKey = (emailConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`
     ] as const;
     }
 
@@ -28370,7 +29981,7 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateEmailConfigRestInputDTOV1, signal
     },
@@ -28434,7 +30045,7 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createEmailConfigRestInputDTOV1, signal
     },
@@ -28498,7 +30109,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28508,7 +30119,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryKey = (webPushConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
     ] as const;
     }
 
@@ -28592,7 +30203,7 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateWebPushConfigRestInputDTOV1, signal
     },
@@ -28656,7 +30267,7 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createWebPushConfigRestInputDTOV1, signal
     },
@@ -28720,7 +30331,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28730,7 +30341,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryKey = (appPushConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
     ] as const;
     }
 
@@ -28814,7 +30425,7 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppPushConfigRestInputDTOV1, signal
     },
@@ -28878,7 +30489,7 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppPushConfigRestInputDTOV1, signal
     },
@@ -28942,7 +30553,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28952,7 +30563,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryKey = (notificationConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`
     ] as const;
     }
 
@@ -29036,7 +30647,7 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateNotificationConfigRestInputDTOV1, signal
     },
@@ -29100,7 +30711,7 @@ export const activateNotificationConfigApiV1AdminNotificationConfigsNotification
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
     },
       );
     }
@@ -29162,7 +30773,7 @@ export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificati
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -29224,7 +30835,7 @@ export const listPriceProvidersApiV1AdminPriceProvidersGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers`, method: 'GET', signal
     },
       );
     }
@@ -29234,7 +30845,7 @@ export const listPriceProvidersApiV1AdminPriceProvidersGet = (
 
 export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`
+    `http://192.168.1.100:8300/api/v1/admin/price/providers`
     ] as const;
     }
 
@@ -29317,7 +30928,7 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPriceProviderRestInputDTOV1, signal
     },
@@ -29381,7 +30992,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
     },
       );
     }
@@ -29391,7 +31002,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryKey = (priceProviderUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`
     ] as const;
     }
 
@@ -29475,7 +31086,7 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePriceProviderRestInputDTOV1, signal
     },
@@ -29539,7 +31150,7 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -29601,7 +31212,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 
       return axiosInstance<SearchMarketProvisionsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions`, method: 'GET',
         params, signal
     },
       );
@@ -29612,7 +31223,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryKey = (params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/price/provisions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29695,7 +31306,7 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createMarketProvisionRestInputDTOV1, signal
     },
@@ -29759,7 +31370,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -29769,7 +31380,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryKey = (marketProvisionUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`
     ] as const;
     }
 
@@ -29853,7 +31464,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateMarketProvisionRestInputDTOV1, signal
     },
@@ -29917,7 +31528,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 
       return axiosInstance<SearchOTCMarketConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, method: 'GET',
         params, signal
     },
       );
@@ -29928,7 +31539,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryKey = (params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30011,7 +31622,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCMarketConfigRestInputDTOV1, signal
     },
@@ -30075,7 +31686,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30085,7 +31696,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryKey = (otcMarketConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
     ] as const;
     }
 
@@ -30169,7 +31780,7 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCMarketConfigRestInputDTOV1, signal
     },
@@ -30233,7 +31844,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 
       return axiosInstance<SearchOTCFeeConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, method: 'GET',
         params, signal
     },
       );
@@ -30244,7 +31855,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryKey = (params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30327,7 +31938,7 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCFeeConfigRestInputDTOV1, signal
     },
@@ -30391,7 +32002,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30401,7 +32012,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryKey = (otcFeeConfigUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
     ] as const;
     }
 
@@ -30485,7 +32096,7 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCFeeConfigRestInputDTOV1, signal
     },
@@ -30549,7 +32160,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 
       return axiosInstance<SearchOTCTradesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades`, method: 'GET',
         params, signal
     },
       );
@@ -30560,7 +32171,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryKey = (params?: SearchOtcTradesApiV1AdminOtcTradesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/trades`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30643,7 +32254,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30653,7 +32264,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryKey = (otcTradeUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}`
     ] as const;
     }
 
@@ -30737,7 +32348,7 @@ export const completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: manualCompleteTradeRestInputDTOV1, signal
     },
@@ -30801,7 +32412,7 @@ export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
     },
       );
     }
@@ -30863,7 +32474,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 
       return axiosInstance<SearchOTCProviderInventoryConfigsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
         params, signal
     },
       );
@@ -30874,7 +32485,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryKey = (params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30957,7 +32568,7 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCProviderInventoryConfigRestInputDTOV1, signal
     },
@@ -31022,7 +32633,7 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCProviderInventoryConfigRestInputDTOV1, signal
     },
@@ -31086,7 +32697,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 
       return axiosInstance<SearchOTCProviderInventoryMovementsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
         params, signal
     },
       );
@@ -31097,7 +32708,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryKey = (params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31180,7 +32791,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 
       return axiosInstance<unknown>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
         params, signal
     },
       );
@@ -31191,7 +32802,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryKey = (params?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31274,7 +32885,7 @@ export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -31338,7 +32949,7 @@ export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -31402,7 +33013,7 @@ export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -31466,7 +33077,7 @@ export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeed
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -31530,7 +33141,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 
       return axiosInstance<InventoryDashboardOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
     },
       );
     }
@@ -31540,7 +33151,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey = () => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`
+    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-dashboard`
     ] as const;
     }
 
@@ -31623,7 +33234,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 
       return axiosInstance<unknown>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-alerts`, method: 'GET',
         params, signal
     },
       );
@@ -31634,7 +33245,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey = (params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31717,7 +33328,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 
       return axiosInstance<InventoryDigestOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-digest`, method: 'GET',
         params, signal
     },
       );
@@ -31728,7 +33339,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey = (params?: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31811,7 +33422,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 
       return axiosInstance<InventoryPnlReportOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
         params, signal
     },
       );
@@ -31822,7 +33433,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey = (params?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31906,7 +33517,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 
       return axiosInstance<unknown>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
         params, signal
     },
       );
@@ -31917,7 +33528,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryKey = (params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32000,7 +33611,7 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 
       return axiosInstance<AccountOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/platform-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -32011,7 +33622,7 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey = (params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32094,7 +33705,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32104,7 +33715,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryKey = (accountUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}`
     ] as const;
     }
 
@@ -32188,7 +33799,7 @@ export const creditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
@@ -32253,7 +33864,7 @@ export const debitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
@@ -32318,7 +33929,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 
 
       return axiosInstance<ListUserAccountsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
         params, signal
     },
       );
@@ -32330,7 +33941,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey = (userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32419,7 +34030,7 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAccountRestInputDTOV1, signal
     },
@@ -32484,7 +34095,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
         params, signal
     },
       );
@@ -32496,7 +34107,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryKey = (userUuid: string,
     params?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32586,7 +34197,7 @@ export const creditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCr
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
@@ -32652,7 +34263,7 @@ export const debitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDeb
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
@@ -32716,7 +34327,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 
       return axiosInstance<SearchJournalEntriesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries`, method: 'GET',
         params, signal
     },
       );
@@ -32727,7 +34338,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryKey = (params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32810,7 +34421,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32820,7 +34431,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryKey = (journalEntryUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
     ] as const;
     }
 
@@ -32903,7 +34514,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 
       return axiosInstance<AdminSearchFilesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/files`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/files`, method: 'GET',
         params, signal
     },
       );
@@ -32914,7 +34525,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 export const getAdminSearchFilesApiV1AdminFilesGetQueryKey = (params?: AdminSearchFilesApiV1AdminFilesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/files`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32997,7 +34608,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 
       return axiosInstance<AdminFileViewOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -33007,7 +34618,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/files/${fileUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/files/${fileUuid}`
     ] as const;
     }
 
@@ -33108,7 +34719,7 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
  }
 
       return axiosInstance<CreateFileOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/storage/uploads`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/storage/uploads`, method: 'POST',
        data: formData, signal
     },
       );
@@ -33176,7 +34787,7 @@ if(bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined && bod
  }
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files`, method: 'POST',
        data: formData, signal
     },
       );
@@ -33239,7 +34850,7 @@ export const listContentFilesApiV1AdminContentFilesGet = (
 
 
       return axiosInstance<SearchContentFilesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files`, method: 'GET',
         params, signal
     },
       );
@@ -33250,7 +34861,7 @@ export const listContentFilesApiV1AdminContentFilesGet = (
 
 export const getListContentFilesApiV1AdminContentFilesGetQueryKey = (params?: ListContentFilesApiV1AdminContentFilesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33333,7 +34944,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -33343,7 +34954,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`
     ] as const;
     }
 
@@ -33427,7 +35038,7 @@ export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateContentFileRestInputDTOV1, signal
     },
@@ -33491,7 +35102,7 @@ export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -33553,7 +35164,7 @@ export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -33615,7 +35226,7 @@ export const createCoinCategoryApiV1AdminContentCategoriesPost = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryRestInputDTOV1, signal
     },
@@ -33679,7 +35290,7 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 
       return axiosInstance<SearchCoinCategoriesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories`, method: 'GET',
         params, signal
     },
       );
@@ -33690,7 +35301,7 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/categories`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33773,7 +35384,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -33783,7 +35394,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKey = (categoryUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`
     ] as const;
     }
 
@@ -33867,7 +35478,7 @@ export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryRestInputDTOV1, signal
     },
@@ -33931,7 +35542,7 @@ export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -33993,7 +35604,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
     },
       );
     }
@@ -34003,7 +35614,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryKey = (slug: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`
+    `http://192.168.1.100:8300/api/v1/admin/content/categories/by-slug/${slug}`
     ] as const;
     }
 
@@ -34086,7 +35697,7 @@ export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePo
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -34149,7 +35760,7 @@ export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryMembershipRestInputDTOV1, signal
     },
@@ -34213,7 +35824,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 
 
       return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
     },
       );
     }
@@ -34223,7 +35834,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 
 export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey = (categoryUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`
+    `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`
     ] as const;
     }
 
@@ -34307,7 +35918,7 @@ export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategory
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -34370,7 +35981,7 @@ export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUui
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -34433,7 +36044,7 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
 
 
       return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: reorderCoinCategoryMembershipsRestInputDTOV1, signal
     },
@@ -34497,7 +36108,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34507,7 +36118,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryKey = (membershipUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`
     ] as const;
     }
 
@@ -34591,7 +36202,7 @@ export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryMembershipRestInputDTOV1, signal
     },
@@ -34655,7 +36266,7 @@ export const createCoinArticleApiV1AdminContentArticlesPost = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinArticleRestInputDTOV1, signal
     },
@@ -34719,7 +36330,7 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
 
 
       return axiosInstance<SearchCoinArticlesOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles`, method: 'GET',
         params, signal
     },
       );
@@ -34730,7 +36341,7 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
 
 export const getListCoinArticlesApiV1AdminContentArticlesGetQueryKey = (params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/articles`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34813,7 +36424,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34823,7 +36434,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey = (articleUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`
     ] as const;
     }
 
@@ -34907,7 +36518,7 @@ export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinArticleRestInputDTOV1, signal
     },
@@ -34971,7 +36582,7 @@ export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35033,7 +36644,7 @@ export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost =
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -35095,7 +36706,7 @@ export const createCoinFaqApiV1AdminContentFaqsPost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinFaqRestInputDTOV1, signal
     },
@@ -35159,7 +36770,7 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
 
 
       return axiosInstance<SearchCoinFaqsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs`, method: 'GET',
         params, signal
     },
       );
@@ -35170,7 +36781,7 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
 
 export const getListCoinFaqsApiV1AdminContentFaqsGetQueryKey = (params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/faqs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35253,7 +36864,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35263,7 +36874,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey = (faqUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`
     ] as const;
     }
 
@@ -35347,7 +36958,7 @@ export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinFaqRestInputDTOV1, signal
     },
@@ -35411,7 +37022,7 @@ export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35473,7 +37084,7 @@ export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -35535,7 +37146,7 @@ export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinDescriptionRestInputDTOV1, signal
     },
@@ -35599,7 +37210,7 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 
       return axiosInstance<SearchCoinDescriptionsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, method: 'GET',
         params, signal
     },
       );
@@ -35610,7 +37221,7 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35693,7 +37304,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35703,7 +37314,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryKey = (descriptionUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`
     ] as const;
     }
 
@@ -35787,7 +37398,7 @@ export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPa
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinDescriptionRestInputDTOV1, signal
     },
@@ -35851,7 +37462,7 @@ export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUu
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35913,7 +37524,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
     },
       );
     }
@@ -35923,7 +37534,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey = (currencyType: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`
+    `http://192.168.1.100:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`
     ] as const;
     }
 
@@ -36006,7 +37617,7 @@ export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidR
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -36068,7 +37679,7 @@ export const createSiteContentApiV1AdminContentSitePost = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`, method: 'POST',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSiteContentRestInputDTOV1, signal
     },
@@ -36132,7 +37743,7 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
 
 
       return axiosInstance<SearchSiteContentsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`, method: 'GET',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site`, method: 'GET',
         params, signal
     },
       );
@@ -36143,7 +37754,7 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
 
 export const getListSiteContentsApiV1AdminContentSiteGetQueryKey = (params?: ListSiteContentsApiV1AdminContentSiteGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`, ...(params ? [params] : [])
+    `http://192.168.1.100:8300/api/v1/admin/content/site`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -36226,7 +37837,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
     },
       );
     }
@@ -36236,7 +37847,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey = (siteContentUuid: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`
+    `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`
     ] as const;
     }
 
@@ -36320,7 +37931,7 @@ export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateSiteContentRestInputDTOV1, signal
     },
@@ -36384,7 +37995,7 @@ export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -36446,7 +38057,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
     },
       );
     }
@@ -36456,7 +38067,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryKey = (contentKey: string,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`
+    `http://192.168.1.100:8300/api/v1/admin/content/site/by-key/${contentKey}`
     ] as const;
     }
 
@@ -36539,7 +38150,7 @@ export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost =
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
+      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
     },
       );
     }

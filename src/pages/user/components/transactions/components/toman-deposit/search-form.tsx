@@ -34,13 +34,7 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
     >
       {/* -------- Deposit type -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select
-          name="deposit-type"
-          label={t('deposit-type')}
-          slotProps={{
-            select: { native: true },
-          }}
-        >
+        <Field.Select name="depositType" label={t('deposit-type')}>
           <option value="" style={{ display: 'none' }} />
           {DEPOSIT_TYPE.map(({ label, value }, index) => (
             <option

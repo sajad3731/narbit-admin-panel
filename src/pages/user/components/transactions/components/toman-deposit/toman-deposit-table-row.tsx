@@ -1,7 +1,10 @@
 import type { FC } from 'react';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
+
+import { toJalali } from 'src/utils/format-time';
+import { fNumber } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
@@ -9,7 +12,7 @@ import { useTranslate } from 'src/locales';
 
 type TomanDepositTableRowProps = {
   rowNumber: number;
-  row: MappedUserOtcTrades;
+  row: MappedSearchDeposits;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
@@ -32,42 +35,42 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.userBankAccount.bank_type}</Typography>
       </TableCell>
 
       {/* registration-type */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{toJalali(row.createdAt)}</Typography>
       </TableCell>
 
       {/* update-date */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{toJalali(row.updatedAt)}</Typography>
       </TableCell>
 
       {/* amount */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{fNumber(row.amount)}</Typography>
       </TableCell>
 
       {/* fee */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.serviceFee === '0E-18' ? 0 : row.serviceFee}</Typography>
       </TableCell>
 
       {/* source-account */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.userBankAccount.account_number}</Typography>
       </TableCell>
 
       {/* source-card-number */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{row.userBankAccount.card_number}</Typography>
       </TableCell>
 
       {/* deposit-type */}
       <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
+        <Typography variant="body2">{t(`deposit-types.${row?.type}`)}</Typography>
       </TableCell>
     </TableRow>
   );

@@ -2,21 +2,18 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   backofficeApi: {
-    input: 'https://beta-backoffice.devnar.surf/openapi.json',
+    input: 'http://192.168.1.100:8300/openapi.json',
     output: {
       mode: 'single',
       target: './src/api/generated/api.ts',
       client: 'react-query',
       httpClient: 'axios',
-
-      baseUrl: `${process.env.VITE_SERVER_URL || 'https://beta-backoffice.devnar.surf'}`,
-
+      baseUrl: `${process.env.VITE_SERVER_URL || 'http://192.168.1.100:8300'}`,
       override: {
         mutator: {
           path: './src/api/client/axios.ts',
           name: 'axiosInstance',
         },
-
         header: () =>
           [
             '/* eslint-disable */',

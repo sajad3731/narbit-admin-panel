@@ -1,15 +1,17 @@
+import type { KYCAssessStatusType } from 'src/api/generated/api';
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Grid, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
-import { UserActivationStatusChipMapper } from 'src/constants/chips';
+import { useUserKyc } from 'src/domains/user/hooks/useUserKyc';
+import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
 import { LoadingSection } from 'src/components/loading-section';
@@ -24,7 +26,7 @@ import { DisableTwoFAModal } from './components/disable-twoFA-modal';
 interface ImageBoxProps {
   title: string;
   src?: string;
-  verificationState?: 'verified' | 'rejected' | null;
+  verificationState?: KYCAssessStatusType | null;
 }
 
 const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
@@ -36,16 +38,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
         <Typography variant="body1" fontWeight="bold">
           {title}
         </Typography>
-        {verificationState === 'verified' && (
-          <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
-        )}
-        {verificationState === 'rejected' && (
-          <Chip
-            variant="soft"
-            color="error"
-            label={`${t('email-verification.rejected')}: ${t('rejection-reason')}`}
-          />
-        )}
+        {verificationState && <TChip {...KycAccessStatusChipMapper[verificationState]} />}
       </Stack>
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
@@ -57,6 +50,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
           justifyContent="center"
           height={186}
           overflow="hidden"
+          borderRadius={1}
         >
           {src ? (
             <img
@@ -64,6 +58,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
               style={{
                 width: '100%',
                 height: '100%',
+                borderRadius: '8px',
               }}
             />
           ) : (
@@ -242,6 +237,8 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
     </Stack>
   );
 
+  const { data: userKycData, isFetching: userKycDataLoading } = useUserKyc(user?.id);
+
   return (
     <>
       <Grid container spacing={3} position="relative">
@@ -253,13 +250,29 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
         <Grid size={12}>
-          <Paper sx={{ p: 3 }}>
+          <Paper sx={{ p: 3, position: 'relative' }}>
+            <LoadingSection
+              show={userKycDataLoading}
+              stackProps={{
+                sx: {
+                  minHeight: 300,
+                },
+              }}
+            />
             <Grid container spacing={5}>
               <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('national-card-image')} />
+                <ImageBox
+                  title={t('national-card-image')}
+                  src={userKycData?.national_card_file?.url}
+                  verificationState={userKycData?.national_card_assess_type}
+                />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('commitment-image')} />
+                <ImageBox
+                  title={t('commitment-image')}
+                  src={userKycData?.consent_document_file?.url}
+                  verificationState={userKycData?.consent_document_assess_type}
+                />
               </Grid>
             </Grid>
           </Paper>

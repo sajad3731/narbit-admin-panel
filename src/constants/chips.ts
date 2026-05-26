@@ -3,6 +3,7 @@ import type {
   OTCTradeStatusType,
   UserActivationStatusType,
   SrcModelsTypesEnumsActivationStatusType,
+  KYCAssessStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
@@ -31,6 +32,15 @@ export const UserActivationStatusChipMapper: Record<
   ACTIVE: { label: 'user-status.active', color: 'success' },
   INACTIVE: { label: 'user-status.inactive', color: 'warning' },
   BLOCKED: { label: 'user-status.blocked', color: 'error' },
+};
+
+export const KycAccessStatusChipMapper: Record<
+  KYCAssessStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  APPROVED: { label: 'user-status.active', color: 'success' },
+  PENDING: { label: 'user-status.inactive', color: 'warning' },
+  REJECTED: { label: 'user-status.blocked', color: 'error' },
 };
 
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {

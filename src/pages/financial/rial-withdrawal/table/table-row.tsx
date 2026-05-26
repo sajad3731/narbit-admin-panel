@@ -34,6 +34,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
     FiatWithdrawStatusType,
     { color: ChipProps['color']; label: string }
   > = {
+    INITIATED: { color: 'warning', label: t('withdraw-statuses.INITIATED') },
     PENDING: { color: 'warning', label: t('withdraw-statuses.PENDING') },
     SENT: { color: 'warning', label: t('withdraw-statuses.SENT') },
     SUCCESSFUL: { color: 'success', label: t('withdraw-statuses.SUCCESSFUL') },
