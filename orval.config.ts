@@ -9,7 +9,7 @@ export default defineConfig({
       client: 'react-query',
       httpClient: 'axios',
 
-      baseUrl: `${process.env.VITE_SERVER_URL || 'https://beta-backoffice.devnar.surf'}`,
+      baseUrl: '',
 
       override: {
         mutator: {

@@ -22904,14 +22904,14 @@ export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503
  */
 export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (signal?: AbortSignal) => {
   return axiosInstance<GetBankAccountsConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/configs/bank-accounts`,
+    url: `/admin/configs/bank-accounts`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/configs/bank-accounts`] as const;
+  return [`/admin/configs/bank-accounts`] as const;
 };
 
 export const getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryOptions = <
@@ -23041,14 +23041,14 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<
  */
 export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (signal?: AbortSignal) => {
   return axiosInstance<GetCurrenciesConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`,
+    url: `/admin/configs/currencies`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/configs/currencies`] as const;
+  return [`/admin/configs/currencies`] as const;
 };
 
 export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryOptions = <
@@ -23181,7 +23181,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`,
+    url: `/admin/fiat/withdrawals`,
     method: 'GET',
     params,
     signal,
@@ -23192,7 +23192,7 @@ export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (
   params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`,
+    `/admin/fiat/withdrawals`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -23373,7 +23373,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchFiatDepositsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`,
+    url: `/admin/fiat/deposits`,
     method: 'GET',
     params,
     signal,
@@ -23384,7 +23384,7 @@ export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey = (
   params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits`,
+    `/admin/fiat/deposits`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -23562,7 +23562,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatDepositOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`,
+    url: `/admin/fiat/deposits/${fiatDepositUuid}`,
     method: 'GET',
     signal,
   });
@@ -23572,7 +23572,7 @@ export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey =
   fiatDepositUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}`,
+    `/admin/fiat/deposits/${fiatDepositUuid}`,
   ] as const;
 };
 
@@ -23760,7 +23760,7 @@ export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatDepositOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`,
+    url: `/admin/fiat/deposits/${fiatDepositUuid}/approve`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: approveFiatDepositRestInputDTOV1,
@@ -23876,7 +23876,7 @@ export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch =
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatDepositOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`,
+    url: `/admin/fiat/deposits/${fiatDepositUuid}/reject`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: rejectFiatDepositRestInputDTOV1,
@@ -23981,7 +23981,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchFiatConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`,
+    url: `/admin/fiat/configs`,
     method: 'GET',
     params,
     signal,
@@ -23992,7 +23992,7 @@ export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey = (
   params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`,
+    `/admin/fiat/configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -24170,7 +24170,7 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs`,
+    url: `/admin/fiat/configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createFiatConfigRestInputDTOV1,
@@ -24273,7 +24273,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`,
+    url: `/admin/fiat/configs/${fiatConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -24283,7 +24283,7 @@ export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey = (
   fiatConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`,
+    `/admin/fiat/configs/${fiatConfigUuid}`,
   ] as const;
 };
 
@@ -24470,7 +24470,7 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FiatConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/configs/${fiatConfigUuid}`,
+    url: `/admin/fiat/configs/${fiatConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateFiatConfigRestInputDTOV1,
@@ -24574,7 +24574,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchPlatformBankAccountConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`,
+    url: `/admin/fiat/platform-bank-account-configs`,
     method: 'GET',
     params,
     signal,
@@ -24584,7 +24584,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey =
   (params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`,
+      `/admin/fiat/platform-bank-account-configs`,
       ...(params ? [params] : []),
     ] as const;
   };
@@ -24830,7 +24830,7 @@ export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
   signal?: AbortSignal
 ) => {
   return axiosInstance<PlatformBankAccountConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs`,
+    url: `/admin/fiat/platform-bank-account-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createPlatformBankAccountConfigRestInputDTOV1,
@@ -24957,7 +24957,7 @@ export const useCreatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
 export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet =
   (platformBankAccountConfigUuid: string, signal?: AbortSignal) => {
     return axiosInstance<PlatformBankAccountConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
+      url: `/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
       method: 'GET',
       signal,
     });
@@ -24966,7 +24966,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey =
   (platformBankAccountConfigUuid: string) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
+      `/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
     ] as const;
   };
 
@@ -25233,7 +25233,7 @@ export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
     signal?: AbortSignal
   ) => {
     return axiosInstance<PlatformBankAccountConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
+      url: `/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       data: updatePlatformBankAccountConfigRestInputDTOV1,
@@ -25380,7 +25380,7 @@ export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAcco
     signal?: AbortSignal
   ) => {
     return axiosInstance<void>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`,
+      url: `/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       data: togglePlatformBankAccountConfigStatusRestInputDTOV1,
@@ -25534,7 +25534,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchPaymentServiceConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`,
+    url: `/admin/fiat/payment-service-configs`,
     method: 'GET',
     params,
     signal,
@@ -25545,7 +25545,7 @@ export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGe
   params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`,
+    `/admin/fiat/payment-service-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -25758,7 +25758,7 @@ export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost =
   signal?: AbortSignal
 ) => {
   return axiosInstance<PaymentServiceConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs`,
+    url: `/admin/fiat/payment-service-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createPaymentServiceConfigRestInputDTOV1,
@@ -25861,7 +25861,7 @@ export const useCreatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPos
 export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet =
   (paymentServiceConfigUuid: string, signal?: AbortSignal) => {
     return axiosInstance<PaymentServiceConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
+      url: `/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
       method: 'GET',
       signal,
     });
@@ -25870,7 +25870,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey =
   (paymentServiceConfigUuid: string) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
+      `/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
     ] as const;
   };
 
@@ -26136,7 +26136,7 @@ export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
     signal?: AbortSignal
   ) => {
     return axiosInstance<PaymentServiceConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
+      url: `/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       data: updatePaymentServiceConfigRestInputDTOV1,
@@ -26275,7 +26275,7 @@ export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPat
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`,
+    url: `/admin/fiat/bank-accounts/${bankAccountUuid}/verify`,
     method: 'PATCH',
     signal,
   });
@@ -26390,7 +26390,7 @@ export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeact
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`,
+    url: `/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`,
     method: 'PATCH',
     signal,
   });
@@ -26522,7 +26522,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchKYCLimitationConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`,
+    url: `/admin/fiat/kyc-limitation-configs`,
     method: 'GET',
     params,
     signal,
@@ -26533,7 +26533,7 @@ export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQ
   params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs`,
+    `/admin/fiat/kyc-limitation-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -26735,7 +26735,7 @@ export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimit
     signal?: AbortSignal
   ) => {
     return axiosInstance<KYCLimitationConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`,
+      url: `/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       data: updateKYCLimitationConfigRestInputDTOV1,
@@ -26871,14 +26871,14 @@ export const useUpdateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLi
  */
 export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (signal?: AbortSignal) => {
   return axiosInstance<AppConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`,
+    url: `/admin/app-configs/active`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`] as const;
+  return [`/admin/app-configs/active`] as const;
 };
 
 export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryOptions = <
@@ -27041,7 +27041,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`,
+    url: `/admin/app-configs/${appConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -27050,7 +27050,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryKey = (
   appConfigUuid: string
 ) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`] as const;
+  return [`/admin/app-configs/${appConfigUuid}`] as const;
 };
 
 export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryOptions = <
@@ -27230,7 +27230,7 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/${appConfigUuid}`,
+    url: `/admin/app-configs/${appConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateAppConfigRestInputDTOV1,
@@ -27331,7 +27331,7 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`,
+    url: `/admin/app-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createAppConfigRestInputDTOV1,
@@ -27428,7 +27428,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchUIComponentConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`,
+    url: `/admin/ui-component-configs`,
     method: 'GET',
     params,
     signal,
@@ -27439,7 +27439,7 @@ export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryKey 
   params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`,
+    `/admin/ui-component-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -27609,7 +27609,7 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<UIComponentConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs`,
+    url: `/admin/ui-component-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createUIComponentConfigRestInputDTOV1,
@@ -27707,7 +27707,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
   signal?: AbortSignal
 ) => {
   return axiosInstance<UIComponentConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`,
+    url: `/admin/ui-component-configs/${uiComponentConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -27717,7 +27717,7 @@ export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
   uiComponentConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`,
+    `/admin/ui-component-configs/${uiComponentConfigUuid}`,
   ] as const;
 };
 
@@ -27959,7 +27959,7 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<UIComponentConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`,
+    url: `/admin/ui-component-configs/${uiComponentConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateUIComponentConfigRestInputDTOV1,
@@ -28086,7 +28086,7 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`,
+    url: `/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: toggleUIComponentConfigRestInputDTOV1,
@@ -28220,7 +28220,7 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
   signal?: AbortSignal
 ) => {
   return axiosInstance<UIElementOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
+    url: `/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
     method: 'GET',
     params,
     signal,
@@ -28233,7 +28233,7 @@ export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidE
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams
   ) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
+      `/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
       ...(params ? [params] : []),
     ] as const;
   };
@@ -28548,7 +28548,7 @@ export const createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidEle
   }
 
   return axiosInstance<UIElementOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
+    url: `/admin/ui-component-configs/${uiComponentConfigUuid}/elements`,
     method: 'POST',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -28756,7 +28756,7 @@ export const updateUiElementApiV1AdminUiElementsUiElementUuidPut = (
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-elements/${uiElementUuid}`,
+    url: `/admin/ui-elements/${uiElementUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -28855,7 +28855,7 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-elements/${uiElementUuid}`,
+    url: `/admin/ui-elements/${uiElementUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -28950,7 +28950,7 @@ export const searchUsersApiV1AdminUsersGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchUserOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users`,
+    url: `/admin/users`,
     method: 'GET',
     params,
     signal,
@@ -28961,7 +28961,7 @@ export const getSearchUsersApiV1AdminUsersGetQueryKey = (
   params?: SearchUsersApiV1AdminUsersGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users`,
+    `/admin/users`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -29103,14 +29103,14 @@ export function useSearchUsersApiV1AdminUsersGet<
  */
 export const getUserApiV1AdminUsersUserUuidGet = (userUuid: string, signal?: AbortSignal) => {
   return axiosInstance<GetUserOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}`,
+    url: `/admin/users/${userUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetUserApiV1AdminUsersUserUuidGetQueryKey = (userUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}`] as const;
+  return [`/admin/users/${userUuid}`] as const;
 };
 
 export const getGetUserApiV1AdminUsersUserUuidGetQueryOptions = <
@@ -29281,7 +29281,7 @@ export const updateUserStatusApiV1AdminUsersUserUuidStatusPatch = (
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/status`,
+    url: `/admin/users/${userUuid}/status`,
     method: 'PATCH',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -29399,7 +29399,7 @@ export const updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = (
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc-level`,
+    url: `/admin/users/${userUuid}/kyc-level`,
     method: 'PATCH',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -29513,7 +29513,7 @@ export const disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost = (
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/two-factor/disable`,
+    url: `/admin/users/${userUuid}/two-factor/disable`,
     method: 'POST',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -29611,14 +29611,14 @@ export const useDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost = <
  */
 export const getUserKycApiV1AdminUsersUserUuidKycGet = (userUuid: string, signal?: AbortSignal) => {
   return axiosInstance<GetUserKYCOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc`,
+    url: `/admin/users/${userUuid}/kyc`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryKey = (userUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc`] as const;
+  return [`/admin/users/${userUuid}/kyc`] as const;
 };
 
 export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryOptions = <
@@ -29790,14 +29790,14 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<
  */
 export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (signal?: AbortSignal) => {
   return axiosInstance<KYCRequestsStatsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`,
+    url: `/admin/kyc/requests/stats`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests/stats`] as const;
+  return [`/admin/kyc/requests/stats`] as const;
 };
 
 export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryOptions = <
@@ -29954,7 +29954,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchKYCRequestsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests`,
+    url: `/admin/kyc/requests`,
     method: 'GET',
     params,
     signal,
@@ -29965,7 +29965,7 @@ export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryKey = (
   params?: SearchKycRequestsApiV1AdminKycRequestsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/kyc/requests`,
+    `/admin/kyc/requests`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -30157,7 +30157,7 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc/national-card`,
+    url: `/admin/users/${userUuid}/kyc/national-card`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     data: formUrlEncoded,
@@ -30290,7 +30290,7 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
   }
 
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc/consent-document`,
+    url: `/admin/users/${userUuid}/kyc/consent-document`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     data: formUrlEncoded,
@@ -30417,7 +30417,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<RestrictionOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/restrictions`,
+    url: `/admin/users/${userUuid}/restrictions`,
     method: 'GET',
     signal,
   });
@@ -30427,7 +30427,7 @@ export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryKe
   userUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/restrictions`,
+    `/admin/users/${userUuid}/restrictions`,
   ] as const;
 };
 
@@ -30601,7 +30601,7 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/restrictions/${restrictionUuid}/deactivate`,
+    url: `/admin/restrictions/${restrictionUuid}/deactivate`,
     method: 'PATCH',
     signal,
   });
@@ -30719,7 +30719,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchFeaturesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`,
+    url: `/admin/features`,
     method: 'GET',
     params,
     signal,
@@ -30730,7 +30730,7 @@ export const getSearchFeaturesApiV1AdminFeaturesGetQueryKey = (
   params?: SearchFeaturesApiV1AdminFeaturesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features`,
+    `/admin/features`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -30895,7 +30895,7 @@ export const createFeatureApiV1AdminFeaturesPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FeatureOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features`,
+    url: `/admin/features`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createFeatureRestInputDTOV1,
@@ -30995,14 +30995,14 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<FeatureOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`,
+    url: `/admin/features/${featureUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryKey = (featureUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`] as const;
+  return [`/admin/features/${featureUuid}`] as const;
 };
 
 export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryOptions = <
@@ -31181,7 +31181,7 @@ export const updateFeatureApiV1AdminFeaturesFeatureUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`,
+    url: `/admin/features/${featureUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateFeatureRestInputDTOV1,
@@ -31287,7 +31287,7 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}`,
+    url: `/admin/features/${featureUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -31385,7 +31385,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<UserFeatureFlagOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`,
+    url: `/admin/features/${featureUuid}/flags`,
     method: 'GET',
     signal,
   });
@@ -31395,7 +31395,7 @@ export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQue
   featureUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`,
+    `/admin/features/${featureUuid}/flags`,
   ] as const;
 };
 
@@ -31571,7 +31571,7 @@ export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<UserFeatureFlagOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`,
+    url: `/admin/features/${featureUuid}/flags`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: assignFeatureFlagRestInputDTOV1,
@@ -31672,7 +31672,7 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/features/${featureUuid}/flags`,
+    url: `/admin/features/${featureUuid}/flags`,
     method: 'DELETE',
     signal,
   });
@@ -31786,7 +31786,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<UserFeatureFlagOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/feature-flags`,
+    url: `/admin/users/${userUuid}/feature-flags`,
     method: 'GET',
     signal,
   });
@@ -31796,7 +31796,7 @@ export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryKe
   userUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/feature-flags`,
+    `/admin/users/${userUuid}/feature-flags`,
   ] as const;
 };
 
@@ -31970,7 +31970,7 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/feature-flags/${userFeatureFlagUuid}`,
+    url: `/admin/feature-flags/${userFeatureFlagUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -32067,7 +32067,7 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<ListUserReferralsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`,
+    url: `/admin/users/${userUuid}/referrals`,
     method: 'GET',
     params,
     signal,
@@ -32079,7 +32079,7 @@ export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (
   params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`,
+    `/admin/users/${userUuid}/referrals`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -32261,7 +32261,7 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
   signal?: AbortSignal
 ) => {
   return axiosInstance<ReferralConfigWithCountOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`,
+    url: `/admin/users/${userUuid}/referral-configs`,
     method: 'GET',
     signal,
   });
@@ -32271,7 +32271,7 @@ export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet
   userUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`,
+    `/admin/users/${userUuid}/referral-configs`,
   ] as const;
 };
 
@@ -32476,7 +32476,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchBankAccountsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`,
+    url: `/admin/bank-accounts`,
     method: 'GET',
     params,
     signal,
@@ -32487,7 +32487,7 @@ export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey = (
   params?: SearchBankAccountsApiV1AdminBankAccountsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`,
+    `/admin/bank-accounts`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -32653,7 +32653,7 @@ export const createBankAccountApiV1AdminBankAccountsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<BankAccountOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/bank-accounts`,
+    url: `/admin/bank-accounts`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createBankAccountRestInputDTOV1,
@@ -32752,7 +32752,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchUserEventsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`,
+    url: `/admin/users/${userUuid}/events`,
     method: 'GET',
     params,
     signal,
@@ -32764,7 +32764,7 @@ export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey = (
   params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/events`,
+    `/admin/users/${userUuid}/events`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -32945,7 +32945,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchNotificationsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notifications`,
+    url: `/admin/notifications`,
     method: 'GET',
     params,
     signal,
@@ -32956,7 +32956,7 @@ export const getSearchNotificationsApiV1AdminNotificationsGetQueryKey = (
   params?: SearchNotificationsApiV1AdminNotificationsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notifications`,
+    `/admin/notifications`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -33125,7 +33125,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchNotificationConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`,
+    url: `/admin/notification-configs`,
     method: 'GET',
     params,
     signal,
@@ -33136,7 +33136,7 @@ export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryKe
   params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`,
+    `/admin/notification-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -33306,7 +33306,7 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<NotificationConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs`,
+    url: `/admin/notification-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createNotificationConfigRestInputDTOV1,
@@ -33410,7 +33410,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SMSConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`,
+    url: `/admin/notification-configs/sms/${smsConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -33420,7 +33420,7 @@ export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQuer
   smsConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`,
+    `/admin/notification-configs/sms/${smsConfigUuid}`,
   ] as const;
 };
 
@@ -33602,7 +33602,7 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SMSConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms/${smsConfigUuid}`,
+    url: `/admin/notification-configs/sms/${smsConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateSMSConfigRestInputDTOV1,
@@ -33704,7 +33704,7 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SMSConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/sms`,
+    url: `/admin/notification-configs/sms`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createSMSConfigRestInputDTOV1,
@@ -33802,7 +33802,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
   signal?: AbortSignal
 ) => {
   return axiosInstance<EmailConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`,
+    url: `/admin/notification-configs/email/${emailConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -33812,7 +33812,7 @@ export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidG
   emailConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`,
+    `/admin/notification-configs/email/${emailConfigUuid}`,
   ] as const;
 };
 
@@ -34024,7 +34024,7 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
   signal?: AbortSignal
 ) => {
   return axiosInstance<EmailConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email/${emailConfigUuid}`,
+    url: `/admin/notification-configs/email/${emailConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateEmailConfigRestInputDTOV1,
@@ -34142,7 +34142,7 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<EmailConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/email`,
+    url: `/admin/notification-configs/email`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createEmailConfigRestInputDTOV1,
@@ -34240,7 +34240,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
   signal?: AbortSignal
 ) => {
   return axiosInstance<WebPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`,
+    url: `/admin/notification-configs/web-push/${webPushConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -34250,7 +34250,7 @@ export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
   webPushConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`,
+    `/admin/notification-configs/web-push/${webPushConfigUuid}`,
   ] as const;
 };
 
@@ -34492,7 +34492,7 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<WebPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`,
+    url: `/admin/notification-configs/web-push/${webPushConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateWebPushConfigRestInputDTOV1,
@@ -34621,7 +34621,7 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<WebPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/web-push`,
+    url: `/admin/notification-configs/web-push`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createWebPushConfigRestInputDTOV1,
@@ -34719,7 +34719,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`,
+    url: `/admin/notification-configs/app-push/${appPushConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -34729,7 +34729,7 @@ export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
   appPushConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`,
+    `/admin/notification-configs/app-push/${appPushConfigUuid}`,
   ] as const;
 };
 
@@ -34971,7 +34971,7 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`,
+    url: `/admin/notification-configs/app-push/${appPushConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateAppPushConfigRestInputDTOV1,
@@ -35100,7 +35100,7 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AppPushConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/app-push`,
+    url: `/admin/notification-configs/app-push`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createAppPushConfigRestInputDTOV1,
@@ -35198,7 +35198,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<NotificationConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`,
+    url: `/admin/notification-configs/${notificationConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -35207,7 +35207,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryKey =
   (notificationConfigUuid: string) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`,
+      `/admin/notification-configs/${notificationConfigUuid}`,
     ] as const;
   };
 
@@ -35453,7 +35453,7 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
   signal?: AbortSignal
 ) => {
   return axiosInstance<NotificationConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}`,
+    url: `/admin/notification-configs/${notificationConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateNotificationConfigRestInputDTOV1,
@@ -35586,7 +35586,7 @@ export const useUpdateNotificationConfigApiV1AdminNotificationConfigsNotificatio
 export const activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch =
   (notificationConfigUuid: string, signal?: AbortSignal) => {
     return axiosInstance<void>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`,
+      url: `/admin/notification-configs/${notificationConfigUuid}/activate`,
       method: 'PATCH',
       signal,
     });
@@ -35716,7 +35716,7 @@ export const useActivateNotificationConfigApiV1AdminNotificationConfigsNotificat
 export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidDeactivatePatch =
   (notificationConfigUuid: string, signal?: AbortSignal) => {
     return axiosInstance<void>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`,
+      url: `/admin/notification-configs/${notificationConfigUuid}/deactivate`,
       method: 'PATCH',
       signal,
     });
@@ -35845,14 +35845,14 @@ export const useDeactivateNotificationConfigApiV1AdminNotificationConfigsNotific
  */
 export const listPriceProvidersApiV1AdminPriceProvidersGet = (signal?: AbortSignal) => {
   return axiosInstance<PriceProviderOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`,
+    url: `/admin/price/providers`,
     method: 'GET',
     signal,
   });
 };
 
 export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`] as const;
+  return [`/admin/price/providers`] as const;
 };
 
 export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryOptions = <
@@ -36009,7 +36009,7 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<PriceProviderOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`,
+    url: `/admin/price/providers`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createPriceProviderRestInputDTOV1,
@@ -36110,7 +36110,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<PriceProviderOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`,
+    url: `/admin/price/providers/${priceProviderUuid}`,
     method: 'GET',
     signal,
   });
@@ -36120,7 +36120,7 @@ export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQuer
   priceProviderUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`,
+    `/admin/price/providers/${priceProviderUuid}`,
   ] as const;
 };
 
@@ -36302,7 +36302,7 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`,
+    url: `/admin/price/providers/${priceProviderUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updatePriceProviderRestInputDTOV1,
@@ -36407,7 +36407,7 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers/${priceProviderUuid}`,
+    url: `/admin/price/providers/${priceProviderUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -36516,7 +36516,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchMarketProvisionsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`,
+    url: `/admin/price/provisions`,
     method: 'GET',
     params,
     signal,
@@ -36527,7 +36527,7 @@ export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryKey = (
   params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`,
+    `/admin/price/provisions`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -36696,7 +36696,7 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<MarketProvisionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions`,
+    url: `/admin/price/provisions`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createMarketProvisionRestInputDTOV1,
@@ -36800,7 +36800,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
   signal?: AbortSignal
 ) => {
   return axiosInstance<MarketProvisionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`,
+    url: `/admin/price/provisions/${marketProvisionUuid}`,
     method: 'GET',
     signal,
   });
@@ -36810,7 +36810,7 @@ export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGe
   marketProvisionUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`,
+    `/admin/price/provisions/${marketProvisionUuid}`,
   ] as const;
 };
 
@@ -37024,7 +37024,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
   signal?: AbortSignal
 ) => {
   return axiosInstance<MarketProvisionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/price/provisions/${marketProvisionUuid}`,
+    url: `/admin/price/provisions/${marketProvisionUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateMarketProvisionRestInputDTOV1,
@@ -37144,7 +37144,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchOTCMarketConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`,
+    url: `/admin/otc/market-configs`,
     method: 'GET',
     params,
     signal,
@@ -37155,7 +37155,7 @@ export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryKey = (
   params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`,
+    `/admin/otc/market-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -37325,7 +37325,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCMarketConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs`,
+    url: `/admin/otc/market-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createOTCMarketConfigRestInputDTOV1,
@@ -37429,7 +37429,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCMarketConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`,
+    url: `/admin/otc/market-configs/${otcMarketConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -37439,7 +37439,7 @@ export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidG
   otcMarketConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`,
+    `/admin/otc/market-configs/${otcMarketConfigUuid}`,
   ] as const;
 };
 
@@ -37653,7 +37653,7 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCMarketConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`,
+    url: `/admin/otc/market-configs/${otcMarketConfigUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateOTCMarketConfigRestInputDTOV1,
@@ -37776,7 +37776,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchOTCFeeConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`,
+    url: `/admin/otc/fee-configs`,
     method: 'GET',
     params,
     signal,
@@ -37787,7 +37787,7 @@ export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryKey = (
   params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`,
+    `/admin/otc/fee-configs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -37956,7 +37956,7 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCFeeConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs`,
+    url: `/admin/otc/fee-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createOTCFeeConfigRestInputDTOV1,
@@ -38057,7 +38057,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCFeeConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`,
+    url: `/admin/otc/fee-configs/${otcFeeConfigUuid}`,
     method: 'GET',
     signal,
   });
@@ -38067,7 +38067,7 @@ export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryKe
   otcFeeConfigUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`,
+    `/admin/otc/fee-configs/${otcFeeConfigUuid}`,
   ] as const;
 };
 
@@ -38249,7 +38249,7 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCFeeConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`,
+    url: `/admin/otc/fee-configs/${otcFeeConfigUuid}`,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     data: updateOTCFeeConfigRestInputDTOV1,
@@ -38351,7 +38351,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchOTCTradesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades`,
+    url: `/admin/otc/trades`,
     method: 'GET',
     params,
     signal,
@@ -38362,7 +38362,7 @@ export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryKey = (
   params?: SearchOtcTradesApiV1AdminOtcTradesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades`,
+    `/admin/otc/trades`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -38528,14 +38528,14 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCTradeOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}`,
+    url: `/admin/otc/trades/${otcTradeUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryKey = (otcTradeUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}`] as const;
+  return [`/admin/otc/trades/${otcTradeUuid}`] as const;
 };
 
 export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions = <
@@ -38715,7 +38715,7 @@ export const completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCTradeOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}/complete`,
+    url: `/admin/otc/trades/${otcTradeUuid}/complete`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: manualCompleteTradeRestInputDTOV1,
@@ -38822,7 +38822,7 @@ export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCTradeOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`,
+    url: `/admin/otc/trades/${otcTradeUuid}/incomplete`,
     method: 'POST',
     signal,
   });
@@ -38927,7 +38927,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchOTCProviderInventoryConfigsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`,
+    url: `/admin/otc/provider-inventory-configs`,
     method: 'GET',
     params,
     signal,
@@ -38937,7 +38937,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryKey =
   (params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`,
+      `/admin/otc/provider-inventory-configs`,
       ...(params ? [params] : []),
     ] as const;
   };
@@ -39165,7 +39165,7 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs`,
+    url: `/admin/otc/provider-inventory-configs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createOTCProviderInventoryConfigRestInputDTOV1,
@@ -39283,7 +39283,7 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
     signal?: AbortSignal
   ) => {
     return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`,
+      url: `/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`,
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       data: updateOTCProviderInventoryConfigRestInputDTOV1,
@@ -39434,7 +39434,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchOTCProviderInventoryMovementsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`,
+    url: `/admin/otc/provider-inventory-movements`,
     method: 'GET',
     params,
     signal,
@@ -39446,7 +39446,7 @@ export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventor
     params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams
   ) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements`,
+      `/admin/otc/provider-inventory-movements`,
       ...(params ? [params] : []),
     ] as const;
   };
@@ -39685,7 +39685,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
   signal?: AbortSignal
 ) => {
   return axiosInstance<unknown>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`,
+    url: `/admin/otc/provider-inventory-balance`,
     method: 'GET',
     params,
     signal,
@@ -39696,7 +39696,7 @@ export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBala
   params?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-balance`,
+    `/admin/otc/provider-inventory-balance`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -39914,7 +39914,7 @@ export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/topup`,
+    url: `/admin/otc/provider-inventory-movements/topup`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: recordInventoryMovementRestInputDTOV1,
@@ -40012,7 +40012,7 @@ export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPo
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/withdrawal`,
+    url: `/admin/otc/provider-inventory-movements/withdrawal`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: recordInventoryMovementRestInputDTOV1,
@@ -40124,7 +40124,7 @@ export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPo
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/correction`,
+    url: `/admin/otc/provider-inventory-movements/correction`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: recordInventoryMovementRestInputDTOV1,
@@ -40236,7 +40236,7 @@ export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeed
   signal?: AbortSignal
 ) => {
   return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements/initial-seed`,
+    url: `/admin/otc/provider-inventory-movements/initial-seed`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: recordInventoryMovementRestInputDTOV1,
@@ -40347,14 +40347,14 @@ export const useRecordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialS
  */
 export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (signal?: AbortSignal) => {
   return axiosInstance<InventoryDashboardOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`,
+    url: `/admin/otc/inventory-dashboard`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey = () => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-dashboard`] as const;
+  return [`/admin/otc/inventory-dashboard`] as const;
 };
 
 export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryOptions = <
@@ -40512,7 +40512,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<unknown>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`,
+    url: `/admin/otc/inventory-alerts`,
     method: 'GET',
     params,
     signal,
@@ -40523,7 +40523,7 @@ export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey = (
   params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-alerts`,
+    `/admin/otc/inventory-alerts`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -40692,7 +40692,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<InventoryDigestOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`,
+    url: `/admin/otc/inventory-digest`,
     method: 'GET',
     params,
     signal,
@@ -40703,7 +40703,7 @@ export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey = (
   params?: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-digest`,
+    `/admin/otc/inventory-digest`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -40872,7 +40872,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<InventoryPnlReportOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`,
+    url: `/admin/otc/inventory-pnl-report`,
     method: 'GET',
     params,
     signal,
@@ -40883,7 +40883,7 @@ export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey 
   params?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/inventory-pnl-report`,
+    `/admin/otc/inventory-pnl-report`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -41054,7 +41054,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
   signal?: AbortSignal
 ) => {
   return axiosInstance<unknown>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`,
+    url: `/admin/otc/provider-inventory-movements.csv`,
     method: 'GET',
     params,
     signal,
@@ -41065,7 +41065,7 @@ export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovemen
   params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/otc/provider-inventory-movements.csv`,
+    `/admin/otc/provider-inventory-movements.csv`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -41293,7 +41293,7 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AccountOutputDTOV1[]>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`,
+    url: `/admin/ledger/platform-accounts`,
     method: 'GET',
     params,
     signal,
@@ -41304,7 +41304,7 @@ export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey 
   params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`,
+    `/admin/ledger/platform-accounts`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -41474,7 +41474,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AccountOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}`,
+    url: `/admin/ledger/accounts/${accountUuid}`,
     method: 'GET',
     signal,
   });
@@ -41484,7 +41484,7 @@ export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryKey = (
   accountUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}`,
+    `/admin/ledger/accounts/${accountUuid}`,
   ] as const;
 };
 
@@ -41665,7 +41665,7 @@ export const creditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost 
   signal?: AbortSignal
 ) => {
   return axiosInstance<JournalEntryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}/credit`,
+    url: `/admin/ledger/accounts/${accountUuid}/credit`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: creditAccountRestInputDTOV1,
@@ -41778,7 +41778,7 @@ export const debitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost = 
   signal?: AbortSignal
 ) => {
   return axiosInstance<JournalEntryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/accounts/${accountUuid}/debit`,
+    url: `/admin/ledger/accounts/${accountUuid}/debit`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: debitAccountRestInputDTOV1,
@@ -41884,7 +41884,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<ListUserAccountsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`,
+    url: `/admin/ledger/users/${userUuid}/accounts`,
     method: 'GET',
     params,
     signal,
@@ -41896,7 +41896,7 @@ export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey
   params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`,
+    `/admin/ledger/users/${userUuid}/accounts`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -42079,7 +42079,7 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AccountOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`,
+    url: `/admin/ledger/users/${userUuid}/accounts`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createAccountRestInputDTOV1,
@@ -42181,7 +42181,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
   signal?: AbortSignal
 ) => {
   return axiosInstance<AccountOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`,
+    url: `/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`,
     method: 'GET',
     params,
     signal,
@@ -42194,7 +42194,7 @@ export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCur
     params?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams
   ) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`,
+      `/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`,
       ...(params ? [params] : []),
     ] as const;
   };
@@ -42463,7 +42463,7 @@ export const creditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCr
   signal?: AbortSignal
 ) => {
   return axiosInstance<JournalEntryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`,
+    url: `/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: creditAccountRestInputDTOV1,
@@ -42598,7 +42598,7 @@ export const debitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDeb
   signal?: AbortSignal
 ) => {
   return axiosInstance<JournalEntryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`,
+    url: `/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: debitAccountRestInputDTOV1,
@@ -42724,7 +42724,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchJournalEntriesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries`,
+    url: `/admin/ledger/journal-entries`,
     method: 'GET',
     params,
     signal,
@@ -42735,7 +42735,7 @@ export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryKey = 
   params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries`,
+    `/admin/ledger/journal-entries`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -42905,7 +42905,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
   signal?: AbortSignal
 ) => {
   return axiosInstance<JournalEntryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`,
+    url: `/admin/ledger/journal-entries/${journalEntryUuid}`,
     method: 'GET',
     signal,
   });
@@ -42915,7 +42915,7 @@ export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet
   journalEntryUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`,
+    `/admin/ledger/journal-entries/${journalEntryUuid}`,
   ] as const;
 };
 
@@ -43126,7 +43126,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<AdminSearchFilesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/files`,
+    url: `/admin/files`,
     method: 'GET',
     params,
     signal,
@@ -43137,7 +43137,7 @@ export const getAdminSearchFilesApiV1AdminFilesGetQueryKey = (
   params?: AdminSearchFilesApiV1AdminFilesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/files`,
+    `/admin/files`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -43279,14 +43279,14 @@ export function useAdminSearchFilesApiV1AdminFilesGet<
  */
 export const adminGetFileApiV1AdminFilesFileUuidGet = (fileUuid: string, signal?: AbortSignal) => {
   return axiosInstance<AdminFileViewOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/files/${fileUuid}`,
+    url: `/admin/files/${fileUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryKey = (fileUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/files/${fileUuid}`] as const;
+  return [`/admin/files/${fileUuid}`] as const;
 };
 
 export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryOptions = <
@@ -43492,7 +43492,7 @@ export const adminUploadStorageOnlyApiV1AdminStorageUploadsPost = (
   }
 
   return axiosInstance<CreateFileOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/storage/uploads`,
+    url: `/admin/storage/uploads`,
     method: 'POST',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -43599,7 +43599,7 @@ export const uploadContentFileApiV1AdminContentFilesPost = (
   }
 
   return axiosInstance<ContentFileOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    url: `/admin/content/files`,
     method: 'POST',
     headers: { 'Content-Type': 'multipart/form-data' },
     data: formData,
@@ -43706,7 +43706,7 @@ export const listContentFilesApiV1AdminContentFilesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchContentFilesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    url: `/admin/content/files`,
     method: 'GET',
     params,
     signal,
@@ -43717,7 +43717,7 @@ export const getListContentFilesApiV1AdminContentFilesGetQueryKey = (
   params?: ListContentFilesApiV1AdminContentFilesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`,
+    `/admin/content/files`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -43901,14 +43901,14 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<ContentFileOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    url: `/admin/content/files/${fileUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey = (fileUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`] as const;
+  return [`/admin/content/files/${fileUuid}`] as const;
 };
 
 export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryOptions = <
@@ -44099,7 +44099,7 @@ export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<ContentFileOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    url: `/admin/content/files/${fileUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateContentFileRestInputDTOV1,
@@ -44206,7 +44206,7 @@ export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}`,
+    url: `/admin/content/files/${fileUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -44310,7 +44310,7 @@ export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<ContentFileOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files/${fileUuid}/restore`,
+    url: `/admin/content/files/${fileUuid}/restore`,
     method: 'POST',
     signal,
   });
@@ -44414,7 +44414,7 @@ export const createCoinCategoryApiV1AdminContentCategoriesPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    url: `/admin/content/categories`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createCoinCategoryRestInputDTOV1,
@@ -44521,7 +44521,7 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchCoinCategoriesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    url: `/admin/content/categories`,
     method: 'GET',
     params,
     signal,
@@ -44532,7 +44532,7 @@ export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (
   params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`,
+    `/admin/content/categories`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -44719,7 +44719,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    url: `/admin/content/categories/${categoryUuid}`,
     method: 'GET',
     signal,
   });
@@ -44729,7 +44729,7 @@ export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKe
   categoryUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    `/admin/content/categories/${categoryUuid}`,
   ] as const;
 };
 
@@ -44923,7 +44923,7 @@ export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    url: `/admin/content/categories/${categoryUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateCoinCategoryRestInputDTOV1,
@@ -45031,7 +45031,7 @@ export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}`,
+    url: `/admin/content/categories/${categoryUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -45143,7 +45143,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`,
+    url: `/admin/content/categories/by-slug/${slug}`,
     method: 'GET',
     signal,
   });
@@ -45153,7 +45153,7 @@ export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQue
   slug: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/by-slug/${slug}`,
+    `/admin/content/categories/by-slug/${slug}`,
   ] as const;
 };
 
@@ -45345,7 +45345,7 @@ export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePo
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/restore`,
+    url: `/admin/content/categories/${categoryUuid}/restore`,
     method: 'POST',
     signal,
   });
@@ -45464,7 +45464,7 @@ export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuid
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+    url: `/admin/content/categories/${categoryUuid}/memberships`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createCoinCategoryMembershipRestInputDTOV1,
@@ -45606,7 +45606,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryMembershipListOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+    url: `/admin/content/categories/${categoryUuid}/memberships`,
     method: 'GET',
     signal,
   });
@@ -45615,7 +45615,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey =
   (categoryUuid: string) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`,
+      `/admin/content/categories/${categoryUuid}/memberships`,
     ] as const;
   };
 
@@ -45883,7 +45883,7 @@ export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategor
 export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete =
   (categoryUuid: string, membershipUuid: string, signal?: AbortSignal) => {
     return axiosInstance<void>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`,
+      url: `/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`,
       method: 'DELETE',
       signal,
     });
@@ -46020,7 +46020,7 @@ export const useSoftDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCateg
 export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost =
   (categoryUuid: string, membershipUuid: string, signal?: AbortSignal) => {
     return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`,
+      url: `/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`,
       method: 'POST',
       signal,
     });
@@ -46161,7 +46161,7 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
     signal?: AbortSignal
   ) => {
     return axiosInstance<CoinCategoryMembershipListOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`,
+      url: `/admin/content/categories/${categoryUuid}/memberships/reorder`,
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       data: reorderCoinCategoryMembershipsRestInputDTOV1,
@@ -46303,7 +46303,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+    url: `/admin/content/memberships/${membershipUuid}`,
     method: 'GET',
     signal,
   });
@@ -46313,7 +46313,7 @@ export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
   membershipUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+    `/admin/content/memberships/${membershipUuid}`,
   ] as const;
 };
 
@@ -46559,7 +46559,7 @@ export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinCategoryMembershipOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/memberships/${membershipUuid}`,
+    url: `/admin/content/memberships/${membershipUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateCoinCategoryMembershipRestInputDTOV1,
@@ -46694,7 +46694,7 @@ export const createCoinArticleApiV1AdminContentArticlesPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinArticleOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    url: `/admin/content/articles`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createCoinArticleRestInputDTOV1,
@@ -46801,7 +46801,7 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchCoinArticlesOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    url: `/admin/content/articles`,
     method: 'GET',
     params,
     signal,
@@ -46812,7 +46812,7 @@ export const getListCoinArticlesApiV1AdminContentArticlesGetQueryKey = (
   params?: ListCoinArticlesApiV1AdminContentArticlesGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`,
+    `/admin/content/articles`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -46996,7 +46996,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinArticleOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    url: `/admin/content/articles/${articleUuid}`,
     method: 'GET',
     signal,
   });
@@ -47006,7 +47006,7 @@ export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey = 
   articleUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    `/admin/content/articles/${articleUuid}`,
   ] as const;
 };
 
@@ -47199,7 +47199,7 @@ export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinArticleOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    url: `/admin/content/articles/${articleUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateCoinArticleRestInputDTOV1,
@@ -47306,7 +47306,7 @@ export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}`,
+    url: `/admin/content/articles/${articleUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -47411,7 +47411,7 @@ export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost =
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinArticleOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles/${articleUuid}/restore`,
+    url: `/admin/content/articles/${articleUuid}/restore`,
     method: 'POST',
     signal,
   });
@@ -47516,7 +47516,7 @@ export const createCoinFaqApiV1AdminContentFaqsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinFaqOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    url: `/admin/content/faqs`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createCoinFaqRestInputDTOV1,
@@ -47622,7 +47622,7 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchCoinFaqsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    url: `/admin/content/faqs`,
     method: 'GET',
     params,
     signal,
@@ -47633,7 +47633,7 @@ export const getListCoinFaqsApiV1AdminContentFaqsGetQueryKey = (
   params?: ListCoinFaqsApiV1AdminContentFaqsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`,
+    `/admin/content/faqs`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -47817,14 +47817,14 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinFaqOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    url: `/admin/content/faqs/${faqUuid}`,
     method: 'GET',
     signal,
   });
 };
 
 export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey = (faqUuid: string) => {
-  return [`https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`] as const;
+  return [`/admin/content/faqs/${faqUuid}`] as const;
 };
 
 export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryOptions = <
@@ -48012,7 +48012,7 @@ export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinFaqOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    url: `/admin/content/faqs/${faqUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateCoinFaqRestInputDTOV1,
@@ -48119,7 +48119,7 @@ export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}`,
+    url: `/admin/content/faqs/${faqUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -48223,7 +48223,7 @@ export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinFaqOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs/${faqUuid}/restore`,
+    url: `/admin/content/faqs/${faqUuid}/restore`,
     method: 'POST',
     signal,
   });
@@ -48327,7 +48327,7 @@ export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinDescriptionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    url: `/admin/content/descriptions`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createCoinDescriptionRestInputDTOV1,
@@ -48434,7 +48434,7 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchCoinDescriptionsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    url: `/admin/content/descriptions`,
     method: 'GET',
     params,
     signal,
@@ -48445,7 +48445,7 @@ export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (
   params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`,
+    `/admin/content/descriptions`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -48633,7 +48633,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinDescriptionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    url: `/admin/content/descriptions/${descriptionUuid}`,
     method: 'GET',
     signal,
   });
@@ -48643,7 +48643,7 @@ export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGe
   descriptionUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    `/admin/content/descriptions/${descriptionUuid}`,
   ] as const;
 };
 
@@ -48867,7 +48867,7 @@ export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPa
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinDescriptionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    url: `/admin/content/descriptions/${descriptionUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateCoinDescriptionRestInputDTOV1,
@@ -48993,7 +48993,7 @@ export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUu
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}`,
+    url: `/admin/content/descriptions/${descriptionUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -49122,7 +49122,7 @@ export const useSoftDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptio
 export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet =
   (currencyType: string, signal?: AbortSignal) => {
     return axiosInstance<CoinDescriptionOutputDTOV1>({
-      url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`,
+      url: `/admin/content/descriptions/by-currency/${currencyType}`,
       method: 'GET',
       signal,
     });
@@ -49131,7 +49131,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey =
   (currencyType: string) => {
     return [
-      `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/by-currency/${currencyType}`,
+      `/admin/content/descriptions/by-currency/${currencyType}`,
     ] as const;
   };
 
@@ -49401,7 +49401,7 @@ export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidR
   signal?: AbortSignal
 ) => {
   return axiosInstance<CoinDescriptionOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions/${descriptionUuid}/restore`,
+    url: `/admin/content/descriptions/${descriptionUuid}/restore`,
     method: 'POST',
     signal,
   });
@@ -49536,7 +49536,7 @@ export const createSiteContentApiV1AdminContentSitePost = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SiteContentOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    url: `/admin/content/site`,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     data: createSiteContentRestInputDTOV1,
@@ -49643,7 +49643,7 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SearchSiteContentsOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    url: `/admin/content/site`,
     method: 'GET',
     params,
     signal,
@@ -49654,7 +49654,7 @@ export const getListSiteContentsApiV1AdminContentSiteGetQueryKey = (
   params?: ListSiteContentsApiV1AdminContentSiteGetParams
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`,
+    `/admin/content/site`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -49838,7 +49838,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SiteContentOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    url: `/admin/content/site/${siteContentUuid}`,
     method: 'GET',
     signal,
   });
@@ -49848,7 +49848,7 @@ export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey = 
   siteContentUuid: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    `/admin/content/site/${siteContentUuid}`,
   ] as const;
 };
 
@@ -50042,7 +50042,7 @@ export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SiteContentOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    url: `/admin/content/site/${siteContentUuid}`,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     data: updateSiteContentRestInputDTOV1,
@@ -50149,7 +50149,7 @@ export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<void>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}`,
+    url: `/admin/content/site/${siteContentUuid}`,
     method: 'DELETE',
     signal,
   });
@@ -50254,7 +50254,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
   signal?: AbortSignal
 ) => {
   return axiosInstance<SiteContentOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`,
+    url: `/admin/content/site/by-key/${contentKey}`,
     method: 'GET',
     signal,
   });
@@ -50264,7 +50264,7 @@ export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryK
   contentKey: string
 ) => {
   return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/by-key/${contentKey}`,
+    `/admin/content/site/by-key/${contentKey}`,
   ] as const;
 };
 
@@ -50457,7 +50457,7 @@ export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost =
   signal?: AbortSignal
 ) => {
   return axiosInstance<SiteContentOutputDTOV1>({
-    url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/site/${siteContentUuid}/restore`,
+    url: `/admin/content/site/${siteContentUuid}/restore`,
     method: 'POST',
     signal,
   });

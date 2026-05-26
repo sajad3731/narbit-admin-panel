@@ -38,8 +38,7 @@ tsconfig.tsbuildinfo
 .ncurc.js
 
 # NPM Packages
-package-lock.json
-yarn.lock
+package-lock.json 
 
 # yarn
 .yarnrc.yml
