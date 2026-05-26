@@ -155,9 +155,6 @@ export const BankAccounts: FC = () => {
         userId={userId!}
         open={Boolean(userId && openModal)}
         onClose={() => setOpenModal(false)}
-        slotProps={{
-          paper: { sx: { width: { xs: 300, sm: 480 } } },
-        }}
       />
     </>
   );

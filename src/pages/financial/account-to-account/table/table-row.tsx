@@ -160,15 +160,15 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* ref-id */}
       <TableCell align="left">
+        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
+      </TableCell>
+      {/* tracking-code */}
+      <TableCell align="left">
         <Tooltip title={row.bankTransactionId}>
           <Typography variant="body2" noWrap maxWidth={60}>
             {row.bankTransactionId || '-'}
           </Typography>
         </Tooltip>
-      </TableCell>
-      {/* tracking-code */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">

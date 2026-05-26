@@ -116,33 +116,28 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
           <Stack direction="column" gap={2} py={3}>
-            <Field.Select name="baseCurrency" label={t('base-currency')}>
-              <option value="" style={{ display: 'none' }} />
-              {Object.values(CurrencyType).map((item, index) => (
-                <option
-                  disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
-                  style={{ cursor: 'pointer' }}
-                  tabIndex={index}
-                  key={`baseCurrency select - ${item + index}`}
-                  value={item}
-                >
-                  {item}
-                </option>
-              ))}
-            </Field.Select>
+            <Field.Autocomplete
+              name="baseCurrency"
+              label={t('base-currency')}
+              options={Object.values(CurrencyType).map((item) => ({ label: item, value: item }))}
+              getOptionLabel={(option) => option.label}
+              isOptionEqualToValue={(option, value) => option.value === value.value}
+            />
             <Field.Select name="quoteCurrency" label={t('quote-currency')}>
               <option value="" style={{ display: 'none' }} />
-              {Object.values(CurrencyType).map((item, index) => (
-                <option
-                  disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
-                  style={{ cursor: 'pointer' }}
-                  tabIndex={index}
-                  key={`quoteCurrency select - ${item + index}`}
-                  value={item}
-                >
-                  {item}
-                </option>
-              ))}
+              {Object.values(CurrencyType)
+                .filter((item) => item === 'USDC' || item === 'IRR')
+                .map((item, index) => (
+                  <option
+                    disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
+                    style={{ cursor: 'pointer' }}
+                    tabIndex={index}
+                    key={`quoteCurrency select - ${item + index}`}
+                    value={item}
+                  >
+                    {item}
+                  </option>
+                ))}
             </Field.Select>
             <Field.Select disabled name="strategy" label={t('strategy')}>
               <option value="" style={{ display: 'none' }} />

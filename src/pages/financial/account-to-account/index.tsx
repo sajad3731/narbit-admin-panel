@@ -45,7 +45,7 @@ export const AccountToAccount: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable({ defaultOrderBy: 'createdAt' });
+  const table = useTable({ defaultOrderBy: 'createdAt', defaultOrder: 'desc' });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({

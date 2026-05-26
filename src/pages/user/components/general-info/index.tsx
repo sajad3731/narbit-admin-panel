@@ -231,7 +231,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
               variant="body1"
               fontWeight="bold"
               noWrap
-              maxWidth={{ xs: 200, sm: 600 }}
+              maxWidth={{ xs: 200, sm: 400, md: 600 }}
               textOverflow="ellipsis"
             >
               {user?.address || '-'}
@@ -252,7 +252,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
-        {/* <Grid size={12}>
+        <Grid size={12}>
           <Paper sx={{ p: 3 }}>
             <Grid container spacing={5}>
               <Grid size={{ xs: 12, lg: 6 }}>
@@ -261,12 +261,9 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
               <Grid size={{ xs: 12, lg: 6 }}>
                 <ImageBox title={t('commitment-image')} />
               </Grid>
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('commitment-image')} />
-              </Grid>
             </Grid>
           </Paper>
-        </Grid> */}
+        </Grid>
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}

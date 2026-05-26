@@ -84,31 +84,22 @@ _axios.interceptors.response.use(
       let message = defaultMessages.fa; // پیشفرض فارسی
 
       if (errorData?.detail) {
-        // اگر زبان انگلیسی بود و message_en وجود داشت
         if (currentLang === 'en' && errorData.detail.message_en) {
           message = errorData.detail.message_en;
-        }
-        // در غیر این صورت فارسی (پیشفرض)
-        else if (errorData.detail.message_fa) {
+        } else if (errorData.detail.message_fa) {
           message = errorData.detail.message_fa;
-        }
-        // اگر هیچکدوم نبود، از message_en استفاده کن
-        else if (errorData.detail.message_en) {
+        } else if (errorData.detail.message_en) {
           message = errorData.detail.message_en;
-        }
-        // اگر هیچ پیامی نبود، از پیشفرض زبان فعلی استفاده کن
-        else {
+        } else {
           message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
         }
       } else {
-        // اگر اصلاً detail نبود، از پیشفرض زبان فعلی استفاده کن
         message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
       }
 
       toast.error(message);
     }
 
-    // ✅ اینجا دیگه فقط لاگ می‌گیریم، ولی خود error اصلی رو reject می‌کنیم
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
     console.error('Axios error:', message);
 
@@ -122,8 +113,6 @@ export const axiosInstance = <T>(config: AxiosRequestConfig): Promise<T> =>
   _axios(config)
     .then((res) => res.data as T)
     .catch((err) => {
-      // اینجا خیلی مهمه که error رو throw کنیم، نه return
-      // تا useMutation/useQuery اینو به عنوان error ببینن
       throw err;
     });
 

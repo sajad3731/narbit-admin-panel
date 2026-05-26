@@ -228,7 +228,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
           </Box>
         </DialogContent>
         <DialogActions>
-          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" spacing={1.5}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
             <Button type="button" variant="outlined" onClick={modalCloseHandler}>
               {t('cancel')}
             </Button>
