@@ -71,6 +71,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
 
   // =============================== FILL OLD DATE (UPDATE MODE) =============================== //
   const formIdentifier = useWatch({ control: methods.control, name: 'identifier' });
+
   useEffect(() => {
     if (!featureData || formIdentifier === featureData.identifier) return;
     methods.reset(featureData);

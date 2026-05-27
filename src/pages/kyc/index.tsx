@@ -347,7 +347,6 @@ const KYC: FC = () => {
             : t('reject-reason-commitment'),
           ...modalState.row!,
         }}
-        onConfirm={closeAllModals}
         onReject={() => {
           if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
           else openModal('commitmentReview', modalState.row);

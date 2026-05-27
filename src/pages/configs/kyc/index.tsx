@@ -30,7 +30,7 @@ const KycLimitationConfigs: FC = () => {
     });
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t) as any),
+    resolver: zodResolver(getFormSchema(t, data?.total || 0) as any),
     defaultValues,
   });
 
@@ -40,6 +40,7 @@ const KycLimitationConfigs: FC = () => {
   });
 
   const onSubmit = async (values: FormValues) => {
+    console.log('values: ', values);
     const promises = values.items.map(({ level, id, ...element }: any) =>
       updateKycLimitation({
         id,
@@ -52,7 +53,6 @@ const KycLimitationConfigs: FC = () => {
   useEffect(() => {
     if (!data?.rows || data.rows.length === 0) return;
 
-    // خیلی مهم: فقط وقتی حالت ویرایش فعال نیست ریست کن که اگه وسط تایپ بود، دیتاش نپره
     if (!editMode) {
       methods.reset({ items: data.rows });
     }

@@ -1,15 +1,17 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { FiatDepositStatusType } from 'src/api/generated/api';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Chip, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fThousandSeparator } from 'src/utils/format-number';
 import { fullNameCreator } from 'src/utils/fullname-creator';
 
 import { useTranslate } from 'src/locales';
+import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from 'src/components/copyable-text';
 
 // ----------------------------------------------------------------------
 
@@ -19,8 +21,8 @@ type AccountToAccountTableRowProps = {
   selected?: boolean;
   onRowAction?: () => void;
   onPaymentConfirmation?: () => void;
-  onDepositSlip?: () => void;
-  onRefund?: () => void;
+  // onDepositSlip?: () => void;
+  // onRefund?: () => void;
 };
 
 export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
@@ -29,25 +31,10 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
   selected,
   onRowAction,
   onPaymentConfirmation,
-  onDepositSlip,
-  onRefund,
+  // onDepositSlip,
+  // onRefund,
 }) => {
   const { t } = useTranslate('common');
-
-  const financialStatusMapper: Record<
-    FiatDepositStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    PENDING: { color: 'warning', label: t('deposit-statuses.PENDING') },
-    SUCCESSFUL: { color: 'success', label: t('deposit-statuses.SUCCESSFUL') },
-    FAILED: { color: 'error', label: t('deposit-statuses.FAILED') },
-    WAITING_FOR_ADMIN_APPROVAL: {
-      color: 'warning',
-      label: t('deposit-statuses.WAITING_FOR_ADMIN_APPROVAL'),
-    },
-    ADMIN_APPROVED: { color: 'success', label: t('deposit-statuses.ADMIN_APPROVED') },
-    ADMIN_REJECTED: { color: 'error', label: t('deposit-statuses.ADMIN_REJECTED') },
-  };
 
   const actionButtonRender = () => {
     switch (row.status) {
@@ -116,40 +103,41 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       {/* bank */}
       <TableCell align="left">
         <Stack direction="row" gap={1} alignItems="center">
-          {/* <Box sx={{ width: 24, height: 24 }}>
-            <img src={row} style={{ width: '100%', height: '100%' }} />
-          </Box> */}
-          <Tooltip title={row.userBankAccount.bank_type}>
-            <Typography variant="body2" noWrap maxWidth={50}>
-              {row.userBankAccount.bank_type || '-'}
+          <Box sx={{ width: 24, height: 24 }}>
+            <img
+              src={row.userBankAccount.bank_type_meta.logo_url}
+              style={{ width: '100%', height: '100%' }}
+            />
+          </Box>
+          <Tooltip title={row.userBankAccount.bank_type_meta.persian_name}>
+            <Typography variant="body2" noWrap maxWidth={120}>
+              {row.userBankAccount.bank_type_meta.persian_name || '-'}
             </Typography>
           </Tooltip>
         </Stack>
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <Tooltip title={row.userBankAccount.sheba_number}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.userBankAccount.sheba_number || '-'}
-          </Typography>
-        </Tooltip>
-      </TableCell>
-      {/* status */}
-      <TableCell align="left">
-        {row.status ? (
-          <Chip
-            size="small"
-            color={financialStatusMapper[row.status].color}
-            label={financialStatusMapper[row.status].label}
-          />
+        {row.userBankAccount.sheba_number ? (
+          <Tooltip title={row.userBankAccount.sheba_number}>
+            <CopyableText text={row.userBankAccount.sheba_number}>
+              <Typography variant="body2" noWrap maxWidth={60}>
+                {row.userBankAccount.sheba_number}
+              </Typography>
+            </CopyableText>
+          </Tooltip>
         ) : (
           t('unknown')
         )}
       </TableCell>
+      {/* status */}
+      <TableCell align="left">
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
+      </TableCell>
       {/* deposit-amount */}
       <TableCell align="left" sx={{ direction: 'rtl' }}>
         <Tooltip title={fThousandSeparator(row.amount)}>
-          <Typography variant="body2" noWrap maxWidth={60} textAlign="left">
+          <Typography variant="body2" noWrap maxWidth={120} textAlign="left">
             {fThousandSeparator(row.amount)}
           </Typography>
         </Tooltip>
@@ -164,11 +152,17 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Tooltip title={row.bankTransactionId}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.bankTransactionId || '-'}
-          </Typography>
-        </Tooltip>
+        {row.bankTransactionId ? (
+          <Tooltip title={row.bankTransactionId}>
+            <CopyableText text={row.bankTransactionId}>
+              <Typography variant="body2" noWrap maxWidth={60}>
+                {row.bankTransactionId}
+              </Typography>
+            </CopyableText>
+          </Tooltip>
+        ) : (
+          t('unknown')
+        )}
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">

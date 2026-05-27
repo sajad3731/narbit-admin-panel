@@ -59,13 +59,15 @@ export const Trades: FC<TradesProps> = ({ id }) => {
   );
 
   const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    }),
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        id,
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      }) as MappedUserOtcTradesInput,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       table.page,
@@ -74,6 +76,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
       table.orderBy,
       detectedSearch?.key,
       detectedSearch?.value,
+      id,
     ]
   );
 
@@ -112,7 +115,6 @@ export const Trades: FC<TradesProps> = ({ id }) => {
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
-
             <TableBody>
               {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />

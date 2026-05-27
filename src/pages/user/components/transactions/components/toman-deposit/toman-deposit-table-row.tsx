@@ -35,7 +35,7 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.bank_type}</Typography>
+        <Typography variant="body2">{row.userBankAccount.bank_type_meta.persian_name}</Typography>
       </TableCell>
 
       {/* registration-type */}

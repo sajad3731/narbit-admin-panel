@@ -1,6 +1,6 @@
 import type { MappedUserAccountsInput } from '../mappers/user-accounts.mapper';
 
-import { rialToToman } from 'src/utils/format-number';
+import { rialToToman } from 'src/utils/money-api';
 
 import { useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
 

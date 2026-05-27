@@ -5,6 +5,9 @@ import { ChevronLeft } from 'lucide-react';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
+import { toJalali } from 'src/utils/format-time';
+import { fNumber } from 'src/utils/format-number';
+
 import { TradeStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
@@ -41,25 +44,25 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
     {/* paymentAmount*/}
     <TableCell align="left">
       <Typography variant="body2" dir="ltr">
-        {row.paymentAmount}
+        {fNumber(row.paymentAmount)}
       </Typography>
     </TableCell>
 
     {/* receivedCurrency */}
     <TableCell align="left">
       <Typography variant="body2" dir="ltr">
-        {row.receivedCurrency || '-'}
+        {fNumber(row.receivedCurrency) || '-'}
       </Typography>
     </TableCell>
 
     {/* receivedAmount */}
     <TableCell align="left">
-      <Typography variant="body2">{row.receivedAmount}</Typography>
+      <Typography variant="body2">{fNumber(row.receivedAmount)}</Typography>
     </TableCell>
 
     {/* unitPrice */}
     <TableCell align="left">
-      <Typography variant="body2">{row.unitPrice}</Typography>
+      <Typography variant="body2">{fNumber(row.unitPrice)}</Typography>
     </TableCell>
 
     {/* status */}
@@ -69,7 +72,7 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 
     {/* date */}
     <TableCell align="left">
-      <Typography variant="body2">{row.date}</Typography>
+      <Typography variant="body2">{toJalali(row.date)}</Typography>
     </TableCell>
 
     <TableCell align="left">

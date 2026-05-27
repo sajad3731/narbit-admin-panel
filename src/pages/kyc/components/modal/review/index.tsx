@@ -149,7 +149,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
         <Divider />
         <Stack direction="column" gap={1} pt={3}>
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: '100%', sm: 458 }}>
+          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: '100%' }}>
             {imageUrl && (
               <img
                 src={imageUrl}

@@ -54,6 +54,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
         </Typography>
       </TableCell>
       {/* توضیحات */}
+      {/* TODO: need to add */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {t('unknown')}
@@ -63,7 +64,9 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       <TableCell align="center">{displayTypeMapper[row.displayType]}</TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
-        <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
+        {row.badge && (
+          <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
+        )}
       </TableCell>
       {/* والد */}
       <TableCell align="center">

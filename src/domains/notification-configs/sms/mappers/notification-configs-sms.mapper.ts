@@ -10,8 +10,8 @@ export interface MappedNotificationConfigsSms {
   status: boolean;
   templateName: string | null;
   message: string | null;
-  isArchived: boolean;
-  originId: string | null;
+  // isArchived: boolean;
+  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -26,8 +26,8 @@ export const mapNotificationConfigsSms = (
   status: convertStatusToBoolean(sms.status_type),
   templateName: sms.template_name,
   message: sms.message,
-  isArchived: sms.is_archived,
-  originId: sms.origin_uuid,
+  // isArchived: sms.is_archived,
+  // originId: sms.origin_uuid,
   createdAt: sms.created_at,
   updatedAt: sms.updated_at,
   createdByAdmin: sms.created_by_admin,

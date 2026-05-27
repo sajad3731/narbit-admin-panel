@@ -25,6 +25,12 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
+  const isRial = row.currency === 'IRR';
+
+  const currencyType = isRial ? t('toman') : row.currencyData?.name;
+
+  const total = Number(row?.blocked ?? 0) + Number(row?.available ?? 0);
+
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
@@ -49,44 +55,37 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* دارایی کل */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {t('unknown')}
-          {/* {row.valueInUsdt ? fThousandSeparator(row.valueInUsdt) : '-'} */}
+        <Typography variant="body2" dir="rtl">
+          {total ? `${fThousandSeparator(total)} ${currencyType}` : '-'}
         </Typography>
       </TableCell>
 
       {/* دارایی قابل معامله */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.valueInUsdt ? fThousandSeparator(row.available) : '-'}
+        <Typography variant="body2" dir="rtl">
+          {row.available ? `${fThousandSeparator(row.available)} ${currencyType}` : '-'}
         </Typography>
       </TableCell>
 
       {/* دارایی بلوکه شده */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.valueInUsdt ? fThousandSeparator(row.blocked) : '-'}
+        <Typography variant="body2" dir="rtl">
+          {row.blocked ? `${fThousandSeparator(row.blocked)} ${currencyType}` : '-'}
         </Typography>
       </TableCell>
 
       {/* ارزش دارایی به تومان */}
       <TableCell align="left">
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Typography variant="body2" dir="ltr">
-            {row.valueInUsdt ? fThousandSeparator(row.valueInToman) : '-'}
-          </Typography>
-          <Typography>{t('toman')}</Typography>
-        </Stack>
+        <Typography variant="body2" dir="rtl">
+          {row.value_in_irr ? `${fThousandSeparator(row.value_in_irr)} ${t('toman')}` : '-'}
+        </Typography>
       </TableCell>
 
       {/* ارزش دارایی به تتر */}
       <TableCell align="left">
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Typography variant="body2" dir="ltr">
-            {row.valueInToman ? fThousandSeparator(row.valueInUsdt) : '-'}
-          </Typography>
-          <Typography>{t('usdt')}</Typography>
-        </Stack>
+        <Typography variant="body2" dir="rtl">
+          {row.valueInUsdt ? `${fThousandSeparator(row.valueInUsdt)} ${t('usdt')}` : '-'}
+        </Typography>
       </TableCell>
     </TableRow>
   );

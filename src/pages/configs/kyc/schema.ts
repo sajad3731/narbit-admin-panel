@@ -9,19 +9,19 @@ import { getSchemaUtils } from 'src/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 
-export const getFormSchema = (t: TranslateFn) => {
+export const getFormSchema = (t: TranslateFn, arrayLength: number) => {
   const schemaUtils = getSchemaUtils(t);
 
   const itemSchema = z.object({
     id: z.string(),
     level: schemaUtils.enum(KYCLevelType),
 
-    fiat_maximum_deposit_amount_24h_irr: z.string().or(z.number()),
-    fiat_maximum_withdraw_amount_24h_irr: z.string().or(z.number()),
-    fiat_maximum_automatic_withdraw_amount_24h_irr: z.string().or(z.number()),
-    crypto_maximum_deposit_amount_24h_irr: z.string().or(z.number()),
-    crypto_maximum_withdraw_amount_24h_irr: z.string().or(z.number()),
-    crypto_maximum_automatic_withdraw_amount_24h_irr: z.string().or(z.number()),
+    fiat_maximum_deposit_amount_24h_irr: z.string().min(1),
+    fiat_maximum_withdraw_amount_24h_irr: z.string().min(1),
+    fiat_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1),
+    crypto_maximum_deposit_amount_24h_irr: z.string().min(1),
+    crypto_maximum_withdraw_amount_24h_irr: z.string().min(1),
+    crypto_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1),
 
     fiat_deposit_status_type: schemaUtils
       .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)
@@ -38,7 +38,7 @@ export const getFormSchema = (t: TranslateFn) => {
   });
 
   return z.object({
-    items: z.array(itemSchema),
+    items: z.array(itemSchema).length(arrayLength),
   });
 };
 

@@ -11,5 +11,5 @@ export const mapAddBankAccountInput = (
 ): CreateBankAccountRestInputDTOV1 => ({
   user_uuid: input.userId,
   card_number: input.cardNumber,
-  sheba_number: input.sheba,
+  sheba_number: input.sheba?.includes('IR') ? input.sheba : `IR${input.sheba}`,
 });

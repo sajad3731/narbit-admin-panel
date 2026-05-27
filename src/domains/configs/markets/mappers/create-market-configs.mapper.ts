@@ -5,6 +5,8 @@ import type {
   CreateOTCMarketConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
+import { tomanToRial } from 'src/utils/money-api';
+
 // ================================================================= //
 
 export interface MappedCreateMarketConfigsInput {
@@ -34,8 +36,8 @@ export const mapCreateMarketConfigsInput = (
   quote_amount_tick_size: input.quoteAmountTickSize,
   base_amount_tick_size: input.baseAmountTickSize,
   max_order_attempt_count: input.maxOrderAttemptCount,
-  min_order_value: input.minOrderValue,
-  max_order_value: input.maxOrderValue,
+  min_order_value: tomanToRial(input.minOrderValue),
+  max_order_value: tomanToRial(input.maxOrderValue),
   spread_rate: input.spreadRate,
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,

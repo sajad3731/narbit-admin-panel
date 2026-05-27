@@ -126,7 +126,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             <Field.Select name="quoteCurrency" label={t('quote-currency')}>
               <option value="" style={{ display: 'none' }} />
               {Object.values(CurrencyType)
-                .filter((item) => item === 'USDC' || item === 'IRR')
+                .filter((item) => item === 'USDT' || item === 'IRR')
                 .map((item, index) => (
                   <option
                     disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
