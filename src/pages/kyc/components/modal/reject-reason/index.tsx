@@ -1,9 +1,10 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { KYCAssessRejectionReasonMeta } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
 import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useMemo, type FC } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -18,15 +19,16 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
+import { useRejectionReasons } from 'src/domains/kyc/hooks/useKycRejectionReasons';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 
-import { defaultValues, type FormValues, validationSchema } from './schema';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface KycRejectModalProps extends DialogProps {
-  onConfirm: () => void;
+  // onConfirm: () => void;
   onReject: () => void;
   data: MappedSearchKyc & {
     label?: string | null;
@@ -34,7 +36,7 @@ interface KycRejectModalProps extends DialogProps {
 }
 
 export const KycRejectModal: FC<KycRejectModalProps> = ({
-  onConfirm,
+  // onConfirm,
   onReject,
   data,
   ...props
@@ -42,13 +44,15 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
   const { t } = useTranslate('common');
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(validationSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const modalCloseHandler = (e: any) => {
+  const reasonValue = useWatch({ control: methods.control, name: 'reason' });
+
+  const modalCloseHandler = (e?: any) => {
     if (!props.onClose) return;
-    props.onClose(e, 'escapeKeyDown');
+    props.onClose(e || {}, 'escapeKeyDown');
     methods.reset();
   };
 
@@ -57,6 +61,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
     useAssessNationalCard();
   const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
     useAssessCommitment();
+  const { data: rejectionReasons, isPending: rejectionReasonsLoading } = useRejectionReasons();
 
   const onSubmit = async (values: FormValues) => {
     if (!data?.id) return;
@@ -79,12 +84,22 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
         });
         toast.success(t('kyc-commitment-rejected-success'));
       }
-      onConfirm();
+      modalCloseHandler();
+      // onConfirm();
     } catch (error) {
       console.error(error);
       toast.error(t('request-failed'));
     }
   };
+
+  const reasonList = useMemo(() => {
+    const result: KYCAssessRejectionReasonMeta[] = [];
+    for (const key in rejectionReasons) {
+      const item = rejectionReasons[key];
+      result.push(item);
+    }
+    return result;
+  }, [rejectionReasons]);
 
   return (
     <Dialog {...props}>
@@ -105,21 +120,20 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
-          <Field.Select
-            fullWidth
-            name="reason"
-            label={t('select-reason')}
-            slotProps={{
-              select: { native: true },
-            }}
-            sx={{ mb: 3 }}
-          >
+          <Field.Select fullWidth name="reason" label={t('select-reason')} sx={{ mb: 3 }}>
             <option value="" style={{ display: 'none' }} />
-            {/* {REJECT_REASONS.map((item, index) => (
-              <option key={`kyc_national_card_status_${index}`} value={item.value}>
-                {t(item.label)}
+            {reasonList.map(({ code, persian_label }, index) => (
+              <option
+                tabIndex={index}
+                style={{ cursor: 'pointer' }}
+                disabled={code === reasonValue}
+                key={`kyc_national_card_status_${code}`}
+                value={code}
+              >
+                {t(persian_label)}
               </option>
-            ))} */}
+            ))}
+            {/* return  */}
           </Field.Select>
           <Field.Text
             fullWidth

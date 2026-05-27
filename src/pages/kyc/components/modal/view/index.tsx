@@ -103,7 +103,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
         <Divider />
         <Stack direction="column" gap={1} pt={3}>
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: 350, sm: 458 }}>
+          <Box borderRadius={1} overflow="hidden" height={258}>
             {imageUrl && (
               <img
                 src={imageUrl}

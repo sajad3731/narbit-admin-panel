@@ -1,13 +1,23 @@
+import type { TranslateFn } from 'src/types/schema.types';
+
 import { z } from 'zod';
 
-export const validationSchema = z.object({
-  reason: z.string().optional(),
-  description: z.string().optional(),
-});
+import { KYCAssessRejectionReasonType } from 'src/api/generated/api';
 
-export type FormValues = z.infer<typeof validationSchema>;
+import { getSchemaUtils } from 'src/components/hook-form';
+
+export const getFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z.object({
+    reason: schemaUtils.enum(KYCAssessRejectionReasonType).optional().nullable(),
+    description: z.string().optional(),
+  });
+};
+
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  reason: '',
+  reason: '' as any,
   description: '',
 };

@@ -485,5 +485,12 @@
     "CONSENT_DOCUMENT": "تعهدنامه",
     "NATIONAL_CARD_IMAGE": "تصویر کارت ملی",
     "AVATAR": "آواتار"
+  },
+  "assess-rejection": {
+    "IMAGE_QUALITY_LOW": "کیفیت تصویر پایین",
+    "BORDERS_OR_CORNERS_CROPPED": "برش حاشیه‌ها یا گوشه‌ها",
+    "INFORMATION_MISMATCH": "عدم تطابق اطلاعات",
+    "DOCUMENT_EXPIRED_OR_DAMAGED": "تاریخ انقضای سند یا آسیب‌دیدگی آن",
+    "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست"
   }
 }

@@ -72,7 +72,7 @@ _axios.interceptors.response.use(
     }
 
     // ✅ نمایش toast برای خطاهای 401، 409، 500 و 503 با پیام‌های چندزبانه
-    if ([401, 409, 500, 503].includes(status)) {
+    if ([400, 401, 409, 500, 503].includes(status)) {
       const currentLang = localStorage.getItem('i18nextLng') || 'fa';
 
       // پیام‌های پیشفرض

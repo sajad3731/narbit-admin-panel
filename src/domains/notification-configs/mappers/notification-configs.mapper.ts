@@ -41,8 +41,8 @@ export interface MappedNotificationConfigs {
   appPushId: string | null;
   appPushConfig: Config | null;
   shouldPersist: boolean;
-  isArchived: boolean;
-  originId: string | null;
+  // isArchived: boolean;
+  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -107,8 +107,8 @@ export const mapNotificationConfigs = (
       }
     : null,
   shouldPersist: config.should_persist,
-  isArchived: config.is_archived,
-  originId: config.origin_uuid,
+  // isArchived: config.is_archived,
+  // originId: config.origin_uuid,
   createdAt: config.created_at,
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,

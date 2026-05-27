@@ -7,7 +7,6 @@ export type OriginalQueryOptions = Parameters<
 export const useKycStats = (options?: OriginalQueryOptions[0]) =>
   useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet({
     query: {
-      queryKey: ['kyc'],
       ...options?.query,
       select: (data) => data,
     },

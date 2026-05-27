@@ -28,7 +28,7 @@ export const mapSearchNotificationConfigsInput = (
   // TODO: need to be enable after API update and cover this filter
   // should_persist: convertStatusToBoolean(input?.shouldPersist),
   // category: input.category,
-  include_archived: input.includeArchived,
+  // include_archived: input.includeArchived,
 });
 
 // ----------------------------------------------------------------------------- //
@@ -42,8 +42,8 @@ export interface MappedSearchNotificationConfigs {
   webPushId: string | null;
   appPushId: string | null;
   shouldPersist: boolean;
-  isArchived: boolean;
-  originId: string | null;
+  // isArchived: boolean;
+  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -89,8 +89,8 @@ export const mapSearchNotificationConfigs = (
   webPushId: config.web_push_config_uuid,
   appPushId: config.app_push_config_uuid,
   shouldPersist: config.should_persist,
-  isArchived: config.is_archived,
-  originId: config.origin_uuid,
+  // isArchived: config.is_archived,
+  // originId: config.origin_uuid,
   createdAt: config.created_at,
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,

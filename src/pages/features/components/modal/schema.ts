@@ -25,5 +25,5 @@ export const defaultValues: FormSchema = {
   identifier: '',
   displayType: '' as any,
   parentId: '',
-  badge: undefined,
+  badge: '' as any,
 };

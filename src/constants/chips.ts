@@ -1,9 +1,10 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
   OTCTradeStatusType,
+  KYCAssessStatusType,
+  FiatWithdrawStatusType,
   UserActivationStatusType,
   SrcModelsTypesEnumsActivationStatusType,
-  KYCAssessStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
@@ -38,9 +39,27 @@ export const KycAccessStatusChipMapper: Record<
   KYCAssessStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
-  APPROVED: { label: 'user-status.active', color: 'success' },
-  PENDING: { label: 'user-status.inactive', color: 'warning' },
-  REJECTED: { label: 'user-status.blocked', color: 'error' },
+  APPROVED: { label: 'kyc-assess-type.APPROVED', color: 'success' },
+  PENDING: { label: 'kyc-assess-type.PENDING', color: 'warning' },
+  REJECTED: { label: 'kyc-assess-type.REJECTED', color: 'error' },
+};
+
+export const FiatWithdrawStatusChipMapper: Record<
+  FiatWithdrawStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'white' },
+  PENDING: { label: 'withdraw-statuses.PENDING', color: 'warning' },
+  SENT: { label: 'withdraw-statuses.SENT', color: 'black' },
+  SUCCESSFUL: { label: 'withdraw-statuses.SUCCESSFUL', color: 'success' },
+  FAILED: { label: 'withdraw-statuses.FAILED', color: 'error' },
+  REVERSED: { label: 'withdraw-statuses.REVERSED', color: 'info' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'withdraw-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'withdraw-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {

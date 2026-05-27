@@ -1,11 +1,11 @@
-import type { KYCAssessStatusType } from 'src/api/generated/api';
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from 'src/api/generated/api';
 
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Grid, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 
@@ -27,9 +27,10 @@ interface ImageBoxProps {
   title: string;
   src?: string;
   verificationState?: KYCAssessStatusType | null;
+  rejectReason?: KYCAssessRejectionReasonType | null;
 }
 
-const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
+const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReason }) => {
   const { t } = useTranslate();
 
   return (
@@ -38,7 +39,18 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
         <Typography variant="body1" fontWeight="bold">
           {title}
         </Typography>
-        {verificationState && <TChip {...KycAccessStatusChipMapper[verificationState]} />}
+        {verificationState ? (
+          verificationState === 'REJECTED' ? (
+            <Chip
+              color="error"
+              label={`${t('kyc-assess-type.REJECTED')} ${t(`assess-rejection.${rejectReason}`)}`}
+            />
+          ) : (
+            <TChip {...KycAccessStatusChipMapper[verificationState]} />
+          )
+        ) : (
+          <></>
+        )}
       </Stack>
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
@@ -265,6 +277,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
                   title={t('national-card-image')}
                   src={userKycData?.national_card_file?.url}
                   verificationState={userKycData?.national_card_assess_type}
+                  rejectReason={userKycData?.national_card_rejection_reason_type}
                 />
               </Grid>
               <Grid size={{ xs: 12, lg: 6 }}>
@@ -272,6 +285,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
                   title={t('commitment-image')}
                   src={userKycData?.consent_document_file?.url}
                   verificationState={userKycData?.consent_document_assess_type}
+                  rejectReason={userKycData?.consent_document_rejection_reason_type}
                 />
               </Grid>
             </Grid>

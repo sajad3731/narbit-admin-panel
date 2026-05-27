@@ -174,7 +174,6 @@ export interface AppPushConfigDTOV1 {
   android_channel_id: string | null;
   sound: string | null;
   priority: string;
-  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -192,8 +191,6 @@ export interface AppPushConfigOutputDTOV1 {
   sound?: string | null;
   priority?: string;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -765,6 +762,7 @@ export const NotificationType = {
   FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
   OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
+  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
   OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
   OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
   ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
@@ -981,11 +979,10 @@ export const DeviceType = {
 
 export interface EmailConfigDTOV1 {
   email_config_uuid: string;
-  subject: string;
+  subject?: string | null;
   message: string;
-  is_html: boolean;
+  is_html?: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -998,8 +995,6 @@ export interface EmailConfigOutputDTOV1 {
   message: string;
   is_html?: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1637,7 +1632,6 @@ export interface SMSConfigDTOV1 {
   status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1652,7 +1646,6 @@ export interface WebPushConfigDTOV1 {
   badge_url: string | null;
   click_url: string | null;
   tag: string | null;
-  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1685,8 +1678,6 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config_uuid: string | null;
   app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -2044,8 +2035,6 @@ export interface SMSConfigOutputDTOV1 {
   status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -2638,8 +2627,6 @@ export interface WebPushConfigOutputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -7803,6 +7790,27 @@ export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503 = {
 /**
  * Detailed error information
  */
+export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -10222,7 +10230,6 @@ page?: number;
 page_size?: number;
 notification_type?: NotificationType[] | null;
 status_type?: SrcModelsTypesEnumsActivationStatusType[] | null;
-include_archived?: boolean;
 };
 
 /**
@@ -27518,7 +27525,7 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
 
 
 
-export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext> => {
 
@@ -27547,12 +27554,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>>
     export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationBody = BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch
-    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
+    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
 
     /**
  * @summary Update User Kyc Level
  */
-export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>,

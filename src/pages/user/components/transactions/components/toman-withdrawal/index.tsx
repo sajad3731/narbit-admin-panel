@@ -27,6 +27,7 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './search-form';
+import { TomanWithdrawalTableRow } from './toman-withdrawal-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
 
 export const TomanWithdrawal: FC = () => {
@@ -76,7 +77,8 @@ export const TomanWithdrawal: FC = () => {
     { label: t('update-date') },
     { label: t('amount') },
     { label: t('fee') },
-    { label: t('sheba/card-number') },
+    { label: t('sheba') },
+    { label: t('card-number') },
     { label: t('tracking-code') },
     { label: t('status'), id: 'status' },
   ];
@@ -114,7 +116,16 @@ export const TomanWithdrawal: FC = () => {
             {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
-              <TableNoData notFound={!rows.length} />
+              <>
+                {rows.map((row, index) => (
+                  <TomanWithdrawalTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
             )}
           </TableBody>
         </Table>

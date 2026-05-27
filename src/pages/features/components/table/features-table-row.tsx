@@ -63,7 +63,9 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       <TableCell align="center">{displayTypeMapper[row.displayType]}</TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
-        <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
+        {row.badge && (
+          <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
+        )}
       </TableCell>
       {/* والد */}
       <TableCell align="center">
