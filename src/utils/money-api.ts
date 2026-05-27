@@ -90,29 +90,24 @@ export function rialToTomanString(
   const abs = sign ? raw.slice(1) : raw;
 
   const [i, f = ''] = abs.split('.');
-  const digits = i + f;
+  const digits = (i + f).replace(/^0+(?=\d)/, '') || '0';
   const scale = f.length;
 
-  let toman: string;
+  // ÷10  => scale + 1
+  const newScale = scale + 1;
 
-  // ÷10
-  if (digits.length === 1) {
-    toman = `0.${digits}`;
+  // نقطه را از راست newScale رقم جدا کن
+  let out: string;
+  if (newScale === 0) {
+    out = digits;
   } else {
-    const cut = digits.length - 1;
-    toman = `${digits.slice(0, cut)}.${digits.slice(cut)}`;
+    const pad = Math.max(newScale - digits.length, 0);
+    const d = '0'.repeat(pad) + digits;
+    const cut = d.length - newScale;
+    out = `${d.slice(0, cut) || '0'}.${d.slice(cut)}`;
   }
 
-  // چون یک رقم اعشار به خاطر ÷10 اضافه می‌شود
-  const finalScale = scale + 1;
-
-  // اصلاح جای اعشار
-  if (finalScale === 0) {
-    toman = digits;
-  }
-
-  toman = truncateDecimal(toman, precision);
-  toman = normalizeLeadingZeros(toman);
-
-  return sign + toman;
+  out = truncateDecimal(out, precision);
+  out = normalizeLeadingZeros(out);
+  return sign + out;
 }

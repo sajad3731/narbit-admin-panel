@@ -47,6 +47,7 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
       </TableCell>
 
       {/* documents */}
+      {/* TODO: need to add */}
       <TableCell align="left">
         <Typography variant="body2">{}</Typography>
       </TableCell>

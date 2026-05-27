@@ -54,6 +54,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
         </Typography>
       </TableCell>
       {/* توضیحات */}
+      {/* TODO: need to add */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {t('unknown')}
