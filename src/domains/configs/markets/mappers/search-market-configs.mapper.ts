@@ -8,7 +8,7 @@ import type {
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToTomanString } from 'src/utils/money-api';
+import { rialToToman } from 'src/utils/money-api';
 import { normalizeAndTrimDecimal } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
@@ -59,13 +59,13 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
   quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
   status: config.status_type,
-  priceTickSize: normalizeAndTrimDecimal(config.price_tick_size)!,
-  quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size)!,
-  baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size)!,
+  priceTickSize: normalizeAndTrimDecimal(config.price_tick_size),
+  quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
+  baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
   maxOrderAttemptCount: config.max_order_attempt_count.toString(),
-  minOrderValue: rialToTomanString(normalizeAndTrimDecimal(config.min_order_value))!,
-  maxOrderValue: rialToTomanString(normalizeAndTrimDecimal(config.max_order_value))!,
-  spreadRate: normalizeAndTrimDecimal(config.spread_rate)!,
+  minOrderValue: rialToToman(config.min_order_value),
+  maxOrderValue: rialToToman(config.max_order_value),
+  spreadRate: normalizeAndTrimDecimal(config.spread_rate),
   priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
   displayPosition: config.display_position ? config.display_position.toString() : '',
   isArchived: config.is_archived,

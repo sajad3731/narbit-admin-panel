@@ -7,7 +7,7 @@ import type {
   UpdateOTCMarketConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
-import { tomanToRialString } from 'src/utils/money-api';
+import { tomanToRial } from 'src/utils/money-api';
 
 // ================================================================= //
 
@@ -34,8 +34,8 @@ export const mapUpdateMarketConfigsInput = (
   quote_amount_tick_size: input.quoteAmountTickSize,
   base_amount_tick_size: input.baseAmountTickSize,
   max_order_attempt_count: input.maxOrderAttemptCount,
-  min_order_value: tomanToRialString(input.minOrderValue, { returnNullOnEmpty: false })!,
-  max_order_value: tomanToRialString(input.maxOrderValue, { returnNullOnEmpty: false })!,
+  min_order_value: tomanToRial(input.minOrderValue),
+  max_order_value: tomanToRial(input.maxOrderValue),
   spread_rate: input.spreadRate,
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,

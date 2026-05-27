@@ -5,7 +5,7 @@ import type {
   ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToTomanString } from 'src/utils/money-api';
+import { rialToToman } from 'src/utils/money-api';
 import { tablePageCorrection } from 'src/utils/table-utils';
 
 export interface MappedUserAccountsInput {
@@ -60,8 +60,8 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       userId: account.user_uuid,
       currency: account.currency_type,
       accountType: account.account_type,
-      available: rialToTomanString(account.available)!,
-      blocked: rialToTomanString(account.blocked)!,
+      available: rialToToman(account.available),
+      blocked: rialToToman(account.blocked),
       version: account.version,
       parentId: account.parent_account_uuid,
       isDeleted: account.is_deleted,
@@ -69,7 +69,7 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       updatedAt: account.updated_at,
       createdByAdmin: account.created_by_admin,
       updatedByAdmin: account.updated_by_admin,
-      value_in_irr: rialToTomanString(account.value_in_irr),
+      value_in_irr: rialToToman(account.value_in_irr),
       valueInUsdt: account.value_in_usdt,
       currencyData: account.currency_meta
         ? {
@@ -97,7 +97,7 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       updatedAt: account.updated_at,
       createdByAdmin: account.created_by_admin,
       updatedByAdmin: account.updated_by_admin,
-      value_in_irr: rialToTomanString(account.value_in_irr),
+      value_in_irr: rialToToman(account.value_in_irr),
       valueInUsdt: account.value_in_usdt,
       currencyData: account.currency_meta
         ? {

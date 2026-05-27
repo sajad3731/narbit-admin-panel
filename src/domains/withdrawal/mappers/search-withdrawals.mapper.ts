@@ -10,9 +10,9 @@ import type {
   SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToTomanString } from 'src/utils/money-api';
+import { rialToToman } from 'src/utils/money-api';
+import { addPhoneCountryPrefix } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
-import { addPhoneCountryPrefix, normalizeAndTrimDecimal } from 'src/utils/format-number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -98,7 +98,7 @@ export const mapSearchWithdrawals = (
   userBankAccountId: Withdrawal.user_bank_account_uuid,
   userBankAccount: Withdrawal.user_bank_account,
   platformBankAccountConfigId: Withdrawal.platform_bank_account_config_uuid,
-  amount: rialToTomanString(normalizeAndTrimDecimal(Withdrawal.amount))!,
+  amount: rialToToman(Withdrawal.amount),
   serviceFee: Withdrawal.service_fee,
   paymentServiceFee: Withdrawal.payment_service_fee,
   bankTransactionId: Withdrawal.bank_transaction_id,

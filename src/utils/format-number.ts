@@ -2,15 +2,7 @@ import { formatNumberLocale } from 'src/locales';
 
 import { toRawDecimalString } from './decimal-api';
 
-// ----------------------------------------------------------------------
-
-/*
- * Locales code
- * https://gist.github.com/raushankrjha/d1c7e35cf87e69aa8b4208a8171a8416
- */
-
 export type InputNumberValue = string | number | null | undefined;
-
 type Options = Intl.NumberFormatOptions;
 
 const DEFAULT_LOCALE = { code: 'fa-IR', currency: 'IRR' };
@@ -20,7 +12,7 @@ function processInput(inputValue: InputNumberValue): number | null {
   return Number(inputValue);
 }
 
-// ----------------------------------------------------------------------
+// -----------------------------
 
 function getFractionDigitsFromString(input: string): number | null {
   const normalized = input.replace(/,/g, '').trim();
@@ -35,7 +27,7 @@ function getFractionDigitsFromString(input: string): number | null {
   return trimmed.length;
 }
 
-// ----------------------------------------------------------------------
+// -----------------------------
 
 export function fNumber(inputValue: InputNumberValue, options?: Options) {
   const locale = formatNumberLocale() || DEFAULT_LOCALE;
@@ -46,16 +38,12 @@ export function fNumber(inputValue: InputNumberValue, options?: Options) {
   const number = processInput(inputValue);
   if (number === null) return '';
 
-  const fm = new Intl.NumberFormat(locale.code, {
+  return new Intl.NumberFormat(locale.code, {
     minimumFractionDigits: 0,
     maximumFractionDigits: options?.maximumFractionDigits ?? inferredMaxFractionDigits ?? 2,
     ...options,
   }).format(number);
-
-  return fm;
 }
-
-// ----------------------------------------------------------------------
 
 export function fCurrency(inputValue: InputNumberValue, options?: Options) {
   const locale = formatNumberLocale() || DEFAULT_LOCALE;
@@ -63,18 +51,14 @@ export function fCurrency(inputValue: InputNumberValue, options?: Options) {
   const number = processInput(inputValue);
   if (number === null) return '';
 
-  const fm = new Intl.NumberFormat(locale.code, {
+  return new Intl.NumberFormat(locale.code, {
     style: 'currency',
     currency: locale.currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
     ...options,
   }).format(number);
-
-  return fm;
 }
-
-// ----------------------------------------------------------------------
 
 export function fPercent(inputValue: InputNumberValue, options?: Options) {
   const locale = formatNumberLocale() || DEFAULT_LOCALE;
@@ -82,17 +66,13 @@ export function fPercent(inputValue: InputNumberValue, options?: Options) {
   const number = processInput(inputValue);
   if (number === null) return '';
 
-  const fm = new Intl.NumberFormat(locale.code, {
+  return new Intl.NumberFormat(locale.code, {
     style: 'percent',
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
     ...options,
   }).format(number / 100);
-
-  return fm;
 }
-
-// ----------------------------------------------------------------------
 
 export function fShortenNumber(inputValue: InputNumberValue, options?: Options) {
   const locale = formatNumberLocale() || DEFAULT_LOCALE;
@@ -109,8 +89,6 @@ export function fShortenNumber(inputValue: InputNumberValue, options?: Options) 
   return fm.replace(/[A-Z]/g, (match) => match.toLowerCase());
 }
 
-// ----------------------------------------------------------------------
-
 export function fData(inputValue: InputNumberValue) {
   const number = processInput(inputValue);
   if (number === null || number === 0) return '0 bytes';
@@ -120,43 +98,15 @@ export function fData(inputValue: InputNumberValue) {
   const baseValue = 1024;
 
   const index = Math.floor(Math.log(number) / Math.log(baseValue));
-  const fm = `${parseFloat((number / baseValue ** index).toFixed(decimal))} ${units[index]}`;
-
-  return fm;
+  return `${parseFloat((number / baseValue ** index).toFixed(decimal))} ${units[index]}`;
 }
 
-// ----------------------------------------------------------------------
+// -----------------------------
+// Digits normalize
 
-/**
- * جداسازی سه‌رقمی اعداد (هزارگان)
- * @param inputValue - عدد یا رشته ورودی
- * @param decimals - تعداد ارقام اعشار (پیش‌فرض: 0)
- * @param separator - جداکننده هزارگان (پیش‌فرض: ',' برای fa-IR)
- * @returns رشته فرمت‌شده یا null
- */
-export const fThousandSeparator = (
-  inputValue: number | string | null | undefined,
-  decimals: number = 0,
-  separator: string = ','
-): string | null => {
-  const num = processInput(inputValue);
+const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'] as const;
 
-  if (num === null) return null;
-
-  const fixed = num.toFixed(decimals);
-  const [integer, decimal] = fixed.split('.');
-
-  const formatted = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-
-  return decimal ? `${formatted}.${decimal}` : formatted;
-};
-
-const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-
-/**
- * تبدیل اعداد فارسی و عربی به انگلیسی
- */
 export const normalizeDigits = (value: string | number | null | undefined): string => {
   if (value == null) return '';
 
@@ -173,9 +123,6 @@ export const normalizeDigits = (value: string | number | null | undefined): stri
   return str;
 };
 
-/**
- * تبدیل و parse به عدد
- */
 export const parseNumber = (value: string | number | null | undefined): number | null => {
   const normalized = normalizeDigits(value);
   if (!normalized || normalized.trim() === '') return null;
@@ -184,82 +131,65 @@ export const parseNumber = (value: string | number | null | undefined): number |
   return Number.isNaN(num) ? null : num;
 };
 
+// -----------------------------
+// Phone helpers (dedup)
+
 const IRAN_PHONE_LENGTH = 10;
 const IRAN_PHONE_WITH_ZERO_LENGTH = 11;
 
-/**
- * افزودن +98 به ابتدای شماره همراه
- */
-export const addPhoneCountryPrefix = (phone: string | null | undefined): string | null => {
-  if (!phone) return null;
-
+function normalizeIranMobileToNationalDigits(phone: string): string {
+  // خروجی: دقیقاً ۱۰ رقم، بدون 0 و بدون 98 و بدون +98
   let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
 
-  if (cleaned.startsWith('+98')) {
-    cleaned = cleaned.substring(3);
-  } else if (cleaned.startsWith('98')) {
-    cleaned = cleaned.substring(2);
-  } else if (cleaned.startsWith('0')) {
-    cleaned = cleaned.substring(1);
-  }
+  if (cleaned.startsWith('+98')) cleaned = cleaned.slice(3);
+  else if (cleaned.startsWith('98')) cleaned = cleaned.slice(2);
+  else if (cleaned.startsWith('0')) cleaned = cleaned.slice(1);
 
   if (cleaned.length !== IRAN_PHONE_LENGTH) {
     throw new Error(
-      `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after country code, got ${cleaned.length}. (addPhoneCountryPrefix)`
+      `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after country code, got ${cleaned.length}.`
     );
   }
-
   if (!cleaned.startsWith('9')) {
-    throw new Error(
-      `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (addPhoneCountryPrefix)`
-    );
+    throw new Error(`Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9.`);
   }
 
-  return `+98${cleaned}`;
+  return cleaned;
+}
+
+export const addPhoneCountryPrefix = (phone: string | null | undefined): string | null => {
+  if (!phone) return null;
+  const national = normalizeIranMobileToNationalDigits(phone);
+  return `+98${national}`;
 };
 
-/**
- * حذف +98 از ابتدای شماره و تبدیل به فرمت 0xxx
- */
 export const removePhoneCountryPrefix = (phone: string | null | undefined): string => {
   if (!phone) return '-';
 
-  let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
+  const cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
 
+  // اگر از قبل فرمت 0xxxxxxxxxx بود، validate و همان را برگردان
   if (cleaned.startsWith('0')) {
     if (cleaned.length !== IRAN_PHONE_WITH_ZERO_LENGTH) {
       throw new Error(
-        `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_WITH_ZERO_LENGTH} digits with leading 0, got ${cleaned.length}. (removePhoneCountryPrefix)`
+        `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_WITH_ZERO_LENGTH} digits with leading 0, got ${cleaned.length}.`
       );
     }
     if (!cleaned.startsWith('09')) {
       throw new Error(
-        `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 09. (removePhoneCountryPrefix)`
+        `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 09.`
       );
     }
     return cleaned;
   }
 
-  if (cleaned.startsWith('+98')) {
-    cleaned = cleaned.substring(3);
-  } else if (cleaned.startsWith('98')) {
-    cleaned = cleaned.substring(2);
-  }
-
-  if (cleaned.length !== IRAN_PHONE_LENGTH) {
-    throw new Error(
-      `Invalid phone number: ${phone}. Expected ${IRAN_PHONE_LENGTH} digits after removing country code, got ${cleaned.length}. (removePhoneCountryPrefix)`
-    );
-  }
-
-  if (!cleaned.startsWith('9')) {
-    throw new Error(
-      `Invalid Iranian mobile number: ${phone}. Mobile numbers should start with 9. (removePhoneCountryPrefix)`
-    );
-  }
-
-  return `0${cleaned}`;
+  // در غیر این صورت هرچی بود به ۱۰ رقم تبدیل کن و بعد 0 اضافه کن
+  const national = normalizeIranMobileToNationalDigits(phone);
+  return `0${national}`;
 };
+
+// -----------------------------
+// Decimal trim
 
 /**
  * حذف صفرهای بی‌اثر انتهای اعشار بدون تغییر مقدار
@@ -272,22 +202,113 @@ export function trimTrailingZerosDecimal(input: string | null | undefined): stri
   if (input == null) return '';
   const s = String(input).trim();
   if (s === '') return '';
-
-  // اگر اصلاً اعشار ندارد، همان را برگردان
   if (!s.includes('.')) return s;
 
-  // حذف صفرهای انتهای اعشار
   const noZeros = s.replace(/(\.\d*?)0+$/, '$1');
-
-  // اگر اعشار خالی شد (مثل "12.") نقطه را حذف کن
   const noDot = noZeros.replace(/\.$/, '');
-
-  // نرمال‌سازی حالت‌هایی مثل "0.0" -> "0"
   return noDot === '-0' ? '0' : noDot;
 }
 
-export function normalizeAndTrimDecimal(value: string | number | null | undefined): string | null {
+type NormalizeTrimMode = 'price' | 'integer';
+
+type NormalizeAndTrimDecimalOptions = {
+  mode?: NormalizeTrimMode;
+  /**
+   * خروجی برای ورودی number نامعتبر (NaN/Infinity یا تبدیل ناموفق)
+   * پیش‌فرض: 0
+   */
+  invalidNumberFallback?: number;
+  /**
+   * خروجی برای ورودی string نامعتبر/خالی
+   * پیش‌فرض: ''
+   */
+  invalidStringFallback?: string;
+};
+
+// ---------- overloads (تضمین نوع خروجی = نوع ورودی) ----------
+export function normalizeAndTrimDecimal(value: null, opts?: NormalizeAndTrimDecimalOptions): null;
+export function normalizeAndTrimDecimal(
+  value: undefined,
+  opts?: NormalizeAndTrimDecimalOptions
+): undefined;
+export function normalizeAndTrimDecimal(
+  value: number,
+  opts?: NormalizeAndTrimDecimalOptions
+): number;
+export function normalizeAndTrimDecimal(
+  value: string,
+  opts?: NormalizeAndTrimDecimalOptions
+): string;
+
+export function normalizeAndTrimDecimal(
+  value: string | number | null | undefined,
+  opts: NormalizeAndTrimDecimalOptions = {}
+): string | number | null | undefined {
+  const { mode = 'price', invalidNumberFallback = 0, invalidStringFallback = '' } = opts;
+
+  // null/undefined باید دقیقاً همون برگردن
+  if (value === null) return null;
+  if (value === undefined) return undefined;
+
+  // اگر number نامعتبره، طبق قرارداد 0
+  if (typeof value === 'number' && !Number.isFinite(value)) return invalidNumberFallback;
+
+  // تبدیل ورودی به raw decimal string (ترجیحاً دقیق و نرمال)
   const raw = toRawDecimalString(value, { returnNullOnEmpty: true });
-  if (raw == null) return null;
-  return trimTrailingZerosDecimal(raw);
+
+  // raw تهی/نامعتبر
+  if (raw == null || raw.trim() === '') {
+    return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
+  }
+
+  let outStr: string;
+
+  if (mode === 'integer') {
+    // غیرقیمت: اعشار نمی‌خوایم → truncate (نه round) برای جلوگیری از تغییر غیرمنتظره
+    // اگر round می‌خوای بگو تا عوضش کنم.
+    // raw ممکنه خیلی بزرگ باشه؛ با string کار می‌کنیم.
+    const m = raw.match(/^\s*([+-]?)(\d+)(?:\.(\d+))?\s*$/);
+    if (!m) {
+      return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
+    }
+    const sign = m[1] ?? '';
+    const intPart = m[2] ?? '0';
+    // نرمال‌سازی -0
+    outStr = `${sign}${intPart}`.replace(/^-0$/, '0');
+  } else {
+    // price: اعشار معنادار حفظ، فقط صفرهای بی‌اثر حذف
+    outStr = trimTrailingZerosDecimal(raw);
+  }
+
+  // حفظ تایپ ورودی/خروجی
+  if (typeof value === 'number') {
+    // توجه: برای اعداد خیلی بزرگ یا دقیق، number دقت رو از دست می‌ده
+    // ولی طبق قرارداد باید number برگرده.
+    const n = Number(outStr);
+    return Number.isFinite(n) ? n : invalidNumberFallback;
+  }
+
+  return outStr;
 }
+
+/**
+ * جداسازی سه‌رقمی اعداد (هزارگان)
+ * @param inputValue - عدد یا رشته ورودی
+ * @param decimals - تعداد ارقام اعشار (پیش‌فرض: 0)
+ * @param separator - جداکننده هزارگان (پیش‌فرض: ',')
+ * @returns رشته فرمت‌شده یا null
+ */
+export const fThousandSeparator = (
+  inputValue: number | string | null | undefined,
+  decimals: number = 0,
+  separator: string = ','
+): string | null => {
+  const num = processInput(inputValue);
+  if (num === null) return null;
+
+  const fixed = num.toFixed(decimals);
+  const [integer, fractional] = fixed.split('.');
+
+  const formattedInteger = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+  return fractional ? `${formattedInteger}.${fractional}` : formattedInteger;
+};
