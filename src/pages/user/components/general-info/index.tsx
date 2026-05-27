@@ -43,7 +43,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           verificationState === 'REJECTED' ? (
             <Chip
               color="error"
-              label={`${t('kyc-assess-type.REJECTED')} ${t(`assess-rejection.${rejectReason}`)}`}
+              label={`${t('kyc-assess-type.REJECTED')}: ${t(`assess-rejection.${rejectReason}`)}`}
             />
           ) : (
             <TChip {...KycAccessStatusChipMapper[verificationState]} />
@@ -262,39 +262,40 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
         {userKycData &&
-          (userKycData?.national_card_file?.url ||
-            (userKycData?.consent_document_file?.url && (
-              <Grid size={12}>
-                <Paper sx={{ p: 3, position: 'relative' }}>
-                  <LoadingSection
-                    show={userKycDataLoading}
-                    stackProps={{
-                      sx: {
-                        minHeight: 300,
-                      },
-                    }}
+        (userKycData?.national_card_file?.url || userKycData?.consent_document_file?.url) ? (
+          <Grid size={12}>
+            <Paper sx={{ p: 3, position: 'relative' }}>
+              <LoadingSection
+                show={userKycDataLoading}
+                stackProps={{
+                  sx: {
+                    minHeight: 300,
+                  },
+                }}
+              />
+              <Grid container spacing={5}>
+                <Grid size={{ xs: 12, lg: 6 }}>
+                  <ImageBox
+                    title={t('national-card-image')}
+                    src={userKycData?.national_card_file?.url}
+                    verificationState={userKycData?.national_card_assess_type}
+                    rejectReason={userKycData?.national_card_rejection_reason_type}
                   />
-                  <Grid container spacing={5}>
-                    <Grid size={{ xs: 12, lg: 6 }}>
-                      <ImageBox
-                        title={t('national-card-image')}
-                        src={userKycData?.national_card_file?.url}
-                        verificationState={userKycData?.national_card_assess_type}
-                        rejectReason={userKycData?.national_card_rejection_reason_type}
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, lg: 6 }}>
-                      <ImageBox
-                        title={t('commitment-image')}
-                        src={userKycData?.consent_document_file?.url}
-                        verificationState={userKycData?.consent_document_assess_type}
-                        rejectReason={userKycData?.consent_document_rejection_reason_type}
-                      />
-                    </Grid>
-                  </Grid>
-                </Paper>
+                </Grid>
+                <Grid size={{ xs: 12, lg: 6 }}>
+                  <ImageBox
+                    title={t('commitment-image')}
+                    src={userKycData?.consent_document_file?.url}
+                    verificationState={userKycData?.consent_document_assess_type}
+                    rejectReason={userKycData?.consent_document_rejection_reason_type}
+                  />
+                </Grid>
               </Grid>
-            )))}
+            </Paper>
+          </Grid>
+        ) : (
+          <></>
+        )}
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}

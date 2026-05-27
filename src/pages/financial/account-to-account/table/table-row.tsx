@@ -11,6 +11,7 @@ import { useTranslate } from 'src/locales';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from 'src/components/copyable-text';
 
 // ----------------------------------------------------------------------
 
@@ -117,11 +118,17 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <Tooltip title={row.userBankAccount.sheba_number}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.userBankAccount.sheba_number || '-'}
-          </Typography>
-        </Tooltip>
+        {row.userBankAccount.sheba_number ? (
+          <Tooltip title={row.userBankAccount.sheba_number}>
+            <CopyableText text={row.userBankAccount.sheba_number}>
+              <Typography variant="body2" noWrap maxWidth={60}>
+                {row.userBankAccount.sheba_number}
+              </Typography>
+            </CopyableText>
+          </Tooltip>
+        ) : (
+          t('unknown')
+        )}
       </TableCell>
       {/* status */}
       <TableCell align="left">
@@ -145,11 +152,17 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Tooltip title={row.bankTransactionId}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.bankTransactionId || '-'}
-          </Typography>
-        </Tooltip>
+        {row.bankTransactionId ? (
+          <Tooltip title={row.bankTransactionId}>
+            <CopyableText text={row.bankTransactionId}>
+              <Typography variant="body2" noWrap maxWidth={60}>
+                {row.bankTransactionId}
+              </Typography>
+            </CopyableText>
+          </Tooltip>
+        ) : (
+          t('unknown')
+        )}
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
