@@ -5,7 +5,7 @@ import type {
   ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToToman } from 'src/utils/format-number';
+import { rialToTomanString } from 'src/utils/money-api';
 import { tablePageCorrection } from 'src/utils/table-utils';
 
 export interface MappedUserAccountsInput {
@@ -40,7 +40,7 @@ export interface MappedUserAccounts {
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
-  valueInToman?: string | null;
+  value_in_irr?: string | null;
   valueInUsdt?: string | null;
   currencyData: {
     code: string;
@@ -66,7 +66,7 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
   updatedAt: account.updated_at,
   createdByAdmin: account.created_by_admin,
   updatedByAdmin: account.updated_by_admin,
-  valueInToman: rialToToman(account.value_in_irr)?.toString(),
+  value_in_irr: rialToTomanString(account.value_in_irr),
   valueInUsdt: account.value_in_usdt,
   currencyData: account.currency_meta
     ? {

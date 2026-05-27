@@ -50,8 +50,9 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       {/* دارایی کل */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {t('unknown')}
-          {/* {row.valueInUsdt ? fThousandSeparator(row.valueInUsdt) : '-'} */}
+          {row.valueInUsdt || row.value_in_irr
+            ? fThousandSeparator(Number(row.valueInUsdt ?? 0) + Number(row.value_in_irr ?? 0))
+            : '-'}
         </Typography>
       </TableCell>
 
@@ -73,7 +74,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       <TableCell align="left">
         <Stack direction="row" alignItems="center" gap={1}>
           <Typography variant="body2" dir="ltr">
-            {row.valueInUsdt ? fThousandSeparator(row.valueInToman) : '-'}
+            {row.value_in_irr ? fThousandSeparator(row.value_in_irr) : '-'}
           </Typography>
           <Typography>{t('toman')}</Typography>
         </Stack>
@@ -83,7 +84,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       <TableCell align="left">
         <Stack direction="row" alignItems="center" gap={1}>
           <Typography variant="body2" dir="ltr">
-            {row.valueInToman ? fThousandSeparator(row.valueInUsdt) : '-'}
+            {row.valueInUsdt ? fThousandSeparator(row.valueInUsdt) : '-'}
           </Typography>
           <Typography>{t('usdt')}</Typography>
         </Stack>

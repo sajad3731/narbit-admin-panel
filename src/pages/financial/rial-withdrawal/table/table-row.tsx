@@ -1,15 +1,16 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { FiatWithdrawStatusType } from 'src/api/generated/api';
 import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Chip, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fullNameCreator } from 'src/utils/fullname-creator';
 import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
+import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -26,27 +27,9 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
   row,
   selected,
   onRowAction,
-  showDetails,
+  // showDetails,
 }) => {
   const { t } = useTranslate('common');
-
-  const financialStatusMapper: Record<
-    FiatWithdrawStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    INITIATED: { color: 'warning', label: t('withdraw-statuses.INITIATED') },
-    PENDING: { color: 'warning', label: t('withdraw-statuses.PENDING') },
-    SENT: { color: 'warning', label: t('withdraw-statuses.SENT') },
-    SUCCESSFUL: { color: 'success', label: t('withdraw-statuses.SUCCESSFUL') },
-    FAILED: { color: 'error', label: t('withdraw-statuses.FAILED') },
-    REVERSED: { color: 'info', label: t('withdraw-statuses.REVERSED') },
-    WAITING_FOR_ADMIN_APPROVAL: {
-      color: 'warning',
-      label: t('withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL'),
-    },
-    ADMIN_APPROVED: { color: 'success', label: t('withdraw-statuses.ADMIN_APPROVED') },
-    ADMIN_REJECTED: { color: 'error', label: t('withdraw-statuses.ADMIN_REJECTED') },
-  };
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
@@ -65,30 +48,22 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       {/* bank */}
       <TableCell align="left">
         <Stack direction="row" gap={1} alignItems="center">
-          {/* <Box sx={{ width: 24, height: 24 }}>
-            <img src={row} style={{ width: '100%', height: '100%' }} />
-          </Box> */}
-          <Tooltip title={row.userBankAccount.bank_type}>
-            <Typography variant="body2" noWrap maxWidth={50}>
-              {row.userBankAccount.bank_type || '-'}
+          <Box sx={{ width: 24, height: 24 }}>
+            <img
+              src={row.userBankAccount.bank_type_meta.logo_url}
+              style={{ width: '100%', height: '100%' }}
+            />
+          </Box>
+          <Tooltip title={row.userBankAccount.bank_type_meta.persian_name}>
+            <Typography variant="body2" noWrap maxWidth={120}>
+              {row.userBankAccount.bank_type_meta.persian_name || '-'}
             </Typography>
           </Tooltip>
         </Stack>
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? (
-          <Chip
-            slotProps={{
-              label: { sx: { padding: '1px 4px !important' } },
-            }}
-            size="small"
-            color={financialStatusMapper[row.status].color}
-            label={financialStatusMapper[row.status].label}
-          />
-        ) : (
-          t('unknown')
-        )}
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
@@ -100,7 +75,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
+        <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
