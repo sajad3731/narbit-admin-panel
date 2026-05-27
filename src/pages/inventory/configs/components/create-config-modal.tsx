@@ -1,0 +1,121 @@
+import type { FC } from 'react';
+
+import { toast } from 'sonner';
+import { X } from 'lucide-react';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import {
+  Stack,
+  Button,
+  Dialog,
+  MenuItem,
+  IconButton,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
+
+import { useTranslate } from 'src/locales';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
+import { useCreateInventoryConfig } from 'src/domains/inventory/hooks/useCreateInventoryConfig';
+
+import { Form, Field } from 'src/components/hook-form';
+
+import {
+  configCreateDefaults,
+  getConfigCreateSchema,
+  type ConfigCreateFormValues,
+} from '../schema';
+
+interface CreateConfigModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose }) => {
+  const { t } = useTranslate('common');
+  const { mutateAsync, isPending } = useCreateInventoryConfig();
+
+  const methods = useForm<ConfigCreateFormValues>({
+    resolver: zodResolver(getConfigCreateSchema(t) as any),
+    defaultValues: configCreateDefaults,
+  });
+
+  useEffect(() => {
+    if (open) methods.reset(configCreateDefaults);
+  }, [open, methods]);
+
+  const onSubmit = methods.handleSubmit(async (values) => {
+    try {
+      await mutateAsync({
+        providerName: values.providerName,
+        currencyType: values.currencyType,
+        desiredBalance: values.desiredBalance,
+        trackMovements: values.trackMovements,
+        enforcementMode: values.enforcementMode,
+        warnDeviationPercent: values.warnDeviationPercent ?? null,
+        alertDeviationPercent: values.alertDeviationPercent ?? null,
+      });
+      toast.success(t('inventory.save-success'));
+      onClose();
+    } catch {
+      // global toast handled by axios interceptor for 401/409/500/503
+    }
+  });
+
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <DialogTitle
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
+      >
+        {t('inventory.create-config')}
+        <IconButton size="small" edge="end" onClick={onClose}>
+          <X />
+        </IconButton>
+      </DialogTitle>
+      <Form methods={methods} onSubmit={onSubmit}>
+        <DialogContent>
+          <Stack direction="column" gap={2} pt={2}>
+            <Field.Text name="providerName" label={t('inventory.provider')} />
+            <Field.Text name="currencyType" label={t('inventory.currency')} />
+            <Field.Text
+              name="desiredBalance"
+              type="number"
+              label={t('inventory.desired-balance')}
+            />
+            <Field.Switch name="trackMovements" label={t('inventory.track-movements')} />
+            <Field.Select name="enforcementMode" label={t('inventory.enforcement-mode')}>
+              {INVENTORY_ENFORCEMENT_MODES.map((mode) => (
+                <MenuItem key={mode} value={mode}>
+                  {t(`inventory.enforcement-modes.${mode}`)}
+                </MenuItem>
+              ))}
+            </Field.Select>
+            <Field.Text
+              name="warnDeviationPercent"
+              type="number"
+              label={t('inventory.warn-deviation-percent')}
+            />
+            <Field.Text
+              name="alertDeviationPercent"
+              type="number"
+              label={t('inventory.alert-deviation-percent')}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Button variant="outlined" onClick={onClose}>
+              {t('cancel')}
+            </Button>
+            <Button variant="contained" type="submit" loading={isPending}>
+              {t('confirm')}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Form>
+    </Dialog>
+  );
+};

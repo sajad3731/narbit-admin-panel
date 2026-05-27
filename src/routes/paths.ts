@@ -7,6 +7,7 @@ const ROOTS = {
   CONFIGS: '/configs',
   BANNERS: '/banners',
   CONTENT: '/content',
+  INVENTORY: '/inventory',
 };
 
 // ----------------------------------------------------------------------
@@ -74,6 +75,17 @@ export const paths = {
     files: {
       root: `${ROOTS.CONTENT}/files`,
     },
+  },
+  // INVENTORY
+  inventory: {
+    root: `${ROOTS.INVENTORY}`,
+    movements: `${ROOTS.INVENTORY}/movements`,
+    configs: {
+      root: `${ROOTS.INVENTORY}/configs`,
+      edit: `${ROOTS.INVENTORY}/configs/:uuid`,
+    },
+    alerts: `${ROOTS.INVENTORY}/alerts`,
+    reports: `${ROOTS.INVENTORY}/reports`,
   },
   // ERRORS
   errors: {

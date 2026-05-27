@@ -1,10 +1,14 @@
 import type { NavSectionProps } from 'src/components/nav-section';
 
+import { paths } from 'src/routes/paths';
+
 import { CONFIG } from 'src/global-config';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
+
+import { OTC_READ_ROLES } from 'src/auth/roles';
 
 // ----------------------------------------------------------------------
 
@@ -60,6 +64,28 @@ const ICONS = {
  * - `deepMatch`: An optional boolean to indicate if the item should match subpaths.
  */
 export const navData: NavSectionProps['data'] = [
+  /**
+   * Inventory management
+   */
+  {
+    subheader: 'مدیریت موجودی',
+    items: [
+      {
+        title: 'مدیریت موجودی',
+        path: paths.inventory.root,
+        icon: ICONS.banking,
+        allowedRoles: [...OTC_READ_ROLES],
+        deepMatch: true,
+        children: [
+          { title: 'داشبورد', path: paths.inventory.root },
+          { title: 'حرکت‌ها', path: paths.inventory.movements },
+          { title: 'تنظیمات', path: paths.inventory.configs.root },
+          { title: 'هشدارها', path: paths.inventory.alerts },
+          { title: 'گزارش‌ها', path: paths.inventory.reports },
+        ],
+      },
+    ],
+  },
   /**
    * Overview
    */

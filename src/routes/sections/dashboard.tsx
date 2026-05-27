@@ -25,6 +25,12 @@ const FinancialPage = lazy(() => import('src/pages/financial'));
 const ConfigsPage = lazy(() => import('src/pages/configs'));
 const CreateMarketPage = lazy(() => import('src/pages/configs/markets/create'));
 const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
+const InventoryDashboardPage = lazy(() => import('src/pages/inventory'));
+const InventoryMovementsPage = lazy(() => import('src/pages/inventory/movements'));
+const InventoryConfigsPage = lazy(() => import('src/pages/inventory/configs'));
+const InventoryConfigEditPage = lazy(() => import('src/pages/inventory/configs/edit'));
+const InventoryAlertsPage = lazy(() => import('src/pages/inventory/alerts'));
+const InventoryReportsPage = lazy(() => import('src/pages/inventory/reports'));
 
 // Content domain pages
 const ContentFilesPage = lazy(() => import('src/pages/content/content-files'));
@@ -86,6 +92,13 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.content.descriptions.create, element: <CreateCoinDescriptionPage /> },
       { path: paths.content.descriptions.edit, element: <EditCoinDescriptionPage /> },
       { path: paths.content.site.root, element: <SiteContentPage /> },
+      // Inventory
+      { path: paths.inventory.root, element: <InventoryDashboardPage /> },
+      { path: paths.inventory.movements, element: <InventoryMovementsPage /> },
+      { path: paths.inventory.configs.root, element: <InventoryConfigsPage /> },
+      { path: paths.inventory.configs.edit, element: <InventoryConfigEditPage /> },
+      { path: paths.inventory.alerts, element: <InventoryAlertsPage /> },
+      { path: paths.inventory.reports, element: <InventoryReportsPage /> },
     ],
   },
 ];
