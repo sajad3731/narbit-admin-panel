@@ -20,6 +20,9 @@ _static
 out
 dist
 build
+.idea
+*.zip
+
 
 # environment variables
 .env

@@ -46,15 +46,15 @@ export const CurrencyType = {
 
 /**
  * Account type enumeration.
-
-Non-negative invariant: TRADE, SAVING, and FEE accounts must have
-`available >= 0` and `blocked >= 0` at all times.
-
-Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
-accounts permitted to hold a negative balance. They represent the platform's
-net obligation to externals (admin credits, fiat deposits, auto-swept bank
-deposits). The non-negative invariant is enforced at the DB level via a
-trigger; see ADR-3.
+ *
+ * Non-negative invariant: TRADE, SAVING, and FEE accounts must have
+ * `available >= 0` and `blocked >= 0` at all times.
+ *
+ * Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
+ * accounts permitted to hold a negative balance. They represent the platform's
+ * net obligation to externals (admin credits, fiat deposits, auto-swept bank
+ * deposits). The non-negative invariant is enforced at the DB level via a
+ * trigger; see ADR-3.
  */
 export type AccountType = typeof AccountType[keyof typeof AccountType];
 
@@ -174,7 +174,6 @@ export interface AppPushConfigDTOV1 {
   android_channel_id: string | null;
   sound: string | null;
   priority: string;
-  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -192,8 +191,6 @@ export interface AppPushConfigOutputDTOV1 {
   sound?: string | null;
   priority?: string;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -708,11 +705,11 @@ export interface CreateMarketProvisionRestInputDTOV1 {
 
 /**
  * All notification events the platform produces.
-
-Producers call ``NotificationLogic.create_notification`` with one of these
-values. The active ``NotificationConfig`` row for the type decides which
-channels actually dispatch and what text each channel sends -- both
-admin-controlled at runtime.
+ *
+ * Producers call ``NotificationLogic.create_notification`` with one of these
+ * values. The active ``NotificationConfig`` row for the type decides which
+ * channels actually dispatch and what text each channel sends -- both
+ * admin-controlled at runtime.
  */
 export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 
@@ -765,6 +762,7 @@ export const NotificationType = {
   FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
   OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
+  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
   OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
   OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
   ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
@@ -981,11 +979,10 @@ export const DeviceType = {
 
 export interface EmailConfigDTOV1 {
   email_config_uuid: string;
-  subject: string;
+  subject?: string | null;
   message: string;
-  is_html: boolean;
+  is_html?: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -998,8 +995,6 @@ export interface EmailConfigOutputDTOV1 {
   message: string;
   is_html?: boolean;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1374,14 +1369,14 @@ export interface InventoryDigestOutputDTOV1 {
 
 /**
  * Per (provider, currency) booked-vs-realized variance over a period.
-
-'Booked' = volume-weighted average unit_price across TRADE_FILL movements
-           (i.e. the price the platform credited internally for that flow).
-'Realized' = volume-weighted average unit_price across REBALANCE_TOPUP and
-             REBALANCE_WITHDRAWAL movements (the actual sourcing cost ops paid).
-If either side has no recorded unit_price, that side is None.
-Variance per unit = booked - realized; positive means the platform booked at a
-higher price than it actually sourced at (favorable).
+ *
+ * 'Booked' = volume-weighted average unit_price across TRADE_FILL movements
+ *            (i.e. the price the platform credited internally for that flow).
+ * 'Realized' = volume-weighted average unit_price across REBALANCE_TOPUP and
+ *              REBALANCE_WITHDRAWAL movements (the actual sourcing cost ops paid).
+ * If either side has no recorded unit_price, that side is None.
+ * Variance per unit = booked - realized; positive means the platform booked at a
+ * higher price than it actually sourced at (favorable).
  */
 export interface InventoryPnlRowOutputDTOV1 {
   provider_name: string;
@@ -1637,7 +1632,6 @@ export interface SMSConfigDTOV1 {
   status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1652,7 +1646,6 @@ export interface WebPushConfigDTOV1 {
   badge_url: string | null;
   click_url: string | null;
   tag: string | null;
-  origin_uuid: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1662,10 +1655,10 @@ export interface WebPushConfigDTOV1 {
 
 /**
  * Static, per-type metadata used by producers.
-
-Holds only what's intrinsic to the event itself. Per-channel rendering is
-not here -- those templates live on the channel-config rows and are
-admin-editable.
+ *
+ * Holds only what's intrinsic to the event itself. Per-channel rendering is
+ * not here -- those templates live on the channel-config rows and are
+ * admin-editable.
  */
 export interface NotificationMeta {
   category_type: CategoryType;
@@ -1685,8 +1678,6 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config_uuid: string | null;
   app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1967,10 +1958,10 @@ export interface PriceProviderOutputDTOV1 {
 
 /**
  * Body for ops topup, withdrawal, or correction.
-
-For topup: amount must be positive.
-For withdrawal: amount must be positive (server records it as a negative signed_amount).
-For correction: amount is the SIGNED delta (positive or negative) and notes is required.
+ *
+ * For topup: amount must be positive.
+ * For withdrawal: amount must be positive (server records it as a negative signed_amount).
+ * For correction: amount is the SIGNED delta (positive or negative) and notes is required.
  */
 export interface RecordInventoryMovementRestInputDTOV1 {
   provider_name: string;
@@ -2044,8 +2035,6 @@ export interface SMSConfigOutputDTOV1 {
   status_type: SrcModelsTypesEnumsActivationStatusType;
   template_name: string | null;
   message: string | null;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -2353,13 +2342,13 @@ export const SearchUsersSortColumnsType = {
 
 /**
  * Enumeration of sorting order types.
-
-This enum defines the types of sorting orders that can be applied to data,
-such as ascending or descending.
-
-Attributes:
-    ASCENDING (str): Represents sorting in ascending order.
-    DESCENDING (str): Represents sorting in descending order.
+ *
+ * This enum defines the types of sorting orders that can be applied to data,
+ * such as ascending or descending.
+ *
+ * Attributes:
+ *     ASCENDING (str): Represents sorting in ascending order.
+ *     DESCENDING (str): Represents sorting in descending order.
  */
 export type SortOrderType = typeof SortOrderType[keyof typeof SortOrderType];
 
@@ -2379,7 +2368,7 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
 
 /**
  * Returned by the manual sync trigger. In the current backoffice build this surface
-raises NotImplemented and never produces a real payload — kept for forward-compat.
+ * raises NotImplemented and never produces a real payload — kept for forward-compat.
  */
 export interface TriggerSyncOutputDTOV1 {
   rows_inserted: number;
@@ -2594,10 +2583,10 @@ export interface UpdateSMSConfigRestInputDTOV1 {
 
 /**
  * Update DTO for SiteContent — content_key is intentionally absent.
-
-If a client sends ``content_key`` in the body, it must be rejected by the
-logic layer with ``SiteContentKeyImmutableError``. To detect that, the
-service layer inspects the raw request payload.
+ *
+ * If a client sends ``content_key`` in the body, it must be rejected by the
+ * logic layer with ``SiteContentKeyImmutableError``. To detect that, the
+ * service layer inspects the raw request payload.
  */
 export interface UpdateSiteContentRestInputDTOV1 {
   body_html?: string | null;
@@ -2638,8 +2627,6 @@ export interface WebPushConfigOutputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: SrcModelsTypesEnumsActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -7803,6 +7790,27 @@ export type UpdateUserStatusApiV1AdminUsersUserUuidStatusPatch503 = {
 /**
  * Detailed error information
  */
+export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401Detail = {
   /** Error code identifier */
   code: string;
@@ -10222,7 +10230,6 @@ page?: number;
 page_size?: number;
 notification_type?: NotificationType[] | null;
 status_type?: SrcModelsTypesEnumsActivationStatusType[] | null;
-include_archived?: boolean;
 };
 
 /**
@@ -23720,7 +23727,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 
       return axiosInstance<GetBankAccountsConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
     },
       );
     }
@@ -23730,7 +23737,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 export const getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/configs/bank-accounts`
+    `http://localhost:8300/api/v1/admin/configs/bank-accounts`
     ] as const;
     }
 
@@ -23813,7 +23820,7 @@ export const getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet = (
 
 
       return axiosInstance<GetKycRejectionTypesConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
     },
       );
     }
@@ -23823,7 +23830,7 @@ export const getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet = (
 
 export const getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/configs/kyc-rejection-types`
+    `http://localhost:8300/api/v1/admin/configs/kyc-rejection-types`
     ] as const;
     }
 
@@ -23906,7 +23913,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 
       return axiosInstance<GetCurrenciesConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/configs/currencies`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/configs/currencies`, method: 'GET', signal
     },
       );
     }
@@ -23916,7 +23923,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/configs/currencies`
+    `http://localhost:8300/api/v1/admin/configs/currencies`
     ] as const;
     }
 
@@ -23999,7 +24006,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 
       return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/withdrawals`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/withdrawals`, method: 'GET',
         params, signal
     },
       );
@@ -24010,7 +24017,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24093,7 +24100,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 
       return axiosInstance<SearchFiatDepositsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/deposits`, method: 'GET',
         params, signal
     },
       );
@@ -24104,7 +24111,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey = (params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24187,7 +24194,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24197,7 +24204,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey = (fiatDepositUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
+    `http://localhost:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
     ] as const;
     }
 
@@ -24217,7 +24224,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fiatDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fiatDepositUuid !== null && fiatDepositUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>>
@@ -24281,7 +24288,7 @@ export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: approveFiatDepositRestInputDTOV1, signal
     },
@@ -24346,7 +24353,7 @@ export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch =
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: rejectFiatDepositRestInputDTOV1, signal
     },
@@ -24410,7 +24417,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 
       return axiosInstance<SearchFiatConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/configs`, method: 'GET',
         params, signal
     },
       );
@@ -24421,7 +24428,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey = (params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24504,7 +24511,7 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/fiat/configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFiatConfigRestInputDTOV1, signal
     },
@@ -24568,7 +24575,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24578,7 +24585,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey = (fiatConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`
+    `http://localhost:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`
     ] as const;
     }
 
@@ -24598,7 +24605,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fiatConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fiatConfigUuid !== null && fiatConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>>
@@ -24662,7 +24669,7 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFiatConfigRestInputDTOV1, signal
     },
@@ -24726,7 +24733,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 
       return axiosInstance<SearchPlatformBankAccountConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
         params, signal
     },
       );
@@ -24737,7 +24744,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey = (params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24820,7 +24827,7 @@ export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPlatformBankAccountConfigRestInputDTOV1, signal
     },
@@ -24884,7 +24891,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24894,7 +24901,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey = (platformBankAccountConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
+    `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
     ] as const;
     }
 
@@ -24914,7 +24921,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(platformBankAccountConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: platformBankAccountConfigUuid !== null && platformBankAccountConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>>
@@ -24978,7 +24985,7 @@ export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePlatformBankAccountConfigRestInputDTOV1, signal
     },
@@ -25043,7 +25050,7 @@ export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAcco
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: togglePlatformBankAccountConfigStatusRestInputDTOV1, signal
     },
@@ -25107,7 +25114,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 
       return axiosInstance<SearchPaymentServiceConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
         params, signal
     },
       );
@@ -25118,7 +25125,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryKey = (params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25201,7 +25208,7 @@ export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost =
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPaymentServiceConfigRestInputDTOV1, signal
     },
@@ -25265,7 +25272,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25275,7 +25282,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey = (paymentServiceConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
+    `http://localhost:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
     ] as const;
     }
 
@@ -25295,7 +25302,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(paymentServiceConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: paymentServiceConfigUuid !== null && paymentServiceConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>>
@@ -25359,7 +25366,7 @@ export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePaymentServiceConfigRestInputDTOV1, signal
     },
@@ -25423,7 +25430,7 @@ export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPat
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
     },
       );
     }
@@ -25485,7 +25492,7 @@ export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeact
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -25547,7 +25554,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 
       return axiosInstance<SearchKYCLimitationConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
         params, signal
     },
       );
@@ -25558,7 +25565,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryKey = (params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25642,7 +25649,7 @@ export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimit
 
 
       return axiosInstance<KYCLimitationConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateKYCLimitationConfigRestInputDTOV1, signal
     },
@@ -25706,7 +25713,7 @@ export const searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet = (
 
 
       return axiosInstance<SearchIdentifiedDepositsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits`, method: 'GET',
         params, signal
     },
       );
@@ -25717,7 +25724,7 @@ export const searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet = (
 
 export const getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryKey = (params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/fiat/identified-deposits`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25800,7 +25807,7 @@ export const getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepos
 
 
       return axiosInstance<IdentifiedDepositOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25810,7 +25817,7 @@ export const getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepos
 
 export const getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryKey = (identifiedDepositUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`
+    `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`
     ] as const;
     }
 
@@ -25830,7 +25837,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(identifiedDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: identifiedDepositUuid !== null && identifiedDepositUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>>
@@ -25893,7 +25900,7 @@ export const triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNow
 
 
       return axiosInstance<TriggerSyncOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
     },
       );
     }
@@ -25956,7 +25963,7 @@ export const assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/assign`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/assign`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assignIdentifiedDepositRestInputDTOV1, signal
     },
@@ -26021,7 +26028,7 @@ export const ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/ignore`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/ignore`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: ignoreIdentifiedDepositRestInputDTOV1, signal
     },
@@ -26086,7 +26093,7 @@ export const markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdent
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/mark-duplicate`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/mark-duplicate`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: markDuplicateRestInputDTOV1, signal
     },
@@ -26151,7 +26158,7 @@ export const refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/refund`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/refund`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: refundIdentifiedDepositRestInputDTOV1, signal
     },
@@ -26215,7 +26222,7 @@ export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/active`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/app-configs/active`, method: 'GET', signal
     },
       );
     }
@@ -26225,7 +26232,7 @@ export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
 
 export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/app-configs/active`
+    `http://localhost:8300/api/v1/admin/app-configs/active`
     ] as const;
     }
 
@@ -26308,7 +26315,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -26318,7 +26325,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryKey = (appConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`
+    `http://localhost:8300/api/v1/admin/app-configs/${appConfigUuid}`
     ] as const;
     }
 
@@ -26338,7 +26345,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(appConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: appConfigUuid !== null && appConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>>
@@ -26402,7 +26409,7 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppConfigRestInputDTOV1, signal
     },
@@ -26466,7 +26473,7 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/app-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/app-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppConfigRestInputDTOV1, signal
     },
@@ -26530,7 +26537,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 
       return axiosInstance<SearchUIComponentConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs`, method: 'GET',
         params, signal
     },
       );
@@ -26541,7 +26548,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryKey = (params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26624,7 +26631,7 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createUIComponentConfigRestInputDTOV1, signal
     },
@@ -26688,7 +26695,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -26698,7 +26705,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryKey = (uiComponentConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
+    `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
     ] as const;
     }
 
@@ -26718,7 +26725,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(uiComponentConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>>
@@ -26782,7 +26789,7 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateUIComponentConfigRestInputDTOV1, signal
     },
@@ -26847,7 +26854,7 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: toggleUIComponentConfigRestInputDTOV1, signal
     },
@@ -26912,7 +26919,7 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 
 
       return axiosInstance<UIElementOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
         params, signal
     },
       );
@@ -26924,7 +26931,7 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey = (uiComponentConfigUuid: string,
     params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26945,7 +26952,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(uiComponentConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>>
@@ -27032,7 +27039,8 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
  }
 
       return axiosInstance<UIElementOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27090,38 +27098,39 @@ export const useCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuid
  */
 export const updateUiElementApiV1AdminUiElementsUiElementUuidPut = (
     uiElementUuid: string,
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
  signal?: AbortSignal
 ) => {
 
       const formData = new FormData();
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.order !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== null) {
  formData.append(`order`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order.toString())
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.device_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== null) {
  formData.append(`device_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.color_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== null) {
  formData.append(`color_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.is_active !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== null) {
  formData.append(`is_active`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active.toString())
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.title !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== null) {
  formData.append(`title`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.alt_text !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== null) {
  formData.append(`alt_text`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.link !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== null) {
  formData.append(`link`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.file !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== null) {
  formData.append(`file`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file);
  }
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27130,8 +27139,8 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined &&
 
 
 export const getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
 
 const mutationKey = ['updateUiElementApiV1AdminUiElementsUiElementUuidPut'];
 const {mutation: mutationOptions} = options ?
@@ -27143,7 +27152,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, {uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, {uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}> = (props) => {
           const {uiElementUuid,data} = props ?? {};
 
           return  updateUiElementApiV1AdminUiElementsUiElementUuidPut(uiElementUuid,data,)
@@ -27157,18 +27166,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>>
-    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationBody = BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut
+    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationBody = BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut | undefined
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503
 
     /**
  * @summary Update Ui Element
  */
 export const useUpdateUiElementApiV1AdminUiElementsUiElementUuidPut = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>,
         TError,
-        {uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut},
+        {uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut},
         TContext
       > => {
       return useMutation(getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions(options), queryClient);
@@ -27184,7 +27193,7 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -27246,7 +27255,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 
       return axiosInstance<SearchUserOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/users`, method: 'GET',
         params, signal
     },
       );
@@ -27257,7 +27266,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 export const getSearchUsersApiV1AdminUsersGetQueryKey = (params?: SearchUsersApiV1AdminUsersGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/users`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27340,7 +27349,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 
       return axiosInstance<GetUserOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}`, method: 'GET', signal
     },
       );
     }
@@ -27350,7 +27359,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 export const getGetUserApiV1AdminUsersUserUuidGetQueryKey = (userUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}`
+    `http://localhost:8300/api/v1/admin/users/${userUuid}`
     ] as const;
     }
 
@@ -27370,7 +27379,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserApiV1AdminUsersUserUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>>
@@ -27440,7 +27449,8 @@ if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && 
  }
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27510,7 +27520,8 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
  }
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27518,7 +27529,7 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
 
 
 
-export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext> => {
 
@@ -27547,12 +27558,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>>
     export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationBody = BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch
-    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
+    export type UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503
 
     /**
  * @summary Update User Kyc Level
  */
-export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
+export const useUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>,
@@ -27579,7 +27590,8 @@ if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== unde
  }
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27642,7 +27654,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 
       return axiosInstance<GetUserKYCOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
     },
       );
     }
@@ -27652,7 +27664,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryKey = (userUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc`
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/kyc`
     ] as const;
     }
 
@@ -27672,7 +27684,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserKycApiV1AdminUsersUserUuidKycGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>>
@@ -27735,7 +27747,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 
       return axiosInstance<KYCRequestsStatsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
     },
       );
     }
@@ -27745,7 +27757,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/kyc/requests/stats`
+    `http://localhost:8300/api/v1/admin/kyc/requests/stats`
     ] as const;
     }
 
@@ -27828,7 +27840,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 
       return axiosInstance<SearchKYCRequestsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/kyc/requests`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/kyc/requests`, method: 'GET',
         params, signal
     },
       );
@@ -27839,7 +27851,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryKey = (params?: SearchKycRequestsApiV1AdminKycRequestsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27923,7 +27935,7 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assessNationalCardRestInputDTOV1, signal
     },
@@ -27988,7 +28000,7 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assessConsentDocumentRestInputDTOV1, signal
     },
@@ -28052,7 +28064,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 
       return axiosInstance<RestrictionOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
     },
       );
     }
@@ -28062,7 +28074,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryKey = (userUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/restrictions`
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/restrictions`
     ] as const;
     }
 
@@ -28082,7 +28094,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>>
@@ -28145,7 +28157,7 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://localhost:8300/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -28207,7 +28219,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 
       return axiosInstance<SearchFeaturesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/features`, method: 'GET',
         params, signal
     },
       );
@@ -28218,7 +28230,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 export const getSearchFeaturesApiV1AdminFeaturesGetQueryKey = (params?: SearchFeaturesApiV1AdminFeaturesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/features`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/features`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -28301,7 +28313,7 @@ export const createFeatureApiV1AdminFeaturesPost = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/features`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFeatureRestInputDTOV1, signal
     },
@@ -28365,7 +28377,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28375,7 +28387,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryKey = (featureUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`
+    `http://localhost:8300/api/v1/admin/features/${featureUuid}`
     ] as const;
     }
 
@@ -28395,7 +28407,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(featureUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: featureUuid !== null && featureUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFeatureApiV1AdminFeaturesFeatureUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>>
@@ -28459,7 +28471,7 @@ export const updateFeatureApiV1AdminFeaturesFeatureUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFeatureRestInputDTOV1, signal
     },
@@ -28523,7 +28535,7 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -28585,7 +28597,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
     },
       );
     }
@@ -28595,7 +28607,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryKey = (featureUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`
+    `http://localhost:8300/api/v1/admin/features/${featureUuid}/flags`
     ] as const;
     }
 
@@ -28615,7 +28627,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(featureUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: featureUuid !== null && featureUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>>
@@ -28679,7 +28691,7 @@ export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: assignFeatureFlagRestInputDTOV1, signal
     },
@@ -28743,7 +28755,7 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
     },
       );
     }
@@ -28805,7 +28817,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
     },
       );
     }
@@ -28815,7 +28827,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryKey = (userUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/feature-flags`
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/feature-flags`
     ] as const;
     }
 
@@ -28835,7 +28847,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>>
@@ -28898,7 +28910,7 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -28961,7 +28973,7 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 
 
       return axiosInstance<ListUserReferralsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
         params, signal
     },
       );
@@ -28973,7 +28985,7 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
     params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -28994,7 +29006,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>>
@@ -29061,7 +29073,7 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 
       return axiosInstance<ReferralConfigWithCountOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
     },
       );
     }
@@ -29071,7 +29083,7 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/referral-configs`
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/referral-configs`
     ] as const;
     }
 
@@ -29091,7 +29103,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>>
@@ -29154,7 +29166,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 
       return axiosInstance<SearchBankAccountsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/bank-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -29165,7 +29177,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey = (params?: SearchBankAccountsApiV1AdminBankAccountsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29248,7 +29260,7 @@ export const createBankAccountApiV1AdminBankAccountsPost = (
 
 
       return axiosInstance<BankAccountOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/bank-accounts`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/bank-accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createBankAccountRestInputDTOV1, signal
     },
@@ -29313,7 +29325,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 
 
       return axiosInstance<SearchUserEventsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/events`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/users/${userUuid}/events`, method: 'GET',
         params, signal
     },
       );
@@ -29325,7 +29337,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey = (userUuid: string,
     params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29346,7 +29358,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type SearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>>
@@ -29413,7 +29425,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 
       return axiosInstance<SearchNotificationsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notifications`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/notifications`, method: 'GET',
         params, signal
     },
       );
@@ -29424,7 +29436,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 export const getSearchNotificationsApiV1AdminNotificationsGetQueryKey = (params?: SearchNotificationsApiV1AdminNotificationsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notifications`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29507,7 +29519,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 
       return axiosInstance<SearchNotificationConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs`, method: 'GET',
         params, signal
     },
       );
@@ -29518,7 +29530,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryKey = (params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/notification-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29601,7 +29613,7 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createNotificationConfigRestInputDTOV1, signal
     },
@@ -29665,7 +29677,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -29675,7 +29687,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryKey = (smsConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
+    `http://localhost:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
     ] as const;
     }
 
@@ -29695,7 +29707,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(smsConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: smsConfigUuid !== null && smsConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>>
@@ -29759,7 +29771,7 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateSMSConfigRestInputDTOV1, signal
     },
@@ -29823,7 +29835,7 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/sms`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/sms`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSMSConfigRestInputDTOV1, signal
     },
@@ -29887,7 +29899,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -29897,7 +29909,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryKey = (emailConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`
+    `http://localhost:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`
     ] as const;
     }
 
@@ -29917,7 +29929,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(emailConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: emailConfigUuid !== null && emailConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>>
@@ -29981,7 +29993,7 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateEmailConfigRestInputDTOV1, signal
     },
@@ -30045,7 +30057,7 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/email`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createEmailConfigRestInputDTOV1, signal
     },
@@ -30109,7 +30121,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30119,7 +30131,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryKey = (webPushConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
+    `http://localhost:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
     ] as const;
     }
 
@@ -30139,7 +30151,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(webPushConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: webPushConfigUuid !== null && webPushConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>>
@@ -30203,7 +30215,7 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateWebPushConfigRestInputDTOV1, signal
     },
@@ -30267,7 +30279,7 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/web-push`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/web-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createWebPushConfigRestInputDTOV1, signal
     },
@@ -30331,7 +30343,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30341,7 +30353,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryKey = (appPushConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
+    `http://localhost:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
     ] as const;
     }
 
@@ -30361,7 +30373,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(appPushConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: appPushConfigUuid !== null && appPushConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>>
@@ -30425,7 +30437,7 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppPushConfigRestInputDTOV1, signal
     },
@@ -30489,7 +30501,7 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/app-push`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/app-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppPushConfigRestInputDTOV1, signal
     },
@@ -30553,7 +30565,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30563,7 +30575,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryKey = (notificationConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`
+    `http://localhost:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`
     ] as const;
     }
 
@@ -30583,7 +30595,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(notificationConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: notificationConfigUuid !== null && notificationConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>>
@@ -30647,7 +30659,7 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateNotificationConfigRestInputDTOV1, signal
     },
@@ -30711,7 +30723,7 @@ export const activateNotificationConfigApiV1AdminNotificationConfigsNotification
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
     },
       );
     }
@@ -30773,7 +30785,7 @@ export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificati
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
+      {url: `http://localhost:8300/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
@@ -30835,7 +30847,7 @@ export const listPriceProvidersApiV1AdminPriceProvidersGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/price/providers`, method: 'GET', signal
     },
       );
     }
@@ -30845,7 +30857,7 @@ export const listPriceProvidersApiV1AdminPriceProvidersGet = (
 
 export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/price/providers`
+    `http://localhost:8300/api/v1/admin/price/providers`
     ] as const;
     }
 
@@ -30928,7 +30940,7 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/price/providers`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPriceProviderRestInputDTOV1, signal
     },
@@ -30992,7 +31004,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31002,7 +31014,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryKey = (priceProviderUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`
+    `http://localhost:8300/api/v1/admin/price/providers/${priceProviderUuid}`
     ] as const;
     }
 
@@ -31022,7 +31034,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(priceProviderUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: priceProviderUuid !== null && priceProviderUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>>
@@ -31086,7 +31098,7 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePriceProviderRestInputDTOV1, signal
     },
@@ -31150,7 +31162,7 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -31212,7 +31224,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 
       return axiosInstance<SearchMarketProvisionsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/price/provisions`, method: 'GET',
         params, signal
     },
       );
@@ -31223,7 +31235,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryKey = (params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/price/provisions`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/price/provisions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31306,7 +31318,7 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/price/provisions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createMarketProvisionRestInputDTOV1, signal
     },
@@ -31370,7 +31382,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31380,7 +31392,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryKey = (marketProvisionUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`
+    `http://localhost:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`
     ] as const;
     }
 
@@ -31400,7 +31412,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(marketProvisionUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: marketProvisionUuid !== null && marketProvisionUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>>
@@ -31464,7 +31476,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateMarketProvisionRestInputDTOV1, signal
     },
@@ -31528,7 +31540,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 
       return axiosInstance<SearchOTCMarketConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/market-configs`, method: 'GET',
         params, signal
     },
       );
@@ -31539,7 +31551,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryKey = (params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31622,7 +31634,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/market-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCMarketConfigRestInputDTOV1, signal
     },
@@ -31686,7 +31698,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31696,7 +31708,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryKey = (otcMarketConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
+    `http://localhost:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
     ] as const;
     }
 
@@ -31716,7 +31728,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcMarketConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcMarketConfigUuid !== null && otcMarketConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>>
@@ -31780,7 +31792,7 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCMarketConfigRestInputDTOV1, signal
     },
@@ -31844,7 +31856,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 
       return axiosInstance<SearchOTCFeeConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/fee-configs`, method: 'GET',
         params, signal
     },
       );
@@ -31855,7 +31867,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryKey = (params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -31938,7 +31950,7 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/fee-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCFeeConfigRestInputDTOV1, signal
     },
@@ -32002,7 +32014,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32012,7 +32024,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryKey = (otcFeeConfigUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
+    `http://localhost:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
     ] as const;
     }
 
@@ -32032,7 +32044,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcFeeConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcFeeConfigUuid !== null && otcFeeConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>>
@@ -32096,7 +32108,7 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCFeeConfigRestInputDTOV1, signal
     },
@@ -32160,7 +32172,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 
       return axiosInstance<SearchOTCTradesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/trades`, method: 'GET',
         params, signal
     },
       );
@@ -32171,7 +32183,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryKey = (params?: SearchOtcTradesApiV1AdminOtcTradesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/trades`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/trades`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32254,7 +32266,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32264,7 +32276,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryKey = (otcTradeUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}`
+    `http://localhost:8300/api/v1/admin/otc/trades/${otcTradeUuid}`
     ] as const;
     }
 
@@ -32284,7 +32296,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcTradeUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcTradeUuid !== null && otcTradeUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>>
@@ -32348,7 +32360,7 @@ export const completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: manualCompleteTradeRestInputDTOV1, signal
     },
@@ -32412,7 +32424,7 @@ export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
     },
       );
     }
@@ -32474,7 +32486,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 
       return axiosInstance<SearchOTCProviderInventoryConfigsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
         params, signal
     },
       );
@@ -32485,7 +32497,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryKey = (params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32568,7 +32580,7 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCProviderInventoryConfigRestInputDTOV1, signal
     },
@@ -32633,7 +32645,7 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCProviderInventoryConfigRestInputDTOV1, signal
     },
@@ -32697,7 +32709,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 
       return axiosInstance<SearchOTCProviderInventoryMovementsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
         params, signal
     },
       );
@@ -32708,7 +32720,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryKey = (params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32791,7 +32803,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 
       return axiosInstance<unknown>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
         params, signal
     },
       );
@@ -32802,7 +32814,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryKey = (params?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32885,7 +32897,7 @@ export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -32949,7 +32961,7 @@ export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -33013,7 +33025,7 @@ export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -33077,7 +33089,7 @@ export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeed
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
@@ -33141,7 +33153,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 
       return axiosInstance<InventoryDashboardOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
     },
       );
     }
@@ -33151,7 +33163,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey = () => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-dashboard`
+    `http://localhost:8300/api/v1/admin/otc/inventory-dashboard`
     ] as const;
     }
 
@@ -33234,7 +33246,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 
       return axiosInstance<unknown>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-alerts`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/inventory-alerts`, method: 'GET',
         params, signal
     },
       );
@@ -33245,7 +33257,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey = (params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33328,7 +33340,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 
       return axiosInstance<InventoryDigestOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-digest`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/inventory-digest`, method: 'GET',
         params, signal
     },
       );
@@ -33339,7 +33351,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey = (params?: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33422,7 +33434,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 
       return axiosInstance<InventoryPnlReportOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
         params, signal
     },
       );
@@ -33433,7 +33445,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey = (params?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33517,7 +33529,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 
       return axiosInstance<unknown>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
         params, signal
     },
       );
@@ -33528,7 +33540,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryKey = (params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33611,7 +33623,7 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 
       return axiosInstance<AccountOutputDTOV1[]>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/platform-accounts`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ledger/platform-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -33622,7 +33634,7 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey = (params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33705,7 +33717,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
     },
       );
     }
@@ -33715,7 +33727,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryKey = (accountUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}`
+    `http://localhost:8300/api/v1/admin/ledger/accounts/${accountUuid}`
     ] as const;
     }
 
@@ -33735,7 +33747,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(accountUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: accountUuid !== null && accountUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>>
@@ -33799,7 +33811,7 @@ export const creditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
@@ -33864,7 +33876,7 @@ export const debitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
@@ -33929,7 +33941,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 
 
       return axiosInstance<ListUserAccountsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
         params, signal
     },
       );
@@ -33941,7 +33953,7 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey = (userUuid: string,
     params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33962,7 +33974,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>>
@@ -34030,7 +34042,7 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAccountRestInputDTOV1, signal
     },
@@ -34095,7 +34107,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
         params, signal
     },
       );
@@ -34107,7 +34119,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryKey = (userUuid: string,
     params?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34128,7 +34140,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>>
@@ -34197,7 +34209,7 @@ export const creditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCr
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
@@ -34263,7 +34275,7 @@ export const debitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDeb
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
@@ -34327,7 +34339,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 
       return axiosInstance<SearchJournalEntriesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/ledger/journal-entries`, method: 'GET',
         params, signal
     },
       );
@@ -34338,7 +34350,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryKey = (params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34421,7 +34433,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34431,7 +34443,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryKey = (journalEntryUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
+    `http://localhost:8300/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
     ] as const;
     }
 
@@ -34451,7 +34463,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(journalEntryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: journalEntryUuid !== null && journalEntryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>>
@@ -34514,7 +34526,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 
       return axiosInstance<AdminSearchFilesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/files`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/files`, method: 'GET',
         params, signal
     },
       );
@@ -34525,7 +34537,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 export const getAdminSearchFilesApiV1AdminFilesGetQueryKey = (params?: AdminSearchFilesApiV1AdminFilesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/files`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34608,7 +34620,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 
       return axiosInstance<AdminFileViewOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34618,7 +34630,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/files/${fileUuid}`
+    `http://localhost:8300/api/v1/admin/files/${fileUuid}`
     ] as const;
     }
 
@@ -34638,7 +34650,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fileUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fileUuid !== null && fileUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type AdminGetFileApiV1AdminFilesFileUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>>
@@ -34719,7 +34731,8 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
  }
 
       return axiosInstance<CreateFileOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/storage/uploads`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/storage/uploads`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -34787,7 +34800,8 @@ if(bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined && bod
  }
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/files`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -34850,7 +34864,7 @@ export const listContentFilesApiV1AdminContentFilesGet = (
 
 
       return axiosInstance<SearchContentFilesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/files`, method: 'GET',
         params, signal
     },
       );
@@ -34861,7 +34875,7 @@ export const listContentFilesApiV1AdminContentFilesGet = (
 
 export const getListContentFilesApiV1AdminContentFilesGetQueryKey = (params?: ListContentFilesApiV1AdminContentFilesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/files`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34944,7 +34958,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34954,7 +34968,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`
+    `http://localhost:8300/api/v1/admin/content/files/${fileUuid}`
     ] as const;
     }
 
@@ -34974,7 +34988,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fileUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fileUuid !== null && fileUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetContentFileApiV1AdminContentFilesFileUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>>
@@ -35038,7 +35052,7 @@ export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateContentFileRestInputDTOV1, signal
     },
@@ -35102,7 +35116,7 @@ export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35164,7 +35178,7 @@ export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -35226,7 +35240,7 @@ export const createCoinCategoryApiV1AdminContentCategoriesPost = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/categories`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryRestInputDTOV1, signal
     },
@@ -35290,7 +35304,7 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 
       return axiosInstance<SearchCoinCategoriesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/categories`, method: 'GET',
         params, signal
     },
       );
@@ -35301,7 +35315,7 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/categories`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/categories`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35384,7 +35398,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35394,7 +35408,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKey = (categoryUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`
+    `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}`
     ] as const;
     }
 
@@ -35414,7 +35428,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(categoryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>>
@@ -35478,7 +35492,7 @@ export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryRestInputDTOV1, signal
     },
@@ -35542,7 +35556,7 @@ export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35604,7 +35618,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
     },
       );
     }
@@ -35614,7 +35628,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryKey = (slug: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/categories/by-slug/${slug}`
+    `http://localhost:8300/api/v1/admin/content/categories/by-slug/${slug}`
     ] as const;
     }
 
@@ -35634,7 +35648,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(slug), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>>
@@ -35697,7 +35711,7 @@ export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePo
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -35760,7 +35774,7 @@ export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryMembershipRestInputDTOV1, signal
     },
@@ -35824,7 +35838,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 
 
       return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
     },
       );
     }
@@ -35834,7 +35848,7 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 
 export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey = (categoryUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`
+    `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships`
     ] as const;
     }
 
@@ -35854,7 +35868,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(categoryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>>
@@ -35918,7 +35932,7 @@ export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategory
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -35981,7 +35995,7 @@ export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUui
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -36044,7 +36058,7 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
 
 
       return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: reorderCoinCategoryMembershipsRestInputDTOV1, signal
     },
@@ -36108,7 +36122,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
     },
       );
     }
@@ -36118,7 +36132,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryKey = (membershipUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`
+    `http://localhost:8300/api/v1/admin/content/memberships/${membershipUuid}`
     ] as const;
     }
 
@@ -36138,7 +36152,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(membershipUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: membershipUuid !== null && membershipUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>>
@@ -36202,7 +36216,7 @@ export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryMembershipRestInputDTOV1, signal
     },
@@ -36266,7 +36280,7 @@ export const createCoinArticleApiV1AdminContentArticlesPost = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/articles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinArticleRestInputDTOV1, signal
     },
@@ -36330,7 +36344,7 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
 
 
       return axiosInstance<SearchCoinArticlesOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/articles`, method: 'GET',
         params, signal
     },
       );
@@ -36341,7 +36355,7 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
 
 export const getListCoinArticlesApiV1AdminContentArticlesGetQueryKey = (params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/articles`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/articles`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -36424,7 +36438,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
     },
       );
     }
@@ -36434,7 +36448,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey = (articleUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`
+    `http://localhost:8300/api/v1/admin/content/articles/${articleUuid}`
     ] as const;
     }
 
@@ -36454,7 +36468,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(articleUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: articleUuid !== null && articleUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>>
@@ -36518,7 +36532,7 @@ export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinArticleRestInputDTOV1, signal
     },
@@ -36582,7 +36596,7 @@ export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -36644,7 +36658,7 @@ export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost =
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -36706,7 +36720,7 @@ export const createCoinFaqApiV1AdminContentFaqsPost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/faqs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinFaqRestInputDTOV1, signal
     },
@@ -36770,7 +36784,7 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
 
 
       return axiosInstance<SearchCoinFaqsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/faqs`, method: 'GET',
         params, signal
     },
       );
@@ -36781,7 +36795,7 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
 
 export const getListCoinFaqsApiV1AdminContentFaqsGetQueryKey = (params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/faqs`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/faqs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -36864,7 +36878,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
     },
       );
     }
@@ -36874,7 +36888,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey = (faqUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`
+    `http://localhost:8300/api/v1/admin/content/faqs/${faqUuid}`
     ] as const;
     }
 
@@ -36894,7 +36908,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(faqUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: faqUuid !== null && faqUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>>
@@ -36958,7 +36972,7 @@ export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinFaqRestInputDTOV1, signal
     },
@@ -37022,7 +37036,7 @@ export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -37084,7 +37098,7 @@ export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -37146,7 +37160,7 @@ export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinDescriptionRestInputDTOV1, signal
     },
@@ -37210,7 +37224,7 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 
       return axiosInstance<SearchCoinDescriptionsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions`, method: 'GET',
         params, signal
     },
       );
@@ -37221,7 +37235,7 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -37304,7 +37318,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -37314,7 +37328,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryKey = (descriptionUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`
+    `http://localhost:8300/api/v1/admin/content/descriptions/${descriptionUuid}`
     ] as const;
     }
 
@@ -37334,7 +37348,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(descriptionUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: descriptionUuid !== null && descriptionUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>>
@@ -37398,7 +37412,7 @@ export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPa
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinDescriptionRestInputDTOV1, signal
     },
@@ -37462,7 +37476,7 @@ export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUu
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -37524,7 +37538,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
     },
       );
     }
@@ -37534,7 +37548,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey = (currencyType: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`
+    `http://localhost:8300/api/v1/admin/content/descriptions/by-currency/${currencyType}`
     ] as const;
     }
 
@@ -37554,7 +37568,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(currencyType), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: currencyType !== null && currencyType !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>>
@@ -37617,7 +37631,7 @@ export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidR
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
     },
       );
     }
@@ -37679,7 +37693,7 @@ export const createSiteContentApiV1AdminContentSitePost = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site`, method: 'POST',
+      {url: `http://localhost:8300/api/v1/admin/content/site`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSiteContentRestInputDTOV1, signal
     },
@@ -37743,7 +37757,7 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
 
 
       return axiosInstance<SearchSiteContentsOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site`, method: 'GET',
+      {url: `http://localhost:8300/api/v1/admin/content/site`, method: 'GET',
         params, signal
     },
       );
@@ -37754,7 +37768,7 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
 
 export const getListSiteContentsApiV1AdminContentSiteGetQueryKey = (params?: ListSiteContentsApiV1AdminContentSiteGetParams,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/site`, ...(params ? [params] : [])
+    `http://localhost:8300/api/v1/admin/content/site`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -37837,7 +37851,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
     },
       );
     }
@@ -37847,7 +37861,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey = (siteContentUuid: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`
+    `http://localhost:8300/api/v1/admin/content/site/${siteContentUuid}`
     ] as const;
     }
 
@@ -37867,7 +37881,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(siteContentUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: siteContentUuid !== null && siteContentUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>>
@@ -37931,7 +37945,7 @@ export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
+      {url: `http://localhost:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateSiteContentRestInputDTOV1, signal
     },
@@ -37995,7 +38009,7 @@ export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
+      {url: `http://localhost:8300/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
     },
       );
     }
@@ -38057,7 +38071,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
+      {url: `http://localhost:8300/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
     },
       );
     }
@@ -38067,7 +38081,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryKey = (contentKey: string,) => {
     return [
-    `http://192.168.1.100:8300/api/v1/admin/content/site/by-key/${contentKey}`
+    `http://localhost:8300/api/v1/admin/content/site/by-key/${contentKey}`
     ] as const;
     }
 
@@ -38087,7 +38101,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(contentKey), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: contentKey !== null && contentKey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>>
@@ -38150,7 +38164,7 @@ export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost =
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `http://192.168.1.100:8300/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
+      {url: `http://localhost:8300/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
     },
       );
     }

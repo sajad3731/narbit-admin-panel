@@ -1,0 +1,265 @@
+import type { FC } from 'react';
+import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
+
+import { toast } from 'sonner';
+import { useParams } from 'react-router';
+import { useForm } from 'react-hook-form';
+import { useMemo, useState, useEffect } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import {
+  Box,
+  Stack,
+  Alert,
+  Paper,
+  Button,
+  Dialog,
+  MenuItem,
+  Typography,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  CircularProgress,
+} from '@mui/material';
+
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
+import { useTranslate } from 'src/locales';
+import { AccessForbidden } from 'src/pages/error/403';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
+import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
+import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
+
+import { Form, Field } from 'src/components/hook-form';
+
+import { useRoles } from 'src/auth/context/use-roles';
+import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
+
+import {
+  configUpdateDefaults,
+  getConfigUpdateSchema,
+  type ConfigUpdateFormValues,
+} from '../schema';
+
+const findConfig = (
+  rows: MappedInventoryConfig[],
+  uuid: string
+): MappedInventoryConfig | undefined => rows.find((row) => row.id === uuid);
+
+interface DiffEntry {
+  key: string;
+  before: string;
+  after: string;
+}
+
+const computeDiff = (current: MappedInventoryConfig, next: ConfigUpdateFormValues): DiffEntry[] => {
+  const out: DiffEntry[] = [];
+  const pairs: Array<
+    [
+      string,
+      string | number | boolean | null | undefined,
+      string | number | boolean | null | undefined,
+    ]
+  > = [
+    ['desired_balance', current.desiredBalance, next.desiredBalance],
+    ['track_movements', current.trackMovements, next.trackMovements],
+    ['enforcement_mode', current.enforcementMode, next.enforcementMode],
+    ['warn_deviation_percent', current.warnDeviationPercent, next.warnDeviationPercent],
+    ['alert_deviation_percent', current.alertDeviationPercent, next.alertDeviationPercent],
+  ];
+  pairs.forEach(([key, before, after]) => {
+    if (String(before ?? '') !== String(after ?? '')) {
+      out.push({ key, before: String(before ?? '—'), after: String(after ?? '—') });
+    }
+  });
+  return out;
+};
+
+const InventoryConfigEditPage: FC = () => {
+  const { t } = useTranslate('common');
+  const { roles } = useRoles();
+  const canRead = hasOtcRead(roles);
+  const canWrite = hasOtcWrite(roles);
+  const { uuid } = useParams<{ uuid: string }>();
+  const { push } = useRouter();
+  const { mutateAsync, isPending } = useUpdateInventoryConfig();
+
+  const [pendingValues, setPendingValues] = useState<ConfigUpdateFormValues | null>(null);
+
+  const { data, isFetching } = useSearchInventoryConfigs({
+    page: 0,
+    rowsPerPage: 100,
+    includeArchived: true,
+  });
+
+  const target = useMemo(
+    () => (uuid ? findConfig(data?.rows ?? [], uuid) : undefined),
+    [data, uuid]
+  );
+
+  const methods = useForm<ConfigUpdateFormValues>({
+    resolver: zodResolver(getConfigUpdateSchema(t) as any),
+    defaultValues: configUpdateDefaults,
+  });
+
+  useEffect(() => {
+    if (target) {
+      methods.reset({
+        desiredBalance: target.desiredBalance,
+        trackMovements: target.trackMovements,
+        enforcementMode: target.enforcementMode,
+        warnDeviationPercent: target.warnDeviationPercent ?? '',
+        alertDeviationPercent: target.alertDeviationPercent ?? '',
+      });
+    }
+  }, [target, methods]);
+
+  const onSubmit = methods.handleSubmit((values) => {
+    setPendingValues(values);
+  });
+
+  const onConfirm = async () => {
+    if (!uuid || !pendingValues) return;
+    try {
+      await mutateAsync({
+        uuid,
+        input: {
+          desiredBalance: pendingValues.desiredBalance,
+          trackMovements: pendingValues.trackMovements,
+          enforcementMode: pendingValues.enforcementMode,
+          warnDeviationPercent: pendingValues.warnDeviationPercent ?? null,
+          alertDeviationPercent: pendingValues.alertDeviationPercent ?? null,
+        },
+      });
+      toast.success(t('inventory.save-success'));
+      setPendingValues(null);
+      push(paths.inventory.configs.root);
+    } catch {
+      // global toast handled by axios interceptor for 401/409/500/503
+    }
+  };
+
+  if (!canRead) {
+    return <AccessForbidden />;
+  }
+
+  if (isFetching && !target) {
+    return (
+      <Box display="flex" justifyContent="center" py={6}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (!target) {
+    return (
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="body2" color="text.secondary">
+          {t('inventory.no-configs')}
+        </Typography>
+      </Paper>
+    );
+  }
+
+  const diffs = pendingValues ? computeDiff(target, pendingValues) : [];
+
+  return (
+    <Paper sx={{ p: 3 }}>
+      <Stack mb={2} gap={1}>
+        <Typography variant="h5">{t('inventory.config-edit-title')}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {target.providerName} · {target.currencyMeta?.persian_name ?? target.currencyType}
+        </Typography>
+      </Stack>
+
+      <Alert severity="warning" sx={{ mb: 2 }}>
+        {t('inventory.warning-versioning')}
+      </Alert>
+
+      <Form methods={methods} onSubmit={onSubmit}>
+        <Stack gap={2} maxWidth={520}>
+          <Field.Text
+            name="desiredBalance"
+            type="number"
+            label={t('inventory.desired-balance')}
+            disabled={!canWrite}
+          />
+          <Field.Switch
+            name="trackMovements"
+            label={t('inventory.track-movements')}
+            disabled={!canWrite}
+          />
+          <Field.Select
+            name="enforcementMode"
+            label={t('inventory.enforcement-mode')}
+            disabled={!canWrite}
+          >
+            {INVENTORY_ENFORCEMENT_MODES.map((mode) => (
+              <MenuItem key={mode} value={mode}>
+                {t(`inventory.enforcement-modes.${mode}`)}
+              </MenuItem>
+            ))}
+          </Field.Select>
+          <Field.Text
+            name="warnDeviationPercent"
+            type="number"
+            label={t('inventory.warn-deviation-percent')}
+            disabled={!canWrite}
+          />
+          <Field.Text
+            name="alertDeviationPercent"
+            type="number"
+            label={t('inventory.alert-deviation-percent')}
+            disabled={!canWrite}
+          />
+
+          {canWrite ? (
+            <Stack direction="row" gap={1.5}>
+              <Button variant="outlined" onClick={() => push(paths.inventory.configs.root)}>
+                {t('back')}
+              </Button>
+              <Button variant="contained" type="submit">
+                {t('save-changes')}
+              </Button>
+            </Stack>
+          ) : null}
+        </Stack>
+      </Form>
+
+      <Dialog
+        open={Boolean(pendingValues)}
+        onClose={() => setPendingValues(null)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>{t('inventory.diff-title')}</DialogTitle>
+        <DialogContent>
+          {diffs.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              —
+            </Typography>
+          ) : (
+            <Stack gap={0.5}>
+              {diffs.map((d) => (
+                <Typography key={d.key} variant="body2">
+                  <strong>{d.key}</strong>: {d.before} → {d.after}
+                </Typography>
+              ))}
+            </Stack>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outlined" onClick={() => setPendingValues(null)}>
+            {t('cancel')}
+          </Button>
+          <Button variant="contained" loading={isPending} onClick={onConfirm}>
+            {t('inventory.diff-confirm')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Paper>
+  );
+};
+
+export default InventoryConfigEditPage;
