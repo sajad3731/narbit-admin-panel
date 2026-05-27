@@ -17,6 +17,7 @@ export const getFormSchema = (t: TranslateFn) => {
     order: z.string().min(0).or(z.number()),
     device: schemaUtils.enum(DeviceType),
     color: schemaUtils.enum(ColorType),
+    isActive: schemaUtils.boolean().default(true).optional().nullable(),
   });
 };
 
@@ -30,4 +31,5 @@ export const defaultValues: FormValues = {
   order: '',
   device: '' as any,
   color: '' as any,
+  isActive: true,
 };

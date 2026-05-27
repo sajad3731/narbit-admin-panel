@@ -1,5 +1,7 @@
 import { formatNumberLocale } from 'src/locales';
 
+import { toRawDecimalString } from './decimal-api';
+
 // ----------------------------------------------------------------------
 
 /*
@@ -149,25 +151,6 @@ export const fThousandSeparator = (
   return decimal ? `${formatted}.${decimal}` : formatted;
 };
 
-/**
- * تبدیل ریال به تومان
- */
-export const rialToToman = (rial: string | number | null | undefined): number | null => {
-  if (rial == null) return null;
-  if (typeof rial === 'string') {
-    rial = Number(rial);
-  }
-  return Math.floor(rial / 10);
-};
-
-/**
- * تبدیل تومان به ریال
- */
-export const tomanToRial = (toman: number | null | undefined): number | null => {
-  if (toman == null) return null;
-  return toman * 10;
-};
-
 const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
@@ -277,3 +260,34 @@ export const removePhoneCountryPrefix = (phone: string | null | undefined): stri
 
   return `0${cleaned}`;
 };
+
+/**
+ * حذف صفرهای بی‌اثر انتهای اعشار بدون تغییر مقدار
+ * "0.010000" -> "0.01"
+ * "12.000"   -> "12"
+ * "0.0000"   -> "0"
+ * "-10.5000" -> "-10.5"
+ */
+export function trimTrailingZerosDecimal(input: string | null | undefined): string {
+  if (input == null) return '';
+  const s = String(input).trim();
+  if (s === '') return '';
+
+  // اگر اصلاً اعشار ندارد، همان را برگردان
+  if (!s.includes('.')) return s;
+
+  // حذف صفرهای انتهای اعشار
+  const noZeros = s.replace(/(\.\d*?)0+$/, '$1');
+
+  // اگر اعشار خالی شد (مثل "12.") نقطه را حذف کن
+  const noDot = noZeros.replace(/\.$/, '');
+
+  // نرمال‌سازی حالت‌هایی مثل "0.0" -> "0"
+  return noDot === '-0' ? '0' : noDot;
+}
+
+export function normalizeAndTrimDecimal(value: string | number | null | undefined): string | null {
+  const raw = toRawDecimalString(value, { returnNullOnEmpty: true });
+  if (raw == null) return null;
+  return trimTrailingZerosDecimal(raw);
+}

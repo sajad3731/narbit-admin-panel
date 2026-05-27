@@ -1,6 +1,5 @@
 import type { SortDirection } from '@mui/material/TableCell';
 import type {
-  CurrencyMeta,
   CurrencyType,
   StrategyType,
   OTCMarketStatusType,
@@ -9,13 +8,14 @@ import type {
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { fNumber } from 'src/utils/format-number';
+import { rialToTomanString } from 'src/utils/money-api';
+import { normalizeAndTrimDecimal } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 // ----------------------------------------------------------------------------- //
 
 const searchMarketConfigsSortMapper: Partial<
-  Record<Partial<keyof MappedSearchMarketConfigs>, Partial<SearchOTCMarketConfigsSortColumnsType>>
+  Record<string, Partial<SearchOTCMarketConfigsSortColumnsType>>
 > = {
   createdAt: 'created_at',
   updatedAt: 'updated_at',
@@ -26,7 +26,7 @@ const searchMarketConfigsSortMapper: Partial<
 export interface MappedSearchMarketConfigsInput {
   page?: number;
   rowsPerPage?: number;
-  orderBy?: keyof MappedSearchMarketConfigs;
+  orderBy?: string;
   order?: SortDirection;
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
@@ -51,48 +51,46 @@ export const mapSearchMarketConfigsInput = (
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedSearchMarketConfigs {
-  id: string;
-  baseCurrency: CurrencyType;
-  quoteCurrency: CurrencyType;
-  strategy: StrategyType;
-  status: OTCMarketStatusType;
-  priceTickSize: string;
-  quoteAmountTickSize: string;
-  baseAmountTickSize: string;
-  maxOrderAttemptCount: number;
-  minOrderValue: string;
-  maxOrderValue: string;
-  spreadRate: string;
-  priceValidity: number;
-  displayPosition: number;
-  isArchived: boolean;
-  originId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  createdByAdmin: string | null;
-  updatedByAdmin: string | null;
-  readonly baseCurrencyData: CurrencyMeta | null;
-  readonly quoteCurrencyData: CurrencyMeta | null;
-}
+// export interface MappedSearchMarketConfigs {
+//   id: string;
+//   baseCurrency: CurrencyType;
+//   quoteCurrency: CurrencyType;
+//   strategy: StrategyType;
+//   status: OTCMarketStatusType;
+//   priceTickSize: string;
+//   quoteAmountTickSize: string;
+//   baseAmountTickSize: string;
+//   maxOrderAttemptCount: number;
+//   minOrderValue: string;
+//   maxOrderValue: string;
+//   spreadRate: string;
+//   priceValidity: number;
+//   displayPosition: number;
+//   isArchived: boolean;
+//   originId: string | null;
+//   createdAt: string;
+//   updatedAt: string;
+//   createdByAdmin: string | null;
+//   updatedByAdmin: string | null;
+//   readonly baseCurrencyData: CurrencyMeta | null;
+//   readonly quoteCurrencyData: CurrencyMeta | null;
+// }
 
-export const mapSearchMarketConfigs = (
-  config: OTCMarketConfigOutputDTOV1
-): MappedSearchMarketConfigs => ({
+export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
   id: config.otc_market_config_uuid,
   baseCurrency: config.base_currency_type,
   quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
   status: config.status_type,
-  priceTickSize: fNumber(config.price_tick_size, { maximumFractionDigits: 0 }),
-  quoteAmountTickSize: fNumber(config.quote_amount_tick_size, { maximumFractionDigits: 0 }),
-  baseAmountTickSize: fNumber(config.base_amount_tick_size, { maximumFractionDigits: 0 }),
-  maxOrderAttemptCount: config.max_order_attempt_count,
-  minOrderValue: fNumber(config.min_order_value, { maximumFractionDigits: 0 }),
-  maxOrderValue: fNumber(config.max_order_value, { maximumFractionDigits: 0 }),
-  spreadRate: fNumber(config.spread_rate, { maximumFractionDigits: 2 }),
-  priceValidity: config.price_validity_seconds,
-  displayPosition: config.display_position,
+  priceTickSize: normalizeAndTrimDecimal(config.price_tick_size),
+  quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
+  baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
+  maxOrderAttemptCount: config.max_order_attempt_count.toString(),
+  minOrderValue: rialToTomanString(normalizeAndTrimDecimal(config.min_order_value)),
+  maxOrderValue: rialToTomanString(normalizeAndTrimDecimal(config.max_order_value)),
+  spreadRate: normalizeAndTrimDecimal(config.spread_rate),
+  priceValidity: config.price_validity_seconds.toString(),
+  displayPosition: config.display_position.toString(),
   isArchived: config.is_archived,
   originId: config.origin_uuid,
   createdAt: config.created_at,

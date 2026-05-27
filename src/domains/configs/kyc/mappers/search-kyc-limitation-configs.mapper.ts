@@ -6,6 +6,8 @@ import type {
   SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
 } from 'src/api/generated/api';
 
+import { rialToTomanString } from 'src/utils/money-api';
+import { normalizeAndTrimDecimal } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 // ----------------------------------------------------------------------------- //
@@ -41,8 +43,32 @@ export const mapSearchKycLimitationConfigs = ({
   is_archived,
   kyc_limitation_config_uuid,
   kyc_level_type,
+  fiat_maximum_deposit_amount_24h_irr,
+  fiat_maximum_withdraw_amount_24h_irr,
+  fiat_maximum_automatic_withdraw_amount_24h_irr,
+  crypto_maximum_deposit_amount_24h_irr,
+  crypto_maximum_withdraw_amount_24h_irr,
+  crypto_maximum_automatic_withdraw_amount_24h_irr,
   ...config
 }: KYCLimitationConfigOutputDTOV1) => ({
+  fiat_maximum_deposit_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(fiat_maximum_deposit_amount_24h_irr)
+  )!,
+  fiat_maximum_withdraw_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(fiat_maximum_withdraw_amount_24h_irr)
+  )!,
+  fiat_maximum_automatic_withdraw_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(fiat_maximum_automatic_withdraw_amount_24h_irr)
+  )!,
+  crypto_maximum_deposit_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(crypto_maximum_deposit_amount_24h_irr)
+  )!,
+  crypto_maximum_withdraw_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(crypto_maximum_withdraw_amount_24h_irr)
+  )!,
+  crypto_maximum_automatic_withdraw_amount_24h_irr: rialToTomanString(
+    normalizeAndTrimDecimal(crypto_maximum_automatic_withdraw_amount_24h_irr)
+  )!,
   id: kyc_limitation_config_uuid,
   level: kyc_level_type,
   ...config,
