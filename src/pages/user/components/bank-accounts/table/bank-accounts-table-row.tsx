@@ -2,9 +2,12 @@ import type { FC } from 'react';
 import type { KeycloakUserType } from 'src/types/keycloak.types';
 import type { MappedSearchBankAccounts } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
-import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
+import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+
+import { CopyableText } from 'src/components/copyable-text';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -35,61 +38,52 @@ export const BankAccountsTableRow: FC<BankAccountsTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            {row.logoUrl && <img src={row.logoUrl} style={{ width: '100%', height: '100%' }} />}
-          </Box>
-          {/* <Tooltip title={row.bankFaName}> */}
-          <Typography variant="body2" noWrap>
-            {row.bankFaName || t('unknown')}
-          </Typography>
-          {/* </Tooltip> */}
-        </Stack>
+        <ShowWithLogo url={row.logoUrl} name={row.bankFaName} />
       </TableCell>
 
       {/* sheba-number */}
       <TableCell align="left">
-        {/* <Tooltip title={row.sheba}> */}
-        <Typography
-          variant="body2"
-          noWrap
-          maxWidth={177}
-          textOverflow="ellipsis"
-          sx={{ direction: 'ltr' }}
-        >
-          {row.sheba}
-        </Typography>
-        {/* </Tooltip> */}
+        <CopyableText text={row.sheba}>
+          <Typography
+            variant="body2"
+            noWrap
+            maxWidth={177}
+            textOverflow="ellipsis"
+            sx={{ direction: 'ltr' }}
+          >
+            {row.sheba}
+          </Typography>
+        </CopyableText>
       </TableCell>
 
       {/* card-number */}
       <TableCell align="left">
-        {/* <Tooltip title={row.cardNumber}> */}
-        <Typography
-          variant="body2"
-          noWrap
-          maxWidth={177}
-          textOverflow="ellipsis"
-          sx={{ direction: 'ltr' }}
-        >
-          {row.cardNumber}
-        </Typography>
-        {/* </Tooltip> */}
+        <CopyableText text={row.cardNumber}>
+          <Typography
+            variant="body2"
+            noWrap
+            maxWidth={177}
+            textOverflow="ellipsis"
+            sx={{ direction: 'ltr' }}
+          >
+            {row.cardNumber}
+          </Typography>
+        </CopyableText>
       </TableCell>
 
       {/* account-number */}
       <TableCell align="left">
-        {/* <Tooltip title={row.accountNumber}> */}
-        <Typography
-          variant="body2"
-          noWrap
-          maxWidth={177}
-          textOverflow="ellipsis"
-          sx={{ direction: 'ltr' }}
-        >
-          {row.accountNumber}
-        </Typography>
-        {/* </Tooltip> */}
+        <CopyableText text={row.accountNumber}>
+          <Typography
+            variant="body2"
+            noWrap
+            maxWidth={177}
+            textOverflow="ellipsis"
+            sx={{ direction: 'ltr' }}
+          >
+            {row.accountNumber}
+          </Typography>
+        </CopyableText>
       </TableCell>
 
       {/* maker */}

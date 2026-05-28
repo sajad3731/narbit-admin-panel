@@ -52,7 +52,12 @@ _axios.interceptors.response.use(
     const status = error?.response?.status;
     const errorData = error?.response?.data;
 
-    // ✅ اگر 401 و هنوز retry نکردیم: تلاش مجدد با refresh token
+    // 1) Cancelled request => no toast
+    if (error.__CANCEL__) {
+      return Promise.reject(error);
+    }
+
+    // 2) 401 retry flow (no toast unless refresh fails)
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -61,44 +66,52 @@ _axios.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${keycloak.token}`;
         return _axios(originalRequest);
       } catch {
+        // Here you can show ONE toast (optional)
+        toast.error('جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.');
         keycloak.logout();
         return Promise.reject(new Error('Session expired. Please login again.'));
       }
     }
 
-    // ✅ Don't show toast if the error is due to Axios cancellation
-    if (!error.__CANCEL__) {
-      toast.error('مشکلی پیش آمده است.');
-    }
+    // 3) Decide toast message (show only one)
+    const currentLang = localStorage.getItem('i18nextLng') || 'fa';
 
-    // ✅ نمایش toast برای خطاهای 401، 409، 500 و 503 با پیام‌های چندزبانه
-    if ([400, 401, 409, 500, 503].includes(status)) {
-      const currentLang = localStorage.getItem('i18nextLng') || 'fa';
+    const defaultMessages = {
+      fa: 'متاسفانه مشکلی پیش آمده است',
+      en: 'An error occurred',
+    };
 
-      // پیام‌های پیشفرض
-      const defaultMessages = {
-        fa: 'متاسفانه مشکلی پیش آمده است',
-        en: 'An error occurred',
-      };
+    const getBackendMessage = () => {
+      const detail = errorData?.detail;
 
-      let message = defaultMessages.fa; // پیشفرض فارسی
+      if (!detail) return null;
 
-      if (errorData?.detail) {
-        if (currentLang === 'en' && errorData.detail.message_en) {
-          message = errorData.detail.message_en;
-        } else if (errorData.detail.message_fa) {
-          message = errorData.detail.message_fa;
-        } else if (errorData.detail.message_en) {
-          message = errorData.detail.message_en;
-        } else {
-          message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
-        }
-      } else {
-        message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
+      if (currentLang === 'en') {
+        return detail.message_en || detail.message_fa || null;
       }
+      return detail.message_fa || detail.message_en || null;
+    };
 
-      toast.error(message);
+    const backendMessage = getBackendMessage();
+
+    // which status codes should prefer backend message?
+    const showBackendMessageFor = new Set([400, 401, 403, 404, 409, 422, 429, 500, 503]);
+
+    let toastMessage: string;
+
+    // Network / no response (timeout, DNS, etc.)
+    if (!status) {
+      toastMessage =
+        currentLang === 'en'
+          ? 'Network error. Please check your connection.'
+          : 'خطای شبکه. اتصال اینترنت را بررسی کنید.';
+    } else if (backendMessage && showBackendMessageFor.has(status)) {
+      toastMessage = backendMessage;
+    } else {
+      toastMessage = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
     }
+
+    toast.error(toastMessage);
 
     const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
     console.error('Axios error:', message);

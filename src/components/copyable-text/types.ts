@@ -1,4 +1,4 @@
 export interface CopyableTextProps {
-  text: string;
+  text?: string | null | number;
   children: any;
 }

@@ -11,14 +11,22 @@ export const CopyableText: FC<CopyableTextProps> = ({ text, children }) => {
   const { t } = useTranslate('common');
 
   const handleCopy = async () => {
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(text);
+      if (typeof text === 'number') {
+        await navigator.clipboard.writeText(text.toString());
+      } else {
+        await navigator.clipboard.writeText(text);
+      }
+
       toast.success(t('successfully-copied'));
     } catch (err) {
       console.error('Failed to copy: ', err);
       toast.error(t('copy-failed'));
     }
   };
+
+  if (!text) return <>-</>;
 
   return (
     <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
