@@ -1,6 +1,6 @@
 import { type FC } from 'react';
 
-import { Grid, Paper } from '@mui/material';
+import { Grid, Paper, InputAdornment } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -13,8 +13,6 @@ export interface MarketInformationFormProps {
 export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMode }) => {
   const { t } = useTranslate();
 
-  // const { control } = useFormContext<DetailsConfigFormValues>();
-
   return (
     <Paper sx={{ p: 3 }}>
       <Grid container columnSpacing={2} rowSpacing={3}>
@@ -24,7 +22,17 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
         </Grid>
         {/* ================ SPREAD RATE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>
-          <Field.Text type="number" name="spreadRate" label={t('spread')} disabled={!isEditMode} />
+          <Field.Text
+            type="number"
+            name="spreadRate"
+            label={t('spread')}
+            disabled={!isEditMode}
+            slotProps={{
+              input: {
+                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+              },
+            }}
+          />
         </Grid>
         {/* ================ MIN ORDER VALUE ================ */}
         <Grid size={{ xs: 12, sm: 6 }}>

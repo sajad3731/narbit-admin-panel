@@ -209,54 +209,35 @@ export function trimTrailingZerosDecimal(input: string | null | undefined): stri
   return noDot === '-0' ? '0' : noDot;
 }
 
-type NormalizeTrimMode = 'price' | 'integer';
-
-type NormalizeAndTrimDecimalOptions = {
-  mode?: NormalizeTrimMode;
-  /**
-   * خروجی برای ورودی number نامعتبر (NaN/Infinity یا تبدیل ناموفق)
-   * پیش‌فرض: 0
-   */
-  invalidNumberFallback?: number;
-  /**
-   * خروجی برای ورودی string نامعتبر/خالی
-   * پیش‌فرض: ''
-   */
-  invalidStringFallback?: string;
-};
-
 // ---------- overloads (تضمین نوع خروجی = نوع ورودی) ----------
-export function normalizeAndTrimDecimal(value: null, opts?: NormalizeAndTrimDecimalOptions): null;
-export function normalizeAndTrimDecimal(
-  value: undefined,
-  opts?: NormalizeAndTrimDecimalOptions
-): undefined;
-export function normalizeAndTrimDecimal(
-  value: number,
-  opts?: NormalizeAndTrimDecimalOptions
-): number;
-export function normalizeAndTrimDecimal(
-  value: string,
-  opts?: NormalizeAndTrimDecimalOptions
-): string;
+export type NormalizeInput = string | number | null | undefined;
 
+export interface NormalizeAndTrimDecimalOptions {
+  mode?: 'price' | 'integer';
+  invalidNumberFallback?: number;
+  invalidStringFallback?: string;
+}
+
+// ✅ مهم: این overload ژنریک تایپ را حفظ می‌کند
+export function normalizeAndTrimDecimal<T extends NormalizeInput>(
+  value: T,
+  opts?: NormalizeAndTrimDecimalOptions
+): T;
+
+// implementation
 export function normalizeAndTrimDecimal(
-  value: string | number | null | undefined,
+  value: NormalizeInput,
   opts: NormalizeAndTrimDecimalOptions = {}
-): string | number | null | undefined {
+): NormalizeInput {
   const { mode = 'price', invalidNumberFallback = 0, invalidStringFallback = '' } = opts;
 
-  // null/undefined باید دقیقاً همون برگردن
   if (value === null) return null;
   if (value === undefined) return undefined;
 
-  // اگر number نامعتبره، طبق قرارداد 0
   if (typeof value === 'number' && !Number.isFinite(value)) return invalidNumberFallback;
 
-  // تبدیل ورودی به raw decimal string (ترجیحاً دقیق و نرمال)
   const raw = toRawDecimalString(value, { returnNullOnEmpty: true });
 
-  // raw تهی/نامعتبر
   if (raw == null || raw.trim() === '') {
     return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
   }
@@ -264,26 +245,17 @@ export function normalizeAndTrimDecimal(
   let outStr: string;
 
   if (mode === 'integer') {
-    // غیرقیمت: اعشار نمی‌خوایم → truncate (نه round) برای جلوگیری از تغییر غیرمنتظره
-    // اگر round می‌خوای بگو تا عوضش کنم.
-    // raw ممکنه خیلی بزرگ باشه؛ با string کار می‌کنیم.
     const m = raw.match(/^\s*([+-]?)(\d+)(?:\.(\d+))?\s*$/);
-    if (!m) {
-      return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
-    }
+    if (!m) return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
+
     const sign = m[1] ?? '';
     const intPart = m[2] ?? '0';
-    // نرمال‌سازی -0
     outStr = `${sign}${intPart}`.replace(/^-0$/, '0');
   } else {
-    // price: اعشار معنادار حفظ، فقط صفرهای بی‌اثر حذف
     outStr = trimTrailingZerosDecimal(raw);
   }
 
-  // حفظ تایپ ورودی/خروجی
   if (typeof value === 'number') {
-    // توجه: برای اعداد خیلی بزرگ یا دقیق، number دقت رو از دست می‌ده
-    // ولی طبق قرارداد باید number برگرده.
     const n = Number(outStr);
     return Number.isFinite(n) ? n : invalidNumberFallback;
   }
