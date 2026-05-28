@@ -32,8 +32,6 @@ export const Events: FC = () => {
 
   const { user } = useAuthContext();
 
-  console.log('userId: ', userId);
-
   const { data, isPending, isFetching } = useSearchUserEvents(userId!, table, {
     query: {
       enabled: Boolean(userId),
