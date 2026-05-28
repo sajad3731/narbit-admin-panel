@@ -1,12 +1,16 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
-import { Box, XCircle, ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
+import { XCircle } from 'lucide-react';
 
 import {
+  Box,
   Stack,
+  Alert,
+  Button,
   Dialog,
   Divider,
+  Skeleton,
   IconButton,
   Typography,
   DialogTitle,
@@ -14,108 +18,136 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { useOtcTradeDetail } from 'src/domains/otc/hooks/useOtcTradeDetail';
 
-interface TradeDetailsModalProps extends DialogProps {}
+import { hasOtcWrite } from 'src/auth/roles';
+import { useRoles } from 'src/auth/context/use-roles';
 
-export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
+import { ChildLeg } from './detail/child-leg';
+import { marketLabel } from './detail/detail-shared';
+import { SummarySection } from './detail/summary-section';
+import { AttemptsSection } from './detail/attempts-section';
+import { SettlementSection } from './detail/settlement-section';
+import { CompleteTradeForm } from './detail/complete-trade-form';
+
+// ----------------------------------------------------------------------
+
+interface TradeDetailsModalProps {
+  open: boolean;
+  otcTradeUuid: string | null;
+  onClose: () => void;
+  /** Re-open the modal with another trade (used for parent-trade navigation). */
+  onOpenTrade?: (uuid: string) => void;
+}
+
+const getErrorMessage = (error: unknown): string => {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof (error as { message: unknown }).message === 'string'
+  ) {
+    return (error as { message: string }).message;
+  }
+  return '';
+};
+
+export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
+  open,
+  otcTradeUuid,
+  onClose,
+  onOpenTrade,
+}) => {
   const { t } = useTranslate('common');
+  const { roles } = useRoles();
+  const canWrite = hasOtcWrite(roles);
+
+  const [completeFormOpen, setCompleteFormOpen] = useState(false);
+
+  const { data, isLoading, isError, error, refetch } = useOtcTradeDetail(otcTradeUuid, {
+    query: { enabled: !!otcTradeUuid },
+  });
+
+  const title = data
+    ? marketLabel(
+        data.baseCurrency,
+        data.quoteCurrency,
+        data.baseCurrencyMeta,
+        data.quoteCurrencyMeta
+      )
+    : t('details');
+
+  const showCompleteAction = data?.status === 'AWAITING_FULFILLMENT' && canWrite;
 
   return (
-    <Dialog {...props}>
-      <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
-        {t('buy-', { currency: 'تتر' })}
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+      <DialogTitle sx={{ m: 0, pr: 6 }}>
+        {title}
         <IconButton
           aria-label="close"
-          onClick={(e) => {
-            if (!props.onClose) return;
-            props.onClose(e, 'escapeKeyDown');
-          }}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
+          onClick={onClose}
+          sx={{ position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500] }}
         >
           <XCircle />
         </IconButton>
       </DialogTitle>
-      <DialogContent>
-        <Stack direction="row" alignItems="center" columnGap={1} position="relative">
-          <Stack
-            direction="column"
-            alignItems="center"
-            justifyContent="center"
-            flexGrow={1}
-            p={2}
-            rowGap={1}
-            borderRadius={2}
-            bgcolor={({ palette }) => palette.background.default}
-          >
-            <Box>image</Box>
-            <Typography variant="body2">متن</Typography>
-            <Typography variant="caption">نوع معامله</Typography>
+
+      <DialogContent dividers>
+        {isLoading ? (
+          <Stack rowGap={1}>
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <Skeleton key={idx} variant="rounded" height={28} />
+            ))}
           </Stack>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="center"
-            borderRadius="50%"
-            width={32}
-            height={32}
-            sx={{
-              position: 'absolute',
-              left: '50%',
-              top: '50%',
-              transform: 'translate(-50%,-50%)',
-              zIndex: 100,
-              bgcolor: '#F4F4F5',
-            }}
-          >
-            <ArrowLeft color="#71717A" size={15} />
+        ) : isError ? (
+          <Alert severity="error">{getErrorMessage(error) || t('otc-load-error')}</Alert>
+        ) : data ? (
+          <Stack direction="column" rowGap={2.5} divider={<Divider />} py={1}>
+            {/* Section A */}
+            <SummarySection trade={data} onOpenTrade={onOpenTrade} />
+
+            {/* Section B */}
+            <SettlementSection trade={data} />
+
+            {/* Section C */}
+            <AttemptsSection attempts={data.attempts} />
+
+            {/* Section D */}
+            {data.displayedChildren.length > 0 ? (
+              <Stack direction="column" rowGap={1}>
+                <Typography variant="subtitle2">{t('otc-children-legs')}</Typography>
+                <Stack direction={{ xs: 'column', md: 'row' }} gap={1.5} alignItems="flex-start">
+                  {data.displayedChildren.map((child) => (
+                    <ChildLeg key={child.id} child={child} />
+                  ))}
+                </Stack>
+              </Stack>
+            ) : null}
+
+            {/* Manual completion (write-role, AWAITING_FULFILLMENT only) */}
+            {showCompleteAction ? (
+              <Box>
+                {completeFormOpen ? (
+                  <CompleteTradeForm
+                    otcTradeUuid={data.id}
+                    onCompleted={() => {
+                      setCompleteFormOpen(false);
+                      refetch();
+                    }}
+                  />
+                ) : (
+                  <Button
+                    variant="contained"
+                    color="warning"
+                    onClick={() => setCompleteFormOpen(true)}
+                  >
+                    {t('otc-complete-title')}
+                  </Button>
+                )}
+              </Box>
+            ) : null}
           </Stack>
-          <Stack
-            direction="column"
-            alignItems="center"
-            justifyContent="center"
-            flexGrow={1}
-            p={2}
-            rowGap={1}
-            borderRadius={2}
-            bgcolor={({ palette }) => palette.background.default}
-          >
-            <Box>image</Box>
-            <Typography variant="body2">متن</Typography>
-            <Typography variant="caption">نوع معامله</Typography>
-          </Stack>
-        </Stack>
-        <Stack direction="column" divider={<Divider />} mt={2} rowGap={1}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('payment-currency')}</Typography>
-            <Typography variant="caption">payment-currency</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('payment-amount')}</Typography>
-            <Typography variant="caption">payment-amount</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('unit-price')}</Typography>
-            <Typography variant="caption">unit-price</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('transaction-type')}</Typography>
-            <Typography variant="caption">transaction-type</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('date')}</Typography>
-            <Typography variant="caption">date</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('fee')}</Typography>
-            <Typography variant="caption">fee</Typography>
-          </Stack>
-        </Stack>
-        <br />
+        ) : null}
       </DialogContent>
     </Dialog>
   );

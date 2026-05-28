@@ -7,7 +7,8 @@
       "features": "Features",
       "notifications": "Notifications",
       "configs": "Configurations",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "otc": "OTC settlements"
     },
     "logout": "Logout"
   },

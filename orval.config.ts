@@ -9,7 +9,7 @@ export default defineConfig({
       client: 'react-query',
       httpClient: 'axios',
 
-      baseUrl: `${process.env.VITE_SERVER_URL || 'http://192.168.1.100:8300'}`,
+      baseUrl: `${process.env.VITE_SERVER_URL || 'http://localhost:8300'}`,
 
       override: {
         mutator: {
