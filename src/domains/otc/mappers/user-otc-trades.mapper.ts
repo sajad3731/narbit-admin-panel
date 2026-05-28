@@ -74,6 +74,18 @@ export interface MappedUserOtcTrades {
   fee_amount: string;
   paymentCode?: string;
   receivedCode?: string;
+  // Raw trade fields, consumed by the global OTC settlements page (the user-page
+  // table ignores them). Additive — does not change existing column behavior.
+  userUuid: string;
+  baseCurrency: string;
+  quoteCurrency: string;
+  baseCurrencyMeta: CurrencyMeta | null;
+  quoteCurrencyMeta: CurrencyMeta | null;
+  strategy: StrategyType;
+  isParent: boolean;
+  inputAmount: string;
+  expectedOutputAmount: string;
+  outputAmount: string | null;
 }
 
 export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
@@ -152,5 +164,15 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     fee_amount,
     paymentCode,
     receivedCode,
+    userUuid: trade.user_uuid,
+    baseCurrency: trade.base_currency,
+    quoteCurrency: trade.quote_currency,
+    baseCurrencyMeta: trade.base_currency_meta,
+    quoteCurrencyMeta: trade.quote_currency_meta,
+    strategy: trade.strategy_type,
+    isParent: trade.is_parent,
+    inputAmount: trade.input_amount,
+    expectedOutputAmount: trade.expected_output_amount,
+    outputAmount: trade.output_amount,
   };
 };

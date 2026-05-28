@@ -36,7 +36,7 @@ interface TradesProps {
 }
 
 export const Trades: FC<TradesProps> = ({ id }) => {
-  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [selectedTradeUuid, setSelectedTradeUuid] = useState<string | null>(null);
 
   const { t } = useTranslate('common');
 
@@ -102,7 +102,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
                       rowNumber={table.page * table.rowsPerPage + index + 1}
                       key={row.id}
                       row={row}
-                      onRowAction={() => setSelectedRow(row.id)}
+                      onRowAction={() => setSelectedTradeUuid(row.id)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -120,9 +120,10 @@ export const Trades: FC<TradesProps> = ({ id }) => {
         />
       </Paper>
       <TradeDetailsModal
-        id={selectedRow || null}
-        open={!!selectedRow}
-        onClose={() => setSelectedRow(null)}
+        open={!!selectedTradeUuid}
+        otcTradeUuid={selectedTradeUuid}
+        onClose={() => setSelectedTradeUuid(null)}
+        onOpenTrade={setSelectedTradeUuid}
       />
     </>
   );

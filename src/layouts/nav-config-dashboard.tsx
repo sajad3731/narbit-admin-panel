@@ -84,6 +84,14 @@ export const navData: NavSectionProps['data'] = [
           { title: 'گزارش‌ها', path: paths.inventory.reports },
         ],
       },
+      {
+        title: 'OTC',
+        path: paths.otc.root,
+        icon: ICONS.invoice,
+        allowedRoles: [...OTC_READ_ROLES],
+        deepMatch: true,
+        children: [{ title: 'تسویه‌ها', path: paths.otc.settlements }],
+      },
     ],
   },
   /**

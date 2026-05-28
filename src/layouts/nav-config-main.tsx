@@ -39,6 +39,10 @@ export const UseNavData = () => {
       path: paths.inventory.root,
     },
     {
+      title: t('header.items.otc'),
+      path: paths.otc.settlements,
+    },
+    {
       title: t('header.items.configs'),
       path: paths.configs.root,
     },

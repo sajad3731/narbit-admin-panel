@@ -31,6 +31,7 @@ const InventoryConfigsPage = lazy(() => import('src/pages/inventory/configs'));
 const InventoryConfigEditPage = lazy(() => import('src/pages/inventory/configs/edit'));
 const InventoryAlertsPage = lazy(() => import('src/pages/inventory/alerts'));
 const InventoryReportsPage = lazy(() => import('src/pages/inventory/reports'));
+const OtcSettlementsPage = lazy(() => import('src/pages/otc/settlements'));
 
 // Content domain pages
 const ContentFilesPage = lazy(() => import('src/pages/content/content-files'));
@@ -99,6 +100,7 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.inventory.configs.edit, element: <InventoryConfigEditPage /> },
       { path: paths.inventory.alerts, element: <InventoryAlertsPage /> },
       { path: paths.inventory.reports, element: <InventoryReportsPage /> },
+      { path: paths.otc.settlements, element: <OtcSettlementsPage /> },
     ],
   },
 ];

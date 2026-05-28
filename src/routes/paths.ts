@@ -8,6 +8,7 @@ const ROOTS = {
   BANNERS: '/banners',
   CONTENT: '/content',
   INVENTORY: '/inventory',
+  OTC: '/otc',
 };
 
 // ----------------------------------------------------------------------
@@ -86,6 +87,11 @@ export const paths = {
     },
     alerts: `${ROOTS.INVENTORY}/alerts`,
     reports: `${ROOTS.INVENTORY}/reports`,
+  },
+  // OTC
+  otc: {
+    root: `${ROOTS.OTC}`,
+    settlements: `${ROOTS.OTC}/settlements`,
   },
   // ERRORS
   errors: {
