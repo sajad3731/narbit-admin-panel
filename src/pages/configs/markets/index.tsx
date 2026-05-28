@@ -43,7 +43,11 @@ const MarketsConfigs: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
   const { push } = useRouter();
 
   // =============== TABLE DATA =============== //

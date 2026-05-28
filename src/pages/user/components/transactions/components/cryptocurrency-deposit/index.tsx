@@ -36,17 +36,19 @@ export const CryptocurrencyDeposit: FC = () => {
 
   const { id } = useParams();
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  // const search = useWatch({ control: methods.control, name: 'search' });
   const network = useWatch({ control: methods.control, name: 'network' });
   const date = useWatch({ control: methods.control, name: 'date' });
-  // const debouncedSearch = useDebounce(search, 500);
 
   const rawParams = useMemo(
     () => ({

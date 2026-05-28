@@ -37,7 +37,11 @@ export const TomanDeposit: FC = () => {
 
   const { id } = useParams();
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),

@@ -1,11 +1,15 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accounts.mapper';
+import type {
+  MappedUserAccounts,
+  MappedUserAccountsInput,
+} from 'src/domains/accounts/mappers/user-accounts.mapper';
 
-import { type FC } from 'react';
+import { useMemo, type FC } from 'react';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { fThousandSeparator } from 'src/utils/format-number';
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useUserAccounts } from 'src/domains/accounts/hooks/useUserAccounts';
@@ -28,21 +32,27 @@ interface WalletProps {
 export const Wallet: FC<WalletProps> = ({ id }) => {
   const { t } = useTranslate('common');
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
-  const { data, isPending, isFetching } = useUserAccounts(
-    id!,
-    {
-      ...table,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
+  const rawParams: MappedUserAccountsInput = useMemo(
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: 'createdAt',
+      }) as MappedUserAccountsInput,
+    [table.page, table.rowsPerPage, table.order]
   );
+
+  const params: MappedUserAccountsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isFetching } = useUserAccounts(id, params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserAccounts | ''>[] = [
     { label: t('row') },
@@ -78,7 +88,7 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
           />
 
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>

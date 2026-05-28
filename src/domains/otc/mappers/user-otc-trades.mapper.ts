@@ -13,6 +13,10 @@ import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils'
 
 //-------------------------------------------------------------------------
 
+const orderByMapper: Partial<Record<string, 'created_at'>> = {
+  createdAt: 'created_at',
+};
+
 export interface MappedUserOtcTradesInput {
   page?: number;
   rowsPerPage?: number;
@@ -34,7 +38,7 @@ export const mapTradesInput = (
 ): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  sort_column: input.orderBy,
+  sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.id,
   side_type: input.side,

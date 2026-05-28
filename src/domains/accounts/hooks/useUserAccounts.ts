@@ -11,12 +11,12 @@ type OriginalQueryOptions = Parameters<
 >;
 
 export const useUserAccounts = (
-  id: string,
+  id?: string,
   params?: MappedUserAccountsInput,
   options?: OriginalQueryOptions[2]
 ) =>
   useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(
-    id,
+    id || '',
     params ? mapUserAccountsInput(params) : undefined,
     {
       query: {
@@ -28,6 +28,7 @@ export const useUserAccounts = (
           totalValueInToman: rialToToman(total_value_in_irr),
           totalValueInUsdt: total_value_in_usdt,
         }),
+        enabled: Boolean(id),
       },
     }
   );

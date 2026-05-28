@@ -38,7 +38,11 @@ const Notifications: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({

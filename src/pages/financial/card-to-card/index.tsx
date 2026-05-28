@@ -42,7 +42,11 @@ export const CardToCard: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable({ defaultOrderBy: 'createdAt' });
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({

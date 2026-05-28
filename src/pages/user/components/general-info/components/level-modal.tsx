@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { KYCLevelType } from 'src/api/generated/api';
+import { USER_LEVEL } from 'src/constants/selects';
 import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -67,17 +67,17 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
           <Stack direction="column" rowGap={2}>
             <Field.Select required name="level" label={t('change-level-to')}>
               <option value="" style={{ display: 'none' }} />
-              {Object.values(KYCLevelType).map((item, index) => (
+              {USER_LEVEL.map(({ label, value }, index) => (
                 <option
                   tabIndex={index}
                   style={{
                     cursor: 'pointer',
                   }}
-                  key={`kyc level select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
+                  disabled={value === userLevel}
+                  value={value}
+                  key={`kyc level select - ${index}`}
                 >
-                  {t(`kyc-level.${item.toLowerCase()}`)}
+                  {t(label)}
                 </option>
               ))}
             </Field.Select>

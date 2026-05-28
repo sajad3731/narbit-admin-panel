@@ -18,7 +18,6 @@ export const USER_LEVEL: {
   value: KYCLevelType;
   label: string;
 }[] = [
-  { value: 'ZEROTH', label: 'kyc-level.zeroth' },
   { value: 'BASIC', label: 'kyc-level.basic' },
   { value: 'ONE', label: 'kyc-level.one' },
   { value: 'TWO', label: 'kyc-level.two' },

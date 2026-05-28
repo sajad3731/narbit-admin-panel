@@ -4,8 +4,8 @@ import type {
   MappedSearchBankAccountsInput,
 } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
-import { type FC, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
+import { type FC, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -47,7 +47,9 @@ export const BankAccounts: FC = () => {
 
   const { user: admin } = useAuthContext();
 
-  const table = useTable();
+  const table = useTable({
+    defaultRowsPerPage: 10,
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
@@ -62,19 +64,25 @@ export const BankAccounts: FC = () => {
     bankAccountsSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchBankAccounts(
-    cleanEmptyParams({
-      ...table,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      userId,
-      bankType: bank,
-    }),
-    {
-      query: {
-        enabled: Boolean(userId),
-      },
-    }
+  const rawParams = useMemo(
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+        userId,
+        bankType: bank,
+      }) as MappedSearchBankAccountsInput,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [table.page, table.rowsPerPage, bank, detectedSearch?.key, detectedSearch?.value]
   );
+
+  const params: MappedSearchBankAccountsInput = useMemo(
+    () => cleanEmptyParams(rawParams),
+    [rawParams]
+  );
+
+  const { data, isFetching, isPending } = useSearchBankAccounts(params);
   const rows = data?.rows ?? [];
   const isLoading = isPending || isFetching;
 

@@ -43,7 +43,11 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const { t } = useTranslate('common');
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const { control } = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),

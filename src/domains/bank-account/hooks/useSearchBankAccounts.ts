@@ -33,6 +33,7 @@ export const useSearchBankAccounts = (
           ...data,
           rows: items?.map(mapSearchBankAccounts) ?? [],
         }),
+        enabled: Boolean(params?.userId),
       },
     }
   );
