@@ -1,16 +1,15 @@
 import type { FC } from 'react';
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { USER_LEVEL } from 'src/constants/selects';
+import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field } from 'src/components/hook-form';
 
-import { getFormSchema, defaultValues, type FormValues } from './schema';
+import { type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -21,53 +20,52 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
 
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
-    defaultValues,
-  });
+  const { data: currencies, isFetching } = useCurrencies();
 
-  const { handleSubmit } = methods;
+  const { control } = useFormContext<FormValues>();
 
-  const onSubmit = (data: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
+  const marketsValue = useWatch({ control, name: 'markets' });
 
   return (
-    <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
-      <Grid
-        container
-        justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-        p={2}
-        gap={2}
-      >
-        {/* -------- Search -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-          <Field.Text name="search" label={t('search')} />
-        </Grid>
+    <Grid
+      container
+      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
+      p={2}
+      gap={2}
+    >
+      {/* -------- Search -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+        <Field.Text name="search" label={t('search')} />
+      </Grid>
 
-        {/* -------- All Markets -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-          <Field.Select name="all-markets" label={t('all-markets')} disabled>
-            <option value="" style={{ display: 'none' }} />
-            {USER_LEVEL.map(({ label, value }, index) => (
-              <option tabIndex={index} key={`latest mock select - ${value + index}`} value={value}>
-                {t(label)}
+      {/* -------- Markets -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+        <Field.Select name="markets" label={t('all-markets')} disabled={isFetching}>
+          <option value="" style={{ display: 'none' }} />
+          {currencies &&
+            Object.values(currencies).map(({ code, persian_name }, index) => (
+              <option
+                tabIndex={index}
+                style={{ cursor: 'pointer' }}
+                disabled={marketsValue === code}
+                key={`latest mock select - ${code + index}`}
+                value={code}
+              >
+                {persian_name}
               </option>
             ))}
-          </Field.Select>
-        </Grid>
-        {/* -------- Date -------- */}
-        <Grid size={{ xs: 12, sm: 4, md: 3 }} className="ss02">
-          <Field.DatePicker
-            name="date"
-            label={t('date')}
-            // format="YYYY/MM/DD"
-            format="yyyy/MM/dd" // یا "yyyy-MM-dd" یا هر فرمت دلخواه
-            disableFuture
-            closeOnSelect
-          />
-        </Grid>
+        </Field.Select>
       </Grid>
-    </Form>
+      {/* -------- Date -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 3 }} className="ss02">
+        <Field.DatePicker
+          name="date"
+          label={t('date')}
+          format="yyyy/MM/dd"
+          disableFuture
+          closeOnSelect
+        />
+      </Grid>
+    </Grid>
   );
 };

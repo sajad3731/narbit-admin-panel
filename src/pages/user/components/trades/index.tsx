@@ -20,6 +20,7 @@ import { useTranslate } from 'src/locales';
 import { tradesSearchConfig } from 'src/configs/search-configs';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
 
+import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
   useTable,
@@ -49,13 +50,15 @@ export const Trades: FC<TradesProps> = ({ id }) => {
     defaultRowsPerPage: 10,
   });
 
-  const { control } = useForm<FormValues>({
+  const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const search = useWatch({ control, name: 'search' });
-  const debouncedSearch = useDebounce(search, 500);
+  const search = useWatch({ control: methods.control, name: 'search' });
+  const markets = useWatch({ control: methods.control, name: 'markets' });
+
+  const debouncedSearch = useDebounce(search || '', 500);
 
   const detectedSearch = useSearchDetector<keyof MappedUserOtcTradesInput>(
     debouncedSearch,
@@ -70,6 +73,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
         order: table.order,
         orderBy: table.orderBy,
         id,
+        baseCurrency: markets,
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedUserOtcTradesInput,
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,6 +84,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
       table.orderBy,
       detectedSearch?.key,
       detectedSearch?.value,
+      markets,
       id,
     ]
   );
@@ -108,7 +113,9 @@ export const Trades: FC<TradesProps> = ({ id }) => {
         // TODO: need to apply "ss02" class dynamically due to cover font family changes
         className="ss02"
       >
-        <SearchForm />
+        <Form methods={methods}>
+          <SearchForm />
+        </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
             <TableHeadCustom

@@ -49,6 +49,7 @@ export const mapTradesInput = (
   is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
+  base_currency: input.baseCurrency,
 });
 
 //-------------------------------------------------------------------------

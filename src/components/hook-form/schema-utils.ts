@@ -173,9 +173,13 @@ export function getSchemaUtils(t: TranslateFn) {
      * String (must be more than 3 characters)
      */
     string: (props?: { error?: SchemaErrorMessages }) =>
-      z.string().min(3, { error: props?.error?.invalid ?? t('min-3-chars') }),
+      z
+        .string()
+        .min(1, { error: props?.error?.invalid ?? t('required-field') })
+        .min(3, { error: props?.error?.invalid ?? t('min-3-chars') }),
   };
 }
+//
 
 // ----------------------------------------------------------------------
 
