@@ -43,7 +43,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           verificationState === 'REJECTED' ? (
             <Chip
               color="error"
-              label={`${t('kyc-assess-type.REJECTED')}: ${t(`assess-rejection.${rejectReason}`)}`}
+              label={`${t('kyc-assess-type.REJECTED')}: ${rejectReason ? t(`assess-rejection.${rejectReason}`) : '-'}`}
             />
           ) : (
             <TChip {...KycAccessStatusChipMapper[verificationState]} />

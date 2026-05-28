@@ -101,7 +101,7 @@ export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearch
   receiptFileId: deposit.receipt_file_uuid,
   receiptFileUrl: deposit.receipt_file_url,
   amount: rialToToman(deposit.amount),
-  serviceFee: deposit.service_fee,
+  serviceFee: rialToToman(deposit.service_fee),
   paymentServiceFee: deposit.payment_service_fee,
   bankTransactionId: deposit.bank_transaction_id,
   paymentServiceTransactionId: deposit.payment_service_transaction_id,

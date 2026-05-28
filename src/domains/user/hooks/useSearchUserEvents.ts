@@ -12,21 +12,21 @@ export type OriginalQueryOptions = Parameters<
 >;
 
 export const useSearchUserEvents = (
-  id: OriginalQueryOptions[0],
+  id?: OriginalQueryOptions[0],
   params?: MappedSearchUserEventsInput,
   options?: OriginalQueryOptions[2]
 ) =>
   useSearchUserEventsApiV1AdminUsersUserUuidEventsGet(
-    id,
+    id || '',
     params ? mapSearchUserEventsInput(params) : undefined,
     {
       query: {
-        queryKey: ['users', 'event', id],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
           rows: items?.map(mapSearchUserEvents) ?? [],
         }),
+        enabled: Boolean(id),
       },
     }
   );

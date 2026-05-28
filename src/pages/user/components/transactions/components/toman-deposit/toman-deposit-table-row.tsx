@@ -4,7 +4,7 @@ import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-d
 import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fNumber } from 'src/utils/format-number';
+import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
@@ -50,12 +50,16 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* amount */}
       <TableCell align="left">
-        <Typography variant="body2">{fNumber(row.amount)}</Typography>
+        <Typography variant="body2">
+          {fThousandSeparator(row.amount)} {t('toman')}
+        </Typography>
       </TableCell>
 
       {/* fee */}
       <TableCell align="left">
-        <Typography variant="body2">{row.serviceFee === '0E-18' ? 0 : row.serviceFee}</Typography>
+        <Typography variant="body2">
+          {fThousandSeparator(row.serviceFee)} {t('toman')}
+        </Typography>
       </TableCell>
 
       {/* source-account */}
