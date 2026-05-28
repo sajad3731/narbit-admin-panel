@@ -89,10 +89,7 @@ const User: FC = () => {
   return (
     <>
       <CustomBreadcrumbs
-        links={[
-          { name: t('users'), href: paths.users.root },
-          { name: user?.fullName || t('unknown') },
-        ]}
+        links={[{ name: t('users'), href: paths.users.root }, { name: user?.fullName || '-' }]}
         sx={{ mb: 3 }}
       />
       <Stack direction="column" width="100%" rowGap={3}>

@@ -167,7 +167,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
                 label={documentsStatusMapper[nationalCardStatus].label}
               />
             ) : (
-              <Chip variant="soft" color="default" label={t('unknown')} />
+              '-'
             )}
           </TableCell>
           {/* تصویر تعهدنامه */}
@@ -179,7 +179,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
                 label={documentsStatusMapper[commitmentStatus].label}
               />
             ) : (
-              <Chip variant="soft" color="default" label={t('unknown')} />
+              '-'
             )}
           </TableCell>
           {/* عملیات */}

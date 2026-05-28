@@ -69,7 +69,7 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">

@@ -45,10 +45,10 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
             <img src={row.currencyData?.logo} style={{ width: '100%', height: '100%' }} />
           </Box>
           <Typography variant="body2" noWrap>
-            {row.currencyData?.name || t('unknown')}
+            {row.currencyData?.name || '-'}
           </Typography>
           <Typography variant="body2" noWrap>
-            {row.currencyData?.code || t('unknown')}
+            {row.currencyData?.code || '-'}
           </Typography>
         </Stack>
       </TableCell>

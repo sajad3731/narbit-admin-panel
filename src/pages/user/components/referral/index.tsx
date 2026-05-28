@@ -39,7 +39,7 @@ export const Referral: FC<ReferralProps> = ({ id }) => {
             <Stack direction="column" columnGap={0.5} alignItems={{ xs: 'center', sm: 'start' }}>
               <Typography variant="caption">{t('total-reward-received')}</Typography>
               <Typography variant="subtitle1">
-                {data?.total ? `${fThousandSeparator(data?.total)} ${t('toman')}` : t('unknown')}
+                {data?.total ? `${fThousandSeparator(data?.total)} ${t('toman')}` : '-'}
               </Typography>
             </Stack>
             <Stack direction="column" columnGap={0.5} alignItems={{ xs: 'center', sm: 'start' }}>

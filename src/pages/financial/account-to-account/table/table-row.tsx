@@ -127,12 +127,12 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
             </CopyableText>
           </Tooltip>
         ) : (
-          t('unknown')
+          '-'
         )}
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left" sx={{ direction: 'rtl' }}>
@@ -161,7 +161,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
             </CopyableText>
           </Tooltip>
         ) : (
-          t('unknown')
+          '-'
         )}
       </TableCell>
       {/* creation-date */}

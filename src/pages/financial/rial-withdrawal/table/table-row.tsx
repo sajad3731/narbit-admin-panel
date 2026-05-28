@@ -63,7 +63,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
