@@ -1,11 +1,13 @@
 import type { FC } from 'react';
 import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accounts.mapper';
 
-import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
+import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
+
+import { ShowCurrencyWithLogo } from 'src/components/show-currency-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -40,17 +42,11 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* رمزارز */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img src={row.currencyData?.logo} style={{ width: '100%', height: '100%' }} />
-          </Box>
-          <Typography variant="body2" noWrap>
-            {row.currencyData?.name || '-'}
-          </Typography>
-          <Typography variant="body2" noWrap>
-            {row.currencyData?.code || '-'}
-          </Typography>
-        </Stack>
+        <ShowCurrencyWithLogo
+          url={row.currencyData?.logo}
+          code={row.currencyData?.code}
+          name={row.currencyData?.name}
+        />
       </TableCell>
 
       {/* دارایی کل */}

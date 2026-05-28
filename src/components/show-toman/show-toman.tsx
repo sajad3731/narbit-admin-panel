@@ -10,9 +10,10 @@ import { useTranslate } from 'src/locales';
 export const ShowToman: FC<ShowTomanProps> = ({ value, stackProps }) => {
   const { t } = useTranslate('common');
 
+  if (!value) return <Typography variant="body2">-</Typography>;
   return (
-    <Stack direction="row" gap={2} alignItems="center" justifyContent="center" {...stackProps}>
-      <Typography variant="body2">{value ? fThousandSeparator(value) : '-'}</Typography>
+    <Stack direction="row" gap={0.8} alignItems="center" justifyContent="center" {...stackProps}>
+      <Typography variant="body2">{fThousandSeparator(value)}</Typography>
       <Typography variant="body2">{t('toman')}</Typography>
     </Stack>
   );

@@ -4,9 +4,11 @@ import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-d
 import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
+
+import { ShowToman } from 'src/components/show-toman';
+import { ShowCurrencyWithLogo } from 'src/components/show-currency-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +37,11 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.bank_type_meta.persian_name}</Typography>
+        <ShowCurrencyWithLogo
+          url={row.userBankAccount.bank_type_meta?.logo_url}
+          name={row.userBankAccount.bank_type_meta?.persian_name}
+          maxSize={100}
+        />
       </TableCell>
 
       {/* registration-type */}
@@ -50,16 +56,12 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* amount */}
       <TableCell align="left">
-        <Typography variant="body2">
-          {fThousandSeparator(row.amount)} {t('toman')}
-        </Typography>
+        <ShowToman value={row.amount} />
       </TableCell>
 
       {/* fee */}
       <TableCell align="left">
-        <Typography variant="body2">
-          {fThousandSeparator(row.serviceFee)} {t('toman')}
-        </Typography>
+        <ShowToman value={row.serviceFee} />
       </TableCell>
 
       {/* source-account */}

@@ -99,7 +99,7 @@ export const mapSearchWithdrawals = (
   userBankAccount: Withdrawal.user_bank_account,
   platformBankAccountConfigId: Withdrawal.platform_bank_account_config_uuid,
   amount: rialToToman(Withdrawal.amount),
-  serviceFee: Withdrawal.service_fee,
+  serviceFee: rialToToman(Withdrawal.service_fee),
   paymentServiceFee: Withdrawal.payment_service_fee,
   bankTransactionId: Withdrawal.bank_transaction_id,
   paymentServiceTransactionId: Withdrawal.payment_service_transaction_id,

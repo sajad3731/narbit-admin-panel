@@ -4,11 +4,12 @@ import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/sea
 import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fThousandSeparator } from 'src/utils/format-number';
 
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
+import { ShowToman } from 'src/components/show-toman';
 import { TChip } from 'src/components/translated-chip';
+import { ShowCurrencyWithLogo } from 'src/components/show-currency-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -34,7 +35,11 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* bank */}
     <TableCell align="left">
-      <Typography variant="body2">{row.userBankAccount.bank_type_meta.persian_name}</Typography>
+      <ShowCurrencyWithLogo
+        url={row.userBankAccount.bank_type_meta?.logo_url}
+        name={row.userBankAccount.bank_type_meta?.persian_name}
+        maxSize={100}
+      />
     </TableCell>
 
     {/* registration-date*/}
@@ -49,12 +54,12 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* amount */}
     <TableCell align="left">
-      <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
+      <ShowToman value={row.amount} />
     </TableCell>
 
     {/* fee */}
     <TableCell align="left">
-      <Typography variant="body2">{fThousandSeparator(row.serviceFee)}</Typography>
+      <ShowToman value={row.serviceFee} />
     </TableCell>
 
     {/* sheba */}
