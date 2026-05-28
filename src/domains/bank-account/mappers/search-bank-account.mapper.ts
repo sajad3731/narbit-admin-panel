@@ -16,7 +16,7 @@ export interface MappedSearchBankAccountsInput {
   sheba?: string | null;
   cardNumber?: string | null;
   accountNumber?: string | null;
-  bankType?: string | null;
+  bank?: string | null;
   includeDeleted?: boolean;
 }
 
@@ -25,7 +25,7 @@ export const mapSearchBankAccountsInput = (
 ): SearchBankAccountsApiV1AdminBankAccountsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  bank_type: input.bankType,
+  bank_type: input.bank,
   user_uuid: input.userId,
   sheba_number: input.sheba,
   card_number: input.cardNumber,

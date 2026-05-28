@@ -1,4 +1,7 @@
 import type { FC } from 'react';
+import type { FormValues } from './schema';
+
+import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid } from '@mui/material';
 
@@ -20,6 +23,10 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
 
   const { data, isFetching } = useBankAccountsConfigs();
 
+  const { control } = useFormContext<FormValues>();
+
+  const bankValue = useWatch({ control, name: 'bank' });
+
   return (
     <Grid
       container
@@ -35,14 +42,15 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
         <Field.Select name="bank" label={t('bank')} disabled={isFetching}>
           <option value="" style={{ display: 'none' }} />
-          {data?.map(({ name, code }, index) => (
+          {data?.map(({ name: label, code: value }, index) => (
             <option
               style={{ cursor: 'pointer' }}
               tabIndex={index}
-              key={`bank accounts configs - ${code + index}`}
-              value={code}
+              disabled={bankValue === value}
+              key={`bank accounts configs - ${value + index}`}
+              value={value}
             >
-              {name}
+              {label}
             </option>
           ))}
         </Field.Select>

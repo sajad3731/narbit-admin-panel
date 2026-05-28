@@ -71,7 +71,7 @@ export const BankAccounts: FC = () => {
         rowsPerPage: table.rowsPerPage,
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
         userId,
-        bankType: bank,
+        bank,
       }) as MappedSearchBankAccountsInput,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table.page, table.rowsPerPage, bank, detectedSearch?.key, detectedSearch?.value]
@@ -82,9 +82,8 @@ export const BankAccounts: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching, isPending } = useSearchBankAccounts(params);
+  const { data, isFetching } = useSearchBankAccounts(params);
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchBankAccounts | ''>[] = [
     { label: t('row') },
@@ -133,7 +132,7 @@ export const BankAccounts: FC = () => {
             />
 
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
