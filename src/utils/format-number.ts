@@ -264,22 +264,52 @@ export function normalizeAndTrimDecimal(
 
 /**
  * جداسازی سه‌رقمی اعداد (هزارگان)
+ * - پیش‌فرض: اعشار معنادار حفظ می‌شود و اعشار بی‌معنا حذف می‌شود (با normalizeAndTrimDecimal)
+ * - در صورت تعیین decimals: خروجی دقیقاً همان تعداد رقم اعشار را خواهد داشت
+ *
  * @param inputValue - عدد یا رشته ورودی
- * @param decimals - تعداد ارقام اعشار (پیش‌فرض: 0)
+ * @param decimals - اگر تعیین شود، تعداد اعشار خروجی دقیقاً همین مقدار است؛ اگر undefined باشد، اعشار معنی‌دار حفظ می‌شود
  * @param separator - جداکننده هزارگان (پیش‌فرض: ',')
  * @returns رشته فرمت‌شده یا null
  */
 export const fThousandSeparator = (
   inputValue: number | string | null | undefined,
-  decimals: number = 0,
+  decimals?: number,
   separator: string = ','
 ): string | null => {
-  const num = processInput(inputValue);
-  if (num === null) return null;
+  if (inputValue == null) return null;
 
-  const fixed = num.toFixed(decimals);
-  const [integer, fractional] = fixed.split('.');
+  // 1) یک رشته نرمال و قابل پردازش بگیر (بدون کاما، با ارقام لاتین، ...)
+  const raw = toRawDecimalString(inputValue, { returnNullOnEmpty: true });
+  if (raw == null) return null;
+
+  // 2) اگر decimals مشخص نشده، فقط trim کن (حذف صفرهای بی‌معنا) اما تعداد اعشار را force نکن
+  const normalized =
+    decimals === undefined
+      ? (normalizeAndTrimDecimal(raw, { mode: 'price', invalidStringFallback: '' }) as string)
+      : raw;
+
+  if (!normalized || normalized.trim() === '') return null;
+
+  // 3) اگر decimals مشخص شده، عددی‌اش کن و toFixed بزن (force)
+  let str: string;
+  if (decimals !== undefined) {
+    const num = Number(normalized);
+    if (!Number.isFinite(num)) return null;
+    str = num.toFixed(decimals);
+  } else {
+    // اگر decimals undefined است، با همان رشته (trim‌شده) کار کن تا اعشار معنادار دست‌نخورده بماند
+    str = normalized;
+  }
+
+  // 4) جدا کردن sign و integer/fraction
+  const m = str.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+  if (!m) return null;
+
+  const sign = m[1] ?? '';
+  const integer = m[2] ?? '0';
+  const fraction = m[3]; // ممکن است undefined باشد
 
   const formattedInteger = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-  return fractional ? `${formattedInteger}.${fractional}` : formattedInteger;
+  return fraction ? `${sign}${formattedInteger}.${fraction}` : `${sign}${formattedInteger}`;
 };

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { ShowTomanProps } from './types';
+import type { ShowCurrencyProps } from './types';
 
 import { Stack, Typography } from '@mui/material';
 
@@ -7,14 +7,15 @@ import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
-export const ShowToman: FC<ShowTomanProps> = ({ value, stackProps }) => {
+export const ShowCurrency: FC<ShowCurrencyProps> = ({ value, currencyType, stackProps }) => {
   const { t } = useTranslate('common');
 
   if (!value) return <Typography variant="body2">-</Typography>;
+
   return (
     <Stack direction="row" gap={0.8} alignItems="center" justifyContent="center" {...stackProps}>
       <Typography variant="body2">{fThousandSeparator(value)}</Typography>
-      <Typography variant="body2">{t('toman')}</Typography>
+      <Typography variant="body2">{currencyType || t('toman')}</Typography>
     </Stack>
   );
 };

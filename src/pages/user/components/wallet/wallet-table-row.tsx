@@ -7,7 +7,8 @@ import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 
-import { ShowCurrencyWithLogo } from 'src/components/show-currency-with-logo';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -42,7 +43,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* رمزارز */}
       <TableCell align="left">
-        <ShowCurrencyWithLogo
+        <ShowWithLogo
           url={row.currencyData?.logo}
           code={row.currencyData?.code}
           name={row.currencyData?.name}
@@ -72,16 +73,12 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* ارزش دارایی به تومان */}
       <TableCell align="left">
-        <Typography variant="body2" dir="rtl">
-          {row.value_in_irr ? `${fThousandSeparator(row.value_in_irr)} ${t('toman')}` : '-'}
-        </Typography>
+        <ShowCurrency value={row.value_in_irr} />
       </TableCell>
 
       {/* ارزش دارایی به تتر */}
       <TableCell align="left">
-        <Typography variant="body2" dir="rtl">
-          {row.valueInUsdt ? `${fThousandSeparator(row.valueInUsdt)} ${t('usdt')}` : '-'}
-        </Typography>
+        <ShowCurrency value={row.value_in_irr} currencyType={t('usdt')} />
       </TableCell>
     </TableRow>
   );

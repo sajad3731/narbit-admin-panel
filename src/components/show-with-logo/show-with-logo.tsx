@@ -1,15 +1,9 @@
 import type { FC } from 'react';
-import type { ShowCurrencyWithLogoProps } from './types';
+import type { ShowWithLogoProps } from './types';
 
 import { Box, Stack, Tooltip, Typography } from '@mui/material';
 
-export const ShowCurrencyWithLogo: FC<ShowCurrencyWithLogoProps> = ({
-  url,
-  name,
-  code,
-  stackProps,
-  maxSize,
-}) => {
+export const ShowWithLogo: FC<ShowWithLogoProps> = ({ url, name, code, stackProps, maxSize }) => {
   const renderLogo = () =>
     url && (
       <Box sx={{ width: 24, height: 24 }}>

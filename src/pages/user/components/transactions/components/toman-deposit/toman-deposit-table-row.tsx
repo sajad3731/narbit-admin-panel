@@ -7,8 +7,8 @@ import { toJalali } from 'src/utils/format-time';
 
 import { useTranslate } from 'src/locales';
 
-import { ShowToman } from 'src/components/show-toman';
-import { ShowCurrencyWithLogo } from 'src/components/show-currency-with-logo';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -37,7 +37,7 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <ShowCurrencyWithLogo
+        <ShowWithLogo
           url={row.userBankAccount.bank_type_meta?.logo_url}
           name={row.userBankAccount.bank_type_meta?.persian_name}
           maxSize={100}
@@ -56,12 +56,12 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* amount */}
       <TableCell align="left">
-        <ShowToman value={row.amount} />
+        <ShowCurrency value={row.amount} />
       </TableCell>
 
       {/* fee */}
       <TableCell align="left">
-        <ShowToman value={row.serviceFee} />
+        <ShowCurrency value={row.serviceFee} />
       </TableCell>
 
       {/* source-account */}
