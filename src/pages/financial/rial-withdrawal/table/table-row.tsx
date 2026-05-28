@@ -1,16 +1,17 @@
 import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Box, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fullNameCreator } from 'src/utils/fullname-creator';
-import { fThousandSeparator } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -47,19 +48,11 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* bank */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img
-              src={row.userBankAccount.bank_type_meta.logo_url}
-              style={{ width: '100%', height: '100%' }}
-            />
-          </Box>
-          <Tooltip title={row.userBankAccount.bank_type_meta.persian_name}>
-            <Typography variant="body2" noWrap maxWidth={120}>
-              {row.userBankAccount.bank_type_meta.persian_name || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
+        <ShowWithLogo
+          url={row.userBankAccount.bank_type_meta.logo_url}
+          name={row.userBankAccount.bank_type_meta.persian_name}
+          maxSize={120}
+        />
       </TableCell>
       {/* status */}
       <TableCell align="left">
@@ -67,7 +60,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
+        <ShowCurrency value={row.amount} currencyType="" />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">

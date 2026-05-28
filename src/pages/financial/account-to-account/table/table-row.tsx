@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Box, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fThousandSeparator } from 'src/utils/format-number';
 import { fullNameCreator } from 'src/utils/fullname-creator';
 
 import { useTranslate } from 'src/locales';
@@ -12,6 +11,8 @@ import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
 import { CopyableText } from 'src/components/copyable-text';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -102,19 +103,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* bank */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img
-              src={row.userBankAccount.bank_type_meta.logo_url}
-              style={{ width: '100%', height: '100%' }}
-            />
-          </Box>
-          <Tooltip title={row.userBankAccount.bank_type_meta.persian_name}>
-            <Typography variant="body2" noWrap maxWidth={120}>
-              {row.userBankAccount.bank_type_meta.persian_name || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
+        <ShowWithLogo
+          name={row.userBankAccount.bank_type_meta.persian_name}
+          url={row.userBankAccount.bank_type_meta.logo_url}
+          maxSize={120}
+        />
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
@@ -136,11 +129,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <Tooltip title={fThousandSeparator(row.amount)}>
-          <Typography variant="body2" noWrap maxWidth={120}>
-            {fThousandSeparator(row.amount)} {t('toman')}
-          </Typography>
-        </Tooltip>
+        <ShowCurrency value={row.amount} />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">
