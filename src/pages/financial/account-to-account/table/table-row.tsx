@@ -135,10 +135,10 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
-      <TableCell align="left" sx={{ direction: 'rtl' }}>
+      <TableCell align="left">
         <Tooltip title={fThousandSeparator(row.amount)}>
-          <Typography variant="body2" noWrap maxWidth={120} textAlign="left">
-            {fThousandSeparator(row.amount)}
+          <Typography variant="body2" noWrap maxWidth={120}>
+            {fThousandSeparator(row.amount)} {t('toman')}
           </Typography>
         </Tooltip>
       </TableCell>

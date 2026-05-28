@@ -4,7 +4,7 @@ import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/sea
 import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fNumber } from 'src/utils/format-number';
+import { fThousandSeparator } from 'src/utils/format-number';
 
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
@@ -49,12 +49,12 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* amount */}
     <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.amount)}</Typography>
+      <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
     </TableCell>
 
     {/* fee */}
     <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.serviceFee)}</Typography>
+      <Typography variant="body2">{fThousandSeparator(row.serviceFee)}</Typography>
     </TableCell>
 
     {/* sheba */}

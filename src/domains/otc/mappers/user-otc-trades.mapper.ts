@@ -9,6 +9,8 @@ import type {
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
 } from 'src/api/generated/api';
 
+import { rialToToman } from 'src/utils/money-api';
+import { normalizeAndTrimDecimal } from 'src/utils/format-number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 //-------------------------------------------------------------------------
@@ -53,28 +55,48 @@ export const mapTradesInput = (
 
 export interface MappedUserOtcTrades {
   id: string;
-  paymentCurrency: string;
+  paymentCurrency?: string;
   paymentAmount: string | null;
-  receivedCurrency: string;
+  receivedCurrency?: string;
   receivedAmount: string | null;
   transactionType: TradeSideType;
   unitPrice: string;
   status: OTCTradeStatusType;
   date: string;
+  isQuoteRial: boolean;
+  isQuoteUsdt: boolean;
 }
 
 export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
   const isBuy = trade.side_type === 'BUY';
 
+  const isQuoteUsdt = trade.quote_currency === 'USDT';
+  const isQuoteRial = trade.quote_currency === 'IRR';
+  // const isBaseRial = trade.base_currency === 'IRR';
+
+  const unitPrice = isQuoteRial
+    ? rialToToman(trade.applied_price)
+    : normalizeAndTrimDecimal(trade.applied_price);
+
+  const quoteCurrencyName = trade.quote_currency_meta?.persian_name;
+  const baseCurrencyName = trade.base_currency_meta?.persian_name;
+
+  const paymentCurrency = isBuy ? quoteCurrencyName : baseCurrencyName;
+  const receivedCurrency = isBuy ? baseCurrencyName : quoteCurrencyName;
+  const paymentAmount = normalizeAndTrimDecimal(isBuy ? trade.input_amount : trade.output_amount);
+  const receivedAmount = normalizeAndTrimDecimal(isBuy ? trade.output_amount : trade.input_amount);
+
   return {
     id: trade.otc_trade_uuid,
-    paymentCurrency: isBuy ? trade.quote_currency : trade.base_currency,
-    paymentAmount: isBuy ? trade.input_amount : trade.output_amount,
-    receivedCurrency: isBuy ? trade.base_currency : trade.quote_currency,
-    receivedAmount: isBuy ? trade.output_amount : trade.input_amount,
+    paymentCurrency,
+    paymentAmount,
+    receivedCurrency,
+    receivedAmount,
     transactionType: trade.side_type,
-    unitPrice: trade.applied_price,
+    unitPrice,
     status: trade.status_type,
     date: trade.created_at,
+    isQuoteRial,
+    isQuoteUsdt,
   };
 };

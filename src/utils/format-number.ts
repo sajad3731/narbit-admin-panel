@@ -218,7 +218,6 @@ export interface NormalizeAndTrimDecimalOptions {
   invalidStringFallback?: string;
 }
 
-// ✅ مهم: این overload ژنریک تایپ را حفظ می‌کند
 export function normalizeAndTrimDecimal<T extends NormalizeInput>(
   value: T,
   opts?: NormalizeAndTrimDecimalOptions

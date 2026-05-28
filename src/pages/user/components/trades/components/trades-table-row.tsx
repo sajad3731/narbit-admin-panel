@@ -6,8 +6,9 @@ import { ChevronLeft } from 'lucide-react';
 import { TableRow, TableCell, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { fNumber } from 'src/utils/format-number';
+import { fThousandSeparator } from 'src/utils/format-number';
 
+import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
@@ -27,56 +28,65 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
   row,
   selected,
   onRowAction,
-}) => (
-  <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
-    {/* row */}
-    <TableCell align="left">
-      <Typography variant="body2">{rowNumber}</Typography>
-    </TableCell>
+}) => {
+  const { t } = useTranslate('common');
 
-    {/* paymentCurrency */}
-    <TableCell align="left">
-      <Typography variant="body2" noWrap>
-        {row.paymentCurrency || '-'}
-      </Typography>
-    </TableCell>
+  return (
+    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+      {/* row */}
+      <TableCell align="left">
+        <Typography variant="body2">{rowNumber}</Typography>
+      </TableCell>
 
-    {/* paymentAmount*/}
-    <TableCell align="left">
-      <Typography variant="body2" dir="ltr">
-        {fNumber(row.paymentAmount)}
-      </Typography>
-    </TableCell>
+      {/* paymentCurrency */}
+      <TableCell align="left">
+        <Typography variant="body2" noWrap>
+          {row.paymentCurrency || '-'}
+        </Typography>
+      </TableCell>
 
-    {/* receivedCurrency */}
-    <TableCell align="left">
-      <Typography variant="body2" dir="ltr">
-        {fNumber(row.receivedCurrency) || '-'}
-      </Typography>
-    </TableCell>
+      {/* paymentAmount*/}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr">
+          {fThousandSeparator(row.paymentAmount)}
+        </Typography>
+      </TableCell>
 
-    {/* receivedAmount */}
-    <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.receivedAmount)}</Typography>
-    </TableCell>
+      {/* receivedCurrency */}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr">
+          {row.receivedCurrency || '-'}
+        </Typography>
+      </TableCell>
 
-    {/* unitPrice */}
-    <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.unitPrice)}</Typography>
-    </TableCell>
+      {/* receivedAmount */}
+      <TableCell align="left">
+        <Typography variant="body2">
+          {row.receivedAmount ? fThousandSeparator(row.receivedAmount) : '-'}
+        </Typography>
+      </TableCell>
 
-    {/* status */}
-    <TableCell align="left">
-      <TChip {...TradeStatusChipMapper[row.status]} />
-    </TableCell>
+      {/* unitPrice */}
+      <TableCell align="left">
+        <Typography variant="body2">
+          {fThousandSeparator(row.unitPrice)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          {row.isQuoteRial ? t('toman') : row.isQuoteUsdt ? t('usdt') : ''}
+        </Typography>
+      </TableCell>
 
-    {/* date */}
-    <TableCell align="left">
-      <Typography variant="body2">{toJalali(row.date)}</Typography>
-    </TableCell>
+      {/* status */}
+      <TableCell align="left">
+        <TChip {...TradeStatusChipMapper[row.status]} />
+      </TableCell>
 
-    <TableCell align="left">
-      <ChevronLeft />
-    </TableCell>
-  </TableRow>
-);
+      {/* date */}
+      <TableCell align="left">
+        <Typography variant="body2">{toJalali(row.date)}</Typography>
+      </TableCell>
+
+      <TableCell align="left">
+        <ChevronLeft />
+      </TableCell>
+    </TableRow>
+  );
+};
