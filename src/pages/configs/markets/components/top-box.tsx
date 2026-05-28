@@ -14,6 +14,7 @@ import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
   baseCurrency?: string;
+  logoUrl?: string;
   quoteCurrency?: string;
   onCancel?: () => void;
   onEdit?: () => void;
@@ -23,6 +24,7 @@ export interface MarketConfigsTopBoxProps {
 export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   mode,
   baseCurrency,
+  logoUrl,
   quoteCurrency,
   onCancel,
   onEdit,
@@ -94,7 +96,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         gap={4}
       >
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
-          {imageRender()}
+          {imageRender(logoUrl)}
           <Typography variant="body1" fontWeight="Bold">
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>

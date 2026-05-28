@@ -130,6 +130,7 @@ const EditMarket: FC = () => {
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox
+              logoUrl={marketConfigs?.baseCurrencyData?.logo_url}
               baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
               quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
               mode={editMode ? 'EDIT' : null}
