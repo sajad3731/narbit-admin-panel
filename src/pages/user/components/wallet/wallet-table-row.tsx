@@ -3,8 +3,6 @@ import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accou
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-
 import { useTranslate } from 'src/locales';
 
 import { ShowCurrency } from 'src/components/show-currency';
@@ -52,23 +50,17 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* دارایی کل */}
       <TableCell align="left">
-        <Typography variant="body2" dir="rtl">
-          {total ? `${fThousandSeparator(total)} ${currencyType}` : '-'}
-        </Typography>
+        <ShowCurrency value={total} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی قابل معامله */}
       <TableCell align="left">
-        <Typography variant="body2" dir="rtl">
-          {row.available ? `${fThousandSeparator(row.available)} ${currencyType}` : '-'}
-        </Typography>
+        <ShowCurrency value={row.available} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی بلوکه شده */}
       <TableCell align="left">
-        <Typography variant="body2" dir="rtl">
-          {row.blocked ? `${fThousandSeparator(row.blocked)} ${currencyType}` : '-'}
-        </Typography>
+        <ShowCurrency value={row.blocked} currencyType={currencyType} />
       </TableCell>
 
       {/* ارزش دارایی به تومان */}
@@ -78,7 +70,7 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* ارزش دارایی به تتر */}
       <TableCell align="left">
-        <ShowCurrency value={row.value_in_irr} currencyType={t('usdt')} />
+        <ShowCurrency value={row.valueInUsdt} currencyType={t('usdt')} />
       </TableCell>
     </TableRow>
   );

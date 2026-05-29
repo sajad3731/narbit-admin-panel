@@ -7,6 +7,7 @@ import type {
 
 import { rialToToman } from 'src/utils/money-api';
 import { tablePageCorrection } from 'src/utils/table-utils';
+import { normalizeAndTrimDecimal } from 'src/utils/format-number';
 
 export interface MappedUserAccountsInput {
   page?: number;
@@ -70,13 +71,13 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       createdByAdmin: account.created_by_admin,
       updatedByAdmin: account.updated_by_admin,
       value_in_irr: rialToToman(account.value_in_irr),
-      valueInUsdt: account.value_in_usdt,
+      valueInUsdt: normalizeAndTrimDecimal(account.value_in_usdt),
       currencyData: account.currency_meta
         ? {
             code: account.currency_meta.code,
             enName: account.currency_meta.english_name,
             name: account.currency_meta.persian_name,
-            precision: account.currency_meta.precision,
+            precision: normalizeAndTrimDecimal(account.currency_meta.precision),
             canBeQuoteCurrency: account.currency_meta.can_be_quote_currency,
             logo: account.currency_meta.logo_url,
           }
@@ -88,8 +89,8 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       userId: account.user_uuid,
       currency: account.currency_type,
       accountType: account.account_type,
-      available: account.available,
-      blocked: account.blocked,
+      available: normalizeAndTrimDecimal(account.available),
+      blocked: normalizeAndTrimDecimal(account.blocked),
       version: account.version,
       parentId: account.parent_account_uuid,
       isDeleted: account.is_deleted,
@@ -98,13 +99,13 @@ export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts
       createdByAdmin: account.created_by_admin,
       updatedByAdmin: account.updated_by_admin,
       value_in_irr: rialToToman(account.value_in_irr),
-      valueInUsdt: account.value_in_usdt,
+      valueInUsdt: normalizeAndTrimDecimal(account.value_in_usdt),
       currencyData: account.currency_meta
         ? {
             code: account.currency_meta.code,
             enName: account.currency_meta.english_name,
             name: account.currency_meta.persian_name,
-            precision: account.currency_meta.precision,
+            precision: normalizeAndTrimDecimal(account.currency_meta.precision),
             canBeQuoteCurrency: account.currency_meta.can_be_quote_currency,
             logo: account.currency_meta.logo_url,
           }

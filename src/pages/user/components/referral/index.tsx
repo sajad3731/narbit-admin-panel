@@ -2,8 +2,6 @@ import type { FC } from 'react';
 
 import { Grid, Paper, Stack, Skeleton, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-
 import { useTranslate } from 'src/locales';
 import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';
 
@@ -38,9 +36,7 @@ export const Referral: FC<ReferralProps> = ({ id }) => {
             </Stack>
             <Stack direction="column" columnGap={0.5} alignItems={{ xs: 'center', sm: 'start' }}>
               <Typography variant="caption">{t('total-reward-received')}</Typography>
-              <Typography variant="subtitle1">
-                {data?.total ? `${fThousandSeparator(data?.total)} ${t('toman')}` : '-'}
-              </Typography>
+              <Typography variant="subtitle1">{t('unknown')}</Typography>
             </Stack>
             <Stack direction="column" columnGap={0.5} alignItems={{ xs: 'center', sm: 'start' }}>
               <Typography variant="caption">{t('referral-level')}</Typography>
