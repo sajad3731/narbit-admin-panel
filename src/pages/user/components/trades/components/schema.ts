@@ -9,7 +9,11 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     search: schemaUtils.string().optional(),
-    markets: schemaUtils.string().optional(),
+    markets: z
+      .object({ code: z.string(), persian_name: z.string() })
+      .optional()
+      .nullable()
+      .default(null),
   });
 };
 
@@ -17,5 +21,5 @@ export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues = {
   search: '',
-  markets: '',
+  markets: null as any,
 };

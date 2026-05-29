@@ -1,14 +1,14 @@
-import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedUserOtcTrades,
   MappedUserOtcTradesInput,
 } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { FormValues } from './components/schema';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useDebounce } from 'minimal-shared/hooks';
+import { type FC, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
@@ -16,24 +16,24 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
-import { useTranslate } from 'src/locales';
 import { tradesSearchConfig } from 'src/configs/search-configs';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { defaultValues, getFormSchema } from './components/schema';
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
-import { getFormSchema, defaultValues } from './components/schema';
 
 interface TradesProps {
   id?: string;
@@ -51,7 +51,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
   });
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
+    resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
   });
 

@@ -1,15 +1,11 @@
 import type { FC } from 'react';
 
-import { useWatch, useFormContext } from 'react-hook-form';
-
 import { Grid } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
-
-import { type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -21,10 +17,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
 
   const { data: currencies, isFetching } = useCurrencies();
-
-  const { control } = useFormContext<FormValues>();
-
-  const marketsValue = useWatch({ control, name: 'markets' });
 
   return (
     <Grid
@@ -40,21 +32,14 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- Markets -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Select name="markets" label={t('all-markets')} disabled={isFetching}>
-          <option value="" style={{ display: 'none' }} />
-          {currencies &&
-            Object.values(currencies).map(({ code, persian_name }, index) => (
-              <option
-                tabIndex={index}
-                style={{ cursor: 'pointer' }}
-                disabled={marketsValue === code}
-                key={`latest mock select - ${code + index}`}
-                value={code}
-              >
-                {persian_name}
-              </option>
-            ))}
-        </Field.Select>
+        <Field.Autocomplete
+          loading={isFetching}
+          name="markets"
+          label={t('all-markets')}
+          options={Object.values(currencies || {})}
+          getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
+          isOptionEqualToValue={(option, value) => option === value.value}
+        />
       </Grid>
       {/* -------- Date -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }} className="ss02">
