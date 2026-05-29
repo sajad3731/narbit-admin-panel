@@ -418,7 +418,9 @@
   },
   "feature-badges": {
     "NEW": "جدید",
-    "COMING_SOON": "به زودی"
+    "COMING_SOON": "به زودی",
+    "No_BADGE": "بدون تگ",
+    "TESTING": "در حال تست"
   },
   "ui-components": {
     "REGISTER_HEADER": "سربرگ ثبت نام",

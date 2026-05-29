@@ -81,6 +81,8 @@ export const FEATURE_BADGE: {
 }[] = [
   { value: 'NEW', label: 'feature-badges.NEW' },
   { value: 'COMING_SOON', label: 'feature-badges.COMING_SOON' },
+  { value: 'No_BADGE', label: 'feature-badges.No_BADGE' },
+  { value: 'TESTING', label: 'feature-badges.TESTING' },
 ];
 
 export const BANNER_STATUS: {
