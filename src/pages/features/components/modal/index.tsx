@@ -41,7 +41,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
   const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
   const badgeValue = useWatch({ control: methods.control, name: 'badge' });
 
-  const closeForm = () => {
+  const handleCloseDialog = () => {
     if (!props.onClose) return;
     props.onClose({}, 'escapeKeyDown');
     methods.reset();
@@ -65,8 +65,10 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
       enabled: Boolean(props.open && featureId),
     },
   });
-  const { mutate: createFeature, isPending: createFeatureLoading } = useCreateFeature(closeForm);
-  const { mutate: updateFeature, isPending: updateFeatureLoading } = useUpdateFeature(closeForm);
+  const { mutate: createFeature, isPending: createFeatureLoading } =
+    useCreateFeature(handleCloseDialog);
+  const { mutate: updateFeature, isPending: updateFeatureLoading } =
+    useUpdateFeature(handleCloseDialog);
 
   // =============================== FILL OLD DATE (UPDATE MODE) =============================== //
   const formIdentifier = useWatch({ control: methods.control, name: 'identifier' });
@@ -139,7 +141,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
         </DialogContent>
         <DialogActions>
           <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
-            <Button type="button" variant="outlined" onClick={closeForm}>
+            <Button type="button" variant="outlined" onClick={handleCloseDialog}>
               {t('cancel')}
             </Button>
             <Button

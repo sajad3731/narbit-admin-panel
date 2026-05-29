@@ -4,7 +4,7 @@ import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-f
 
 import { SquarePen } from 'lucide-react';
 
-import { Chip, Stack, Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
+import { Chip, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -31,7 +31,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
 
   const displayTypeMapper: Record<FeatureDisplayType, any> = {
     DISABLE: <Chip label={t(`feature-display-types.DISABLE`)} color="error" />,
-    HIDDEN: <Chip label={t(`feature-display-types.HIDDEN`)} color="black" />,
+    HIDDEN: <Chip label={t(`feature-display-types.HIDDEN`)} color="default" />,
     SHOW: <Chip label={t(`feature-display-types.SHOW`)} color="success" />,
   };
 
@@ -65,7 +65,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       {/* تگ پیشفرض */}
       <TableCell align="center">
         {row.badge && (
-          <Chip label={t(`feature-badges.${row.badge}`)} color="black" variant="soft" />
+          <Chip label={t(`feature-badges.${row.badge}`)} color="default" variant="soft" />
         )}
       </TableCell>
       {/* والد */}
