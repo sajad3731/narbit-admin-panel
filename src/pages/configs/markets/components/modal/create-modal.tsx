@@ -76,13 +76,13 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   // =============== CHECK EXIST DUPLICATE =============== //
   useEffect(() => {
-    if (!baseCurrencyValue || !quoteCurrencyValue || !marketConfigs) return;
+    if (!baseCurrencyValue || !quoteCurrencyValue || !marketConfigs || !canCreateNewConfig) return;
     if (marketConfigs.total > 0) {
       setCanCreateNewConfig(false);
     } else {
       setCanCreateNewConfig(true);
     }
-  }, [baseCurrencyValue, marketConfigs, quoteCurrencyValue]);
+  }, [baseCurrencyValue, marketConfigs, quoteCurrencyValue, canCreateNewConfig]);
 
   // =============== SET STRATEGY VALUE =============== //
   useEffect(() => {

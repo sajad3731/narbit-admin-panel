@@ -5,12 +5,10 @@ export default defineConfig({
     input: 'https://beta-backoffice.devnar.surf/openapi.json',
     output: {
       mode: 'single',
-      target: './src/api/generated/api.ts',
+      target: './generated-api.ts', // خارج از src
       client: 'react-query',
       httpClient: 'axios',
-
       baseUrl: `${process.env.VITE_SERVER_URL || 'https://beta-backoffice.devnar.surf'}`,
-
       override: {
         mutator: {
           path: './src/api/client/axios.ts',

@@ -12,3 +12,16 @@ jsconfig.json
 
 # Auto generated APIs
 src\api\generated\api.ts
+
+# generated files
+api.ts
+**/api.ts
+**/*.gen.ts
+**/*.generated.ts
+**/orval/**
+**/__generated__/**
+
+# build artifacts
+dist
+coverage
+node_modules

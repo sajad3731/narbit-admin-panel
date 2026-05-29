@@ -73,7 +73,7 @@ const Notifications: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching, refetch } = useSearchNotificationConfigs(params);
+  const { data, isFetching } = useSearchNotificationConfigs(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [

@@ -120,7 +120,13 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
-          <Field.Select fullWidth name="reason" label={t('select-reason')} sx={{ mb: 3 }}>
+          <Field.Select
+            fullWidth
+            name="reason"
+            label={t('select-reason')}
+            sx={{ mb: 3 }}
+            disabled={rejectionReasonsLoading}
+          >
             <option value="" style={{ display: 'none' }} />
             {reasonList.map(({ code, persian_label }, index) => (
               <option

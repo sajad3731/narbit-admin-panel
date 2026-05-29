@@ -48,9 +48,7 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           ) : (
             <TChip {...KycAccessStatusChipMapper[verificationState]} />
           )
-        ) : (
-          <></>
-        )}
+        ) : null}
       </Stack>
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
@@ -305,9 +303,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
               </Grid>
             </Paper>
           </Grid>
-        ) : (
-          <></>
-        )}
+        ) : null}
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}

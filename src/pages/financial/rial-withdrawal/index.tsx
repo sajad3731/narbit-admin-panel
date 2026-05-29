@@ -5,7 +5,7 @@ import type {
   MappedSearchWithdrawalsInput,
 } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useMemo } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -38,8 +38,8 @@ import { RialWithdrawalTableRow } from './table/table-row';
 
 export const RialWithdrawal: FC = () => {
   // =============== STATES =============== //
-  const [selectedRow, setSelectedRow] = useState<MappedSearchWithdrawals | null>(null);
-  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  // const [selectedRow, setSelectedRow] = useState<MappedSearchWithdrawals | null>(null);
+  // const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -140,8 +140,8 @@ export const RialWithdrawal: FC = () => {
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     showDetails={() => {
-                      setSelectedRow(row);
-                      setModalType('ACCEPT');
+                      // setSelectedRow(row);
+                      // setModalType('ACCEPT');
                     }}
                   />
                 ))}

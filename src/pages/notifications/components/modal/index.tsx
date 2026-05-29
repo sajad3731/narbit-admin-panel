@@ -388,20 +388,18 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           </Tabs>
 
           {/* Tab Panels */}
-          {dialogProps.open ? (
-            tabs.map((tab) => (
-              <TabPanel
-                key={tab.key}
-                value={tab.key}
-                activeValue={selectedTab}
-                loading={tab.loading || notificationConfigLoading}
-              >
-                {tab.content}
-              </TabPanel>
-            ))
-          ) : (
-            <></>
-          )}
+          {dialogProps.open
+            ? tabs.map((tab) => (
+                <TabPanel
+                  key={tab.key}
+                  value={tab.key}
+                  activeValue={selectedTab}
+                  loading={tab.loading || notificationConfigLoading}
+                >
+                  {tab.content}
+                </TabPanel>
+              ))
+            : null}
         </Stack>
       </DialogContent>
 
