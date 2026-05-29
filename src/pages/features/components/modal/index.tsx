@@ -44,7 +44,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
   const handleCloseDialog = () => {
     if (!props.onClose) return;
     props.onClose({}, 'escapeKeyDown');
-    methods.reset();
+    methods.reset(defaultValues);
   };
 
   // =============================== APIs =============================== //
@@ -103,12 +103,26 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
           <Stack direction="column" rowGap={2}>
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
-            <Field.MultiSelect
-              name="parentIds"
+            <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
+              <option value="parent" style={{ display: 'none' }} />
+              {PARENT_LIST.map(({ label, value }, index) => (
+                <option
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  key={`parent id select - ${value + index}`}
+                  value={value}
+                >
+                  {label}
+                </option>
+              ))}
+            </Field.Select>
+            {/* TODO: need API changes due to accept multi values */}
+            {/* <Field.MultiSelect
+              name="parentId"
               label={t('parent')}
               options={PARENT_LIST}
               disabled={featuresSearchLoading}
-            />
+            /> */}
             <Field.Select name="displayType" label={t('statuses')} required>
               <option value="" style={{ display: 'none' }} />
               {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (

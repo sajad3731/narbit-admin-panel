@@ -36,17 +36,10 @@ export const useCreateFeature = (
       createFeatureApiV1AdminFeaturesPost(mapCreateFeatureInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(mapCreateFeature(data), variables, context);
-      // Invalidate all search queries
       queryClient.invalidateQueries({
         predicate: (query) =>
           query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/features',
       });
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });

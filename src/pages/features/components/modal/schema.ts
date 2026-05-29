@@ -13,7 +13,11 @@ export const formSchema = (t: TranslateFn) => {
     name: z.string().min(3, t('min-3-chars')),
     identifier: z.string().min(3, t('min-3-chars')),
     displayType: schemaUtils.enum(FeatureDisplayType),
-    parentIds: z.array(z.string().nullable().optional()).optional().nullable(),
+    parentId: z
+      .array(z.string().nullable().optional())
+      .optional()
+      .nullable()
+      .or(z.string().optional().nullable()),
     badge: optionalField(schemaUtils.enum(FeatureBadgeType)).optional(),
   });
 };
@@ -24,6 +28,6 @@ export const defaultValues: FormSchema = {
   name: '',
   identifier: '',
   displayType: '' as any,
-  parentIds: [],
+  parentId: '',
   badge: '' as any,
 };
