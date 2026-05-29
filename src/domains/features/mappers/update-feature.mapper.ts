@@ -9,7 +9,7 @@ export interface MappedUpdateFeatureInput {
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  parentId?: string | null;
+  parentIds?: string[];
   badge?: FeatureBadgeType | null;
 }
 
@@ -20,6 +20,7 @@ export const mapUpdateFeatureInput = (
   name: input.name,
   identifier: input.identifier,
   display_type: input.displayType,
-  parent_uuid: input.parentId,
+  // TODO: need attention from backend developers
+  // parent_uuid: input.parentIds,
   badge_type: input.badge,
 });

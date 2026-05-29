@@ -1,29 +1,29 @@
-import { useForm, useWatch } from 'react-hook-form';
-import { useMemo, type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, type FC } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  DialogTitle,
+  Dialog,
   DialogActions,
   DialogContent,
+  DialogTitle,
+  Stack,
   type DialogProps,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
-import { useTranslate } from 'src/locales';
-import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { FEATURE_BADGE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
-import { useUpdateFeature } from 'src/domains/features/hooks/useUpdateFeature';
+import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { useUpdateFeature } from 'src/domains/features/hooks/useUpdateFeature';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
-import { formSchema, defaultValues, type FormSchema } from './schema';
+import { defaultValues, formSchema, type FormSchema } from './schema';
 
 interface CreateFeatureModalProps extends DialogProps {
   featureId?: string | null;
@@ -38,7 +38,6 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
     defaultValues,
   });
 
-  const parentIdValue = useWatch({ control: methods.control, name: 'parentId' });
   const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
   const badgeValue = useWatch({ control: methods.control, name: 'badge' });
 
@@ -102,20 +101,12 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
           <Stack direction="column" rowGap={2}>
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
-            <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
-              <option value="parent" style={{ display: 'none' }} />
-              {PARENT_LIST.map(({ label, value }, index) => (
-                <option
-                  disabled={value === parentIdValue}
-                  tabIndex={index}
-                  style={{ cursor: 'pointer' }}
-                  key={`parent id select - ${value + index}`}
-                  value={value}
-                >
-                  {label}
-                </option>
-              ))}
-            </Field.Select>
+            <Field.MultiSelect
+              name="parentIds"
+              label={t('parent')}
+              options={PARENT_LIST}
+              disabled={featuresSearchLoading}
+            />
             <Field.Select name="displayType" label={t('statuses')} required>
               <option value="" style={{ display: 'none' }} />
               {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (

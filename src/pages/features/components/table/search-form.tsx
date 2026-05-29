@@ -3,12 +3,12 @@ import type { FormValues } from './schema';
 
 import { useFormContext } from 'react-hook-form';
 
-import { Grid, Button } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
+import { FEATURE_BADGE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
-import { FEATURE_BADGE, NOTIFICATION_TYPE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
@@ -35,12 +35,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
       spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
         <Field.Text name="search" label={t('search')} />
       </Grid>
 
       {/* -------- Display Type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
         <Field.MultiSelect
           name="displayTypes"
           label={t('statuses')}
@@ -51,27 +51,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
         />
       </Grid>
 
-      {/* -------- Kinds -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
-        <Field.Select
-          name="kinds"
-          label={t('kinds')}
-          slotProps={{
-            select: { native: true },
-          }}
-          disabled
-        >
-          <option value="" style={{ display: 'none' }} />
-          {NOTIFICATION_TYPE.map((item, index) => (
-            <option key={`notification_configs_display_status_${index}`} value={item.value}>
-              {t(item.label)}
-            </option>
-          ))}
-        </Field.Select>
-      </Grid>
-
       {/* -------- Badge -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
         <Field.MultiSelect
           name="badges"
           label={t('badge')}
@@ -83,7 +64,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Reset Button -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
         <Button
           fullWidth
           variant="contained"
