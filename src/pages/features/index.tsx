@@ -4,36 +4,35 @@ import type {
   MappedSearchFeaturesInput,
 } from 'src/domains/features/mappers/search-features.mapper';
 
-import { type FC, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { CirclePlus } from 'lucide-react';
 import { useDebounce } from 'minimal-shared/hooks';
+import { type FC, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Paper, Stack, Table, Button, TableBody, Typography } from '@mui/material';
+import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { useSearchDetector } from 'src/hooks/use-search-detector';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { featuresSearchConfig } from 'src/configs/search-configs';
-import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { CreateFeatureModal } from './components/modal';
-import { SearchForm } from './components/table/search-form';
 import { FeaturesTableRow } from './components/table/features-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
+import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';
+import { SearchForm } from './components/table/search-form';
 
 // ------------------------------------------------------------ //
 
@@ -68,16 +67,35 @@ const Features: FC = () => {
     featuresSearchConfig
   );
 
-  const { data, isPending, isFetching } = useSearchFeatures(
-    cleanEmptyParams({
-      ...table,
+  const rawParams = useMemo(
+    () =>
+      ({
+        page: table.page,
+        rowsPerPage: table.rowsPerPage,
+        order: table.order,
+        orderBy: table.orderBy,
+        displayTypes,
+        badges,
+        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
+      }) as MappedSearchFeaturesInput,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      table.orderBy,
       displayTypes,
       badges,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    })
+      detectedSearch?.key,
+      detectedSearch?.value,
+    ]
   );
+
+  const params: MappedSearchFeaturesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+
+  const { data, isFetching } = useSearchFeatures(params);
+
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchFeatures>[] = [
     { label: t('row') },
@@ -122,7 +140,7 @@ const Features: FC = () => {
               onSort={() => table.onSort('createdAt')}
             />
             <TableBody>
-              {isLoading ? (
+              {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
