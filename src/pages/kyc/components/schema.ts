@@ -4,15 +4,15 @@ import { z } from 'zod';
 
 import { KYCAssessStatusType } from 'src/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from 'src/components/hook-form';
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
     search: z.string().min(3, t('min-3-chars')).optional(),
-    nationalCardAssessType: schemaUtils.enum(KYCAssessStatusType).optional(),
-    requestStatus: schemaUtils.enum(KYCAssessStatusType).optional(),
+    nationalCardAssessType: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
+    requestStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
   });
 };
 

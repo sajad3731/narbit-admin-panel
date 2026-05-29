@@ -1,17 +1,17 @@
 import type { FC } from 'react';
 
-import { X } from 'lucide-react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
-import { useTranslate } from 'src/locales';
 import { KYC_ACCESS_STATUS } from 'src/constants/selects';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
+import type { FormValues } from '../schema';
 import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
@@ -25,9 +25,11 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const { t } = useTranslate();
 
-  const { reset, watch, setValue } = useFormContext();
+  const { reset, control } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const searchValue = watch('search');
+
+  const nationalCardAssessTypeValue = useWatch({ control, name: 'nationalCardAssessType' });
+  const requestStatusValue = useWatch({ control, name: 'requestStatus' });
 
   return (
     <Grid
@@ -39,41 +41,23 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
+        <Field.Text name="search" label={t('search')} />
       </Grid>
       {allRequests && (
         <>
           {/* -------- National card status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Field.Select
-              name="nationalCardAssessType"
-              label={t('national-card-status')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
+            <Field.Select name="nationalCardAssessType" label={t('national-card-status')}>
               <option value="" style={{ display: 'none' }} />
-              {KYC_ACCESS_STATUS.map((item, index) => (
-                <option key={`kyc_national_card_status_${index}`} value={item.value}>
-                  {t(item.label)}
+              {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
+                <option
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  disabled={nationalCardAssessTypeValue === value}
+                  key={`kyc_national_card_status_${index}`}
+                  value={value}
+                >
+                  {t(label)}
                 </option>
               ))}
             </Field.Select>
@@ -81,17 +65,17 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
 
           {/* -------- Commitment status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Field.Select
-              name="requestStatus"
-              label={t('commitment-status')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
+            <Field.Select name="requestStatus" label={t('commitment-status')}>
               <option value="" style={{ display: 'none' }} />
-              {KYC_ACCESS_STATUS.map((item, index) => (
-                <option key={`kyc_commitment_status_${index}`} value={item.value}>
-                  {t(item.label)}
+              {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
+                <option
+                  tabIndex={index}
+                  style={{ cursor: 'pointer' }}
+                  disabled={requestStatusValue === value}
+                  key={`kyc_commitment_status_${index}`}
+                  value={value}
+                >
+                  {t(label)}
                 </option>
               ))}
             </Field.Select>

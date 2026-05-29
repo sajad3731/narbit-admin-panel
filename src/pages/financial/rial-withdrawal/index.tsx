@@ -1,14 +1,14 @@
-import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedSearchWithdrawals,
   MappedSearchWithdrawalsInput,
 } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { FormValues } from './schema';
 
-import { type FC, useMemo } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useDebounce } from 'minimal-shared/hooks';
+import { type FC, useMemo } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
@@ -16,31 +16,27 @@ import { useSearchDetector } from 'src/hooks/use-search-detector';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
-import { useTranslate } from 'src/locales';
 import { withdrawalsSearchConfig } from 'src/configs/search-configs';
 import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { SearchForm } from './table/search-form';
 import { defaultValues, getFormSchema } from './schema';
+import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';
 
 // ------------------------------------------------------------ //
 
 export const RialWithdrawal: FC = () => {
-  // =============== STATES =============== //
-  // const [selectedRow, setSelectedRow] = useState<MappedSearchWithdrawals | null>(null);
-  // const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
-
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
@@ -96,8 +92,7 @@ export const RialWithdrawal: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching, isPending } = useSearchWithdrawals(params);
-  const isLoading = isFetching || isPending;
+  const { data, isFetching } = useSearchWithdrawals(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchWithdrawals>[] = [
@@ -110,7 +105,6 @@ export const RialWithdrawal: FC = () => {
     { label: t('tracking-code') },
     { label: t('sheba') },
     { label: t('creation-date') },
-    // { label: t('action') },
   ];
 
   return (
@@ -130,7 +124,7 @@ export const RialWithdrawal: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>
@@ -139,10 +133,6 @@ export const RialWithdrawal: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
-                    showDetails={() => {
-                      // setSelectedRow(row);
-                      // setModalType('ACCEPT');
-                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -159,16 +149,6 @@ export const RialWithdrawal: FC = () => {
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
-
-      {/* مدال‌ها */}
-      {/* <OrderDetailsModal
-        open={modalType === 'ACCEPT'}
-        onClose={() => {
-          setModalType(null);
-          setSelectedRow(null);
-        }}
-        data={selectedRow}
-      /> */}
     </>
   );
 };

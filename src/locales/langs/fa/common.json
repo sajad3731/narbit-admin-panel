@@ -453,12 +453,12 @@
     "OPS": "OPS"
   },
   "deposit-statuses": {
-    "PENDING": "در حال پردازش",
+    "PENDING": "در انتظار",
     "SUCCESSFUL": "موفق",
     "FAILED": "ناموفق",
-    "WAITING_FOR_ADMIN_APPROVAL": "در انتظار اقدام",
-    "ADMIN_APPROVED": "تایید شده",
-    "ADMIN_REJECTED": "رد شده"
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر"
   },
   "withdraw-statuses": {
     "INITIATED": "آغاز شده",

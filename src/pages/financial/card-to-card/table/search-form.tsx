@@ -2,15 +2,15 @@ import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
 import { X } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Button, Grid, IconButton, InputAdornment } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
-import { useTranslate } from 'src/locales';
 import { DEPOSIT_STATUS } from 'src/constants/selects';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 

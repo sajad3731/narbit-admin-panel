@@ -1,18 +1,18 @@
-import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
-  DepositType,
-  KYCLevelType,
   CategoryType,
-  NotificationType,
+  DepositType,
   FeatureBadgeType,
   FeatureDisplayType,
-  OTCTradeStatusType,
-  KYCAssessStatusType,
-  OTCMarketStatusType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
+  KYCAssessStatusType,
+  KYCLevelType,
+  NotificationType,
+  OTCMarketStatusType,
+  OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
+import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 export const USER_LEVEL: {
   value: KYCLevelType;
@@ -123,6 +123,7 @@ export const WITHDRAW_STATUS: {
   value: FiatWithdrawStatusType;
   label: string;
 }[] = [
+  { value: 'INITIATED', label: 'withdraw-statuses.INITIATED' },
   { value: 'PENDING', label: 'withdraw-statuses.PENDING' },
   { value: 'SENT', label: 'withdraw-statuses.SENT' },
   { value: 'SUCCESSFUL', label: 'withdraw-statuses.SUCCESSFUL' },

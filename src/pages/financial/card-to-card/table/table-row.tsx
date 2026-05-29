@@ -1,16 +1,15 @@
 import type { FC } from 'react';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
 import { fullNameCreator } from 'src/utils/fullname-creator';
 
-import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
-
-import { TChip } from 'src/components/translated-chip';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from 'src/components/translated-chip';
+import { DepositStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -58,7 +57,7 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
     </TableCell>
     {/* status */}
     <TableCell align="left">
-      {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
+      {row.status ? <TChip {...DepositStatusChipMapper[row.status]} /> : '-'}
     </TableCell>
     {/* deposit-amount */}
     <TableCell align="left">

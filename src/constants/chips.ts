@@ -1,10 +1,11 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
-  OTCTradeStatusType,
-  KYCAssessStatusType,
+  FiatDepositStatusType,
   FiatWithdrawStatusType,
-  UserActivationStatusType,
+  KYCAssessStatusType,
+  OTCTradeStatusType,
   SrcModelsTypesEnumsActivationStatusType,
+  UserActivationStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
@@ -60,6 +61,21 @@ export const FiatWithdrawStatusChipMapper: Record<
   },
   ADMIN_APPROVED: { label: 'withdraw-statuses.ADMIN_APPROVED', color: 'success' },
   ADMIN_REJECTED: { label: 'withdraw-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const DepositStatusChipMapper: Record<
+  FiatDepositStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  PENDING: { label: 'deposit-statuses.PENDING', color: 'warning' },
+  SUCCESSFUL: { label: 'deposit-statuses.SUCCESSFUL', color: 'success' },
+  FAILED: { label: 'deposit-statuses.FAILED', color: 'error' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
