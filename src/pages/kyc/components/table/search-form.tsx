@@ -29,7 +29,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   const nationalCardAssessTypeValue = useWatch({ control, name: 'nationalCardAssessType' });
-  const requestStatusValue = useWatch({ control, name: 'requestStatus' });
+  const commitmentDocumentStatusValue = useWatch({ control, name: 'commitmentDocumentStatus' });
 
   return (
     <Grid
@@ -65,13 +65,13 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
 
           {/* -------- Commitment status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Field.Select name="requestStatus" label={t('commitment-status')}>
+            <Field.Select name="commitmentDocumentStatus" label={t('commitment-status')}>
               <option value="" style={{ display: 'none' }} />
               {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
                 <option
                   tabIndex={index}
                   style={{ cursor: 'pointer' }}
-                  disabled={requestStatusValue === value}
+                  disabled={commitmentDocumentStatusValue === value}
                   key={`kyc_commitment_status_${index}`}
                   value={value}
                 >
@@ -82,40 +82,6 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           </Grid>
         </>
       )}
-
-      {/* -------- Date -------- */}
-      {/* <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
-        <Field.DatePicker
-          name="date"
-          label={t('date')}
-          format="yyyy/MM/dd"
-          disableFuture
-          closeOnSelect
-          slotProps={{
-            field: {
-              clearable: true,
-              onClear: () => setValue('date', '', { shouldDirty: true }),
-            },
-            textField: {
-              InputProps: dateValue
-                ? {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          aria-label={t('clear')}
-                          onClick={() => setValue('date', '', { shouldDirty: true })}
-                        >
-                          <X size={16} />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }
-                : undefined,
-            },
-          }}
-        />
-      </Grid> */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Button
           fullWidth

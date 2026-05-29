@@ -141,6 +141,14 @@ const KYC: FC = () => {
   });
 
   const search = useWatch({ control: methods.control, name: 'search' });
+  const commitmentDocumentStatus = useWatch({
+    control: methods.control,
+    name: 'commitmentDocumentStatus',
+  });
+  const nationalCardAssessType = useWatch({
+    control: methods.control,
+    name: 'nationalCardAssessType',
+  });
   // =============== API CALL =============== //
   const debouncedSearch = useDebounce(search || '', 500);
 
@@ -156,10 +164,20 @@ const KYC: FC = () => {
         rowsPerPage: table.rowsPerPage,
         order: table.order,
         orderBy: 'createdAt',
+        commitmentDocumentStatus,
+        nationalCardAssessType,
         ...API_PARAMS_MAP[selectedTab],
         ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
       }) as MappedSearchKycInput,
-    [table.page, table.rowsPerPage, table.order, selectedTab, detectedSearch]
+    [
+      table.page,
+      table.rowsPerPage,
+      table.order,
+      commitmentDocumentStatus,
+      nationalCardAssessType,
+      selectedTab,
+      detectedSearch,
+    ]
   );
 
   const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);

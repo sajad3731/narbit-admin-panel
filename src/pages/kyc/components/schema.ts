@@ -12,7 +12,7 @@ export const getFormSchema = (t: TranslateFn) => {
   return z.object({
     search: z.string().min(3, t('min-3-chars')).optional(),
     nationalCardAssessType: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
-    requestStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
+    commitmentDocumentStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
   });
 };
 
@@ -21,5 +21,5 @@ export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 export const defaultValues: FormValues = {
   search: '',
   nationalCardAssessType: '' as any,
-  requestStatus: '' as any,
+  commitmentDocumentStatus: '' as any,
 };
