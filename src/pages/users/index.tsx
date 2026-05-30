@@ -58,7 +58,8 @@ const Users: FC = () => {
 
   const search = useWatch({ control: methods.control, name: 'search' });
   const status = useWatch({ control: methods.control, name: 'status' });
-  const createdAtFrom = useWatch({ control: methods.control, name: 'createdAtFrom' });
+  const from = useWatch({ control: methods.control, name: 'from' });
+  const to = useWatch({ control: methods.control, name: 'to' });
   const level = useWatch({ control: methods.control, name: 'level' });
 
   const debouncedSearch = useDebounce(search || '', 500);
@@ -74,8 +75,7 @@ const Users: FC = () => {
       rowsPerPage: table.rowsPerPage,
       order: table.order,
       orderBy: table.orderBy,
-      createdAtFrom,
-      createdAtTo: createdAtFrom,
+      ...(from && to ? { from, to } : {}),
       status,
       level,
       ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
@@ -86,7 +86,8 @@ const Users: FC = () => {
       table.rowsPerPage,
       table.order,
       table.orderBy,
-      createdAtFrom,
+      from,
+      to,
       status,
       level,
       detectedSearch?.key,
@@ -129,10 +130,7 @@ const Users: FC = () => {
           {t('download-table')}
         </Button>
       </Stack>
-      <Paper
-        // TODO: need to apply "ss02" class dynamically due to cover font family changes
-        className="ss02"
-      >
+      <Paper className="ss02">
         <Form methods={methods}>
           <SearchForm />
         </Form>

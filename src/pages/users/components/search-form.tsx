@@ -22,12 +22,11 @@ interface SearchFormProps {}
 // ----------------------------------------------------------------------
 
 export const SearchForm: FC<SearchFormProps> = () => {
-  const { t } = useTranslate();
+  const { t } = useTranslate('common');
 
   const { control, reset, setValue } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const searchValue = useWatch({ control, name: 'search' });
-  const createdAtFrom = useWatch({ control, name: 'createdAtFrom' });
   const statusValue = useWatch({ control, name: 'status' });
   const levelValue = useWatch({ control, name: 'level' });
 
@@ -97,40 +96,16 @@ export const SearchForm: FC<SearchFormProps> = () => {
         </Field.Select>
       </Grid>
 
-      {/* -------- Created At -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }} className="ss02">
-        <Field.DatePicker
-          name="createdAtFrom"
-          label={t('registration-date')}
-          format="yyyy/MM/dd"
-          disableFuture
-          closeOnSelect
-          slotProps={{
-            field: {
-              clearable: true,
-              onClear: () => setValue('createdAtFrom', '', { shouldDirty: true }),
-            },
-            textField: {
-              InputProps: createdAtFrom
-                ? {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          aria-label={t('clear')}
-                          onClick={() => setValue('createdAtFrom', '', { shouldDirty: true })}
-                        >
-                          <X size={16} />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }
-                : undefined,
-            },
-          }}
+      {/* -------- Date -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 3.4 }} className="ss02">
+        <Field.DateRangePicker
+          startName="from"
+          endName="to"
+          startLabel={t('from-date')}
+          endLabel={t('to-date')}
         />
       </Grid>
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 1.4 }}>
         <Button
           fullWidth
           variant="contained"

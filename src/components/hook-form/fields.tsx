@@ -12,6 +12,7 @@ import { RHFSlider } from './rhf-slider';
 import { RHFMultiSwitch, RHFSwitch } from './rhf-switch';
 import { RHFTextField } from './rhf-text-field';
 import { RHFUpload, RHFUploadAvatar, RHFUploadBox } from './rhf-upload';
+import { RHFDateRangePicker } from './rhf-date-range-picker';
 
 // ----------------------------------------------------------------------
 
@@ -36,6 +37,7 @@ export const Field = {
   MultiCheckbox: RHFMultiCheckbox,
   // Pickers
   DatePicker: RHFDatePicker,
+  DateRangePicker: RHFDateRangePicker,
   TimePicker: RHFTimePicker,
   DateTimePicker: RHFDateTimePicker,
 };

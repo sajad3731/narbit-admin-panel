@@ -31,8 +31,8 @@ export interface MappedSearchUsersInput {
   userType?: string[] | null;
   status?: string[] | null;
   level?: string[] | null;
-  createdAtFrom?: string | null;
-  createdAtTo?: string | null;
+  from?: string | null;
+  to?: string | null;
 }
 
 export const mapSearchUsersInput = (
@@ -52,8 +52,8 @@ export const mapSearchUsersInput = (
   user_type: input.userType,
   status_type: input.status,
   kyc_level_type: input.level,
-  created_at_from: input.createdAtFrom,
-  created_at_to: input.createdAtTo,
+  created_at_from: input.from,
+  created_at_to: input.to,
 });
 
 export interface MappedSearchUsers {

@@ -4,5 +4,8 @@
   "select-is-required-": "انتخاب {{fieldName}} الزامی است",
   "minimum": "حداقل {{minimum}} کارکتر وارد کنید",
   "maximum": "حداکثر {{maximum}} کارکتر وارد کنید",
-  "not-valid-": "{{fieldname}} معتبر نیست"
+  "not-valid-": "{{fieldname}} معتبر نیست",
+  "date-start-required": "تاریخ شروع الزامی است",
+  "date-end-required": "تاریخ پایان الزامی است",
+  "date-end-before-start": "تاریخ پایان باید بعد از تاریخ شروع باشد"
 }

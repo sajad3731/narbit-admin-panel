@@ -45,7 +45,7 @@ export function getSchemaUtils(t: TranslateFn) {
 
     /**
      * Date
-     * Apply for date pickers.
+     * Apply for single date pickers.
      */
     date: (props?: { error?: SchemaErrorMessages }) =>
       z.union([z.string(), z.date()]).refine(
@@ -55,6 +55,68 @@ export function getSchemaUtils(t: TranslateFn) {
         },
         { error: props?.error?.invalid ?? t('invalid-date') }
       ),
+
+    /**
+     * Date Range
+     * Apply for RHFDateRangePicker — validates startDate, endDate,
+     * and that end is not before start.
+     *
+     * @example
+     * const schema = z.object({
+     *   ...schemaUtils.dateRange({ startName: 'startDate', endName: 'endDate' }),
+     * }).superRefine(schemaUtils.dateRangeRefine('startDate', 'endDate'));
+     */
+    dateRange: <TStart extends string, TEnd extends string>(
+      startName: TStart, // ← positional, always required, literal is inferred reliably
+      endName: TEnd,
+      props?: {
+        error?: {
+          startRequired?: string;
+          endRequired?: string;
+        };
+      }
+    ) => {
+      const startField = z.custom<dayjs.Dayjs | null>(
+        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+        props?.error?.startRequired ?? t('date-start-required')
+      );
+
+      const endField = z.custom<dayjs.Dayjs | null>(
+        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+        props?.error?.endRequired ?? t('date-end-required')
+      );
+      return {
+        [startName]: startField,
+        [endName]: endField,
+      } as { [K in TStart]: typeof startField } & { [K in TEnd]: typeof endField };
+    },
+
+    /**
+     * Date Range Refine (cross-field)
+     * Use with `.superRefine()` on the parent object schema to validate
+     * that endDate is not before startDate.
+     *
+     * @example
+     * z.object({ ...schemaUtils.dateRange() })
+     *   .superRefine(schemaUtils.dateRangeRefine('startDate', 'endDate'))
+     */
+    dateRangeRefine:
+      (startName: string, endName: string, errorMsg?: string) =>
+      (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
+        const start = data[startName];
+        const end = data[endName];
+
+        const bothValid =
+          dayjs.isDayjs(start) && start.isValid() && dayjs.isDayjs(end) && end.isValid();
+
+        if (bothValid && (start as dayjs.Dayjs).isAfter(end as dayjs.Dayjs)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [endName],
+            message: errorMsg ?? t('date-end-before-start'),
+          });
+        }
+      },
 
     /**
      * Editor
