@@ -1,4 +1,5 @@
 import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
+import type { MappedSearchMarketConfigsInput } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from 'src/domains/features/mappers/search-features.mapper';
 import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
@@ -177,5 +178,8 @@ export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccoun
 
 // ── TRADES ────────────────────────────────────────────────────────────────────
 export const tradesSearchConfig: SearchConfig<keyof MappedUserOtcTradesInput> = {
+  fields: [],
+};
+export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketConfigsInput> = {
   fields: [],
 };

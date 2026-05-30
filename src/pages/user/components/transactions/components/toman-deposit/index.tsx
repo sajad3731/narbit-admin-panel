@@ -4,32 +4,31 @@ import type {
   MappedSearchDepositsInput,
 } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { useMemo, type FC } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
 
-import { useTranslate } from 'src/locales';
 import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
 import { TomanDepositTableRow } from './toman-deposit-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './schema';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
-import { hasActiveFormFilters } from 'src/utils/is-form-filters-empty';
 
 export const TomanDeposit: FC = () => {
   const { t } = useTranslate('common');
@@ -54,13 +53,6 @@ export const TomanDeposit: FC = () => {
     table,
   });
 
-  const values = useWatch({ control: methods.control });
-
-  const hasActiveFilters = useMemo(
-    () => hasActiveFormFilters(values ?? defaultValues, defaultValues),
-    [values]
-  );
-
   const { data, refetch, isFetching } = useSearchDeposits({ userId: id, ...params });
 
   const rows = data?.rows ?? [];
@@ -80,13 +72,7 @@ export const TomanDeposit: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <SearchForm
-          onReset={() => {
-            methods.reset(defaultValues);
-          }}
-          onRefetch={refetch}
-          hasActiveFilters={hasActiveFilters}
-        />
+        <SearchForm onRefetch={refetch} />
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
