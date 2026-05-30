@@ -46,15 +46,15 @@ export const CurrencyType = {
 
 /**
  * Account type enumeration.
-
-Non-negative invariant: TRADE, SAVING, and FEE accounts must have
-`available >= 0` and `blocked >= 0` at all times.
-
-Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
-accounts permitted to hold a negative balance. They represent the platform's
-net obligation to externals (admin credits, fiat deposits, auto-swept bank
-deposits). The non-negative invariant is enforced at the DB level via a
-trigger; see ADR-3.
+ *
+ * Non-negative invariant: TRADE, SAVING, and FEE accounts must have
+ * `available >= 0` and `blocked >= 0` at all times.
+ *
+ * Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
+ * accounts permitted to hold a negative balance. They represent the platform's
+ * net obligation to externals (admin credits, fiat deposits, auto-swept bank
+ * deposits). The non-negative invariant is enforced at the DB level via a
+ * trigger; see ADR-3.
  */
 export type AccountType = typeof AccountType[keyof typeof AccountType];
 
@@ -705,11 +705,11 @@ export interface CreateMarketProvisionRestInputDTOV1 {
 
 /**
  * All notification events the platform produces.
-
-Producers call ``NotificationLogic.create_notification`` with one of these
-values. The active ``NotificationConfig`` row for the type decides which
-channels actually dispatch and what text each channel sends -- both
-admin-controlled at runtime.
+ *
+ * Producers call ``NotificationLogic.create_notification`` with one of these
+ * values. The active ``NotificationConfig`` row for the type decides which
+ * channels actually dispatch and what text each channel sends -- both
+ * admin-controlled at runtime.
  */
 export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
 
@@ -1370,14 +1370,14 @@ export interface InventoryDigestOutputDTOV1 {
 
 /**
  * Per (provider, currency) booked-vs-realized variance over a period.
-
-'Booked' = volume-weighted average unit_price across TRADE_FILL movements
-           (i.e. the price the platform credited internally for that flow).
-'Realized' = volume-weighted average unit_price across REBALANCE_TOPUP and
-             REBALANCE_WITHDRAWAL movements (the actual sourcing cost ops paid).
-If either side has no recorded unit_price, that side is None.
-Variance per unit = booked - realized; positive means the platform booked at a
-higher price than it actually sourced at (favorable).
+ *
+ * 'Booked' = volume-weighted average unit_price across TRADE_FILL movements
+ *            (i.e. the price the platform credited internally for that flow).
+ * 'Realized' = volume-weighted average unit_price across REBALANCE_TOPUP and
+ *              REBALANCE_WITHDRAWAL movements (the actual sourcing cost ops paid).
+ * If either side has no recorded unit_price, that side is None.
+ * Variance per unit = booked - realized; positive means the platform booked at a
+ * higher price than it actually sourced at (favorable).
  */
 export interface InventoryPnlRowOutputDTOV1 {
   provider_name: string;
@@ -1656,10 +1656,10 @@ export interface WebPushConfigDTOV1 {
 
 /**
  * Static, per-type metadata used by producers.
-
-Holds only what's intrinsic to the event itself. Per-channel rendering is
-not here -- those templates live on the channel-config rows and are
-admin-editable.
+ *
+ * Holds only what's intrinsic to the event itself. Per-channel rendering is
+ * not here -- those templates live on the channel-config rows and are
+ * admin-editable.
  */
 export interface NotificationMeta {
   category_type: CategoryType;
@@ -1959,10 +1959,10 @@ export interface PriceProviderOutputDTOV1 {
 
 /**
  * Body for ops topup, withdrawal, or correction.
-
-For topup: amount must be positive.
-For withdrawal: amount must be positive (server records it as a negative signed_amount).
-For correction: amount is the SIGNED delta (positive or negative) and notes is required.
+ *
+ * For topup: amount must be positive.
+ * For withdrawal: amount must be positive (server records it as a negative signed_amount).
+ * For correction: amount is the SIGNED delta (positive or negative) and notes is required.
  */
 export interface RecordInventoryMovementRestInputDTOV1 {
   provider_name: string;
@@ -2343,13 +2343,13 @@ export const SearchUsersSortColumnsType = {
 
 /**
  * Enumeration of sorting order types.
-
-This enum defines the types of sorting orders that can be applied to data,
-such as ascending or descending.
-
-Attributes:
-    ASCENDING (str): Represents sorting in ascending order.
-    DESCENDING (str): Represents sorting in descending order.
+ *
+ * This enum defines the types of sorting orders that can be applied to data,
+ * such as ascending or descending.
+ *
+ * Attributes:
+ *     ASCENDING (str): Represents sorting in ascending order.
+ *     DESCENDING (str): Represents sorting in descending order.
  */
 export type SortOrderType = typeof SortOrderType[keyof typeof SortOrderType];
 
@@ -2369,7 +2369,7 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
 
 /**
  * Returned by the manual sync trigger. In the current backoffice build this surface
-raises NotImplemented and never produces a real payload — kept for forward-compat.
+ * raises NotImplemented and never produces a real payload — kept for forward-compat.
  */
 export interface TriggerSyncOutputDTOV1 {
   rows_inserted: number;
@@ -2584,10 +2584,10 @@ export interface UpdateSMSConfigRestInputDTOV1 {
 
 /**
  * Update DTO for SiteContent — content_key is intentionally absent.
-
-If a client sends ``content_key`` in the body, it must be rejected by the
-logic layer with ``SiteContentKeyImmutableError``. To detect that, the
-service layer inspects the raw request payload.
+ *
+ * If a client sends ``content_key`` in the body, it must be rejected by the
+ * logic layer with ``SiteContentKeyImmutableError``. To detect that, the
+ * service layer inspects the raw request payload.
  */
 export interface UpdateSiteContentRestInputDTOV1 {
   body_html?: string | null;
@@ -24225,7 +24225,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fiatDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fiatDepositUuid !== null && fiatDepositUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet>>>
@@ -24606,7 +24606,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fiatConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fiatConfigUuid !== null && fiatConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet>>>
@@ -24922,7 +24922,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(platformBankAccountConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: platformBankAccountConfigUuid !== null && platformBankAccountConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet>>>
@@ -25303,7 +25303,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(paymentServiceConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: paymentServiceConfigUuid !== null && paymentServiceConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet>>>
@@ -25838,7 +25838,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(identifiedDepositUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: identifiedDepositUuid !== null && identifiedDepositUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGet>>>
@@ -26346,7 +26346,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(appConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: appConfigUuid !== null && appConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppConfigApiV1AdminAppConfigsAppConfigUuidGet>>>
@@ -26726,7 +26726,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(uiComponentConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet>>>
@@ -26953,7 +26953,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(uiComponentConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>>
@@ -27041,6 +27041,7 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
 
       return axiosInstance<UIElementOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27098,38 +27099,39 @@ export const useCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuid
  */
 export const updateUiElementApiV1AdminUiElementsUiElementUuidPut = (
     uiElementUuid: string,
-    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
+    bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
  signal?: AbortSignal
 ) => {
 
       const formData = new FormData();
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.order !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order !== null) {
  formData.append(`order`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.order.toString())
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.device_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type !== null) {
  formData.append(`device_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.device_type);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.color_type !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type !== null) {
  formData.append(`color_type`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.color_type);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.is_active !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active !== null) {
  formData.append(`is_active`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.is_active.toString())
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.title !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title !== null) {
  formData.append(`title`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.title);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.alt_text !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text !== null) {
  formData.append(`alt_text`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.alt_text);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.link !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link !== null) {
  formData.append(`link`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.link);
  }
-if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== null) {
+if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.file !== undefined && bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== null) {
  formData.append(`file`, bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file);
  }
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27138,8 +27140,8 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut.file !== undefined &&
 
 
 export const getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
 
 const mutationKey = ['updateUiElementApiV1AdminUiElementsUiElementUuidPut'];
 const {mutation: mutationOptions} = options ?
@@ -27151,7 +27153,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, {uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, {uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}> = (props) => {
           const {uiElementUuid,data} = props ?? {};
 
           return  updateUiElementApiV1AdminUiElementsUiElementUuidPut(uiElementUuid,data,)
@@ -27165,18 +27167,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>>
-    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationBody = BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut
+    export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationBody = BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut | undefined
     export type UpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503
 
     /**
  * @summary Update Ui Element
  */
 export const useUpdateUiElementApiV1AdminUiElementsUiElementUuidPut = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>,
         TError,
-        {uiElementUuid: string;data: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut},
+        {uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut},
         TContext
       > => {
       return useMutation(getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions(options), queryClient);
@@ -27378,7 +27380,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserApiV1AdminUsersUserUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserApiV1AdminUsersUserUuidGet>>>
@@ -27449,6 +27451,7 @@ if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && 
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27519,6 +27522,7 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27588,6 +27592,7 @@ if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== unde
 
       return axiosInstance<void>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -27680,7 +27685,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserKycApiV1AdminUsersUserUuidKycGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKycApiV1AdminUsersUserUuidKycGet>>>
@@ -28090,7 +28095,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet>>>
@@ -28403,7 +28408,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(featureUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: featureUuid !== null && featureUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFeatureApiV1AdminFeaturesFeatureUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureApiV1AdminFeaturesFeatureUuidGet>>>
@@ -28623,7 +28628,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(featureUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: featureUuid !== null && featureUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet>>>
@@ -28843,7 +28848,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet>>>
@@ -29002,7 +29007,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>>
@@ -29099,7 +29104,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>>
@@ -29354,7 +29359,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type SearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserEventsApiV1AdminUsersUserUuidEventsGet>>>
@@ -29703,7 +29708,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(smsConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: smsConfigUuid !== null && smsConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet>>>
@@ -29925,7 +29930,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(emailConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: emailConfigUuid !== null && emailConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet>>>
@@ -30147,7 +30152,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(webPushConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: webPushConfigUuid !== null && webPushConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet>>>
@@ -30369,7 +30374,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(appPushConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: appPushConfigUuid !== null && appPushConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet>>>
@@ -30591,7 +30596,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(notificationConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: notificationConfigUuid !== null && notificationConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet>>>
@@ -31030,7 +31035,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(priceProviderUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: priceProviderUuid !== null && priceProviderUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet>>>
@@ -31408,7 +31413,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(marketProvisionUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: marketProvisionUuid !== null && marketProvisionUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet>>>
@@ -31724,7 +31729,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcMarketConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcMarketConfigUuid !== null && otcMarketConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet>>>
@@ -32040,7 +32045,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcFeeConfigUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcFeeConfigUuid !== null && otcFeeConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet>>>
@@ -32292,7 +32297,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(otcTradeUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: otcTradeUuid !== null && otcTradeUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet>>>
@@ -33743,7 +33748,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(accountUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: accountUuid !== null && accountUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getAccountApiV1AdminLedgerAccountsAccountUuidGet>>>
@@ -33970,7 +33975,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>>
@@ -34136,7 +34141,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(userUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGet>>>
@@ -34459,7 +34464,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(journalEntryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: journalEntryUuid !== null && journalEntryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet>>>
@@ -34646,7 +34651,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fileUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fileUuid !== null && fileUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type AdminGetFileApiV1AdminFilesFileUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetFileApiV1AdminFilesFileUuidGet>>>
@@ -34728,6 +34733,7 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
 
       return axiosInstance<CreateFileOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/storage/uploads`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -34796,6 +34802,7 @@ if(bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined && bod
 
       return axiosInstance<ContentFileOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
@@ -34982,7 +34989,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(fileUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: fileUuid !== null && fileUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetContentFileApiV1AdminContentFilesFileUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getContentFileApiV1AdminContentFilesFileUuidGet>>>
@@ -35422,7 +35429,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(categoryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet>>>
@@ -35642,7 +35649,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(slug), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet>>>
@@ -35862,7 +35869,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(categoryUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>>
@@ -36146,7 +36153,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(membershipUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: membershipUuid !== null && membershipUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGet>>>
@@ -36462,7 +36469,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(articleUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: articleUuid !== null && articleUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinArticleApiV1AdminContentArticlesArticleUuidGet>>>
@@ -36902,7 +36909,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(faqUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: faqUuid !== null && faqUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinFaqApiV1AdminContentFaqsFaqUuidGet>>>
@@ -37342,7 +37349,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(descriptionUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: descriptionUuid !== null && descriptionUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet>>>
@@ -37562,7 +37569,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(currencyType), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: currencyType !== null && currencyType !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGet>>>
@@ -37875,7 +37882,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(siteContentUuid), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: siteContentUuid !== null && siteContentUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSiteContentApiV1AdminContentSiteSiteContentUuidGet>>>
@@ -38095,7 +38102,7 @@ const {query: queryOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: !!(contentKey), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: contentKey !== null && contentKey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
 export type GetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryResult = NonNullable<Awaited<ReturnType<typeof getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet>>>
