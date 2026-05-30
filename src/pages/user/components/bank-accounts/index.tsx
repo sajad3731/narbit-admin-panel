@@ -4,19 +4,13 @@ import type {
   MappedSearchBankAccountsInput,
 } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
 
-import { PlusCircle } from 'lucide-react';
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Table, Paper, Button, TableBody } from '@mui/material';
+import { Table, Paper, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
-
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { bankAccountsSearchConfig } from 'src/configs/search-configs';
@@ -38,6 +32,7 @@ import { SearchForm } from './table/search-form';
 import { AddBankAccountModal } from './add-account-modal';
 import { BankAccountsTableRow } from './table/bank-accounts-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './table/schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 export const BankAccounts: FC = () => {
   const [openModal, setOpenModal] = useState(false);
@@ -56,33 +51,16 @@ export const BankAccounts: FC = () => {
     defaultValues,
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const bank = useWatch({ control: methods.control, name: 'bank' });
-  const debouncedSearch = useDebounce(search, 500);
-  const detectedSearch = useSearchDetector<keyof MappedSearchBankAccountsInput>(
-    debouncedSearch,
-    bankAccountsSearchConfig
-  );
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchBankAccountsInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['bank'],
+    searchConfig: bankAccountsSearchConfig,
+    table,
+  });
 
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-        userId,
-        bank,
-      }) as MappedSearchBankAccountsInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [table.page, table.rowsPerPage, bank, detectedSearch?.key, detectedSearch?.value]
-  );
-
-  const params: MappedSearchBankAccountsInput = useMemo(
-    () => cleanEmptyParams(rawParams),
-    [rawParams]
-  );
-
-  const { data, isFetching } = useSearchBankAccounts(params);
+  const { data, isFetching } = useSearchBankAccounts({ userId, ...params });
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchBankAccounts | ''>[] = [
@@ -96,29 +74,9 @@ export const BankAccounts: FC = () => {
 
   return (
     <>
-      <Paper
-        // TODO: need to apply "ss02" class dynamically due to cover font family changes
-        className="ss02"
-      >
+      <Paper className="ss02">
         <Form methods={methods}>
-          <SearchForm
-            leftSection={
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent={{ xs: 'center', sm: 'end' }}
-                height="100%"
-              >
-                <Button
-                  startIcon={<PlusCircle size={16} />}
-                  onClick={() => setOpenModal(true)}
-                  variant="text"
-                >
-                  {t('add-account')}
-                </Button>
-              </Stack>
-            }
-          />
+          <SearchForm onCreate={() => setOpenModal(true)} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

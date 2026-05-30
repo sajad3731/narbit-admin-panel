@@ -9,11 +9,13 @@ import { getSchemaUtils } from 'src/components/hook-form';
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
-  return z.object({
-    search: z.string().min(1, t('required-field')).min(3, t('min-3-chars')),
-    network: schemaUtils.enum(KYCLevelType),
-    date: schemaUtils.date(),
-  });
+  return z
+    .object({
+      search: schemaUtils.string(),
+      network: schemaUtils.enum(KYCLevelType),
+    })
+    .extend(schemaUtils.dateRange('from', 'to'))
+    .superRefine(schemaUtils.dateRangeRefine('from', 'to'));
 };
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
@@ -21,5 +23,6 @@ export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 export const defaultValues: FormValues = {
   search: '',
   network: '' as any,
-  date: '',
+  from: null,
+  to: null,
 };

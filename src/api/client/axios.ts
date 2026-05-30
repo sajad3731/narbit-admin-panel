@@ -94,8 +94,11 @@ _axios.interceptors.response.use(
 
     const backendMessage = getBackendMessage();
 
-    // which status codes should prefer backend message?
-    const showBackendMessageFor = new Set([400, 401, 403, 404, 409, 422, 429, 500, 503]);
+    // Status codes that should NOT show a toast (handled by UI)
+    const silentStatusCodes = new Set([404]);
+
+    // Status codes where backend message takes priority
+    const showBackendMessageFor = new Set([400, 401, 403, 409, 422, 429, 500, 503]);
 
     let toastMessage: string;
 
@@ -105,6 +108,9 @@ _axios.interceptors.response.use(
         currentLang === 'en'
           ? 'Network error. Please check your connection.'
           : 'خطای شبکه. اتصال اینترنت را بررسی کنید.';
+    } else if (silentStatusCodes.has(status)) {
+      // ✅ 404 and similar — let the UI handle it, no toast
+      return Promise.reject(error);
     } else if (backendMessage && showBackendMessageFor.has(status)) {
       toastMessage = backendMessage;
     } else {

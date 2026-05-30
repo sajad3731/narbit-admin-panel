@@ -6,13 +6,12 @@ import type {
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CirclePlus } from 'lucide-react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { type FC, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 import { featuresSearchConfig } from 'src/configs/search-configs';
 import { useTranslate } from 'src/locales';
@@ -28,75 +27,47 @@ import {
 } from 'src/components/table';
 
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { CreateFeatureModal } from './components/modal';
 import { FeaturesTableRow } from './components/table/features-table-row';
 import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';
 import { SearchForm } from './components/table/search-form';
 
-// ------------------------------------------------------------ //
+// ─────────────────────────────────────────────────────────────────────────────
 
 const Features: FC = () => {
-  // =============== STATES =============== //
-  const [createModalStatus, setCreateModalStatus] = useState<boolean>(false);
+  // ── State ────────────────────────────────────────────────────────────────
+  const [createModalStatus, setCreateModalStatus] = useState(false);
   const [selectedModal, setSelectedModal] = useState<MappedSearchFeatures | null>(null);
 
-  // =============== HOOKS =============== //
+  // ── Hooks ────────────────────────────────────────────────────────────────
   const { t } = useTranslate('common');
+
   const table = useTable({
     defaultOrderBy: 'createdAt',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
 
-  // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
     mode: 'onSubmit',
   });
 
-  const badges = useWatch({ control: methods.control, name: 'badges' });
-  const displayTypes = useWatch({ control: methods.control, name: 'displayTypes' });
-  const search = useWatch({ control: methods.control, name: 'search' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchFeaturesInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['badges', 'displayTypes'],
+    searchConfig: featuresSearchConfig,
+    table,
+  });
 
-  const debouncedSearch = useDebounce(search!, 1000);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchFeaturesInput>(
-    debouncedSearch,
-    featuresSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        displayTypes,
-        badges,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchFeaturesInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      displayTypes,
-      badges,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchFeaturesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
+  // ── Data ─────────────────────────────────────────────────────────────────
   const { data, isFetching } = useSearchFeatures(params);
-
   const rows = data?.rows ?? [];
 
+  // ── Table head ───────────────────────────────────────────────────────────
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchFeatures>[] = [
     { label: t('row') },
     { label: t('feature-id'), id: 'id' },
@@ -109,21 +80,20 @@ const Features: FC = () => {
     { label: t('action') },
   ];
 
+  // ── Render ───────────────────────────────────────────────────────────────
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        {/* جدول */}
         <Typography variant="h4">{t('features')}</Typography>
         <Button
           variant="outlined"
           startIcon={<CirclePlus strokeWidth={1} size={16} />}
-          onClick={() => {
-            setCreateModalStatus(true);
-          }}
+          onClick={() => setCreateModalStatus(true)}
         >
           {t('create-new-feature')}
         </Button>
       </Stack>
+
       <Paper className="ss02">
         <Form methods={methods}>
           <SearchForm />
@@ -161,14 +131,13 @@ const Features: FC = () => {
 
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={data?.total ?? 0}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
 
-      {/* مدال‌ها */}
       <CreateFeatureModal
         open={Boolean(createModalStatus || selectedModal)}
         onClose={() => {

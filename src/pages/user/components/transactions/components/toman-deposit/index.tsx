@@ -5,15 +5,12 @@ import type {
 } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
 import { useMemo, type FC } from 'react';
-import { RefreshCw } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Table, Button, TableBody } from '@mui/material';
+import { Table, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
@@ -31,6 +28,8 @@ import {
 import { SearchForm } from './search-form';
 import { TomanDepositTableRow } from './toman-deposit-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { hasActiveFormFilters } from 'src/utils/is-form-filters-empty';
 
 export const TomanDeposit: FC = () => {
   const { t } = useTranslate('common');
@@ -48,27 +47,21 @@ export const TomanDeposit: FC = () => {
     defaultValues,
   });
 
-  const depositType = useWatch({ control: methods.control, name: 'depositType' });
-  const from = useWatch({ control: methods.control, name: 'date' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['type', 'from', 'to'],
+    table,
+  });
 
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        userId: id,
-        type: depositType,
-        from,
-        to: from,
-      }) as MappedSearchDepositsInput,
-    [id, table.page, table.rowsPerPage, table.order, table.orderBy, depositType, from]
+  const values = useWatch({ control: methods.control });
+
+  const hasActiveFilters = useMemo(
+    () => hasActiveFormFilters(values ?? defaultValues, defaultValues),
+    [values]
   );
 
-  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, refetch, isFetching } = useSearchDeposits(params);
+  const { data, refetch, isFetching } = useSearchDeposits({ userId: id, ...params });
 
   const rows = data?.rows ?? [];
 
@@ -88,18 +81,11 @@ export const TomanDeposit: FC = () => {
     <>
       <Form methods={methods}>
         <SearchForm
-          leftSection={
-            <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
-              <Button
-                startIcon={<RefreshCw size={16} />}
-                onClick={() => refetch()}
-                variant="contained"
-                size="large"
-              >
-                {t('update')}
-              </Button>
-            </Stack>
-          }
+          onReset={() => {
+            methods.reset(defaultValues);
+          }}
+          onRefetch={refetch}
+          hasActiveFilters={hasActiveFilters}
         />
       </Form>
       <Scrollbar>

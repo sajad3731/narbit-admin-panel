@@ -1,14 +1,9 @@
 import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
-import type {
-  MappedSearchUsers,
-  MappedSearchUsersInput,
-} from 'src/domains/user/mappers/search-users.mapper';
 
 import { Download } from 'lucide-react';
-import { useMemo, type FC } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
@@ -16,12 +11,7 @@ import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/materia
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
 import { useTranslate } from 'src/locales';
-import { usersSearchConfig } from 'src/configs/search-configs';
 import { useSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
 
 import { toast } from 'src/components/snackbar';
@@ -38,6 +28,9 @@ import {
 import { SearchForm } from './components/search-form';
 import { UsersTableRow } from './components/users-table-row';
 import { getFormSchema, defaultValues } from './components/schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { usersSearchConfig } from 'src/configs/search-configs';
+import type { MappedSearchUsersInput } from 'src/domains/user/mappers/search-users.mapper';
 
 const Users: FC = () => {
   const { t } = useTranslate('common');
@@ -56,46 +49,14 @@ const Users: FC = () => {
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const from = useWatch({ control: methods.control, name: 'from' });
-  const to = useWatch({ control: methods.control, name: 'to' });
-  const level = useWatch({ control: methods.control, name: 'level' });
-
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchUsers>(
-    debouncedSearch,
-    usersSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      ...(from && to ? { from, to } : {}),
-      status,
-      level,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      from,
-      to,
-      status,
-      level,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchUsersInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchUsersInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['status', 'from', 'to', 'level'],
+    searchConfig: usersSearchConfig,
+    table,
+  });
 
   const { data, isFetching } = useSearchUsers(params);
 

@@ -6,15 +6,10 @@ import type {
 import type { FormValues } from './components/schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { type FC, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Paper, Table, TableBody } from '@mui/material';
-
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { tradesSearchConfig } from 'src/configs/search-configs';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
@@ -34,6 +29,7 @@ import { defaultValues, getFormSchema } from './components/schema';
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 interface TradesProps {
   id?: string;
@@ -55,43 +51,16 @@ export const Trades: FC<TradesProps> = ({ id }) => {
     defaultValues,
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const markets = useWatch({ control: methods.control, name: 'markets' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedUserOtcTradesInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['baseCurrency', 'from', 'to'],
+    searchConfig: tradesSearchConfig,
+    table,
+  });
 
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedUserOtcTradesInput>(
-    debouncedSearch,
-    tradesSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        id,
-        baseCurrency: markets,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedUserOtcTradesInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      detectedSearch?.key,
-      detectedSearch?.value,
-      markets,
-      id,
-    ]
-  );
-
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useUserOtcTrades(params);
+  const { data, isFetching } = useUserOtcTrades({ id, ...params });
 
   const rows = data?.rows ?? [];
 
@@ -109,12 +78,9 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   return (
     <>
-      <Paper
-        // TODO: need to apply "ss02" class dynamically due to cover font family changes
-        className="ss02"
-      >
+      <Paper className="ss02">
         <Form methods={methods}>
-          <SearchForm />
+          <SearchForm onReset={() => methods.reset(defaultValues)} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

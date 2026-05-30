@@ -4,16 +4,13 @@ import type {
   MappedUserOtcTradesInput,
 } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
-import { useMemo, type FC } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Table, Button, TableBody } from '@mui/material';
+import { Table, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { useTranslate } from 'src/locales';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
@@ -30,6 +27,7 @@ import {
 
 import { SearchForm } from './search-form';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 export const CryptocurrencyWithdrawal: FC = () => {
   const { t } = useTranslate('common');
@@ -43,48 +41,19 @@ export const CryptocurrencyWithdrawal: FC = () => {
   });
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
+    resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
   });
 
-  const network = useWatch({ control: methods.control, name: 'network' });
-  const cryptocurrency = useWatch({ control: methods.control, name: 'cryptocurrency' });
-  const date = useWatch({ control: methods.control, name: 'date' });
-  const status = useWatch({ control: methods.control, name: 'status' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedUserOtcTradesInput, FormValues>({
+    control: methods.control,
+    filterFields: ['network', 'cryptocurrency', 'status', 'from', 'to'],
+    table,
+  });
 
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      id,
-      network,
-      date,
-      cryptocurrency,
-      status,
-    }),
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      id,
-      network,
-      date,
-      cryptocurrency,
-      status,
-    ]
-  );
-
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, refetch, isFetching } = useUserOtcTrades(params);
+  const { data, refetch, isFetching } = useUserOtcTrades({ id, ...params });
   const rows = data?.rows ?? [];
-
-  const onSubmit = (values: FormValues) => {
-    console.log('فرم معتبر است ✅', data);
-  };
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
     { label: t('row') },
@@ -101,21 +70,8 @@ export const CryptocurrencyWithdrawal: FC = () => {
 
   return (
     <>
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
-        <SearchForm
-          leftSection={
-            <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
-              <Button
-                startIcon={<RefreshCw size={16} />}
-                onClick={() => refetch()}
-                variant="contained"
-                size="large"
-              >
-                {t('update')}
-              </Button>
-            </Stack>
-          }
-        />
+      <Form methods={methods}>
+        <SearchForm onRefetch={refetch} />
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

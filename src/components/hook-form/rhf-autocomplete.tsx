@@ -1,17 +1,14 @@
+import { useId } from 'react';
 import type { TextFieldProps } from '@mui/material/TextField';
 import type { AutocompleteProps } from '@mui/material/Autocomplete';
 
 import { Controller, useFormContext } from 'react-hook-form';
-
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
-
-// ----------------------------------------------------------------------
 
 type Multiple = boolean | undefined;
 type DisableClearable = boolean | undefined;
 type FreeSolo = boolean | undefined;
-
 type ExcludedProps = 'renderInput';
 
 export type AutocompleteBaseProps = Omit<
@@ -38,8 +35,10 @@ export function RHFAutocomplete({
   ...other
 }: RHFAutocompleteProps) {
   const { control, setValue } = useFormContext();
-
   const { textField, ...otherSlotProps } = slotProps ?? {};
+
+  // Unique ID per instance — prevents Chrome from linking fields to saved data
+  const uniqueId = useId();
 
   return (
     <Controller
@@ -47,9 +46,14 @@ export function RHFAutocomplete({
       control={control}
       render={({ field, fieldState: { error } }) => (
         <Autocomplete
+          // ✅ Disables MUI's own autocomplete highlight behavior
+          autoComplete={false}
+          // ✅ Disables MUI's built-in browser autoComplete forwarding
+          autoHighlight={false}
           {...field}
-          id={`${name}-rhf-autocomplete`}
-          onChange={(event, newValue) => setValue(name, newValue, { shouldValidate: true })}
+          // ✅ Randomized id prevents browser from recognizing the field
+          id={`rhf-autocomplete-${uniqueId}`}
+          onChange={(_event, newValue) => setValue(name, newValue, { shouldValidate: true })}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -63,7 +67,18 @@ export function RHFAutocomplete({
                 htmlInput: {
                   ...params.inputProps,
                   ...textField?.slotProps?.htmlInput,
-                  autoComplete: 'new-password', // Disable autocomplete and autofill
+
+                  // ✅ Non-standard value — Chrome doesn't recognize it,
+                  // so it won't attempt to autofill
+                  autoComplete: 'one-time-code',
+
+                  // ✅ Prevents Chrome's heuristics from matching
+                  // this input to known field types
+                  'data-form-type': 'other',
+
+                  // ✅ Extra signal for password managers
+                  'data-lpignore': 'true',
+                  'data-1p-ignore': 'true', // 1Password
                 },
               }}
             />

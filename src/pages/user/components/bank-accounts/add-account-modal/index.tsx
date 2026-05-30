@@ -3,7 +3,6 @@ import type { MappedAddBankAccountInput } from 'src/domains/bank-account/mappers
 
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { varAlpha } from 'minimal-shared/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useState, useEffect, useCallback } from 'react';
 
@@ -28,7 +27,6 @@ import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
 
 import { useTranslate } from 'src/locales';
-// import BankLogo from 'src/assets/banks-logo/Eghtesad Novin.svg';
 import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -53,25 +51,8 @@ const RenderTabs: FC<RenderTabsProps> = ({ inputType, handleChangeTab }) => {
       onChange={handleChangeTab}
       fullWidth
       sx={{
-        backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.25),
         borderRadius: 2,
         p: 0.5,
-        '& .MuiToggleButton-root': {
-          border: 'none',
-          borderRadius: 1.5,
-          px: 4,
-          py: 1,
-          '&.Mui-selected': {
-            backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
-            boxShadow: 1,
-            '&:hover': {
-              backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
-            },
-          },
-          '&:hover': {
-            backgroundColor: 'transparent',
-          },
-        },
       }}
     >
       <ToggleButton value="CARD">{t('card-number')}</ToggleButton>

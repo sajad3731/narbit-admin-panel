@@ -1,4 +1,4 @@
-import type { SortDirection } from '@mui/material/TableCell';
+import type { SortDirection } from '@mui/material';
 import type {
   FeatureDTO,
   FeatureBadgeType,
