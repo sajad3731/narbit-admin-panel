@@ -188,8 +188,8 @@ const inputComponents: Components<Theme> = {
           {
             props: (props) => !props.isFieldFocused && !!props.isFieldValueEmpty,
             style: {
-              opacity: 1,
-              color: theme.vars.palette.text.disabled,
+              opacity: 0, // was: opacity: 1, color: text.disabled
+              pointerEvents: 'none',
             },
           },
         ],

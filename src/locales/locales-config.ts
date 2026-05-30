@@ -1,3 +1,4 @@
+import type { Dayjs } from 'dayjs';
 import type { InitOptions } from 'i18next';
 import type { Theme, Components } from '@mui/material/styles';
 
@@ -43,6 +44,20 @@ export type LangOption = {
   systemValue?: { components: Components<Theme> };
 };
 
+// Date.getDay() / Dayjs.day(): 0=Sun … 6=Sat
+const FA_WEEKDAYS = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'] as const;
+
+const getWeekdayIndex = (date: Dayjs | Date): number =>
+  date instanceof Date ? date.getDay() : date.day();
+
+const faPickerComponents: Components<Theme> = {
+  MuiDateCalendar: {
+    defaultProps: {
+      dayOfWeekFormatter: (date: Dayjs | Date) => FA_WEEKDAYS[getWeekdayIndex(date)],
+    },
+  },
+};
+
 export const allLangs: LangOption[] = [
   {
     value: 'fa',
@@ -51,7 +66,12 @@ export const allLangs: LangOption[] = [
     adapterLocale: 'fa',
     numberFormat: { code: 'fa-IR', currency: 'IRR' },
     systemValue: {
-      components: { ...faIRCore.components, ...faIRDate.components, ...faIRDataGrid.components },
+      components: {
+        ...faIRCore.components,
+        ...faIRDate.components,
+        ...faIRDataGrid.components,
+        ...faPickerComponents,
+      },
     },
   },
   {
