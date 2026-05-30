@@ -37,7 +37,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
     <Grid
       container
       justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      alignItems="start"
+      alignItems="center"
       p={2}
       spacing={2}
     >
@@ -98,7 +98,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-      {/* -------- Actions -------- */}
+      {/* -------- Clear form -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Button
           fullWidth
@@ -108,7 +108,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           onClick={() => {
             reset(defaultValues);
           }}
-          sx={{ mt: 0.5 }}
         >
           {t('remove-all-filters')}
         </Button>

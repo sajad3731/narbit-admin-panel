@@ -6,17 +6,11 @@ import type {
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { type FC, useMemo } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { withdrawalsSearchConfig } from 'src/configs/search-configs';
 import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
 import { useTranslate } from 'src/locales';
 
@@ -30,6 +24,8 @@ import {
   useTable,
 } from 'src/components/table';
 
+import { withdrawalsSearchConfig } from 'src/configs/search-configs';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';
@@ -52,45 +48,14 @@ export const RialWithdrawal: FC = () => {
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const bank = useWatch({ control: methods.control, name: 'bank' });
-
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchWithdrawalsInput>(
-    debouncedSearch,
-    withdrawalsSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        status,
-        bank,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchWithdrawalsInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      status,
-      bank,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchWithdrawalsInput = useMemo(
-    () => cleanEmptyParams(rawParams),
-    [rawParams]
-  );
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchWithdrawalsInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['status', 'bank'],
+    searchConfig: withdrawalsSearchConfig,
+    table,
+  });
 
   const { data, isFetching } = useSearchWithdrawals(params);
   const rows = data?.rows ?? [];

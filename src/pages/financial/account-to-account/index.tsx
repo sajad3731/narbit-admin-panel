@@ -6,15 +6,10 @@ import type {
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { type FC, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
-
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
 import { financialSearchConfig } from 'src/configs/search-configs';
 import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
@@ -30,6 +25,7 @@ import {
   useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { ApproveModal } from './modal/approve';
 import { RejectModal } from './modal/reject';
 import { defaultValues, getFormSchema } from './schema';
@@ -58,45 +54,14 @@ export const AccountToAccount: FC = () => {
     mode: 'onSubmit',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const bank = useWatch({ control: methods.control, name: 'bank' });
-  const type = useWatch({ control: methods.control, name: 'type' });
-
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchDepositsInput>(
-    debouncedSearch,
-    financialSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        status,
-        bank,
-        type,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchDepositsInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      status,
-      bank,
-      type,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['status', 'bank', 'type'],
+    searchConfig: financialSearchConfig,
+    table,
+  });
 
   const { data, isFetching } = useSearchDeposits(params);
 

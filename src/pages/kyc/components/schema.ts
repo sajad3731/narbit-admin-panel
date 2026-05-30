@@ -10,7 +10,7 @@ export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    search: z.string().min(3, t('min-3-chars')).optional(),
+    search: optionalField(schemaUtils.string()).nullable(),
     nationalCardAssessType: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
     commitmentDocumentStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
   });

@@ -4,15 +4,15 @@ import { z } from 'zod';
 
 import { FiatDepositStatusType } from 'src/api/generated/api';
 
-import { optionalField, getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from 'src/components/hook-form';
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    search: z.string().min(3, t('min-3-chars')).optional(),
+    search: optionalField(schemaUtils.string()).optional(),
     status: optionalField(schemaUtils.enum(FiatDepositStatusType)).optional(),
-    bank: z.string().optional(),
+    bank: optionalField(schemaUtils.string()).optional(),
   });
 };
 

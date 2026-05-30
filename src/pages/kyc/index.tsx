@@ -7,9 +7,8 @@ import type {
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlarmClock, BadgeCheck, BellDot, SquareUser } from 'lucide-react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useMemo, useState, type FC } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useState, type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Box,
@@ -27,10 +26,6 @@ import {
   type TabsOwnProps,
 } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
 import { kycSearchConfig } from 'src/configs/search-configs';
 import { useKycStats } from 'src/domains/kyc/hooks/useKycStats';
 import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
@@ -46,6 +41,7 @@ import {
   useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { KycRejectModal } from './components/modal/reject-reason';
 import { KycReviewModal } from './components/modal/review';
 import { KycViewModal } from './components/modal/view';
@@ -140,49 +136,17 @@ const KYC: FC = () => {
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const commitmentDocumentStatus = useWatch({
-    control: methods.control,
-    name: 'commitmentDocumentStatus',
-  });
-  const nationalCardAssessType = useWatch({
-    control: methods.control,
-    name: 'nationalCardAssessType',
-  });
   // =============== API CALL =============== //
-  const debouncedSearch = useDebounce(search || '', 500);
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchKycInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['commitmentDocumentStatus', 'nationalCardAssessType'],
+    searchConfig: kycSearchConfig,
+    table,
+  });
 
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
-    debouncedSearch,
-    kycSearchConfig
-  );
-
-  const rawParams: MappedSearchKycInput = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: 'createdAt',
-        commitmentDocumentStatus,
-        nationalCardAssessType,
-        ...API_PARAMS_MAP[selectedTab],
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchKycInput,
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      commitmentDocumentStatus,
-      nationalCardAssessType,
-      selectedTab,
-      detectedSearch,
-    ]
-  );
-
-  const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useSearchKyc(params);
+  const { data, isFetching } = useSearchKyc({ ...API_PARAMS_MAP[selectedTab], ...params });
   const { data: kycStats, isFetching: kycStatsLoading } = useKycStats();
   const rows = data?.rows ?? [];
   const isLoading = kycStatsLoading || isFetching;

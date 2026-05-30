@@ -2,20 +2,20 @@ import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
 import { X } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Button, Grid, IconButton, InputAdornment } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
-import { useTranslate } from 'src/locales';
-import { DEPOSIT_TYPE, DEPOSIT_STATUS } from 'src/constants/selects';
+import { DEPOSIT_STATUS, DEPOSIT_TYPE } from 'src/constants/selects';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-import { defaultValues } from '../schema';
 import { FutureActionButton } from '../../components/future-action-button';
+import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
 
@@ -39,7 +39,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
     <Grid
       container
       justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      alignItems="start"
+      alignItems="center"
       p={2}
       spacing={2}
     >
@@ -128,7 +128,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           onClick={() => {
             reset(defaultValues);
           }}
-          sx={{ mt: 0.5 }}
         >
           {t('remove-all-filters')}
         </Button>
@@ -140,7 +139,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           variant="text"
           size="large"
           label={t('manual-transaction-registration')}
-          sx={{ mt: 0.5 }}
         />
       </Grid>
     </Grid>
