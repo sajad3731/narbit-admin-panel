@@ -80,11 +80,13 @@ export function RHFDateRangePicker({
               },
               popper: {
                 ...(slotProps?.startPicker?.popper as any),
-                className: `ss02 ${(slotProps?.startPicker?.popper as any)?.className ?? ''}`.trim(),
+                className:
+                  `ss02 ${(slotProps?.startPicker?.popper as any)?.className ?? ''}`.trim(),
               },
               mobilePaper: {
                 ...(slotProps?.startPicker?.mobilePaper as any),
-                className: `ss02 ${(slotProps?.startPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
+                className:
+                  `ss02 ${(slotProps?.startPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
               },
             }}
             {...startPickerProps}
@@ -121,7 +123,8 @@ export function RHFDateRangePicker({
               },
               mobilePaper: {
                 ...(slotProps?.endPicker?.mobilePaper as any),
-                className: `ss02 ${(slotProps?.endPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
+                className:
+                  `ss02 ${(slotProps?.endPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
               },
             }}
             {...endPickerProps}
