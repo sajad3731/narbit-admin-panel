@@ -73,6 +73,8 @@ export interface MappedUserOtcTrades {
   quote_currency: string;
   strategy_type: StrategyType;
   fee_amount: string;
+  paymentCode?: string;
+  receivedCode?: string;
 }
 
 export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
@@ -91,9 +93,13 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
 
   const quoteCurrencyName = trade.quote_currency_meta?.persian_name;
   const baseCurrencyName = trade.base_currency_meta?.persian_name;
+  const quoteCode = trade.quote_currency_meta?.code;
+  const baseCode = trade.base_currency_meta?.code;
 
   const paymentCurrency = isBuy ? quoteCurrencyName : baseCurrencyName;
   const receivedCurrency = isBuy ? baseCurrencyName : quoteCurrencyName;
+  const paymentCode = isBuy ? quoteCode : baseCode;
+  const receivedCode = isBuy ? baseCode : quoteCode;
 
   // The quote side is whichever amount corresponds to the quote currency
   const paymentAmount = isBuy
@@ -120,6 +126,8 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     base_currency: trade.base_currency,
     quote_currency: trade.quote_currency,
     strategy_type: trade.strategy_type,
-    fee_amount: trade.fee_amount,
+    fee_amount: normalizeAndTrimDecimal(trade.fee_amount),
+    paymentCode,
+    receivedCode,
   };
 };

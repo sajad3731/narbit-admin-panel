@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  Grid,
   IconButton,
   Stack,
   Typography,
@@ -17,8 +18,8 @@ import {
 import { ShowCurrency } from 'src/components/show-currency';
 import { useOtcTrade } from 'src/domains/otc/hooks/useOtcTrade';
 import { useTranslate } from 'src/locales';
-import { fThousandSeparator } from 'src/utils/format-number';
 import { toJalali } from 'src/utils/format-time';
+import { LoadingSection } from 'src/components/loading-section';
 
 interface TradeDetailsModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
@@ -28,8 +29,6 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ id, ...props }) 
   const { t } = useTranslate('common');
 
   const { data, isFetching } = useOtcTrade(id);
-
-  console.log('data: ', data);
 
   return (
     <Dialog {...props}>
@@ -51,30 +50,35 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ id, ...props }) 
           <XCircle />
         </IconButton>
       </DialogTitle>
-      <DialogContent>
-        <Stack direction="row" alignItems="center" columnGap={1} position="relative">
+      <DialogContent sx={{ py: 3, px: { xs: 1, sm: 2, md: 3 } }} className="ss02">
+        <LoadingSection show={isFetching} />
+        <Grid container position="relative" spacing={1}>
+          <Grid size={6} borderRadius={2} bgcolor="background.default">
+            <Stack
+              direction="column"
+              alignItems="center"
+              justifyContent="center"
+              spacing={{ xs: 0.5, sm: 1, md: 1.5 }}
+              px={1}
+              py={{ xs: 1, sm: 2 }}
+            >
+              <Box
+                component="img"
+                src={data?.base_currency_meta?.logo_url}
+                sx={{
+                  width: 32,
+                  height: 32,
+                }}
+              />
+              <ShowCurrency
+                currencyType={data?.base_currency_meta?.persian_name}
+                value={data?.paymentAmount}
+              />
+              <Typography variant="caption">{t('payment')}</Typography>
+            </Stack>
+          </Grid>
           <Stack
-            direction="column"
-            alignItems="center"
-            justifyContent="center"
-            flexGrow={1}
-            p={2}
-            rowGap={1}
-            borderRadius={2}
-            bgcolor="background.default"
-          >
-            <Box
-              component="img"
-              src={data?.base_currency_meta?.logo_url}
-              sx={{ width: 24, height: 24 }}
-            />
-            <ShowCurrency
-              currencyType={data?.base_currency_meta?.persian_name}
-              value={data?.base_currency}
-            />
-            <Typography variant="caption">{t('payment')}</Typography>
-          </Stack>
-          <Stack
+            position="absolute"
             direction="row"
             alignItems="center"
             justifyContent="center"
@@ -82,67 +86,92 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ id, ...props }) 
             width={32}
             height={32}
             sx={{
-              position: 'absolute',
               left: '50%',
               top: '50%',
               transform: 'translate(-50%,-50%)',
-              zIndex: 100,
+              zIndex: 2,
             }}
             bgcolor="background.neutral"
           >
             <ArrowLeft size={15} />
           </Stack>
-          <Stack
-            direction="column"
-            alignItems="center"
-            justifyContent="center"
-            flexGrow={1}
-            p={2}
-            rowGap={1}
-            borderRadius={2}
-            bgcolor="background.default"
-          >
-            <Box
-              component="img"
-              src={data?.quote_currency_meta?.logo_url}
-              sx={{ width: 24, height: 24 }}
-            />
+          <Grid size={6} borderRadius={2} bgcolor="background.default">
+            <Stack
+              direction="column"
+              alignItems="center"
+              justifyContent="center"
+              spacing={{ xs: 0.5, sm: 1, md: 1.5 }}
+              px={1}
+              py={{ xs: 1, sm: 2 }}
+            >
+              <Box
+                component="img"
+                src={data?.quote_currency_meta?.logo_url}
+                sx={{ width: 32, height: 32 }}
+              />
+              <ShowCurrency
+                currencyType={data?.quote_currency_meta?.persian_name}
+                value={data?.receivedAmount}
+              />
+              <Typography variant="caption">{t('receive')}</Typography>
+            </Stack>
+          </Grid>
+        </Grid>
+        <Stack direction="column" divider={<Divider />} mt={2} px={2} rowGap={1}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {t('payment-currency')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {data?.paymentCurrency} {data?.paymentCode}
+            </Typography>
+          </Stack>
+          <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {t('received-currency')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {data?.receivedCurrency} {data?.receivedCode}
+            </Typography>
+          </Stack>
+          <Stack direction="row" alignItems="center" justifyContent="space-between">
+            <Typography color="text.secondary" fontWeight="500" variant="caption">
+              {t('unit-price')}
+            </Typography>
             <ShowCurrency
-              currencyType={data?.quote_currency_meta?.persian_name}
-              value={data?.quote_currency}
+              value={data?.unitPrice}
+              typographyProps={{
+                color: 'text.secondary',
+                fontWeight: '500',
+                fontSize: 12,
+              }}
             />
-            <Typography variant="caption">{t('receive')}</Typography>
-          </Stack>
-        </Stack>
-        <Stack direction="column" divider={<Divider />} mt={2} rowGap={1}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('payment-currency')}</Typography>
-            <Typography variant="caption">{data?.paymentCurrency}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('payment-amount')}</Typography>
-            <Typography variant="caption">{fThousandSeparator(data?.paymentAmount)}</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('unit-price')}</Typography>
-            <Typography variant="caption">{data?.unitPrice}</Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('transaction-type')}</Typography>
-            <Typography variant="caption">
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {t('transaction-type')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
               {t(`transaction-types.${data?.transactionType}`)}
             </Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('date')}</Typography>
-            <Typography variant="caption">{toJalali(data?.date)}</Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {t('date')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {toJalali(data?.date)}
+            </Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="caption">{t('fee')}</Typography>
-            <Typography variant="caption">{data?.fee_amount}</Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {t('fee')}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" fontWeight="500">
+              {data?.fee_amount || 0}
+            </Typography>
           </Stack>
         </Stack>
-        <br />
       </DialogContent>
     </Dialog>
   );
