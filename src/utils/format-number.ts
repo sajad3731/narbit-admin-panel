@@ -159,8 +159,19 @@ function normalizeIranMobileToNationalDigits(phone: string): string {
 
 export const addPhoneCountryPrefix = (phone: string | null | undefined): string | null => {
   if (!phone) return null;
-  const national = normalizeIranMobileToNationalDigits(phone);
-  return `+98${national}`;
+
+  // Used for search filters, where the input can be a partial phone number while
+  // the user is still typing. Strip the local prefix and prepend +98 to whatever
+  // digits remain, without enforcing the full 10-digit rule (which would throw).
+  let cleaned = normalizeDigits(phone.trim()).replace(/\s+/g, '');
+
+  if (cleaned.startsWith('+98')) cleaned = cleaned.slice(3);
+  else if (cleaned.startsWith('98')) cleaned = cleaned.slice(2);
+  else if (cleaned.startsWith('0')) cleaned = cleaned.slice(1);
+
+  if (!cleaned) return null;
+
+  return `+98${cleaned}`;
 };
 
 export const removePhoneCountryPrefix = (phone: string | null | undefined): string => {

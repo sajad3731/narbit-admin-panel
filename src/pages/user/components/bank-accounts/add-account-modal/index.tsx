@@ -1,35 +1,35 @@
-import type { FormValues } from './schema';
 import type { MappedAddBankAccountInput } from 'src/domains/bank-account/mappers/add-bank-account.mapper';
+import type { FormValues } from './schema';
 
-import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useState, useEffect, useCallback } from 'react';
+import { X } from 'lucide-react';
+import { type FC, useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Box,
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  Typography,
-  DialogTitle,
-  ToggleButton,
-  DialogContent,
+  Dialog,
   DialogActions,
-  type TabsProps,
-  InputAdornment,
+  DialogContent,
   type DialogProps,
+  DialogTitle,
+  IconButton,
+  InputAdornment,
+  Stack,
+  type TabsProps,
+  ToggleButton,
   ToggleButtonGroup,
+  Typography,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
+import { cleanEmptyParams } from 'src/utils/clean-empty-params';
 
-import { useTranslate } from 'src/locales';
 import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
 import { defaultValues, getValidationSchema } from './schema';
 
@@ -82,7 +82,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
   );
 
   // ==================== API CALL ==================== //
-  const { mutateAsync: createBankAccount } = useCreateBankAccount(() => {
+  const { mutateAsync: createBankAccount, isPending } = useCreateBankAccount(() => {
     modalCloseHandler({} as any);
   });
 
@@ -213,7 +213,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
             <Button type="button" variant="outlined" onClick={modalCloseHandler}>
               {t('cancel')}
             </Button>
-            <Button type="submit" variant="contained">
+            <Button type="submit" variant="contained" loading={isPending}>
               {t('register-and-review')}
             </Button>
           </Stack>
