@@ -74,8 +74,17 @@ export function RHFDateRangePicker({
               textField: {
                 fullWidth: true,
                 ...slotProps?.startPicker?.textField,
+                className: `ss02 ${slotProps?.startPicker?.textField?.className ?? ''}`.trim(),
                 error: !!error,
                 helperText: error?.message ?? slotProps?.startPicker?.textField?.helperText,
+              },
+              popper: {
+                ...(slotProps?.startPicker?.popper as any),
+                className: `ss02 ${(slotProps?.startPicker?.popper as any)?.className ?? ''}`.trim(),
+              },
+              mobilePaper: {
+                ...(slotProps?.startPicker?.mobilePaper as any),
+                className: `ss02 ${(slotProps?.startPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
               },
             }}
             {...startPickerProps}
@@ -100,10 +109,19 @@ export function RHFDateRangePicker({
               textField: {
                 fullWidth: true,
                 ...slotProps?.endPicker?.textField,
+                className: `ss02 ${slotProps?.endPicker?.textField?.className ?? ''}`.trim(),
                 error: !!error || rangeError,
                 helperText: rangeError
                   ? t('date-end-before-start')
                   : (error?.message ?? slotProps?.endPicker?.textField?.helperText),
+              },
+              popper: {
+                ...(slotProps?.endPicker?.popper as any),
+                className: `ss02 ${(slotProps?.endPicker?.popper as any)?.className ?? ''}`.trim(),
+              },
+              mobilePaper: {
+                ...(slotProps?.endPicker?.mobilePaper as any),
+                className: `ss02 ${(slotProps?.endPicker?.mobilePaper as any)?.className ?? ''}`.trim(),
               },
             }}
             {...endPickerProps}

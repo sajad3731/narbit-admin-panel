@@ -37,8 +37,17 @@ export function RHFDatePicker({ name, slotProps, format, ...other }: RHFDatePick
             ...slotProps,
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}
@@ -75,8 +84,17 @@ export function RHFTimePicker({ name, slotProps, ...other }: RHFTimePickerProps)
             ...slotProps,
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}
@@ -113,8 +131,17 @@ export function RHFDateTimePicker({ name, slotProps, ...other }: RHFDateTimePick
             ...slotProps,
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}

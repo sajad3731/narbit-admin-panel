@@ -107,6 +107,10 @@ const defaultProps = {
 const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
+    root: {
+      // eslint-disable-next-line quotes
+      fontFeatureSettings: '"ss02"',
+    },
     actionBar: ({ theme }) => ({
       padding: theme.spacing(2),
       '& > :not(:first-of-type)': {
@@ -186,6 +190,7 @@ const inputComponents: Components<Theme> = {
       }),
       sectionsContainer: ({ theme }) => ({
         ...inputBaseStyles.input('picker', theme),
+        fontFeatureSettings: '"ss02"',
         variants: [
           ...inputBaseVariants.input,
           {
@@ -208,6 +213,8 @@ const inputComponents: Components<Theme> = {
     styleOverrides: {
       root: ({ theme }) => outlinedInputStyles.root(theme, pickersOutlinedInputClasses),
       sectionsContainer: {
+        // eslint-disable-next-line quotes
+        fontFeatureSettings: '"ss02"',
         variants: [
           ...outlinedInputVariants.input,
           {
