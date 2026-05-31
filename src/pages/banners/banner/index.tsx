@@ -269,39 +269,41 @@ const Banner: FC = () => {
 
       {/* ---------------------- DRAFT GROUP + MODALS ---------------------- */}
       <Box px={{ xs: 0, lg: 2.1 }} mt={3} position="relative">
-        <LoadingSection show={isProcessing} />
         <Form methods={methods}>
           {draft && (
-            <GroupCard
-              link={draft.link}
-              title={draft.title}
-              onDelete={() => {
-                methods.reset(defaultValues);
-                dispatch({ type: 'reset' });
-              }}
-              onEdit={() => dispatch({ type: 'editDraft' })}
-            >
-              <Grid container spacing={2}>
-                {BANNER_GROUP_POSITIONS.map((pos) => (
-                  <Grid key={`${pos.color}_${pos.device}`} size={{ xs: 12, md: 6 }}>
-                    <ImageBox
-                      color={pos.color}
-                      device={pos.device}
-                      onClick={() =>
-                        openElementEditor(pos.color, pos.device, {
-                          ...defaultValues,
-                          title: draft.title ?? '',
-                          link: draft.link ?? '',
-                          order: draft.order,
-                          color: pos.color,
-                          device: pos.device,
-                        } as FormValues)
-                      }
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            </GroupCard>
+            <>
+              <LoadingSection show={isProcessing} />
+              <GroupCard
+                link={draft.link}
+                title={draft.title}
+                onDelete={() => {
+                  methods.reset(defaultValues);
+                  dispatch({ type: 'reset' });
+                }}
+                onEdit={() => dispatch({ type: 'editDraft' })}
+              >
+                <Grid container spacing={2}>
+                  {BANNER_GROUP_POSITIONS.map((pos) => (
+                    <Grid key={`${pos.color}_${pos.device}`} size={{ xs: 12, md: 6 }}>
+                      <ImageBox
+                        color={pos.color}
+                        device={pos.device}
+                        onClick={() =>
+                          openElementEditor(pos.color, pos.device, {
+                            ...defaultValues,
+                            title: draft.title ?? '',
+                            link: draft.link ?? '',
+                            order: draft.order,
+                            color: pos.color,
+                            device: pos.device,
+                          } as FormValues)
+                        }
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              </GroupCard>
+            </>
           )}
 
           <CreateGroupModal
