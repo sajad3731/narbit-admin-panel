@@ -1,16 +1,17 @@
 import type { SortDirection } from '@mui/material';
 import type {
+  CurrencyMeta,
   CurrencyType,
+  OTCMarketStatusType,
+  OTCTradeOutputDTOV1,
+  OTCTradeStatusType,
+  SearchOtcTradesApiV1AdminOtcTradesGetParams,
   StrategyType,
   TradeSideType,
-  OTCTradeStatusType,
-  OTCTradeOutputDTOV1,
-  OTCMarketStatusType,
-  SearchOtcTradesApiV1AdminOtcTradesGetParams,
 } from 'src/api/generated/api';
 
-import { rialToToman } from 'src/utils/money-api';
 import { normalizeAndTrimDecimal } from 'src/utils/format-number';
+import { rialToToman } from 'src/utils/money-api';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
 
 //-------------------------------------------------------------------------
@@ -66,6 +67,12 @@ export interface MappedUserOtcTrades {
   date: string;
   isQuoteRial: boolean;
   isQuoteUsdt: boolean;
+  readonly base_currency_meta: CurrencyMeta | null;
+  readonly quote_currency_meta: CurrencyMeta | null;
+  base_currency: string;
+  quote_currency: string;
+  strategy_type: StrategyType;
+  fee_amount: string;
 }
 
 export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
@@ -73,7 +80,10 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
 
   const isQuoteUsdt = trade.quote_currency === 'USDT';
   const isQuoteRial = trade.quote_currency === 'IRR';
-  // const isBaseRial = trade.base_currency === 'IRR';
+
+  // Helper: convert a quote-denominated value, applying toman conversion only for IRR
+  const formatQuoteAmount = (value: string) =>
+    isQuoteRial ? rialToToman(value) : normalizeAndTrimDecimal(value);
 
   const unitPrice = isQuoteRial
     ? rialToToman(trade.applied_price)
@@ -84,8 +94,14 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
 
   const paymentCurrency = isBuy ? quoteCurrencyName : baseCurrencyName;
   const receivedCurrency = isBuy ? baseCurrencyName : quoteCurrencyName;
-  const paymentAmount = normalizeAndTrimDecimal(isBuy ? trade.input_amount : trade.output_amount);
-  const receivedAmount = normalizeAndTrimDecimal(isBuy ? trade.output_amount : trade.input_amount);
+
+  // The quote side is whichever amount corresponds to the quote currency
+  const paymentAmount = isBuy
+    ? formatQuoteAmount(trade.input_amount) // BUY: pay quote (rial-aware)
+    : normalizeAndTrimDecimal(trade.output_amount); // SELL: pay base
+  const receivedAmount = isBuy
+    ? normalizeAndTrimDecimal(trade.output_amount) // BUY: receive base
+    : formatQuoteAmount(trade.input_amount); // SELL: receive quote (rial-aware)
 
   return {
     id: trade.otc_trade_uuid,
@@ -99,5 +115,11 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     date: trade.created_at,
     isQuoteRial,
     isQuoteUsdt,
+    base_currency_meta: trade.base_currency_meta,
+    quote_currency_meta: trade.quote_currency_meta,
+    base_currency: trade.base_currency,
+    quote_currency: trade.quote_currency,
+    strategy_type: trade.strategy_type,
+    fee_amount: trade.fee_amount,
   };
 };

@@ -25,11 +25,11 @@ import {
   useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { defaultValues, getFormSchema } from './components/schema';
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 interface TradesProps {
   id?: string;
@@ -119,7 +119,11 @@ export const Trades: FC<TradesProps> = ({ id }) => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <TradeDetailsModal open={!!selectedRow} onClose={() => setSelectedRow(null)} />
+      <TradeDetailsModal
+        id={selectedRow || null}
+        open={!!selectedRow}
+        onClose={() => setSelectedRow(null)}
+      />
     </>
   );
 };
