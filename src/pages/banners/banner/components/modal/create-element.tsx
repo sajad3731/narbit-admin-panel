@@ -32,23 +32,34 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const { control, setValue } = useFormContext<FormValues>();
+  const { control, setValue, formState } = useFormContext<FormValues>();
 
   const file = useWatch({ control, name: 'file' });
+  const alt = useWatch({ control, name: 'alt' });
+
+  const clearFile = () => setValue('file', undefined);
 
   const closeForm = () => {
-    if (!dialogProps.onClose) return;
-    dialogProps.onClose({}, 'escapeKeyDown');
+    clearFile();
+    dialogProps.onClose?.({}, 'escapeKeyDown');
   };
 
-  const submitHandler = () => {
+  const submitHandler = async () => {
+    console.log('second: ', formState.errors);
+    console.log('second: ', formState.isValid);
     if (!dialogProps.onClose) return;
-    dialogProps.onClose({}, 'escapeKeyDown');
     onSubmit();
+    // dialogProps.onClose({}, 'escapeKeyDown');
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog
+      {...dialogProps}
+      onClose={(e, r) => {
+        clearFile();
+        dialogProps.onClose?.(e, r);
+      }}
+    >
       <DialogTitle
         sx={{
           display: 'flex',
@@ -64,7 +75,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
       </DialogTitle>
       <DialogContent>
         <Stack direction="column" gap={3} pt={2}>
-          <Field.Upload name="file" onRemove={() => setValue('file', undefined)} />
+          <Field.Upload name="file" onDelete={clearFile} />
           <Typography variant="caption" color="action.active" textAlign="right">
             {file?.name}
           </Typography>
@@ -75,7 +86,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
         <Button onClick={closeForm} variant="outlined" color="inherit">
           {t('cancel')}
         </Button>
-        <Button variant="contained" onClick={submitHandler}>
+        <Button variant="contained" onClick={submitHandler} disabled={!file || !alt}>
           {t('confirm')}
         </Button>
       </DialogActions>

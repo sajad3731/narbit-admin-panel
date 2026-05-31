@@ -52,12 +52,14 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
     formState: { isValid },
   } = methods;
 
-  // reseed whenever the modal opens (edit vs create)
+  // seed the form only when the modal transitions to open
   useEffect(() => {
     if (dialogProps.open) {
       reset(initialValues ?? groupDefaultValues);
     }
-  }, [dialogProps.open, initialValues, reset]);
+    // intentionally omitting initialValues — we only want to seed on open, not on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogProps.open]);
 
   const handleClose = () => {
     onClose();
@@ -89,7 +91,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
               {Array.from({ length: itemsCount }, (_, index) => {
                 const value = index + 1;
                 return (
-                  <option key={`banner_order_${value}`} value={value}>
+                  <option tabIndex={index} key={`banner_order_${value}`} value={value}>
                     {value}
                   </option>
                 );

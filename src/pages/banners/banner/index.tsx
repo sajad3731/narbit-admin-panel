@@ -9,7 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Box,
   Button,
-  CircularProgress,
   FormControlLabel,
   Grid,
   Paper,
@@ -31,6 +30,7 @@ import { useTranslate } from 'src/locales';
 
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Form } from 'src/components/hook-form/form-provider';
+import { LoadingSection } from 'src/components/loading-section';
 
 import { GroupCard } from './components/box/group-card';
 import { ImageBox } from './components/box/image-box';
@@ -43,7 +43,6 @@ import { defaultValues, getFormSchema } from './schema';
 
 // ---------------------------------------------------------------------------- //
 
-/** Reorders a group's elements into the fixed DARK/LIGHT × DESKTOP/MOBILE layout. */
 export const normalizeItems = (items: MappedSearchUiElements[]) =>
   BANNER_GROUP_POSITIONS.map((pos) =>
     items.find((item) => item.color === pos.color && item.device === pos.device)
@@ -142,7 +141,7 @@ const Banner: FC = () => {
 
   const onSubmitElement = methods.handleSubmit((values) => {
     const editingId = editor.mode === 'editing-element' ? editor.elementId : null;
-    saveElement(values, editingId || null); // '' -> null
+    saveElement(values, editingId || null);
   });
 
   const onSubmitGroupMeta = (values: GroupFormValues) => {
@@ -211,20 +210,10 @@ const Banner: FC = () => {
 
       {/* ---------------------- SERVER GROUPS ---------------------- */}
       <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative" gap={3}>
-        {isLoading && (
-          <Stack
-            width="100%"
-            height="100%"
-            minHeight={groups.length > 0 ? 300 : undefined}
-            sx={{ inset: 0, backdropFilter: 'blur(2px)' }}
-            alignItems="center"
-            justifyContent="center"
-            position="absolute"
-            zIndex={10}
-          >
-            <CircularProgress />
-          </Stack>
-        )}
+        <LoadingSection
+          show={isLoading}
+          stackProps={{ minHeight: groups.length > 0 ? 300 : undefined }}
+        />
 
         {groups.map((group, groupIndex) => {
           const { items, ...meta } = group;
@@ -279,7 +268,8 @@ const Banner: FC = () => {
       </Stack>
 
       {/* ---------------------- DRAFT GROUP + MODALS ---------------------- */}
-      <Box px={{ xs: 0, lg: 2.1 }} mt={2}>
+      <Box px={{ xs: 0, lg: 2.1 }} mt={3} position="relative">
+        <LoadingSection show={isProcessing} />
         <Form methods={methods}>
           {draft && (
             <GroupCard
@@ -297,7 +287,16 @@ const Banner: FC = () => {
                     <ImageBox
                       color={pos.color}
                       device={pos.device}
-                      onClick={() => openElementEditor(pos.color, pos.device)}
+                      onClick={() =>
+                        openElementEditor(pos.color, pos.device, {
+                          ...defaultValues,
+                          title: draft.title ?? '',
+                          link: draft.link ?? '',
+                          order: draft.order,
+                          color: pos.color,
+                          device: pos.device,
+                        } as FormValues)
+                      }
                     />
                   </Grid>
                 ))}
@@ -308,15 +307,15 @@ const Banner: FC = () => {
           <CreateGroupModal
             itemsCount={groups.length + 1}
             open={editor.mode === 'creating-group' || editor.mode === 'editing-group'}
-            initialValues={
-              editor.mode === 'editing-group'
-                ? {
-                    title: editor.draft.title ?? '',
-                    link: editor.draft.link ?? '',
-                    order: editor.draft.order,
-                  }
-                : null
-            }
+            initialValues={(() => {
+              const d =
+                editor.mode === 'editing-group'
+                  ? editor.draft
+                  : editor.mode === 'creating-group'
+                    ? editor.draft
+                    : undefined;
+              return d ? { title: d.title ?? '', link: d.link ?? '', order: d.order } : null;
+            })()}
             onClose={() => dispatch({ type: 'closeGroupModal' })}
             onSubmit={onSubmitGroupMeta}
           />

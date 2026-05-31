@@ -10,7 +10,7 @@ export type GroupDraft = {
 export type EditorState =
   | { mode: 'idle' }
   | { mode: 'draft'; draft: GroupDraft }
-  | { mode: 'creating-group' }
+  | { mode: 'creating-group'; draft?: GroupDraft }
   | { mode: 'editing-group'; elementIds: string[]; draft: GroupDraft }
   | { mode: 'creating-element'; draft: GroupDraft }
   | { mode: 'editing-element'; elementId: string };
@@ -38,9 +38,9 @@ function reducer(state: EditorState, action: EditorAction): EditorState {
       return { mode: 'draft', draft: action.draft };
 
     case 'editDraft':
-      // reopen meta modal but remember we have a draft to return to
+      // reopen meta modal pre-populated with the current draft values
       return state.mode === 'draft' || state.mode === 'creating-element'
-        ? { mode: 'creating-group' }
+        ? { mode: 'creating-group', draft: state.draft }
         : state;
 
     case 'startEditGroup':

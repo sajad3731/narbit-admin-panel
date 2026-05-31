@@ -292,6 +292,7 @@
   "date-end-before-start": "تاریخ پایان باید بعد از تاریخ شروع باشد",
   "payment": "پرداختی",
   "receive": "دریافتی",
+  "error-in-submitting-create-element-modal":"در فرآیند تایید ایجاد عکس (المنت) جدید، مشکلی رخ‌داده",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
