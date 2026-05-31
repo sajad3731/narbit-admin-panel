@@ -73,24 +73,38 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
 
   const finalMergedListCreator = useCallback(() => {
     if (!providers?.length || !provisions) return;
-    const normalized: DetailsConfigFormValues['provisions'] = providers.map((provider, index) => {
+    const normalized = providers.map((provider, index) => {
       const matchedProvision = provisions?.rows?.find(
         (provision) => provision.priceProviderId === provider.id
       );
 
       return {
-        name: provider.name,
-        providerId: provider.id,
-        provisionId: matchedProvision?.id || '',
-        baseCurrency: matchedProvision?.baseCurrency ?? baseCurrencyValue,
-        quoteCurrency: matchedProvision?.quoteCurrency ?? quoteCurrencyValue,
-        priority: matchedProvision?.priority ?? index + 1,
-        strategy: matchedProvision?.strategy ?? strategyValue,
-        status: matchedProvision?.status ?? 'INACTIVE',
-        coefficient: matchedProvision?.coefficient || '1',
+        hasProvision: Boolean(matchedProvision),
+        value: {
+          name: provider.name,
+          providerId: provider.id,
+          provisionId: matchedProvision?.id || '',
+          baseCurrency: matchedProvision?.baseCurrency ?? baseCurrencyValue,
+          quoteCurrency: matchedProvision?.quoteCurrency ?? quoteCurrencyValue,
+          priority: matchedProvision?.priority ?? index + 1,
+          strategy: matchedProvision?.strategy ?? strategyValue,
+          status: matchedProvision?.status ?? 'INACTIVE',
+          coefficient: matchedProvision?.coefficient || '1',
+        },
       };
     });
-    replace(normalized);
+
+    // Keep configured provisions ordered by their saved priority (unconfigured
+    // providers fall to the end in their natural order), so the list reflects
+    // the order persisted on the backend rather than the providers-endpoint order.
+    const ordered: DetailsConfigFormValues['provisions'] = normalized
+      .sort((a, b) => {
+        if (a.hasProvision !== b.hasProvision) return a.hasProvision ? -1 : 1;
+        return (a.value.priority ?? 0) - (b.value.priority ?? 0);
+      })
+      .map((entry) => entry.value);
+
+    replace(ordered);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [providers, provisions?.rows]);
 
