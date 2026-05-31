@@ -1,214 +1,173 @@
-import type { FormValues } from './schema';
+import { useEffect, type FC } from 'react';
 import type { ColorType, DeviceType } from 'src/api/generated/api';
+import type { FormValues } from './schema';
 
-import { CirclePlus } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useMemo, useState, useEffect, type ChangeEvent } from 'react';
+import { CirclePlus } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
 import {
   Box,
+  Button,
+  CircularProgress,
+  FormControlLabel,
   Grid,
   Paper,
   Stack,
-  Button,
   Switch,
   Typography,
-  FormControlLabel,
-  CircularProgress,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useParams } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { useTranslate } from 'src/locales';
-import { useUiComponent } from 'src/domains/ui-components/hooks/useComponent';
-import { useToggleComponent } from 'src/domains/ui-components/hooks/useToggleCpomponent';
-import { useCreateElement } from 'src/domains/ui-components/elements/hooks/useCreateElement';
-import { useDeleteElement } from 'src/domains/ui-components/elements/hooks/useDeleteElement';
-import { useUpdateElement } from 'src/domains/ui-components/elements/hooks/useUpdateElement';
-import { useMutationQueue } from 'src/domains/ui-components/elements/hooks/useMutationQueue';
 import { useListOfElements } from 'src/domains/ui-components/elements/hooks/useListOfElements';
 import {
   BANNER_GROUP_POSITIONS,
   type MappedSearchUiElements,
 } from 'src/domains/ui-components/elements/mappers/list-of-elements.mapper';
+import { useUiComponent } from 'src/domains/ui-components/hooks/useComponent';
+import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
-import { Form } from 'src/components/hook-form/form-provider';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form } from 'src/components/hook-form/form-provider';
 
-import { ImageBox } from './components/box/image-box';
-import { defaultValues, getFormSchema } from './schema';
 import { GroupCard } from './components/box/group-card';
-import { CreateGroupModal } from './components/modal/create-group';
+import { ImageBox } from './components/box/image-box';
 import { CreateElementModal } from './components/modal/create-element';
+import { CreateGroupModal } from './components/modal/create-group';
+import type { GroupFormValues } from './components/modal/schema';
+import { useBannerEditor } from './components/use-banner-editor';
+import { useBannerMutations } from './components/use-banner-mutations';
+import { defaultValues, getFormSchema } from './schema';
 
+// ---------------------------------------------------------------------------- //
+
+/** Reorders a group's elements into the fixed DARK/LIGHT × DESKTOP/MOBILE layout. */
 export const normalizeItems = (items: MappedSearchUiElements[]) =>
   BANNER_GROUP_POSITIONS.map((pos) =>
     items.find((item) => item.color === pos.color && item.device === pos.device)
   );
 
 const Banner: FC = () => {
-  // ========================= STATES ========================= //
-  const [createGroupModal, setCreateGroupModal] = useState(false);
-  const [createElementModal, setCreateElementModal] = useState(false);
-  const [isComponentActive, setIsComponentActive] = useState(false);
-  const [ids, setIds] = useState<string[] | null>(null);
-  const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
-
-  // ========================= HOOKS ========================= //
   const { t } = useTranslate('common');
   const { id } = useParams();
-  const { enqueue, isProcessing } = useMutationQueue();
 
-  // ========================= FORM ========================= //
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
     mode: 'onChange',
   });
-  const link = useWatch({ control: methods.control, name: 'link' });
-  const title = useWatch({ control: methods.control, name: 'title' });
-  const showGroupPlaceholder = useMemo(
-    () =>
-      Boolean(
-        (link || title) && !createGroupModal && (!ids || ids.length === 0) && !selectedImageId
-      ),
-    [createGroupModal, ids, link, selectedImageId, title]
-  );
 
-  // ========================= RESTART COMPONENT ========================= //
-  const restart = () => {
-    setCreateGroupModal(false);
-    setCreateElementModal(false);
-    setIds(null);
-    setSelectedImageId(null);
-    methods.reset();
-    // *Component activation status sync with API
-    // setIsComponentActive(false);
+  // Return form + editor to a clean slate after a successful mutation batch.
+  const resetEditor = () => {
+    methods.reset(defaultValues);
+    dispatch({ type: 'reset' });
   };
 
-  // ========================= APIs ========================= //
-  const { data: componentData, isFetching: componentDataLoading } = useUiComponent(id, {
+  const {
+    isProcessing,
+    toggleComponentActive,
+    saveElement,
+    updateGroupMeta,
+    setGroupActive,
+    deleteGroup,
+  } = useBannerMutations(id, resetEditor);
+
+  // ---------------------------- DATA ---------------------------- //
+  const { data: componentData, isFetching: componentLoading } = useUiComponent(id, {
     query: { enabled: !!id },
   });
-  const { data: elementsData, isFetching: elementsDataLoading } = useListOfElements(id, undefined, {
+  const { data: elementsData, isFetching: elementsLoading } = useListOfElements(id, undefined, {
     query: { enabled: !!id },
   });
-  const { mutateAsync: toggleComponent } = useToggleComponent();
-  const { mutateAsync: createElement } = useCreateElement();
-  const { mutateAsync: updateElement } = useUpdateElement();
-  const { mutateAsync: deleteElement } = useDeleteElement();
 
-  const groupList = elementsData?.grouped || [];
-  const isLoading = isProcessing || componentDataLoading || elementsDataLoading;
+  const isLoading = isProcessing || componentLoading || elementsLoading;
+  const isComponentActive = Boolean(componentData?.isActive);
+  const componentTitle = componentData?.type ? t(`ui-components.${componentData.type}`) : '-';
 
-  // ==================== COMPONENT ACTIVATION TOGGLE ==================== //
+  const [editor, dispatch] = useBannerEditor();
+
+  const groups = elementsData?.grouped ?? [];
+
+  // current draft metadata, if any
+  const draft = editor.mode === 'draft' || editor.mode === 'creating-element' ? editor.draft : null;
+
+  // the swap: once a server group matches the draft's metadata, the draft has
+  // "landed" — drop it so we don't render it twice (fixes bug 1).
+  const draftHasLanded =
+    !!draft &&
+    groups.some(
+      (g) =>
+        (g.link ?? null) === (draft.link ?? null) &&
+        (g.title ?? null) === (draft.title ?? null) &&
+        String(g.order) === String(draft.order)
+    );
+
   useEffect(() => {
-    if (typeof componentData?.isActive !== 'boolean') return;
-    setIsComponentActive(componentData.isActive);
-  }, [componentData]);
-  const switchBtnOnChange:
-    | ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void)
-    | undefined = (event, checked) => {
-    if (!id) return;
-    enqueue({
-      id: 'toggle-component',
-      execute: () => toggleComponent({ id, isActive: checked }),
+    if (draftHasLanded) dispatch({ type: 'reset' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftHasLanded]);
+
+  const elementModalOpen = editor.mode === 'creating-element' || editor.mode === 'editing-element';
+
+  // ---------------------------- HANDLERS ---------------------------- //
+  const openCreateGroup = () => dispatch({ type: 'openCreateGroup' });
+
+  const openEditGroup = (group: (typeof groups)[number]) => {
+    dispatch({
+      type: 'startEditGroup',
+      elementIds: group.items.map((i) => i.id),
+      draft: { title: group.title, link: group.link, order: group.order },
     });
   };
 
-  // ========================= SUBMIT ========================= //
-  const formSubmitHandler = (values: FormValues) => {
-    if (selectedImageId) {
-      enqueue({
-        id: `update-${selectedImageId}`,
-        execute: () => updateElement({ id: selectedImageId, ...values }),
-        onSuccess: restart,
-      });
-    } else {
-      const date = new Date();
-      enqueue({
-        id: `create-${date.getDate()}`,
-        execute: () => createElement({ id, ...values }),
-        onSuccess: restart,
-      });
-    }
-  };
-
-  // ========================= ELEMENTS GROUP EVENTS ========================= //
-  const updateGroupElements = async (
-    arrayOfIds: string[],
-    values?: FormValues,
-    isActive?: boolean,
-    isDeleting?: boolean
-  ) => {
-    const newValues =
-      typeof isActive === 'boolean'
-        ? {
-            isActive,
-          }
-        : values
-          ? {
-              order: values.order,
-              link: values.link,
-              title: values.title,
-            }
-          : {};
-
-    try {
-      arrayOfIds.forEach((i) => {
-        enqueue({
-          id: `${isDeleting ? 'delete' : 'update'}-${id}`,
-          execute: () => (isDeleting ? deleteElement(i) : updateElement({ id: i, ...newValues })),
-        });
-      });
-    } catch (error) {
-      console.error(error);
-      toast.error(t('banner-save-error'));
-    } finally {
-      setIds(null);
-    }
-  };
-
-  // ========================= ELEMENT EVENTS ========================= //
-  const imageOnClick = (
+  // Open the element modal — seed color/device for a new image, or a full element for edit.
+  const openElementEditor = (
     color: ColorType,
     device: DeviceType,
-    formValues?: FormValues,
-    imageId?: string
+    element?: FormValues,
+    elementId?: string
   ) => {
-    if (formValues) {
-      methods.reset(formValues);
-    } else {
+    if (element) methods.reset(element);
+    else {
       methods.setValue('color', color);
       methods.setValue('device', device);
     }
-    if (imageId) {
-      setSelectedImageId(imageId);
-    }
-    setCreateElementModal(true);
+
+    if (elementId) dispatch({ type: 'startEditElement', elementId });
+    else if (editor.mode === 'draft') dispatch({ type: 'addElementToDraft' });
+    else dispatch({ type: 'startEditElement', elementId: '' }); // create-on-existing path
   };
 
-  // ========================= RENDER ========================= //
+  const onSubmitElement = methods.handleSubmit((values) => {
+    const editingId = editor.mode === 'editing-element' ? editor.elementId : null;
+    saveElement(values, editingId || null); // '' -> null
+  });
+
+  const onSubmitGroupMeta = (values: GroupFormValues) => {
+    const meta = { order: values.order, link: values.link, title: values.title };
+
+    if (editor.mode === 'editing-group') {
+      updateGroupMeta(editor.elementIds, meta); // writes to all elements
+    } else {
+      dispatch({ type: 'commitDraft', draft: meta });
+    }
+  };
+
+  // ---------------------------- RENDER ---------------------------- //
   return (
     <>
-      {/* ---------------------- BREADCRUMBS ---------------------- */}
       <CustomBreadcrumbs
-        links={[
-          { name: t('banner-pages'), href: paths.banners.root },
-          { name: componentData?.type ? t(`ui-components.${componentData?.type}`) : '-' },
-        ]}
+        links={[{ name: t('banner-pages'), href: paths.banners.root }, { name: componentTitle }]}
         sx={{ my: 3 }}
       />
-      {/* ---------------------- HEADER PAPER ---------------------- */}
+
+      {/* ---------------------- HEADER ---------------------- */}
       <Paper sx={{ p: 3 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Stack direction="row" gap={1}>
-            <Typography variant="h5">
-              {componentData?.type ? t(`ui-components.${componentData?.type}`) : '-'}
-            </Typography>
+            <Typography variant="h5">{componentTitle}</Typography>
             <Stack
               alignItems="center"
               justifyContent="center"
@@ -217,13 +176,11 @@ const Banner: FC = () => {
               borderRadius={1}
             >
               <FormControlLabel
-                disabled={componentDataLoading}
+                disabled={componentLoading || isProcessing}
                 sx={{ m: 0.5 }}
                 slotProps={{
                   typography: {
-                    sx: {
-                      color: isComponentActive ? 'success.main' : 'action.disable',
-                    },
+                    sx: { color: isComponentActive ? 'success.main' : 'action.disable' },
                   },
                 }}
                 control={
@@ -232,7 +189,7 @@ const Banner: FC = () => {
                     size="small"
                     color={isComponentActive ? 'success' : 'default'}
                     checked={isComponentActive}
-                    onChange={switchBtnOnChange}
+                    onChange={(_, checked) => toggleComponentActive(checked)}
                     disabled={isProcessing}
                   />
                 }
@@ -240,27 +197,25 @@ const Banner: FC = () => {
               />
             </Stack>
           </Stack>
+
           <Button
             disabled={isProcessing}
             variant="outlined"
             startIcon={<CirclePlus size={16} strokeWidth={1} />}
-            onClick={() => {
-              methods.reset(defaultValues);
-              setIds(null);
-              setCreateGroupModal(true);
-            }}
+            onClick={openCreateGroup}
           >
             {t('create-new-banner')}
           </Button>
         </Stack>
       </Paper>
+
       {/* ---------------------- SERVER GROUPS ---------------------- */}
       <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative" gap={3}>
         {isLoading && (
           <Stack
             width="100%"
             height="100%"
-            minHeight={groupList.length > 0 ? 300 : undefined}
+            minHeight={groups.length > 0 ? 300 : undefined}
             sx={{ inset: 0, backdropFilter: 'blur(2px)' }}
             alignItems="center"
             justifyContent="center"
@@ -270,141 +225,106 @@ const Banner: FC = () => {
             <CircularProgress />
           </Stack>
         )}
-        {groupList.map(({ items, ...rest }, index) => {
-          const normalizedItems = normalizeItems(items); // [item | undefined, item | undefined, ...]
+
+        {groups.map((group, groupIndex) => {
+          const { items, ...meta } = group;
+          const elementIds = items.map((i) => i.id);
+          const normalized = normalizeItems(items);
 
           return (
             <GroupCard
-              key={`${rest.title || ''}_${rest.link || ''}_${rest.order}_${index}`}
-              {...rest}
+              key={`${meta.title || ''}_${meta.link || ''}_${meta.order}_${groupIndex}`}
+              {...meta}
               isActive={items[0].isActive}
-              onSwitch={(switchNewValue) => {
-                updateGroupElements(
-                  items.map((i) => i.id),
-                  undefined,
-                  switchNewValue,
-                  false
-                );
-              }}
-              onDelete={() => {
-                updateGroupElements(
-                  items.map((i) => i.id),
-                  undefined,
-                  undefined,
-                  true
-                );
-              }}
-              onEdit={() => {
-                setIds(items.map((i) => i.id));
-                methods.reset(rest);
-                setCreateGroupModal(true);
-              }}
+              onSwitch={(next) => setGroupActive(elementIds, next)}
+              onDelete={() => deleteGroup(elementIds)}
+              onEdit={() => openEditGroup(group)}
             >
               <Grid container spacing={2}>
-                {normalizedItems.map((normalizedItem, idx) => (
-                  <Grid key={idx} size={{ xs: 12, md: 6 }}>
-                    {normalizedItem ? (
-                      <ImageBox
-                        {...normalizedItem}
-                        onEdit={() => {
-                          imageOnClick(
-                            normalizedItem.color,
-                            normalizedItem.device,
-                            normalizedItem,
-                            normalizedItem.id
-                          );
-                        }}
-                      />
-                    ) : (
-                      <ImageBox
-                        onClick={() => {
-                          imageOnClick(
-                            BANNER_GROUP_POSITIONS[idx].color,
-                            BANNER_GROUP_POSITIONS[idx].device,
-                            {
-                              ...rest,
-                              color: BANNER_GROUP_POSITIONS[idx].color,
-                              device: BANNER_GROUP_POSITIONS[idx].device,
-                            }
-                          );
-                        }}
-                        color={BANNER_GROUP_POSITIONS[idx].color}
-                        device={BANNER_GROUP_POSITIONS[idx].device}
-                      />
-                    )}
-                  </Grid>
-                ))}
+                {normalized.map((element, idx) => {
+                  const pos = BANNER_GROUP_POSITIONS[idx];
+
+                  return (
+                    <Grid key={`${pos.color}_${pos.device}`} size={{ xs: 12, md: 6 }}>
+                      {element ? (
+                        <ImageBox
+                          {...element}
+                          onEdit={() =>
+                            openElementEditor(element.color, element.device, element, element.id)
+                          }
+                        />
+                      ) : (
+                        <ImageBox
+                          color={pos.color}
+                          device={pos.device}
+                          onClick={() =>
+                            openElementEditor(pos.color, pos.device, {
+                              ...defaultValues,
+                              title: meta.title,
+                              link: meta.link,
+                              order: meta.order,
+                              color: pos.color,
+                              device: pos.device,
+                            } as FormValues)
+                          }
+                        />
+                      )}
+                    </Grid>
+                  );
+                })}
               </Grid>
             </GroupCard>
           );
         })}
       </Stack>
-      {/* ---------------------- NEW GROUP ---------------------- */}
+
+      {/* ---------------------- DRAFT GROUP + MODALS ---------------------- */}
       <Box px={{ xs: 0, lg: 2.1 }} mt={2}>
         <Form methods={methods}>
-          {showGroupPlaceholder && (
+          {draft && (
             <GroupCard
-              link={link}
-              title={title}
+              link={draft.link}
+              title={draft.title}
               onDelete={() => {
                 methods.reset(defaultValues);
+                dispatch({ type: 'reset' });
               }}
-              onEdit={() => {
-                setIds(null);
-                setCreateGroupModal(true);
-              }}
+              onEdit={() => dispatch({ type: 'editDraft' })}
             >
               <Grid container spacing={2}>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <ImageBox
-                    color="DARK"
-                    device="DESKTOP"
-                    onClick={() => imageOnClick('DARK', 'DESKTOP')}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <ImageBox
-                    color="LIGHT"
-                    device="DESKTOP"
-                    onClick={() => imageOnClick('LIGHT', 'DESKTOP')}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <ImageBox
-                    color="DARK"
-                    device="MOBILE"
-                    onClick={() => imageOnClick('DARK', 'MOBILE')}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <ImageBox
-                    color="LIGHT"
-                    device="MOBILE"
-                    onClick={() => imageOnClick('LIGHT', 'MOBILE')}
-                  />
-                </Grid>
+                {BANNER_GROUP_POSITIONS.map((pos) => (
+                  <Grid key={`${pos.color}_${pos.device}`} size={{ xs: 12, md: 6 }}>
+                    <ImageBox
+                      color={pos.color}
+                      device={pos.device}
+                      onClick={() => openElementEditor(pos.color, pos.device)}
+                    />
+                  </Grid>
+                ))}
               </Grid>
             </GroupCard>
           )}
 
-          {/* ---------------------- MODALS ---------------------- */}
           <CreateGroupModal
-            itemsCount={groupList ? groupList.length + 1 : undefined}
-            open={createGroupModal}
-            onClose={() => {
-              setCreateGroupModal(false);
-            }}
-            onSubmit={() => {
-              if (!ids) return;
-              updateGroupElements(ids, methods.getValues());
-            }}
+            itemsCount={groups.length + 1}
+            open={editor.mode === 'creating-group' || editor.mode === 'editing-group'}
+            initialValues={
+              editor.mode === 'editing-group'
+                ? {
+                    title: editor.draft.title ?? '',
+                    link: editor.draft.link ?? '',
+                    order: editor.draft.order,
+                  }
+                : null
+            }
+            onClose={() => dispatch({ type: 'closeGroupModal' })}
+            onSubmit={onSubmitGroupMeta}
           />
+
           <CreateElementModal
-            open={createElementModal}
-            onClose={() => {
-              setCreateElementModal(false);
-            }}
-            onSubmit={methods.handleSubmit(formSubmitHandler)}
+            open={elementModalOpen}
+            onClose={() => dispatch({ type: 'closeElementModal' })}
+            onSubmit={onSubmitElement}
           />
         </Form>
       </Box>

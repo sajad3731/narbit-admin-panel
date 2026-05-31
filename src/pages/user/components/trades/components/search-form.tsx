@@ -29,12 +29,12 @@ export const SearchForm: FC<SearchFormProps> = ({ onReset, hasActiveFilters }) =
       spacing={2}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2.33 }}>
         <Field.Text name="search" label={t('search')} />
       </Grid>
 
       {/* -------- Markets -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2.33 }}>
         <Field.Autocomplete
           loading={isFetching}
           name="baseCurrency"
@@ -45,7 +45,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onReset, hasActiveFilters }) =
         />
       </Grid>
       {/* -------- Date -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 5 }} className="ss02">
         <Field.DateRangePicker
           startName="from"
           endName="to"
@@ -54,7 +54,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onReset, hasActiveFilters }) =
         />
       </Grid>
       {/* -------- clear form -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2.33 }}>
         <Button
           fullWidth
           variant="contained"

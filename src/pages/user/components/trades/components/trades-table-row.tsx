@@ -3,14 +3,15 @@ import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trade
 
 import { ChevronLeft } from 'lucide-react';
 
-import { TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
 import { fThousandSeparator } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/format-time';
 
-import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from 'src/locales';
 
+import { ShowCurrency } from 'src/components/show-currency';
 import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
@@ -68,10 +69,10 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 
       {/* unitPrice */}
       <TableCell align="left">
-        <Typography variant="body2">
-          {fThousandSeparator(row.unitPrice)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          {row.isQuoteRial ? t('toman') : row.isQuoteUsdt ? t('usdt') : ''}
-        </Typography>
+        <ShowCurrency
+          value={row.unitPrice}
+          currencyType={row.isQuoteRial ? t('toman') : row.isQuoteUsdt ? t('usdt') : ''}
+        />
       </TableCell>
 
       {/* status */}

@@ -290,6 +290,8 @@
   "from-date": "از تاریخ",
   "to-date": "تا تاریخ",
   "date-end-before-start": "تاریخ پایان باید بعد از تاریخ شروع باشد",
+  "payment": "پرداختی",
+  "receive": "دریافتی",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
@@ -498,5 +500,9 @@
     "INFORMATION_MISMATCH": "عدم تطابق اطلاعات",
     "DOCUMENT_EXPIRED_OR_DAMAGED": "تاریخ انقضای سند یا آسیب‌دیدگی آن",
     "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست"
+  },
+  "transaction-types": {
+    "BUY": "خرید",
+    "SELL": "فروش"
   }
 }

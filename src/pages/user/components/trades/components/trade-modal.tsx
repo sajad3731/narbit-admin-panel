@@ -1,24 +1,35 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { FC } from 'react';
 
-import { Box, XCircle, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, XCircle } from 'lucide-react';
 
 import {
-  Stack,
+  Box,
   Dialog,
+  DialogContent,
+  DialogTitle,
   Divider,
   IconButton,
+  Stack,
   Typography,
-  DialogTitle,
-  DialogContent,
 } from '@mui/material';
 
+import { ShowCurrency } from 'src/components/show-currency';
+import { useOtcTrade } from 'src/domains/otc/hooks/useOtcTrade';
 import { useTranslate } from 'src/locales';
+import { fThousandSeparator } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/format-time';
 
-interface TradeDetailsModalProps extends DialogProps {}
+interface TradeDetailsModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
+}
 
-export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
+export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ id, ...props }) => {
   const { t } = useTranslate('common');
+
+  const { data, isFetching } = useOtcTrade(id);
+
+  console.log('data: ', data);
 
   return (
     <Dialog {...props}>
@@ -50,11 +61,18 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
             p={2}
             rowGap={1}
             borderRadius={2}
-            bgcolor={({ palette }) => palette.background.default}
+            bgcolor="background.default"
           >
-            <Box>image</Box>
-            <Typography variant="body2">متن</Typography>
-            <Typography variant="caption">نوع معامله</Typography>
+            <Box
+              component="img"
+              src={data?.base_currency_meta?.logo_url}
+              sx={{ width: 24, height: 24 }}
+            />
+            <ShowCurrency
+              currencyType={data?.base_currency_meta?.persian_name}
+              value={data?.base_currency}
+            />
+            <Typography variant="caption">{t('payment')}</Typography>
           </Stack>
           <Stack
             direction="row"
@@ -69,10 +87,10 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
               top: '50%',
               transform: 'translate(-50%,-50%)',
               zIndex: 100,
-              bgcolor: '#F4F4F5',
             }}
+            bgcolor="background.neutral"
           >
-            <ArrowLeft color="#71717A" size={15} />
+            <ArrowLeft size={15} />
           </Stack>
           <Stack
             direction="column"
@@ -82,37 +100,46 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ ...props }) => {
             p={2}
             rowGap={1}
             borderRadius={2}
-            bgcolor={({ palette }) => palette.background.default}
+            bgcolor="background.default"
           >
-            <Box>image</Box>
-            <Typography variant="body2">متن</Typography>
-            <Typography variant="caption">نوع معامله</Typography>
+            <Box
+              component="img"
+              src={data?.quote_currency_meta?.logo_url}
+              sx={{ width: 24, height: 24 }}
+            />
+            <ShowCurrency
+              currencyType={data?.quote_currency_meta?.persian_name}
+              value={data?.quote_currency}
+            />
+            <Typography variant="caption">{t('receive')}</Typography>
           </Stack>
         </Stack>
         <Stack direction="column" divider={<Divider />} mt={2} rowGap={1}>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('payment-currency')}</Typography>
-            <Typography variant="caption">payment-currency</Typography>
+            <Typography variant="caption">{data?.paymentCurrency}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('payment-amount')}</Typography>
-            <Typography variant="caption">payment-amount</Typography>
+            <Typography variant="caption">{fThousandSeparator(data?.paymentAmount)}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('unit-price')}</Typography>
-            <Typography variant="caption">unit-price</Typography>
+            <Typography variant="caption">{data?.unitPrice}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('transaction-type')}</Typography>
-            <Typography variant="caption">transaction-type</Typography>
+            <Typography variant="caption">
+              {t(`transaction-types.${data?.transactionType}`)}
+            </Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('date')}</Typography>
-            <Typography variant="caption">date</Typography>
+            <Typography variant="caption">{toJalali(data?.date)}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
             <Typography variant="caption">{t('fee')}</Typography>
-            <Typography variant="caption">fee</Typography>
+            <Typography variant="caption">{data?.fee_amount}</Typography>
           </Stack>
         </Stack>
         <br />
