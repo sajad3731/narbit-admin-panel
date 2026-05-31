@@ -27,7 +27,6 @@ import {
   useTable,
 } from 'src/components/table';
 
-import { marketConfigsSearchConfig } from 'src/configs/search-configs';
 import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { CreateMarketConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
@@ -59,9 +58,7 @@ const MarketsConfigs: FC = () => {
   // ── Params ───────────────────────────────────────────────────────────────
   const params = useTableSearchParams<MappedSearchMarketConfigsInput, FormValues>({
     control: methods.control,
-    searchField: 'search',
-    filterFields: ['status'],
-    searchConfig: marketConfigsSearchConfig,
+    filterFields: ['status', 'baseCurrency'],
     table,
   });
 

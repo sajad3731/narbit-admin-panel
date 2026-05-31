@@ -17,7 +17,18 @@ export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    search: schemaUtils.string().optional().nullable(),
+    // search: schemaUtils.string().optional().nullable(),
+    baseCurrency: z
+      .object({
+        can_be_quote_currency: schemaUtils.boolean(),
+        code: z.string(),
+        english_name: z.string().optional().nullable(),
+        logo_url: z.string().optional().nullable(),
+        persian_name: z.string().optional().nullable(),
+        precision: z.string().optional().nullable(),
+      })
+      .optional()
+      .nullable(),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).optional().nullable(),
   });
 };
@@ -25,7 +36,7 @@ export const getFormSchema = (t: TranslateFn) => {
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  search: '',
+  baseCurrency: null,
   status: '' as any,
 };
 

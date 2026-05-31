@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 
-import { X, CirclePlus } from 'lucide-react';
+import { CirclePlus } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Grid, Button } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
@@ -11,6 +11,7 @@ import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
 import { Field } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues } from '../../schema';
+import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +24,10 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
-  const searchValue = useWatch({ control, name: 'search' });
+  const { data: currencies, isFetching } = useCurrencies();
+
+  const { control, reset } = useFormContext<FormValues>();
+  // const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
 
   return (
@@ -37,7 +40,15 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text
+        <Field.Autocomplete
+          loading={isFetching}
+          name="baseCurrency"
+          label={t('all-markets')}
+          options={Object.values(currencies || {})}
+          getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
+          isOptionEqualToValue={(option, value) => option === value.value}
+        />
+        {/* <Field.Text
           name="search"
           label={t('search')}
           slotProps={{
@@ -55,7 +66,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
               ) : undefined,
             },
           }}
-        />
+        /> */}
       </Grid>
 
       {/* -------- status -------- */}
