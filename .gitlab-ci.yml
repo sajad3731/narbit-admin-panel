@@ -59,7 +59,7 @@ build:prod:
   script:
     - |
       set -e
-      DEPLOYMENT="${CI_PROJECT_NAME}"
+      DEPLOYMENT="narbit-clients-admin"
       echo "Patching deployment ${DEPLOYMENT} in ${ARVAN_NAMESPACE}..."
       curl -sfS -X PATCH \
         "${ARVAN_API_URL}/namespaces/${ARVAN_NAMESPACE}/deployments/${DEPLOYMENT}" \
