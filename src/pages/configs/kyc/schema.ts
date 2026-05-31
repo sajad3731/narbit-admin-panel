@@ -16,12 +16,12 @@ export const getFormSchema = (t: TranslateFn, arrayLength: number) => {
     id: z.string(),
     level: schemaUtils.enum(KYCLevelType),
 
-    fiat_maximum_deposit_amount_24h_irr: z.string().min(1),
-    fiat_maximum_withdraw_amount_24h_irr: z.string().min(1),
-    fiat_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1),
-    crypto_maximum_deposit_amount_24h_irr: z.string().min(1),
-    crypto_maximum_withdraw_amount_24h_irr: z.string().min(1),
-    crypto_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1),
+    fiat_maximum_deposit_amount_24h_irr: z.string().min(1, t('field-required')),
+    fiat_maximum_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
+    fiat_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
+    crypto_maximum_deposit_amount_24h_irr: z.string().min(1, t('field-required')),
+    crypto_maximum_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
+    crypto_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
 
     fiat_deposit_status_type: schemaUtils
       .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)

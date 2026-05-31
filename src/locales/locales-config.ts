@@ -21,6 +21,13 @@ export type LangCode = (typeof supportedLngs)[number];
 export const fallbackLng: LangCode = 'fa';
 export const defaultNS = 'common';
 
+// Namespaces that should always be loaded and used as lookup fallbacks,
+// regardless of the active namespace of a given `useTranslate(...)` call.
+// `validation` holds all the zod/form error messages, so any schema can
+// resolve them through the `t` it receives without each screen having to
+// explicitly load the namespace.
+export const fallbackNS = ['common', 'validation'] as const;
+
 // Storage config
 export const storageConfig = {
   cookie: { key: 'i18next', autoDetection: false },
@@ -93,15 +100,19 @@ export const i18nResourceLoader = resourcesToBackend(
 );
 
 export function i18nOptions(lang = fallbackLng, namespace = defaultNS): InitOptions {
+  // Always preload the fallback namespaces (e.g. `validation`) alongside the
+  // requested one so cross-namespace fallback lookups resolve synchronously.
+  const ns = Array.from(new Set([namespace, ...fallbackNS]));
+
   return {
     // debug: true,
     supportedLngs,
     fallbackLng,
     lng: lang,
     /********/
-    fallbackNS: defaultNS,
+    fallbackNS: [...fallbackNS],
     defaultNS,
-    ns: namespace,
+    ns,
   };
 }
 

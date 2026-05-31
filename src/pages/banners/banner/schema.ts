@@ -10,7 +10,7 @@ export const getGroupSchema = (t: TranslateFn) =>
   z.object({
     title: z.string().min(3, t('min-3-chars')),
     link: getSchemaUtils(t).url(),
-    order: z.string().min(1).or(z.number()),
+    order: z.string().min(1, t('field-required')).or(z.number()),
   });
 
 export const getFormSchema = (t: TranslateFn) => {
