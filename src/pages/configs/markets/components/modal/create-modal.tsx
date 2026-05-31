@@ -26,6 +26,8 @@ import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSea
 
 import { Form, Field } from 'src/components/hook-form';
 
+import { toast } from 'src/components/snackbar';
+
 import {
   getCreateFormSchema,
   createConfigDefaultValues,
@@ -40,6 +42,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
+  const { t: m_t } = useTranslate('messages');
   const { push } = useRouter();
 
   // =============== FORM =============== //
@@ -59,6 +62,10 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   };
 
   const onSubmit = (values: CreateConfigFormValues) => {
+    if (!canCreateNewConfig) {
+      toast.error(m_t('configs.market.this-market-config-is-already-exist'));
+      return;
+    }
     const destination = buildPath(paths.configs.markets.root, values);
     push(destination);
   };
@@ -76,7 +83,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   // =============== CHECK EXIST DUPLICATE =============== //
   useEffect(() => {
-    if (!baseCurrencyValue || !quoteCurrencyValue || !marketConfigs || !canCreateNewConfig) return;
+    if (!baseCurrencyValue || !quoteCurrencyValue || !marketConfigs) return;
     if (marketConfigs.total > 0) {
       setCanCreateNewConfig(false);
     } else {

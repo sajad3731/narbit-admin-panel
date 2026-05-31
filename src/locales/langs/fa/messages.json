@@ -9,5 +9,10 @@
       "successful-approve": "فیش واریز با موفقیت تایید شد.",
       "successful-reject": "فیش واریز با موفقیت رد شد."
     }
+  },
+  "configs":{
+    "market":{
+      "this-market-config-is-already-exist":"در حال حاضر این تنظیمات بازار موجود می‌باشد. لطفاً تنظیمات غیر تکراری انتخاب کنید"
+    }
   }
 }
