@@ -41,13 +41,13 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
       {allRequests && (
         <>
           {/* -------- National card status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Field.Select name="nationalCardAssessType" label={t('national-card-status')}>
+            <Field.Select name="nationalCardAssessType" label={t('national-card-status')} clearable>
               <MenuItem value="" sx={{ display: 'none' }} />
               {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
                 <MenuItem
@@ -64,7 +64,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
 
           {/* -------- Commitment status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Field.Select name="commitmentDocumentStatus" label={t('commitment-status')}>
+            <Field.Select name="commitmentDocumentStatus" label={t('commitment-status')} clearable>
               <MenuItem value="" sx={{ display: 'none' }} />
               {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
                 <MenuItem

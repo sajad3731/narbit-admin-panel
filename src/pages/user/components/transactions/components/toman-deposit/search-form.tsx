@@ -38,7 +38,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
     >
       {/* -------- Deposit type -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select name="type" label={t('deposit-type')}>
+        <Field.Select name="type" label={t('deposit-type')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {DEPOSIT_TYPE.map(({ label, value }, index) => (
             <MenuItem
@@ -59,6 +59,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
       </Grid>
       {/* -------- Clear form -------- */}

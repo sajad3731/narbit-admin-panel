@@ -40,11 +40,11 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Select name="bank" label={t('bank')} disabled={isFetching}>
+        <Field.Select name="bank" label={t('bank')} disabled={isFetching} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {data?.map(({ name: label, code: value }, index) => (
             <MenuItem

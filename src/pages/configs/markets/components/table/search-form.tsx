@@ -47,6 +47,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
           options={Object.values(currencies || {})}
           getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
           isOptionEqualToValue={(option, value) => option === value.value}
+          clearable
         />
         {/* <Field.Text
           name="search"
@@ -71,7 +72,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
 
       {/* -------- status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
-        <Field.Select name="status" label={t('status')}>
+        <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="status" sx={{ display: 'none' }} />
           {MARKET_CONFIGS_STATUS.map(({ label, value }, index) => (
             <MenuItem

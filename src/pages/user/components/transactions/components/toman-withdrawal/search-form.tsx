@@ -41,7 +41,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
     >
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading}>
+        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
             <MenuItem
@@ -58,7 +58,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
 
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select name="status" label={t('status')}>
+        <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {WITHDRAW_STATUS.map(({ label, value }, index) => (
             <MenuItem
@@ -79,6 +79,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
       </Grid>
       {/* -------- Clear form -------- */}

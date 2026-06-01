@@ -46,6 +46,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           options={Object.values(currencies || {})}
           getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
           isOptionEqualToValue={(option, value) => option === value.value}
+          clearable
         />
       </Grid>
       {/* -------- Date -------- */}
@@ -55,6 +56,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
       </Grid>
       {/* -------- clear form -------- */}

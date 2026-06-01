@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
-import { X } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
@@ -28,9 +27,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
+  const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
   const bankValue = useWatch({ control, name: 'bank' });
 
@@ -44,30 +42,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
 
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
-        <Field.Select name="status" label={t('status')}>
+        <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {WITHDRAW_STATUS.map(({ label, value }, index) => (
             <MenuItem
@@ -83,7 +63,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
-        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading}>
+        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
             <MenuItem

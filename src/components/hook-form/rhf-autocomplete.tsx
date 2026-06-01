@@ -21,6 +21,12 @@ export type RHFAutocompleteProps = AutocompleteBaseProps & {
   label?: string;
   placeholder?: string;
   helperText?: React.ReactNode;
+  /**
+   * Show the clear (X) button. MUI already reveals it on hover/focus when there
+   * is a value; this just makes the API uniform with the other Field components.
+   * Leave undefined to keep MUI's default behavior.
+   */
+  clearable?: boolean;
   slotProps?: AutocompleteBaseProps['slotProps'] & {
     textField?: Partial<TextFieldProps>;
   };
@@ -32,10 +38,15 @@ export function RHFAutocomplete({
   slotProps,
   helperText,
   placeholder,
+  clearable,
+  disableClearable,
   ...other
 }: RHFAutocompleteProps) {
   const { control, setValue } = useFormContext();
   const { textField, ...otherSlotProps } = slotProps ?? {};
+
+  // Only override MUI's default when `clearable` is explicitly provided.
+  const resolvedDisableClearable = clearable !== undefined ? !clearable : disableClearable;
 
   // Unique ID per instance — prevents Chrome from linking fields to saved data
   const uniqueId = useId();
@@ -50,6 +61,7 @@ export function RHFAutocomplete({
           autoComplete={false}
           // ✅ Disables MUI's built-in browser autoComplete forwarding
           autoHighlight={false}
+          disableClearable={resolvedDisableClearable}
           {...field}
           // ✅ Randomized id prevents browser from recognizing the field
           id={`rhf-autocomplete-${uniqueId}`}

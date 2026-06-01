@@ -79,7 +79,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       </Grid>
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
-        <Field.Select name="status" label={t('status')}>
+        <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {TRADE_STATUS.map(({ label, value }, index) => (
             <MenuItem
@@ -100,6 +100,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
       </Grid>
       {/* -------- Clear form -------- */}

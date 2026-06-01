@@ -25,6 +25,8 @@ export type RHFDateRangePickerProps = {
   endLabel?: string;
   format?: string;
   disabled?: boolean;
+  /** Show a hover/focus-revealed X button that clears each date field. */
+  clearable?: boolean;
   startPickerProps?: Omit<DatePickerProps, 'value' | 'onChange'>;
   endPickerProps?: Omit<DatePickerProps, 'value' | 'onChange'>;
   // ✅ only ONE slotProps declaration
@@ -43,6 +45,7 @@ export function RHFDateRangePicker({
   endLabel,
   format = 'yyyy/MM/dd',
   disabled,
+  clearable = false,
   startPickerProps,
   endPickerProps,
   slotProps,
@@ -71,6 +74,11 @@ export function RHFDateRangePicker({
             maxDate={endValue ?? undefined}
             slotProps={{
               ...slotProps?.startPicker,
+              // MUI X natively reveals the clear button on hover/focus (and keeps
+              // it visible on touch) when `field.clearable` is enabled.
+              ...(clearable && {
+                field: { clearable: true, onClear: () => field.onChange(null) },
+              }),
               textField: {
                 fullWidth: true,
                 ...slotProps?.startPicker?.textField,
@@ -108,6 +116,9 @@ export function RHFDateRangePicker({
             minDate={startValue ?? undefined}
             slotProps={{
               ...slotProps?.endPicker,
+              ...(clearable && {
+                field: { clearable: true, onClear: () => field.onChange(null) },
+              }),
               textField: {
                 fullWidth: true,
                 ...slotProps?.endPicker?.textField,

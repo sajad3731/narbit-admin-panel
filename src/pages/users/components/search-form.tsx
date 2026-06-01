@@ -1,15 +1,14 @@
 import type { FC } from 'react';
 import type { FormValues } from './schema';
 
-import { X } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment, MenuItem } from '@mui/material';
+import { Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
+import { ACCOUNT_STATUS, USER_LEVEL } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
-import { USER_LEVEL, ACCOUNT_STATUS } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
@@ -24,9 +23,8 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
+  const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
   const levelValue = useWatch({ control, name: 'level' });
 
@@ -39,31 +37,13 @@ export const SearchForm: FC<SearchFormProps> = () => {
       alignItems="center"
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
 
       {/* -------- Account Status -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select name="status" label={t('account-status')}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+        <Field.Select name="status" label={t('account-status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {ACCOUNT_STATUS.map(({ label, value }, index) => (
             <MenuItem
@@ -79,8 +59,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- User Level -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
-        <Field.Select name="level" label={t('user-level')}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+        <Field.Select name="level" label={t('user-level')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {USER_LEVEL.map(({ label, value }, index) => (
             <MenuItem
@@ -96,28 +76,14 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Date -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 3.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4.8 }} className="ss02">
         <Field.DateRangePicker
           startName="from"
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
-      </Grid>
-
-      {/* -------- Clear form -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3, lg: 1.4 }}>
-        <Button
-          fullWidth
-          variant="contained"
-          size="large"
-          disabled={!hasActiveFilters}
-          onClick={() => {
-            reset(defaultValues);
-          }}
-        >
-          {t('remove-all-filters')}
-        </Button>
       </Grid>
     </Grid>
   );

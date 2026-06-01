@@ -8,9 +8,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  MenuItem,
   Stack,
   type DialogProps,
-  MenuItem,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';

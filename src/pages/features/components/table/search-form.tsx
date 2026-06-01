@@ -36,7 +36,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
 
       {/* -------- Display Type -------- */}
@@ -44,6 +44,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
         <Field.MultiSelect
           name="displayTypes"
           label={t('statuses')}
+          clearable
           options={FEATURE_DISPLAY_TYPE.map(({ label, value }) => ({
             value,
             label: t(label),
@@ -56,6 +57,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
         <Field.MultiSelect
           name="badges"
           label={t('badge')}
+          clearable
           options={FEATURE_BADGE.map(({ label, value }) => ({
             value,
             label: t(label),

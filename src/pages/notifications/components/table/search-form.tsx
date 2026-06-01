@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import type { FormValues } from './schema';
 
-import { X } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment, MenuItem } from '@mui/material';
+import { Grid, Button, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
@@ -28,7 +27,7 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate();
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
+  const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   const typeValue = useWatch({ control, name: 'type' });
@@ -45,26 +44,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
     >
       {/* -------- Type -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select
-          name="type"
-          label={t('notification-type')}
-          slotProps={{
-            input: {
-              endAdornment: typeValue ? (
-                <InputAdornment position="end" sx={{ mr: 2 }}>
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('type', '' as any, { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-          sx={{ '& select': { pr: typeValue ? 6 : undefined } }}
-        >
+        <Field.Select name="type" label={t('notification-type')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {NOTIFICATION_TYPE.map(({ label, value }, index) => (
             <MenuItem

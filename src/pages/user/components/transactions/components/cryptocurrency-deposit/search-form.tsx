@@ -38,7 +38,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
 
       {/* -------- Network -------- */}
@@ -67,6 +67,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
           endName="to"
           startLabel={t('from-date')}
           endLabel={t('to-date')}
+          clearable
         />
       </Grid>
       {/* -------- Clear form -------- */}
