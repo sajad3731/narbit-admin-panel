@@ -97,7 +97,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   });
 
   const emailForm = useForm<EmailFormValues>({
-    resolver: zodResolver(getEmailFormSchema(t)),
+    resolver: zodResolver(getEmailFormSchema(t) as any),
     defaultValues: emailDefaultValues,
     mode: 'onChange',
   });

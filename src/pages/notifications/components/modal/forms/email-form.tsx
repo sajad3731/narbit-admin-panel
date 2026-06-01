@@ -22,7 +22,12 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
       <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
         <Field.Switch name="status" label={t('activation')} />
       </Stack>
-      {isActive && <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />}
+      {isActive && (
+        <Stack direction="column" rowGap={2}>
+          <Field.Text name="subject" placeholder={t('title')} />
+          <Field.Editor fullItem name="message" sx={{ maxHeight: 480 }} />
+        </Stack>
+      )}
     </Stack>
   );
 };

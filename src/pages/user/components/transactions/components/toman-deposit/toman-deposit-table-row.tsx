@@ -9,6 +9,8 @@ import { useTranslate } from 'src/locales';
 
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from 'src/components/translated-chip';
+import { DepositStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -77,6 +79,11 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
       {/* deposit-type */}
       <TableCell align="left">
         <Typography variant="body2">{t(`deposit-types.${row?.type}`)}</Typography>
+      </TableCell>
+
+      {/* deposit-status */}
+      <TableCell align="left">
+        {row.status ? <TChip {...DepositStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
     </TableRow>
   );

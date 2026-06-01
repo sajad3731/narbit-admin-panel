@@ -49,7 +49,7 @@ export const TomanDeposit: FC = () => {
   // ── Params ───────────────────────────────────────────────────────────────
   const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
     control: methods.control,
-    filterFields: ['type', 'from', 'to'],
+    filterFields: ['type', 'from', 'to', 'status'],
     table,
   });
 
@@ -66,7 +66,8 @@ export const TomanDeposit: FC = () => {
     { label: t('fee') },
     { label: t('source-account') },
     { label: t('source-card-number') },
-    { label: t('deposit-type'), id: 'status' },
+    { label: t('deposit-type') },
+    { label: t('status') },
   ];
 
   return (
