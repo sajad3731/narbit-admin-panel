@@ -60,7 +60,7 @@ export const CardToCard: FC = () => {
     table,
   });
 
-  const { data, isFetching } = useSearchDeposits(params);
+  const { data, isFetching } = useSearchDeposits({ type: 'CARD_TO_CARD', ...params });
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<any>[] = [
