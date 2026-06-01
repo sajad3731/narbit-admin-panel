@@ -91,7 +91,8 @@ const EditMarket: FC = () => {
         }
       }
     } catch (error) {
-      console.log('error: ', error);
+      // The API error toast is shown globally by the axios interceptor.
+      console.error(error);
     } finally {
       push(paths.configs.root);
     }

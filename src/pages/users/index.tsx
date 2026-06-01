@@ -34,6 +34,7 @@ import type { MappedSearchUsersInput } from 'src/domains/user/mappers/search-use
 
 const Users: FC = () => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const table = useTable({
     defaultOrderBy: 'created_at',
@@ -62,7 +63,7 @@ const Users: FC = () => {
 
   // TODO: need to connect into API
   const downloadTableHandler = () => {
-    toast.info(t('api-not-available'));
+    toast.info(m('common.api-not-available'));
   };
 
   const rows = data?.rows ?? [];

@@ -28,8 +28,6 @@ export const useUpdateProvision = (
   signal?: AbortSignal,
   options?: UseUpdateProvisionOptions
 ) =>
-  // const queryClient = useQueryClient();
-
   useMutation<MarketProvisionOutputDTOV1, any, MappedUpdateProvisionInput, unknown>({
     mutationKey: ['updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut'],
     mutationFn: (rawData: MappedUpdateProvisionInput) => {
@@ -37,9 +35,9 @@ export const useUpdateProvision = (
       return updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
+      // ['provisions'] invalidation is handled by the create/edit market pages
+      // (src/pages/configs/markets), which invalidate once when leaving the page.
       onSuccess?.(mapUpdateProvision(data), variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({ queryKey: ['provisions'] });
     },
     ...options,
   });

@@ -46,6 +46,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
   ...props
 }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
   const theme = useTheme();
 
   const { label, imageLabel, imageUrl, ...rowData } = data;
@@ -71,11 +72,11 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           id: rowData.id,
           assessType: 'APPROVED',
         });
-        toast.success(t('kyc-national-card-approved-success'));
+        toast.success(m('kyc.national-card-approved'));
       } else {
         // The national card must be approved before the commitment can be reviewed
         if (rowData?.nationalCardStatus !== 'APPROVED') {
-          toast.error(t('kyc-national-card-must-be-approved-first'));
+          toast.error(m('kyc.national-card-must-be-approved-first'));
           return;
         }
         // Approve commitment
@@ -83,12 +84,12 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           id: rowData.id,
           assessType: 'APPROVED',
         });
-        toast.success(t('kyc-commitment-approved-success'));
+        toast.success(m('kyc.commitment-approved'));
       }
       onConfirm();
     } catch (error) {
+      // The API error toast is shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('request-failed'));
     }
   };
 

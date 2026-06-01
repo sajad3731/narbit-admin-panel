@@ -45,6 +45,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
   ...props
 }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
@@ -77,11 +78,11 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-national-card-rejected-success'));
+        toast.success(m('kyc.national-card-rejected'));
       } else {
         // The national card must be approved before the commitment can be reviewed
         if (data?.nationalCardStatus !== 'APPROVED') {
-          toast.error(t('kyc-national-card-must-be-approved-first'));
+          toast.error(m('kyc.national-card-must-be-approved-first'));
           return;
         }
         // Reject commitment
@@ -90,13 +91,13 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-commitment-rejected-success'));
+        toast.success(m('kyc.commitment-rejected'));
       }
       modalCloseHandler();
       // onConfirm();
     } catch (error) {
+      // The API error toast is shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('request-failed'));
     }
   };
 

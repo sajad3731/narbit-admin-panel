@@ -52,14 +52,15 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(t('successfully-copied'));
+      toast.success(m('common.copy-success'));
     } catch (err) {
       console.error('Failed to copy: ', err);
-      toast.error(t('copy-failed'));
+      toast.error(m('common.copy-failed'));
     }
   };
 

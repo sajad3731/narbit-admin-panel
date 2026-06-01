@@ -1,32 +1,29 @@
 // Banner/use-banner-mutations.ts
-import { toast } from 'src/components/snackbar';
 import { useCreateElement } from 'src/domains/ui-components/elements/hooks/useCreateElement';
 import { useDeleteElement } from 'src/domains/ui-components/elements/hooks/useDeleteElement';
 import { useMutationQueue } from 'src/domains/ui-components/elements/hooks/useMutationQueue';
 import { useUpdateElement } from 'src/domains/ui-components/elements/hooks/useUpdateElement';
 import { useToggleComponent } from 'src/domains/ui-components/hooks/useToggleCpomponent';
-import { useTranslate } from 'src/locales';
 import type { FormValues } from '../schema';
 
 // only the group-level meta fields, named explicitly instead of cherry-picked inline
 type GroupMeta = Pick<FormValues, 'order' | 'link' | 'title'>;
 
+// Note: failed mutations are reported to the user by the global axios error
+// interceptor (it shows the backend message). We intentionally do not add a
+// second, generic toast here to avoid double notifications.
 export const useBannerMutations = (componentId?: string, onComplete?: () => void) => {
-  const { t } = useTranslate('common');
   const { enqueue, isProcessing } = useMutationQueue();
   const { mutateAsync: createElement } = useCreateElement();
   const { mutateAsync: updateElement } = useUpdateElement();
   const { mutateAsync: deleteElement } = useDeleteElement();
   const { mutateAsync: toggleComponent } = useToggleComponent();
 
-  const onError = () => toast.error(t('banner-save-error'));
-
   const toggleComponentActive = (isActive: boolean) => {
     if (!componentId) return;
     enqueue({
       id: 'toggle-component',
       execute: () => toggleComponent({ id: componentId, isActive }),
-      onError,
     });
   };
 
@@ -39,7 +36,6 @@ export const useBannerMutations = (componentId?: string, onComplete?: () => void
           ? updateElement({ id: editingId, ...values })
           : createElement({ id: componentId, ...values }),
       onSuccess: onComplete,
-      onError,
     });
   };
 
@@ -50,7 +46,6 @@ export const useBannerMutations = (componentId?: string, onComplete?: () => void
         id: `update-element-${elementId}`,
         execute: () => updateElement({ id: elementId, ...meta }),
         onSuccess: isLast ? onComplete : undefined,
-        onError,
       });
     });
   };
@@ -60,7 +55,6 @@ export const useBannerMutations = (componentId?: string, onComplete?: () => void
       enqueue({
         id: `toggle-element-${elementId}`,
         execute: () => updateElement({ id: elementId, isActive }),
-        onError,
       })
     );
 
@@ -69,7 +63,6 @@ export const useBannerMutations = (componentId?: string, onComplete?: () => void
       enqueue({
         id: `delete-element-${elementId}`,
         execute: () => deleteElement(elementId),
-        onError,
       })
     );
 

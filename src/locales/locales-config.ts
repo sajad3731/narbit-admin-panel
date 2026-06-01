@@ -26,7 +26,9 @@ export const defaultNS = 'common';
 // `validation` holds all the zod/form error messages, so any schema can
 // resolve them through the `t` it receives without each screen having to
 // explicitly load the namespace.
-export const fallbackNS = ['common', 'validation'] as const;
+// `messages` holds every toast/snackbar string and is preloaded so it can be
+// resolved synchronously from non-React code too (e.g. the axios layer).
+export const fallbackNS = ['common', 'validation', 'messages'] as const;
 
 // Storage config
 export const storageConfig = {
