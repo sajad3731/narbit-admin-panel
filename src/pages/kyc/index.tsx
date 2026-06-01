@@ -178,7 +178,6 @@ const KYC: FC = () => {
     <>
       <Stack direction="column" width="100%" rowGap={3} my={3}>
         <Typography variant="h4">{t('level-2-authentication-requests')}</Typography>
-
         {/* کارت‌های آماری */}
         <Grid container spacing={2}>
           <Grid size={{ xs: 6, md: 3 }}>
@@ -294,6 +293,7 @@ const KYC: FC = () => {
       {/* مدال‌ها */}
       <KycReviewModal
         open={modalState.nationalCardReview || modalState.commitmentReview}
+        reviewType={modalState.nationalCardReview ? 'nationalCard' : 'commitment'}
         onClose={closeAllModals}
         data={{
           label: modalState.nationalCardReview ? t('review-national-card') : t('review-commitment'),
@@ -308,7 +308,12 @@ const KYC: FC = () => {
         onConfirm={() => {
           if (modalState.nationalCardReview) {
             if (modalState.row?.commitmentStatus !== 'APPROVED')
-              openModal('commitmentReview', modalState.row);
+              // National card was just approved — reflect it locally so the
+              // commitment step is unblocked (the row is not refetched here).
+              openModal('commitmentReview', {
+                ...modalState.row!,
+                nationalCardStatus: 'APPROVED',
+              });
             else closeAllModals();
           } else closeAllModals();
         }}
@@ -321,6 +326,7 @@ const KYC: FC = () => {
 
       <KycRejectModal
         open={modalState.nationalCardReject || modalState.commitmentReject}
+        reviewType={modalState.nationalCardReject ? 'nationalCard' : 'commitment'}
         onClose={closeAllModals}
         data={{
           label: modalState.nationalCardReject

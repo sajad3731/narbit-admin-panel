@@ -3,7 +3,7 @@ import { defaultValues, type FormValues } from './schema';
 
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { USER_LEVEL } from 'src/constants/selects';
@@ -44,9 +44,9 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Network -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="network" label={t('network')} disabled>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {USER_LEVEL.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === networkValue}
               style={{
                 cursor: 'pointer',
@@ -56,7 +56,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
               value={value}
             >
               {label}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

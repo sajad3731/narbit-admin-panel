@@ -4,7 +4,7 @@ import type { FormValues } from './schema';
 import { X } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Grid, Button, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
@@ -64,17 +64,16 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select name="status" label={t('account-status')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {ACCOUNT_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={statusValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`account status select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
@@ -82,17 +81,16 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- User Level -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2.4 }}>
         <Field.Select name="level" label={t('user-level')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {USER_LEVEL.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={levelValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`account status select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

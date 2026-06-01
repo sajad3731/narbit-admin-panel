@@ -3,7 +3,7 @@ import { defaultValues, type FormValues } from './schema';
 
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { USER_LEVEL, TRADE_STATUS } from 'src/constants/selects';
@@ -41,9 +41,9 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Cryptocurrency -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
         <Field.Select name="cryptocurrency" label={t('cryptocurrency')} disabled>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {USER_LEVEL.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === cryptocurrencyValue}
               style={{
                 cursor: 'pointer',
@@ -53,7 +53,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
@@ -61,9 +61,9 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Network -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
         <Field.Select name="network" label={t('network')} disabled>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {USER_LEVEL.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === networkValue}
               style={{
                 cursor: 'pointer',
@@ -73,24 +73,23 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3, lg: 2 }}>
         <Field.Select name="status" label={t('status')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {TRADE_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === statusValue}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`cryptocurrency-select-${value}${index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

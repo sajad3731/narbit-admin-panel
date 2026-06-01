@@ -3,7 +3,7 @@ import { defaultValues, type FormValues } from './schema';
 
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
@@ -45,17 +45,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
         <Field.Select name="bank" label={t('bank')} disabled={isFetching}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {data?.map(({ name: label, code: value }, index) => (
-            <option
-              style={{ cursor: 'pointer' }}
+            <MenuItem
               tabIndex={index}
               disabled={bankValue === value}
               key={`bank accounts configs - ${value + index}`}
               value={value}
             >
               {label}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

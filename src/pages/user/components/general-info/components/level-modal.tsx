@@ -14,6 +14,7 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -66,9 +67,9 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
             <Field.Select required name="level" label={t('change-level-to')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {USER_LEVEL.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   tabIndex={index}
                   style={{
                     cursor: 'pointer',
@@ -78,7 +79,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
                   key={`kyc level select - ${index}`}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Text required name="desc" label={t('description')} rows={3} multiline />

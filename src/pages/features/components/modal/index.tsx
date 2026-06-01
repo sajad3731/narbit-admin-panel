@@ -10,6 +10,7 @@ import {
   DialogTitle,
   Stack,
   type DialogProps,
+  MenuItem,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/clean-empty-params';
@@ -104,16 +105,15 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
             <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
-              <option value="parent" style={{ display: 'none' }} />
+              <MenuItem value="parent" sx={{ display: 'none' }} />
               {PARENT_LIST.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`parent id select - ${value + index}`}
                   value={value}
                 >
                   {label}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
             {/* TODO: need API changes due to accept multi values */}
@@ -124,31 +124,29 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
               disabled={featuresSearchLoading}
             /> */}
             <Field.Select name="displayType" label={t('statuses')} required>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   disabled={value === displayTypeValue}
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`default status select - ${value + index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Select name="badge" label={t('default-badge')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {FEATURE_BADGE.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   disabled={value === badgeValue}
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`default badge select - ${value + index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Stack>

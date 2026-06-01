@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
@@ -48,17 +48,16 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           {/* -------- National card status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Field.Select name="nationalCardAssessType" label={t('national-card-status')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   disabled={nationalCardAssessTypeValue === value}
                   key={`kyc_national_card_status_${index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Grid>
@@ -66,17 +65,16 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           {/* -------- Commitment status -------- */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Field.Select name="commitmentDocumentStatus" label={t('commitment-status')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   disabled={commitmentDocumentStatusValue === value}
                   key={`kyc_commitment_status_${index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Grid>

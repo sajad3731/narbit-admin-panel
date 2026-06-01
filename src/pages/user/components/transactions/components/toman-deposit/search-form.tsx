@@ -3,7 +3,7 @@ import { defaultValues, type FormValues } from './schema';
 
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { DEPOSIT_TYPE } from 'src/constants/selects';
@@ -39,17 +39,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Deposit type -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="type" label={t('deposit-type')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {DEPOSIT_TYPE.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === typeValue}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`deposit-type-select-${value}${index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

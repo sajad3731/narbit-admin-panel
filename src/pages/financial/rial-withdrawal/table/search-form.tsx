@@ -4,7 +4,7 @@ import type { FormValues } from '../schema';
 import { X } from 'lucide-react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Button, Grid, IconButton, InputAdornment } from '@mui/material';
+import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
@@ -68,34 +68,32 @@ export const SearchForm: FC<SearchFormProps> = () => {
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
         <Field.Select name="status" label={t('status')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {WITHDRAW_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={statusValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`status id select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
         <Field.Select name="bank" label={t('bank')} disabled={bankListLoading}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
-            <option
+            <MenuItem
               disabled={bankValue === code}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`bank accounts configs - ${code + index}`}
               value={code}
             >
               {name}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

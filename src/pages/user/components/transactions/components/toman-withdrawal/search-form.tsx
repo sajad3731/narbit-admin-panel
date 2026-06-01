@@ -3,7 +3,7 @@ import { defaultValues, type FormValues } from './schema';
 
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Button, Grid } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { WITHDRAW_STATUS } from 'src/constants/selects';
@@ -42,17 +42,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="bank" label={t('bank')} disabled={bankListLoading}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
-            <option
+            <MenuItem
               disabled={bankValue === code}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`bank accounts configs - ${code + index}`}
               value={code}
             >
               {name}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
@@ -60,17 +59,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="status" label={t('status')}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {WITHDRAW_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={value === statusValue}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`latest mock select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

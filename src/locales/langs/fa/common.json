@@ -154,6 +154,7 @@
   "kyc-commitment-approved-success": "تعهدنامه با موفقیت تایید شد",
   "kyc-national-card-rejected-success": "کارت ملی با موفقیت رد شد",
   "kyc-commitment-rejected-success": "تعهدنامه با موفقیت رد شد",
+  "kyc-national-card-must-be-approved-first": "ابتدا کارت ملی را تایید کنید، سپس تعهدنامه را بررسی کنید",
   "reject-reason-national-card": "دلیل رد کارت ملی",
   "reject-reason-commitment": "دلیل رد تعهدنامه",
   "view-national-card": "مشاهده کارت ملی",

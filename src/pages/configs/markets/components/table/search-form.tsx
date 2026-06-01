@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { CirclePlus } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Grid, Button } from '@mui/material';
+import { Grid, Button, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
@@ -72,17 +72,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       {/* -------- status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
         <Field.Select name="status" label={t('status')}>
-          <option value="status" style={{ display: 'none' }} />
+          <MenuItem value="status" sx={{ display: 'none' }} />
           {MARKET_CONFIGS_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={statusValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`status id select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
@@ -131,32 +132,31 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
               isOptionEqualToValue={(option, value) => option === value.value}
             />
             <Field.Select name="quoteCurrency" label={t('quote-currency')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {Object.values(CurrencyType)
                 .filter((item) => item === 'USDT' || item === 'IRR')
                 .map((item, index) => (
-                  <option
+                  <MenuItem
                     disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
-                    style={{ cursor: 'pointer' }}
                     tabIndex={index}
                     key={`quoteCurrency select - ${item + index}`}
                     value={item}
                   >
                     {item}
-                  </option>
+                  </MenuItem>
                 ))}
             </Field.Select>
             <Field.Select disabled name="strategy" label={t('strategy')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {Object.values(StrategyType).map((item, index) => (
-                <option
+                <MenuItem
                   disabled
                   tabIndex={index}
                   key={`strategy id select - ${item + index}`}
                   value={item}
                 >
                   {item}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Stack>

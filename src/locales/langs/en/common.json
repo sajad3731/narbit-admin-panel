@@ -54,6 +54,7 @@
   "kyc-commitment-approved-success": "Commitment approved successfully",
   "kyc-national-card-rejected-success": "National card rejected successfully",
   "kyc-commitment-rejected-success": "Commitment rejected successfully",
+  "kyc-national-card-must-be-approved-first": "Please approve the national card before reviewing the commitment",
   "level-2-authentication-requests": "Level 2 authentication requests",
   "awaiting-review": "Awaiting review",
   "request": "Request",

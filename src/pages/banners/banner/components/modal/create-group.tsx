@@ -15,6 +15,7 @@ import {
   DialogTitle,
   IconButton,
   Stack,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -91,9 +92,9 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
               {Array.from({ length: itemsCount }, (_, index) => {
                 const value = index + 1;
                 return (
-                  <option tabIndex={index} key={`banner_order_${value}`} value={value}>
+                  <MenuItem tabIndex={index} key={`banner_order_${value}`} value={value}>
                     {value}
-                  </option>
+                  </MenuItem>
                 );
               })}
             </Field.Select>

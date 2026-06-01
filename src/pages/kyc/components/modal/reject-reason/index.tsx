@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -30,6 +31,7 @@ import { defaultValues, getFormSchema, type FormValues } from './schema';
 interface KycRejectModalProps extends DialogProps {
   // onConfirm: () => void;
   onReject: () => void;
+  reviewType: 'nationalCard' | 'commitment';
   data: MappedSearchKyc & {
     label?: string | null;
   };
@@ -38,6 +40,7 @@ interface KycRejectModalProps extends DialogProps {
 export const KycRejectModal: FC<KycRejectModalProps> = ({
   // onConfirm,
   onReject,
+  reviewType,
   data,
   ...props
 }) => {
@@ -67,8 +70,8 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
     if (!data?.id) return;
 
     try {
-      if (data?.nationalCardStatus !== 'APPROVED') {
-        // Approve national card
+      if (reviewType === 'nationalCard') {
+        // Reject national card
         await assessNationalCard({
           id: data.id,
           assessType: 'REJECTED',
@@ -76,7 +79,12 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
         });
         toast.success(t('kyc-national-card-rejected-success'));
       } else {
-        // Approve commitment
+        // The national card must be approved before the commitment can be reviewed
+        if (data?.nationalCardStatus !== 'APPROVED') {
+          toast.error(t('kyc-national-card-must-be-approved-first'));
+          return;
+        }
+        // Reject commitment
         await assessCommitment({
           id: data.id,
           assessType: 'REJECTED',
@@ -127,17 +135,16 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
             sx={{ mb: 3 }}
             disabled={rejectionReasonsLoading}
           >
-            <option value="" style={{ display: 'none' }} />
+            <MenuItem value="" sx={{ display: 'none' }} />
             {reasonList.map(({ code, persian_label }, index) => (
-              <option
+              <MenuItem
                 tabIndex={index}
-                style={{ cursor: 'pointer' }}
                 disabled={code === reasonValue}
                 key={`kyc_national_card_status_${code}`}
                 value={code}
               >
                 {t(persian_label)}
-              </option>
+              </MenuItem>
             ))}
             {/* return  */}
           </Field.Select>
