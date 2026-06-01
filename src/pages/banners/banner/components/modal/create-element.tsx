@@ -32,7 +32,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const { control, setValue, formState } = useFormContext<FormValues>();
+  const { control, setValue } = useFormContext<FormValues>();
 
   const file = useWatch({ control, name: 'file' });
   const alt = useWatch({ control, name: 'alt' });
@@ -45,11 +45,8 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
   };
 
   const submitHandler = async () => {
-    console.log('second: ', formState.errors);
-    console.log('second: ', formState.isValid);
     if (!dialogProps.onClose) return;
     onSubmit();
-    // dialogProps.onClose({}, 'escapeKeyDown');
   };
 
   return (
