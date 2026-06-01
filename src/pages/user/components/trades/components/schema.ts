@@ -11,7 +11,15 @@ export const getFormSchema = (t: TranslateFn) => {
     .object({
       search: schemaUtils.string().optional(),
       baseCurrency: z
-        .object({ code: z.string(), persian_name: z.string() })
+        .object({
+          // code: z.string(), persian_name: z.string()
+          can_be_quote_currency: schemaUtils.boolean(),
+          code: z.string(),
+          english_name: z.string().optional().nullable(),
+          logo_url: z.string().optional().nullable(),
+          persian_name: z.string().optional().nullable(),
+          precision: z.string().optional().nullable(),
+        })
         .optional()
         .nullable()
         .default(null),

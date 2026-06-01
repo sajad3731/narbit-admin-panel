@@ -5,19 +5,23 @@ import { Button, Grid } from '@mui/material';
 import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
 import { useTranslate } from 'src/locales';
 
+import { useFormContext } from 'react-hook-form';
 import { Field } from 'src/components/hook-form';
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { defaultValues, type FormValues } from './schema';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {
-  onReset?: () => void;
-  hasActiveFilters?: boolean;
-}
+interface SearchFormProps {}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = ({ onReset, hasActiveFilters }) => {
+export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
+
+  const { reset } = useFormContext<FormValues>();
+
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   const { data: currencies, isFetching } = useCurrencies();
 
@@ -60,7 +64,9 @@ export const SearchForm: FC<SearchFormProps> = ({ onReset, hasActiveFilters }) =
           variant="contained"
           size="large"
           disabled={!hasActiveFilters}
-          onClick={onReset}
+          onClick={() => {
+            reset(defaultValues);
+          }}
           sx={{ mt: 0.5 }}
         >
           {t('remove-all-filters')}

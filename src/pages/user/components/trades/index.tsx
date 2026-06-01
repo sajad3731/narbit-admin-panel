@@ -80,7 +80,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
     <>
       <Paper className="ss02">
         <Form methods={methods}>
-          <SearchForm onReset={() => methods.reset(defaultValues)} />
+          <SearchForm />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

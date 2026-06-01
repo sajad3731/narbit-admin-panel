@@ -26,7 +26,7 @@ export interface MappedUserOtcTradesInput {
   orderBy?: string;
   order?: SortDirection;
   id?: string | null;
-  baseCurrency?: CurrencyType | null;
+  baseCurrency?: CurrencyMeta | null;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
   strategy?: StrategyType | null;
@@ -50,7 +50,7 @@ export const mapTradesInput = (
   is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
-  base_currency: input.baseCurrency,
+  base_currency: input.baseCurrency?.code as CurrencyType,
 });
 
 //-------------------------------------------------------------------------
