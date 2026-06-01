@@ -11,7 +11,7 @@ import { Box, Grid } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useParams, useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';

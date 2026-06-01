@@ -3,8 +3,8 @@ import type {
   ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
-import { removePhoneCountryPrefix } from 'src/utils/format-number';
+import { tablePageCorrection } from 'src/utils/table';
+import { removePhoneCountryPrefix } from 'src/utils/number';
 
 export interface MappedUserReferralsInput {
   page?: number;

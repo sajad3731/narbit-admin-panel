@@ -5,7 +5,7 @@ import { CircleUser } from 'lucide-react';
 import { blue } from '@mui/material/colors';
 import { Grid, Paper, Stack, Divider, Typography, CircularProgress } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';

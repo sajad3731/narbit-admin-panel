@@ -18,7 +18,7 @@ import {
 import { ShowCurrency } from 'src/components/show-currency';
 import { useOtcTrade } from 'src/domains/otc/hooks/useOtcTrade';
 import { useTranslate } from 'src/locales';
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 import { LoadingSection } from 'src/components/loading-section';
 
 interface TradeDetailsModalProps extends Omit<DialogProps, 'id'> {

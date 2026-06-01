@@ -27,7 +27,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useNotificationConfigs } from 'src/domains/notification-configs/hooks/useNotificationConfigs';

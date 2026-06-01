@@ -3,7 +3,7 @@ import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/sea
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 

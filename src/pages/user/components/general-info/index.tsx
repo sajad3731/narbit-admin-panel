@@ -7,7 +7,7 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { Box, Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { useUserKyc } from 'src/domains/user/hooks/useUserKyc';

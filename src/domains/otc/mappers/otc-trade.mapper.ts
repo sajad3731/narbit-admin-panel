@@ -9,9 +9,8 @@ import type {
   TradeSideType,
 } from 'src/api/generated/api';
 
-import { normalizeAndTrimDecimal } from 'src/utils/format-number';
-import { rialToToman } from 'src/utils/money-api';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
 

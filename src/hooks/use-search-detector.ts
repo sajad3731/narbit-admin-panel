@@ -4,7 +4,7 @@ import {
   detectSearchType,
   type DetectSearchResult,
   type SearchConfig,
-} from 'src/utils/search-detector';
+} from 'src/utils/search';
 
 export function useSearchDetector<TApiKey extends string>(
   searchValue: string,

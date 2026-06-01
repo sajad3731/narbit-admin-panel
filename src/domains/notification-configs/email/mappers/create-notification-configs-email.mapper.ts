@@ -1,6 +1,6 @@
 import type { CreateEmailConfigRestInputDTOV1 } from 'src/api/generated/api';
 
-import { convertBooleanToStatus } from 'src/utils/table-utils';
+import { convertBooleanToStatus } from 'src/utils/table';
 
 export interface MappedCreateNotificationConfigsEmailInput {
   message: string;

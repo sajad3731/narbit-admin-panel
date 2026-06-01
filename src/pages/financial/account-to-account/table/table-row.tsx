@@ -3,8 +3,8 @@ import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-d
 
 import { Button, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fullNameCreator } from 'src/utils/fullname-creator';
+import { toJalali } from 'src/utils/date';
+import { fullNameCreator } from 'src/utils/format-name';
 
 import { DepositStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';

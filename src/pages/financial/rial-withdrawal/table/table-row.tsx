@@ -3,8 +3,8 @@ import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/sea
 
 import { Tooltip, TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fullNameCreator } from 'src/utils/fullname-creator';
+import { toJalali } from 'src/utils/date';
+import { fullNameCreator } from 'src/utils/format-name';
 
 import { useTranslate } from 'src/locales';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';

@@ -5,14 +5,10 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, MenuItem } from '@mui/material';
 
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
-
 import { ACCOUNT_STATUS, USER_LEVEL } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
-
-import { defaultValues } from './schema';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +19,8 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
 
-  const { control, reset } = useFormContext<FormValues>();
-  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
+  const { control } = useFormContext<FormValues>();
+  // const hasActiveFilters = useHasActiveFormFilters(defaultValues);
   const statusValue = useWatch({ control, name: 'status' });
   const levelValue = useWatch({ control, name: 'level' });
 

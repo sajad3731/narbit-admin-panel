@@ -1,4 +1,9 @@
-export type MoneyLike = string | number | bigint | null | undefined;
+import type { MoneyLike } from './types';
+
+import { toTruncatedIntStringOrNull } from './raw-decimal';
+
+// Rial <-> Toman conversion. String-based and integer-only to avoid float drift,
+// preserving the exact input type via `Preserve<T>`.
 
 type Preserve<T> = T extends null
   ? null
@@ -12,53 +17,6 @@ type Preserve<T> = T extends null
           ? bigint
           : never;
 
-/* ---------------- helpers ---------------- */
-
-const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
-const arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'] as const;
-
-function toEnDigits(str: string): string {
-  let s = str;
-  faDigits.forEach((d, i) => (s = s.replace(new RegExp(d, 'g'), String(i))));
-  arDigits.forEach((d, i) => (s = s.replace(new RegExp(d, 'g'), String(i))));
-  return s;
-}
-
-/**
- * تبدیل به رشته عددی خام (صحیح/اعشاری) برای parse کنترل‌شده.
- * نامعتبر => ''
- */
-function toRawNumericString(value: string | number | bigint): string {
-  let s = typeof value === 'string' ? value : String(value);
-  s = toEnDigits(s).trim();
-  if (!s) return '';
-
-  // حذف جداکننده‌ها و فاصله‌ها
-  s = s.replace(/,/g, '').replace(/٬/g, '').replace(/\s+/g, '');
-
-  // فقط عدد (اختیاری منفی) + اعشار با نقطه
-  if (!/^-?\d+(\.\d+)?$/.test(s)) return '';
-  return s;
-}
-
-/**
- * truncate به سمت صفر و خروجی integer-string نرمال.
- * نامعتبر => null
- */
-function toTruncatedIntStringOrNull(value: string | number | bigint): string | null {
-  const raw = toRawNumericString(value);
-  if (!raw) return null;
-
-  const sign = raw.startsWith('-') ? '-' : '';
-  const abs = sign ? raw.slice(1) : raw;
-
-  const intPart = abs.split('.')[0]; // truncate فوری
-  if (!intPart || !/^\d+$/.test(intPart)) return null;
-
-  const normalized = intPart.replace(/^0+(?=\d)/, '') || '0';
-  return sign + normalized;
-}
-
 function invalidFallbackSameType<T extends string | number | bigint>(v: T): T {
   if (typeof v === 'number') return 0 as T;
   if (typeof v === 'bigint') return 0n as T;
@@ -70,8 +28,6 @@ function castIntStringToSameType<T extends string | number | bigint>(intStr: str
   if (typeof like === 'bigint') return BigInt(intStr) as T;
   return Number(intStr) as T; // number
 }
-
-/* ---------------- main functions ---------------- */
 
 /**
  * ریال -> تومان

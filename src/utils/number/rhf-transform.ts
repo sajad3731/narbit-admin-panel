@@ -1,18 +1,8 @@
-export type RawNumberString = string;
+import type { RawNumberString } from './types';
 
-const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-const arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+import { toEnglishDigits, toPersianDigits } from './digits';
 
-function toEnDigits(str: string): string {
-  let s = str;
-  faDigits.forEach((d, i) => (s = s.replace(new RegExp(d, 'g'), String(i))));
-  arDigits.forEach((d, i) => (s = s.replace(new RegExp(d, 'g'), String(i))));
-  return s;
-}
-
-function toFaDigits(str: string): string {
-  return str.replace(/\d/g, (d) => faDigits[Number(d)]);
-}
+// react-hook-form value transformers for numeric text inputs.
 
 /**
  * raw(form) -> display(input)
@@ -36,7 +26,7 @@ export function transformValue(raw: unknown): string {
   // اگر نقطه وجود داشته، همان را نگه می‌داریم (حتی اگر frac خالی باشد: "12.")
   const displayEn = fracRaw !== undefined ? `${sign}${grouped}.${fracRaw}` : `${sign}${grouped}`;
 
-  return toFaDigits(displayEn);
+  return toPersianDigits(displayEn);
 }
 
 /**
@@ -48,7 +38,7 @@ export function transformValue(raw: unknown): string {
 export function transformValueOnChange(displayValue: string): RawNumberString {
   if (displayValue == null) return '';
 
-  let s = toEnDigits(String(displayValue)).trim();
+  let s = toEnglishDigits(String(displayValue)).trim();
 
   // حذف جداکننده‌ها و فاصله‌ها
   s = s.replace(/,/g, '').replace(/٬/g, '').replace(/\s+/g, '');

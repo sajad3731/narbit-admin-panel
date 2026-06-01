@@ -6,8 +6,8 @@ import type {
   SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToToman } from 'src/utils/money-api';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { rialToToman } from 'src/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

@@ -7,8 +7,8 @@ import type {
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
-import { normalizeAndTrimDecimal } from 'src/utils/format-number';
+import { tablePageCorrection } from 'src/utils/table';
+import { normalizeAndTrimDecimal } from 'src/utils/number';
 
 // ----------------------------------------------------------------------------- //
 

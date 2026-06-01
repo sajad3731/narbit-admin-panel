@@ -4,7 +4,7 @@ import type {
   SearchBankAccountsApiV1AdminBankAccountsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 export interface MappedSearchBankAccountsInput {
   page?: number;

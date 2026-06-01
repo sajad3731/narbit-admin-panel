@@ -3,7 +3,7 @@ import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-use
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 

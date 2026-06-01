@@ -23,8 +23,8 @@ import {
   Typography,
 } from '@mui/material';
 
-import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
 import { useTranslate } from 'src/locales';

@@ -6,7 +6,7 @@ import type {
   SrcModelsTypesEnumsActivationStatusType,
 } from 'src/api/generated/api';
 
-import { convertStatusToBoolean } from 'src/utils/table-utils';
+import { convertStatusToBoolean } from 'src/utils/table';
 
 export interface Config {
   id: string;

@@ -8,8 +8,8 @@ import { useMemo, type FC } from 'react';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { fThousandSeparator } from 'src/utils/number';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useUserAccounts } from 'src/domains/accounts/hooks/useUserAccounts';

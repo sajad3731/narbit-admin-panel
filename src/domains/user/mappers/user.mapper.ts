@@ -9,8 +9,8 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { removePhoneCountryPrefix } from 'src/utils/number';
 
 export interface MappedUser {
   id: string;

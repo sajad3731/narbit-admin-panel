@@ -8,7 +8,7 @@ import type {
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 export interface MappedSearchNotificationConfigsInput {
   page?: number;

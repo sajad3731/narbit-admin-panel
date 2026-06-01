@@ -6,7 +6,7 @@ import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.ma
 import type { MappedUserOtcTradesInput } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 import type { MappedSearchUsersInput } from 'src/domains/user/mappers/search-users.mapper';
 import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
-import type { SearchConfig } from 'src/utils/search-detector';
+import type { SearchConfig } from 'src/utils/search';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Regex helpers

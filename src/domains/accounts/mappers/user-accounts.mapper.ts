@@ -5,9 +5,8 @@ import type {
   ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToToman } from 'src/utils/money-api';
-import { tablePageCorrection } from 'src/utils/table-utils';
-import { normalizeAndTrimDecimal } from 'src/utils/format-number';
+import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
+import { tablePageCorrection } from 'src/utils/table';
 
 export interface MappedUserAccountsInput {
   page?: number;

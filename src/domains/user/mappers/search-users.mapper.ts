@@ -8,9 +8,9 @@ import type {
   SearchUsersApiV1AdminUsersGetParams,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
 
 const orderByMapper: Partial<Record<string, 'created_at'>> = {
   createdAt: 'created_at',

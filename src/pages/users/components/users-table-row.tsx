@@ -6,7 +6,7 @@ import { Copy } from 'lucide-react';
 
 import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 

@@ -18,7 +18,7 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { UserActivationStatusType } from 'src/api/generated/api';

@@ -1,0 +1,163 @@
+import type { InputNumberValue } from './types';
+
+import { toEnglishDigits } from './digits';
+
+// String-based decimal handling (no float) so financial precision is preserved.
+
+/**
+ * نماد علمی (مثل "0E-18" یا "1.5e-3" یا "2E5") را به رشته اعشاری ساده تبدیل می‌کند.
+ * - اگر ورودی نماد علمی نباشد، بدون تغییر برگردانده می‌شود.
+ * - تبدیل کاملاً string-based است (بدون float) تا دقت مالی حفظ شود.
+ *   مثال: "0E-18" -> "0.000000000000000000", "1.5E-3" -> "0.0015", "2E5" -> "200000"
+ */
+export function expandScientificNotation(input: string): string {
+  const m = input.match(/^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);
+  if (!m) return input;
+
+  const intPart = m[2];
+  const fracPart = m[3] ?? '';
+  const exp = parseInt(m[4], 10);
+
+  const digits = intPart + fracPart;
+  // علامت منفی فقط وقتی معنا دارد که عدد واقعاً غیرصفر باشد (جلوگیری از "-0")
+  const sign = m[1] === '-' && /[1-9]/.test(digits) ? '-' : '';
+
+  // جای نقطه اعشار از ابتدای رشته‌ی digits بعد از اعمال توان
+  const pointPos = intPart.length + exp;
+
+  let result: string;
+  if (pointPos <= 0) {
+    result = `0.${'0'.repeat(-pointPos)}${digits}`;
+  } else if (pointPos >= digits.length) {
+    result = digits + '0'.repeat(pointPos - digits.length);
+  } else {
+    result = `${digits.slice(0, pointPos)}.${digits.slice(pointPos)}`;
+  }
+
+  return sign + result;
+}
+
+/**
+ * ورودی را به decimal string تمیز برای API تبدیل می‌کند (بدون تغییر واحد).
+ * - جداکننده‌ها حذف می‌شوند
+ * - نماد علمی (مثل "0E-18") به اعشار ساده باز می‌شود
+ * - فقط فرمت کامل قبول می‌شود: ^-?\d+(\.\d+)?$
+ * - اگر نامعتبر: '' یا null (اختیاری)
+ */
+export function toRawDecimalString(
+  value: InputNumberValue | bigint,
+  opts?: { returnNullOnEmpty?: boolean }
+): string | null {
+  const { returnNullOnEmpty = true } = opts ?? {};
+  if (value == null) return returnNullOnEmpty ? null : '';
+
+  let s = toEnglishDigits(String(value)).trim();
+  if (!s) return returnNullOnEmpty ? null : '';
+
+  s = s.replace(/,/g, '').replace(/٬/g, '').replace(/\s+/g, '');
+  s = expandScientificNotation(s);
+
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return returnNullOnEmpty ? null : '';
+  return s;
+}
+
+/**
+ * truncate به سمت صفر و خروجی integer-string نرمال.
+ * نامعتبر => null
+ */
+export function toTruncatedIntStringOrNull(value: string | number | bigint): string | null {
+  const raw = toRawDecimalString(value, { returnNullOnEmpty: false });
+  if (!raw) return null;
+
+  const sign = raw.startsWith('-') ? '-' : '';
+  const abs = sign ? raw.slice(1) : raw;
+
+  const intPart = abs.split('.')[0]; // truncate فوری
+  if (!intPart || !/^\d+$/.test(intPart)) return null;
+
+  const normalized = intPart.replace(/^0+(?=\d)/, '') || '0';
+  return sign + normalized;
+}
+
+/**
+ * کنترل precision برای API بدون float:
+ * - mode: 'truncate' (پیشنهادی برای مالی) یا 'round'
+ * - به صورت string-based
+ */
+export function setDecimalPrecision(
+  raw: string,
+  precision: number,
+  mode: 'truncate' | 'round' = 'truncate'
+): string {
+  if (precision < 0) return raw;
+
+  const sign = raw.startsWith('-') ? '-' : '';
+  const abs = sign ? raw.slice(1) : raw;
+
+  const [i, f = ''] = abs.split('.');
+  if (precision === 0) return sign + i; // اعشار حذف
+
+  if (mode === 'truncate') {
+    const cut = f.slice(0, precision);
+    return sign + (cut ? `${i}.${cut}` : i);
+  }
+
+  // round (نیم‌بالا) با string:
+  const frac = f.padEnd(precision + 1, '0');
+  const head = frac.slice(0, precision);
+  const next = frac[precision]; // رقم بعدی
+
+  let roundedHead = head;
+  let carry = next >= '5';
+
+  if (carry) {
+    // جمع 1 به head
+    const arr = head.split('').map((c) => c.charCodeAt(0) - 48);
+    for (let idx = arr.length - 1; idx >= 0; idx--) {
+      const v = arr[idx] + 1;
+      if (v <= 9) {
+        arr[idx] = v;
+        carry = false;
+        break;
+      }
+      arr[idx] = 0;
+    }
+    roundedHead = arr.map(String).join('');
+  }
+
+  let intPart = i;
+  if (carry) {
+    // overflow از اعشار به صحیح
+    const arr = i.split('').map((c) => c.charCodeAt(0) - 48);
+    for (let idx = arr.length - 1; idx >= 0; idx--) {
+      const v = arr[idx] + 1;
+      if (v <= 9) {
+        arr[idx] = v;
+        carry = false;
+        break;
+      }
+      arr[idx] = 0;
+    }
+    intPart = carry ? '1' + arr.map(String).join('') : arr.map(String).join('');
+  }
+
+  return sign + `${intPart}.${roundedHead}`;
+}
+
+/**
+ * حذف صفرهای بی‌اثر انتهای اعشار بدون تغییر مقدار
+ * "0.010000" -> "0.01"
+ * "12.000"   -> "12"
+ * "0.0000"   -> "0"
+ * "-10.5000" -> "-10.5"
+ */
+export function trimTrailingZerosDecimal(input: string | null | undefined): string {
+  if (input == null) return '';
+  const s = String(input).trim();
+  if (s === '') return '';
+  if (!s.includes('.')) return s;
+
+  const noZeros = s.replace(/(\.\d*?)0+$/, '$1');
+  const noDot = noZeros.replace(/\.$/, '');
+  return noDot === '-0' ? '0' : noDot;
+}

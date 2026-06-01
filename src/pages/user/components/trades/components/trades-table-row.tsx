@@ -5,8 +5,8 @@ import { ChevronLeft } from 'lucide-react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-import { toJalali } from 'src/utils/format-time';
+import { fThousandSeparator } from 'src/utils/number';
+import { toJalali } from 'src/utils/date';
 
 import { TradeStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';

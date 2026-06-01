@@ -5,7 +5,7 @@ import type {
   CreateOTCMarketConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
-import { tomanToRial } from 'src/utils/money-api';
+import { tomanToRial } from 'src/utils/number';
 
 // ================================================================= //
 

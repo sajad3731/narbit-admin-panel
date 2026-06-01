@@ -1,6 +1,6 @@
 import type { CreateSMSConfigRestInputDTOV1 } from 'src/api/generated/api';
 
-import { convertBooleanToStatus } from 'src/utils/table-utils';
+import { convertBooleanToStatus } from 'src/utils/table';
 
 export interface MappedCreateNotificationConfigsSmsInput {
   status: boolean;

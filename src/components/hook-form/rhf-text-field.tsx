@@ -8,7 +8,7 @@ import {
   transformValue,
   transformValueOnBlur,
   transformValueOnChange,
-} from 'src/utils/rhf-number-transform';
+} from 'src/utils/number';
 
 import { ClearAdornment, clearableInputSx } from './clearable-field';
 

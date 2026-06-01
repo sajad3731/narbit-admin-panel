@@ -17,7 +17,7 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
+import { fThousandSeparator } from 'src/utils/number';
 
 import { useTranslate } from 'src/locales';
 

@@ -19,7 +19,7 @@ import {
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { buildPath } from 'src/utils/build-path';
+import { buildPath } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { CurrencyType, StrategyType } from 'src/api/generated/api';

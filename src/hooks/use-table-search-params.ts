@@ -3,8 +3,8 @@ import { useMemo } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useWatch, type Control, type FieldValues, type Path } from 'react-hook-form';
 
-import type { DetectSearchResult, SearchConfig } from 'src/utils/search-detector';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import type { DetectSearchResult, SearchConfig } from 'src/utils/search';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useSearchDetector } from './use-search-detector';
 import type { UseTableReturn } from 'src/components/table';
