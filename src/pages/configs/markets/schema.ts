@@ -18,17 +18,7 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     // search: schemaUtils.string().optional().nullable(),
-    baseCurrency: z
-      .object({
-        can_be_quote_currency: schemaUtils.boolean(),
-        code: z.string(),
-        english_name: z.string().optional().nullable(),
-        logo_url: z.string().optional().nullable(),
-        persian_name: z.string().optional().nullable(),
-        precision: z.string().optional().nullable(),
-      })
-      .optional()
-      .nullable(),
+    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).optional().nullable(),
   });
 };
@@ -102,8 +92,8 @@ export const getCreateFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    baseCurrency: schemaUtils.enum(CurrencyType),
-    quoteCurrency: schemaUtils.enum(CurrencyType),
+    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
+    quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
     strategy: schemaUtils.enum(StrategyType),
   });
 };
@@ -111,7 +101,7 @@ export const getCreateFormSchema = (t: TranslateFn) => {
 export type CreateConfigFormValues = z.infer<ReturnType<typeof getCreateFormSchema>>;
 
 export const createConfigDefaultValues: CreateConfigFormValues = {
-  baseCurrency: null as any,
-  quoteCurrency: '' as any,
+  baseCurrency: null,
+  quoteCurrency: null,
   strategy: '' as any,
 };

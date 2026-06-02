@@ -55,6 +55,8 @@ const MarketsConfigs: FC = () => {
     mode: 'onBlur',
   });
 
+  console.log('first: ', methods.watch('baseCurrency'));
+
   // ── Params ───────────────────────────────────────────────────────────────
   const params = useTableSearchParams<MappedSearchMarketConfigsInput, FormValues>({
     control: methods.control,

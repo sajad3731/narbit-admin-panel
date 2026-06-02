@@ -1,4 +1,4 @@
-import type { StackProps } from '@mui/material';
+import type { StackProps, TypographyProps } from '@mui/material';
 import type { CurrencyType } from 'src/api/generated/api';
 
 export interface ShowWithLogoProps {
@@ -7,4 +7,5 @@ export interface ShowWithLogoProps {
   code?: CurrencyType | string | null;
   stackProps?: StackProps;
   maxSize?: number;
+  typographyProps?: TypographyProps;
 }

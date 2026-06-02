@@ -21,12 +21,9 @@ export type RHFAutocompleteProps = AutocompleteBaseProps & {
   label?: string;
   placeholder?: string;
   helperText?: React.ReactNode;
-  /**
-   * Show the clear (X) button. MUI already reveals it on hover/focus when there
-   * is a value; this just makes the API uniform with the other Field components.
-   * Leave undefined to keep MUI's default behavior.
-   */
   clearable?: boolean;
+  // ✅ اضافه شدن این پراپ برای استخراج فقط یک کلید خاص (مثل code یا id)
+  valueKey?: string;
   slotProps?: AutocompleteBaseProps['slotProps'] & {
     textField?: Partial<TextFieldProps>;
   };
@@ -40,72 +37,87 @@ export function RHFAutocomplete({
   placeholder,
   clearable,
   disableClearable,
+  valueKey,
   ...other
 }: RHFAutocompleteProps) {
   const { control, setValue } = useFormContext();
   const { textField, ...otherSlotProps } = slotProps ?? {};
 
-  // Only override MUI's default when `clearable` is explicitly provided.
   const resolvedDisableClearable = clearable !== undefined ? !clearable : disableClearable;
-
-  // Unique ID per instance — prevents Chrome from linking fields to saved data
   const uniqueId = useId();
 
   return (
     <Controller
       name={name}
       control={control}
-      render={({ field, fieldState: { error } }) => (
-        <Autocomplete
-          // ✅ Disables MUI's own autocomplete highlight behavior
-          autoComplete={false}
-          // ✅ Disables MUI's built-in browser autoComplete forwarding
-          autoHighlight={false}
-          disableClearable={resolvedDisableClearable}
-          {...field}
-          // ✅ Randomized id prevents browser from recognizing the field
-          id={`rhf-autocomplete-${uniqueId}`}
-          onChange={(_event, newValue) => setValue(name, newValue, { shouldValidate: true })}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              {...textField}
-              label={label}
-              placeholder={placeholder}
-              error={!!error}
-              helperText={error?.message ?? helperText}
-              slotProps={{
-                ...textField?.slotProps,
-                htmlInput: {
-                  ...params.inputProps,
-                  ...textField?.slotProps?.htmlInput,
+      render={({ field, fieldState: { error } }) => {
+        // ✅ تبدیل مقدار فرم (استرینگ) به آبجکت برای نمایش در MUI Autocomplete
+        const getMappedValue = () => {
+          if (!valueKey) return field.value ?? (other.multiple ? [] : null);
 
-                  // ✅ Non-standard value — Chrome doesn't recognize it,
-                  // so it won't attempt to autofill
-                  autoComplete: 'one-time-code',
+          if (other.multiple) {
+            return (field.value || []).map(
+              (val: any) => other.options.find((opt) => opt[valueKey] === val) ?? val
+            );
+          }
+          return other.options.find((opt) => opt[valueKey] === field.value) ?? null;
+        };
 
-                  // ✅ Prevents Chrome's heuristics from matching
-                  // this input to known field types
-                  'data-form-type': 'other',
+        return (
+          <Autocomplete
+            autoComplete={false}
+            autoHighlight={false}
+            disableClearable={resolvedDisableClearable}
+            {...field}
+            value={getMappedValue()} // ✅ پاس دادن آبجکت پیدا شده به جای استرینگ خالص
+            id={`rhf-autocomplete-${uniqueId}`}
+            onChange={(_event, newValue) => {
+              // ✅ موقع انتخاب کاربر، فقط کلید مشخص شده (مثل code) رو تو فرم ذخیره می‌کنیم
+              let formValue = newValue;
 
-                  // ✅ Extra signal for password managers
-                  'data-lpignore': 'true',
-                  'data-1p-ignore': 'true', // 1Password
-                },
-              }}
-            />
-          )}
-          slotProps={{
-            ...otherSlotProps,
-            chip: {
-              size: 'small',
-              variant: 'soft',
-              ...otherSlotProps?.chip,
-            },
-          }}
-          {...other}
-        />
-      )}
+              if (valueKey && newValue) {
+                formValue = other.multiple
+                  ? newValue.map((val: any) => val[valueKey] ?? val)
+                  : (newValue[valueKey] ?? newValue);
+              } else if (valueKey && !newValue) {
+                formValue = other.multiple ? [] : null;
+              }
+
+              setValue(name, formValue, { shouldValidate: true });
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                {...textField}
+                label={label}
+                placeholder={placeholder}
+                error={!!error}
+                helperText={error?.message ?? helperText}
+                slotProps={{
+                  ...textField?.slotProps,
+                  htmlInput: {
+                    ...params.inputProps,
+                    ...textField?.slotProps?.htmlInput,
+                    autoComplete: 'one-time-code',
+                    'data-form-type': 'other',
+                    'data-lpignore': 'true',
+                    'data-1p-ignore': 'true',
+                  },
+                }}
+              />
+            )}
+            slotProps={{
+              ...otherSlotProps,
+              chip: {
+                size: 'small',
+                variant: 'soft',
+                ...otherSlotProps?.chip,
+              },
+            }}
+            {...other}
+          />
+        );
+      }}
     />
   );
 }

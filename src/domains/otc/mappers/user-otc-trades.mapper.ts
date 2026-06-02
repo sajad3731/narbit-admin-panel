@@ -9,6 +9,7 @@ import type {
   StrategyType,
   TradeSideType,
 } from 'src/api/generated/api';
+import type { MappedCurrencies } from 'src/domains/currencies/mapper/currencies.mappers';
 
 import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
@@ -25,7 +26,7 @@ export interface MappedUserOtcTradesInput {
   orderBy?: string;
   order?: SortDirection;
   id?: string | null;
-  baseCurrency?: CurrencyMeta | null;
+  baseCurrency?: MappedCurrencies['baseCurrencies'][0] | null;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
   strategy?: StrategyType | null;

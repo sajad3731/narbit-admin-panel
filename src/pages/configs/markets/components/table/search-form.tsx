@@ -11,7 +11,7 @@ import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
 import { Field } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues } from '../../schema';
-import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +23,6 @@ interface SearchFormProps {
 
 export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
-
-  const { data: currencies, isFetching } = useCurrencies();
 
   const { control, reset } = useFormContext<FormValues>();
   // const searchValue = useWatch({ control, name: 'search' });
@@ -38,36 +36,9 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       p={2}
       spacing={2}
     >
-      {/* -------- Search -------- */}
+      {/* -------- Base currency -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Autocomplete
-          loading={isFetching}
-          name="baseCurrency"
-          label={t('all-markets')}
-          options={Object.values(currencies || {})}
-          getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
-          isOptionEqualToValue={(option, value) => option === value.value}
-          clearable
-        />
-        {/* <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        /> */}
+        <CurrenciesAutoComplete name="baseCurrency" />
       </Grid>
 
       {/* -------- status -------- */}

@@ -22,7 +22,7 @@ import { useRouter } from 'src/routes/hooks';
 import { buildPath } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
-import { CurrencyType, StrategyType } from 'src/api/generated/api';
+import { StrategyType } from 'src/api/generated/api';
 import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -34,6 +34,7 @@ import {
   createConfigDefaultValues,
   type CreateConfigFormValues,
 } from '../../schema';
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 
 interface CreateMarketConfigModalProps extends DialogProps {}
 
@@ -77,7 +78,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       page: 0,
       rowsPerPage: 100,
       baseCurrency: baseCurrencyValue,
-      quoteCurrency: quoteCurrencyValue,
+      quoteCurrency: quoteCurrencyValue?.code,
     },
     { query: { enabled: Boolean(baseCurrencyValue && quoteCurrencyValue) } }
   );
@@ -95,15 +96,15 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   // =============== SET STRATEGY VALUE =============== //
   useEffect(() => {
     if (!quoteCurrencyValue) return;
-    if (quoteCurrencyValue === 'IRR') {
+    if (quoteCurrencyValue.code === 'IRR') {
       methods.setValue('strategy', 'TRIANGLE');
-    } else if (quoteCurrencyValue === 'USDT') {
+    } else if (quoteCurrencyValue.code === 'USDT') {
       methods.setValue('strategy', 'CROSS');
     } else {
       methods.setValue('strategy', '' as any);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteCurrencyValue]);
+  }, [quoteCurrencyValue?.code]);
 
   // =============== RENDERS =============== //
   return (
@@ -124,28 +125,8 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
           <Stack direction="column" gap={2} py={3}>
-            <Field.Autocomplete
-              name="baseCurrency"
-              label={t('base-currency')}
-              options={Object.values(CurrencyType)}
-              getOptionLabel={(option) => option}
-              isOptionEqualToValue={(option, value) => option === value.value}
-            />
-            <Field.Select name="quoteCurrency" label={t('quote-currency')}>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {Object.values(CurrencyType)
-                .filter((item) => item === 'USDT' || item === 'IRR')
-                .map((item, index) => (
-                  <MenuItem
-                    disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
-                    tabIndex={index}
-                    key={`quoteCurrency select - ${item + index}`}
-                    value={item}
-                  >
-                    {item}
-                  </MenuItem>
-                ))}
-            </Field.Select>
+            <CurrenciesAutoComplete name="baseCurrency" />
+            <CurrenciesAutoComplete name="quoteCurrency" showOnlyQuote />
             <Field.Select disabled name="strategy" label={t('strategy')}>
               <MenuItem value="" sx={{ display: 'none' }} />
               {Object.values(StrategyType).map((item, index) => (
