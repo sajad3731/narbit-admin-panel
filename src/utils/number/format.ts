@@ -2,7 +2,7 @@ import type { InputNumberValue } from './types';
 
 import { formatNumberLocale } from 'src/locales';
 
-import { toRawDecimalString, trimTrailingZerosDecimal } from './raw-decimal';
+import { setDecimalPrecision, toRawDecimalString, trimTrailingZerosDecimal } from './raw-decimal';
 
 type Options = Intl.NumberFormatOptions;
 
@@ -110,6 +110,7 @@ export interface NormalizeAndTrimDecimalOptions {
   mode?: 'price' | 'integer';
   invalidNumberFallback?: number;
   invalidStringFallback?: string;
+  precision?: number | string;
 }
 
 export function normalizeAndTrimDecimal<T extends NormalizeInput>(
@@ -122,17 +123,23 @@ export function normalizeAndTrimDecimal(
   value: NormalizeInput,
   opts: NormalizeAndTrimDecimalOptions = {}
 ): NormalizeInput {
-  const { mode = 'price', invalidNumberFallback = 0, invalidStringFallback = '' } = opts;
+  const { mode = 'price', invalidNumberFallback = 0, invalidStringFallback = '', precision } = opts;
 
   if (value === null) return null;
   if (value === undefined) return undefined;
 
   if (typeof value === 'number' && !Number.isFinite(value)) return invalidNumberFallback;
 
-  const raw = toRawDecimalString(value, { returnNullOnEmpty: true });
+  let raw = toRawDecimalString(value, { returnNullOnEmpty: true });
 
   if (raw == null || raw.trim() === '') {
     return typeof value === 'number' ? invalidNumberFallback : invalidStringFallback;
+  }
+
+  // --- اعمال Precision در صورت وجود داشتن (پیش از کارهای نهایی) ---
+  if (precision !== undefined) {
+    // مود truncate بهترین گزینه برای تیک‌سایز رمزارزهاست
+    raw = setDecimalPrecision(raw, precision, 'truncate');
   }
 
   let outStr: string;

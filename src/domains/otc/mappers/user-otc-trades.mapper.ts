@@ -82,13 +82,28 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
   const isQuoteUsdt = trade.quote_currency === 'USDT';
   const isQuoteRial = trade.quote_currency === 'IRR';
 
-  // Helper: convert a quote-denominated value, applying toman conversion only for IRR
+  // -------------------------------------------------------------------------
+  // ۱. تابع کمکی برای اعمال Precision روی مقادیر Quote (با هندل کردن ریال)
+  // -------------------------------------------------------------------------
   const formatQuoteAmount = (value: string) =>
-    isQuoteRial ? rialToToman(value) : normalizeAndTrimDecimal(value);
+    isQuoteRial
+      ? rialToToman(value)
+      : normalizeAndTrimDecimal(value, {
+          precision: trade.quote_currency_meta?.precision,
+        });
 
-  const unitPrice = isQuoteRial
-    ? rialToToman(trade.applied_price)
-    : normalizeAndTrimDecimal(trade.applied_price);
+  // -------------------------------------------------------------------------
+  // ۲. تابع کمکی برای اعمال Precision روی مقادیر Base
+  // -------------------------------------------------------------------------
+  const formatBaseAmount = (value: string) =>
+    normalizeAndTrimDecimal(value, {
+      precision: trade.base_currency_meta?.precision,
+    });
+
+  // -------------------------------------------------------------------------
+
+  // Unit Price (قیمت اعمال شده): همیشه ارزش Base بر مبنای Quote هست، پس فرمت Quote می‌گیره
+  const unitPrice = formatQuoteAmount(trade.applied_price);
 
   const quoteCurrencyName = trade.quote_currency_meta?.persian_name;
   const baseCurrencyName = trade.base_currency_meta?.persian_name;
@@ -100,13 +115,26 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
   const paymentCode = isBuy ? quoteCode : baseCode;
   const receivedCode = isBuy ? baseCode : quoteCode;
 
-  // The quote side is whichever amount corresponds to the quote currency
+  // input_amount همیشه حجم Quote است
+  // output_amount همیشه حجم Base است (ممکن است null باشد، پس باید چک شود)
   const paymentAmount = isBuy
-    ? formatQuoteAmount(trade.input_amount) // BUY: pay quote (rial-aware)
-    : normalizeAndTrimDecimal(trade.output_amount); // SELL: pay base
+    ? formatQuoteAmount(trade.input_amount) // BUY: کاربر Quote (مثل ریال/تتر) پرداخت می‌کند
+    : trade.output_amount
+      ? formatBaseAmount(trade.output_amount)
+      : null; // SELL: کاربر Base (مثل بیت‌کوین) پرداخت می‌کند
+
   const receivedAmount = isBuy
-    ? normalizeAndTrimDecimal(trade.output_amount) // BUY: receive base
-    : formatQuoteAmount(trade.input_amount); // SELL: receive quote (rial-aware)
+    ? trade.output_amount
+      ? formatBaseAmount(trade.output_amount)
+      : null // BUY: کاربر Base دریافت می‌کند
+    : formatQuoteAmount(trade.input_amount); // SELL: کاربر Quote دریافت می‌کند
+
+  // منطق کارمزد (fee_amount):
+  // معمولاً در صرافی‌ها، کارمزد از ارزی کسر می‌شود که کاربر دریافت می‌کند (Received Currency).
+  // پس اگر کاربر خرید انجام داده، کارمزد از Base و اگر فروش انجام داده از Quote کم می‌شود.
+  const fee_amount = isBuy
+    ? formatBaseAmount(trade.fee_amount)
+    : formatQuoteAmount(trade.fee_amount);
 
   return {
     id: trade.otc_trade_uuid,
@@ -125,7 +153,7 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     base_currency: trade.base_currency,
     quote_currency: trade.quote_currency,
     strategy_type: trade.strategy_type,
-    fee_amount: normalizeAndTrimDecimal(trade.fee_amount),
+    fee_amount,
     paymentCode,
     receivedCode,
   };

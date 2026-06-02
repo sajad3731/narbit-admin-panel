@@ -5,8 +5,8 @@ import { ChevronLeft } from 'lucide-react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/number';
 import { toJalali } from 'src/utils/date';
+import { fThousandSeparator } from 'src/utils/number';
 
 import { TradeStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
@@ -71,7 +71,13 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
       <TableCell align="left">
         <ShowCurrency
           value={row.unitPrice}
-          currencyType={row.isQuoteRial ? t('toman') : row.isQuoteUsdt ? t('usdt') : ''}
+          currencyType={
+            row.isQuoteRial
+              ? t('toman')
+              : row.quote_currency_meta?.persian_name
+                ? row.quote_currency_meta?.persian_name
+                : ''
+          }
         />
       </TableCell>
 

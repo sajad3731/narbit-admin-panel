@@ -81,31 +81,45 @@ export function toTruncatedIntStringOrNull(value: string | number | bigint): str
 
 /**
  * کنترل precision برای API بدون float:
+ * - می‌تواند تعداد ارقام اعشار (مثلاً 4) یا مقدار Step (مثلاً "0.0001" یا "1E-8" یا "1") را بگیرد.
  * - mode: 'truncate' (پیشنهادی برای مالی) یا 'round'
  * - به صورت string-based
  */
 export function setDecimalPrecision(
   raw: string,
-  precision: number,
+  precision: number | string,
   mode: 'truncate' | 'round' = 'truncate'
 ): string {
-  if (precision < 0) return raw;
+  // محاسبه تعداد ارقام اعشار بر اساس مقدار precision وارد شده
+  let decimalCount = 0;
+  if (typeof precision === 'number' && Number.isInteger(precision)) {
+    // اگر ورودی عدد صحیح بود (رفتار قبلی، مثلاً پاس دادن عدد 4 برای 4 رقم اعشار)
+    decimalCount = precision;
+  } else {
+    // اگر ورودی از نوع رشته (مثل "0.0001" یا "1E-8" یا "1") یا عدد اعشاری (مثل 0.01) بود
+    // از تابع خودت برای باز کردن نمادهای علمی و گرفتن یک رشته تمیز استفاده می‌کنیم
+    const stepStr = toRawDecimalString(precision, { returnNullOnEmpty: false }) || '';
+    const [, frac = ''] = stepStr.split('.');
+    decimalCount = frac.length;
+  }
+
+  if (decimalCount < 0) return raw;
 
   const sign = raw.startsWith('-') ? '-' : '';
   const abs = sign ? raw.slice(1) : raw;
 
   const [i, f = ''] = abs.split('.');
-  if (precision === 0) return sign + i; // اعشار حذف
+  if (decimalCount === 0) return sign + i; // اعشار کامل حذف می‌شود (مثل زمانی که precision برابر "1" باشد)
 
   if (mode === 'truncate') {
-    const cut = f.slice(0, precision);
+    const cut = f.slice(0, decimalCount);
     return sign + (cut ? `${i}.${cut}` : i);
   }
 
   // round (نیم‌بالا) با string:
-  const frac = f.padEnd(precision + 1, '0');
-  const head = frac.slice(0, precision);
-  const next = frac[precision]; // رقم بعدی
+  const frac = f.padEnd(decimalCount + 1, '0');
+  const head = frac.slice(0, decimalCount);
+  const next = frac[decimalCount]; // رقم بعدی
 
   let roundedHead = head;
   let carry = next >= '5';

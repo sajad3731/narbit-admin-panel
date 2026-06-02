@@ -15,11 +15,11 @@ import {
   Typography,
 } from '@mui/material';
 
+import { LoadingSection } from 'src/components/loading-section';
 import { ShowCurrency } from 'src/components/show-currency';
 import { useOtcTrade } from 'src/domains/otc/hooks/useOtcTrade';
 import { useTranslate } from 'src/locales';
 import { toJalali } from 'src/utils/date';
-import { LoadingSection } from 'src/components/loading-section';
 
 interface TradeDetailsModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
@@ -145,6 +145,9 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({ id, ...props }) 
                 fontWeight: '500',
                 fontSize: 12,
               }}
+              currencyType={
+                !data?.isQuoteRial ? data?.quote_currency_meta?.persian_name : undefined
+              }
             />
           </Stack>
           <Stack direction="row" alignItems="center" justifyContent="space-between">
