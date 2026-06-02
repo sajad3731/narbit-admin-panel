@@ -1,11 +1,9 @@
-import type { FC } from 'react';
 import type { ChipProps } from '@mui/material';
+import type { FC } from 'react';
 import type { OTCMarketStatusType } from 'src/api/generated/api';
 import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { ChevronLeft } from 'lucide-react';
-
-import { Box, Chip, Stack, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Chip, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -67,27 +65,21 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
         <Typography variant="body2">{row.quoteCurrencyData?.persian_name}</Typography>
       </TableCell>
       {/* market type */}
-      <TableCell align="left">
+      <TableCell align="center">
         <Typography variant="body2">{row.strategy}</Typography>
       </TableCell>
       {/* spread */}
-      <TableCell align="left">
+      <TableCell align="right">
         <Typography variant="body2" sx={{ direction: 'rtl' }}>
           {row.spreadRate}&nbsp;&nbsp;&nbsp;%
         </Typography>
       </TableCell>
       {/* status */}
-      <TableCell align="left">
+      <TableCell align="center">
         <Chip
           label={marketStatusMapper[row.status].label}
           color={marketStatusMapper[row.status].color}
         />
-      </TableCell>
-      {/* action */}
-      <TableCell align="center">
-        <Stack alignItems="center" justifyContent="center">
-          <ChevronLeft strokeWidth={1} />
-        </Stack>
       </TableCell>
     </TableRow>
   );

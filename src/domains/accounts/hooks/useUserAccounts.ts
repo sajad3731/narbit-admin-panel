@@ -1,6 +1,6 @@
 import type { MappedUserAccountsInput } from '../mappers/user-accounts.mapper';
 
-import { rialToToman } from 'src/utils/number';
+import { formatWithPrecision, rialToToman } from 'src/utils/number';
 
 import { useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
 
@@ -26,7 +26,7 @@ export const useUserAccounts = (
           ...data,
           rows: items?.map(mapUserAccounts) ?? [],
           totalValueInToman: rialToToman(total_value_in_irr),
-          totalValueInUsdt: total_value_in_usdt,
+          totalValueInUsdt: formatWithPrecision(total_value_in_usdt, 'USDT'),
         }),
         enabled: Boolean(id),
       },

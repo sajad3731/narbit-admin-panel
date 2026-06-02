@@ -1,5 +1,8 @@
 import type { MoneyLike } from './types';
 
+import type { CurrencyType } from 'generated-api';
+import { CONFIG } from 'src/global-config';
+import { normalizeAndTrimDecimal } from './format';
 import { toTruncatedIntStringOrNull } from './raw-decimal';
 
 // Rial <-> Toman conversion. String-based and integer-only to avoid float drift,
@@ -80,3 +83,36 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
   const rialStr = sign + (abs + '0'); // ×10
   return castIntStringToSameType(rialStr, v as any) as Preserve<T>;
 }
+
+type CurrencyMetaMap = Record<CurrencyType, { precision?: string | null }>;
+
+export const formatByCurrenciesObject = (
+  value?: string | null,
+  currency?: CurrencyType | null,
+  metaByCode?: CurrencyMetaMap
+) => {
+  if (!value) return value;
+
+  if (currency === 'IRR') {
+    return rialToToman(value);
+  } else if (currency === 'USDT') {
+    return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
+  }
+
+  const precision = currency ? metaByCode?.[currency]?.precision : undefined;
+
+  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
+};
+
+export const formatWithPrecision = (
+  value?: string | null,
+  precision?: string | 'IRR' | 'USDT' | 'USDC'
+) => {
+  if (!value) return '0';
+  if (precision === 'IRR') {
+    return rialToToman(value);
+  } else if (precision === 'USDT' || precision === 'USDC') {
+    return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
+  }
+  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
+};

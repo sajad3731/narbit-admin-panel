@@ -1,14 +1,14 @@
 import type { SortDirection } from '@mui/material/TableCell';
 import type {
   CurrencyType,
-  StrategyType,
-  OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
+  OTCMarketStatusType,
   SearchOTCMarketConfigsSortColumnsType,
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
+  StrategyType,
 } from 'src/api/generated/api';
 
-import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
+import { formatWithPrecision, normalizeAndTrimDecimal } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -62,8 +62,8 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
   quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
   baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
   maxOrderAttemptCount: config.max_order_attempt_count.toString(),
-  minOrderValue: rialToToman(config.min_order_value),
-  maxOrderValue: rialToToman(config.max_order_value),
+  minOrderValue: formatWithPrecision(config.min_order_value, config.quote_currency_type),
+  maxOrderValue: formatWithPrecision(config.max_order_value, config.quote_currency_type),
   spreadRate: normalizeAndTrimDecimal(config.spread_rate),
   priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
   displayPosition: config.display_position ? config.display_position.toString() : '',

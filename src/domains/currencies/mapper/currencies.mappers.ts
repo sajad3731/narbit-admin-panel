@@ -30,12 +30,16 @@ export type MappedCurrencies = ReturnType<typeof mapCurrencies>;
 
 // ------------------------------ function ------------------------------
 export const mapCurrencies = (currenciesObject: GetCurrenciesConfigOutputDTOV1) => {
-  const array: EnhancedCurrencyMeta[] =
-    Object.values(currenciesObject as EnhancedCurrenciesObject) || [];
+  const metaByCode = currenciesObject as EnhancedCurrenciesObject;
+  const array: EnhancedCurrencyMeta[] = Object.values(metaByCode) || [];
 
   const baseCurrencies = array.map(currencyMaker) || [];
   const quoteCurrencies =
     array.filter(({ can_be_quote_currency }) => can_be_quote_currency).map(currencyMaker) || [];
 
-  return { baseCurrencies, quoteCurrencies };
+  return {
+    baseCurrencies,
+    quoteCurrencies,
+    metaByCode,
+  };
 };

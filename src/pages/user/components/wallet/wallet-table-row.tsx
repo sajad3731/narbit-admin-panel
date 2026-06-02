@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accounts.mapper';
 
-import { TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -49,27 +49,27 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
       </TableCell>
 
       {/* دارایی کل */}
-      <TableCell align="left">
+      <TableCell align="center">
         <ShowCurrency value={total} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی قابل معامله */}
-      <TableCell align="left">
+      <TableCell align="center">
         <ShowCurrency value={row.available} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی بلوکه شده */}
-      <TableCell align="left">
+      <TableCell align="center">
         <ShowCurrency value={row.blocked} currencyType={currencyType} />
       </TableCell>
 
       {/* ارزش دارایی به تومان */}
-      <TableCell align="left">
+      <TableCell align="center">
         <ShowCurrency value={row.value_in_irr} />
       </TableCell>
 
       {/* ارزش دارایی به تتر */}
-      <TableCell align="left">
+      <TableCell align="center">
         <ShowCurrency value={row.valueInUsdt} currencyType={t('usdt')} />
       </TableCell>
     </TableRow>

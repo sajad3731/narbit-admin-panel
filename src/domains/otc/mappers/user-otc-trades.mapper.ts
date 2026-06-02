@@ -10,7 +10,7 @@ import type {
   TradeSideType,
 } from 'src/api/generated/api';
 
-import { normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
+import { formatWithPrecision, normalizeAndTrimDecimal } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
@@ -86,11 +86,7 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
   // ۱. تابع کمکی برای اعمال Precision روی مقادیر Quote (با هندل کردن ریال)
   // -------------------------------------------------------------------------
   const formatQuoteAmount = (value: string) =>
-    isQuoteRial
-      ? rialToToman(value)
-      : normalizeAndTrimDecimal(value, {
-          precision: trade.quote_currency_meta?.precision,
-        });
+    formatWithPrecision(value, isQuoteRial ? 'IRR' : trade.quote_currency_meta?.precision);
 
   // -------------------------------------------------------------------------
   // ۲. تابع کمکی برای اعمال Precision روی مقادیر Base

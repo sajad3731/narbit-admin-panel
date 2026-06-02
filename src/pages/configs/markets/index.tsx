@@ -74,7 +74,6 @@ const MarketsConfigs: FC = () => {
     { label: t('market-type') },
     { label: t('spread') },
     { label: t('status') },
-    { label: t('action') },
   ];
 
   return (
