@@ -9,9 +9,8 @@ import type {
   StrategyType,
   TradeSideType,
 } from 'src/api/generated/api';
-import type { MappedCurrencies } from 'src/domains/currencies/mapper/currencies.mappers';
 
-import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
+import { normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
@@ -26,7 +25,7 @@ export interface MappedUserOtcTradesInput {
   orderBy?: string;
   order?: SortDirection;
   id?: string | null;
-  baseCurrency?: MappedCurrencies['baseCurrencies'][0] | null;
+  baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
   strategy?: StrategyType | null;
@@ -50,7 +49,7 @@ export const mapTradesInput = (
   is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
-  base_currency: input.baseCurrency?.code as CurrencyType,
+  base_currency: input.baseCurrency,
 });
 
 //-------------------------------------------------------------------------

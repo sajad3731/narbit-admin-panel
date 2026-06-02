@@ -2,10 +2,10 @@ import type { FC } from 'react';
 
 import { Button, Grid } from '@mui/material';
 
-import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
 import { useTranslate } from 'src/locales';
 
 import { useFormContext } from 'react-hook-form';
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 import { Field } from 'src/components/hook-form';
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 import { defaultValues, type FormValues } from './schema';
@@ -23,8 +23,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
-  const { data: currencies, isFetching } = useCurrencies();
-
   return (
     <Grid
       container
@@ -39,15 +37,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- Markets -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Autocomplete
-          loading={isFetching}
-          name="baseCurrency"
-          label={t('all-markets')}
-          options={Object.values(currencies || {})}
-          getOptionLabel={(option) => (option && option.persian_name ? option.persian_name : '')}
-          isOptionEqualToValue={(option, value) => option === value.value}
-          clearable
-        />
+        <CurrenciesAutoComplete name="baseCurrency" />
       </Grid>
       {/* -------- Date -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 6 }} className="ss02">

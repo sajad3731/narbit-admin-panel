@@ -1,40 +1,40 @@
 import type { DialogProps } from '@mui/material';
 
-import { X } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
-import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { X } from 'lucide-react';
+import { type FC, useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
+  Dialog,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   MenuItem,
+  Stack,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import { buildPath } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
 import { StrategyType } from 'src/api/generated/api';
 import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
 import { toast } from 'src/components/snackbar';
 
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 import {
-  getCreateFormSchema,
   createConfigDefaultValues,
   type CreateConfigFormValues,
+  getCreateFormSchema,
 } from '../../schema';
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 
 interface CreateMarketConfigModalProps extends DialogProps {}
 
@@ -78,7 +78,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       page: 0,
       rowsPerPage: 100,
       baseCurrency: baseCurrencyValue,
-      quoteCurrency: quoteCurrencyValue?.code,
+      quoteCurrency: quoteCurrencyValue,
     },
     { query: { enabled: Boolean(baseCurrencyValue && quoteCurrencyValue) } }
   );
@@ -96,15 +96,15 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   // =============== SET STRATEGY VALUE =============== //
   useEffect(() => {
     if (!quoteCurrencyValue) return;
-    if (quoteCurrencyValue.code === 'IRR') {
+    if (quoteCurrencyValue === 'IRR') {
       methods.setValue('strategy', 'TRIANGLE');
-    } else if (quoteCurrencyValue.code === 'USDT') {
+    } else if (quoteCurrencyValue === 'USDT') {
       methods.setValue('strategy', 'CROSS');
     } else {
       methods.setValue('strategy', '' as any);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteCurrencyValue?.code]);
+  }, [quoteCurrencyValue]);
 
   // =============== RENDERS =============== //
   return (
