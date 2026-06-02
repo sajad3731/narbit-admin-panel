@@ -74,7 +74,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   // =============== API CALLS =============== //
   const { data: marketConfigs, isFetching: marketConfigsLoading } = useSearchMarketConfigs(
     {
-      page: 1,
+      page: 0,
       rowsPerPage: 100,
       baseCurrency: baseCurrencyValue,
       quoteCurrency: quoteCurrencyValue,
