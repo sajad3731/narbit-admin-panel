@@ -22,8 +22,6 @@ type AccountToAccountTableRowProps = {
   selected?: boolean;
   onRowAction?: () => void;
   onPaymentConfirmation?: () => void;
-  // onDepositSlip?: () => void;
-  // onRefund?: () => void;
 };
 
 export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
@@ -32,8 +30,6 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
   selected,
   onRowAction,
   onPaymentConfirmation,
-  // onDepositSlip,
-  // onRefund,
 }) => {
   const { t } = useTranslate('common');
 
@@ -53,37 +49,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         );
 
       default:
-        return (
-          <Stack direction="column" gap={0.5}>
-            {/* <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onPaymentConfirmation}
-            >
-              {t('payment-confirmation')}
-            </Button>
-            <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onDepositSlip}
-            >
-              {t('deposit-slip')}
-            </Button>
-            <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onRefund}
-            >
-              {t('refund')}
-            </Button> */}
-          </Stack>
-        );
+        return <Stack direction="column" gap={0.5} />;
     }
   };
 
