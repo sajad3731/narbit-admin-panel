@@ -105,6 +105,7 @@ export const FilePurposeType = {
   CONSENT_DOCUMENT: 'CONSENT_DOCUMENT',
   NATIONAL_CARD_IMAGE: 'NATIONAL_CARD_IMAGE',
   AVATAR: 'AVATAR',
+  UI_COMPONENT: 'UI_COMPONENT',
 } as const;
 
 /**
@@ -1262,6 +1263,8 @@ export const KYCRequestStatusType = {
   ENQUEUED: 'ENQUEUED',
   FAILED: 'FAILED',
   CANCELED: 'CANCELED',
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
 } as const;
 
 export interface GetUserKYCOutputDTOV1 {

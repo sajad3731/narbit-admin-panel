@@ -6,7 +6,7 @@ import type {
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC } from 'react';
+import { useState, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
@@ -29,10 +29,14 @@ import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';
-
-// ------------------------------------------------------------ //
+import { ApproveModal } from './modal/approve';
+import { RejectModal } from './modal/reject';
 
 export const RialWithdrawal: FC = () => {
+  // =============== STATES =============== //
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
@@ -70,6 +74,7 @@ export const RialWithdrawal: FC = () => {
     { label: t('tracking-code') },
     { label: t('sheba') },
     { label: t('creation-date') },
+    { label: t('action') },
   ];
 
   return (
@@ -98,6 +103,10 @@ export const RialWithdrawal: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
+                    onPaymentConfirmation={() => {
+                      setSelectedRow(row.id);
+                      setModalType('ACCEPT');
+                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -113,6 +122,26 @@ export const RialWithdrawal: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+      {/* مدال‌ها */}
+      <ApproveModal
+        open={modalType === 'ACCEPT'}
+        onClose={() => {
+          setModalType(null);
+          setSelectedRow(null);
+        }}
+        id={selectedRow}
+        onReject={() => {
+          setModalType('REJECT');
+        }}
+      />
+      <RejectModal
+        open={modalType === 'REJECT'}
+        onClose={() => {
+          setModalType(null);
+          setSelectedRow(null);
+        }}
+        id={selectedRow}
       />
     </>
   );

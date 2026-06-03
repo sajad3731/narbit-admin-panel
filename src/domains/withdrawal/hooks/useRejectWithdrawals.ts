@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { FiatDepositOutputDTOV1 } from 'src/api/generated/api';
+import type { FiatWithdrawOutputDTOV1 } from 'src/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch } from 'src/api/generated/api';
+import { rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch } from 'src/api/generated/api';
 
 import {
   mapRejectWithdrawalInput,
@@ -11,13 +11,13 @@ import {
 } from '../mappers/reject-withdrawals.mapper';
 
 type OnSuccessCallback = (
-  data: FiatDepositOutputDTOV1,
+  data: FiatWithdrawOutputDTOV1,
   variables: MappedRejectWithdrawalInput,
   context: unknown
 ) => void;
 
 type UseRejectDepositOptions = Omit<
-  UseMutationOptions<FiatDepositOutputDTOV1, any, MappedRejectWithdrawalInput, unknown>,
+  UseMutationOptions<FiatWithdrawOutputDTOV1, any, MappedRejectWithdrawalInput, unknown>,
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
@@ -28,16 +28,20 @@ export const useRejectWithdrawal = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation<FiatDepositOutputDTOV1, any, MappedRejectWithdrawalInput, unknown>({
-    mutationKey: ['rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch'],
+  return useMutation<FiatWithdrawOutputDTOV1, any, MappedRejectWithdrawalInput, unknown>({
+    mutationKey: ['rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch'],
     mutationFn: (rawData) => {
       const { id, ...rest } = mapRejectWithdrawalInput(rawData);
-      return rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch(id, rest, signal);
+      return rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch(
+        id,
+        rest,
+        signal
+      );
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({ queryKey: ['deposits'] });
+      queryClient.invalidateQueries({ queryKey: ['withdrawals'] });
     },
     ...options,
   });

@@ -17,10 +17,10 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { useRejectDeposit } from 'src/domains/deposits/hooks/useRejectDeposit';
 
 import { toast } from 'src/components/snackbar';
 import { Form, Field, getSchemaUtils } from 'src/components/hook-form';
+import { useRejectWithdrawal } from 'src/domains/withdrawal/hooks/useRejectWithdrawals';
 
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
@@ -46,20 +46,20 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
   };
 
   // ==================== API CALL ==================== //
-  const { mutateAsync: rejectDeposit, isPending } = useRejectDeposit(() => {
+  const { mutateAsync: rejectWithdraw, isPending } = useRejectWithdrawal(() => {
     closeFormHandler();
-    toast.success(m('financial-management.deposit.successful-reject'));
+    toast.success(m('financial-management.withdrawal.successful-reject'));
   });
 
   const onSubmit = (values: { description: string }) => {
     if (!id) return;
-    rejectDeposit({ id, ...values });
+    rejectWithdraw({ id, ...values });
   };
 
   return (
     <Dialog {...dialogProps}>
       <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
-        {t('reason-for-deposit-slip-rejection')}
+        {t('reason-for-withdraw-slip-rejection')}
         <IconButton
           aria-label="close"
           onClick={closeFormHandler}

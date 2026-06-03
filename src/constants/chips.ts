@@ -89,8 +89,10 @@ export const KycStatusChipMapper: Record<
   Pick<ChipProps, 'color' | 'label'>
 > = {
   INITIATED: { label: 'kyc-statuses.INITIATED', color: 'default' },
-  PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'success' },
-  ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'info' },
+  PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'info' },
+  ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'primary' },
   FAILED: { label: 'kyc-statuses.FAILED', color: 'error' },
   CANCELED: { label: 'kyc-statuses.CANCELED', color: 'error' },
+  PENDING: { label: 'kyc-statuses.PENDING', color: 'warning' },
+  APPROVED: { label: 'kyc-statuses.APPROVED', color: 'success' },
 };

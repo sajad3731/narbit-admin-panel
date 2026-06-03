@@ -1,20 +1,20 @@
-import { useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet } from 'src/api/generated/api';
+import { useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet } from 'src/api/generated/api';
 
 import { mapSearchWithdrawals } from '../mappers/search-withdrawals.mapper';
 
 export type OriginalQueryOptions = Parameters<
-  typeof useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet
+  typeof useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet
 >;
 
 export const useWithdrawal = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet(id || '', {
+  useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet(id || '', {
     query: {
-      queryKey: ['deposits', 'deposit', id],
+      queryKey: ['withdrawals', 'withdraw', id],
       ...options?.query,
-      select: (data) => mapSearchWithdrawals(data as any),
+      select: (data) => mapSearchWithdrawals(data),
       enabled: Boolean(id),
     },
   });

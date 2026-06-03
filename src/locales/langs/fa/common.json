@@ -217,6 +217,7 @@
   "withdraw-confirmation": "تایید برداشت",
   "deposit-slip-image": "تصویر فیش واریزی",
   "reason-for-deposit-slip-rejection": "دلیل رد فیش واریزی",
+  "reason-for-withdraw-slip-rejection": "دلیل رد برداشت",
   "financial-management": "مدیریت مالی",
   "details": "جزئیات",
   "spread": "Spread",

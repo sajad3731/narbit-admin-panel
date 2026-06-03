@@ -1,4 +1,4 @@
-import type { RejectFiatDepositRestInputDTOV1 } from 'src/api/generated/api';
+import type { RejectFiatWithdrawRestInputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedRejectWithdrawalInput {
   id: string;
@@ -8,7 +8,7 @@ export interface MappedRejectWithdrawalInput {
 
 export const mapRejectWithdrawalInput = (
   input: MappedRejectWithdrawalInput
-): RejectFiatDepositRestInputDTOV1 & { id: string } => ({
+): RejectFiatWithdrawRestInputDTOV1 & { id: string } => ({
   id: input.id,
   description: input.description,
   admin_note: input.adminNote,
