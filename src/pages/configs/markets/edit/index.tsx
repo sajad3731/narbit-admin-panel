@@ -31,6 +31,7 @@ import {
   detailsConfigDefaultValues,
   type DetailsConfigFormValues,
 } from '../schema';
+import type { CurrencyType } from 'generated-api';
 
 const EditMarket: FC = () => {
   // ===================== STATES ===================== //
@@ -58,7 +59,13 @@ const EditMarket: FC = () => {
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
     try {
-      await updateMarket(cleanEmptyParams({ id, ...rest }) as MappedUpdateMarketConfigsInput);
+      await updateMarket(
+        cleanEmptyParams({
+          id,
+          ...rest,
+          quoteCurrency: marketConfigs?.quoteCurrencyData?.precision,
+        }) as MappedUpdateMarketConfigsInput
+      );
 
       const noneEmptyList = provisions.filter(
         (item) =>
@@ -146,7 +153,10 @@ const EditMarket: FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading && editMode} />
+            <MarketInformationForm
+              isEditMode={!mutationLoading && editMode}
+              quoteCurrency={marketConfigs?.quoteCurrencyData?.code as CurrencyType}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketProvidersForm mode={editMode && !mutationLoading ? 'EDIT' : null} />

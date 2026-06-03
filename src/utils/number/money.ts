@@ -109,10 +109,16 @@ export const formatWithPrecision = (
   precision?: string | 'IRR' | 'USDT' | 'USDC'
 ) => {
   if (!value) return '0';
-  if (precision === 'IRR') {
-    return rialToToman(value);
-  } else if (precision === 'USDT' || precision === 'USDC') {
-    return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
+
+  const precisionMapper: Record<string | 'IRR' | 'USDT' | 'USDC', any> = {
+    IRR: rialToToman(value),
+    USDT: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
+    USDC: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
+  };
+
+  if (precision && precisionMapper[precision]) {
+    return precisionMapper[precision];
   }
+
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 };

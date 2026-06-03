@@ -1,5 +1,3 @@
-// use-market-query.tsx
-
 import type { CurrencyType, StrategyType } from 'src/api/generated/api';
 
 import { useMemo } from 'react';

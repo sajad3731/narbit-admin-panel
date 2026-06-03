@@ -5,13 +5,24 @@ import { Grid, Paper, InputAdornment } from '@mui/material';
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
+import type { CurrencyType } from 'generated-api';
 
 export interface MarketInformationFormProps {
   isEditMode: boolean;
+  quoteCurrency: CurrencyType;
 }
 
-export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMode }) => {
+export const MarketInformationForm: FC<MarketInformationFormProps> = ({
+  isEditMode,
+  quoteCurrency,
+}) => {
   const { t } = useTranslate();
+
+  const currencyName: Partial<Record<CurrencyType, string>> = {
+    IRR: t('toman'),
+    USDC: t('usdc'),
+    USDT: t('usdt'),
+  };
 
   return (
     <Paper sx={{ p: 3 }}>
@@ -39,7 +50,9 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
           <Field.Text
             type="number"
             name="minOrderValue"
-            label={t('minimum-order-value-toman')}
+            label={t('minimum-order-value-', {
+              currency: currencyName[quoteCurrency],
+            })}
             disabled={!isEditMode}
           />
         </Grid>
@@ -48,7 +61,9 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({ isEditMo
           <Field.Text
             type="number"
             name="maxOrderValue"
-            label={t('maximum-order-value-toman')}
+            label={t('maximum-order-value-', {
+              currency: currencyName[quoteCurrency],
+            })}
             disabled={!isEditMode}
           />
         </Grid>

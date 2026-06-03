@@ -60,18 +60,15 @@ export function fCurrency(inputValue: InputNumberValue, options?: Options) {
   }).format(number);
 }
 
-export function fPercent(inputValue: InputNumberValue, options?: Options) {
-  const locale = formatNumberLocale() || DEFAULT_LOCALE;
-
+export function percent(
+  inputValue: InputNumberValue,
+  precision?: number | string,
+  isRevers?: boolean
+) {
   const number = processInput(inputValue);
   if (number === null) return '';
 
-  return new Intl.NumberFormat(locale.code, {
-    style: 'percent',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-    ...options,
-  }).format(number / 100);
+  return normalizeAndTrimDecimal(isRevers ? number * 100 : number / 100, { precision }).toString();
 }
 
 export function fShortenNumber(inputValue: InputNumberValue, options?: Options) {
@@ -118,7 +115,6 @@ export function normalizeAndTrimDecimal<T extends NormalizeInput>(
   opts?: NormalizeAndTrimDecimalOptions
 ): T;
 
-// implementation
 export function normalizeAndTrimDecimal(
   value: NormalizeInput,
   opts: NormalizeAndTrimDecimalOptions = {}
@@ -138,7 +134,6 @@ export function normalizeAndTrimDecimal(
 
   // --- اعمال Precision در صورت وجود داشتن (پیش از کارهای نهایی) ---
   if (precision !== undefined) {
-    // مود truncate بهترین گزینه برای تیک‌سایز رمزارزهاست
     raw = setDecimalPrecision(raw, precision, 'truncate');
   }
 

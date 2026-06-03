@@ -8,7 +8,7 @@ import type {
   StrategyType,
 } from 'src/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal } from 'src/utils/number';
+import { formatWithPrecision, normalizeAndTrimDecimal, percent } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -64,7 +64,7 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
   maxOrderAttemptCount: config.max_order_attempt_count.toString(),
   minOrderValue: formatWithPrecision(config.min_order_value, config.quote_currency_type),
   maxOrderValue: formatWithPrecision(config.max_order_value, config.quote_currency_type),
-  spreadRate: normalizeAndTrimDecimal(config.spread_rate),
+  spreadRate: percent(config.spread_rate, undefined, true),
   priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
   displayPosition: config.display_position ? config.display_position.toString() : '',
   isArchived: config.is_archived,

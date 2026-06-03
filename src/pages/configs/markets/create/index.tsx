@@ -152,7 +152,7 @@ const CreateMarket: FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading} />
+            <MarketInformationForm isEditMode={!mutationLoading} quoteCurrency={quoteCurrency} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketProvidersForm mode={mutationLoading ? null : 'EDIT'} />
