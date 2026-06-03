@@ -157,10 +157,13 @@ export interface AppConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
-export type SrcModelsTypesEnumsActivationStatusType = typeof SrcModelsTypesEnumsActivationStatusType[keyof typeof SrcModelsTypesEnumsActivationStatusType];
+/**
+ * Activation status type enumeration.
+ */
+export type NarbitDomainLibModelsTypesAuthTypesActivationStatusType = typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType[keyof typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType];
 
 
-export const SrcModelsTypesEnumsActivationStatusType = {
+export const NarbitDomainLibModelsTypesAuthTypesActivationStatusType = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const;
@@ -174,7 +177,7 @@ export interface AppPushConfigDTOV1 {
   android_channel_id: string | null;
   sound: string | null;
   priority: string;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -190,7 +193,7 @@ export interface AppPushConfigOutputDTOV1 {
   android_channel_id?: string | null;
   sound?: string | null;
   priority?: string;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -202,6 +205,14 @@ export interface ApproveFiatDepositRestInputDTOV1 {
   admin_note?: string | null;
 }
 
+export interface ApproveFiatWithdrawRestInputDTOV1 {
+  description?: string | null;
+  admin_note?: string | null;
+}
+
+/**
+ * KYC assess status type enumeration.
+ */
 export type KYCAssessStatusType = typeof KYCAssessStatusType[keyof typeof KYCAssessStatusType];
 
 
@@ -211,6 +222,9 @@ export const KYCAssessStatusType = {
   REJECTED: 'REJECTED',
 } as const;
 
+/**
+ * Reason a KYC document image is rejected during admin assessment.
+ */
 export type KYCAssessRejectionReasonType = typeof KYCAssessRejectionReasonType[keyof typeof KYCAssessRejectionReasonType];
 
 
@@ -220,6 +234,7 @@ export const KYCAssessRejectionReasonType = {
   INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
   DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
   FACE_OR_HOLDER_NOT_VISIBLE: 'FACE_OR_HOLDER_NOT_VISIBLE',
+  NATIONAL_CARD_REJECTED: 'NATIONAL_CARD_REJECTED',
 } as const;
 
 export interface AssessConsentDocumentRestInputDTOV1 {
@@ -233,6 +248,17 @@ export interface AssessNationalCardRestInputDTOV1 {
   rejection_reason_type?: KYCAssessRejectionReasonType | null;
   description?: string | null;
 }
+
+/**
+ * Assess result type enumeration.
+ */
+export type AssessResultType = typeof AssessResultType[keyof typeof AssessResultType];
+
+
+export const AssessResultType = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+} as const;
 
 /**
  * Feature display type enumeration.
@@ -328,11 +354,11 @@ export interface BankAccountDTOV1 {
 export interface BankAccountOutputDTOV1 {
   bank_account_uuid: string;
   user_uuid: string;
-  bank_type: string;
+  bank_type: BankType;
   card_number: string | null;
   sheba_number: string | null;
   account_number: string;
-  status_type: string;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   is_pinned: boolean;
   is_verified: boolean;
   verified_at: string | null;
@@ -354,14 +380,36 @@ export interface BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost {
   purpose_type?: string;
 }
 
+/**
+ * Target device for a UI element.
+ */
+export type DeviceType = typeof DeviceType[keyof typeof DeviceType];
+
+
+export const DeviceType = {
+  MOBILE: 'MOBILE',
+  DESKTOP: 'DESKTOP',
+} as const;
+
+/**
+ * Target device for a UI element.
+ */
+export type ColorType = typeof ColorType[keyof typeof ColorType];
+
+
+export const ColorType = {
+  DARK: 'DARK',
+  LIGHT: 'LIGHT',
+} as const;
+
 export interface BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost {
   title?: string | null;
   alt_text?: string | null;
   link?: string | null;
   file?: Blob | null;
   order: number;
-  device_type: string;
-  color_type: string;
+  device_type: DeviceType;
+  color_type: ColorType;
   is_active?: boolean;
 }
 
@@ -372,8 +420,8 @@ export interface BodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost
 
 export interface BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut {
   order?: number | null;
-  device_type?: string | null;
-  color_type?: string | null;
+  device_type?: DeviceType | null;
+  color_type?: ColorType | null;
   is_active?: boolean | null;
   title?: string | null;
   alt_text?: string | null;
@@ -397,8 +445,20 @@ export interface BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch {
   file?: Blob | null;
 }
 
+/**
+ * User activation status type enumeration.
+ */
+export type UserActivationStatusType = typeof UserActivationStatusType[keyof typeof UserActivationStatusType];
+
+
+export const UserActivationStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  BLOCKED: 'BLOCKED',
+} as const;
+
 export interface BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch {
-  status_type: string;
+  status_type: UserActivationStatusType;
   description: string;
   file?: Blob | null;
 }
@@ -506,15 +566,12 @@ export interface CoinFaqOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
-/**
- * Target device for a UI element.
- */
-export type ColorType = typeof ColorType[keyof typeof ColorType];
+export type CommonSortColumnsType = typeof CommonSortColumnsType[keyof typeof CommonSortColumnsType];
 
 
-export const ColorType = {
-  DARK: 'DARK',
-  LIGHT: 'LIGHT',
+export const CommonSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
 } as const;
 
 export interface ContentFileOutputDTOV1 {
@@ -557,7 +614,7 @@ export interface CreateAppPushConfigRestInputDTOV1 {
   android_channel_id?: string | null;
   sound?: string | null;
   priority?: string;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface CreateBankAccountRestInputDTOV1 {
@@ -617,7 +674,7 @@ export interface CreateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface CreateFeatureRestInputDTOV1 {
@@ -639,17 +696,6 @@ export const TransferMethodType = {
   ACCOUNT_TO_ACCOUNT: 'ACCOUNT_TO_ACCOUNT',
   CARD_TO_CARD: 'CARD_TO_CARD',
   MANUAL: 'MANUAL',
-} as const;
-
-/**
- * Activation status type enumeration.
- */
-export type NarbitDomainLibModelsTypesAuthTypesActivationStatusType = typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType[keyof typeof NarbitDomainLibModelsTypesAuthTypesActivationStatusType];
-
-
-export const NarbitDomainLibModelsTypesAuthTypesActivationStatusType = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
 } as const;
 
 export interface CreateFiatConfigRestInputDTOV1 {
@@ -782,7 +828,7 @@ export const NotificationType = {
 
 export interface CreateNotificationConfigRestInputDTOV1 {
   notification_type: NotificationType;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -895,7 +941,7 @@ export const SMSType = {
 
 export interface CreateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   template_name?: string | null;
   message?: string | null;
 }
@@ -942,7 +988,7 @@ export interface CreateWebPushConfigRestInputDTOV1 {
   badge_url?: string | null;
   click_url?: string | null;
   tag?: string | null;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface CreditAccountRestInputDTOV1 {
@@ -967,23 +1013,12 @@ export const DepositType = {
   MANUAL: 'MANUAL',
 } as const;
 
-/**
- * Target device for a UI element.
- */
-export type DeviceType = typeof DeviceType[keyof typeof DeviceType];
-
-
-export const DeviceType = {
-  MOBILE: 'MOBILE',
-  DESKTOP: 'DESKTOP',
-} as const;
-
 export interface EmailConfigDTOV1 {
   email_config_uuid: string;
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -995,12 +1030,43 @@ export interface EmailConfigOutputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
 }
+
+/**
+ * Event reason type enumeration.
+ */
+export type EventReasonType = typeof EventReasonType[keyof typeof EventReasonType];
+
+
+export const EventReasonType = {
+  SYSTEM_AUTOMATED: 'SYSTEM_AUTOMATED',
+  ADMIN_MANUAL: 'ADMIN_MANUAL',
+  USER_REQUEST: 'USER_REQUEST',
+} as const;
+
+export type EventType = typeof EventType[keyof typeof EventType];
+
+
+export const EventType = {
+  FORGET_PASSWORD: 'FORGET_PASSWORD',
+  CHANGE_PASSWORD: 'CHANGE_PASSWORD',
+  ACTIVATE: 'ACTIVATE',
+  ASSESS_CONSENT_DOCUMENT: 'ASSESS_CONSENT_DOCUMENT',
+  ASSESS_NATIONAL_CARD_IMAGE: 'ASSESS_NATIONAL_CARD_IMAGE',
+  BLOCK: 'BLOCK',
+  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
+  CHANGE_INFO: 'CHANGE_INFO',
+  INACTIVATE: 'INACTIVATE',
+  KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
+  KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
+  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+} as const;
 
 export interface FeatureDTO {
   feature_uuid: string;
@@ -1184,15 +1250,18 @@ export interface KYCAssessRejectionReasonMeta {
 
 export interface GetKycRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
 
+/**
+ * KYC request status type enumeration (queue implementation).
+ */
 export type KYCRequestStatusType = typeof KYCRequestStatusType[keyof typeof KYCRequestStatusType];
 
 
 export const KYCRequestStatusType = {
-  PENDING: 'PENDING',
-  SUBMITTED: 'SUBMITTED',
-  UNDER_REVIEW: 'UNDER_REVIEW',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
+  INITIATED: 'INITIATED',
+  PROCESSED: 'PROCESSED',
+  ENQUEUED: 'ENQUEUED',
+  FAILED: 'FAILED',
+  CANCELED: 'CANCELED',
 } as const;
 
 export interface GetUserKYCOutputDTOV1 {
@@ -1228,18 +1297,6 @@ export const UserType = {
 } as const;
 
 /**
- * User activation status type enumeration.
- */
-export type UserActivationStatusType = typeof UserActivationStatusType[keyof typeof UserActivationStatusType];
-
-
-export const UserActivationStatusType = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-  BLOCKED: 'BLOCKED',
-} as const;
-
-/**
  * Verification status type enumeration.
  */
 export type VerificationStatusType = typeof VerificationStatusType[keyof typeof VerificationStatusType];
@@ -1268,6 +1325,8 @@ export interface GetUserOutputDTOV1 {
   status_type: UserActivationStatusType;
   email_verification_status_type: VerificationStatusType | null;
   is_deleted: boolean;
+  national_card_assess_type: KYCAssessStatusType | null;
+  consent_document_assess_type: KYCAssessStatusType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   created_at: string;
@@ -1578,6 +1637,23 @@ export interface ListUserAccountsOutputDTOV1 {
   readonly total_value_in_irr: string;
 }
 
+export interface ReferralConfigWithCountOutputDTOV1 {
+  refer_bonus_config_uuid: string;
+  refer_code: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  referer_bonus_percent: string;
+  maximum_referral_fee: number;
+  is_default: boolean;
+  is_active: boolean | null;
+  referral_count: number;
+  created_at: string;
+}
+
+export interface ListUserReferralConfigsOutputDTOV1 {
+  items: ReferralConfigWithCountOutputDTOV1[];
+  total: number;
+}
+
 export interface UserReferralItemOutputDTOV1 {
   user_referral_uuid: string;
   referee_uuid: string;
@@ -1589,8 +1665,6 @@ export interface UserReferralItemOutputDTOV1 {
 export interface ListUserReferralsOutputDTOV1 {
   items: UserReferralItemOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface ManualCompleteTradeRestInputDTOV1 {
@@ -1630,7 +1704,7 @@ export interface MarketProvisionOutputDTOV1 {
 export interface SMSConfigDTOV1 {
   sms_config_uuid: string;
   sms_type: SMSType;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   template_name: string | null;
   message: string | null;
   created_at: string;
@@ -1647,7 +1721,7 @@ export interface WebPushConfigDTOV1 {
   badge_url: string | null;
   click_url: string | null;
   tag: string | null;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1668,7 +1742,7 @@ export interface NotificationMeta {
 
 export interface NotificationConfigOutputDTOV1 {
   notification_config_uuid: string;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   notification_type: NotificationType;
   sms_config_uuid: string | null;
   sms_config?: SMSConfigDTOV1 | null;
@@ -1945,6 +2019,7 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  readonly bank_type_meta: BankMeta;
 }
 
 export interface PriceProviderOutputDTOV1 {
@@ -1972,18 +2047,6 @@ export interface RecordInventoryMovementRestInputDTOV1 {
   notes?: string | null;
 }
 
-export interface ReferralConfigWithCountOutputDTOV1 {
-  refer_bonus_config_uuid: string;
-  refer_code: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
-  referer_bonus_percent: string;
-  maximum_referral_fee: number;
-  is_default: boolean;
-  is_active: boolean | null;
-  referral_count: number;
-  created_at: string;
-}
-
 /**
  * Amount=None means full refund; otherwise partial.
  */
@@ -1997,6 +2060,11 @@ export interface RefundIdentifiedDepositRestInputDTOV1 {
 }
 
 export interface RejectFiatDepositRestInputDTOV1 {
+  description: string;
+  admin_note?: string | null;
+}
+
+export interface RejectFiatWithdrawRestInputDTOV1 {
   description: string;
   admin_note?: string | null;
 }
@@ -2033,7 +2101,7 @@ export interface RestrictionOutputDTOV1 {
 export interface SMSConfigOutputDTOV1 {
   sms_config_uuid: string;
   sms_type: SMSType;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   template_name: string | null;
   message: string | null;
   created_at: string;
@@ -2045,8 +2113,6 @@ export interface SMSConfigOutputDTOV1 {
 export interface SearchBankAccountsOutputDTOV1 {
   items: BankAccountOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SearchCoinArticlesOutputDTOV1 {
@@ -2189,8 +2255,6 @@ export interface SearchNotificationConfigsOutputDTOV1 {
 export interface SearchNotificationsOutputDTOV1 {
   items: NotificationOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SearchOTCFeeConfigsOutputDTOV1 {
@@ -2295,10 +2359,10 @@ export interface SearchUIComponentConfigsOutputDTOV1 {
 
 export interface UserEventOutputDTOV1 {
   event_uuid: string;
-  event_type: string;
+  event_type: EventType;
   title: string;
-  event_reason_type: string | null;
-  assess_result_type: string | null;
+  event_reason_type: EventReasonType | null;
+  assess_result_type: AssessResultType | null;
   created_by_admin: string | null;
   description: string | null;
   created_at: string;
@@ -2307,8 +2371,6 @@ export interface UserEventOutputDTOV1 {
 export interface SearchUserEventsOutputDTOV1 {
   items: UserEventOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface UserSummaryOutputDTOV1 {
@@ -2329,8 +2391,6 @@ export interface UserSummaryOutputDTOV1 {
 export interface SearchUserOutputDTOV1 {
   items: UserSummaryOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export type SearchUsersSortColumnsType = typeof SearchUsersSortColumnsType[keyof typeof SearchUsersSortColumnsType];
@@ -2416,7 +2476,7 @@ export interface UpdateAppPushConfigRestInputDTOV1 {
   android_channel_id?: string | null;
   sound?: string | null;
   priority?: string;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface UpdateCoinArticleRestInputDTOV1 {
@@ -2472,7 +2532,7 @@ export interface UpdateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface UpdateFeatureRestInputDTOV1 {
@@ -2520,7 +2580,7 @@ export interface UpdateMarketProvisionRestInputDTOV1 {
 }
 
 export interface UpdateNotificationConfigRestInputDTOV1 {
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   sms_config_uuid?: string | null;
   email_config_uuid?: string | null;
   web_push_config_uuid?: string | null;
@@ -2577,7 +2637,7 @@ export interface UpdatePriceProviderRestInputDTOV1 {
 
 export interface UpdateSMSConfigRestInputDTOV1 {
   sms_type: SMSType;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   template_name?: string | null;
   message?: string | null;
 }
@@ -2606,7 +2666,7 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   badge_url?: string | null;
   click_url?: string | null;
   tag?: string | null;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -2627,162 +2687,12 @@ export interface WebPushConfigOutputDTOV1 {
   badge_url?: string | null;
   click_url?: string | null;
   tag?: string | null;
-  status_type: SrcModelsTypesEnumsActivationStatusType;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
 }
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams = {
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-page_size?: number;
-sort_column?: SearchFiatWithdrawalsSortColumnsType;
-sort_order?: SortOrderType;
-user_uuid?: string | null;
-full_name?: string | null;
-phone_number?: string | null;
-national_code?: string | null;
-bank_type?: BankType | null;
-card_number?: string | null;
-sheba_number?: string | null;
-account_number?: string | null;
-withdraw_status_type?: FiatWithdrawStatusType | null;
-withdraw_type?: WithdrawType | null;
-date_from?: string | null;
-date_to?: string | null;
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail;
-};
 
 export type SearchFiatDepositsApiV1AdminFiatDepositsGetParams = {
 /**
@@ -3296,6 +3206,520 @@ export type RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503
   detail?: RejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch503Detail;
 };
 
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sort_column?: SearchFiatWithdrawalsSortColumnsType;
+sort_order?: SortOrderType;
+user_uuid?: string | null;
+full_name?: string | null;
+phone_number?: string | null;
+national_code?: string | null;
+bank_type?: BankType | null;
+card_number?: string | null;
+sheba_number?: string | null;
+account_number?: string | null;
+bank_transaction_id?: string | null;
+payment_service_transaction_id?: string | null;
+withdraw_status_type?: FiatWithdrawStatusType | null;
+withdraw_type?: WithdrawType | null;
+date_from?: string | null;
+date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404Detail;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404Detail;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404Detail;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404Detail;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503Detail;
+};
+
 export type SearchFiatConfigsApiV1AdminFiatConfigsGetParams = {
 /**
  * @minimum 1
@@ -3504,6 +3928,27 @@ export type CreateFiatConfigApiV1AdminFiatConfigsPost404 = {
   error?: string;
   /** Detailed error information */
   detail?: CreateFiatConfigApiV1AdminFiatConfigsPost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateFiatConfigApiV1AdminFiatConfigsPost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateFiatConfigApiV1AdminFiatConfigsPost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateFiatConfigApiV1AdminFiatConfigsPost409Detail;
 };
 
 export type CreateFiatConfigApiV1AdminFiatConfigsPost422DetailItem = {
@@ -3752,6 +4197,27 @@ export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409Detail;
 };
 
 export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422DetailItem = {
@@ -6750,7 +7216,7 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-ui_component_type?: string | null;
+ui_component_type?: UIComponentType | null;
 is_active?: boolean | null;
 include_archived?: boolean;
 };
@@ -7496,18 +7962,16 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-sort_column?: string;
-sort_order?: string;
-first_name?: string | null;
-last_name?: string | null;
+sort_column?: SearchUsersSortColumnsType;
+sort_order?: SortOrderType;
 full_name?: string | null;
 phone_number?: string | null;
 email?: string | null;
 national_code?: string | null;
 user_uuid?: string | null;
-user_type?: string[] | null;
-status_type?: string[] | null;
-kyc_level_type?: string[] | null;
+user_type?: UserType[] | null;
+status_type?: UserActivationStatusType[] | null;
+kyc_level_type?: KYCLevelType[] | null;
 created_at_from?: string | null;
 created_at_to?: string | null;
 };
@@ -9778,6 +10242,18 @@ export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503 = {
   detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail;
 };
 
+export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
 /**
  * Detailed error information
  */
@@ -9870,7 +10346,7 @@ user_uuid?: string | null;
 sheba_number?: string | null;
 card_number?: string | null;
 account_number?: string | null;
-bank_type?: string | null;
+bank_type?: BankType | null;
 include_deleted?: boolean;
 };
 
@@ -10040,8 +10516,8 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-event_type?: string | null;
-event_reason_type?: string | null;
+event_type?: EventType | null;
+event_reason_type?: EventReasonType | null;
 date_from?: string | null;
 date_to?: string | null;
 };
@@ -10135,9 +10611,9 @@ page?: number;
  */
 page_size?: number;
 user_uuid?: string | null;
-notification_type?: string | null;
-status_type?: string | null;
-category_type?: string | null;
+notification_type?: NotificationType | null;
+status_type?: NotificationStatusType | null;
+category_type?: CategoryType | null;
 is_read?: boolean | null;
 };
 
@@ -10229,8 +10705,10 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
+sort_column?: CommonSortColumnsType;
+sort_order?: SortOrderType;
 notification_type?: NotificationType[] | null;
-status_type?: SrcModelsTypesEnumsActivationStatusType[] | null;
+status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
 };
 
 /**
@@ -23998,100 +24476,6 @@ export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<TData = Awaited<R
 
 
 /**
- * @summary Search Fiat Withdrawals
- */
-export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
-    params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,) => {
-    return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>> = ({ signal }) => searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>>
-export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503
-
-
-export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
- params: undefined |  SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
-          TError,
-          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
- params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
-          TError,
-          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
- params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search Fiat Withdrawals
- */
-
-export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
- params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return { ...query, queryKey: queryOptions.queryKey };
-}
-
-
-
-
-
-
-
-/**
  * @summary Search Fiat Deposits
  */
 export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
@@ -24409,6 +24793,323 @@ export const useRejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatc
     }
 
 /**
+ * @summary Search Fiat Withdrawals
+ */
+export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
+    params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>> = ({ signal }) => searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>>
+export type SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503
+
+
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
+ params: undefined |  SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
+ params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
+ params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Fiat Withdrawals
+ */
+
+export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError = SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet400 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet401 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet404 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet422 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet500 | SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet503>(
+ params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Fiat Withdraw
+ */
+export const getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet = (
+    fiatWithdrawUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatWithdrawOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryKey = (fiatWithdrawUuid: string,) => {
+    return [
+    `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`
+    ] as const;
+    }
+
+
+export const getGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503>(fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryKey(fiatWithdrawUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>> = ({ signal }) => getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet(fiatWithdrawUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fiatWithdrawUuid !== null && fiatWithdrawUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>>
+export type GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503
+
+
+export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<TData = Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503>(
+ fiatWithdrawUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<TData = Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503>(
+ fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<TData = Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503>(
+ fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Fiat Withdraw
+ */
+
+export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<TData = Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError = GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet400 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet401 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet404 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet422 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet500 | GetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet503>(
+ fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryOptions(fiatWithdrawUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+/**
+ * @summary Approve Fiat Withdraw
+ */
+export const approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch = (
+    fiatWithdrawUuid: string,
+    approveFiatWithdrawRestInputDTOV1: ApproveFiatWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatWithdrawOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/approve`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: approveFiatWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatchMutationOptions = <TError = ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>, {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}> = (props) => {
+          const {fiatWithdrawUuid,data} = props ?? {};
+
+          return  approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch(fiatWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatchMutationResult = NonNullable<Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>>
+    export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatchMutationBody = ApproveFiatWithdrawRestInputDTOV1
+    export type ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatchMutationError = ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503
+
+    /**
+ * @summary Approve Fiat Withdraw
+ */
+export const useApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch = <TError = ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch400 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch401 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch404 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch422 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch500 | ApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch>>,
+        TError,
+        {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getApproveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Reject Fiat Withdraw
+ */
+export const rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch = (
+    fiatWithdrawUuid: string,
+    rejectFiatWithdrawRestInputDTOV1: RejectFiatWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatWithdrawOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectFiatWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getRejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatchMutationOptions = <TError = RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>, {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}> = (props) => {
+          const {fiatWithdrawUuid,data} = props ?? {};
+
+          return  rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch(fiatWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatchMutationResult = NonNullable<Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>>
+    export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatchMutationBody = RejectFiatWithdrawRestInputDTOV1
+    export type RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatchMutationError = RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503
+
+    /**
+ * @summary Reject Fiat Withdraw
+ */
+export const useRejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch = <TError = RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch400 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch401 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch404 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch422 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch500 | RejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch>>,
+        TError,
+        {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getRejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatchMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Search Fiat Configs
  */
 export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
@@ -24521,7 +25222,7 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
 
 
 
-export const getCreateFiatConfigApiV1AdminFiatConfigsPostMutationOptions = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
+export const getCreateFiatConfigApiV1AdminFiatConfigsPostMutationOptions = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext> => {
 
@@ -24550,12 +25251,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>>
     export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationBody = CreateFiatConfigRestInputDTOV1
-    export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503
+    export type CreateFiatConfigApiV1AdminFiatConfigsPostMutationError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503
 
     /**
  * @summary Create Fiat Config
  */
-export const useCreateFiatConfigApiV1AdminFiatConfigsPost = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
+export const useCreateFiatConfigApiV1AdminFiatConfigsPost = <TError = CreateFiatConfigApiV1AdminFiatConfigsPost400 | CreateFiatConfigApiV1AdminFiatConfigsPost401 | CreateFiatConfigApiV1AdminFiatConfigsPost404 | CreateFiatConfigApiV1AdminFiatConfigsPost409 | CreateFiatConfigApiV1AdminFiatConfigsPost422 | CreateFiatConfigApiV1AdminFiatConfigsPost500 | CreateFiatConfigApiV1AdminFiatConfigsPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createFiatConfigApiV1AdminFiatConfigsPost>>,
@@ -24679,7 +25380,7 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
 
 
 
-export const getUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationOptions = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
+export const getUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationOptions = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext> => {
 
@@ -24708,12 +25409,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationResult = NonNullable<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>>
     export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationBody = UpdateFiatConfigRestInputDTOV1
-    export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503
+    export type UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPutMutationError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503
 
     /**
  * @summary Update Fiat Config
  */
-export const useUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
+export const useUpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = <TError = UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut400 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut401 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut404 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut409 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut422 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut500 | UpdateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut>>,
@@ -29069,12 +29770,14 @@ export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = 
  */
 export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = (
     userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<ReferralConfigWithCountOutputDTOV1[]>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET', signal
+      return axiosInstance<ListUserReferralConfigsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -29082,23 +29785,25 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 
 
-export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,) => {
+export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`
+    `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey(userUuid);
+  const queryKey =  queryOptions?.queryKey ?? getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey(userUuid,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>> = ({ signal }) => listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(userUuid, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>> = ({ signal }) => listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(userUuid,params, signal);
 
 
 
@@ -29112,7 +29817,8 @@ export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQuer
 
 
 export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
- userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+ userUuid: string,
+    params: undefined |  ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
           TError,
@@ -29122,7 +29828,8 @@ export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigs
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
- userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+ userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
           TError,
@@ -29132,7 +29839,8 @@ export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigs
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
- userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+ userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -29140,11 +29848,12 @@ export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigs
  */
 
 export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
- userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+ userUuid: string,
+    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions(userUuid,options)
+  const queryOptions = getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions(userUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

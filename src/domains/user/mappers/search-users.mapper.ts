@@ -21,16 +21,14 @@ export interface MappedSearchUsersInput {
   rowsPerPage?: number;
   orderBy?: string;
   order?: SortDirection;
-  firstName?: string | null;
-  lastName?: string | null;
   fullName?: string | null;
   phone?: string | null;
   email?: string | null;
   nationalCode?: string | null;
   userId?: string | null;
-  userType?: string[] | null;
-  status?: string[] | null;
-  level?: string[] | null;
+  userType?: UserType[] | null;
+  status?: UserActivationStatusType[] | null;
+  level?: KYCLevelType[] | null;
   from?: string | null;
   to?: string | null;
 }
@@ -42,8 +40,6 @@ export const mapSearchUsersInput = (
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
-  first_name: input.firstName,
-  last_name: input.lastName,
   full_name: input.fullName,
   phone_number: addPhoneCountryPrefix(input.phone),
   email: input.email,

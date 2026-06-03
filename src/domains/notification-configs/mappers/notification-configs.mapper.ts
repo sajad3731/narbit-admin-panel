@@ -3,7 +3,7 @@ import type {
   CategoryType,
   NotificationType,
   NotificationConfigOutputDTOV1,
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
 import { convertStatusToBoolean } from 'src/utils/table';
@@ -11,7 +11,7 @@ import { convertStatusToBoolean } from 'src/utils/table';
 export interface Config {
   id: string;
   message: string;
-  status: SrcModelsTypesEnumsActivationStatusType;
+  status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -26,7 +26,7 @@ export interface MappedNotificationConfigs {
   smsConfig?: {
     id: string;
     type: SMSType;
-    status: SrcModelsTypesEnumsActivationStatusType;
+    status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
     templateName: string | null;
     message: string | null;
     createdAt: string;

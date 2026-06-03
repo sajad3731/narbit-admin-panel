@@ -1,12 +1,12 @@
 import type {
   CreateEmailConfigRestInputDTOV1,
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
 import { convertBooleanToStatus } from 'src/utils/table';
 
 export interface MappedCreateNotificationConfigsEmailInput {
-  message: SrcModelsTypesEnumsActivationStatusType;
+  message: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   status: boolean;
   subject?: string | null;
   isHtml?: boolean;

@@ -473,10 +473,18 @@
     "BORDERS_OR_CORNERS_CROPPED": "برش حاشیه‌ها یا گوشه‌ها",
     "INFORMATION_MISMATCH": "عدم تطابق اطلاعات",
     "DOCUMENT_EXPIRED_OR_DAMAGED": "تاریخ انقضای سند یا آسیب‌دیدگی آن",
-    "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست"
+    "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست",
+    "NATIONAL_CARD_REJECTED": "کارت ملی رد شد"
   },
   "transaction-types": {
     "BUY": "خرید",
     "SELL": "فروش"
+  },
+  "kyc-statuses": {
+    "INITIATED": "آغاز شده",
+    "PROCESSED": "پردازش شده",
+    "ENQUEUED": "در صف قرار گرفته",
+    "FAILED": "ناموفق",
+    "CANCELED": "لغو شده"
   }
 }

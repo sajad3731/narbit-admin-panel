@@ -2,6 +2,7 @@ import type {
   BankMeta,
   BankAccountOutputDTOV1,
   SearchBankAccountsApiV1AdminBankAccountsGetParams,
+  BankType,
 } from 'src/api/generated/api';
 
 import { tablePageCorrection } from 'src/utils/table';
@@ -16,7 +17,7 @@ export interface MappedSearchBankAccountsInput {
   sheba?: string | null;
   cardNumber?: string | null;
   accountNumber?: string | null;
-  bank?: string | null;
+  bank?: BankType | null;
   includeDeleted?: boolean;
 }
 

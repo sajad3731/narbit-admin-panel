@@ -28,7 +28,7 @@ export interface MappedSearchKycInput {
   nationalCode?: string | null;
   nationalCardAssessType?: KYCAssessStatusType | null;
   commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
-  requestStatus?: KYCAssessStatusType | null;
+  requestStatus?: KYCRequestStatusType | null;
 }
 
 export const mapSearchKycInput = (
@@ -67,8 +67,8 @@ export interface MappedSearchKyc {
   } | null;
   commitmentFile: MappedSearchKyc['nationalCardFile'] | null;
   requestStatus?: KYCRequestStatusType | null;
-  nationalCardStatus?: KYCRequestStatusType | null;
-  commitmentStatus?: KYCRequestStatusType | null;
+  nationalCardStatus?: KYCAssessStatusType | null;
+  commitmentStatus?: KYCAssessStatusType | null;
 }
 
 const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({

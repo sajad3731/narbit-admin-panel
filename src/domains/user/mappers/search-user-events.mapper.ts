@@ -1,6 +1,8 @@
 import type {
   UserEventOutputDTOV1,
   SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,
+  EventType,
+  EventReasonType,
 } from 'src/api/generated/api';
 
 import { tablePageCorrection } from 'src/utils/table';
@@ -8,8 +10,8 @@ import { tablePageCorrection } from 'src/utils/table';
 export interface MappedSearchUserEventsInput {
   page?: number;
   rowsPerPage?: number;
-  eventType?: string | null | undefined;
-  eventReason?: string | null | undefined;
+  eventType?: EventType | null;
+  eventReason?: EventReasonType | null;
   dateFrom?: string | null | undefined;
   dateTo?: string | null | undefined;
 }

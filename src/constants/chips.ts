@@ -4,8 +4,9 @@ import type {
   FiatWithdrawStatusType,
   KYCAssessStatusType,
   OTCTradeStatusType,
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   UserActivationStatusType,
+  KYCRequestStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
@@ -20,7 +21,7 @@ export const TradeStatusChipMapper: Record<
 };
 
 export const NotificationStatusChipMapper: Record<
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
   ACTIVE: { label: 'active', color: 'success' },
@@ -81,4 +82,15 @@ export const DepositStatusChipMapper: Record<
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'error' },
+};
+
+export const KycStatusChipMapper: Record<
+  KYCRequestStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIATED: { label: 'kyc-statuses.INITIATED', color: 'default' },
+  PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'success' },
+  ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'info' },
+  FAILED: { label: 'kyc-statuses.FAILED', color: 'error' },
+  CANCELED: { label: 'kyc-statuses.CANCELED', color: 'error' },
 };
