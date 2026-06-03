@@ -19,6 +19,10 @@
     "deposit": {
       "successful-approve": "فیش واریز با موفقیت تایید شد.",
       "successful-reject": "فیش واریز با موفقیت رد شد."
+    },
+    "withdrawal": {
+      "successful-approve": "فیش برداشت با موفقیت تایید شد.",
+      "successful-reject": "فیش برداشت با موفقیت رد شد."
     }
   },
   "configs": {
