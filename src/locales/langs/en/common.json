@@ -250,7 +250,6 @@
     "articles": "Articles",
     "faqs": "FAQs",
     "descriptions": "Coin descriptions",
-    "site": "Site content",
     "files": "Media files",
     "memberships": "Category coins",
     "create-new": "Create new",
@@ -321,6 +320,7 @@
       "long-description": "Long description"
     },
     "site": {
+      "title": "Site content",
       "content-key": "Content key",
       "body": "HTML body"
     },

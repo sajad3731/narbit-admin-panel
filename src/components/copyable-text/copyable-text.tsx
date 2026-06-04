@@ -8,7 +8,12 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { toast } from 'src/components/snackbar';
 
-export const CopyableText: FC<CopyableTextProps> = ({ text, copyableText, tooltip = true }) => {
+export const CopyableText: FC<CopyableTextProps> = ({
+  text,
+  copyableText,
+  tooltip = true,
+  children,
+}) => {
   const { t: m } = useTranslate('messages');
 
   const handleCopy = async () => {
@@ -27,6 +32,14 @@ export const CopyableText: FC<CopyableTextProps> = ({ text, copyableText, toolti
       toast.error(m('common.copy-failed'));
     }
   };
+
+  if (children) {
+    return (
+      <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
+        {children}
+      </Box>
+    );
+  }
 
   if (!text) return <Typography>-</Typography>;
 
