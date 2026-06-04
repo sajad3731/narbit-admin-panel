@@ -18,7 +18,7 @@ import {
   FormControlLabel,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useDeleteContentFile } from 'src/domains/content/content-files/hooks/useDeleteContentFile';

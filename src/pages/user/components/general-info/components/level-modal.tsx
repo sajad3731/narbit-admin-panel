@@ -14,10 +14,11 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { KYCLevelType } from 'src/api/generated/api';
+import { USER_LEVEL } from 'src/constants/selects';
 import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -57,12 +58,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
   };
 
   return (
-    <Dialog
-      {...props}
-      slotProps={{
-        paper: { sx: { minWidth: { sm: 480 } } },
-      }}
-    >
+    <Dialog {...props}>
       <DialogTitle>{t('change-level')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
@@ -70,23 +66,20 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
             {t('user-current-level')}: {t(`kyc-level.${userLevel?.toLowerCase()}`) || '-'}
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
-            <Field.Select
-              required
-              name="level"
-              label={t('change-level-to')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
-              <option value="" style={{ display: 'none' }} />
-              {Object.values(KYCLevelType).map((item, index) => (
-                <option
-                  key={`latest mock select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
+            <Field.Select required name="level" label={t('change-level-to')}>
+              <MenuItem value="" sx={{ display: 'none' }} />
+              {USER_LEVEL.map(({ label, value }, index) => (
+                <MenuItem
+                  tabIndex={index}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                  disabled={value === userLevel}
+                  value={value}
+                  key={`kyc level select - ${index}`}
                 >
-                  {t(`kyc-level.${item.toLowerCase()}`)}
-                </option>
+                  {t(label)}
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Text required name="desc" label={t('description')} rows={3} multiline />

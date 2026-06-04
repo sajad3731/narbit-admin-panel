@@ -103,13 +103,6 @@ const ItemRoot = styled(ButtonBase, { shouldForwardProp })<StyledState>(({ theme
 });
 
 /**
- * @slot icon
- */
-const ItemIcon = styled('span', { shouldForwardProp })<StyledState>(() => ({
-  ...navItemStyles.icon,
-}));
-
-/**
  * @slot title
  */
 const ItemTitle = styled('span', { shouldForwardProp })<StyledState>(({ theme }) => ({

@@ -1,20 +1,20 @@
 import type { SortDirection } from '@mui/material/TableCell';
 import type {
-  CurrencyMeta,
   CurrencyType,
-  StrategyType,
-  OTCMarketStatusType,
   OTCMarketConfigOutputDTOV1,
+  OTCMarketStatusType,
   SearchOTCMarketConfigsSortColumnsType,
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
+  StrategyType,
 } from 'src/api/generated/api';
 
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { formatWithPrecision, normalizeAndTrimDecimal, percent } from 'src/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 
 const searchMarketConfigsSortMapper: Partial<
-  Record<Partial<keyof MappedSearchMarketConfigs>, Partial<SearchOTCMarketConfigsSortColumnsType>>
+  Record<string, Partial<SearchOTCMarketConfigsSortColumnsType>>
 > = {
   createdAt: 'created_at',
   updatedAt: 'updated_at',
@@ -25,12 +25,11 @@ const searchMarketConfigsSortMapper: Partial<
 export interface MappedSearchMarketConfigsInput {
   page?: number;
   rowsPerPage?: number;
-  orderBy?: keyof MappedSearchMarketConfigs;
+  orderBy?: string;
   order?: SortDirection;
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
   strategy?: StrategyType;
-  isActive?: boolean;
   status?: OTCMarketStatusType;
   isArchived?: boolean;
 }
@@ -45,56 +44,29 @@ export const mapSearchMarketConfigsInput = (
   base_currency: input.baseCurrency,
   quote_currency: input.quoteCurrency,
   strategy_type: input.strategy,
-  status_type:
-    input.status ??
-    (typeof input.isActive === 'boolean' ? (input.isActive ? 'ACTIVE' : 'INACTIVE') : undefined),
+  status_type: input.status,
   include_archived: input.isArchived,
 });
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedSearchMarketConfigs {
-  id: string;
-  baseCurrency: CurrencyType;
-  quoteCurrency: CurrencyType;
-  strategy: StrategyType;
-  isActive: boolean;
-  priceTickSize: string;
-  quoteAmountTickSize: string;
-  baseAmountTickSize: string;
-  maxOrderAttemptCount: number;
-  minOrderValue: string;
-  maxOrderValue: string;
-  spreadRate: string;
-  priceValidity: number;
-  displayPosition: number;
-  isArchived: boolean;
-  originId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  createdByAdmin: string | null;
-  updatedByAdmin: string | null;
-  readonly baseCurrencyData: CurrencyMeta | null;
-  readonly quoteCurrencyData: CurrencyMeta | null;
-}
+export type MappedSearchMarketConfigs = ReturnType<typeof mapSearchMarketConfigs>;
 
-export const mapSearchMarketConfigs = (
-  config: OTCMarketConfigOutputDTOV1
-): MappedSearchMarketConfigs => ({
+export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
   id: config.otc_market_config_uuid,
   baseCurrency: config.base_currency_type,
   quoteCurrency: config.quote_currency_type,
   strategy: config.strategy_type,
-  isActive: config.status_type === 'ACTIVE',
-  priceTickSize: config.price_tick_size,
-  quoteAmountTickSize: config.quote_amount_tick_size,
-  baseAmountTickSize: config.base_amount_tick_size,
-  maxOrderAttemptCount: config.max_order_attempt_count,
-  minOrderValue: config.min_order_value,
-  maxOrderValue: config.max_order_value,
-  spreadRate: config.spread_rate,
-  priceValidity: config.price_validity_seconds,
-  displayPosition: config.display_position,
+  status: config.status_type,
+  priceTickSize: normalizeAndTrimDecimal(config.price_tick_size),
+  quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
+  baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
+  maxOrderAttemptCount: config.max_order_attempt_count.toString(),
+  minOrderValue: formatWithPrecision(config.min_order_value, config.quote_currency_type),
+  maxOrderValue: formatWithPrecision(config.max_order_value, config.quote_currency_type),
+  spreadRate: percent(config.spread_rate, undefined, true),
+  priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
+  displayPosition: config.display_position ? config.display_position.toString() : '',
   isArchived: config.is_archived,
   originId: config.origin_uuid,
   createdAt: config.created_at,

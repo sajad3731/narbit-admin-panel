@@ -16,8 +16,6 @@ import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
 import { useTranslate } from 'src/locales';
 import { useArticle } from 'src/domains/content/articles/hooks/useArticle';
 import { useDeleteArticle } from 'src/domains/content/articles/hooks/useDeleteArticle';
@@ -38,6 +36,7 @@ import { SearchForm } from './components/table/search-form';
 import { ArticleTableRow } from './components/table/table-row';
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { getFiltersSchema, filtersDefaultValues, type FiltersFormValues } from './schema';
+import { cleanEmptyParams } from 'src/utils/params';
 
 // ------------------------------------------------------------ //
 

@@ -10,18 +10,21 @@ variables:
   image: docker.io/docker:27-cli
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
+    DOCKER_BUILDKIT: "0"
   tags:
     - buildlib
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - docker build
-        --build-arg VITE_SERVER_URL=$VITE_SERVER_URL
-        --build-arg VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL
-        --build-arg VITE_KEYCLOAK_REALM=$VITE_KEYCLOAK_REALM
-        --build-arg VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
-        --build-arg VITE_REDIRECT_URI=$VITE_REDIRECT_URI
-        -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
+      --memory=3g --memory-swap=4g --cpuset-cpus=0-2
+      --build-arg NODE_OPTIONS=--max-old-space-size=2048
+      --build-arg VITE_SERVER_URL=$VITE_SERVER_URL
+      --build-arg VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL
+      --build-arg VITE_KEYCLOAK_REALM=$VITE_KEYCLOAK_REALM
+      --build-arg VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
+      --build-arg VITE_REDIRECT_URI=$VITE_REDIRECT_URI
+      -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
 
 build:dev:
@@ -56,7 +59,7 @@ build:prod:
   script:
     - |
       set -e
-      DEPLOYMENT="${CI_PROJECT_NAME}"
+      DEPLOYMENT="narbit-clients-admin"
       echo "Patching deployment ${DEPLOYMENT} in ${ARVAN_NAMESPACE}..."
       curl -sfS -X PATCH \
         "${ARVAN_API_URL}/namespaces/${ARVAN_NAMESPACE}/deployments/${DEPLOYMENT}" \

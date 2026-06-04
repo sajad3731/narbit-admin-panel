@@ -4,16 +4,17 @@ import { type FC } from 'react';
 import { SquarePen } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Box, Paper, Stack, Button, IconButton, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Button, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
-import { Field } from 'src/components/hook-form';
+import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
   baseCurrency?: string;
+  logoUrl?: string;
   quoteCurrency?: string;
   onCancel?: () => void;
   onEdit?: () => void;
@@ -23,6 +24,7 @@ export interface MarketConfigsTopBoxProps {
 export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   mode,
   baseCurrency,
+  logoUrl,
   quoteCurrency,
   onCancel,
   onEdit,
@@ -32,7 +34,8 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
 
   const { control } = useFormContext<DetailsConfigFormValues>();
 
-  const isConfigActive = useWatch({ control, name: 'isActive' });
+  const statusValue = useWatch({ control, name: 'status' });
+  const isActive = statusValue === 'ACTIVE';
 
   const imageRender = (imageSrc?: string) =>
     imageSrc ? (
@@ -93,38 +96,24 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         gap={4}
       >
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
-          {imageRender()}
+          {imageRender(logoUrl)}
           <Typography variant="body1" fontWeight="Bold">
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
-          {mode && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              pr={1}
-              bgcolor={isConfigActive ? 'success.lighter' : 'action.hover'}
-              borderRadius={1}
-            >
-              <Field.Switch
-                name="isActive"
-                label={t(isConfigActive ? 'active' : 'not-active')}
-                slotProps={{
-                  controlLabel: {
-                    typography: {
-                      sx: {
-                        color: isConfigActive ? 'success.main' : 'action.disable',
-                      },
-                    },
-                  },
-                  switch: {
-                    name: t(isConfigActive ? 'active' : 'not-active'),
-                    size: 'small',
-                    color: isConfigActive ? 'success' : 'default',
-                    disabled: isSubmitting,
-                  },
-                }}
-              />
-            </Stack>
+          {!mode ? (
+            <Chip
+              size="small"
+              label={t(isActive ? 'active' : 'not-active')}
+              color={isActive ? 'success' : 'default'}
+            />
+          ) : (
+            <RHFEnumSwitchWrapper
+              name="status"
+              activeEnum="ACTIVE"
+              inactiveEnum="INACTIVATED_BY_ADMIN"
+              activeLabel={t('active')}
+              inactiveLabel={t('not-active')}
+            />
           )}
         </Stack>
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">

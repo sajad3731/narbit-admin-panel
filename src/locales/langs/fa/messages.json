@@ -1,4 +1,15 @@
 {
+  "common": {
+    "copy-success": "با موفقیت کپی شد",
+    "copy-failed": "کپی انجام نشد",
+    "api-not-available": "API مورد نظر موجود نیست"
+  },
+  "errors": {
+    "default": "متاسفانه مشکلی پیش آمده است",
+    "network": "خطای شبکه. اتصال اینترنت را بررسی کنید.",
+    "session-expired": "جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.",
+    "logout-failed": "خروج از حساب با خطا مواجه شد."
+  },
   "languageSwitch": {
     "success": "زبان با موفقیت تغییر کرد!",
     "error": "تغییر زبان با خطا مواجه شد!",
@@ -8,6 +19,10 @@
     "deposit": {
       "successful-approve": "فیش واریز با موفقیت تایید شد.",
       "successful-reject": "فیش واریز با موفقیت رد شد."
+    },
+    "withdrawal": {
+      "successful-approve": "فیش برداشت با موفقیت تایید شد.",
+      "successful-reject": "فیش برداشت با موفقیت رد شد."
     }
   },
   "content": {
@@ -35,5 +50,21 @@
       "CONTENT_FILE_SIZE_EXCEEDED": "حجم فایل بیش از حد مجاز است (حداکثر ۵ مگابایت).",
       "CONTENT_STORAGE_UNAVAILABLE": "سرویس ذخیره‌سازی در دسترس نیست. لطفاً بعداً تلاش کنید."
     }
+  },
+  "configs": {
+    "market": {
+      "this-market-config-is-already-exist": "در حال حاضر این تنظیمات بازار موجود می‌باشد. لطفاً تنظیمات غیر تکراری انتخاب کنید"
+    }
+  },
+  "kyc": {
+    "national-card-approved": "کارت ملی با موفقیت تایید شد",
+    "national-card-rejected": "کارت ملی با موفقیت رد شد",
+    "national-card-must-be-approved-first": "ابتدا کارت ملی را تایید کنید، سپس تعهدنامه را بررسی کنید",
+    "commitment-approved": "تعهدنامه با موفقیت تایید شد",
+    "commitment-rejected": "تعهدنامه با موفقیت رد شد"
+  },
+  "notifications": {
+    "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
+    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت"
   }
 }

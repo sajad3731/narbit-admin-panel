@@ -14,7 +14,6 @@ import { usePathname } from '../hooks';
 
 // ----------------------------------------------------------------------
 
-const HomePage = lazy(() => import('src/pages/home'));
 const UsersPage = lazy(() => import('src/pages/users'));
 const UserPage = lazy(() => import('src/pages/user'));
 const KYCPage = lazy(() => import('src/pages/kyc'));
@@ -62,7 +61,7 @@ export const dashboardRoutes: RouteObject[] = [
   {
     element: <DashboardOutlet />,
     children: [
-      { path: paths.home, element: <HomePage /> },
+      { path: paths.home, element: <UsersPage /> },
       { path: paths.users.root, element: <UsersPage /> },
       { path: paths.users.details, element: <UserPage /> },
       { path: paths.kyc.root, element: <KYCPage /> },

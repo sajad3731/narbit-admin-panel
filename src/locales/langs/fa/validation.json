@@ -1,5 +1,8 @@
 {
   "is-required": "تکمیل این فیلد الزامی است",
+  "required": "این فیلد الزامی است",
+  "required-field": "این فیلد الزامی است",
+  "field-required": "تکمیل این فیلد الزامی است",
   "textfield-is-required-": "{{fieldName}} الزامی است",
   "select-is-required-": "انتخاب {{fieldName}} الزامی است",
   "minimum": "حداقل {{minimum}} کارکتر وارد کنید",
@@ -11,5 +14,26 @@
     "scope-conflict": "تنها یکی از ارز یا دسته باید انتخاب شود",
     "file-too-large": "حجم فایل بیش از ۵ مگابایت است",
     "file-type-not-allowed": "فرمت فایل پشتیبانی نمی‌شود"
-  }
+  },
+  "min-3-chars": "حداقل ۳ کاراکتر وارد کنید",
+  "range-between": "مقدار باید بین {{min}} و {{max}} باشد",
+  "must-be-positive-number": "باید یک عدد مثبت باشد",
+  "invalid-option": "گزینه انتخاب‌شده معتبر نیست",
+  "content-required": "وارد کردن محتوا الزامی است",
+  "files-required": "انتخاب فایل الزامی است",
+  "invalid-date": "تاریخ نامعتبر است",
+  "date-start-required": "تاریخ شروع الزامی است",
+  "date-end-required": "تاریخ پایان الزامی است",
+  "date-end-before-start": "تاریخ پایان باید بعد از تاریخ شروع باشد",
+  "invalid-email": "ایمیل معتبر نیست",
+  "email-required": "ایمیل الزامی است",
+  "phone-required": "شماره موبایل الزامی است",
+  "invalid-phone": "شماره موبایل نامعتبر است",
+  "url-required": "لینک الزامی است",
+  "invalid-url": "فرمت لینک نامعتبر است",
+  "url-must-https": "لینک باید با https شروع شود",
+  "card-number-16-digits": "شماره کارت باید ۱۶ رقم باشد",
+  "invalid-card-number": "شماره کارت نامعتبر است",
+  "sheba-24-digits": "شماره شبا باید ۲۴ رقم داشته باشد",
+  "card-or-sheba-required": "وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است"
 }

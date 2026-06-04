@@ -1,0 +1,98 @@
+import type { ChipProps } from '@mui/material/Chip';
+import type {
+  FiatDepositStatusType,
+  FiatWithdrawStatusType,
+  KYCAssessStatusType,
+  OTCTradeStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  UserActivationStatusType,
+  KYCRequestStatusType,
+} from 'src/api/generated/api';
+
+export const TradeStatusChipMapper: Record<
+  OTCTradeStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIAL: { label: 'trade-status.INITIAL', color: 'info' },
+  SENT: { label: 'trade-status.SENT', color: 'warning' },
+  COMPLETED: { label: 'trade-status.COMPLETED', color: 'success' },
+  AWAITING_FULFILLMENT: { label: 'trade-status.AWAITING_FULFILLMENT', color: 'secondary' },
+  INCOMPLETE: { label: 'trade-status.INCOMPLETE', color: 'error' },
+};
+
+export const NotificationStatusChipMapper: Record<
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ACTIVE: { label: 'active', color: 'success' },
+  INACTIVE: { label: 'not-active', color: 'error' },
+};
+
+export const UserActivationStatusChipMapper: Record<
+  UserActivationStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ACTIVE: { label: 'user-status.active', color: 'success' },
+  INACTIVE: { label: 'user-status.inactive', color: 'warning' },
+  BLOCKED: { label: 'user-status.blocked', color: 'error' },
+};
+
+export const KycAccessStatusChipMapper: Record<
+  KYCAssessStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  APPROVED: { label: 'kyc-assess-type.APPROVED', color: 'success' },
+  PENDING: { label: 'kyc-assess-type.PENDING', color: 'warning' },
+  REJECTED: { label: 'kyc-assess-type.REJECTED', color: 'error' },
+};
+
+export const FiatWithdrawStatusChipMapper: Record<
+  FiatWithdrawStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'white' },
+  PENDING: { label: 'withdraw-statuses.PENDING', color: 'warning' },
+  SENT: { label: 'withdraw-statuses.SENT', color: 'black' },
+  SUCCESSFUL: { label: 'withdraw-statuses.SUCCESSFUL', color: 'success' },
+  FAILED: { label: 'withdraw-statuses.FAILED', color: 'error' },
+  REVERSED: { label: 'withdraw-statuses.REVERSED', color: 'info' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'withdraw-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'withdraw-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const DepositStatusChipMapper: Record<
+  FiatDepositStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  PENDING: { label: 'deposit-statuses.PENDING', color: 'warning' },
+  SUCCESSFUL: { label: 'deposit-statuses.SUCCESSFUL', color: 'success' },
+  FAILED: { label: 'deposit-statuses.FAILED', color: 'error' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
+  true: { label: 'active', color: 'success' },
+  false: { label: 'not-active', color: 'error' },
+};
+
+export const KycStatusChipMapper: Record<
+  KYCRequestStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIATED: { label: 'kyc-statuses.INITIATED', color: 'default' },
+  PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'info' },
+  ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'primary' },
+  FAILED: { label: 'kyc-statuses.FAILED', color: 'error' },
+  CANCELED: { label: 'kyc-statuses.CANCELED', color: 'error' },
+  PENDING: { label: 'kyc-statuses.PENDING', color: 'warning' },
+  APPROVED: { label: 'kyc-statuses.APPROVED', color: 'success' },
+};

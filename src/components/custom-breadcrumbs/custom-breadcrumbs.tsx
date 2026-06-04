@@ -14,8 +14,8 @@ import {
   BreadcrumbsHeading,
   BreadcrumbsContent,
   BreadcrumbsContainer,
-  BreadcrumbsSeparator,
 } from './styles';
+import { ChevronLeft } from 'lucide-react';
 
 // ----------------------------------------------------------------------
 
@@ -65,7 +65,11 @@ export const CustomBreadcrumbs: FC<CustomBreadcrumbsProps> = ({
 
   const renderLinks = () =>
     slots?.breadcrumbs ?? (
-      <Breadcrumbs separator={<BreadcrumbsSeparator />} {...slotProps?.breadcrumbs}>
+      <Breadcrumbs
+        //  separator={<BreadcrumbsSeparator />}
+        separator={<ChevronLeft strokeWidth={1} size={20} />}
+        {...slotProps?.breadcrumbs}
+      >
         {links.map((link, index) => (
           <BreadcrumbsLink
             key={link.name ?? index}

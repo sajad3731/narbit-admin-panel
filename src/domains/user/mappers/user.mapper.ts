@@ -5,11 +5,12 @@ import type {
   GetUserOutputDTOV1,
   VerificationStatusType,
   UserActivationStatusType,
+  AdminFileReferenceOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { removePhoneCountryPrefix } from 'src/utils/number';
 
 export interface MappedUser {
   id: string;
@@ -33,6 +34,8 @@ export interface MappedUser {
   created_by_admin: string | null;
   updated_by_admin: string | null;
   twoFactor?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  national_card_file?: AdminFileReferenceOutputDTOV1 | null;
+  consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
 }
 
 export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
@@ -57,4 +60,6 @@ export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
   created_by_admin: user.created_by_admin,
   updated_by_admin: user.updated_by_admin,
   twoFactor: user.two_factor_status_type,
+  // national_card_file: user.national_card_file,
+  // consent_document_file: user.consent_document_file,
 });

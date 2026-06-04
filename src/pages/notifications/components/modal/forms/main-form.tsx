@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { Stack } from '@mui/material';
+import { Stack, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { NOTIFICATION_TYPE, NOTIFICATION_CATEGORY } from 'src/constants/selects';
@@ -24,28 +24,19 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
           },
         }}
       >
-        <option value="" style={{ display: 'none' }} />
+        <MenuItem value="" sx={{ display: 'none' }} />
         {NOTIFICATION_TYPE.map((item, index) => (
-          <option key={`notification_type_${index}`} value={item.value}>
+          <MenuItem key={`notification_type_${index}`} value={item.value}>
             {t(item.label)}
-          </option>
+          </MenuItem>
         ))}
       </Field.Select>
-      <Field.Select
-        name="category"
-        label={t('category')}
-        disabled
-        slotProps={{
-          select: {
-            disabled: true,
-          },
-        }}
-      >
-        <option value="" style={{ display: 'none' }} />
+      <Field.Select name="category" label={t('category')} disabled>
+        <MenuItem value="" sx={{ display: 'none' }} />
         {NOTIFICATION_CATEGORY.map((item, index) => (
-          <option key={`notification_category_${index}`} value={item.value}>
+          <MenuItem key={`notification_category_${index}`} value={item.value}>
             {t(item.label)}
-          </option>
+          </MenuItem>
         ))}
       </Field.Select>
       <Field.Text name="" label={t('description')} sx={{ mb: 1 }} disabled />

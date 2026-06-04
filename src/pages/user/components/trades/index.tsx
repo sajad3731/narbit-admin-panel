@@ -1,38 +1,35 @@
-import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedUserOtcTrades,
   MappedUserOtcTradesInput,
 } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { FormValues } from './components/schema';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { tradesSearchConfig } from 'src/configs/search-configs';
 import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useTranslate } from 'src/locales';
 
+import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { defaultValues, getFormSchema } from './components/schema';
 import { SearchForm } from './components/search-form';
 import { TradeDetailsModal } from './components/trade-modal';
 import { TradesTableRow } from './components/trades-table-row';
-import { getFormSchema, defaultValues } from './components/schema';
 
 interface TradesProps {
   id?: string;
@@ -43,43 +40,27 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const { t } = useTranslate('common');
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
-  const { control } = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
   });
 
-  const search = useWatch({ control, name: 'search' });
-  const debouncedSearch = useDebounce(search, 500);
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedUserOtcTradesInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['baseCurrency', 'from', 'to'],
+    searchConfig: tradesSearchConfig,
+    table,
+  });
 
-  const detectedSearch = useSearchDetector<keyof MappedUserOtcTradesInput>(
-    debouncedSearch,
-    tradesSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useUserOtcTrades(params);
+  const { data, isFetching } = useUserOtcTrades({ id, ...params });
 
   const rows = data?.rows ?? [];
 
@@ -97,11 +78,10 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   return (
     <>
-      <Paper
-        // TODO: need to apply "ss02" class dynamically due to cover font family changes
-        className="ss02"
-      >
-        <SearchForm />
+      <Paper className="ss02">
+        <Form methods={methods}>
+          <SearchForm />
+        </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
             <TableHeadCustom
@@ -112,7 +92,6 @@ export const Trades: FC<TradesProps> = ({ id }) => {
               numSelected={table.selected.length}
               onSort={table.onSort}
             />
-
             <TableBody>
               {isFetching ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
@@ -140,7 +119,11 @@ export const Trades: FC<TradesProps> = ({ id }) => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <TradeDetailsModal open={!!selectedRow} onClose={() => setSelectedRow(null)} />
+      <TradeDetailsModal
+        id={selectedRow || null}
+        open={!!selectedRow}
+        onClose={() => setSelectedRow(null)}
+      />
     </>
   );
 };

@@ -1,6 +1,6 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
 import {
   type OTCMarketConfigOutputDTOV1,
@@ -27,10 +27,8 @@ export const useCreateMarketConfigs = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseCreateMarketConfigsOptions
-) => {
-  const queryClient = useQueryClient();
-
-  return useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
+) =>
+  useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
     mutationKey: ['createOtcMarketConfigApiV1AdminOtcMarketConfigsPost'],
     mutationFn: (rawData: MappedCreateMarketConfigsInput) =>
       createOtcMarketConfigApiV1AdminOtcMarketConfigsPost(
@@ -38,10 +36,10 @@ export const useCreateMarketConfigs = (
         signal
       ),
     onSuccess: (data, variables, context) => {
+      // ['markets'] / ['provisions'] invalidation is handled by the create/edit
+      // market pages (src/pages/configs/markets), which run the market and
+      // provision mutations together and invalidate once when leaving the page.
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      queryClient.invalidateQueries({ queryKey: ['markets'] });
     },
     ...options,
   });
-};

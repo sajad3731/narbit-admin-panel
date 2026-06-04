@@ -31,8 +31,6 @@ export const useCreateNotificationConfigsEmail = (
   signal?: AbortSignal,
   options?: UseCreateNotificationConfigsOptions
 ) =>
-  // const queryClient = useQueryClient();
-
   useMutation<EmailConfigOutputDTOV1, any, MappedCreateNotificationConfigsEmailInput, unknown>({
     mutationKey: ['createEmailConfigApiV1AdminNotificationConfigsEmailPost'],
     mutationFn: (rawData: MappedCreateNotificationConfigsEmailInput) => {
@@ -41,13 +39,6 @@ export const useCreateNotificationConfigsEmail = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });

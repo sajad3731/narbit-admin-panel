@@ -1,56 +1,54 @@
-import type { TabsOwnProps } from '@mui/material';
-import type { TableHeadCellProps } from 'src/components/table';
 import type { KYCAssessStatusType } from 'src/api/generated/api';
+import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedSearchKyc,
   MappedSearchKycInput,
 } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BellDot, AlarmClock, SquareUser, BadgeCheck } from 'lucide-react';
+import { AlarmClock, BadgeCheck, BellDot, SquareUser } from 'lucide-react';
+import { useState, type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Box,
-  Tab,
   Grid,
-  Tabs,
-  Stack,
   Paper,
+  Skeleton,
+  Stack,
+  Tab,
   Table,
-  useTheme,
   TableBody,
+  Tabs,
   Typography,
   useMediaQuery,
+  useTheme,
+  type TabsOwnProps,
 } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { kycSearchConfig } from 'src/configs/search-configs';
+import { useKycStats } from 'src/domains/kyc/hooks/useKycStats';
 import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { KycViewModal } from './components/modal/view';
-import { KycReviewModal } from './components/modal/review';
-import { SearchForm } from './components/table/search-form';
-import { useModalManager } from './components/use-modal-manager';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { KycRejectModal } from './components/modal/reject-reason';
+import { KycReviewModal } from './components/modal/review';
+import { KycViewModal } from './components/modal/view';
+import { defaultValues, getFormSchema, type FormValues } from './components/schema';
+import { SearchForm } from './components/table/search-form';
 import { SearchKycTableRow } from './components/table/search-kyc-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './components/schema';
+import { useModalManager } from './components/use-modal-manager';
 
 // ------------------------------------------------------------ //
 
@@ -58,9 +56,10 @@ interface InfoCardProps {
   icon?: React.JSX.Element;
   title: string;
   text: string;
+  loading?: boolean;
 }
 
-const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
+const InfoCard: FC<InfoCardProps> = ({ icon, title, text, loading }) => (
   <Paper sx={{ width: '100%', height: 88, p: { xs: 2, md: 0 } }}>
     <Stack
       sx={{ height: '100%' }}
@@ -74,7 +73,11 @@ const InfoCard: FC<InfoCardProps> = ({ icon, title, text }) => (
         <Typography variant="caption" color="text.secondary">
           {title}
         </Typography>
-        <Typography variant="subtitle1">{text}</Typography>
+        {loading ? (
+          <Skeleton variant="text" />
+        ) : (
+          <Typography variant="subtitle1">{text}</Typography>
+        )}
       </Stack>
     </Stack>
   </Paper>
@@ -90,16 +93,18 @@ type TABS_TYPE =
 
 const API_PARAMS_MAP: Record<
   TABS_TYPE,
-  { nationalCardStatus?: KYCAssessStatusType; commitmentDocumentStatus?: KYCAssessStatusType }
+  { nationalCardAssessType?: KYCAssessStatusType; commitmentDocumentStatus?: KYCAssessStatusType }
 > = {
   NEW_REQUEST: {
-    nationalCardStatus: 'PENDING',
+    nationalCardAssessType: 'PENDING',
     commitmentDocumentStatus: 'PENDING',
   },
   NATIONAL_CARD_PENDING: {
-    nationalCardStatus: 'PENDING',
+    nationalCardAssessType: 'PENDING',
+    commitmentDocumentStatus: 'APPROVED',
   },
   COMMITMENT_CARD_PENDING: {
+    nationalCardAssessType: 'APPROVED',
     commitmentDocumentStatus: 'PENDING',
   },
   ALL_REQUEST: {},
@@ -114,77 +119,56 @@ const KYC: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  // =============== TABLE DATA =============== //
+  // =============== FORM =============== //
   const isAllRequiredState = selectedTab === 'ALL_REQUEST';
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t)),
+    resolver: zodResolver(getFormSchema(t) as any),
     defaultValues,
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const nationalCardStatus = useWatch({ control: methods.control, name: 'nationalCardStatus' });
-  const commitmentStatus = useWatch({ control: methods.control, name: 'commitmentStatus' });
+  // =============== API CALL =============== //
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchKycInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['commitmentDocumentStatus', 'nationalCardAssessType'],
+    searchConfig: kycSearchConfig,
+    table,
+  });
 
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchKycInput>(
-    debouncedSearch,
-    kycSearchConfig
-  );
-
-  const rawParams: MappedSearchKycInput = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      ...(isAllRequiredState
-        ? { nationalCardStatus, commitmentStatus }
-        : API_PARAMS_MAP[selectedTab]),
-      ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-    }),
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      isAllRequiredState,
-      nationalCardStatus,
-      commitmentStatus,
-      selectedTab,
-      detectedSearch,
-    ]
-  );
-
-  const params: MappedSearchKycInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isPending, isFetching } = useSearchKyc(params);
+  const { data, isFetching } = useSearchKyc({ ...API_PARAMS_MAP[selectedTab], ...params });
+  const { data: kycStats, isFetching: kycStatsLoading } = useKycStats();
   const rows = data?.rows ?? [];
-  const isLoading = isPending || isFetching;
+  const isLoading = kycStatsLoading || isFetching;
 
+  // =============== TABLE DATA =============== //
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchKyc>[] = isAllRequiredState
     ? [
         { label: t('row') },
-        { label: t('full-name'), id: 'fullName' },
-        { label: t('phone-number'), id: 'phone' },
-        { label: t('national-code'), id: 'nationalCode' },
-        { label: t('request-date'), id: 'requestDate' },
-        { label: t('national-card-image'), id: 'nationalCardFile' },
-        { label: t('commitment-image'), id: 'commitmentFile' },
+        { label: t('full-name') },
+        { label: t('phone-number') },
+        { label: t('national-code') },
+        { label: t('request-date'), id: 'createdAt' },
+        { label: t('national-card-image') },
+        { label: t('commitment-image') },
         { label: t('action'), align: 'center' },
       ]
     : [
         { label: t('row') },
-        { label: t('full-name'), id: 'fullName' },
-        { label: t('phone-number'), id: 'phone' },
-        { label: t('national-code'), id: 'nationalCode' },
-        { label: t('request-date'), id: 'requestDate' },
+        { label: t('full-name') },
+        { label: t('phone-number') },
+        { label: t('national-code') },
+        { label: t('request-date'), id: 'createdAt' },
         { label: t('action'), align: 'center' },
       ];
 
@@ -194,28 +178,39 @@ const KYC: FC = () => {
     <>
       <Stack direction="column" width="100%" rowGap={3} my={3}>
         <Typography variant="h4">{t('level-2-authentication-requests')}</Typography>
-
         {/* کارت‌های آماری */}
         <Grid container spacing={2}>
           <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<AlarmClock />}
               title={t('awaiting-review')}
-              text={`0 ${t('request')}`}
+              text={`${kycStats?.request_status_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard icon={<BellDot />} title={t('card-pending')} text={`0 ${t('request')}`} />
+            <InfoCard
+              icon={<BellDot />}
+              title={t('card-pending')}
+              text={`${kycStats?.national_card_assess_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
+            />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
             <InfoCard
               icon={<SquareUser />}
               title={t('card-verified-commitment-pending')}
-              text={`0 ${t('request')}`}
+              text={`${kycStats?.consent_document_assess_type_pending || 0} ${t('request')}`}
+              loading={kycStatsLoading}
             />
           </Grid>
           <Grid size={{ xs: 6, md: 3 }}>
-            <InfoCard icon={<BadgeCheck />} title={t('completed')} text={`0 ${t('request')}`} />
+            <InfoCard
+              icon={<BadgeCheck />}
+              title={t('completed')}
+              text={`${kycStats?.request_status_type_approved || 0}  ${t('request')}`}
+              loading={kycStatsLoading}
+            />
           </Grid>
         </Grid>
 
@@ -298,6 +293,7 @@ const KYC: FC = () => {
       {/* مدال‌ها */}
       <KycReviewModal
         open={modalState.nationalCardReview || modalState.commitmentReview}
+        reviewType={modalState.nationalCardReview ? 'nationalCard' : 'commitment'}
         onClose={closeAllModals}
         data={{
           label: modalState.nationalCardReview ? t('review-national-card') : t('review-commitment'),
@@ -312,7 +308,12 @@ const KYC: FC = () => {
         onConfirm={() => {
           if (modalState.nationalCardReview) {
             if (modalState.row?.commitmentStatus !== 'APPROVED')
-              openModal('commitmentReview', modalState.row);
+              // National card was just approved — reflect it locally so the
+              // commitment step is unblocked (the row is not refetched here).
+              openModal('commitmentReview', {
+                ...modalState.row!,
+                nationalCardStatus: 'APPROVED',
+              });
             else closeAllModals();
           } else closeAllModals();
         }}
@@ -325,6 +326,7 @@ const KYC: FC = () => {
 
       <KycRejectModal
         open={modalState.nationalCardReject || modalState.commitmentReject}
+        reviewType={modalState.nationalCardReject ? 'nationalCard' : 'commitment'}
         onClose={closeAllModals}
         data={{
           label: modalState.nationalCardReject
@@ -332,7 +334,6 @@ const KYC: FC = () => {
             : t('reject-reason-commitment'),
           ...modalState.row!,
         }}
-        onConfirm={closeAllModals}
         onReject={() => {
           if (modalState.nationalCardReject) openModal('nationalCardReview', modalState.row);
           else openModal('commitmentReview', modalState.row);

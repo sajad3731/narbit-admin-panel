@@ -17,8 +17,8 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-import { fullNameCreator } from 'src/utils/fullname-creator';
+import { fThousandSeparator } from 'src/utils/number';
+import { fullNameCreator } from 'src/utils/format-name';
 
 import { useTranslate } from 'src/locales';
 import { useDeposit } from 'src/domains/deposits/hooks/useDeposit';
@@ -84,10 +84,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             title={t('amount')}
             text={`${fThousandSeparator(depositData?.amount || 0)} ${t('toman')}`}
           />
-          <VerticalItem
-            title={t('tracking-code')}
-            text={depositData?.paymentServiceTransactionId || '-'}
-          />
+          <VerticalItem title={t('tracking-code')} text={depositData?.bankTransactionId || '-'} />
           <Stack direction="column" gap={1}>
             <Typography variant="subtitle1">{t('deposit-slip-image')}</Typography>
             <Stack

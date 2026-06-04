@@ -2,11 +2,13 @@ import type {
   CurrencyType,
   CurrencyMeta,
   StrategyType,
+  ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
+import { normalizeAndTrimDecimal } from 'src/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -44,7 +46,7 @@ export interface MappedSearchProvisions {
   priceProviderId: string;
   priority: number;
   strategy: StrategyType;
-  isActive: boolean;
+  status: ProvisionStatusType;
   coefficient: string | null;
   isArchived: boolean;
   originId: string | null;
@@ -65,8 +67,8 @@ export const mapSearchProvisions = (
   priceProviderId: provision.price_provider_uuid,
   priority: provision.priority,
   strategy: provision.strategy_type,
-  isActive: provision.status_type === 'ACTIVE',
-  coefficient: provision.coefficient,
+  status: provision.status_type,
+  coefficient: normalizeAndTrimDecimal(provision.coefficient),
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,
   createdAt: provision.created_at,

@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { CurrencyType, StrategyType, OTCMarketStatusType } from 'src/api/generated/api';
+import {
+  CurrencyType,
+  StrategyType,
+  OTCMarketStatusType,
+  ProvisionStatusType,
+} from 'src/api/generated/api';
 
 import { optionalField, getSchemaUtils } from 'src/components/hook-form';
 
@@ -12,7 +17,8 @@ export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    search: schemaUtils.string().optional().nullable(),
+    // search: schemaUtils.string().optional().nullable(),
+    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).optional().nullable(),
   });
 };
@@ -20,7 +26,7 @@ export const getFormSchema = (t: TranslateFn) => {
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  search: '',
+  baseCurrency: null,
   status: '' as any,
 };
 
@@ -33,16 +39,16 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
     baseCurrency: schemaUtils.enum(CurrencyType),
     quoteCurrency: schemaUtils.enum(CurrencyType),
     strategy: schemaUtils.enum(StrategyType),
-    isActive: schemaUtils.boolean(),
-    priceTickSize: z.number().or(z.string()),
-    quoteAmountTickSize: z.number().or(z.string()),
-    baseAmountTickSize: z.number().or(z.string()),
-    maxOrderAttemptCount: z.number(),
-    minOrderValue: z.number().or(z.string()),
-    maxOrderValue: z.number().or(z.string()),
-    spreadRate: z.number().or(z.string()),
-    priceValidity: z.number(),
-    displayPosition: z.number(),
+    status: optionalField(schemaUtils.enum(OTCMarketStatusType)).default('INACTIVATED_BY_ADMIN'),
+    priceTickSize: z.string().min(1, t('field-required')),
+    quoteAmountTickSize: z.string().min(1, t('field-required')),
+    baseAmountTickSize: z.string().min(1, t('field-required')),
+    maxOrderAttemptCount: z.string().min(1, t('field-required')),
+    minOrderValue: z.string().min(1, t('field-required')),
+    maxOrderValue: z.string().min(1, t('field-required')),
+    spreadRate: z.string().min(1, t('field-required')),
+    priceValidity: z.string().min(1, t('field-required')),
+    displayPosition: z.string().min(1, t('field-required')),
     provisions: z
       .array(
         z.object({
@@ -53,11 +59,11 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
           priority: z.number().optional(),
           strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
-          isActive: schemaUtils.boolean().optional().default(false),
+          status: optionalField(schemaUtils.enum(ProvisionStatusType)),
           coefficient: z.string().optional(),
         })
       )
-      .min(1),
+      .min(1, t('field-required')),
   });
 };
 
@@ -67,16 +73,16 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   baseCurrency: '' as any,
   quoteCurrency: '' as any,
   strategy: '' as any,
-  isActive: true,
+  status: 'INACTIVATED_BY_ADMIN',
   priceTickSize: '',
   quoteAmountTickSize: '',
   baseAmountTickSize: '',
-  maxOrderAttemptCount: 0,
+  maxOrderAttemptCount: '',
   minOrderValue: '',
   maxOrderValue: '',
   spreadRate: '',
-  priceValidity: 0,
-  displayPosition: 0,
+  priceValidity: '',
+  displayPosition: '',
   provisions: [],
 };
 
@@ -86,8 +92,8 @@ export const getCreateFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    baseCurrency: schemaUtils.enum(CurrencyType),
-    quoteCurrency: schemaUtils.enum(CurrencyType),
+    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
+    quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
     strategy: schemaUtils.enum(StrategyType),
   });
 };
@@ -95,7 +101,7 @@ export const getCreateFormSchema = (t: TranslateFn) => {
 export type CreateConfigFormValues = z.infer<ReturnType<typeof getCreateFormSchema>>;
 
 export const createConfigDefaultValues: CreateConfigFormValues = {
-  baseCurrency: '' as any,
-  quoteCurrency: '' as any,
+  baseCurrency: null,
+  quoteCurrency: null,
   strategy: '' as any,
 };

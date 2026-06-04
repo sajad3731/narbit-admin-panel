@@ -20,6 +20,9 @@ _static
 out
 dist
 build
+*.zip
+.idea/
+
 
 # environment variables
 .env
@@ -38,8 +41,9 @@ tsconfig.tsbuildinfo
 .ncurc.js
 
 # NPM Packages
-package-lock.json 
+package-lock.json
+
 
 # yarn
 .yarnrc.yml
-.yarnrc
+

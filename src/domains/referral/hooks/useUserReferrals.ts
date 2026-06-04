@@ -11,12 +11,12 @@ export type OriginalQueryOptions = Parameters<
 >;
 
 export const useUserReferrals = (
-  id: OriginalQueryOptions[0],
+  id?: OriginalQueryOptions[0],
   params?: MappedUserReferralsInput,
   options?: OriginalQueryOptions[2]
 ) =>
   useListUserReferralsApiV1AdminUsersUserUuidReferralsGet(
-    id,
+    id || '',
     params ? mapUserReferralsInput(params) : undefined,
     {
       query: {
@@ -25,6 +25,7 @@ export const useUserReferrals = (
           ...data,
           rows: items?.map(mapUserReferrals) ?? [],
         }),
+        enabled: !!id,
       },
     }
   );

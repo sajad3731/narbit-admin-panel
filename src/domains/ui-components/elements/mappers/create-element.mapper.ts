@@ -14,8 +14,8 @@ export interface MappedCreateElementInput {
   link?: string | null;
   file?: Blob | null;
   order: number | string;
-  device: string;
-  color: string;
+  device: DeviceType;
+  color: ColorType;
   isActive?: boolean;
 }
 
@@ -32,8 +32,7 @@ export const mapCreateElementInput = (
   order: typeof input.order === 'string' ? Number(input.order) : input.order,
   device_type: input.device,
   color_type: input.color,
-  // !By default i set it to be disable, because there is no switch for that in the UI currently
-  is_active: input.isActive || false,
+  is_active: input.isActive ?? true,
 });
 
 // ================================================================= //

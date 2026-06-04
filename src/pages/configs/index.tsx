@@ -2,11 +2,12 @@ import type { TabsOwnProps } from '@mui/material';
 
 import { type FC, useState } from 'react';
 
-import { Box, Tab, Tabs, Stack, Paper, useTheme, Typography, useMediaQuery } from '@mui/material';
+import { Box, Tab, Tabs, Stack, useTheme, Typography, useMediaQuery } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import MarketsConfig from './markets';
+import MarketsConfigs from './markets';
+import KycLimitationConfigs from './kyc';
 
 // ------------------------------------------------------------ //
 
@@ -30,19 +31,19 @@ const Configs: FC = () => {
   const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
 
   const tabs: Record<TABS_TYPE, FC> = {
-    GENERAL: MarketsConfig,
-    MARKETS: MarketsConfig,
-    DEPOSIT_WITHDRAW: MarketsConfig,
-    KYC: MarketsConfig,
-    TRADES: MarketsConfig,
-    NETWORK_CRYPTOCURRENCIES: MarketsConfig,
+    GENERAL: MarketsConfigs,
+    MARKETS: MarketsConfigs,
+    DEPOSIT_WITHDRAW: MarketsConfigs,
+    KYC: KycLimitationConfigs,
+    TRADES: MarketsConfigs,
+    NETWORK_CRYPTOCURRENCIES: MarketsConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
 
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
-      <Typography variant="h4">{t('financial-management')}</Typography>
+      <Typography variant="h4">{t('configs')}</Typography>
       <Box>
         <Tabs
           value={selectedTab}
@@ -51,17 +52,19 @@ const Configs: FC = () => {
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="GENERAL" label={t('general')} />
+          <Tab value="GENERAL" label={t('general')} disabled />
           <Tab value="MARKETS" label={t('markets')} />
-          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
+          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} disabled />
           <Tab value="KYC" label={t('kyc')} />
-          <Tab value="TRADES" label={t('trades')} />
-          <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
+          <Tab value="TRADES" label={t('trades')} disabled />
+          <Tab
+            value="NETWORK_CRYPTOCURRENCIES"
+            label={t('network-and-cryptocurrencies')}
+            disabled
+          />
         </Tabs>
       </Box>
-      <Paper>
-        <TabContent />
-      </Paper>
+      <TabContent />
     </Stack>
   );
 };

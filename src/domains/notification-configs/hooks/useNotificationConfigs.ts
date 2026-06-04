@@ -9,6 +9,7 @@ type OriginalQueryOptions = Parameters<
 export const useNotificationConfigs = (id?: string | null, options?: OriginalQueryOptions[1]) =>
   useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet(id ?? '', {
     query: {
+      queryKey: ['notifications', 'notification', id],
       ...options?.query,
       select: (data) => mapNotificationConfigs(data),
       enabled: Boolean(id),

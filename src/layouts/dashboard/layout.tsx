@@ -12,8 +12,6 @@ import Container from '@mui/material/Container';
 import { useTheme, useColorScheme } from '@mui/material/styles';
 import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 
-import { _notifications } from 'src/_mock';
-
 import { Logo } from 'src/components/logo';
 import { useSettingsContext } from 'src/components/settings';
 
@@ -24,7 +22,6 @@ import { _account } from '../nav-config-account';
 import { MenuButton } from '../components/menu-button';
 import { AccountDrawer } from '../components/account-drawer';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
-import { NotificationsDrawer } from '../components/notifications-drawer';
 import { MainSection, layoutClasses, HeaderSection, LayoutSection } from '../core';
 
 // ----------------------------------------------------------------------
@@ -122,7 +119,7 @@ export function DashboardLayout({
           </IconButton>
 
           {/** @slot Notifications popover */}
-          <NotificationsDrawer data={_notifications} />
+          {/* <NotificationsDrawer data={_notifications} /> */}
 
           {/** @slot Account popover */}
           <AccountDrawer data={_account} />

@@ -4,23 +4,31 @@ import type {
   KYCAssessStatusType,
   KYCRequestStatusType,
   KYCRequestOutputDTOV1,
+  AdminFileReferenceOutputDTOV1,
+  SearchKYCRequestsSortColumnsType,
   SearchKycRequestsApiV1AdminKycRequestsGetParams,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
+
+const searchMapper: Partial<Record<keyof MappedSearchKyc, SearchKYCRequestsSortColumnsType>> = {
+  createdAt: 'created_at',
+};
 
 export interface MappedSearchKycInput {
   page?: number;
   rowsPerPage?: number;
-  orderBy?: string;
+  orderBy?: keyof MappedSearchKyc;
   order?: SortDirection;
   userId?: string | null;
+  fullName?: string | null;
   phone?: string | null;
   nationalCode?: string | null;
-  nationalCardStatus?: KYCAssessStatusType | null | undefined;
-  commitmentDocumentStatus?: KYCAssessStatusType | null;
+  nationalCardAssessType?: KYCAssessStatusType | null;
+  commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
+  requestStatus?: KYCRequestStatusType | null;
 }
 
 export const mapSearchKycInput = (
@@ -28,13 +36,15 @@ export const mapSearchKycInput = (
 ): SearchKycRequestsApiV1AdminKycRequestsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  sort_column: input.orderBy,
+  sort_column: input.orderBy ? searchMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.userId,
+  full_name: input.fullName,
   phone_number: addPhoneCountryPrefix(input.phone),
   national_code: input.nationalCode,
-  national_card_assess_type: input.nationalCardStatus,
+  national_card_assess_type: input.nationalCardAssessType,
   consent_document_assess_type: input.commitmentDocumentStatus,
+  request_status_type: input.requestStatus,
 });
 
 // ----------------------------------------------------------------------------- //
@@ -46,7 +56,7 @@ export interface MappedSearchKyc {
   lastName: string | null;
   phone: string | null;
   nationalCode: string | null;
-  requestDate: string | null;
+  createdAt: string | null;
   nationalCardFile: {
     id: string;
     name: string;
@@ -55,18 +65,20 @@ export interface MappedSearchKyc {
     purpose: FilePurposeType;
     url: string;
   } | null;
-  commitmentFile: {
-    id: string;
-    name: string;
-    path: string;
-    isSecured: boolean;
-    purpose: FilePurposeType;
-    url: string;
-  } | null;
+  commitmentFile: MappedSearchKyc['nationalCardFile'] | null;
   requestStatus?: KYCRequestStatusType | null;
-  nationalCardStatus?: KYCRequestStatusType | null;
-  commitmentStatus?: KYCRequestStatusType | null;
+  nationalCardStatus?: KYCAssessStatusType | null;
+  commitmentStatus?: KYCAssessStatusType | null;
 }
+
+const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({
+  id: file.file_uuid,
+  name: file.file_name,
+  path: file.path,
+  isSecured: file.is_secured,
+  purpose: file.purpose_type,
+  url: file.url,
+});
 
 export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   id: kyc.user_uuid,
@@ -75,27 +87,9 @@ export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   lastName: kyc.last_name,
   phone: removePhoneCountryPrefix(kyc.phone_number),
   nationalCode: kyc.national_code,
-  requestDate: kyc.created_at,
-  nationalCardFile: kyc.national_card_file
-    ? {
-        id: kyc.national_card_file?.file_uuid,
-        name: kyc.national_card_file?.file_name,
-        path: kyc.national_card_file?.path,
-        isSecured: kyc.national_card_file?.is_secured,
-        purpose: kyc.national_card_file?.purpose_type,
-        url: kyc.national_card_file?.url,
-      }
-    : null,
-  commitmentFile: kyc.consent_document_file
-    ? {
-        id: kyc.consent_document_file?.file_uuid,
-        name: kyc.consent_document_file?.file_name,
-        path: kyc.consent_document_file?.path,
-        isSecured: kyc.consent_document_file?.is_secured,
-        purpose: kyc.consent_document_file?.purpose_type,
-        url: kyc.consent_document_file?.url,
-      }
-    : null,
+  createdAt: kyc.created_at,
+  nationalCardFile: kyc.national_card_file ? fileMapper(kyc.national_card_file) : null,
+  commitmentFile: kyc.consent_document_file ? fileMapper(kyc.consent_document_file) : null,
   requestStatus: kyc.request_status_type,
   nationalCardStatus: kyc.national_card_assess_type,
   commitmentStatus: kyc.consent_document_assess_type,

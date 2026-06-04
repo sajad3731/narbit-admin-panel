@@ -16,7 +16,7 @@ import {
   DialogContent,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
@@ -85,7 +85,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
             </Typography>
-            <Typography variant="subtitle1">{toJalali(rowData.requestDate)}</Typography>
+            <Typography variant="subtitle1">{toJalali(rowData.createdAt)}</Typography>
           </Stack>
           <Stack
             width="50%"
@@ -103,7 +103,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
         <Divider />
         <Stack direction="column" gap={1} pt={3}>
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: 350, sm: 458 }}>
+          <Box borderRadius={1} overflow="hidden" height={258}>
             {imageUrl && (
               <img
                 src={imageUrl}

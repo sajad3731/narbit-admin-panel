@@ -27,12 +27,12 @@ export const useSearchBankAccounts = (
     params ? mapSearchBankAccountsInput(params) : undefined,
     {
       query: {
-        queryKey: ['user', params?.userId, 'bank-accounts'],
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
           rows: items?.map(mapSearchBankAccounts) ?? [],
         }),
+        enabled: Boolean(params?.userId),
       },
     }
   );

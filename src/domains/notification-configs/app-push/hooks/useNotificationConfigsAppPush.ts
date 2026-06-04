@@ -12,6 +12,7 @@ export const useNotificationConfigsAppPush = (
 ) =>
   useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet(id ?? '', {
     query: {
+      queryKey: ['notifications', 'appPush', id],
       ...options?.query,
       select: (data) => mapNotificationConfigsAppPush(data),
       enabled: Boolean(id),

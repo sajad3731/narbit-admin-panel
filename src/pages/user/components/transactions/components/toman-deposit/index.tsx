@@ -4,59 +4,56 @@ import type {
   MappedSearchDepositsInput,
 } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { useMemo, type FC } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
-import { Stack, Table, Button, TableBody } from '@mui/material';
+import { Table, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
-import { getFormSchema, defaultValues, type FormValues } from './schema';
+import { TomanDepositTableRow } from './toman-deposit-table-row';
 
 export const TomanDeposit: FC = () => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      id,
-    }),
-    [id, table.page, table.rowsPerPage, table.order, table.orderBy]
-  );
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['type', 'from', 'to', 'status'],
+    table,
+  });
 
-  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, refetch, isFetching } = useSearchDeposits(params);
+  const { data, refetch, isFetching } = useSearchDeposits({ userId: id, ...params });
 
   const rows = data?.rows ?? [];
 
@@ -69,26 +66,14 @@ export const TomanDeposit: FC = () => {
     { label: t('fee') },
     { label: t('source-account') },
     { label: t('source-card-number') },
-    { label: t('deposit-type'), id: 'status' },
+    { label: t('deposit-type') },
+    { label: t('status') },
   ];
 
   return (
     <>
       <Form methods={methods}>
-        <SearchForm
-          leftSection={
-            <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
-              <Button
-                startIcon={<RefreshCw size={16} />}
-                onClick={() => refetch()}
-                variant="contained"
-                size="large"
-              >
-                {t('update')}
-              </Button>
-            </Stack>
-          }
-        />
+        <SearchForm onRefetch={refetch} />
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
@@ -105,7 +90,16 @@ export const TomanDeposit: FC = () => {
             {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
-              <TableNoData notFound={!rows.length} />
+              <>
+                {rows.map((row, index) => (
+                  <TomanDepositTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
             )}
           </TableBody>
         </Table>

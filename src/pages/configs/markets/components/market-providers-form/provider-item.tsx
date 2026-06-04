@@ -11,6 +11,7 @@ import { Chip, Stack, IconButton, Typography } from '@mui/material';
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
+import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 
 type ProviderItemProps = {
   mode?: 'EDIT' | null;
@@ -24,7 +25,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
 
   const item = useWatch({ control, name: `provisions.${index}` });
 
-  const isActive = item?.isActive;
+  const isActive = item?.status === 'ACTIVE';
   const name = item?.name;
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -50,38 +51,20 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
         disabled={mode !== 'EDIT'}
         name={`provisions.${index}.coefficient`}
         label={t('price-coefficient')}
-        sx={{ width: 170 }}
+        sx={{ width: { xs: 130, sm: 170 } }}
         size="small"
+        type="number"
       />
 
       <Stack direction="row" alignItems="center" gap={1}>
         {mode === 'EDIT' ? (
-          <Stack
-            alignItems="center"
-            justifyContent="center"
-            pr={1}
-            bgcolor={isActive ? 'success.lighter' : 'action.hover'}
-            borderRadius={1}
-          >
-            <Field.Switch
-              name={`provisions.${index}.isActive`}
-              label={t(isActive ? 'active' : 'not-active')}
-              slotProps={{
-                controlLabel: {
-                  typography: {
-                    sx: {
-                      color: isActive ? 'success.main' : 'action.disable',
-                    },
-                  },
-                },
-                switch: {
-                  name: t(isActive ? 'active' : 'not-active'),
-                  size: 'small',
-                  color: isActive ? 'success' : 'default',
-                },
-              }}
-            />
-          </Stack>
+          <RHFEnumSwitchWrapper
+            name={`provisions.${index}.status`}
+            activeEnum="ACTIVE"
+            inactiveEnum="INACTIVE"
+            activeLabel={t('active')}
+            inactiveLabel={t('not-active')}
+          />
         ) : (
           <Chip
             size="small"

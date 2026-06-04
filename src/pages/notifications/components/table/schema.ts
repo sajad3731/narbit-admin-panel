@@ -12,7 +12,7 @@ export const getFormSchema = (t: TranslateFn) => {
   return z.object({
     type: optionalField(schemaUtils.enum(NotificationType)).optional(),
     category: optionalField(schemaUtils.enum(CategoryType)).optional(),
-    shouldPersist: z.boolean().optional().nullable(),
+    shouldPersist: optionalField(schemaUtils.enum(CategoryType)).optional(),
   });
 };
 
@@ -21,5 +21,5 @@ export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 export const defaultValues: FormValues = {
   type: '' as any,
   category: '' as any,
-  shouldPersist: null,
+  shouldPersist: '' as any,
 };

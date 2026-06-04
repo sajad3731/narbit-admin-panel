@@ -1,15 +1,19 @@
 import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from 'src/api/generated/api';
 
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Box, Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
+import { useUserKyc } from 'src/domains/user/hooks/useUserKyc';
+import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from 'src/constants/chips';
 
+import { TChip } from 'src/components/translated-chip';
 import { LoadingSection } from 'src/components/loading-section';
 import { EmailVerification } from 'src/components/email-verification';
 
@@ -22,10 +26,11 @@ import { DisableTwoFAModal } from './components/disable-twoFA-modal';
 interface ImageBoxProps {
   title: string;
   src?: string;
-  verificationState?: 'verified' | 'rejected' | null;
+  verificationState?: KYCAssessStatusType | null;
+  rejectReason?: KYCAssessRejectionReasonType | null;
 }
 
-const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
+const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReason }) => {
   const { t } = useTranslate();
 
   return (
@@ -34,16 +39,16 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
         <Typography variant="body1" fontWeight="bold">
           {title}
         </Typography>
-        {verificationState === 'verified' && (
-          <Chip variant="soft" color="success" label={`${t('email-verification.verified')}`} />
-        )}
-        {verificationState === 'rejected' && (
-          <Chip
-            variant="soft"
-            color="error"
-            label={`${t('email-verification.rejected')}: ${t('rejection-reason')}`}
-          />
-        )}
+        {verificationState ? (
+          verificationState === 'REJECTED' ? (
+            <Chip
+              color="error"
+              label={`${t('kyc-assess-type.REJECTED')}: ${rejectReason ? t(`assess-rejection.${rejectReason}`) : '-'}`}
+            />
+          ) : (
+            <TChip {...KycAccessStatusChipMapper[verificationState]} />
+          )
+        ) : null}
       </Stack>
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
@@ -55,13 +60,23 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState }) => {
           justifyContent="center"
           height={186}
           overflow="hidden"
+          borderRadius={1}
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.default',
+          }}
         >
           {src ? (
-            <img
+            <Box
+              component="img"
               src={src}
-              style={{
+              sx={{
                 width: '100%',
                 height: '100%',
+                objectFit: 'contain',
+                objectPosition: 'center',
+                display: 'block',
               }}
             />
           ) : (
@@ -182,9 +197,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('status')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
-            {t(`user-status.${user?.status.toLocaleLowerCase()}`)}
-          </Typography>
+          {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
         </Stack>
         <Button
           variant="soft"
@@ -231,7 +244,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
               variant="body1"
               fontWeight="bold"
               noWrap
-              maxWidth={{ xs: 200, sm: 600 }}
+              maxWidth={{ xs: 200, sm: 400, md: 600 }}
               textOverflow="ellipsis"
             >
               {user?.address || '-'}
@@ -241,6 +254,13 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
       </Stack>
     </Stack>
   );
+
+  const { data: userKycData, isFetching: userKycDataLoading } = useUserKyc(user?.id);
+
+  const showKycSection =
+    userKycDataLoading ||
+    userKycData?.national_card_file?.url ||
+    userKycData?.consent_document_file?.url;
 
   return (
     <>
@@ -252,21 +272,38 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
-        {/* <Grid size={12}>
-          <Paper sx={{ p: 3 }}>
-            <Grid container spacing={5}>
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('national-card-image')} />
+        {showKycSection ? (
+          <Grid size={12}>
+            <Paper sx={{ p: 3, position: 'relative' }}>
+              <LoadingSection
+                show={userKycDataLoading}
+                stackProps={{
+                  sx: {
+                    minHeight: 300,
+                  },
+                }}
+              />
+              <Grid container spacing={5}>
+                <Grid size={{ xs: 12, lg: 6 }}>
+                  <ImageBox
+                    title={t('national-card-image')}
+                    src={userKycData?.national_card_file?.url}
+                    verificationState={userKycData?.national_card_assess_type}
+                    rejectReason={userKycData?.national_card_rejection_reason_type}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, lg: 6 }}>
+                  <ImageBox
+                    title={t('commitment-image')}
+                    src={userKycData?.consent_document_file?.url}
+                    verificationState={userKycData?.consent_document_assess_type}
+                    rejectReason={userKycData?.consent_document_rejection_reason_type}
+                  />
+                </Grid>
               </Grid>
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('commitment-image')} />
-              </Grid>
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <ImageBox title={t('commitment-image')} />
-              </Grid>
-            </Grid>
-          </Paper>
-        </Grid> */}
+            </Paper>
+          </Grid>
+        ) : null}
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}

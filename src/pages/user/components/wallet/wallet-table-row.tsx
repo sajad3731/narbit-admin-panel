@@ -1,11 +1,12 @@
 import type { FC } from 'react';
 import type { MappedUserAccounts } from 'src/domains/accounts/mappers/user-accounts.mapper';
 
-import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
-
-import { fThousandSeparator } from 'src/utils/format-number';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -25,6 +26,12 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
+  const isRial = row.currency === 'IRR';
+
+  const currencyType = isRial ? t('toman') : row.currencyData?.name;
+
+  const total = Number(row?.blocked ?? 0) + Number(row?.available ?? 0);
+
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
@@ -34,59 +41,36 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
       {/* رمزارز */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img src={row.currencyData?.logo} style={{ width: '100%', height: '100%' }} />
-          </Box>
-          <Typography variant="body2" noWrap>
-            {row.currencyData?.name || t('unknown')}
-          </Typography>
-          <Typography variant="body2" noWrap>
-            {row.currencyData?.code || t('unknown')}
-          </Typography>
-        </Stack>
+        <ShowWithLogo
+          url={row.currencyData?.logo}
+          code={row.currencyData?.code}
+          name={row.currencyData?.name}
+        />
       </TableCell>
 
       {/* دارایی کل */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {t('unknown')}
-          {/* {row.valueInUsdt ? fThousandSeparator(row.valueInUsdt) : '-'} */}
-        </Typography>
+      <TableCell align="center">
+        <ShowCurrency value={total} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی قابل معامله */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.valueInUsdt ? fThousandSeparator(row.available) : '-'}
-        </Typography>
+      <TableCell align="center">
+        <ShowCurrency value={row.available} currencyType={currencyType} />
       </TableCell>
 
       {/* دارایی بلوکه شده */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.valueInUsdt ? fThousandSeparator(row.blocked) : '-'}
-        </Typography>
+      <TableCell align="center">
+        <ShowCurrency value={row.blocked} currencyType={currencyType} />
       </TableCell>
 
       {/* ارزش دارایی به تومان */}
-      <TableCell align="left">
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Typography variant="body2" dir="ltr">
-            {row.valueInUsdt ? fThousandSeparator(row.valueInToman) : '-'}
-          </Typography>
-          <Typography>{t('toman')}</Typography>
-        </Stack>
+      <TableCell align="center">
+        <ShowCurrency value={row.value_in_irr} />
       </TableCell>
 
       {/* ارزش دارایی به تتر */}
-      <TableCell align="left">
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Typography variant="body2" dir="ltr">
-            {row.valueInToman ? fThousandSeparator(row.valueInUsdt) : '-'}
-          </Typography>
-          <Typography>{t('usdt')}</Typography>
-        </Stack>
+      <TableCell align="center">
+        <ShowCurrency value={row.valueInUsdt} currencyType={t('usdt')} />
       </TableCell>
     </TableRow>
   );

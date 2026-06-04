@@ -1,16 +1,21 @@
 import type { FC } from 'react';
-import type { OTCTradeStatusType } from 'src/api/generated/api';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Chip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { toJalali } from 'src/utils/date';
+
+import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+
+import { TChip } from 'src/components/translated-chip';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
 type TomanWithdrawalTableRowProps = {
   rowNumber: number;
-  row: MappedUserOtcTrades;
+  row: MappedSearchWithdrawals;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
@@ -21,60 +26,60 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
   row,
   selected,
   onRowAction,
-}) => {
-  const { t } = useTranslate('common');
+}) => (
+  <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    {/* row */}
+    <TableCell align="left">
+      <Typography variant="body2">{rowNumber}</Typography>
+    </TableCell>
 
-  const transactionStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
-    INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
-    SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,
-    COMPLETED: <Chip label={t('trade-status.complete')} variant="soft" color="success" />,
-    INCOMPLETE: <Chip label={t('trade-status.incomplete')} variant="soft" color="error" />,
-  };
+    {/* bank */}
+    <TableCell align="left">
+      <ShowWithLogo
+        url={row.userBankAccount.bank_type_meta?.logo_url}
+        name={row.userBankAccount.bank_type_meta?.persian_name}
+        maxSize={100}
+      />
+    </TableCell>
 
-  return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
-      {/* row */}
-      <TableCell align="left">
-        <Typography variant="body2">{rowNumber}</Typography>
-      </TableCell>
+    {/* registration-date*/}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row.createdAt)}</Typography>
+    </TableCell>
 
-      {/* bank */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* update-date */}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row.updatedAt)}</Typography>
+    </TableCell>
 
-      {/* registration-date*/}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* amount */}
+    <TableCell align="left">
+      <ShowCurrency value={row.amount} />
+    </TableCell>
 
-      {/* update-date */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* fee */}
+    <TableCell align="left">
+      <ShowCurrency value={row.serviceFee} />
+    </TableCell>
 
-      {/* amount */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* sheba */}
+    <TableCell align="left">
+      <Typography variant="body2">{row.userBankAccount.sheba_number || '-'}</Typography>
+    </TableCell>
 
-      {/* fee */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* card-number */}
+    <TableCell align="left">
+      <Typography variant="body2">{row.userBankAccount.card_number}</Typography>
+    </TableCell>
 
-      {/* sheba/card-number */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
+    {/* tracking-code */}
+    <TableCell align="left">
+      <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
+    </TableCell>
 
-      {/* tracking-code */}
-      <TableCell align="left">
-        <Typography variant="body2">{}</Typography>
-      </TableCell>
-
-      {/* status */}
-      <TableCell align="left">{transactionStatusMapper[row.status]}</TableCell>
-    </TableRow>
-  );
-};
+    {/* status */}
+    <TableCell align="left">
+      <TChip {...FiatWithdrawStatusChipMapper[row.status]} />
+    </TableCell>
+  </TableRow>
+);

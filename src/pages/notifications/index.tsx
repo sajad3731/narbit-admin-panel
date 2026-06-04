@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
@@ -38,7 +38,11 @@ const Notifications: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -75,7 +79,6 @@ const Notifications: FC = () => {
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
     { label: t('notification-type'), id: 'type' },
-    { label: t('description') },
     { label: t('category') },
     { label: t('display-in-panel'), id: 'shouldPersist' },
     { label: t('email'), id: 'emailId' },
@@ -88,7 +91,6 @@ const Notifications: FC = () => {
   return (
     <Stack direction="column" width="100%" rowGap={3} my={3}>
       <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
-        {/* جدول */}
         <Typography variant="h4">{t('notifications')}</Typography>
       </Stack>
       <Paper className="ss02">
@@ -137,10 +139,11 @@ const Notifications: FC = () => {
         />
       </Paper>
 
-      {/* مدال‌ها */}
       <NotificationConfigsModal
         open={Boolean(selectedModal)}
-        onClose={() => setSelectedModal(null)}
+        onClose={() => {
+          setSelectedModal(null);
+        }}
         notificationConfigId={selectedModal?.id}
       />
     </Stack>

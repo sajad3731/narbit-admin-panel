@@ -11,6 +11,7 @@ export type ConfigValue = {
     skip: boolean;
     redirectPath: string;
   };
+  usdtPrecision: string;
 };
 
 // ----------------------------------------------------------------------
@@ -24,4 +25,6 @@ export const CONFIG: ConfigValue = {
     skip: false,
     redirectPath: '',
   },
+  // TODO: need to convert the precision into a dynamic value that came from backend
+  usdtPrecision: '0.001',
 };

@@ -1,26 +1,18 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { KYCRequestStatusType } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
 import { Copy } from 'lucide-react';
 
-import {
-  Chip,
-  Stack,
-  Button,
-  Tooltip,
-  TableRow,
-  useTheme,
-  TableCell,
-  Typography,
-} from '@mui/material';
+import { Stack, Button, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
 import { toast } from 'src/components/snackbar';
+import { TChip } from 'src/components/translated-chip';
+import { KycAccessStatusChipMapper } from 'src/constants/chips';
+import type { KYCAssessStatusType } from 'generated-api';
 
 // ----------------------------------------------------------------------
 
@@ -30,8 +22,8 @@ type SearchKycTableRowProps = {
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
-  nationalCardStatus?: KYCRequestStatusType | null;
-  commitmentStatus?: KYCRequestStatusType | null;
+  nationalCardStatus?: KYCAssessStatusType | null;
+  commitmentStatus?: KYCAssessStatusType | null;
   isAllRequiredState?: boolean;
   onNationalCardClicked?: () => void;
   onCommitmentClicked?: () => void;
@@ -52,27 +44,28 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(t('successfully-copied'));
+      toast.success(m('common.copy-success'));
     } catch (err) {
       console.error('Failed to copy: ', err);
-      toast.error(t('copy-failed'));
+      toast.error(m('common.copy-failed'));
     }
   };
 
-  const documentsStatusMapper: Record<
-    KYCRequestStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
-    PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
-    REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
-    SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
-    UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
-  };
+  // const documentsStatusMapper: Record<
+  //   KYCRequestStatusType,
+  //   { color: ChipProps['color']; label: string }
+  // > = {
+  //   APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
+  //   PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
+  //   REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
+  //   SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
+  //   UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
+  // };
 
   const uuidBtnRender = () => (
     <Tooltip title={t('copy-uuid')}>
@@ -119,7 +112,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* تاریخ درخواست */}
       <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.requestDate)}</Typography>
+        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
       {/* عملیات */}
       {!isAllRequiredState ? (
@@ -161,26 +154,14 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
           {/* تصویر کارت ملی */}
           <TableCell align="left">
             {nationalCardStatus ? (
-              <Chip
-                variant="soft"
-                color={documentsStatusMapper[nationalCardStatus].color}
-                label={documentsStatusMapper[nationalCardStatus].label}
-              />
+              <TChip {...KycAccessStatusChipMapper[nationalCardStatus]} />
             ) : (
-              <Chip variant="soft" color="default" label={t('unknown')} />
+              '-'
             )}
           </TableCell>
           {/* تصویر تعهدنامه */}
           <TableCell align="left">
-            {commitmentStatus ? (
-              <Chip
-                variant="soft"
-                color={documentsStatusMapper[commitmentStatus].color}
-                label={documentsStatusMapper[commitmentStatus].label}
-              />
-            ) : (
-              <Chip variant="soft" color="default" label={t('unknown')} />
-            )}
+            {commitmentStatus ? <TChip {...KycAccessStatusChipMapper[commitmentStatus]} /> : '-'}
           </TableCell>
           {/* عملیات */}
           <TableCell>{uuidBtnRender()}</TableCell>

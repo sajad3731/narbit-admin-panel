@@ -1,24 +1,23 @@
-import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
-  DepositType,
-  KYCLevelType,
   CategoryType,
-  NotificationType,
+  DepositType,
   FeatureBadgeType,
   FeatureDisplayType,
-  OTCTradeStatusType,
-  KYCAssessStatusType,
-  OTCMarketStatusType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
+  KYCAssessStatusType,
+  KYCLevelType,
+  NotificationType,
+  OTCMarketStatusType,
+  OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
+import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 export const USER_LEVEL: {
   value: KYCLevelType;
   label: string;
 }[] = [
-  { value: 'ZEROTH', label: 'kyc-level.zeroth' },
   { value: 'BASIC', label: 'kyc-level.basic' },
   { value: 'ONE', label: 'kyc-level.one' },
   { value: 'TWO', label: 'kyc-level.two' },
@@ -33,7 +32,7 @@ export const ACCOUNT_STATUS: {
   { value: 'BLOCKED', label: 'user-status.blocked' },
 ];
 
-export const KYC_DOCUMENT_TYPE: {
+export const KYC_ACCESS_STATUS: {
   value: KYCAssessStatusType;
   label: string;
 }[] = [
@@ -74,7 +73,6 @@ export const FEATURE_DISPLAY_TYPE: {
   { value: 'SHOW', label: 'feature-display-types.SHOW' },
   { value: 'HIDDEN', label: 'feature-display-types.HIDDEN' },
   { value: 'DISABLE', label: 'feature-display-types.DISABLE' },
-  { value: 'COMING_SOON', label: 'feature-display-types.COMING_SOON' },
 ];
 
 export const FEATURE_BADGE: {
@@ -83,6 +81,8 @@ export const FEATURE_BADGE: {
 }[] = [
   { value: 'NEW', label: 'feature-badges.NEW' },
   { value: 'COMING_SOON', label: 'feature-badges.COMING_SOON' },
+  { value: 'No_BADGE', label: 'feature-badges.No_BADGE' },
+  { value: 'TESTING', label: 'feature-badges.TESTING' },
 ];
 
 export const BANNER_STATUS: {
@@ -101,6 +101,9 @@ export const NOTIFICATION_CATEGORY: {
   { value: 'GENERAL', label: 'notification-categories.GENERAL' },
   { value: 'NEWS', label: 'notification-categories.NEWS' },
   { value: 'SECURITY', label: 'notification-categories.SECURITY' },
+  { value: 'KYC', label: 'notification-categories.KYC' },
+  { value: 'TRANSACTION', label: 'notification-categories.TRANSACTION' },
+  { value: 'OPS', label: 'notification-categories.OPS' },
 ];
 
 export const DEPOSIT_STATUS: {
@@ -122,6 +125,7 @@ export const WITHDRAW_STATUS: {
   value: FiatWithdrawStatusType;
   label: string;
 }[] = [
+  { value: 'INITIATED', label: 'withdraw-statuses.INITIATED' },
   { value: 'PENDING', label: 'withdraw-statuses.PENDING' },
   { value: 'SENT', label: 'withdraw-statuses.SENT' },
   { value: 'SUCCESSFUL', label: 'withdraw-statuses.SUCCESSFUL' },
@@ -145,10 +149,11 @@ export const TRADE_STATUS: {
   value: OTCTradeStatusType;
   label: string;
 }[] = [
-  { value: 'INITIAL', label: 'trade-status.initial' },
-  { value: 'SENT', label: 'trade-status.sent' },
-  { value: 'COMPLETED', label: 'trade-status.complete' },
-  { value: 'INCOMPLETE', label: 'trade-status.incomplete' },
+  { value: 'INITIAL', label: 'trade-status.INITIAL' },
+  { value: 'SENT', label: 'trade-status.SENT' },
+  { value: 'COMPLETED', label: 'trade-status.COMPLETED' },
+  { value: 'AWAITING_FULFILLMENT', label: 'trade-status.AWAITING_FULFILLMENT' },
+  { value: 'INCOMPLETE', label: 'trade-status.INCOMPLETE' },
 ];
 
 export const MARKET_CONFIGS_STATUS: {
@@ -156,5 +161,6 @@ export const MARKET_CONFIGS_STATUS: {
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'market-status.ACTIVE' },
-  { value: 'INACTIVE', label: 'market-status.INACTIVE' },
+  { value: 'INACTIVATED_BY_ADMIN', label: 'market-status.INACTIVATED_BY_ADMIN' },
+  { value: 'INACTIVATED_BY_PLATFORM', label: 'market-status.INACTIVATED_BY_PLATFORM' },
 ];

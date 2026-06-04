@@ -1,21 +1,20 @@
 import type { FC } from 'react';
 import type { FormValues } from '../schema';
 
-import { X } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
-import { useTranslate } from 'src/locales';
-import { DEPOSIT_TYPE, DEPOSIT_STATUS } from 'src/constants/selects';
+import { DEPOSIT_STATUS, DEPOSIT_TYPE } from 'src/constants/selects';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-import { defaultValues } from '../schema';
 import { FutureActionButton } from '../../components/future-action-button';
+import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
 
@@ -28,9 +27,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
+  const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const searchValue = useWatch({ control, name: 'search' });
   const typeValue = useWatch({ control, name: 'type' });
   const statusValue = useWatch({ control, name: 'status' });
   const bankValue = useWatch({ control, name: 'bank' });
@@ -39,81 +37,60 @@ export const SearchForm: FC<SearchFormProps> = () => {
     <Grid
       container
       justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      alignItems="start"
+      alignItems="center"
       p={2}
       spacing={2}
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
-        <Field.Select name="status" label={t('status')}>
-          <option value="" style={{ display: 'none' }} />
+        <Field.Select name="status" label={t('status')} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
           {DEPOSIT_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={statusValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`status id select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
-        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading}>
-          <option value="" style={{ display: 'none' }} />
+        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
-            <option
+            <MenuItem
               disabled={bankValue === code}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`bank accounts configs - ${code + index}`}
               value={code}
             >
               {name}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
       {/* -------- Type -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
         <Field.Select name="type" label={t('deposit-type')} clearable={false}>
-          <option value="" style={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {DEPOSIT_TYPE.filter(({ value }) => value !== 'CARD_TO_CARD').map(
             ({ label, value }, index) => (
-              <option
+              <MenuItem
                 disabled={Boolean(typeValue === value)}
-                style={{ cursor: 'pointer' }}
                 tabIndex={index}
                 key={`deposit type select - ${value + index}`}
                 value={value}
               >
                 {t(label)}
-              </option>
+              </MenuItem>
             )
           )}
         </Field.Select>
@@ -128,7 +105,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           onClick={() => {
             reset(defaultValues);
           }}
-          sx={{ mt: 0.5 }}
         >
           {t('remove-all-filters')}
         </Button>
@@ -140,7 +116,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           variant="text"
           size="large"
           label={t('manual-transaction-registration')}
-          sx={{ mt: 0.5 }}
         />
       </Grid>
     </Grid>

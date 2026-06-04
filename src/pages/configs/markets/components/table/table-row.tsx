@@ -1,11 +1,9 @@
+import type { ChipProps } from '@mui/material';
 import type { FC } from 'react';
+import type { OTCMarketStatusType } from 'src/api/generated/api';
 import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { ChevronLeft } from 'lucide-react';
-
-import { Box, Chip, Stack, TableRow, TableCell, Typography } from '@mui/material';
-
-import { fNumber } from 'src/utils/format-number';
+import { Box, Chip, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -26,10 +24,17 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const marketStatusMapper = row.isActive
-    ? { color: 'success', label: t('kyc-document-type.approved') }
-    : { color: 'error', label: t('kyc-document-type.pending') };
-
+  const marketStatusMapper: Record<
+    OTCMarketStatusType,
+    { color: ChipProps['color']; label: ChipProps['label'] }
+  > = {
+    ACTIVE: { color: 'success', label: t('market-status.ACTIVE') },
+    INACTIVATED_BY_ADMIN: { color: 'error', label: t('market-status.INACTIVATED_BY_ADMIN') },
+    INACTIVATED_BY_PLATFORM: {
+      color: 'warning',
+      label: t('market-status.INACTIVATED_BY_PLATFORM'),
+    },
+  };
   return (
     <TableRow
       hover
@@ -60,24 +65,21 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
         <Typography variant="body2">{row.quoteCurrencyData?.persian_name}</Typography>
       </TableCell>
       {/* market type */}
-      <TableCell align="left">
+      <TableCell align="center">
         <Typography variant="body2">{row.strategy}</Typography>
       </TableCell>
       {/* spread */}
-      <TableCell align="left">
+      <TableCell align="right">
         <Typography variant="body2" sx={{ direction: 'rtl' }}>
-          {fNumber(row.spreadRate)}&nbsp;&nbsp;&nbsp;%
+          {row.spreadRate}&nbsp;&nbsp;&nbsp;%
         </Typography>
       </TableCell>
       {/* status */}
-      <TableCell align="left">
-        <Chip label={marketStatusMapper.label} color={marketStatusMapper.color as any} />
-      </TableCell>
-      {/* action */}
       <TableCell align="center">
-        <Stack alignItems="center" justifyContent="center">
-          <ChevronLeft strokeWidth={1} />
-        </Stack>
+        <Chip
+          label={marketStatusMapper[row.status].label}
+          color={marketStatusMapper[row.status].color}
+        />
       </TableCell>
     </TableRow>
   );

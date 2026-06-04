@@ -1,15 +1,18 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { FiatDepositStatusType } from 'src/api/generated/api';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Chip, Stack, Button, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Button, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fThousandSeparator } from 'src/utils/format-number';
-import { fullNameCreator } from 'src/utils/fullname-creator';
+import { toJalali } from 'src/utils/date';
+import { fullNameCreator } from 'src/utils/format-name';
 
+import { DepositStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
+
+import { CopyableText } from 'src/components/copyable-text';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -19,8 +22,6 @@ type AccountToAccountTableRowProps = {
   selected?: boolean;
   onRowAction?: () => void;
   onPaymentConfirmation?: () => void;
-  onDepositSlip?: () => void;
-  onRefund?: () => void;
 };
 
 export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
@@ -29,25 +30,8 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
   selected,
   onRowAction,
   onPaymentConfirmation,
-  onDepositSlip,
-  onRefund,
 }) => {
   const { t } = useTranslate('common');
-
-  const financialStatusMapper: Record<
-    FiatDepositStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    PENDING: { color: 'warning', label: t('deposit-statuses.PENDING') },
-    SUCCESSFUL: { color: 'success', label: t('deposit-statuses.SUCCESSFUL') },
-    FAILED: { color: 'error', label: t('deposit-statuses.FAILED') },
-    WAITING_FOR_ADMIN_APPROVAL: {
-      color: 'warning',
-      label: t('deposit-statuses.WAITING_FOR_ADMIN_APPROVAL'),
-    },
-    ADMIN_APPROVED: { color: 'success', label: t('deposit-statuses.ADMIN_APPROVED') },
-    ADMIN_REJECTED: { color: 'error', label: t('deposit-statuses.ADMIN_REJECTED') },
-  };
 
   const actionButtonRender = () => {
     switch (row.status) {
@@ -65,37 +49,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         );
 
       default:
-        return (
-          <Stack direction="column" gap={0.5}>
-            {/* <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onPaymentConfirmation}
-            >
-              {t('payment-confirmation')}
-            </Button>
-            <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onDepositSlip}
-            >
-              {t('deposit-slip')}
-            </Button>
-            <Button
-              size="small"
-              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-              variant="soft"
-              color="info"
-              onClick={onRefund}
-            >
-              {t('refund')}
-            </Button> */}
-          </Stack>
-        );
+        return <Stack direction="column" gap={0.5} />;
     }
   };
 
@@ -115,44 +69,23 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* bank */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          {/* <Box sx={{ width: 24, height: 24 }}>
-            <img src={row} style={{ width: '100%', height: '100%' }} />
-          </Box> */}
-          <Tooltip title={row.userBankAccount.bank_type}>
-            <Typography variant="body2" noWrap maxWidth={50}>
-              {row.userBankAccount.bank_type || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
+        <ShowWithLogo
+          name={row.userBankAccount.bank_type_meta.persian_name}
+          url={row.userBankAccount.bank_type_meta.logo_url}
+          maxSize={120}
+        />
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <Tooltip title={row.userBankAccount.sheba_number}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.userBankAccount.sheba_number || '-'}
-          </Typography>
-        </Tooltip>
+        <CopyableText text={row.userBankAccount.sheba_number} />
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? (
-          <Chip
-            size="small"
-            color={financialStatusMapper[row.status].color}
-            label={financialStatusMapper[row.status].label}
-          />
-        ) : (
-          t('unknown')
-        )}
+        {row.status ? <TChip {...DepositStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
-      <TableCell align="left" sx={{ direction: 'rtl' }}>
-        <Tooltip title={fThousandSeparator(row.amount)}>
-          <Typography variant="body2" noWrap maxWidth={60} textAlign="left">
-            {fThousandSeparator(row.amount)}
-          </Typography>
-        </Tooltip>
+      <TableCell align="left">
+        <ShowCurrency value={row.amount} />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">
@@ -160,15 +93,11 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* ref-id */}
       <TableCell align="left">
-        <Tooltip title={row.bankTransactionId}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.bankTransactionId || '-'}
-          </Typography>
-        </Tooltip>
+        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
+        <CopyableText text={row.bankTransactionId} />
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">

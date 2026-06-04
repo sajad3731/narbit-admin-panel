@@ -13,7 +13,7 @@ import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useDescription } from 'src/domains/content/descriptions/hooks/useDescription';

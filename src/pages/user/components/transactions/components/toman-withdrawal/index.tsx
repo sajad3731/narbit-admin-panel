@@ -1,22 +1,17 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type {
-  MappedUserOtcTrades,
-  MappedUserOtcTradesInput,
-} from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { useMemo, type FC } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
+import { type FC } from 'react';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Table, Button, TableBody } from '@mui/material';
+import { Table, TableBody } from '@mui/material';
 
 import { useParams } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
 import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
 
 import { Form } from 'src/components/hook-form';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -29,42 +24,34 @@ import {
 } from 'src/components/table';
 
 import { SearchForm } from './search-form';
+import { TomanWithdrawalTableRow } from './toman-withdrawal-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 
 export const TomanWithdrawal: FC = () => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
 
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const bank = useWatch({ control: methods.control, name: 'bank' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const from = useWatch({ control: methods.control, name: 'date' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchWithdrawalsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['bank', 'status', 'from', 'to'],
+    table,
+  });
 
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      id,
-      bank,
-      status,
-      from,
-      to: from,
-    }),
-    [table.page, table.rowsPerPage, table.order, table.orderBy, id, bank, status, from]
-  );
-
-  const params: MappedUserOtcTradesInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, refetch, isFetching } = useUserOtcTrades(params);
+  const { data, refetch, isFetching } = useSearchWithdrawals({ userId: id, ...params });
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
@@ -74,7 +61,8 @@ export const TomanWithdrawal: FC = () => {
     { label: t('update-date') },
     { label: t('amount') },
     { label: t('fee') },
-    { label: t('sheba/card-number') },
+    { label: t('sheba') },
+    { label: t('card-number') },
     { label: t('tracking-code') },
     { label: t('status'), id: 'status' },
   ];
@@ -82,20 +70,7 @@ export const TomanWithdrawal: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <SearchForm
-          leftSection={
-            <Stack direction="row" alignItems="center" justifyContent="end" height="100%">
-              <Button
-                startIcon={<RefreshCw size={16} />}
-                onClick={() => refetch()}
-                variant="contained"
-                size="large"
-              >
-                {t('update')}
-              </Button>
-            </Stack>
-          }
-        />
+        <SearchForm onRefetch={refetch} />
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
@@ -112,7 +87,16 @@ export const TomanWithdrawal: FC = () => {
             {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
-              <TableNoData notFound={!rows.length} />
+              <>
+                {rows.map((row, index) => (
+                  <TomanWithdrawalTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
             )}
           </TableBody>
         </Table>

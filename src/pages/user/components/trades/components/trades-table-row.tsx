@@ -1,12 +1,18 @@
 import type { FC } from 'react';
-import type { OTCTradeStatusType } from 'src/api/generated/api';
 import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
 
 import { ChevronLeft } from 'lucide-react';
 
-import { Chip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
+import { toJalali } from 'src/utils/date';
+import { fThousandSeparator } from 'src/utils/number';
+
+import { TradeStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
+
+import { ShowCurrency } from 'src/components/show-currency';
+import { TChip } from 'src/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -26,13 +32,6 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const userStatusMapper: Record<OTCTradeStatusType, React.JSX.Element> = {
-    INITIAL: <Chip label={t('trade-status.initial')} variant="soft" color="info" />,
-    SENT: <Chip label={t('trade-status.sent')} variant="soft" color="warning" />,
-    COMPLETED: <Chip label={t('trade-status.complete')} variant="soft" color="success" />,
-    INCOMPLETE: <Chip label={t('trade-status.incomplete')} variant="soft" color="error" />,
-  };
-
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
@@ -50,7 +49,7 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
       {/* paymentAmount*/}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
-          {row.paymentAmount}
+          {fThousandSeparator(row.paymentAmount)}
         </Typography>
       </TableCell>
 
@@ -63,20 +62,33 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 
       {/* receivedAmount */}
       <TableCell align="left">
-        <Typography variant="body2">{row.receivedAmount}</Typography>
+        <Typography variant="body2">
+          {row.receivedAmount ? fThousandSeparator(row.receivedAmount) : '-'}
+        </Typography>
       </TableCell>
 
       {/* unitPrice */}
       <TableCell align="left">
-        <Typography variant="body2">{row.unitPrice}</Typography>
+        <ShowCurrency
+          value={row.unitPrice}
+          currencyType={
+            row.isQuoteRial
+              ? t('toman')
+              : row.quote_currency_meta?.persian_name
+                ? row.quote_currency_meta?.persian_name
+                : ''
+          }
+        />
       </TableCell>
 
       {/* status */}
-      <TableCell align="left">{userStatusMapper[row.status]}</TableCell>
+      <TableCell align="left">
+        <TChip {...TradeStatusChipMapper[row.status]} />
+      </TableCell>
 
       {/* date */}
       <TableCell align="left">
-        <Typography variant="body2">{row.date}</Typography>
+        <Typography variant="body2">{toJalali(row.date)}</Typography>
       </TableCell>
 
       <TableCell align="left">

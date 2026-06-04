@@ -2,7 +2,7 @@ import type { Dayjs } from 'dayjs';
 
 import { useState, useCallback } from 'react';
 
-import { fIsAfter, fDateRangeShortLabel } from 'src/utils/format-time';
+import { fIsAfter, fDateRangeShortLabel } from 'src/utils/date';
 
 // ----------------------------------------------------------------------
 

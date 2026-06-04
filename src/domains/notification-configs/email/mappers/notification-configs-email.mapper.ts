@@ -1,6 +1,6 @@
 import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { convertStatusToBoolean } from 'src/utils/table-utils';
+import { convertStatusToBoolean } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 
@@ -8,8 +8,8 @@ export interface MappedNotificationConfigsEmail {
   id: string;
   message: string;
   status: boolean;
-  isArchived: boolean;
-  originId: string | null;
+  // isArchived: boolean;
+  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -22,8 +22,8 @@ export const mapNotificationConfigsEmail = (
   id: email.email_config_uuid,
   message: email.message,
   status: convertStatusToBoolean(email.status_type),
-  isArchived: email.is_archived,
-  originId: email.origin_uuid,
+  // isArchived: email.is_archived,
+  // originId: email.origin_uuid,
   createdAt: email.created_at,
   updatedAt: email.updated_at,
   createdByAdmin: email.created_by_admin,

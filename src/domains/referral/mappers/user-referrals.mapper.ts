@@ -3,7 +3,8 @@ import type {
   ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
+import { removePhoneCountryPrefix } from 'src/utils/number';
 
 export interface MappedUserReferralsInput {
   page?: number;
@@ -30,7 +31,7 @@ export interface MappedUserReferrals {
 export const mapUserReferrals = (referee: UserReferralItemOutputDTOV1): MappedUserReferrals => ({
   referralId: referee.user_referral_uuid,
   refereeId: referee.referee_uuid,
-  refereePhone: referee.referee_phone_number,
+  refereePhone: removePhoneCountryPrefix(referee.referee_phone_number),
   code: referee.refer_code,
   date: referee.referred_at,
 });

@@ -1,49 +1,49 @@
-import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedSearchWithdrawals,
   MappedSearchWithdrawalsInput,
 } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { FormValues } from './schema';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState, type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
-import { withdrawalsSearchConfig } from 'src/configs/search-configs';
 import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { SearchForm } from './table/search-form';
+import { withdrawalsSearchConfig } from 'src/configs/search-configs';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { defaultValues, getFormSchema } from './schema';
+import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';
-
-// ------------------------------------------------------------ //
+import { ApproveModal } from './modal/approve';
+import { RejectModal } from './modal/reject';
 
 export const RialWithdrawal: FC = () => {
   // =============== STATES =============== //
-  const [selectedRow, setSelectedRow] = useState<MappedSearchWithdrawals | null>(null);
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -52,48 +52,16 @@ export const RialWithdrawal: FC = () => {
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const bank = useWatch({ control: methods.control, name: 'bank' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchWithdrawalsInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['status', 'bank'],
+    searchConfig: withdrawalsSearchConfig,
+    table,
+  });
 
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchWithdrawalsInput>(
-    debouncedSearch,
-    withdrawalsSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        status,
-        bank,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchWithdrawalsInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      status,
-      bank,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchWithdrawalsInput = useMemo(
-    () => cleanEmptyParams(rawParams),
-    [rawParams]
-  );
-
-  const { data, isFetching, isPending } = useSearchWithdrawals(params);
-  const isLoading = isFetching || isPending;
+  const { data, isFetching } = useSearchWithdrawals(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchWithdrawals>[] = [
@@ -106,7 +74,7 @@ export const RialWithdrawal: FC = () => {
     { label: t('tracking-code') },
     { label: t('sheba') },
     { label: t('creation-date') },
-    // { label: t('action') },
+    { label: t('action') },
   ];
 
   return (
@@ -126,7 +94,7 @@ export const RialWithdrawal: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>
@@ -135,8 +103,8 @@ export const RialWithdrawal: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
-                    showDetails={() => {
-                      setSelectedRow(row);
+                    onPaymentConfirmation={() => {
+                      setSelectedRow(row.id);
                       setModalType('ACCEPT');
                     }}
                   />
@@ -155,16 +123,26 @@ export const RialWithdrawal: FC = () => {
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
-
       {/* مدال‌ها */}
-      {/* <OrderDetailsModal
+      <ApproveModal
         open={modalType === 'ACCEPT'}
         onClose={() => {
           setModalType(null);
           setSelectedRow(null);
         }}
-        data={selectedRow}
-      /> */}
+        id={selectedRow}
+        onReject={() => {
+          setModalType('REJECT');
+        }}
+      />
+      <RejectModal
+        open={modalType === 'REJECT'}
+        onClose={() => {
+          setModalType(null);
+          setSelectedRow(null);
+        }}
+        id={selectedRow}
+      />
     </>
   );
 };

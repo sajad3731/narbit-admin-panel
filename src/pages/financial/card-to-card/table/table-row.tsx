@@ -1,15 +1,15 @@
 import type { FC } from 'react';
-import type { ChipProps } from '@mui/material';
-import type { FiatDepositStatusType } from 'src/api/generated/api';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Chip, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { fThousandSeparator } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/date';
+import { fullNameCreator } from 'src/utils/format-name';
 
-import { useTranslate } from 'src/locales';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from 'src/components/translated-chip';
+import { DepositStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -25,90 +25,55 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
   row,
   selected,
   onRowAction,
-}) => {
-  const { t } = useTranslate('common');
-
-  const financialStatusMapper: Record<
-    FiatDepositStatusType,
-    { color: ChipProps['color']; label: string }
-  > = {
-    PENDING: { color: 'warning', label: t('deposit-statuses.PENDING') },
-    SUCCESSFUL: { color: 'success', label: t('deposit-statuses.SUCCESSFUL') },
-    FAILED: { color: 'error', label: t('deposit-statuses.FAILED') },
-    WAITING_FOR_ADMIN_APPROVAL: {
-      color: 'warning',
-      label: t('deposit-statuses.WAITING_FOR_ADMIN_APPROVAL'),
-    },
-    ADMIN_APPROVED: { color: 'success', label: t('deposit-statuses.ADMIN_APPROVED') },
-    ADMIN_REJECTED: { color: 'error', label: t('deposit-statuses.ADMIN_REJECTED') },
-  };
-
-  return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
-      {/* row */}
-      <TableCell align="left">
-        <Typography variant="body2">{rowNumber}</Typography>
-      </TableCell>
-      {/* name */}
-      <TableCell align="left">
-        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
-          <Typography variant="body2" noWrap maxWidth={70}>
-            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-          </Typography>
-        </Tooltip>
-      </TableCell>
-      {/* bank */}
-      <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          {/* <Box sx={{ width: 24, height: 24 }}>
-            <img src={row} style={{ width: '100%', height: '100%' }} />
-          </Box> */}
-          <Tooltip title={row.userBankAccount.bank_type}>
-            <Typography variant="body2" noWrap maxWidth={50}>
-              {row.userBankAccount.bank_type || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
-      </TableCell>
-      {/* card number */}
-      <TableCell align="left">
-        <Tooltip title={row.userBankAccount.card_number}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.userBankAccount.card_number || '-'}
-          </Typography>
-        </Tooltip>
-      </TableCell>
-      {/* status */}
-      <TableCell align="left">
-        {row.status ? (
-          <Chip
-            slotProps={{
-              label: { sx: { padding: '1px 4px !important' } },
-            }}
-            size="small"
-            color={financialStatusMapper[row.status].color}
-            label={financialStatusMapper[row.status].label}
-          />
-        ) : (
-          t('unknown')
-        )}
-      </TableCell>
-      {/* deposit-amount */}
-      <TableCell align="left">
-        <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
-      </TableCell>
-      {/* tracking-code */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.paymentServiceTransactionId || '-'}</Typography>
-      </TableCell>
-      {/* creation-date */}
-      <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
-      </TableCell>
-      {/* update */}
-      <TableCell align="left">
-        <Typography variant="body2">{toJalali(row?.updatedAt)}</Typography>
-      </TableCell>
-    </TableRow>
-  );
-};
+}) => (
+  <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    {/* row */}
+    <TableCell align="left">
+      <Typography variant="body2">{rowNumber}</Typography>
+    </TableCell>
+    {/* name */}
+    <TableCell align="left">
+      <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
+        <Typography variant="body2" noWrap maxWidth={70}>
+          {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
+        </Typography>
+      </Tooltip>
+    </TableCell>
+    {/* bank */}
+    <TableCell align="left">
+      <ShowWithLogo
+        url={row.userBankAccount.bank_type_meta.logo_url}
+        name={row.userBankAccount.bank_type_meta.persian_name}
+        maxSize={120}
+      />
+    </TableCell>
+    {/* card number */}
+    <TableCell align="left">
+      <Tooltip title={row.userBankAccount.card_number}>
+        <Typography variant="body2" noWrap maxWidth={60}>
+          {row.userBankAccount.card_number || '-'}
+        </Typography>
+      </Tooltip>
+    </TableCell>
+    {/* status */}
+    <TableCell align="left">
+      {row.status ? <TChip {...DepositStatusChipMapper[row.status]} /> : '-'}
+    </TableCell>
+    {/* deposit-amount */}
+    <TableCell align="left">
+      <ShowCurrency value={row.amount} />
+    </TableCell>
+    {/* tracking-code */}
+    <TableCell align="left">
+      <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
+    </TableCell>
+    {/* creation-date */}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
+    </TableCell>
+    {/* update */}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row?.updatedAt)}</Typography>
+    </TableCell>
+  </TableRow>
+);

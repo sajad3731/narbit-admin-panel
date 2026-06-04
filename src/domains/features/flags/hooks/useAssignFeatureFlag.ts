@@ -38,19 +38,14 @@ export const useAssignFeatureFlag = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(mapAssignFeatureFlag(data), variables, context);
-      // Invalidate all search queries
+      // The feature list/detail queries use orval's default (URL) query keys,
+      // so invalidate them by matching the features endpoint prefix.
       queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/features' ||
-          query.queryKey[0] ===
-            `https://beta-backoffice.devnar.surf/api/v1/admin/features/${variables.id}/flags`,
+        predicate: (query) => {
+          const key = String(query.queryKey[0] ?? '');
+          return key.includes('/admin/features');
+        },
       });
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });

@@ -1,49 +1,51 @@
-import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedSearchMarketConfigs,
   MappedSearchMarketConfigsInput,
 } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { FormValues } from './schema';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
-import { Table, TableBody } from '@mui/material';
+import { Paper, Table, TableBody } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { defaultValues, getFormSchema } from './schema';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { CreateMarketConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { MarketConfigsTableRow } from './components/table/table-row';
-import { CreateMarketConfigModal } from './components/modal/create-modal';
+import { defaultValues, getFormSchema } from './schema';
 
 // ------------------------------------------------------------ //
 
-const MarketsConfig: FC = () => {
+const MarketsConfigs: FC = () => {
   // =============== STATES =============== //
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
   const { push } = useRouter();
 
   // =============== TABLE DATA =============== //
@@ -53,25 +55,12 @@ const MarketsConfig: FC = () => {
     mode: 'onBlur',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-
-  const debouncedSearch = useDebounce(search!, 500);
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      status,
-      baseCurrency: debouncedSearch,
-    }),
-    [table.page, table.rowsPerPage, status, debouncedSearch]
-  );
-
-  const params: MappedSearchMarketConfigsInput = useMemo(
-    () => cleanEmptyParams(rawParams),
-    [rawParams]
-  );
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchMarketConfigsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['status', 'baseCurrency'],
+    table,
+  });
 
   const { data, isFetching } = useSearchMarketConfigs(params);
 
@@ -85,11 +74,10 @@ const MarketsConfig: FC = () => {
     { label: t('market-type') },
     { label: t('spread') },
     { label: t('status') },
-    { label: t('action') },
   ];
 
   return (
-    <>
+    <Paper>
       <Form methods={methods}>
         <SearchForm onCreate={() => setShowCreateModal(true)} />
       </Form>
@@ -136,8 +124,8 @@ const MarketsConfig: FC = () => {
           setShowCreateModal(false);
         }}
       />
-    </>
+    </Paper>
   );
 };
 
-export default MarketsConfig;
+export default MarketsConfigs;

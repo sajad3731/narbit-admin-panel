@@ -21,30 +21,7 @@
   "uuid": "UUID",
   "tabs": "تب‌ها",
   "clear": "پاک کردن",
-  "successfully-copied": "با موفقیت کپی شد",
-  "copy-failed": "کپی انجام نشد",
-  "request-failed": "درخواست با خطا مواجه شد",
   "api-not-available": "API مورد نظر موجود نیست",
-  "min-3-chars": "حداقل ۳ کاراکتر وارد کنید",
-  "required-field": "این فیلد الزامی است",
-  "must-be-positive-number": "باید یک عدد مثبت باشد",
-  "invalid-date": "تاریخ نامعتبر است",
-  "invalid-email": "ایمیل معتبر نیست",
-  "email-required": "ایمیل الزامی است",
-  "phone-required": "شماره موبایل الزامی است",
-  "invalid-phone": "شماره موبایل نامعتبر است",
-  "content-required": "وارد کردن محتوا الزامی است",
-  "field-required": "تکمیل این فیلد الزامی است",
-  "files-required": "انتخاب فایل الزامی است",
-  "invalid-option": "گزینه انتخاب‌شده معتبر نیست",
-  "card-number-16-digits": "شماره کارت باید ۱۶ رقم باشد",
-  "invalid-card-number": "شماره کارت نامعتبر است",
-  "sheba-24-digits": "شماره شبا باید ۲۴ رقم داشته باشد",
-  "url-required": "لینک الزامی است",
-  "invalid-url": "فرمت لینک نامعتبر است",
-  "url-must-https": "لینک باید با https شروع شود",
-  "card-or-sheba-required": "وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است",
-  "range-between": "مقدار باید بین {{min}} و {{max}} باشد",
   "data-not-found": "داده‌ای یافت نشد",
   "pre-page": "تعداد نمایش",
   "displayed-rows": "نمایش {{from}} تا {{to}} از تعداد کل {{count}}",
@@ -170,10 +147,6 @@
   "unknown": "نامشخص",
   "review-national-card": "بررسی کارت ملی",
   "review-commitment": "بررسی تعهدنامه",
-  "kyc-national-card-approved-success": "کارت ملی با موفقیت تایید شد",
-  "kyc-commitment-approved-success": "تعهدنامه با موفقیت تایید شد",
-  "kyc-national-card-rejected-success": "کارت ملی با موفقیت رد شد",
-  "kyc-commitment-rejected-success": "تعهدنامه با موفقیت رد شد",
   "reject-reason-national-card": "دلیل رد کارت ملی",
   "reject-reason-commitment": "دلیل رد تعهدنامه",
   "view-national-card": "مشاهده کارت ملی",
@@ -227,8 +200,6 @@
   "priority": "اولویت",
   "enable-banner": "فعال‌ کردن بنر",
   "banner-pages": "صفحات بنرها",
-  "notification-save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
-  "notification-save-error": "ذخیره تنظیمات اعلان با خطا مواجه شد",
   "banner-group-remove-success": "گروه مورد نظر با موفقیت حذف شد",
   "request-was-successful": "درخواست با موفقیت انجام شد",
   "account-to-account": "حساب به حساب",
@@ -243,8 +214,10 @@
   "deposit-slip": "فیش واریزی",
   "refund": "بازگشت پول",
   "deposit-slip-confirmation": "تایید فیش واریزی",
+  "withdraw-confirmation": "تایید برداشت",
   "deposit-slip-image": "تصویر فیش واریزی",
   "reason-for-deposit-slip-rejection": "دلیل رد فیش واریزی",
+  "reason-for-withdraw-slip-rejection": "دلیل رد برداشت",
   "financial-management": "مدیریت مالی",
   "details": "جزئیات",
   "spread": "Spread",
@@ -261,6 +234,8 @@
   "market-configurations": "کانفیگ‌های بازار",
   "minimum-order-value-toman": "حداقل ارزش سفارش (تومان)",
   "maximum-order-value-toman": "حداکثر ارزش سفارش (تومان)",
+  "minimum-order-value-": "حداقل ارزش سفارش ({{currency}})",
+  "maximum-order-value-": "حداکثر ارزش سفارش ({{currency}})",
   "tick-size-base": "تیک سایز بیس",
   "tick-size-quot": "تیک سایز کوت",
   "tick-size-price": "تیک سایز قیمت",
@@ -273,8 +248,27 @@
   "base-currency": "ارز بیس",
   "quote-currency": "ارز کوت",
   "strategy": "نوع بازار",
+  "authentication-levels": "سطوح احراز هویت",
+  "basic-level": "سطح پایه",
+  "level-one": "سطح یک",
+  "level-two": "سطح دو",
+  "deposits": "واریز",
+  "withdrawals": "برداشت",
+  "cryptocurrency-withdrawals": "برداشت رمزارز",
+  "cryptocurrency-withdrawal-limit-in-24-hours": "سقف برداشت رمزارز در 24 ساعت",
+  "toman-withdrawal-limit-in-24-hours": "سقف برداشت تومانی در 24 ساعت",
+  "cryptocurrency-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار رمزارز در 24 ساعت",
+  "toman-automatic-withdrawal-limit-in-24-hours": "سقف برداشت خودکار تومانی در 24 ساعت",
+  "cryptocurrency-deposit-limit-in-24-hours": "سقف واریز رمزارز در 24 ساعت",
+  "toman-deposit-limit-in-24-hours": "سقف واریز تومانی در 24 ساعت",
+  "configs": "کانفیگ‌ها",
+  "from-date": "از تاریخ",
+  "to-date": "تا تاریخ",
+  "payment": "پرداختی",
+  "receive": "دریافتی",
+  "error-in-submitting-create-element-modal": "در فرآیند تایید ایجاد عکس (المنت) جدید، مشکلی رخ‌داده",
+  "withdrawal-confirmation-message": "آیا از تایید برداشت با اطلاعات زیر مطمئن هستید؟",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
-  "notification-partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
   "sell-": "فروش {{currency}}",
@@ -306,7 +300,11 @@
     "zeroth": "سطح صفر",
     "basic": "سطح پایه",
     "one": "سطح یک",
-    "two": "سطح دو"
+    "two": "سطح دو",
+    "ZEROTH": "سطح صفر",
+    "BASIC": "سطح پایه",
+    "ONE": "سطح یک",
+    "TWO": "سطح دو"
   },
   "user-status": {
     "active": "فعال",
@@ -314,10 +312,11 @@
     "inactive": "غیرفعال"
   },
   "trade-status": {
-    "initial": "ایحاد شده",
-    "sent": "در حال انجام",
-    "complete": "موفق",
-    "incomplete": "ناموفق"
+    "INITIAL": "ایحاد شده",
+    "SENT": "در حال انجام",
+    "COMPLETED": "موفق",
+    "AWAITING_FULFILLMENT": "در انتظار تکمیل",
+    "INCOMPLETE": "ناموفق"
   },
   "modal": {
     "title": {
@@ -351,7 +350,10 @@
   "kyc-assess-type": {
     "pending": "در انتظار",
     "approved": "تایید شده",
-    "rejected": "رد شده"
+    "rejected": "رد شده",
+    "PENDING": "در انتظار",
+    "APPROVED": "تایید شده",
+    "REJECTED": "رد شده"
   },
   "event-type": {
     "ACTIVATE": "فعال‌سازی حساب",
@@ -396,7 +398,9 @@
   },
   "feature-badges": {
     "NEW": "جدید",
-    "COMING_SOON": "به زودی"
+    "COMING_SOON": "به زودی",
+    "No_BADGE": "بدون تگ",
+    "TESTING": "در حال تست"
   },
   "ui-components": {
     "REGISTER_HEADER": "سربرگ ثبت نام",
@@ -425,17 +429,21 @@
   "notification-categories": {
     "GENERAL": "عمومی",
     "NEWS": "اخبار",
-    "SECURITY": "امنیت"
+    "SECURITY": "امنیت",
+    "KYC": "احراز هویت",
+    "TRANSACTION": "تراکنش",
+    "OPS": "OPS"
   },
   "deposit-statuses": {
-    "PENDING": "در حال پردازش",
+    "PENDING": "در انتظار",
     "SUCCESSFUL": "موفق",
     "FAILED": "ناموفق",
-    "WAITING_FOR_ADMIN_APPROVAL": "در انتظار اقدام",
-    "ADMIN_APPROVED": "تایید شده",
-    "ADMIN_REJECTED": "رد شده"
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر"
   },
   "withdraw-statuses": {
+    "INITIATED": "آغاز شده",
     "PENDING": "در انتظار",
     "SENT": "ارسال شده",
     "SUCCESSFUL": "موفق",
@@ -448,7 +456,8 @@
   "deposit-types": {
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
-    "MANUAL": "دستی"
+    "MANUAL": "دستی",
+    "INSTANT": "آنی"
   },
   "market-status": {
     "ACTIVE": "فعال",
@@ -552,6 +561,32 @@
       "currency": "ارز",
       "category": "دسته",
       "status": "وضعیت"
-    }
+    },
+    "INACTIVATED_BY_ADMIN": "غیرفعال توسط ادمین",
+    "INACTIVATED_BY_PLATFORM": "غیرفعال توسط پلتفرم"
+  },
+  "file-purpose": {
+    "CONSENT_DOCUMENT": "تعهدنامه",
+    "NATIONAL_CARD_IMAGE": "تصویر کارت ملی",
+    "AVATAR": "آواتار"
+  },
+  "assess-rejection": {
+    "IMAGE_QUALITY_LOW": "کیفیت تصویر پایین",
+    "BORDERS_OR_CORNERS_CROPPED": "برش حاشیه‌ها یا گوشه‌ها",
+    "INFORMATION_MISMATCH": "عدم تطابق اطلاعات",
+    "DOCUMENT_EXPIRED_OR_DAMAGED": "تاریخ انقضای سند یا آسیب‌دیدگی آن",
+    "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست",
+    "NATIONAL_CARD_REJECTED": "کارت ملی رد شد"
+  },
+  "transaction-types": {
+    "BUY": "خرید",
+    "SELL": "فروش"
+  },
+  "kyc-statuses": {
+    "INITIATED": "آغاز شده",
+    "PROCESSED": "پردازش شده",
+    "ENQUEUED": "در صف قرار گرفته",
+    "FAILED": "ناموفق",
+    "CANCELED": "لغو شده"
   }
 }

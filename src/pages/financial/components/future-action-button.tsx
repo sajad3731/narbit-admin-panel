@@ -15,9 +15,10 @@ type FutureActionButtonProps = ButtonProps & {
 
 export function FutureActionButton({ label, onClick, ...other }: FutureActionButtonProps) {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const handleClick: ButtonProps['onClick'] = (event) => {
-    toast.info(t('api-not-available'));
+    toast.info(m('common.api-not-available'));
     onClick?.(event);
   };
 

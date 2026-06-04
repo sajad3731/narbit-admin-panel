@@ -4,13 +4,14 @@ import type { MappedUpdateMarketConfigsInput } from 'src/domains/configs/markets
 import { useForm } from 'react-hook-form';
 import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Box, Grid } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
-import { useParams } from 'src/routes/hooks';
+import { useParams, useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
@@ -30,6 +31,7 @@ import {
   detailsConfigDefaultValues,
   type DetailsConfigFormValues,
 } from '../schema';
+import type { CurrencyType } from 'generated-api';
 
 const EditMarket: FC = () => {
   // ===================== STATES ===================== //
@@ -38,6 +40,8 @@ const EditMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { id } = useParams();
+  const { push } = useRouter();
+  const queryClient = useQueryClient();
 
   // ===================== API CALLs ===================== //
   const { data: marketConfigs, isFetching } = useMarketConfigs(id);
@@ -55,11 +59,17 @@ const EditMarket: FC = () => {
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
     try {
-      await updateMarket(cleanEmptyParams({ id, ...rest }) as MappedUpdateMarketConfigsInput);
+      await updateMarket(
+        cleanEmptyParams({
+          id,
+          ...rest,
+          quoteCurrency: marketConfigs?.quoteCurrencyData?.precision,
+        }) as MappedUpdateMarketConfigsInput
+      );
 
       const noneEmptyList = provisions.filter(
         (item) =>
-          (item.isActive || item.provisionId) &&
+          (item.status === 'ACTIVE' || item.provisionId) &&
           item.baseCurrency &&
           item.quoteCurrency &&
           typeof item.priority === 'number' &&
@@ -67,32 +77,43 @@ const EditMarket: FC = () => {
           item.coefficient
       );
 
-      await Promise.all(
-        noneEmptyList.map((item) => {
-          const sharedObject: MappedCreateProvisionInput = {
-            priceProviderId: item.providerId,
-            baseCurrency: item.baseCurrency!,
-            quoteCurrency: item.quoteCurrency!,
-            priority: item.priority!,
-            strategy: item.strategy!,
-            isActive: item.isActive ?? true,
-            coefficient: item.coefficient,
-          };
+      for (const item of noneEmptyList) {
+        const sharedObject: MappedCreateProvisionInput = {
+          priceProviderId: item.providerId,
+          baseCurrency: item.baseCurrency!,
+          quoteCurrency: item.quoteCurrency!,
+          priority: item.priority!,
+          strategy: item.strategy!,
+          status: item.status ?? 'INACTIVE',
+          coefficient: item.coefficient,
+        };
 
-          return item.provisionId
-            ? updateProvision({
-                id: item.provisionId,
-                ...sharedObject,
-              })
-            : createProvision(sharedObject);
-        })
-      );
+        if (item.provisionId) {
+          await updateProvision({
+            id: item.provisionId,
+            ...sharedObject,
+          });
+        } else {
+          await createProvision(sharedObject);
+        }
+      }
     } catch (error) {
-      console.log('error: ', error);
+      // The API error toast is shown globally by the axios interceptor.
+      console.error(error);
     } finally {
-      setEditMode(false);
+      push(paths.configs.root);
     }
   };
+
+  // =========================== INVALIDATE QUERIES =========================== //
+  useEffect(
+    () => () => {
+      queryClient.invalidateQueries({ queryKey: ['provisions'] });
+      queryClient.invalidateQueries({ queryKey: ['markets'] });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // ===================== SET OLD DATA IN FORM ===================== //
   useEffect(() => {
@@ -106,7 +127,7 @@ const EditMarket: FC = () => {
       <LoadingSection show={isFetching} />
       <CustomBreadcrumbs
         links={[
-          { name: t('banner-pages'), href: paths.configs.root },
+          { name: t('configs'), href: paths.configs.root },
           {
             name: `${marketConfigs?.baseCurrencyData?.persian_name} / ${marketConfigs?.quoteCurrencyData?.persian_name}`,
           },
@@ -117,11 +138,13 @@ const EditMarket: FC = () => {
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox
+              logoUrl={marketConfigs?.baseCurrencyData?.logo_url}
               baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
               quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
               mode={editMode ? 'EDIT' : null}
               onCancel={() => {
                 setEditMode(false);
+                methods.reset(marketConfigs);
               }}
               isSubmitting={mutationLoading}
               onEdit={() => {
@@ -130,7 +153,10 @@ const EditMarket: FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading && editMode} />
+            <MarketInformationForm
+              isEditMode={!mutationLoading && editMode}
+              quoteCurrency={marketConfigs?.quoteCurrencyData?.code as CurrencyType}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketProvidersForm mode={editMode && !mutationLoading ? 'EDIT' : null} />

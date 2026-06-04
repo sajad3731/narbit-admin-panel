@@ -1,9 +1,10 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { KYCAssessRejectionReasonMeta } from 'src/api/generated/api';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
 import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useMemo, type FC } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
@@ -14,41 +15,48 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
+import { useRejectionReasons } from 'src/domains/kyc/hooks/useKycRejectionReasons';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
 
 import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 
-import { defaultValues, type FormValues, validationSchema } from './schema';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface KycRejectModalProps extends DialogProps {
-  onConfirm: () => void;
+  // onConfirm: () => void;
   onReject: () => void;
+  reviewType: 'nationalCard' | 'commitment';
   data: MappedSearchKyc & {
     label?: string | null;
   };
 }
 
 export const KycRejectModal: FC<KycRejectModalProps> = ({
-  onConfirm,
+  // onConfirm,
   onReject,
+  reviewType,
   data,
   ...props
 }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const methods = useForm<FormValues>({
-    resolver: zodResolver(validationSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues,
   });
 
-  const modalCloseHandler = (e: any) => {
+  const reasonValue = useWatch({ control: methods.control, name: 'reason' });
+
+  const modalCloseHandler = (e?: any) => {
     if (!props.onClose) return;
-    props.onClose(e, 'escapeKeyDown');
+    props.onClose(e || {}, 'escapeKeyDown');
     methods.reset();
   };
 
@@ -57,34 +65,50 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
     useAssessNationalCard();
   const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
     useAssessCommitment();
+  const { data: rejectionReasons, isPending: rejectionReasonsLoading } = useRejectionReasons();
 
   const onSubmit = async (values: FormValues) => {
     if (!data?.id) return;
 
     try {
-      if (data?.nationalCardStatus !== 'APPROVED') {
-        // Approve national card
+      if (reviewType === 'nationalCard') {
+        // Reject national card
         await assessNationalCard({
           id: data.id,
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-national-card-rejected-success'));
+        toast.success(m('kyc.national-card-rejected'));
       } else {
-        // Approve commitment
+        // The national card must be approved before the commitment can be reviewed
+        if (data?.nationalCardStatus !== 'APPROVED') {
+          toast.error(m('kyc.national-card-must-be-approved-first'));
+          return;
+        }
+        // Reject commitment
         await assessCommitment({
           id: data.id,
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-commitment-rejected-success'));
+        toast.success(m('kyc.commitment-rejected'));
       }
-      onConfirm();
+      modalCloseHandler();
+      // onConfirm();
     } catch (error) {
+      // The API error toast is shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('request-failed'));
     }
   };
+
+  const reasonList = useMemo(() => {
+    const result: KYCAssessRejectionReasonMeta[] = [];
+    for (const key in rejectionReasons) {
+      const item = rejectionReasons[key];
+      result.push(item);
+    }
+    return result;
+  }, [rejectionReasons]);
 
   return (
     <Dialog {...props}>
@@ -109,17 +133,21 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
             fullWidth
             name="reason"
             label={t('select-reason')}
-            slotProps={{
-              select: { native: true },
-            }}
             sx={{ mb: 3 }}
+            disabled={rejectionReasonsLoading}
           >
-            <option value="" style={{ display: 'none' }} />
-            {/* {REJECT_REASONS.map((item, index) => (
-              <option key={`kyc_national_card_status_${index}`} value={item.value}>
-                {t(item.label)}
-              </option>
-            ))} */}
+            <MenuItem value="" sx={{ display: 'none' }} />
+            {reasonList.map(({ code, persian_label }, index) => (
+              <MenuItem
+                tabIndex={index}
+                disabled={code === reasonValue}
+                key={`kyc_national_card_status_${code}`}
+                value={code}
+              >
+                {t(persian_label)}
+              </MenuItem>
+            ))}
+            {/* return  */}
           </Field.Select>
           <Field.Text
             fullWidth
