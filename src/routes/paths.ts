@@ -6,6 +6,8 @@ const ROOTS = {
   NOTIFICATIONS: '/notifications',
   CONFIGS: '/configs',
   BANNERS: '/banners',
+  INVENTORY: '/inventory',
+  OTC: '/otc',
   CONTENT: '/content',
   INVENTORY: '/inventory',
   OTC: '/otc',
@@ -48,6 +50,22 @@ export const paths = {
   banners: {
     root: `${ROOTS.BANNERS}`,
     details: `${ROOTS.BANNERS}/:id`,
+  },
+  // INVENTORY
+  inventory: {
+    root: `${ROOTS.INVENTORY}`,
+    movements: `${ROOTS.INVENTORY}/movements`,
+    configs: {
+      root: `${ROOTS.INVENTORY}/configs`,
+      edit: `${ROOTS.INVENTORY}/configs/:uuid`,
+    },
+    alerts: `${ROOTS.INVENTORY}/alerts`,
+    reports: `${ROOTS.INVENTORY}/reports`,
+  },
+  // OTC
+  otc: {
+    root: `${ROOTS.OTC}`,
+    settlements: `${ROOTS.OTC}/settlements`,
   },
   // CONTENT
   content: {

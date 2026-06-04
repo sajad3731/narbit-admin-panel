@@ -80,6 +80,13 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.configs.root, element: <ConfigsPage /> },
       { path: paths.configs.markets.root, element: <CreateMarketPage /> },
       { path: paths.configs.markets.edit, element: <EditMarketPage /> },
+      { path: paths.inventory.root, element: <InventoryDashboardPage /> },
+      { path: paths.inventory.movements, element: <InventoryMovementsPage /> },
+      { path: paths.inventory.configs.root, element: <InventoryConfigsPage /> },
+      { path: paths.inventory.configs.edit, element: <InventoryConfigEditPage /> },
+      { path: paths.inventory.alerts, element: <InventoryAlertsPage /> },
+      { path: paths.inventory.reports, element: <InventoryReportsPage /> },
+      { path: paths.otc.settlements, element: <OtcSettlementsPage /> },
       // Content
       { path: paths.content.files.root, element: <ContentFilesPage /> },
       { path: paths.content.categories.root, element: <CoinCategoriesPage /> },
