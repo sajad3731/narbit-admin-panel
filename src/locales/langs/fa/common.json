@@ -520,7 +520,8 @@
   },
   "market-status": {
     "ACTIVE": "فعال",
-    "INACTIVE": "غیرفعال"
+    "INACTIVATED_BY_ADMIN": "غیرفعال توسط ادمین",
+    "INACTIVATED_BY_PLATFORM": "غیرفعال توسط پلتفرم"
   },
   "content": {
     "title": "محتوا",
