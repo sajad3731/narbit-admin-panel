@@ -18,7 +18,7 @@ export function NavDesktop({ data, sx, ...other }: NavMainProps) {
     >
       <NavUl
         sx={{
-          gap: 5,
+          gap: 3.3,
           height: 1,
           flexDirection: 'row',
           alignItems: 'center',
