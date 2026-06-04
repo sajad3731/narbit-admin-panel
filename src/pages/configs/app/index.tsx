@@ -37,7 +37,7 @@ const AppConfigs: FC = () => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
-    defaultOrderBy: 'createdAt',
+    defaultOrderBy: 'created_at',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
