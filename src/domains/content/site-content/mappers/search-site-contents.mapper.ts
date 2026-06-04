@@ -4,7 +4,6 @@ import type {
 } from 'src/api/generated/api';
 import { tablePageCorrection } from 'src/utils/table';
 
-
 // ----------------------------------------------------------------------------- //
 
 export interface MappedSearchSiteContentsInput {

@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
 
-import {
-  detectSearchType,
-  type DetectSearchResult,
-  type SearchConfig,
-} from 'src/utils/search';
+import { detectSearchType, type DetectSearchResult, type SearchConfig } from 'src/utils/search';
 
 export function useSearchDetector<TApiKey extends string>(
   searchValue: string,

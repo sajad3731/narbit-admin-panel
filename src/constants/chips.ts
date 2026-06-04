@@ -3,10 +3,10 @@ import type {
   FiatDepositStatusType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
-  OTCTradeStatusType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  UserActivationStatusType,
   KYCRequestStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  OTCTradeStatusType,
+  UserActivationStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<

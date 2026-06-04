@@ -4,11 +4,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 
 import TextField from '@mui/material/TextField';
 
-import {
-  transformValue,
-  transformValueOnBlur,
-  transformValueOnChange,
-} from 'src/utils/number';
+import { transformValue, transformValueOnBlur, transformValueOnChange } from 'src/utils/number';
 
 import { ClearAdornment, clearableInputSx } from './clearable-field';
 

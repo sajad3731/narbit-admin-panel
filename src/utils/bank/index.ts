@@ -7,7 +7,8 @@ const onlyDigits = (value: string | null | undefined): string =>
   toEnglishDigits((value ?? '').trim()).replace(/[^0-9]/g, '');
 
 // CARD
-export const normalizeCardNumber = (value: string | null | undefined) => onlyDigits(value).slice(0, 16);
+export const normalizeCardNumber = (value: string | null | undefined) =>
+  onlyDigits(value).slice(0, 16);
 
 export const formatCardNumber = (value: string | null | undefined) => {
   const digits = normalizeCardNumber(value);

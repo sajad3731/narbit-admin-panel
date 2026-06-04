@@ -23,8 +23,7 @@ const _axios = axios.create({
 const tMsg = (key: string, fallback: string): string =>
   i18n.t(key, { ns: 'messages', defaultValue: fallback });
 
-const isEnglish = (): boolean =>
-  (i18n.resolvedLanguage || i18n.language || 'fa').startsWith('en');
+const isEnglish = (): boolean => (i18n.resolvedLanguage || i18n.language || 'fa').startsWith('en');
 
 // ----------------------------------------------------------------------
 // Request interceptor: read the token from keycloak (not localStorage)
