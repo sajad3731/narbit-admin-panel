@@ -2,8 +2,7 @@ import type {
   CoinArticleOutputDTOV1,
   ListCoinArticlesApiV1AdminContentArticlesGetParams,
 } from 'src/api/generated/api';
-
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

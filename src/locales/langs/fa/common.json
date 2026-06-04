@@ -469,7 +469,6 @@
     "articles": "مقالات",
     "faqs": "سوالات متداول",
     "descriptions": "توضیحات ارز",
-    "site": "محتوای سایت",
     "files": "فایل‌های رسانه",
     "memberships": "ارزهای دسته",
     "create-new": "ایجاد جدید",
@@ -540,6 +539,7 @@
       "long-description": "توضیح کامل"
     },
     "site": {
+      "title": "محتوای سایت",
       "content-key": "کلید محتوا",
       "body": "بدنه HTML"
     },

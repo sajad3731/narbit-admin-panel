@@ -113,7 +113,7 @@ const SiteContentPage: FC = () => {
   return (
     <Stack direction="column" rowGap={3} my={3}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Typography variant="h4">{t('content.site')}</Typography>
+        <Typography variant="h4">{t('content.site.title')}</Typography>
       </Stack>
       <Paper>
         <Form methods={methods}>
