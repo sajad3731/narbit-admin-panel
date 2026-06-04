@@ -1,8 +1,5 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type {
-  MappedSearchMarketConfigs,
-  MappedSearchMarketConfigsInput,
-} from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,8 +7,6 @@ import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Paper, Table, TableBody } from '@mui/material';
-
-import { useRouter } from 'src/routes/hooks';
 
 import { useTranslate } from 'src/locales';
 
@@ -26,6 +21,7 @@ import {
 } from 'src/components/table';
 
 import { useSearchAppConfigs } from 'src/domains/configs/app/hooks/useSearchAppConfigs';
+import type { MappedSearchAppConfigsInput } from 'src/domains/configs/app/mappers/search-app-configs.mapper';
 import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { CreateAppConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
@@ -45,7 +41,6 @@ const AppConfigs: FC = () => {
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
-  const { push } = useRouter();
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -55,9 +50,8 @@ const AppConfigs: FC = () => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchMarketConfigsInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchAppConfigsInput, FormValues>({
     control: methods.control,
-    filterFields: ['baseCurrency'],
     table,
   });
 
@@ -98,7 +92,7 @@ const AppConfigs: FC = () => {
               <>
                 {rows.map((row, index) => (
                   <AppConfigsTableRow
-                    key={row.id}
+                    key={row.app_config_uuid}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                   />

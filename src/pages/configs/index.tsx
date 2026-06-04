@@ -37,7 +37,7 @@ const Configs: FC = () => {
     DEPOSIT_WITHDRAW: MarketsConfigs,
     KYC: KycLimitationConfigs,
     TRADES: MarketsConfigs,
-    NETWORK_CRYPTOCURRENCIES: MarketsConfigs,
+    NETWORK_CRYPTOCURRENCIES: AppConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -58,11 +58,7 @@ const Configs: FC = () => {
           <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} disabled />
           <Tab value="KYC" label={t('kyc')} />
           <Tab value="TRADES" label={t('trades')} disabled />
-          <Tab
-            value="NETWORK_CRYPTOCURRENCIES"
-            label={t('network-and-cryptocurrencies')}
-            disabled
-          />
+          <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
         </Tabs>
       </Box>
       <TabContent />

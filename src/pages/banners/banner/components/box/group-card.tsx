@@ -1,14 +1,14 @@
-import { Trash2, SquarePen } from 'lucide-react';
-import { type FC, type ChangeEvent } from 'react';
+import { SquarePen, Trash2 } from 'lucide-react';
+import { type ChangeEvent, type FC } from 'react';
 
 import {
   Chip,
+  FormControlLabel,
+  IconButton,
   Paper,
   Stack,
   Switch,
   Typography,
-  IconButton,
-  FormControlLabel,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -41,7 +41,7 @@ export const GroupCard: FC<GroupCardProps> = ({
   };
 
   return (
-    <Paper sx={{ p: 3 }}>
+    <Paper sx={{ p: 3, maxWidth: 1006, mx: 'auto' }}>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
         alignItems="center"

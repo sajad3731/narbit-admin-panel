@@ -1,13 +1,24 @@
-import { useGetActiveAppConfigApiV1AdminAppConfigsActiveGet } from 'src/api/generated/api';
-import { mapSearchAppConfigs } from '../mappers/search-app-configs.mapper';
+import { useListAppConfigsApiV1AdminAppConfigsGet } from 'src/api/generated/api';
 
-type OriginalQueryOptions = Parameters<typeof useGetActiveAppConfigApiV1AdminAppConfigsActiveGet>;
+import {
+  mapSearchAppConfigs,
+  mapSearchAppConfigsInput,
+  type MappedSearchAppConfigsInput,
+} from '../mappers/search-app-configs.mapper';
 
-export const useSearchAppConfigs = (options?: OriginalQueryOptions[0]) =>
-  useGetActiveAppConfigApiV1AdminAppConfigsActiveGet({
+type OriginalQueryOptions = Parameters<typeof useListAppConfigsApiV1AdminAppConfigsGet>;
+
+export const useSearchAppConfigs = (
+  params?: MappedSearchAppConfigsInput,
+  options?: OriginalQueryOptions[1]
+) =>
+  useListAppConfigsApiV1AdminAppConfigsGet(params ? mapSearchAppConfigsInput(params) : undefined, {
     query: {
-      queryKey: ['app-configs', 'active'],
+      queryKey: ['app-configs', params],
       ...options?.query,
-      select: (data) => mapSearchAppConfigs(data),
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchAppConfigs) ?? [],
+      }),
     },
   });

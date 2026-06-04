@@ -1,7 +1,7 @@
+import type { SxProps, Theme } from '@mui/material/styles';
 import type { FC, MouseEventHandler } from 'react';
-import type { Theme, SxProps } from '@mui/material/styles';
 
-import { Stack, useTheme, Typography } from '@mui/material';
+import { Stack, Typography, useTheme } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -25,10 +25,11 @@ export const ImagePlaceholder: FC<ImagePlaceholderProps> = ({ fileUrl, onClick, 
       justifyContent="center"
       gap={0.5}
       height={127}
+      maxWidth={471}
       borderRadius={1.5}
       sx={{
         cursor: 'pointer',
-        border: '1px dashed',
+        border: fileUrl ? undefined : '1px dashed',
         borderColor: 'action.hover',
         ...sx,
       }}
@@ -39,7 +40,7 @@ export const ImagePlaceholder: FC<ImagePlaceholderProps> = ({ fileUrl, onClick, 
         <img
           src={fileUrl}
           style={{
-            width: '100%',
+            width: 'auto',
             height: '100%',
             borderRadius: 12,
             overflow: 'hidden',

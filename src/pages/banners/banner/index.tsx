@@ -1,4 +1,4 @@
-import { useEffect, type FC } from 'react';
+import { useEffect, useMemo, type FC } from 'react';
 import type { ColorType, DeviceType } from 'src/api/generated/api';
 import type { FormValues } from './schema';
 
@@ -20,9 +20,10 @@ import {
 import { useParams } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 
-import { useListOfElements } from 'src/domains/ui-components/elements/hooks/useListOfElements';
+import { useSearchElements } from 'src/domains/ui-components/elements/hooks/useSearchElements';
 import {
   BANNER_GROUP_POSITIONS,
+  elementsGrouper,
   type MappedSearchUiElements,
 } from 'src/domains/ui-components/elements/mappers/list-of-elements.mapper';
 import { useUiComponent } from 'src/domains/ui-components/hooks/useComponent';
@@ -77,7 +78,7 @@ const Banner: FC = () => {
   const { data: componentData, isFetching: componentLoading } = useUiComponent(id, {
     query: { enabled: !!id },
   });
-  const { data: elementsData, isFetching: elementsLoading } = useListOfElements(id, undefined, {
+  const { data: elementsData, isFetching: elementsLoading } = useSearchElements(id, undefined, {
     query: { enabled: !!id },
   });
 
@@ -87,7 +88,7 @@ const Banner: FC = () => {
 
   const [editor, dispatch] = useBannerEditor();
 
-  const groups = elementsData?.grouped ?? [];
+  const groups = useMemo(() => elementsGrouper(elementsData?.items ?? []), [elementsData?.items]);
 
   // current draft metadata, if any
   const draft = editor.mode === 'draft' || editor.mode === 'creating-element' ? editor.draft : null;

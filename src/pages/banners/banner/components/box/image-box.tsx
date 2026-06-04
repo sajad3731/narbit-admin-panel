@@ -3,7 +3,7 @@ import type { ColorType, DeviceType } from 'src/api/generated/api';
 
 import { SquarePen } from 'lucide-react';
 
-import { Box, Chip, Stack, IconButton, Typography } from '@mui/material';
+import { Box, Chip, IconButton, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -36,6 +36,7 @@ export const ImageBox: FC<ImageBoxProps> = ({
       sx={{
         borderRadius: 2,
         p: 2,
+        maxWidth: 471,
       }}
       bgcolor="background.neutral"
     >

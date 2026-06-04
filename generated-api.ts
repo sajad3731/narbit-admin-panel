@@ -1639,11 +1639,42 @@ export interface KYCRequestsStatsOutputDTOV1 {
   request_status_type_approved: number;
 }
 
+export interface ListAppConfigsOutputDTOV1 {
+  items: AppConfigOutputDTOV1[];
+  total: number;
+}
+
+export interface UIElementOutputDTOV1 {
+  ui_element_uuid: string;
+  ui_component_config_uuid: string;
+  title: string;
+  alt_text?: string | null;
+  file_path?: string | null;
+  link?: string | null;
+  order: number;
+  device_type: DeviceType;
+  color_type: ColorType;
+  is_active: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  readonly file_url: string | null;
+}
+
+export interface ListUIElementsOutputDTOV1 {
+  items: UIElementOutputDTOV1[];
+  total: number;
+}
+
 export interface ListUserAccountsOutputDTOV1 {
   items: AccountOutputDTOV1[];
   total: number;
   readonly total_value_in_usdt: string;
   readonly total_value_in_irr: string;
+  readonly irr_currency_meta: CurrencyMeta | null;
+  readonly usdt_currency_meta: CurrencyMeta | null;
 }
 
 export interface ReferralConfigWithCountOutputDTOV1 {
@@ -2360,8 +2391,6 @@ export interface UIComponentConfigOutputDTOV1 {
 export interface SearchUIComponentConfigsOutputDTOV1 {
   items: UIComponentConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface UserEventOutputDTOV1 {
@@ -2444,25 +2473,6 @@ export interface TriggerSyncOutputDTOV1 {
   ibans_polled: number;
   failures: string[];
   elapsed_ms: number;
-}
-
-export interface UIElementOutputDTOV1 {
-  ui_element_uuid: string;
-  ui_component_config_uuid: string;
-  title: string;
-  alt_text?: string | null;
-  file_path?: string | null;
-  link?: string | null;
-  order: number;
-  device_type: DeviceType;
-  color_type: ColorType;
-  is_active: boolean;
-  is_deleted: boolean;
-  created_at: string;
-  updated_at: string;
-  created_by_admin?: string | null;
-  updated_by_admin?: string | null;
-  readonly file_url: string | null;
 }
 
 export interface UpdateAppConfigRestInputDTOV1 {
@@ -6832,10 +6842,25 @@ export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDep
   detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503Detail;
 };
 
+export type ListAppConfigsApiV1AdminAppConfigsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sort_column?: CommonSortColumnsType;
+sort_order?: SortOrderType;
+include_archived?: boolean;
+};
+
 /**
  * Detailed error information
  */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet401Detail = {
+export type ListAppConfigsApiV1AdminAppConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6846,17 +6871,17 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet401Detail = {
   http_status: number;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 = {
+export type ListAppConfigsApiV1AdminAppConfigsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet401Detail;
+  detail?: ListAppConfigsApiV1AdminAppConfigsGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet404Detail = {
+export type ListAppConfigsApiV1AdminAppConfigsGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6869,14 +6894,14 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet404Detail = {
   resource_type?: string;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 = {
+export type ListAppConfigsApiV1AdminAppConfigsGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet404Detail;
+  detail?: ListAppConfigsApiV1AdminAppConfigsGet404Detail;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet422DetailItem = {
+export type ListAppConfigsApiV1AdminAppConfigsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -6885,16 +6910,16 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet422DetailItem = {
   value?: string;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 = {
+export type ListAppConfigsApiV1AdminAppConfigsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet422DetailItem[];
+  detail?: ListAppConfigsApiV1AdminAppConfigsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet500Detail = {
+export type ListAppConfigsApiV1AdminAppConfigsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6905,17 +6930,17 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet500Detail = {
   http_status: number;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 = {
+export type ListAppConfigsApiV1AdminAppConfigsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet500Detail;
+  detail?: ListAppConfigsApiV1AdminAppConfigsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet503Detail = {
+export type ListAppConfigsApiV1AdminAppConfigsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6926,11 +6951,89 @@ export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet503Detail = {
   http_status: number;
 };
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGet503 = {
+export type ListAppConfigsApiV1AdminAppConfigsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: GetActiveAppConfigApiV1AdminAppConfigsActiveGet503Detail;
+  detail?: ListAppConfigsApiV1AdminAppConfigsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateAppConfigApiV1AdminAppConfigsPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateAppConfigApiV1AdminAppConfigsPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateAppConfigApiV1AdminAppConfigsPost401Detail;
+};
+
+export type CreateAppConfigApiV1AdminAppConfigsPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CreateAppConfigApiV1AdminAppConfigsPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CreateAppConfigApiV1AdminAppConfigsPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateAppConfigApiV1AdminAppConfigsPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateAppConfigApiV1AdminAppConfigsPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateAppConfigApiV1AdminAppConfigsPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CreateAppConfigApiV1AdminAppConfigsPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CreateAppConfigApiV1AdminAppConfigsPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CreateAppConfigApiV1AdminAppConfigsPost503Detail;
 };
 
 /**
@@ -7133,84 +7236,6 @@ export type UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503 = {
   error?: string;
   /** Detailed error information */
   detail?: UpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppConfigApiV1AdminAppConfigsPost401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost401Detail;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppConfigApiV1AdminAppConfigsPost500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CreateAppConfigApiV1AdminAppConfigsPost503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CreateAppConfigApiV1AdminAppConfigsPost503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CreateAppConfigApiV1AdminAppConfigsPost503Detail;
 };
 
 export type SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams = {
@@ -7640,7 +7665,18 @@ export type ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfig
   detail?: ToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch503Detail;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sort_column?: CommonSortColumnsType;
+sort_order?: SortOrderType;
 include_deleted?: boolean;
 device_type?: DeviceType | null;
 color_type?: ColorType | null;
@@ -7649,7 +7685,7 @@ color_type?: ColorType | null;
 /**
  * Detailed error information
  */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -7660,14 +7696,14 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
   http_status: number;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail;
+  detail?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401Detail;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422DetailItem = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -7676,16 +7712,16 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
   value?: string;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422DetailItem[];
+  detail?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500Detail = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -7696,17 +7732,17 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
   http_status: number;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500Detail;
+  detail?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503Detail = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -7717,11 +7753,11 @@ export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEleme
   http_status: number;
 };
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503 = {
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503Detail;
+  detail?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503Detail;
 };
 
 /**
@@ -26921,16 +26957,17 @@ export const useRefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifie
     }
 
 /**
- * @summary Get Active App Config
+ * @summary List App Configs
  */
-export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
-
+export const listAppConfigsApiV1AdminAppConfigsGet = (
+    params?: ListAppConfigsApiV1AdminAppConfigsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`, method: 'GET', signal
+      return axiosInstance<ListAppConfigsOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -26938,69 +26975,69 @@ export const getActiveAppConfigApiV1AdminAppConfigsActiveGet = (
 
 
 
-export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey = () => {
+export const getListAppConfigsApiV1AdminAppConfigsGetQueryKey = (params?: ListAppConfigsApiV1AdminAppConfigsGetParams,) => {
     return [
-    `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs/active`
+    `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryOptions = <TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
+export const getListAppConfigsApiV1AdminAppConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListAppConfigsApiV1AdminAppConfigsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>> = ({ signal }) => getActiveAppConfigApiV1AdminAppConfigsActiveGet(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>> = ({ signal }) => listAppConfigsApiV1AdminAppConfigsGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>>
-export type GetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503
+export type ListAppConfigsApiV1AdminAppConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>>
+export type ListAppConfigsApiV1AdminAppConfigsGetQueryError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503
 
 
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>> & Pick<
+export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
+ params: undefined |  ListAppConfigsApiV1AdminAppConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>,
+          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>
+          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>> & Pick<
+export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>,
+          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>
+          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
+export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get Active App Config
+ * @summary List App Configs
  */
 
-export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError = GetActiveAppConfigApiV1AdminAppConfigsActiveGet401 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet404 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet422 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet500 | GetActiveAppConfigApiV1AdminAppConfigsActiveGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveAppConfigApiV1AdminAppConfigsActiveGet>>, TError, TData>>, }
+export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetActiveAppConfigApiV1AdminAppConfigsActiveGetQueryOptions(options)
+  const queryOptions = getListAppConfigsApiV1AdminAppConfigsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -27012,6 +27049,70 @@ export function useGetActiveAppConfigApiV1AdminAppConfigsActiveGet<TData = Await
 
 
 
+
+/**
+ * @summary Create App Config
+ */
+export const createAppConfigApiV1AdminAppConfigsPost = (
+    createAppConfigRestInputDTOV1: CreateAppConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AppConfigOutputDTOV1>(
+      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAppConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+export const getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['createAppConfigApiV1AdminAppConfigsPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, {data: CreateAppConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAppConfigApiV1AdminAppConfigsPost(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAppConfigApiV1AdminAppConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>>
+    export type CreateAppConfigApiV1AdminAppConfigsPostMutationBody = CreateAppConfigRestInputDTOV1
+    export type CreateAppConfigApiV1AdminAppConfigsPostMutationError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503
+
+    /**
+ * @summary Create App Config
+ */
+export const useCreateAppConfigApiV1AdminAppConfigsPost = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>,
+        TError,
+        {data: CreateAppConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Get App Config
@@ -27169,70 +27270,6 @@ export const useUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = <TError = 
         TContext
       > => {
       return useMutation(getUpdateAppConfigApiV1AdminAppConfigsAppConfigUuidPutMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Create App Config
- */
-export const createAppConfigApiV1AdminAppConfigsPost = (
-    createAppConfigRestInputDTOV1: CreateAppConfigRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createAppConfigRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-export const getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext> => {
-
-const mutationKey = ['createAppConfigApiV1AdminAppConfigsPost'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, {data: CreateAppConfigRestInputDTOV1}> = (props) => {
-          const {data} = props ?? {};
-
-          return  createAppConfigApiV1AdminAppConfigsPost(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateAppConfigApiV1AdminAppConfigsPostMutationResult = NonNullable<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>>
-    export type CreateAppConfigApiV1AdminAppConfigsPostMutationBody = CreateAppConfigRestInputDTOV1
-    export type CreateAppConfigApiV1AdminAppConfigsPostMutationError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503
-
-    /**
- * @summary Create App Config
- */
-export const useCreateAppConfigApiV1AdminAppConfigsPost = <TError = CreateAppConfigApiV1AdminAppConfigsPost401 | CreateAppConfigApiV1AdminAppConfigsPost422 | CreateAppConfigApiV1AdminAppConfigsPost500 | CreateAppConfigApiV1AdminAppConfigsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createAppConfigApiV1AdminAppConfigsPost>>,
-        TError,
-        {data: CreateAppConfigRestInputDTOV1},
-        TContext
-      > => {
-      return useMutation(getCreateAppConfigApiV1AdminAppConfigsPostMutationOptions(options), queryClient);
     }
 
 /**
@@ -27617,16 +27654,16 @@ export const useToggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
     }
 
 /**
- * @summary List Ui Elements
+ * @summary Search Ui Elements
  */
-export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet = (
+export const searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet = (
     uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<UIElementOutputDTOV1[]>(
+      return axiosInstance<ListUIElementsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
         params, signal
     },
@@ -27636,75 +27673,75 @@ export const listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElem
 
 
 
-export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey = (uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,) => {
+export const getSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey = (uiComponentConfigUuid: string,
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
+export const getSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(uiComponentConfigUuid: string,
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey(uiComponentConfigUuid,params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey(uiComponentConfigUuid,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>> = ({ signal }) => listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet(uiComponentConfigUuid,params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>> = ({ signal }) => searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet(uiComponentConfigUuid,params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: uiComponentConfigUuid !== null && uiComponentConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>>
-export type ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>>
+export type SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503
 
 
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
-    params: undefined |  ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
+    params: undefined |  SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>,
+          Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>
+          Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>,
+          Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>
+          Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Ui Elements
+ * @summary Search Ui Elements
  */
 
-export function useListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
+export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet<TData = Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError = SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet401 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet422 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet500 | SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet503>(
  uiComponentConfigUuid: string,
-    params?: ListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
+    params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions(uiComponentConfigUuid,params,options)
+  const queryOptions = getSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryOptions(uiComponentConfigUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
