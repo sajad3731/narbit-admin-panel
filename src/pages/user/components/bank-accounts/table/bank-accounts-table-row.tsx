@@ -1,8 +1,8 @@
 import type { FC } from 'react';
-import type { KeycloakUserType } from 'src/types/keycloak.types';
 import type { MappedSearchBankAccounts } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
+import type { KeycloakUserType } from 'src/types/keycloak.types';
 
-import { TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -43,47 +43,17 @@ export const BankAccountsTableRow: FC<BankAccountsTableRowProps> = ({
 
       {/* sheba-number */}
       <TableCell align="left">
-        <CopyableText text={row.sheba}>
-          <Typography
-            variant="body2"
-            noWrap
-            maxWidth={177}
-            textOverflow="ellipsis"
-            sx={{ direction: 'ltr' }}
-          >
-            {row.sheba}
-          </Typography>
-        </CopyableText>
+        <CopyableText text={row.sheba} tooltip={false} />
       </TableCell>
 
       {/* card-number */}
       <TableCell align="left">
-        <CopyableText text={row.cardNumber}>
-          <Typography
-            variant="body2"
-            noWrap
-            maxWidth={177}
-            textOverflow="ellipsis"
-            sx={{ direction: 'ltr' }}
-          >
-            {row.cardNumber}
-          </Typography>
-        </CopyableText>
+        <CopyableText text={row.cardNumber} tooltip={false} />
       </TableCell>
 
       {/* account-number */}
       <TableCell align="left">
-        <CopyableText text={row.accountNumber}>
-          <Typography
-            variant="body2"
-            noWrap
-            maxWidth={177}
-            textOverflow="ellipsis"
-            sx={{ direction: 'ltr' }}
-          >
-            {row.accountNumber}
-          </Typography>
-        </CopyableText>
+        <CopyableText text={row.accountNumber} tooltip={false} />
       </TableCell>
 
       {/* maker */}

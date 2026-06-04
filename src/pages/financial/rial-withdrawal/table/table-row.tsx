@@ -1,18 +1,18 @@
 import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Tooltip, TableRow, TableCell, Typography, Button, Stack } from '@mui/material';
+import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
-import { fullNameCreator } from 'src/utils/format-name';
 
-import { useTranslate } from 'src/locales';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from 'src/locales';
 
-import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from 'src/components/copyable-text';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
-import { CopyableText } from 'src/components/copyable-text';
+import { TChip } from 'src/components/translated-chip';
+import { UsernameLink } from 'src/components/username-link';
 
 // ----------------------------------------------------------------------
 
@@ -54,18 +54,18 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
   };
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow hover>
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
       {/* name */}
       <TableCell align="left">
-        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
-          <Typography variant="body2" noWrap maxWidth={70}>
-            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-          </Typography>
-        </Tooltip>
+        <UsernameLink
+          firstName={row.user.first_name}
+          lastName={row.user.last_name}
+          id={row.user.user_uuid}
+        />
       </TableCell>
       {/* bank */}
       <TableCell align="left">
@@ -89,31 +89,11 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        {row.bankTransactionId ? (
-          <Tooltip title={row.bankTransactionId}>
-            <CopyableText text={row.bankTransactionId}>
-              <Typography variant="body2" noWrap maxWidth={60}>
-                {row.bankTransactionId}
-              </Typography>
-            </CopyableText>
-          </Tooltip>
-        ) : (
-          '-'
-        )}
+        <CopyableText text={row.bankTransactionId} />
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        {row.userBankAccount.sheba_number ? (
-          <Tooltip title={row.userBankAccount.sheba_number}>
-            <CopyableText text={row.userBankAccount.sheba_number}>
-              <Typography variant="body2" noWrap maxWidth={60}>
-                {row.userBankAccount.sheba_number}
-              </Typography>
-            </CopyableText>
-          </Tooltip>
-        ) : (
-          '-'
-        )}
+        <CopyableText text={row.userBankAccount.sheba_number} />
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">

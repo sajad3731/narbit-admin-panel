@@ -77,17 +77,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        {row.userBankAccount.sheba_number ? (
-          <Tooltip title={row.userBankAccount.sheba_number}>
-            <CopyableText text={row.userBankAccount.sheba_number}>
-              <Typography variant="body2" noWrap maxWidth={60}>
-                {row.userBankAccount.sheba_number}
-              </Typography>
-            </CopyableText>
-          </Tooltip>
-        ) : (
-          '-'
-        )}
+        <CopyableText text={row.userBankAccount.sheba_number} />
       </TableCell>
       {/* status */}
       <TableCell align="left">
@@ -107,17 +97,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        {row.bankTransactionId ? (
-          <Tooltip title={row.bankTransactionId}>
-            <CopyableText text={row.bankTransactionId}>
-              <Typography variant="body2" noWrap maxWidth={60}>
-                {row.bankTransactionId}
-              </Typography>
-            </CopyableText>
-          </Tooltip>
-        ) : (
-          '-'
-        )}
+        <CopyableText text={row.bankTransactionId} />
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
