@@ -42,7 +42,9 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       </TableCell>
       {/* Required Description */}
       <TableCell align="left">
-        <Typography variant="body2">{row.force_update_message}</Typography>
+        <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+          {row.force_update_message}
+        </Typography>
       </TableCell>
       {/* Optional Version */}
       <TableCell align="center">
@@ -50,7 +52,9 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       </TableCell>
       {/* Optional Description */}
       <TableCell align="center">
-        <Typography variant="body2">{row.optional_update_message}</Typography>
+        <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+          {row.optional_update_message}
+        </Typography>
       </TableCell>
       {/* Web Version */}
       <TableCell align="center">

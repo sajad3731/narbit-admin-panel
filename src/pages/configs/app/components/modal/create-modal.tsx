@@ -22,7 +22,6 @@ import { Field, Form } from 'src/components/hook-form';
 import { LoadingSection } from 'src/components/loading-section';
 import { useAppConfigs } from 'src/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from 'src/domains/configs/app/hooks/useCreateAppConfigs';
-import { useUpdateAppConfigs } from 'src/domains/configs/app/hooks/useUpdateAppConfigs';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreateAppConfigModalProps extends DialogProps {
@@ -46,21 +45,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
   };
 
   const onSubmit = (values: FormValues) => {
-    if (id) {
-      updateAppConfigs({ id, ...values });
-    } else {
-      createAppConfigs(values);
-    }
+    createAppConfigs(values);
   };
 
   // =============== API CALLS =============== //
   const { data: appConfigs, isFetching: appConfigsLoading } = useAppConfigs(id);
   const { mutateAsync: createAppConfigs, isPending: createAppConfigsLoading } =
     useCreateAppConfigs(closeFormHandler);
-  const { mutateAsync: updateAppConfigs, isPending: updateAppConfigsLoading } =
-    useUpdateAppConfigs();
-
-  const submittingLoading = createAppConfigsLoading || updateAppConfigsLoading;
 
   // =============== FILL FORM WITH EXISTED DATA =============== //
   useEffect(() => {
@@ -117,7 +108,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
               variant="contained"
               type="submit"
               disabled={appConfigsLoading}
-              loading={submittingLoading}
+              loading={createAppConfigsLoading}
             >
               {t('confirm')}
             </Button>
