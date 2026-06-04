@@ -1,0 +1,127 @@
+import { type FC } from 'react';
+
+import { Grid, Paper, InputAdornment } from '@mui/material';
+
+import { useTranslate } from 'src/locales';
+
+import { Field } from 'src/components/hook-form';
+import type { CurrencyType } from 'generated-api';
+
+export interface MarketInformationFormProps {
+  isEditMode: boolean;
+  quoteCurrency: CurrencyType;
+}
+
+export const MarketInformationForm: FC<MarketInformationFormProps> = ({
+  isEditMode,
+  quoteCurrency,
+}) => {
+  const { t } = useTranslate();
+
+  const currencyName: Partial<Record<CurrencyType, string>> = {
+    IRR: t('toman'),
+    USDC: t('usdc'),
+    USDT: t('usdt'),
+  };
+
+  return (
+    <Paper sx={{ p: 3 }}>
+      <Grid container columnSpacing={2} rowSpacing={3}>
+        {/* ================ STRATEGY ================ */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text name="strategy" label={t('strategy')} disabled />
+        </Grid>
+        {/* ================ SPREAD RATE ================ */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text
+            type="number"
+            name="spreadRate"
+            label={t('spread')}
+            disabled={!isEditMode}
+            slotProps={{
+              input: {
+                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+              },
+            }}
+          />
+        </Grid>
+        {/* ================ MIN ORDER VALUE ================ */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text
+            type="number"
+            name="minOrderValue"
+            label={t('minimum-order-value-', {
+              currency: currencyName[quoteCurrency],
+            })}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ MAX ORDER VALUE ================ */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text
+            type="number"
+            name="maxOrderValue"
+            label={t('maximum-order-value-', {
+              currency: currencyName[quoteCurrency],
+            })}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ BASE AMOUNT TICK SIZE ================ */}
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="baseAmountTickSize"
+            label={t('tick-size-base')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ QUOTE AMOUNT TICK SIZE ================ */}
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="quoteAmountTickSize"
+            label={t('tick-size-quot')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ PRICE TICK SIZE ================ */}
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="priceTickSize"
+            label={t('tick-size-price')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ MAX ORDER ATTEMPT COUNT ================ */}
+        <Grid size={{ xs: 12 }}>
+          <Field.Text
+            type="number"
+            name="maxOrderAttemptCount"
+            label={t('number-of-retries')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ DISPLAY POSITION ================ */}
+        <Grid size={{ xs: 12 }}>
+          <Field.Text
+            type="number"
+            name="displayPosition"
+            label={t('display-position')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        {/* ================ PRICE VALIDITY ================ */}
+        <Grid size={{ xs: 12 }}>
+          <Field.Text
+            type="number"
+            name="priceValidity"
+            label={t('price-validity-time-seconds')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+      </Grid>
+    </Paper>
+  );
+};

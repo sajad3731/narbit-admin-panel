@@ -3,8 +3,9 @@ import type { FC } from 'react';
 import type { OTCMarketStatusType } from 'src/api/generated/api';
 import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { Box, Chip, Stack, TableCell, TableRow, Typography } from '@mui/material';
+import { Chip, TableCell, TableRow, Typography } from '@mui/material';
 
+import { ShowWithLogo } from 'src/components/show-with-logo';
 import { useTranslate } from 'src/locales';
 
 // ----------------------------------------------------------------------
@@ -50,15 +51,10 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
       </TableCell>
       {/* base currency */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }} borderRadius="50%">
-            <img
-              src={row.baseCurrencyData?.logo_url}
-              style={{ width: '100%', height: '100%', borderRadius: '50%' }}
-            />
-          </Box>
-          <Typography variant="body2">{row.baseCurrencyData?.persian_name}</Typography>
-        </Stack>
+        <ShowWithLogo
+          name={row.baseCurrencyData?.persian_name}
+          url={row.baseCurrencyData?.logo_url}
+        />
       </TableCell>
       {/* quote market */}
       <TableCell align="left">

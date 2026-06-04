@@ -2,17 +2,18 @@ import type { TabsOwnProps } from '@mui/material';
 
 import { type FC, useState } from 'react';
 
-import { Box, Tab, Tabs, Stack, useTheme, Typography, useMediaQuery } from '@mui/material';
+import { Box, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import MarketsConfigs from './markets';
+import AppConfigs from './app';
 import KycLimitationConfigs from './kyc';
+import MarketsConfigs from './markets';
 
 // ------------------------------------------------------------ //
 
 type TABS_TYPE =
-  | 'GENERAL'
+  | 'APP'
   | 'MARKETS'
   | 'DEPOSIT_WITHDRAW'
   | 'KYC'
@@ -31,7 +32,7 @@ const Configs: FC = () => {
   const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
 
   const tabs: Record<TABS_TYPE, FC> = {
-    GENERAL: MarketsConfigs,
+    APP: AppConfigs,
     MARKETS: MarketsConfigs,
     DEPOSIT_WITHDRAW: MarketsConfigs,
     KYC: KycLimitationConfigs,
@@ -52,7 +53,7 @@ const Configs: FC = () => {
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="GENERAL" label={t('general')} disabled />
+          <Tab value="APP" label={t('app')} />
           <Tab value="MARKETS" label={t('markets')} />
           <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} disabled />
           <Tab value="KYC" label={t('kyc')} />

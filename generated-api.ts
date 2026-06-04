@@ -1065,8 +1065,14 @@ export const EventType = {
   INACTIVATE: 'INACTIVATE',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  KYC_LEVEL_DOWNGRADED: 'KYC_LEVEL_DOWNGRADED',
   CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
   CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+  ENABLE_TWO_FACTOR: 'ENABLE_TWO_FACTOR',
+  DISABLE_TWO_FACTOR: 'DISABLE_TWO_FACTOR',
+  INQUIRY_BANK_INFO: 'INQUIRY_BANK_INFO',
+  INQUIRY_IDENTITY_INFO: 'INQUIRY_IDENTITY_INFO',
+  INQUIRY_POSTAL_CODE_INFO: 'INQUIRY_POSTAL_CODE_INFO',
 } as const;
 
 export interface FeatureDTO {
@@ -2345,8 +2351,6 @@ export interface UIComponentConfigOutputDTOV1 {
   ui_component_type: UIComponentType;
   priority: number;
   is_active: boolean;
-  is_archived: boolean;
-  origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -7221,7 +7225,6 @@ page?: number;
 page_size?: number;
 ui_component_type?: UIComponentType | null;
 is_active?: boolean | null;
-include_archived?: boolean;
 };
 
 /**
