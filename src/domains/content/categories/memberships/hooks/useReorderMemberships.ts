@@ -1,5 +1,5 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { CoinCategoryMembershipListOutputDTOV1 } from 'src/api/generated/api';
+import type { SearchCoinCategoryMembershipOutputDTOV1 } from 'src/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -8,18 +8,18 @@ import { reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
 import {
   mapReorderMembershipsInput,
   type MappedReorderMembershipsInput,
-} from '../mappers/membership.mapper';
+} from '../mappers/search-membership.mapper';
 
 type ReorderVars = { categoryId: string } & MappedReorderMembershipsInput;
 
 type UseReorderMembershipsOptions = Omit<
-  UseMutationOptions<CoinCategoryMembershipListOutputDTOV1, any, ReorderVars, unknown>,
+  UseMutationOptions<SearchCoinCategoryMembershipOutputDTOV1, any, ReorderVars, unknown>,
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
 export const useReorderMemberships = (
   onSuccess?: (
-    data: CoinCategoryMembershipListOutputDTOV1,
+    data: SearchCoinCategoryMembershipOutputDTOV1,
     variables: ReorderVars,
     context: unknown
   ) => void,
@@ -28,7 +28,7 @@ export const useReorderMemberships = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation<CoinCategoryMembershipListOutputDTOV1, any, ReorderVars, unknown>({
+  return useMutation<SearchCoinCategoryMembershipOutputDTOV1, any, ReorderVars, unknown>({
     mutationKey: [
       'reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch',
     ],

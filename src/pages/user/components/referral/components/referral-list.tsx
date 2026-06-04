@@ -2,10 +2,10 @@ import type { FC } from 'react';
 
 import { Users } from 'lucide-react';
 
-import { Chip, Paper, Stack, Divider, useTheme, Typography, CircularProgress } from '@mui/material';
+import { Chip, CircularProgress, Divider, Paper, Stack, Typography, useTheme } from '@mui/material';
 
+import { useSearchUserReferralConfigs } from 'src/domains/referral/hooks/useSearchUserReferralConfigs';
 import { useTranslate } from 'src/locales';
-import { useUserReferralConfigs } from 'src/domains/referral/hooks/useUserReferralConfigs';
 
 const verticalItem = (title?: string | null, text?: string | null, badge?: any) => (
   <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={0.5}>
@@ -36,7 +36,7 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
 
   const theme = useTheme();
 
-  const { data, isPending } = useUserReferralConfigs(
+  const { data, isPending } = useSearchUserReferralConfigs(
     userId,
     {
       page: 1,

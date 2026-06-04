@@ -10,7 +10,7 @@ import {
 import {
   mapCreateMembershipInput,
   type MappedCreateMembershipInput,
-} from '../mappers/membership.mapper';
+} from '../mappers/search-membership.mapper';
 
 type CreateVars = { categoryId: string } & MappedCreateMembershipInput;
 

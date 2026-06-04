@@ -1,6 +1,6 @@
 import type {
   CoinDescriptionOutputDTOV1,
-  ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+  SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
 } from 'src/api/generated/api';
 
 import { tablePageCorrection } from 'src/utils/table';
@@ -18,7 +18,7 @@ export interface MappedSearchDescriptionsInput {
 
 export const mapSearchDescriptionsInput = (
   input: MappedSearchDescriptionsInput
-): ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams => ({
+): SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   q: input.search ?? undefined,

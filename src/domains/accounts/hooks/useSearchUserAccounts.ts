@@ -1,13 +1,13 @@
-import type { MappedUserAccountsInput } from '../mappers/user-accounts.mapper';
+import type { MappedUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 
 import { formatWithPrecision, rialToToman } from 'src/utils/number';
 
-import { useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
+import { useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
 
-import { mapUserAccounts, mapUserAccountsInput } from '../mappers/user-accounts.mapper';
+import { mapUserAccounts, mapUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 
 type OriginalQueryOptions = Parameters<
-  typeof useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet
+  typeof useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet
 >;
 
 export const useUserAccounts = (
@@ -15,7 +15,7 @@ export const useUserAccounts = (
   params?: MappedUserAccountsInput,
   options?: OriginalQueryOptions[2]
 ) =>
-  useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(
+  useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(
     id || '',
     params ? mapUserAccountsInput(params) : undefined,
     {

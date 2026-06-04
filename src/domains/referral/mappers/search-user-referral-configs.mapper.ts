@@ -2,7 +2,7 @@ import type { ReferralConfigWithCountOutputDTOV1 } from 'src/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedUserReferralConfigs {
+export interface MappedSearchUserReferralConfigs {
   id: string;
   code: string;
   percent: string;
@@ -13,9 +13,9 @@ export interface MappedUserReferralConfigs {
   date: string;
 }
 
-export const mapUserReferralConfigs = (
+export const mapSearchUserReferralConfigs = (
   config: ReferralConfigWithCountOutputDTOV1
-): MappedUserReferralConfigs => ({
+): MappedSearchUserReferralConfigs => ({
   id: config.refer_bonus_config_uuid,
   code: config.refer_code,
   percent: config.referer_bonus_percent,

@@ -1,4 +1,4 @@
-import { useListCoinArticlesApiV1AdminContentArticlesGet } from 'src/api/generated/api';
+import { useSearchCoinArticlesApiV1AdminContentArticlesGet } from 'src/api/generated/api';
 
 import {
   mapCoinArticle,
@@ -6,13 +6,13 @@ import {
   type MappedSearchArticlesInput,
 } from '../mappers/search-articles.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useListCoinArticlesApiV1AdminContentArticlesGet>;
+type OriginalQueryOptions = Parameters<typeof useSearchCoinArticlesApiV1AdminContentArticlesGet>;
 
 export const useSearchArticles = (
   params?: MappedSearchArticlesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useListCoinArticlesApiV1AdminContentArticlesGet(
+  useSearchCoinArticlesApiV1AdminContentArticlesGet(
     params ? mapSearchArticlesInput(params) : undefined,
     {
       query: {

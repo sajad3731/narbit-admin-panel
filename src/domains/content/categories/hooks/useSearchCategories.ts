@@ -1,4 +1,4 @@
-import { useListCoinCategoriesApiV1AdminContentCategoriesGet } from 'src/api/generated/api';
+import { useSearchCoinCategoriesApiV1AdminContentCategoriesGet } from 'src/api/generated/api';
 
 import {
   mapCoinCategory,
@@ -6,13 +6,15 @@ import {
   type MappedSearchCategoriesInput,
 } from '../mappers/search-categories.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useListCoinCategoriesApiV1AdminContentCategoriesGet>;
+type OriginalQueryOptions = Parameters<
+  typeof useSearchCoinCategoriesApiV1AdminContentCategoriesGet
+>;
 
 export const useSearchCategories = (
   params?: MappedSearchCategoriesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useListCoinCategoriesApiV1AdminContentCategoriesGet(
+  useSearchCoinCategoriesApiV1AdminContentCategoriesGet(
     params ? mapSearchCategoriesInput(params) : undefined,
     {
       query: {

@@ -1,55 +1,55 @@
-import type { FC } from 'react';
 import type { DragEndEvent } from '@dnd-kit/core';
-import type { MappedCategoryMembership } from 'src/domains/content/categories/memberships/mappers/membership.mapper';
+import type { FC } from 'react';
+import type { MappedCategoryMembership } from 'src/domains/content/categories/memberships/mappers/search-membership.mapper';
 
-import { toast } from 'sonner';
-import { CSS } from '@dnd-kit/utilities';
-import { useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
-import { Trash2, RotateCcw, CirclePlus, GripVertical } from 'lucide-react';
 import {
   arrayMove,
-  useSortable,
   SortableContext,
+  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import {
-  useSensor,
-  DndContext,
-  useSensors,
-  closestCenter,
-  PointerSensor,
-  KeyboardSensor,
-} from '@dnd-kit/core';
+import { CSS } from '@dnd-kit/utilities';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CirclePlus, GripVertical, RotateCcw, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import {
   Box,
+  Button,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  MenuItem,
   Paper,
   Stack,
-  Button,
-  Dialog,
-  IconButton,
   Typography,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useListMemberships } from 'src/domains/content/categories/memberships/hooks/useListMemberships';
 import { useCreateMembership } from 'src/domains/content/categories/memberships/hooks/useCreateMembership';
 import { useDeleteMembership } from 'src/domains/content/categories/memberships/hooks/useDeleteMembership';
-import { useRestoreMembership } from 'src/domains/content/categories/memberships/hooks/useRestoreMembership';
 import { useReorderMemberships } from 'src/domains/content/categories/memberships/hooks/useReorderMemberships';
+import { useRestoreMembership } from 'src/domains/content/categories/memberships/hooks/useRestoreMembership';
+import { useSearchMemberships } from 'src/domains/content/categories/memberships/hooks/useSearchMemberships';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
-import { ConfirmModal } from './modal/confirm-modal';
 import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
+import { ConfirmModal } from './modal/confirm-modal';
 
 // ----------------------------------------------------------------------
 
@@ -217,7 +217,7 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
   const [localList, setLocalList] = useState<MappedCategoryMembership[]>([]);
   const [dirty, setDirty] = useState(false);
 
-  const { data: memberships } = useListMemberships(categoryId);
+  const { data: memberships } = useSearchMemberships(categoryId);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
 
   useEffect(() => {

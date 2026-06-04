@@ -2,15 +2,15 @@ import type { FC } from 'react';
 
 import { CircleUser } from 'lucide-react';
 
+import { CircularProgress, Divider, Grid, Paper, Stack, Typography } from '@mui/material';
 import { blue } from '@mui/material/colors';
-import { Grid, Paper, Stack, Divider, Typography, CircularProgress } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
+import { useUserReferrals } from 'src/domains/referral/hooks/useSearchUserReferrals';
 import { useTranslate } from 'src/locales';
-import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';
 
-import { useTable, TablePaginationCustom } from 'src/components/table';
+import { TablePaginationCustom, useTable } from 'src/components/table';
 
 interface InviteItemProps {
   userId?: string;

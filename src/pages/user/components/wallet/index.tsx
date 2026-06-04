@@ -2,7 +2,7 @@ import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedUserAccounts,
   MappedUserAccountsInput,
-} from 'src/domains/accounts/mappers/user-accounts.mapper';
+} from 'src/domains/accounts/mappers/search-user-accounts.mapper';
 
 import { useMemo, type FC } from 'react';
 
@@ -11,16 +11,16 @@ import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 import { fThousandSeparator } from 'src/utils/number';
 import { cleanEmptyParams } from 'src/utils/params';
 
+import { useUserAccounts } from 'src/domains/accounts/hooks/useSearchUserAccounts';
 import { useTranslate } from 'src/locales';
-import { useUserAccounts } from 'src/domains/accounts/hooks/useUserAccounts';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
 import { WalletTableRow } from './wallet-table-row';

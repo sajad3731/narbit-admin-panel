@@ -514,10 +514,6 @@ export interface CoinCategoryMembershipOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
-export interface CoinCategoryMembershipListOutputDTOV1 {
-  items: CoinCategoryMembershipOutputDTOV1[];
-}
-
 export interface CoinCategoryOutputDTOV1 {
   coin_category_uuid: string;
   slug: string;
@@ -1639,74 +1635,6 @@ export interface KYCRequestsStatsOutputDTOV1 {
   request_status_type_approved: number;
 }
 
-export interface ListAppConfigsOutputDTOV1 {
-  items: AppConfigOutputDTOV1[];
-  total: number;
-}
-
-export interface UIElementOutputDTOV1 {
-  ui_element_uuid: string;
-  ui_component_config_uuid: string;
-  title: string;
-  alt_text?: string | null;
-  file_path?: string | null;
-  link?: string | null;
-  order: number;
-  device_type: DeviceType;
-  color_type: ColorType;
-  is_active: boolean;
-  is_deleted: boolean;
-  created_at: string;
-  updated_at: string;
-  created_by_admin?: string | null;
-  updated_by_admin?: string | null;
-  readonly file_url: string | null;
-}
-
-export interface ListUIElementsOutputDTOV1 {
-  items: UIElementOutputDTOV1[];
-  total: number;
-}
-
-export interface ListUserAccountsOutputDTOV1 {
-  items: AccountOutputDTOV1[];
-  total: number;
-  readonly total_value_in_usdt: string;
-  readonly total_value_in_irr: string;
-  readonly irr_currency_meta: CurrencyMeta | null;
-  readonly usdt_currency_meta: CurrencyMeta | null;
-}
-
-export interface ReferralConfigWithCountOutputDTOV1 {
-  refer_bonus_config_uuid: string;
-  refer_code: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
-  referer_bonus_percent: string;
-  maximum_referral_fee: number;
-  is_default: boolean;
-  is_active: boolean | null;
-  referral_count: number;
-  created_at: string;
-}
-
-export interface ListUserReferralConfigsOutputDTOV1 {
-  items: ReferralConfigWithCountOutputDTOV1[];
-  total: number;
-}
-
-export interface UserReferralItemOutputDTOV1 {
-  user_referral_uuid: string;
-  referee_uuid: string;
-  referee_phone_number: string;
-  refer_code: string;
-  referred_at: string;
-}
-
-export interface ListUserReferralsOutputDTOV1 {
-  items: UserReferralItemOutputDTOV1[];
-  total: number;
-}
-
 export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
   executed_price: number | string;
@@ -2087,6 +2015,18 @@ export interface RecordInventoryMovementRestInputDTOV1 {
   notes?: string | null;
 }
 
+export interface ReferralConfigWithCountOutputDTOV1 {
+  refer_bonus_config_uuid: string;
+  refer_code: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  referer_bonus_percent: string;
+  maximum_referral_fee: number;
+  is_default: boolean;
+  is_active: boolean | null;
+  referral_count: number;
+  created_at: string;
+}
+
 /**
  * Amount=None means full refund; otherwise partial.
  */
@@ -2150,6 +2090,11 @@ export interface SMSConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface SearchAppConfigsOutputDTOV1 {
+  items: AppConfigOutputDTOV1[];
+  total: number;
+}
+
 export interface SearchBankAccountsOutputDTOV1 {
   items: BankAccountOutputDTOV1[];
   total: number;
@@ -2167,6 +2112,10 @@ export interface SearchCoinCategoriesOutputDTOV1 {
   total: number;
   page: number;
   page_size: number;
+}
+
+export interface SearchCoinCategoryMembershipOutputDTOV1 {
+  items: CoinCategoryMembershipOutputDTOV1[];
 }
 
 export interface SearchCoinDescriptionsOutputDTOV1 {
@@ -2353,6 +2302,19 @@ export interface SearchPaymentServiceConfigsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchPlatformAccountsOutputDTOV1 {
+  items: AccountOutputDTOV1[];
+  total: number;
+}
+
+export type SearchPlatformAccountsSortColumnsType = typeof SearchPlatformAccountsSortColumnsType[keyof typeof SearchPlatformAccountsSortColumnsType];
+
+
+export const SearchPlatformAccountsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
 export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
   items: PlatformBankAccountConfigOutputDTOV1[];
   total: number;
@@ -2393,6 +2355,39 @@ export interface SearchUIComponentConfigsOutputDTOV1 {
   total: number;
 }
 
+export interface UIElementOutputDTOV1 {
+  ui_element_uuid: string;
+  ui_component_config_uuid: string;
+  title: string;
+  alt_text?: string | null;
+  file_path?: string | null;
+  link?: string | null;
+  order: number;
+  device_type: DeviceType;
+  color_type: ColorType;
+  is_active: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  readonly file_url: string | null;
+}
+
+export interface SearchUIElementsOutputDTOV1 {
+  items: UIElementOutputDTOV1[];
+  total: number;
+}
+
+export interface SearchUserAccountsOutputDTOV1 {
+  items: AccountOutputDTOV1[];
+  total: number;
+  readonly total_value_in_usdt: string;
+  readonly total_value_in_irr: string;
+  readonly irr_currency_meta: CurrencyMeta | null;
+  readonly usdt_currency_meta: CurrencyMeta | null;
+}
+
 export interface UserEventOutputDTOV1 {
   event_uuid: string;
   event_type: EventType;
@@ -2426,6 +2421,24 @@ export interface UserSummaryOutputDTOV1 {
 
 export interface SearchUserOutputDTOV1 {
   items: UserSummaryOutputDTOV1[];
+  total: number;
+}
+
+export interface SearchUserReferralConfigsOutputDTOV1 {
+  items: ReferralConfigWithCountOutputDTOV1[];
+  total: number;
+}
+
+export interface UserReferralItemOutputDTOV1 {
+  user_referral_uuid: string;
+  referee_uuid: string;
+  referee_phone_number: string;
+  refer_code: string;
+  referred_at: string;
+}
+
+export interface SearchUserReferralsOutputDTOV1 {
+  items: UserReferralItemOutputDTOV1[];
   total: number;
 }
 
@@ -6842,7 +6855,7 @@ export type RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDep
   detail?: RefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost503Detail;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGetParams = {
+export type SearchAppConfigsApiV1AdminAppConfigsGetParams = {
 /**
  * @minimum 1
  */
@@ -6860,7 +6873,7 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
-export type ListAppConfigsApiV1AdminAppConfigsGet401Detail = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6871,17 +6884,17 @@ export type ListAppConfigsApiV1AdminAppConfigsGet401Detail = {
   http_status: number;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet401 = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListAppConfigsApiV1AdminAppConfigsGet401Detail;
+  detail?: SearchAppConfigsApiV1AdminAppConfigsGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListAppConfigsApiV1AdminAppConfigsGet404Detail = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6894,14 +6907,14 @@ export type ListAppConfigsApiV1AdminAppConfigsGet404Detail = {
   resource_type?: string;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet404 = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListAppConfigsApiV1AdminAppConfigsGet404Detail;
+  detail?: SearchAppConfigsApiV1AdminAppConfigsGet404Detail;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet422DetailItem = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -6910,16 +6923,16 @@ export type ListAppConfigsApiV1AdminAppConfigsGet422DetailItem = {
   value?: string;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet422 = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListAppConfigsApiV1AdminAppConfigsGet422DetailItem[];
+  detail?: SearchAppConfigsApiV1AdminAppConfigsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListAppConfigsApiV1AdminAppConfigsGet500Detail = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6930,17 +6943,17 @@ export type ListAppConfigsApiV1AdminAppConfigsGet500Detail = {
   http_status: number;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet500 = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListAppConfigsApiV1AdminAppConfigsGet500Detail;
+  detail?: SearchAppConfigsApiV1AdminAppConfigsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListAppConfigsApiV1AdminAppConfigsGet503Detail = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6951,11 +6964,11 @@ export type ListAppConfigsApiV1AdminAppConfigsGet503Detail = {
   http_status: number;
 };
 
-export type ListAppConfigsApiV1AdminAppConfigsGet503 = {
+export type SearchAppConfigsApiV1AdminAppConfigsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListAppConfigsApiV1AdminAppConfigsGet503Detail;
+  detail?: SearchAppConfigsApiV1AdminAppConfigsGet503Detail;
 };
 
 /**
@@ -10194,7 +10207,7 @@ export type RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503 
   detail?: RemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete503Detail;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams = {
 /**
  * @minimum 1
  */
@@ -10209,7 +10222,7 @@ page_size?: number;
 /**
  * Detailed error information
  */
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10220,14 +10233,14 @@ export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail = {
   http_status: number;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail;
+  detail?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401Detail;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -10236,16 +10249,16 @@ export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem = 
   value?: string;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem[];
+  detail?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10256,17 +10269,17 @@ export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail = {
   http_status: number;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail;
+  detail?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10277,14 +10290,14 @@ export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail = {
   http_status: number;
 };
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503 = {
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail;
+  detail?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503Detail;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams = {
 /**
  * @minimum 1
  */
@@ -10299,7 +10312,7 @@ page_size?: number;
 /**
  * Detailed error information
  */
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10310,14 +10323,14 @@ export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401D
   http_status: number;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail;
+  detail?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401Detail;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -10326,16 +10339,16 @@ export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422D
   value?: string;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem[];
+  detail?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10346,17 +10359,17 @@ export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500D
   http_status: number;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail;
+  detail?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -10367,11 +10380,11 @@ export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503D
   http_status: number;
 };
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503 = {
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail;
+  detail?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503Detail;
 };
 
 export type SearchBankAccountsApiV1AdminBankAccountsGetParams = {
@@ -12482,7 +12495,7 @@ export type DeactivateNotificationConfigApiV1AdminNotificationConfigsNotificatio
 /**
  * Detailed error information
  */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet401Detail = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -12493,14 +12506,14 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet401Detail = {
   http_status: number;
 };
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGet401 = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet401Detail;
+  detail?: SearchPriceProvidersApiV1AdminPriceProvidersGet401Detail;
 };
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGet422DetailItem = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -12509,16 +12522,16 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet422DetailItem = {
   value?: string;
 };
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGet422 = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet422DetailItem[];
+  detail?: SearchPriceProvidersApiV1AdminPriceProvidersGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet500Detail = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -12529,17 +12542,17 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet500Detail = {
   http_status: number;
 };
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGet500 = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet500Detail;
+  detail?: SearchPriceProvidersApiV1AdminPriceProvidersGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListPriceProvidersApiV1AdminPriceProvidersGet503Detail = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -12550,11 +12563,11 @@ export type ListPriceProvidersApiV1AdminPriceProvidersGet503Detail = {
   http_status: number;
 };
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGet503 = {
+export type SearchPriceProvidersApiV1AdminPriceProvidersGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPriceProvidersApiV1AdminPriceProvidersGet503Detail;
+  detail?: SearchPriceProvidersApiV1AdminPriceProvidersGet503Detail;
 };
 
 /**
@@ -15950,14 +15963,25 @@ export type ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCs
   detail?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet503Detail;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sort_column?: SearchPlatformAccountsSortColumnsType;
+sort_order?: SortOrderType;
 include_deleted?: boolean;
 };
 
 /**
  * Detailed error information
  */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -15968,14 +15992,14 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail = {
   http_status: number;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail;
+  detail?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401Detail;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -15984,16 +16008,16 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem
   value?: string;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem[];
+  detail?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500Detail = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -16004,17 +16028,17 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500Detail = {
   http_status: number;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500Detail;
+  detail?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503Detail = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -16025,11 +16049,11 @@ export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503Detail = {
   http_status: number;
 };
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503 = {
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503Detail;
+  detail?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503Detail;
 };
 
 /**
@@ -16371,7 +16395,7 @@ export type DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503 
   detail?: DebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost503Detail;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams = {
 /**
  * @minimum 1
  */
@@ -16390,7 +16414,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -16401,14 +16425,14 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail = 
   http_status: number;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail;
+  detail?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401Detail;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailItem = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -16417,16 +16441,16 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailIte
   value?: string;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailItem[];
+  detail?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500Detail = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -16437,17 +16461,17 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500Detail = 
   http_status: number;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500Detail;
+  detail?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503Detail = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -16458,11 +16482,11 @@ export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503Detail = 
   http_status: number;
 };
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503 = {
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503Detail;
+  detail?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503Detail;
 };
 
 /**
@@ -17520,7 +17544,7 @@ export type UploadContentFileApiV1AdminContentFilesPost503 = {
   detail?: UploadContentFileApiV1AdminContentFilesPost503Detail;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGetParams = {
+export type SearchContentFilesApiV1AdminContentFilesGetParams = {
 /**
  * @minimum 1
  */
@@ -17537,7 +17561,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListContentFilesApiV1AdminContentFilesGet400Detail = {
+export type SearchContentFilesApiV1AdminContentFilesGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -17550,17 +17574,17 @@ export type ListContentFilesApiV1AdminContentFilesGet400Detail = {
   argument?: string;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet400 = {
+export type SearchContentFilesApiV1AdminContentFilesGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet400Detail;
+  detail?: SearchContentFilesApiV1AdminContentFilesGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListContentFilesApiV1AdminContentFilesGet401Detail = {
+export type SearchContentFilesApiV1AdminContentFilesGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -17571,40 +17595,17 @@ export type ListContentFilesApiV1AdminContentFilesGet401Detail = {
   http_status: number;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet401 = {
+export type SearchContentFilesApiV1AdminContentFilesGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet401Detail;
+  detail?: SearchContentFilesApiV1AdminContentFilesGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListContentFilesApiV1AdminContentFilesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListContentFilesApiV1AdminContentFilesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListContentFilesApiV1AdminContentFilesGet409Detail = {
+export type SearchContentFilesApiV1AdminContentFilesGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -17617,14 +17618,37 @@ export type ListContentFilesApiV1AdminContentFilesGet409Detail = {
   resource_type?: string;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet409 = {
+export type SearchContentFilesApiV1AdminContentFilesGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet409Detail;
+  detail?: SearchContentFilesApiV1AdminContentFilesGet404Detail;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchContentFilesApiV1AdminContentFilesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchContentFilesApiV1AdminContentFilesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchContentFilesApiV1AdminContentFilesGet409Detail;
+};
+
+export type SearchContentFilesApiV1AdminContentFilesGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -17633,16 +17657,16 @@ export type ListContentFilesApiV1AdminContentFilesGet422DetailItem = {
   value?: string;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet422 = {
+export type SearchContentFilesApiV1AdminContentFilesGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListContentFilesApiV1AdminContentFilesGet422DetailItem[];
+  detail?: SearchContentFilesApiV1AdminContentFilesGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListContentFilesApiV1AdminContentFilesGet500Detail = {
+export type SearchContentFilesApiV1AdminContentFilesGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -17653,17 +17677,17 @@ export type ListContentFilesApiV1AdminContentFilesGet500Detail = {
   http_status: number;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet500 = {
+export type SearchContentFilesApiV1AdminContentFilesGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet500Detail;
+  detail?: SearchContentFilesApiV1AdminContentFilesGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListContentFilesApiV1AdminContentFilesGet503Detail = {
+export type SearchContentFilesApiV1AdminContentFilesGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -17674,11 +17698,11 @@ export type ListContentFilesApiV1AdminContentFilesGet503Detail = {
   http_status: number;
 };
 
-export type ListContentFilesApiV1AdminContentFilesGet503 = {
+export type SearchContentFilesApiV1AdminContentFilesGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListContentFilesApiV1AdminContentFilesGet503Detail;
+  detail?: SearchContentFilesApiV1AdminContentFilesGet503Detail;
 };
 
 /**
@@ -18416,7 +18440,7 @@ export type CreateCoinCategoryApiV1AdminContentCategoriesPost503 = {
   detail?: CreateCoinCategoryApiV1AdminContentCategoriesPost503Detail;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGetParams = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGetParams = {
 /**
  * @minimum 1
  */
@@ -18438,7 +18462,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet400Detail = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -18451,17 +18475,17 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet400Detail = {
   argument?: string;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet400 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet400Detail;
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet401Detail = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -18472,40 +18496,17 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet401Detail = {
   http_status: number;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet401 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet401Detail;
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet409Detail = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -18518,14 +18519,37 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet409Detail = {
   resource_type?: string;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet409 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet409Detail;
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet404Detail;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet409Detail;
+};
+
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -18534,16 +18558,16 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem = {
   value?: string;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet422 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem[];
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet500Detail = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -18554,17 +18578,17 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet500Detail = {
   http_status: number;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet500 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet500Detail;
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet503Detail = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -18575,11 +18599,11 @@ export type ListCoinCategoriesApiV1AdminContentCategoriesGet503Detail = {
   http_status: number;
 };
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGet503 = {
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoriesApiV1AdminContentCategoriesGet503Detail;
+  detail?: SearchCoinCategoriesApiV1AdminContentCategoriesGet503Detail;
 };
 
 /**
@@ -19467,7 +19491,7 @@ export type CreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidM
 /**
  * Detailed error information
  */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -19480,17 +19504,17 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   argument?: string;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail;
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -19501,40 +19525,17 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   http_status: number;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail;
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -19547,14 +19548,37 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   resource_type?: string;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail;
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404Detail;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409Detail;
+};
+
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -19563,16 +19587,16 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   value?: string;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem[];
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -19583,17 +19607,17 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   http_status: number;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail;
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -19604,11 +19628,11 @@ export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMe
   http_status: number;
 };
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503 = {
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail;
+  detail?: SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503Detail;
 };
 
 /**
@@ -20493,7 +20517,7 @@ export type CreateCoinArticleApiV1AdminContentArticlesPost503 = {
   detail?: CreateCoinArticleApiV1AdminContentArticlesPost503Detail;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGetParams = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGetParams = {
 /**
  * @minimum 1
  */
@@ -20517,7 +20541,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListCoinArticlesApiV1AdminContentArticlesGet400Detail = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -20530,17 +20554,17 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet400Detail = {
   argument?: string;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet400 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet400Detail;
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinArticlesApiV1AdminContentArticlesGet401Detail = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -20551,40 +20575,17 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet401Detail = {
   http_status: number;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet401 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet401Detail;
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinArticlesApiV1AdminContentArticlesGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListCoinArticlesApiV1AdminContentArticlesGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListCoinArticlesApiV1AdminContentArticlesGet409Detail = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -20597,14 +20598,37 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet409Detail = {
   resource_type?: string;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet409 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet409Detail;
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet404Detail;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchCoinArticlesApiV1AdminContentArticlesGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchCoinArticlesApiV1AdminContentArticlesGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet409Detail;
+};
+
+export type SearchCoinArticlesApiV1AdminContentArticlesGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -20613,16 +20637,16 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet422DetailItem = {
   value?: string;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet422 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet422DetailItem[];
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinArticlesApiV1AdminContentArticlesGet500Detail = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -20633,17 +20657,17 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet500Detail = {
   http_status: number;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet500 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet500Detail;
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinArticlesApiV1AdminContentArticlesGet503Detail = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -20654,11 +20678,11 @@ export type ListCoinArticlesApiV1AdminContentArticlesGet503Detail = {
   http_status: number;
 };
 
-export type ListCoinArticlesApiV1AdminContentArticlesGet503 = {
+export type SearchCoinArticlesApiV1AdminContentArticlesGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinArticlesApiV1AdminContentArticlesGet503Detail;
+  detail?: SearchCoinArticlesApiV1AdminContentArticlesGet503Detail;
 };
 
 /**
@@ -21396,7 +21420,7 @@ export type CreateCoinFaqApiV1AdminContentFaqsPost503 = {
   detail?: CreateCoinFaqApiV1AdminContentFaqsPost503Detail;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGetParams = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGetParams = {
 /**
  * @minimum 1
  */
@@ -21417,7 +21441,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListCoinFaqsApiV1AdminContentFaqsGet400Detail = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -21430,17 +21454,17 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet400Detail = {
   argument?: string;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet400 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet400Detail;
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinFaqsApiV1AdminContentFaqsGet401Detail = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -21451,40 +21475,17 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet401Detail = {
   http_status: number;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet401 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet401Detail;
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinFaqsApiV1AdminContentFaqsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListCoinFaqsApiV1AdminContentFaqsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListCoinFaqsApiV1AdminContentFaqsGet409Detail = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -21497,14 +21498,37 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet409Detail = {
   resource_type?: string;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet409 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet409Detail;
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet404Detail;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchCoinFaqsApiV1AdminContentFaqsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchCoinFaqsApiV1AdminContentFaqsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet409Detail;
+};
+
+export type SearchCoinFaqsApiV1AdminContentFaqsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -21513,16 +21537,16 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet422DetailItem = {
   value?: string;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet422 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet422DetailItem[];
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinFaqsApiV1AdminContentFaqsGet500Detail = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -21533,17 +21557,17 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet500Detail = {
   http_status: number;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet500 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet500Detail;
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinFaqsApiV1AdminContentFaqsGet503Detail = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -21554,11 +21578,11 @@ export type ListCoinFaqsApiV1AdminContentFaqsGet503Detail = {
   http_status: number;
 };
 
-export type ListCoinFaqsApiV1AdminContentFaqsGet503 = {
+export type SearchCoinFaqsApiV1AdminContentFaqsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinFaqsApiV1AdminContentFaqsGet503Detail;
+  detail?: SearchCoinFaqsApiV1AdminContentFaqsGet503Detail;
 };
 
 /**
@@ -22296,7 +22320,7 @@ export type CreateCoinDescriptionApiV1AdminContentDescriptionsPost503 = {
   detail?: CreateCoinDescriptionApiV1AdminContentDescriptionsPost503Detail;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams = {
 /**
  * @minimum 1
  */
@@ -22315,7 +22339,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -22328,17 +22352,17 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail = {
   argument?: string;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail;
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -22349,40 +22373,17 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail = {
   http_status: number;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail;
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -22395,14 +22396,37 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail = {
   resource_type?: string;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail;
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404Detail;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409Detail;
+};
+
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -22411,16 +22435,16 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem = 
   value?: string;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem[];
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -22431,17 +22455,17 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail = {
   http_status: number;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail;
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -22452,11 +22476,11 @@ export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail = {
   http_status: number;
 };
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGet503 = {
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail;
+  detail?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503Detail;
 };
 
 /**
@@ -23341,7 +23365,7 @@ export type CreateSiteContentApiV1AdminContentSitePost503 = {
   detail?: CreateSiteContentApiV1AdminContentSitePost503Detail;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGetParams = {
+export type SearchSiteContentsApiV1AdminContentSiteGetParams = {
 /**
  * @minimum 1
  */
@@ -23359,7 +23383,7 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
-export type ListSiteContentsApiV1AdminContentSiteGet400Detail = {
+export type SearchSiteContentsApiV1AdminContentSiteGet400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -23372,17 +23396,17 @@ export type ListSiteContentsApiV1AdminContentSiteGet400Detail = {
   argument?: string;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet400 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet400Detail;
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListSiteContentsApiV1AdminContentSiteGet401Detail = {
+export type SearchSiteContentsApiV1AdminContentSiteGet401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -23393,40 +23417,17 @@ export type ListSiteContentsApiV1AdminContentSiteGet401Detail = {
   http_status: number;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet401 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet401Detail;
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListSiteContentsApiV1AdminContentSiteGet404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type ListSiteContentsApiV1AdminContentSiteGet404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ListSiteContentsApiV1AdminContentSiteGet409Detail = {
+export type SearchSiteContentsApiV1AdminContentSiteGet404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -23439,14 +23440,37 @@ export type ListSiteContentsApiV1AdminContentSiteGet409Detail = {
   resource_type?: string;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet409 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet409Detail;
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet404Detail;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet422DetailItem = {
+/**
+ * Detailed error information
+ */
+export type SearchSiteContentsApiV1AdminContentSiteGet409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type SearchSiteContentsApiV1AdminContentSiteGet409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet409Detail;
+};
+
+export type SearchSiteContentsApiV1AdminContentSiteGet422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
@@ -23455,16 +23479,16 @@ export type ListSiteContentsApiV1AdminContentSiteGet422DetailItem = {
   value?: string;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet422 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ListSiteContentsApiV1AdminContentSiteGet422DetailItem[];
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ListSiteContentsApiV1AdminContentSiteGet500Detail = {
+export type SearchSiteContentsApiV1AdminContentSiteGet500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -23475,17 +23499,17 @@ export type ListSiteContentsApiV1AdminContentSiteGet500Detail = {
   http_status: number;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet500 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet500Detail;
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ListSiteContentsApiV1AdminContentSiteGet503Detail = {
+export type SearchSiteContentsApiV1AdminContentSiteGet503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -23496,11 +23520,11 @@ export type ListSiteContentsApiV1AdminContentSiteGet503Detail = {
   http_status: number;
 };
 
-export type ListSiteContentsApiV1AdminContentSiteGet503 = {
+export type SearchSiteContentsApiV1AdminContentSiteGet503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ListSiteContentsApiV1AdminContentSiteGet503Detail;
+  detail?: SearchSiteContentsApiV1AdminContentSiteGet503Detail;
 };
 
 /**
@@ -26957,15 +26981,15 @@ export const useRefundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifie
     }
 
 /**
- * @summary List App Configs
+ * @summary Search App Configs
  */
-export const listAppConfigsApiV1AdminAppConfigsGet = (
-    params?: ListAppConfigsApiV1AdminAppConfigsGetParams,
+export const searchAppConfigsApiV1AdminAppConfigsGet = (
+    params?: SearchAppConfigsApiV1AdminAppConfigsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<ListAppConfigsOutputDTOV1>(
+      return axiosInstance<SearchAppConfigsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, method: 'GET',
         params, signal
     },
@@ -26975,69 +26999,69 @@ export const listAppConfigsApiV1AdminAppConfigsGet = (
 
 
 
-export const getListAppConfigsApiV1AdminAppConfigsGetQueryKey = (params?: ListAppConfigsApiV1AdminAppConfigsGetParams,) => {
+export const getSearchAppConfigsApiV1AdminAppConfigsGetQueryKey = (params?: SearchAppConfigsApiV1AdminAppConfigsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/app-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListAppConfigsApiV1AdminAppConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
+export const getSearchAppConfigsApiV1AdminAppConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503>(params?: SearchAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListAppConfigsApiV1AdminAppConfigsGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchAppConfigsApiV1AdminAppConfigsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>> = ({ signal }) => listAppConfigsApiV1AdminAppConfigsGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>> = ({ signal }) => searchAppConfigsApiV1AdminAppConfigsGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListAppConfigsApiV1AdminAppConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>>
-export type ListAppConfigsApiV1AdminAppConfigsGetQueryError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503
+export type SearchAppConfigsApiV1AdminAppConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>>
+export type SearchAppConfigsApiV1AdminAppConfigsGetQueryError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503
 
 
-export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
- params: undefined |  ListAppConfigsApiV1AdminAppConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
+export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503>(
+ params: undefined |  SearchAppConfigsApiV1AdminAppConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>,
+          Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>
+          Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
- params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
+export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: SearchAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>,
+          Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>
+          Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
- params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
+export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: SearchAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List App Configs
+ * @summary Search App Configs
  */
 
-export function useListAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError = ListAppConfigsApiV1AdminAppConfigsGet401 | ListAppConfigsApiV1AdminAppConfigsGet404 | ListAppConfigsApiV1AdminAppConfigsGet422 | ListAppConfigsApiV1AdminAppConfigsGet500 | ListAppConfigsApiV1AdminAppConfigsGet503>(
- params?: ListAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
+export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError = SearchAppConfigsApiV1AdminAppConfigsGet401 | SearchAppConfigsApiV1AdminAppConfigsGet404 | SearchAppConfigsApiV1AdminAppConfigsGet422 | SearchAppConfigsApiV1AdminAppConfigsGet500 | SearchAppConfigsApiV1AdminAppConfigsGet503>(
+ params?: SearchAppConfigsApiV1AdminAppConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchAppConfigsApiV1AdminAppConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListAppConfigsApiV1AdminAppConfigsGetQueryOptions(params,options)
+  const queryOptions = getSearchAppConfigsApiV1AdminAppConfigsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -27663,7 +27687,7 @@ export const searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEl
 ) => {
 
 
-      return axiosInstance<ListUIElementsOutputDTOV1>(
+      return axiosInstance<SearchUIElementsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
         params, signal
     },
@@ -29708,16 +29732,16 @@ export const useRemoveFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete
     }
 
 /**
- * @summary List User Referrals
+ * @summary Search User Referrals
  */
-export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
+export const searchUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
     userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<ListUserReferralsOutputDTOV1>(
+      return axiosInstance<SearchUserReferralsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
         params, signal
     },
@@ -29727,75 +29751,75 @@ export const listUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 
 
 
-export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
+export const getSearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+export const getSearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(userUuid: string,
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey(userUuid,params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey(userUuid,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>> = ({ signal }) => listUserReferralsApiV1AdminUsersUserUuidReferralsGet(userUuid,params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>> = ({ signal }) => searchUserReferralsApiV1AdminUsersUserUuidReferralsGet(userUuid,params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>>
-export type ListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>>
+export type SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503
 
 
-export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
  userUuid: string,
-    params: undefined |  ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
+    params: undefined |  SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
+          Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
+          Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
  userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
+          Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
+          Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
  userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List User Referrals
+ * @summary Search User Referrals
  */
 
-export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = ListUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | ListUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
+export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError = SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet401 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet422 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet500 | SearchUserReferralsApiV1AdminUsersUserUuidReferralsGet503>(
  userUuid: string,
-    params?: ListUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
+    params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralsApiV1AdminUsersUserUuidReferralsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions(userUuid,params,options)
+  const queryOptions = getSearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryOptions(userUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -29809,16 +29833,16 @@ export function useListUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData = 
 
 
 /**
- * @summary List User Referral Configs
+ * @summary Search User Referral Configs
  */
-export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = (
+export const searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = (
     userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<ListUserReferralConfigsOutputDTOV1>(
+      return axiosInstance<SearchUserReferralConfigsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET',
         params, signal
     },
@@ -29828,75 +29852,75 @@ export const listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet = 
 
 
 
-export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,) => {
+export const getSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/users/${userUuid}/referral-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+export const getSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(userUuid: string,
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey(userUuid,params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey(userUuid,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>> = ({ signal }) => listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(userUuid,params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>> = ({ signal }) => searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(userUuid,params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>>
-export type ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>>
+export type SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503
 
 
-export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
  userUuid: string,
-    params: undefined |  ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+    params: undefined |  SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
+          Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
+          Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
  userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
+          Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
+          Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
  userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List User Referral Configs
+ * @summary Search User Referral Configs
  */
 
-export function useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
+export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet<TData = Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError = SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet401 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet422 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet500 | SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet503>(
  userUuid: string,
-    params?: ListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
+    params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions(userUuid,params,options)
+  const queryOptions = getSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryOptions(userUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -31591,9 +31615,9 @@ export const useDeactivateNotificationConfigApiV1AdminNotificationConfigsNotific
     }
 
 /**
- * @summary List Price Providers
+ * @summary Search Price Providers
  */
-export const listPriceProvidersApiV1AdminPriceProvidersGet = (
+export const searchPriceProvidersApiV1AdminPriceProvidersGet = (
 
  signal?: AbortSignal
 ) => {
@@ -31608,69 +31632,69 @@ export const listPriceProvidersApiV1AdminPriceProvidersGet = (
 
 
 
-export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
+export const getSearchPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/price/providers`
     ] as const;
     }
 
 
-export const getListPriceProvidersApiV1AdminPriceProvidersGetQueryOptions = <TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
+export const getSearchPriceProvidersApiV1AdminPriceProvidersGetQueryOptions = <TData = Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListPriceProvidersApiV1AdminPriceProvidersGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getSearchPriceProvidersApiV1AdminPriceProvidersGetQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>> = ({ signal }) => listPriceProvidersApiV1AdminPriceProvidersGet(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>> = ({ signal }) => searchPriceProvidersApiV1AdminPriceProvidersGet(signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListPriceProvidersApiV1AdminPriceProvidersGetQueryResult = NonNullable<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>>
-export type ListPriceProvidersApiV1AdminPriceProvidersGetQueryError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503
+export type SearchPriceProvidersApiV1AdminPriceProvidersGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>>
+export type SearchPriceProvidersApiV1AdminPriceProvidersGetQueryError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503
 
 
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
+export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>,
+          Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>,
           TError,
-          Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>
+          Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
+export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>,
+          Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>,
           TError,
-          Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>
+          Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
+export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Price Providers
+ * @summary Search Price Providers
  */
 
-export function useListPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError = ListPriceProvidersApiV1AdminPriceProvidersGet401 | ListPriceProvidersApiV1AdminPriceProvidersGet422 | ListPriceProvidersApiV1AdminPriceProvidersGet500 | ListPriceProvidersApiV1AdminPriceProvidersGet503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
+export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError = SearchPriceProvidersApiV1AdminPriceProvidersGet401 | SearchPriceProvidersApiV1AdminPriceProvidersGet422 | SearchPriceProvidersApiV1AdminPriceProvidersGet500 | SearchPriceProvidersApiV1AdminPriceProvidersGet503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPriceProvidersApiV1AdminPriceProvidersGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListPriceProvidersApiV1AdminPriceProvidersGetQueryOptions(options)
+  const queryOptions = getSearchPriceProvidersApiV1AdminPriceProvidersGetQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -34367,15 +34391,15 @@ export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMove
 
 
 /**
- * @summary List Platform Accounts
+ * @summary Search Platform Accounts
  */
-export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
-    params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,
+export const searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
+    params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<AccountOutputDTOV1[]>(
+      return axiosInstance<SearchPlatformAccountsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`, method: 'GET',
         params, signal
     },
@@ -34385,69 +34409,69 @@ export const listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 
 
-export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey = (params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,) => {
+export const getSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey = (params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
+export const getSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>> = ({ signal }) => listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>> = ({ signal }) => searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>>
-export type ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>>
+export type SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503
 
 
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
- params: undefined |  ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
+export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+ params: undefined |  SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
+          Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
           TError,
-          Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>
+          Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
- params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
+export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+ params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
+          Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>,
           TError,
-          Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>
+          Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
- params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
+export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+ params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Platform Accounts
+ * @summary Search Platform Accounts
  */
 
-export function useListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
- params?: ListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
+export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TData = Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError = SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet401 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet422 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet500 | SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet503>(
+ params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions(params,options)
+  const queryOptions = getSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -34684,16 +34708,16 @@ export const useDebitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost
     }
 
 /**
- * @summary List User Accounts
+ * @summary Search User Accounts
  */
-export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
+export const searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
     userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<ListUserAccountsOutputDTOV1>(
+      return axiosInstance<SearchUserAccountsOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
         params, signal
     },
@@ -34703,75 +34727,75 @@ export const listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 
 
 
-export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey = (userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,) => {
+export const getSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey = (userUuid: string,
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
+export const getSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(userUuid: string,
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey(userUuid,params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey(userUuid,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>> = ({ signal }) => listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(userUuid,params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>> = ({ signal }) => searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(userUuid,params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>>
-export type ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>>
+export type SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503
 
 
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
-    params: undefined |  ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
+    params: undefined |  SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>,
+          Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>
+          Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>,
+          Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>,
           TError,
-          Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>
+          Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List User Accounts
+ * @summary Search User Accounts
  */
 
-export function useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
+export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TData = Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError = SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet401 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet422 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet500 | SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet503>(
  userUuid: string,
-    params?: ListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
+    params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions(userUuid,params,options)
+  const queryOptions = getSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryOptions(userUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -35608,10 +35632,10 @@ export const useUploadContentFileApiV1AdminContentFilesPost = <TError = UploadCo
     }
 
 /**
- * @summary List Content Files
+ * @summary Search Content Files
  */
-export const listContentFilesApiV1AdminContentFilesGet = (
-    params?: ListContentFilesApiV1AdminContentFilesGetParams,
+export const searchContentFilesApiV1AdminContentFilesGet = (
+    params?: SearchContentFilesApiV1AdminContentFilesGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -35626,69 +35650,69 @@ export const listContentFilesApiV1AdminContentFilesGet = (
 
 
 
-export const getListContentFilesApiV1AdminContentFilesGetQueryKey = (params?: ListContentFilesApiV1AdminContentFilesGetParams,) => {
+export const getSearchContentFilesApiV1AdminContentFilesGetQueryKey = (params?: SearchContentFilesApiV1AdminContentFilesGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/files`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListContentFilesApiV1AdminContentFilesGetQueryOptions = <TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503>(params?: ListContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
+export const getSearchContentFilesApiV1AdminContentFilesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503>(params?: SearchContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListContentFilesApiV1AdminContentFilesGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchContentFilesApiV1AdminContentFilesGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>> = ({ signal }) => listContentFilesApiV1AdminContentFilesGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>> = ({ signal }) => searchContentFilesApiV1AdminContentFilesGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListContentFilesApiV1AdminContentFilesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>>
-export type ListContentFilesApiV1AdminContentFilesGetQueryError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503
+export type SearchContentFilesApiV1AdminContentFilesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>>
+export type SearchContentFilesApiV1AdminContentFilesGetQueryError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503
 
 
-export function useListContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503>(
- params: undefined |  ListContentFilesApiV1AdminContentFilesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData>> & Pick<
+export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503>(
+ params: undefined |  SearchContentFilesApiV1AdminContentFilesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+          Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>,
           TError,
-          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+          Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503>(
- params?: ListContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData>> & Pick<
+export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503>(
+ params?: SearchContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>,
+          Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>,
           TError,
-          Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>
+          Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503>(
- params?: ListContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
+export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503>(
+ params?: SearchContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Content Files
+ * @summary Search Content Files
  */
 
-export function useListContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError = ListContentFilesApiV1AdminContentFilesGet400 | ListContentFilesApiV1AdminContentFilesGet401 | ListContentFilesApiV1AdminContentFilesGet404 | ListContentFilesApiV1AdminContentFilesGet409 | ListContentFilesApiV1AdminContentFilesGet422 | ListContentFilesApiV1AdminContentFilesGet500 | ListContentFilesApiV1AdminContentFilesGet503>(
- params?: ListContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
+export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError = SearchContentFilesApiV1AdminContentFilesGet400 | SearchContentFilesApiV1AdminContentFilesGet401 | SearchContentFilesApiV1AdminContentFilesGet404 | SearchContentFilesApiV1AdminContentFilesGet409 | SearchContentFilesApiV1AdminContentFilesGet422 | SearchContentFilesApiV1AdminContentFilesGet500 | SearchContentFilesApiV1AdminContentFilesGet503>(
+ params?: SearchContentFilesApiV1AdminContentFilesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchContentFilesApiV1AdminContentFilesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListContentFilesApiV1AdminContentFilesGetQueryOptions(params,options)
+  const queryOptions = getSearchContentFilesApiV1AdminContentFilesGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -36048,10 +36072,10 @@ export const useCreateCoinCategoryApiV1AdminContentCategoriesPost = <TError = Cr
     }
 
 /**
- * @summary List Coin Categories
+ * @summary Search Coin Categories
  */
-export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
-    params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+export const searchCoinCategoriesApiV1AdminContentCategoriesGet = (
+    params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -36066,69 +36090,69 @@ export const listCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 
 
-export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams,) => {
+export const getSearchCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions = <TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503>(params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
+export const getSearchCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503>(params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCoinCategoriesApiV1AdminContentCategoriesGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchCoinCategoriesApiV1AdminContentCategoriesGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>> = ({ signal }) => listCoinCategoriesApiV1AdminContentCategoriesGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>> = ({ signal }) => searchCoinCategoriesApiV1AdminContentCategoriesGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListCoinCategoriesApiV1AdminContentCategoriesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>>
-export type ListCoinCategoriesApiV1AdminContentCategoriesGetQueryError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>>
+export type SearchCoinCategoriesApiV1AdminContentCategoriesGetQueryError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503
 
 
-export function useListCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503>(
- params: undefined |  ListCoinCategoriesApiV1AdminContentCategoriesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>> & Pick<
+export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503>(
+ params: undefined |  SearchCoinCategoriesApiV1AdminContentCategoriesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+          Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+          Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503>(
- params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>> & Pick<
+export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503>(
+ params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>,
+          Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>
+          Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503>(
- params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
+export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503>(
+ params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Coin Categories
+ * @summary Search Coin Categories
  */
 
-export function useListCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = ListCoinCategoriesApiV1AdminContentCategoriesGet400 | ListCoinCategoriesApiV1AdminContentCategoriesGet401 | ListCoinCategoriesApiV1AdminContentCategoriesGet404 | ListCoinCategoriesApiV1AdminContentCategoriesGet409 | ListCoinCategoriesApiV1AdminContentCategoriesGet422 | ListCoinCategoriesApiV1AdminContentCategoriesGet500 | ListCoinCategoriesApiV1AdminContentCategoriesGet503>(
- params?: ListCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
+export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError = SearchCoinCategoriesApiV1AdminContentCategoriesGet400 | SearchCoinCategoriesApiV1AdminContentCategoriesGet401 | SearchCoinCategoriesApiV1AdminContentCategoriesGet404 | SearchCoinCategoriesApiV1AdminContentCategoriesGet409 | SearchCoinCategoriesApiV1AdminContentCategoriesGet422 | SearchCoinCategoriesApiV1AdminContentCategoriesGet500 | SearchCoinCategoriesApiV1AdminContentCategoriesGet503>(
+ params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoriesApiV1AdminContentCategoriesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions(params,options)
+  const queryOptions = getSearchCoinCategoriesApiV1AdminContentCategoriesGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -36582,15 +36606,15 @@ export const useCreateCoinCategoryMembershipApiV1AdminContentCategoriesCategoryU
     }
 
 /**
- * @summary List Coin Category Memberships
+ * @summary Search Coin Category Memberships
  */
-export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet = (
+export const searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet = (
     categoryUuid: string,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
+      return axiosInstance<SearchCoinCategoryMembershipOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
     },
       );
@@ -36599,69 +36623,69 @@ export const listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidM
 
 
 
-export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey = (categoryUuid: string,) => {
+export const getSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey = (categoryUuid: string,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships`
     ] as const;
     }
 
 
-export const getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions = <TData = Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
+export const getSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey(categoryUuid);
+  const queryKey =  queryOptions?.queryKey ?? getSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey(categoryUuid);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>> = ({ signal }) => listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet(categoryUuid, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>> = ({ signal }) => searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet(categoryUuid, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: categoryUuid !== null && categoryUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>>
-export type ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>>
+export type SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503
 
 
-export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
- categoryUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>> & Pick<
+export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
+ categoryUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>,
+          Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>
+          Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
- categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>> & Pick<
+export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
+ categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>,
+          Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>
+          Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
- categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
+export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
+ categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Coin Category Memberships
+ * @summary Search Coin Category Memberships
  */
 
-export function useListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | ListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
- categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
+export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet<TData = Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError = SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet400 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet401 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet404 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet409 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet422 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet500 | SearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet503>(
+ categoryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions(categoryUuid,options)
+  const queryOptions = getSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryOptions(categoryUuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -36810,7 +36834,7 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
 ) => {
 
 
-      return axiosInstance<CoinCategoryMembershipListOutputDTOV1>(
+      return axiosInstance<SearchCoinCategoryMembershipOutputDTOV1>(
       {url: `https://beta-backoffice.devnar.surf/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: reorderCoinCategoryMembershipsRestInputDTOV1, signal
@@ -37088,10 +37112,10 @@ export const useCreateCoinArticleApiV1AdminContentArticlesPost = <TError = Creat
     }
 
 /**
- * @summary List Coin Articles
+ * @summary Search Coin Articles
  */
-export const listCoinArticlesApiV1AdminContentArticlesGet = (
-    params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,
+export const searchCoinArticlesApiV1AdminContentArticlesGet = (
+    params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -37106,69 +37130,69 @@ export const listCoinArticlesApiV1AdminContentArticlesGet = (
 
 
 
-export const getListCoinArticlesApiV1AdminContentArticlesGetQueryKey = (params?: ListCoinArticlesApiV1AdminContentArticlesGetParams,) => {
+export const getSearchCoinArticlesApiV1AdminContentArticlesGetQueryKey = (params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/articles`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCoinArticlesApiV1AdminContentArticlesGetQueryOptions = <TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503>(params?: ListCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
+export const getSearchCoinArticlesApiV1AdminContentArticlesGetQueryOptions = <TData = Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503>(params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCoinArticlesApiV1AdminContentArticlesGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchCoinArticlesApiV1AdminContentArticlesGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>> = ({ signal }) => listCoinArticlesApiV1AdminContentArticlesGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>> = ({ signal }) => searchCoinArticlesApiV1AdminContentArticlesGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListCoinArticlesApiV1AdminContentArticlesGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>>
-export type ListCoinArticlesApiV1AdminContentArticlesGetQueryError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503
+export type SearchCoinArticlesApiV1AdminContentArticlesGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>>
+export type SearchCoinArticlesApiV1AdminContentArticlesGetQueryError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503
 
 
-export function useListCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503>(
- params: undefined |  ListCoinArticlesApiV1AdminContentArticlesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>> & Pick<
+export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503>(
+ params: undefined |  SearchCoinArticlesApiV1AdminContentArticlesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+          Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+          Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503>(
- params?: ListCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>> & Pick<
+export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503>(
+ params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>,
+          Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>
+          Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503>(
- params?: ListCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
+export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503>(
+ params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Coin Articles
+ * @summary Search Coin Articles
  */
 
-export function useListCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError = ListCoinArticlesApiV1AdminContentArticlesGet400 | ListCoinArticlesApiV1AdminContentArticlesGet401 | ListCoinArticlesApiV1AdminContentArticlesGet404 | ListCoinArticlesApiV1AdminContentArticlesGet409 | ListCoinArticlesApiV1AdminContentArticlesGet422 | ListCoinArticlesApiV1AdminContentArticlesGet500 | ListCoinArticlesApiV1AdminContentArticlesGet503>(
- params?: ListCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
+export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError = SearchCoinArticlesApiV1AdminContentArticlesGet400 | SearchCoinArticlesApiV1AdminContentArticlesGet401 | SearchCoinArticlesApiV1AdminContentArticlesGet404 | SearchCoinArticlesApiV1AdminContentArticlesGet409 | SearchCoinArticlesApiV1AdminContentArticlesGet422 | SearchCoinArticlesApiV1AdminContentArticlesGet500 | SearchCoinArticlesApiV1AdminContentArticlesGet503>(
+ params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinArticlesApiV1AdminContentArticlesGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCoinArticlesApiV1AdminContentArticlesGetQueryOptions(params,options)
+  const queryOptions = getSearchCoinArticlesApiV1AdminContentArticlesGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -37528,10 +37552,10 @@ export const useCreateCoinFaqApiV1AdminContentFaqsPost = <TError = CreateCoinFaq
     }
 
 /**
- * @summary List Coin Faqs
+ * @summary Search Coin Faqs
  */
-export const listCoinFaqsApiV1AdminContentFaqsGet = (
-    params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,
+export const searchCoinFaqsApiV1AdminContentFaqsGet = (
+    params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -37546,69 +37570,69 @@ export const listCoinFaqsApiV1AdminContentFaqsGet = (
 
 
 
-export const getListCoinFaqsApiV1AdminContentFaqsGetQueryKey = (params?: ListCoinFaqsApiV1AdminContentFaqsGetParams,) => {
+export const getSearchCoinFaqsApiV1AdminContentFaqsGetQueryKey = (params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/faqs`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCoinFaqsApiV1AdminContentFaqsGetQueryOptions = <TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503>(params?: ListCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
+export const getSearchCoinFaqsApiV1AdminContentFaqsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503>(params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCoinFaqsApiV1AdminContentFaqsGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchCoinFaqsApiV1AdminContentFaqsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>> = ({ signal }) => listCoinFaqsApiV1AdminContentFaqsGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>> = ({ signal }) => searchCoinFaqsApiV1AdminContentFaqsGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListCoinFaqsApiV1AdminContentFaqsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>>
-export type ListCoinFaqsApiV1AdminContentFaqsGetQueryError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503
+export type SearchCoinFaqsApiV1AdminContentFaqsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>>
+export type SearchCoinFaqsApiV1AdminContentFaqsGetQueryError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503
 
 
-export function useListCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503>(
- params: undefined |  ListCoinFaqsApiV1AdminContentFaqsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>> & Pick<
+export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503>(
+ params: undefined |  SearchCoinFaqsApiV1AdminContentFaqsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+          Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+          Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503>(
- params?: ListCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>> & Pick<
+export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503>(
+ params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>,
+          Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>
+          Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503>(
- params?: ListCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
+export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503>(
+ params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Coin Faqs
+ * @summary Search Coin Faqs
  */
 
-export function useListCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError = ListCoinFaqsApiV1AdminContentFaqsGet400 | ListCoinFaqsApiV1AdminContentFaqsGet401 | ListCoinFaqsApiV1AdminContentFaqsGet404 | ListCoinFaqsApiV1AdminContentFaqsGet409 | ListCoinFaqsApiV1AdminContentFaqsGet422 | ListCoinFaqsApiV1AdminContentFaqsGet500 | ListCoinFaqsApiV1AdminContentFaqsGet503>(
- params?: ListCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
+export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError = SearchCoinFaqsApiV1AdminContentFaqsGet400 | SearchCoinFaqsApiV1AdminContentFaqsGet401 | SearchCoinFaqsApiV1AdminContentFaqsGet404 | SearchCoinFaqsApiV1AdminContentFaqsGet409 | SearchCoinFaqsApiV1AdminContentFaqsGet422 | SearchCoinFaqsApiV1AdminContentFaqsGet500 | SearchCoinFaqsApiV1AdminContentFaqsGet503>(
+ params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinFaqsApiV1AdminContentFaqsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCoinFaqsApiV1AdminContentFaqsGetQueryOptions(params,options)
+  const queryOptions = getSearchCoinFaqsApiV1AdminContentFaqsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -37968,10 +37992,10 @@ export const useCreateCoinDescriptionApiV1AdminContentDescriptionsPost = <TError
     }
 
 /**
- * @summary List Coin Descriptions
+ * @summary Search Coin Descriptions
  */
-export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
-    params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
+export const searchCoinDescriptionsApiV1AdminContentDescriptionsGet = (
+    params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -37986,69 +38010,69 @@ export const listCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 
 
-export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams,) => {
+export const getSearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions = <TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503>(params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
+export const getSearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503>(params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>> = ({ signal }) => listCoinDescriptionsApiV1AdminContentDescriptionsGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>> = ({ signal }) => searchCoinDescriptionsApiV1AdminContentDescriptionsGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>>
-export type ListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>>
+export type SearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503
 
 
-export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
- params: undefined |  ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>> & Pick<
+export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
+ params: undefined |  SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+          Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+          Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
- params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>> & Pick<
+export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
+ params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
+          Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>,
           TError,
-          Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>
+          Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
- params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
+export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
+ params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Coin Descriptions
+ * @summary Search Coin Descriptions
  */
 
-export function useListCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = ListCoinDescriptionsApiV1AdminContentDescriptionsGet400 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet401 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet404 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet409 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet422 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet500 | ListCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
- params?: ListCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
+export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData = Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError = SearchCoinDescriptionsApiV1AdminContentDescriptionsGet400 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet401 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet404 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet409 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet422 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet500 | SearchCoinDescriptionsApiV1AdminContentDescriptionsGet503>(
+ params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCoinDescriptionsApiV1AdminContentDescriptionsGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions(params,options)
+  const queryOptions = getSearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -38501,10 +38525,10 @@ export const useCreateSiteContentApiV1AdminContentSitePost = <TError = CreateSit
     }
 
 /**
- * @summary List Site Contents
+ * @summary Search Site Contents
  */
-export const listSiteContentsApiV1AdminContentSiteGet = (
-    params?: ListSiteContentsApiV1AdminContentSiteGetParams,
+export const searchSiteContentsApiV1AdminContentSiteGet = (
+    params?: SearchSiteContentsApiV1AdminContentSiteGetParams,
  signal?: AbortSignal
 ) => {
 
@@ -38519,69 +38543,69 @@ export const listSiteContentsApiV1AdminContentSiteGet = (
 
 
 
-export const getListSiteContentsApiV1AdminContentSiteGetQueryKey = (params?: ListSiteContentsApiV1AdminContentSiteGetParams,) => {
+export const getSearchSiteContentsApiV1AdminContentSiteGetQueryKey = (params?: SearchSiteContentsApiV1AdminContentSiteGetParams,) => {
     return [
     `https://beta-backoffice.devnar.surf/api/v1/admin/content/site`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListSiteContentsApiV1AdminContentSiteGetQueryOptions = <TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503>(params?: ListSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
+export const getSearchSiteContentsApiV1AdminContentSiteGetQueryOptions = <TData = Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503>(params?: SearchSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListSiteContentsApiV1AdminContentSiteGetQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getSearchSiteContentsApiV1AdminContentSiteGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>> = ({ signal }) => listSiteContentsApiV1AdminContentSiteGet(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>> = ({ signal }) => searchSiteContentsApiV1AdminContentSiteGet(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListSiteContentsApiV1AdminContentSiteGetQueryResult = NonNullable<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>>
-export type ListSiteContentsApiV1AdminContentSiteGetQueryError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503
+export type SearchSiteContentsApiV1AdminContentSiteGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>>
+export type SearchSiteContentsApiV1AdminContentSiteGetQueryError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503
 
 
-export function useListSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503>(
- params: undefined |  ListSiteContentsApiV1AdminContentSiteGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData>> & Pick<
+export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503>(
+ params: undefined |  SearchSiteContentsApiV1AdminContentSiteGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+          Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>,
           TError,
-          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+          Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503>(
- params?: ListSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData>> & Pick<
+export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503>(
+ params?: SearchSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>,
+          Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>,
           TError,
-          Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>
+          Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503>(
- params?: ListSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
+export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503>(
+ params?: SearchSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List Site Contents
+ * @summary Search Site Contents
  */
 
-export function useListSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError = ListSiteContentsApiV1AdminContentSiteGet400 | ListSiteContentsApiV1AdminContentSiteGet401 | ListSiteContentsApiV1AdminContentSiteGet404 | ListSiteContentsApiV1AdminContentSiteGet409 | ListSiteContentsApiV1AdminContentSiteGet422 | ListSiteContentsApiV1AdminContentSiteGet500 | ListSiteContentsApiV1AdminContentSiteGet503>(
- params?: ListSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
+export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError = SearchSiteContentsApiV1AdminContentSiteGet400 | SearchSiteContentsApiV1AdminContentSiteGet401 | SearchSiteContentsApiV1AdminContentSiteGet404 | SearchSiteContentsApiV1AdminContentSiteGet409 | SearchSiteContentsApiV1AdminContentSiteGet422 | SearchSiteContentsApiV1AdminContentSiteGet500 | SearchSiteContentsApiV1AdminContentSiteGet503>(
+ params?: SearchSiteContentsApiV1AdminContentSiteGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchSiteContentsApiV1AdminContentSiteGet>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListSiteContentsApiV1AdminContentSiteGetQueryOptions(params,options)
+  const queryOptions = getSearchSiteContentsApiV1AdminContentSiteGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

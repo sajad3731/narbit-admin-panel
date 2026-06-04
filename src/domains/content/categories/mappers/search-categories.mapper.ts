@@ -1,6 +1,6 @@
 import type {
   CoinCategoryOutputDTOV1,
-  ListCoinCategoriesApiV1AdminContentCategoriesGetParams,
+  SearchCoinCategoriesApiV1AdminContentCategoriesGetParams,
 } from 'src/api/generated/api';
 import { tablePageCorrection } from 'src/utils/table';
 
@@ -17,7 +17,7 @@ export interface MappedSearchCategoriesInput {
 
 export const mapSearchCategoriesInput = (
   input: MappedSearchCategoriesInput
-): ListCoinCategoriesApiV1AdminContentCategoriesGetParams => ({
+): SearchCoinCategoriesApiV1AdminContentCategoriesGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   q: input.search ?? undefined,

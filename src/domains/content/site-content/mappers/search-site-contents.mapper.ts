@@ -1,6 +1,6 @@
 import type {
+  SearchSiteContentsApiV1AdminContentSiteGetParams,
   SiteContentOutputDTOV1,
-  ListSiteContentsApiV1AdminContentSiteGetParams,
 } from 'src/api/generated/api';
 import { tablePageCorrection } from 'src/utils/table';
 
@@ -16,7 +16,7 @@ export interface MappedSearchSiteContentsInput {
 
 export const mapSearchSiteContentsInput = (
   input: MappedSearchSiteContentsInput
-): ListSiteContentsApiV1AdminContentSiteGetParams => ({
+): SearchSiteContentsApiV1AdminContentSiteGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   q: input.search ?? undefined,

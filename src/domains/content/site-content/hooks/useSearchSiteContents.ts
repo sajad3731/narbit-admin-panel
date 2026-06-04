@@ -1,18 +1,18 @@
-import { useListSiteContentsApiV1AdminContentSiteGet } from 'src/api/generated/api';
+import { useSearchSiteContentsApiV1AdminContentSiteGet } from 'src/api/generated/api';
 
 import {
-  mapSiteContent,
   mapSearchSiteContentsInput,
+  mapSiteContent,
   type MappedSearchSiteContentsInput,
 } from '../mappers/search-site-contents.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useListSiteContentsApiV1AdminContentSiteGet>;
+type OriginalQueryOptions = Parameters<typeof useSearchSiteContentsApiV1AdminContentSiteGet>;
 
 export const useSearchSiteContents = (
   params?: MappedSearchSiteContentsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useListSiteContentsApiV1AdminContentSiteGet(
+  useSearchSiteContentsApiV1AdminContentSiteGet(
     params ? mapSearchSiteContentsInput(params) : undefined,
     {
       query: {

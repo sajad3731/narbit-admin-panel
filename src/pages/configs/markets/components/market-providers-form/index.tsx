@@ -1,15 +1,15 @@
 import type { DetailsConfigFormValues } from '../../schema';
 
-import { type FC, useRef, useEffect, useCallback } from 'react';
-import { useWatch, useFieldArray, useFormContext } from 'react-hook-form';
-import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { type FC, useCallback, useEffect, useRef } from 'react';
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
-import { Paper, Stack, Divider, Typography } from '@mui/material';
+import { Divider, Paper, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useListOfProviders } from 'src/domains/providers/hooks/useListOfProviders';
+import { useSearchProviders } from 'src/domains/providers/hooks/useSearchProviders';
 import { useSearchProvisions } from 'src/domains/provisions/hooks/useSearchProvisions';
+import { useTranslate } from 'src/locales';
 
 import { LoadingSection } from 'src/components/loading-section';
 
@@ -31,7 +31,7 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   const quoteCurrencyValue = useWatch({ control, name: 'quoteCurrency' });
   const strategyValue = useWatch({ control, name: 'strategy' });
 
-  const { data: providers, isFetching: providersLoading } = useListOfProviders();
+  const { data: providers, isFetching: providersLoading } = useSearchProviders();
   const { data: provisions, isFetching: provisionsLoading } = useSearchProvisions(
     {
       page: 0,

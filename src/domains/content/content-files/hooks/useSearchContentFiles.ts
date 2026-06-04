@@ -1,4 +1,4 @@
-import { useListContentFilesApiV1AdminContentFilesGet } from 'src/api/generated/api';
+import { useSearchContentFilesApiV1AdminContentFilesGet } from 'src/api/generated/api';
 
 import {
   mapContentFile,
@@ -6,13 +6,13 @@ import {
   type MappedSearchContentFilesInput,
 } from '../mappers/search-content-files.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useListContentFilesApiV1AdminContentFilesGet>;
+type OriginalQueryOptions = Parameters<typeof useSearchContentFilesApiV1AdminContentFilesGet>;
 
 export const useSearchContentFiles = (
   params?: MappedSearchContentFilesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useListContentFilesApiV1AdminContentFilesGet(
+  useSearchContentFilesApiV1AdminContentFilesGet(
     params ? mapSearchContentFilesInput(params) : undefined,
     {
       query: {
