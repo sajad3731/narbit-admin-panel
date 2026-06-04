@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 
-import { X, CirclePlus } from 'lucide-react';
+import { CirclePlus } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { Grid, Button, IconButton, InputAdornment } from '@mui/material';
+import { Grid, Button, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
@@ -11,6 +11,7 @@ import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
 import { Field } from 'src/components/hook-form';
 
 import { defaultValues, type FormValues } from '../../schema';
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +24,8 @@ interface SearchFormProps {
 export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
 
-  const { control, reset, setValue } = useFormContext<FormValues>();
-  const searchValue = useWatch({ control, name: 'search' });
+  const { control, reset } = useFormContext<FormValues>();
+  // const searchValue = useWatch({ control, name: 'search' });
   const statusValue = useWatch({ control, name: 'status' });
 
   return (
@@ -35,43 +36,24 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       p={2}
       spacing={2}
     >
-      {/* -------- Search -------- */}
+      {/* -------- Base currency -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Text
-          name="search"
-          label={t('search')}
-          slotProps={{
-            input: {
-              endAdornment: searchValue ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    size="small"
-                    aria-label={t('clear')}
-                    onClick={() => setValue('search', '', { shouldDirty: true })}
-                  >
-                    <X size={16} />
-                  </IconButton>
-                </InputAdornment>
-              ) : undefined,
-            },
-          }}
-        />
+        <CurrenciesAutoComplete name="baseCurrency" />
       </Grid>
 
       {/* -------- status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }} className="ss02">
-        <Field.Select name="status" label={t('status')}>
-          <option value="status" style={{ display: 'none' }} />
+        <Field.Select name="status" label={t('status')} clearable>
+          <MenuItem value="status" sx={{ display: 'none' }} />
           {MARKET_CONFIGS_STATUS.map(({ label, value }, index) => (
-            <option
+            <MenuItem
               disabled={statusValue === value}
-              style={{ cursor: 'pointer' }}
               tabIndex={index}
               key={`status id select - ${value + index}`}
               value={value}
             >
               {t(label)}
-            </option>
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>

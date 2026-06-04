@@ -1,4 +1,4 @@
-import type { SortDirection } from '@mui/material/TableCell';
+import type { SortDirection } from '@mui/material';
 import type {
   FeatureDTO,
   FeatureBadgeType,
@@ -7,7 +7,7 @@ import type {
   SearchFeaturesApiV1AdminFeaturesGetParams,
 } from 'src/api/generated/api';
 
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

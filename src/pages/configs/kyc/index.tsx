@@ -40,7 +40,6 @@ const KycLimitationConfigs: FC = () => {
   });
 
   const onSubmit = async (values: FormValues) => {
-    console.log('values: ', values);
     const promises = values.items.map(({ level, id, ...element }: any) =>
       updateKycLimitation({
         id,

@@ -1,29 +1,29 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
+import type { FC } from 'react';
 import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
 
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, X, XCircle } from 'lucide-react';
 
 import {
   Box,
-  Grid,
-  Stack,
-  Dialog,
   Button,
-  Divider,
-  useTheme,
-  IconButton,
-  Typography,
-  DialogTitle,
-  DialogContent,
+  Dialog,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Grid,
+  IconButton,
+  Stack,
+  Typography,
+  useTheme,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
-import { useTranslate } from 'src/locales';
 import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
 import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
+import { useTranslate } from 'src/locales';
 
 import { toast } from 'src/components/snackbar';
 
@@ -33,17 +33,20 @@ interface KycReviewModalProps extends DialogProps {
     imageLabel?: string | null;
     imageUrl?: string | null;
   };
+  reviewType: 'nationalCard' | 'commitment';
   onConfirm: () => void;
   onReject: () => void;
 }
 
 export const KycReviewModal: FC<KycReviewModalProps> = ({
   data,
+  reviewType,
   onConfirm,
   onReject,
   ...props
 }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
   const theme = useTheme();
 
   const { label, imageLabel, imageUrl, ...rowData } = data;
@@ -63,25 +66,30 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
     if (!rowData?.id) return;
 
     try {
-      if (rowData?.nationalCardStatus !== 'APPROVED') {
+      if (reviewType === 'nationalCard') {
         // Approve national card
         await assessNationalCard({
           id: rowData.id,
           assessType: 'APPROVED',
         });
-        toast.success(t('kyc-national-card-approved-success'));
+        toast.success(m('kyc.national-card-approved'));
       } else {
+        // The national card must be approved before the commitment can be reviewed
+        if (rowData?.nationalCardStatus !== 'APPROVED') {
+          toast.error(m('kyc.national-card-must-be-approved-first'));
+          return;
+        }
         // Approve commitment
         await assessCommitment({
           id: rowData.id,
           assessType: 'APPROVED',
         });
-        toast.success(t('kyc-commitment-approved-success'));
+        toast.success(m('kyc.commitment-approved'));
       }
       onConfirm();
     } catch (error) {
+      // The API error toast is shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('request-failed'));
     }
   };
 
@@ -110,17 +118,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           <Typography variant="subtitle1">{rowData.fullName}</Typography>
         </Stack>
         <Divider />
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          divider={
-            <Divider
-              flexItem
-              orientation="vertical"
-              sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-            />
-          }
-          py={3}
-        >
+        <Stack direction="row" divider={<Divider flexItem orientation="vertical" />} py={3}>
           <Stack
             width="50%"
             direction="column"

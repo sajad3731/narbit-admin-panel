@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -30,6 +31,7 @@ import { defaultValues, getFormSchema, type FormValues } from './schema';
 interface KycRejectModalProps extends DialogProps {
   // onConfirm: () => void;
   onReject: () => void;
+  reviewType: 'nationalCard' | 'commitment';
   data: MappedSearchKyc & {
     label?: string | null;
   };
@@ -38,10 +40,12 @@ interface KycRejectModalProps extends DialogProps {
 export const KycRejectModal: FC<KycRejectModalProps> = ({
   // onConfirm,
   onReject,
+  reviewType,
   data,
   ...props
 }) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t)),
@@ -67,28 +71,33 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
     if (!data?.id) return;
 
     try {
-      if (data?.nationalCardStatus !== 'APPROVED') {
-        // Approve national card
+      if (reviewType === 'nationalCard') {
+        // Reject national card
         await assessNationalCard({
           id: data.id,
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-national-card-rejected-success'));
+        toast.success(m('kyc.national-card-rejected'));
       } else {
-        // Approve commitment
+        // The national card must be approved before the commitment can be reviewed
+        if (data?.nationalCardStatus !== 'APPROVED') {
+          toast.error(m('kyc.national-card-must-be-approved-first'));
+          return;
+        }
+        // Reject commitment
         await assessCommitment({
           id: data.id,
           assessType: 'REJECTED',
           ...values,
         });
-        toast.success(t('kyc-commitment-rejected-success'));
+        toast.success(m('kyc.commitment-rejected'));
       }
       modalCloseHandler();
       // onConfirm();
     } catch (error) {
+      // The API error toast is shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('request-failed'));
     }
   };
 
@@ -120,18 +129,23 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
-          <Field.Select fullWidth name="reason" label={t('select-reason')} sx={{ mb: 3 }}>
-            <option value="" style={{ display: 'none' }} />
+          <Field.Select
+            fullWidth
+            name="reason"
+            label={t('select-reason')}
+            sx={{ mb: 3 }}
+            disabled={rejectionReasonsLoading}
+          >
+            <MenuItem value="" sx={{ display: 'none' }} />
             {reasonList.map(({ code, persian_label }, index) => (
-              <option
+              <MenuItem
                 tabIndex={index}
-                style={{ cursor: 'pointer' }}
                 disabled={code === reasonValue}
                 key={`kyc_national_card_status_${code}`}
                 value={code}
               >
                 {t(persian_label)}
-              </option>
+              </MenuItem>
             ))}
             {/* return  */}
           </Field.Select>

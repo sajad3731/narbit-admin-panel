@@ -5,9 +5,9 @@ import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Box, Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { useUserKyc } from 'src/domains/user/hooks/useUserKyc';
@@ -43,14 +43,12 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           verificationState === 'REJECTED' ? (
             <Chip
               color="error"
-              label={`${t('kyc-assess-type.REJECTED')}: ${t(`assess-rejection.${rejectReason}`)}`}
+              label={`${t('kyc-assess-type.REJECTED')}: ${rejectReason ? t(`assess-rejection.${rejectReason}`) : '-'}`}
             />
           ) : (
             <TChip {...KycAccessStatusChipMapper[verificationState]} />
           )
-        ) : (
-          <></>
-        )}
+        ) : null}
       </Stack>
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
@@ -63,14 +61,22 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           height={186}
           overflow="hidden"
           borderRadius={1}
+          sx={{
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.default',
+          }}
         >
           {src ? (
-            <img
+            <Box
+              component="img"
               src={src}
-              style={{
+              sx={{
                 width: '100%',
                 height: '100%',
-                borderRadius: '8px',
+                objectFit: 'contain',
+                objectPosition: 'center',
+                display: 'block',
               }}
             />
           ) : (
@@ -251,6 +257,11 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
 
   const { data: userKycData, isFetching: userKycDataLoading } = useUserKyc(user?.id);
 
+  const showKycSection =
+    userKycDataLoading ||
+    userKycData?.national_card_file?.url ||
+    userKycData?.consent_document_file?.url;
+
   return (
     <>
       <Grid container spacing={3} position="relative">
@@ -261,8 +272,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         <Grid size={{ xs: 12, lg: 8 }}>
           <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
         </Grid>
-        {userKycData &&
-        (userKycData?.national_card_file?.url || userKycData?.consent_document_file?.url) ? (
+        {showKycSection ? (
           <Grid size={12}>
             <Paper sx={{ p: 3, position: 'relative' }}>
               <LoadingSection
@@ -293,9 +303,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
               </Grid>
             </Paper>
           </Grid>
-        ) : (
-          <></>
-        )}
+        ) : null}
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}

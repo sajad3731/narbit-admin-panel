@@ -1,35 +1,39 @@
 import type { DialogProps } from '@mui/material';
 
-import { X } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
-import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { X } from 'lucide-react';
+import { type FC, useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
+  Dialog,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  MenuItem,
+  Stack,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { buildPath } from 'src/utils/build-path';
+import { buildPath } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { CurrencyType, StrategyType } from 'src/api/generated/api';
+import { StrategyType } from 'src/api/generated/api';
 import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
+import { toast } from 'src/components/snackbar';
+
+import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
 import {
-  getCreateFormSchema,
   createConfigDefaultValues,
   type CreateConfigFormValues,
+  getCreateFormSchema,
 } from '../../schema';
 
 interface CreateMarketConfigModalProps extends DialogProps {}
@@ -40,6 +44,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
+  const { t: m_t } = useTranslate('messages');
   const { push } = useRouter();
 
   // =============== FORM =============== //
@@ -59,6 +64,10 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   };
 
   const onSubmit = (values: CreateConfigFormValues) => {
+    if (!canCreateNewConfig) {
+      toast.error(m_t('configs.market.this-market-config-is-already-exist'));
+      return;
+    }
     const destination = buildPath(paths.configs.markets.root, values);
     push(destination);
   };
@@ -66,7 +75,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
   // =============== API CALLS =============== //
   const { data: marketConfigs, isFetching: marketConfigsLoading } = useSearchMarketConfigs(
     {
-      page: 1,
+      page: 0,
       rowsPerPage: 100,
       baseCurrency: baseCurrencyValue,
       quoteCurrency: quoteCurrencyValue,
@@ -82,7 +91,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
     } else {
       setCanCreateNewConfig(true);
     }
-  }, [baseCurrencyValue, marketConfigs, quoteCurrencyValue]);
+  }, [baseCurrencyValue, marketConfigs, quoteCurrencyValue, canCreateNewConfig]);
 
   // =============== SET STRATEGY VALUE =============== //
   useEffect(() => {
@@ -116,40 +125,19 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
           <Stack direction="column" gap={2} py={3}>
-            <Field.Autocomplete
-              name="baseCurrency"
-              label={t('base-currency')}
-              options={Object.values(CurrencyType)}
-              getOptionLabel={(option) => option}
-              isOptionEqualToValue={(option, value) => option === value.value}
-            />
-            <Field.Select name="quoteCurrency" label={t('quote-currency')}>
-              <option value="" style={{ display: 'none' }} />
-              {Object.values(CurrencyType)
-                .filter((item) => item === 'USDT' || item === 'IRR')
-                .map((item, index) => (
-                  <option
-                    disabled={baseCurrencyValue === item || quoteCurrencyValue === item}
-                    style={{ cursor: 'pointer' }}
-                    tabIndex={index}
-                    key={`quoteCurrency select - ${item + index}`}
-                    value={item}
-                  >
-                    {item}
-                  </option>
-                ))}
-            </Field.Select>
+            <CurrenciesAutoComplete name="baseCurrency" />
+            <CurrenciesAutoComplete name="quoteCurrency" showOnlyQuote />
             <Field.Select disabled name="strategy" label={t('strategy')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {Object.values(StrategyType).map((item, index) => (
-                <option
+                <MenuItem
                   disabled
                   tabIndex={index}
                   key={`strategy id select - ${item + index}`}
                   value={item}
                 >
                   {item}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Stack>

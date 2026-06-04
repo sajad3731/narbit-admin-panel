@@ -14,8 +14,8 @@ export interface MappedCreateElementInput {
   link?: string | null;
   file?: Blob | null;
   order: number | string;
-  device: string;
-  color: string;
+  device: DeviceType;
+  color: ColorType;
   isActive?: boolean;
 }
 

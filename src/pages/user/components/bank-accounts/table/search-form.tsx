@@ -1,24 +1,34 @@
 import type { FC } from 'react';
+import { defaultValues, type FormValues } from './schema';
 
-import { Grid } from '@mui/material';
+import { useWatch, useFormContext } from 'react-hook-form';
+
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
 
 import { Field } from 'src/components/hook-form';
+import { PlusCircle } from 'lucide-react';
+import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
 // ----------------------------------------------------------------------
 
 interface SearchFormProps {
-  leftSection?: React.JSX.Element;
+  onCreate?: () => void;
 }
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
+export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   const { t } = useTranslate();
 
   const { data, isFetching } = useBankAccountsConfigs();
+
+  const { control, reset } = useFormContext<FormValues>();
+
+  const bankValue = useWatch({ control, name: 'bank' });
+  const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   return (
     <Grid
@@ -26,30 +36,53 @@ export const SearchForm: FC<SearchFormProps> = ({ leftSection }) => {
       justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
       p={2}
       spacing={2}
+      alignItems="center"
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Text name="search" label={t('search')} />
+        <Field.Text name="search" label={t('search')} clearable />
       </Grid>
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Field.Select name="bank" label={t('bank')} disabled={isFetching}>
-          <option value="" style={{ display: 'none' }} />
-          {data?.map(({ name, code }, index) => (
-            <option
-              style={{ cursor: 'pointer' }}
+        <Field.Select name="bank" label={t('bank')} disabled={isFetching} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
+          {data?.map(({ name: label, code: value }, index) => (
+            <MenuItem
               tabIndex={index}
-              key={`bank accounts configs - ${code + index}`}
-              value={code}
+              disabled={bankValue === value}
+              key={`bank accounts configs - ${value + index}`}
+              value={value}
             >
-              {name}
-            </option>
+              {label}
+            </MenuItem>
           ))}
         </Field.Select>
       </Grid>
-      <Grid size={{ md: 3 }} display={{ xs: 'none', md: 'inline-grid' }} />
-      {/* -------- Left Section -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }}>{leftSection}</Grid>
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+        <Button
+          fullWidth
+          variant="contained"
+          size="large"
+          disabled={!hasActiveFilters}
+          onClick={() => {
+            reset(defaultValues);
+          }}
+        >
+          {t('remove-all-filters')}
+        </Button>
+      </Grid>
+      {/* -------- Create -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+        <Button
+          startIcon={<PlusCircle size={16} />}
+          onClick={onCreate}
+          variant="text"
+          size="large"
+          fullWidth
+        >
+          {t('add-account')}
+        </Button>
+      </Grid>
     </Grid>
   );
 };

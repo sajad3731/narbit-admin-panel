@@ -27,7 +27,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useNotificationConfigs } from 'src/domains/notification-configs/hooks/useNotificationConfigs';
@@ -78,6 +78,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<string>('EMAIL');
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
 
   // ========================= QUERY CLIENT ========================= //
   const queryClient = useQueryClient();
@@ -96,7 +97,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   });
 
   const emailForm = useForm<EmailFormValues>({
-    resolver: zodResolver(getEmailFormSchema(t)),
+    resolver: zodResolver(getEmailFormSchema(t) as any),
     defaultValues: emailDefaultValues,
     mode: 'onChange',
   });
@@ -286,7 +287,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
 
       const failures = results.filter((r) => r.status === 'rejected');
       if (failures.length > 0) {
-        toast.warning(t('notification-partial-save-warning', { count: failures.length }));
+        toast.warning(m('notifications.partial-save-warning', { count: failures.length }));
       }
 
       await updateNotifConfigFn({
@@ -315,10 +316,10 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
             : undefined,
       });
 
-      toast.success(t('notification-save-success'));
+      toast.success(m('notifications.save-success'));
     } catch (error) {
+      // Per-request API error toasts are shown globally by the axios interceptor.
       console.error(error);
-      toast.error(t('notification-save-error'));
     } finally {
       setSubmitLoading(false);
     }
@@ -388,20 +389,18 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           </Tabs>
 
           {/* Tab Panels */}
-          {dialogProps.open ? (
-            tabs.map((tab) => (
-              <TabPanel
-                key={tab.key}
-                value={tab.key}
-                activeValue={selectedTab}
-                loading={tab.loading || notificationConfigLoading}
-              >
-                {tab.content}
-              </TabPanel>
-            ))
-          ) : (
-            <></>
-          )}
+          {dialogProps.open
+            ? tabs.map((tab) => (
+                <TabPanel
+                  key={tab.key}
+                  value={tab.key}
+                  activeValue={selectedTab}
+                  loading={tab.loading || notificationConfigLoading}
+                >
+                  {tab.content}
+                </TabPanel>
+              ))
+            : null}
         </Stack>
       </DialogContent>
 

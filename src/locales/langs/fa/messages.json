@@ -1,4 +1,15 @@
 {
+  "common": {
+    "copy-success": "با موفقیت کپی شد",
+    "copy-failed": "کپی انجام نشد",
+    "api-not-available": "API مورد نظر موجود نیست"
+  },
+  "errors": {
+    "default": "متاسفانه مشکلی پیش آمده است",
+    "network": "خطای شبکه. اتصال اینترنت را بررسی کنید.",
+    "session-expired": "جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.",
+    "logout-failed": "خروج از حساب با خطا مواجه شد."
+  },
   "languageSwitch": {
     "success": "زبان با موفقیت تغییر کرد!",
     "error": "تغییر زبان با خطا مواجه شد!",
@@ -8,6 +19,52 @@
     "deposit": {
       "successful-approve": "فیش واریز با موفقیت تایید شد.",
       "successful-reject": "فیش واریز با موفقیت رد شد."
+    },
+    "withdrawal": {
+      "successful-approve": "فیش برداشت با موفقیت تایید شد.",
+      "successful-reject": "فیش برداشت با موفقیت رد شد."
     }
+  },
+  "content": {
+    "created": "با موفقیت ایجاد شد.",
+    "updated": "با موفقیت ویرایش شد.",
+    "deleted": "با موفقیت حذف شد.",
+    "restored": "با موفقیت بازیابی شد.",
+    "uploaded": "فایل با موفقیت آپلود شد.",
+    "reordered": "ترتیب با موفقیت ذخیره شد.",
+    "errors": {
+      "CONTENT_ENTITY_NOT_FOUND": "مورد یافت نشد.",
+      "CONTENT_INVALID_SLUG": "اسلاگ معتبر نیست. فقط حروف کوچک انگلیسی، عدد و خط تیره مجاز است.",
+      "CONTENT_CATEGORY_SLUG_ALREADY_EXISTS": "این اسلاگ قبلاً استفاده شده است.",
+      "CONTENT_CATEGORY_SLUG_IMMUTABLE": "تغییر اسلاگ دسته‌بندی منتشرشده مجاز نیست.",
+      "CONTENT_INVALID_CURRENCY_TYPE": "ارز انتخاب‌شده معتبر نیست.",
+      "CONTENT_DUPLICATE_MEMBERSHIP": "این ارز قبلاً به این دسته اضافه شده است.",
+      "CONTENT_ARTICLE_SCOPE_CONFLICT": "هم‌زمان نمی‌توان مقاله را به ارز و دسته اختصاص داد.",
+      "CONTENT_FAQ_SCOPE_CONFLICT": "هم‌زمان نمی‌توان سوال را به ارز و دسته اختصاص داد.",
+      "CONTENT_DUPLICATE_DESCRIPTION": "برای این ارز توضیح فعال وجود دارد.",
+      "CONTENT_DESCRIPTION_CONFLICT_ON_RESTORE": "بازیابی این توضیح با توضیح فعال موجود در تضاد است.",
+      "CONTENT_INVALID_SITE_CONTENT_KEY": "کلید محتوای سایت معتبر نیست. الگو: a-z, 0-9, _",
+      "CONTENT_SITE_CONTENT_KEY_ALREADY_EXISTS": "این کلید محتوا قبلاً وجود دارد.",
+      "CONTENT_SITE_CONTENT_KEY_IMMUTABLE": "تغییر کلید محتوای سایت مجاز نیست.",
+      "CONTENT_INVALID_FILE_MIME_TYPE": "نوع فایل پشتیبانی نمی‌شود. فقط PNG، JPEG، WebP، SVG مجاز است.",
+      "CONTENT_FILE_SIZE_EXCEEDED": "حجم فایل بیش از حد مجاز است (حداکثر ۵ مگابایت).",
+      "CONTENT_STORAGE_UNAVAILABLE": "سرویس ذخیره‌سازی در دسترس نیست. لطفاً بعداً تلاش کنید."
+    }
+  },
+  "configs": {
+    "market": {
+      "this-market-config-is-already-exist": "در حال حاضر این تنظیمات بازار موجود می‌باشد. لطفاً تنظیمات غیر تکراری انتخاب کنید"
+    }
+  },
+  "kyc": {
+    "national-card-approved": "کارت ملی با موفقیت تایید شد",
+    "national-card-rejected": "کارت ملی با موفقیت رد شد",
+    "national-card-must-be-approved-first": "ابتدا کارت ملی را تایید کنید، سپس تعهدنامه را بررسی کنید",
+    "commitment-approved": "تعهدنامه با موفقیت تایید شد",
+    "commitment-rejected": "تعهدنامه با موفقیت رد شد"
+  },
+  "notifications": {
+    "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
+    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت"
   }
 }

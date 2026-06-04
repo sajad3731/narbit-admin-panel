@@ -1,16 +1,18 @@
 import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
-import { Box, Stack, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { fThousandSeparator } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/date';
 
-import { useTranslate } from 'src/locales';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from 'src/locales';
 
+import { CopyableText } from 'src/components/copyable-text';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TChip } from 'src/components/translated-chip';
+import { UsernameLink } from 'src/components/username-link';
 
 // ----------------------------------------------------------------------
 
@@ -19,7 +21,7 @@ type RialWithdrawalTableRowProps = {
   row: MappedSearchWithdrawals;
   selected?: boolean;
   onRowAction?: () => void;
-  showDetails?: () => void;
+  onPaymentConfirmation?: () => void;
 };
 
 export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
@@ -27,47 +29,59 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
   row,
   selected,
   onRowAction,
-  // showDetails,
+  onPaymentConfirmation,
 }) => {
   const { t } = useTranslate('common');
 
+  const actionButtonRender = () => {
+    switch (row.status) {
+      case 'WAITING_FOR_ADMIN_APPROVAL':
+        return (
+          <Button
+            size="small"
+            sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+            variant="soft"
+            color="info"
+            onClick={onPaymentConfirmation}
+          >
+            {t('payment-confirmation')}
+          </Button>
+        );
+
+      default:
+        return <Stack direction="column" gap={0.5} />;
+    }
+  };
+
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow hover>
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
       {/* name */}
       <TableCell align="left">
-        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
-          <Typography variant="body2" noWrap maxWidth={70}>
-            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-          </Typography>
-        </Tooltip>
+        <UsernameLink
+          firstName={row.user.first_name}
+          lastName={row.user.last_name}
+          id={row.user.user_uuid}
+        />
       </TableCell>
       {/* bank */}
       <TableCell align="left">
-        <Stack direction="row" gap={1} alignItems="center">
-          <Box sx={{ width: 24, height: 24 }}>
-            <img
-              src={row.userBankAccount.bank_type_meta.logo_url}
-              style={{ width: '100%', height: '100%' }}
-            />
-          </Box>
-          <Tooltip title={row.userBankAccount.bank_type_meta.persian_name}>
-            <Typography variant="body2" noWrap maxWidth={120}>
-              {row.userBankAccount.bank_type_meta.persian_name || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
+        <ShowWithLogo
+          url={row.userBankAccount.bank_type_meta.logo_url}
+          name={row.userBankAccount.bank_type_meta.persian_name}
+          maxSize={120}
+        />
       </TableCell>
       {/* status */}
       <TableCell align="left">
-        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : t('unknown')}
+        {row.status ? <TChip {...FiatWithdrawStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <Typography variant="body2">{fThousandSeparator(row.amount)}</Typography>
+        <ShowCurrency value={row.amount} />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">
@@ -75,32 +89,18 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* tracking-code */}
       <TableCell align="left">
-        <Typography variant="body2">{row.bankTransactionId || '-'}</Typography>
+        <CopyableText text={row.bankTransactionId} />
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <Tooltip title={row.userBankAccount.sheba_number}>
-          <Typography variant="body2" noWrap maxWidth={60}>
-            {row.userBankAccount.sheba_number || '-'}
-          </Typography>
-        </Tooltip>
+        <CopyableText text={row.userBankAccount.sheba_number} />
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
         <Typography variant="body2">{toJalali(row?.createdAt)}</Typography>
       </TableCell>
       {/* action */}
-      {/* <TableCell>
-        <Button
-          size="small"
-          sx={{ padding: 0, fontWeight: 'medium' }}
-          variant="soft"
-          color="info"
-          onClick={showDetails}
-        >
-          {t('details')}
-        </Button>
-      </TableCell> */}
+      <TableCell>{actionButtonRender()}</TableCell>
     </TableRow>
   );
 };

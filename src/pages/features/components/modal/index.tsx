@@ -1,29 +1,30 @@
-import { useForm, useWatch } from 'react-hook-form';
-import { useMemo, type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, type FC } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  DialogTitle,
+  Dialog,
   DialogActions,
   DialogContent,
+  DialogTitle,
+  MenuItem,
+  Stack,
   type DialogProps,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { FEATURE_BADGE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
-import { useUpdateFeature } from 'src/domains/features/hooks/useUpdateFeature';
+import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { useUpdateFeature } from 'src/domains/features/hooks/useUpdateFeature';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
-import { formSchema, defaultValues, type FormSchema } from './schema';
+import { defaultValues, formSchema, type FormSchema } from './schema';
 
 interface CreateFeatureModalProps extends DialogProps {
   featureId?: string | null;
@@ -38,14 +39,13 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
     defaultValues,
   });
 
-  const parentIdValue = useWatch({ control: methods.control, name: 'parentId' });
   const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
   const badgeValue = useWatch({ control: methods.control, name: 'badge' });
 
-  const closeForm = () => {
+  const handleCloseDialog = () => {
     if (!props.onClose) return;
     props.onClose({}, 'escapeKeyDown');
-    methods.reset();
+    methods.reset(defaultValues);
   };
 
   // =============================== APIs =============================== //
@@ -66,8 +66,10 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
       enabled: Boolean(props.open && featureId),
     },
   });
-  const { mutate: createFeature, isPending: createFeatureLoading } = useCreateFeature(closeForm);
-  const { mutate: updateFeature, isPending: updateFeatureLoading } = useUpdateFeature(closeForm);
+  const { mutate: createFeature, isPending: createFeatureLoading } =
+    useCreateFeature(handleCloseDialog);
+  const { mutate: updateFeature, isPending: updateFeatureLoading } =
+    useUpdateFeature(handleCloseDialog);
 
   // =============================== FILL OLD DATE (UPDATE MODE) =============================== //
   const formIdentifier = useWatch({ control: methods.control, name: 'identifier' });
@@ -103,52 +105,55 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
             <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
-              <option value="parent" style={{ display: 'none' }} />
+              <MenuItem value="parent" sx={{ display: 'none' }} />
               {PARENT_LIST.map(({ label, value }, index) => (
-                <option
-                  disabled={value === parentIdValue}
+                <MenuItem
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`parent id select - ${value + index}`}
                   value={value}
                 >
                   {label}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
+            {/* TODO: need API changes due to accept multi values */}
+            {/* <Field.MultiSelect
+              name="parentId"
+              label={t('parent')}
+              options={PARENT_LIST}
+              disabled={featuresSearchLoading}
+            /> */}
             <Field.Select name="displayType" label={t('statuses')} required>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   disabled={value === displayTypeValue}
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`default status select - ${value + index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Select name="badge" label={t('default-badge')}>
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {FEATURE_BADGE.map(({ label, value }, index) => (
-                <option
+                <MenuItem
                   disabled={value === badgeValue}
                   tabIndex={index}
-                  style={{ cursor: 'pointer' }}
                   key={`default badge select - ${value + index}`}
                   value={value}
                 >
                   {t(label)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
           </Stack>
         </DialogContent>
         <DialogActions>
           <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
-            <Button type="button" variant="outlined" onClick={closeForm}>
+            <Button type="button" variant="outlined" onClick={handleCloseDialog}>
               {t('cancel')}
             </Button>
             <Button

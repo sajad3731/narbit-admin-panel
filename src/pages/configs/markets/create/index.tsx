@@ -11,7 +11,7 @@ import { Grid } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
@@ -89,7 +89,8 @@ const CreateMarket: FC = () => {
         }
       }
     } catch (error) {
-      console.log('error: ', error);
+      // The API error toast is shown globally by the axios interceptor.
+      console.error(error);
     } finally {
       push(paths.configs.root);
     }
@@ -151,7 +152,7 @@ const CreateMarket: FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading} />
+            <MarketInformationForm isEditMode={!mutationLoading} quoteCurrency={quoteCurrency} />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketProvidersForm mode={mutationLoading ? null : 'EDIT'} />

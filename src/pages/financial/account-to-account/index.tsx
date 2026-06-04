@@ -1,39 +1,35 @@
-import type { FormValues } from './schema';
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
   MappedSearchDeposits,
   MappedSearchDepositsInput,
 } from 'src/domains/deposits/mappers/search-deposits.mapper';
+import type { FormValues } from './schema';
 
-import { type FC, useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useSearchDetector } from 'src/hooks/use-search-detector';
-
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-
-import { useTranslate } from 'src/locales';
 import { financialSearchConfig } from 'src/configs/search-configs';
 import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { RejectModal } from './modal/reject';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { ApproveModal } from './modal/approve';
-import { SearchForm } from './table/search-form';
+import { RejectModal } from './modal/reject';
 import { defaultValues, getFormSchema } from './schema';
+import { SearchForm } from './table/search-form';
 import { AccountToAccountTableRow } from './table/table-row';
 
 // ------------------------------------------------------------ //
@@ -45,7 +41,11 @@ export const AccountToAccount: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable({ defaultOrderBy: 'createdAt', defaultOrder: 'desc' });
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -54,48 +54,16 @@ export const AccountToAccount: FC = () => {
     mode: 'onSubmit',
   });
 
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const status = useWatch({ control: methods.control, name: 'status' });
-  const bank = useWatch({ control: methods.control, name: 'bank' });
-  const type = useWatch({ control: methods.control, name: 'type' });
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['status', 'bank', 'type'],
+    searchConfig: financialSearchConfig,
+    table,
+  });
 
-  const debouncedSearch = useDebounce(search || '', 500);
-
-  const detectedSearch = useSearchDetector<keyof MappedSearchDepositsInput>(
-    debouncedSearch,
-    financialSearchConfig
-  );
-
-  const rawParams = useMemo(
-    () =>
-      ({
-        page: table.page,
-        rowsPerPage: table.rowsPerPage,
-        order: table.order,
-        orderBy: table.orderBy,
-        status,
-        bank,
-        type,
-        ...(detectedSearch && { [detectedSearch.key]: detectedSearch.value }),
-      }) as MappedSearchDepositsInput,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      table.page,
-      table.rowsPerPage,
-      table.order,
-      table.orderBy,
-      status,
-      bank,
-      type,
-      detectedSearch?.key,
-      detectedSearch?.value,
-    ]
-  );
-
-  const params: MappedSearchDepositsInput = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching, isPending } = useSearchDeposits(params);
-  const isLoading = isFetching || isPending;
+  const { data, isFetching } = useSearchDeposits(params);
 
   const rows = data?.rows ?? [];
 
@@ -131,7 +99,7 @@ export const AccountToAccount: FC = () => {
             onSort={table.onSort}
           />
           <TableBody>
-            {isLoading ? (
+            {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>

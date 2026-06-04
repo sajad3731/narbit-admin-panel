@@ -15,9 +15,10 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  MenuItem,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { UserActivationStatusType } from 'src/api/generated/api';
@@ -88,15 +89,15 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
                 select: { native: true },
               }}
             >
-              <option value="" style={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {Object.values(UserActivationStatusType).map((item, index) => (
-                <option
+                <MenuItem
                   key={`user status - ${item + index}`}
                   value={item}
                   disabled={item === userStatus}
                 >
                   {t(`user-status.${item.toLowerCase()}`)}
-                </option>
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Text required name="desc" label={t('description')} rows={3} multiline />

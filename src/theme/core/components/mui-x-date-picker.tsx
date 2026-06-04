@@ -8,17 +8,14 @@ import { inputLabelClasses } from '@mui/material/InputLabel';
 import { pickersSectionListClasses } from '@mui/x-date-pickers/PickersSectionList';
 import {
   pickersInputBaseClasses,
-  pickersFilledInputClasses,
   pickersOutlinedInputClasses,
 } from '@mui/x-date-pickers/PickersTextField';
 
 import {
   inputStyles,
   inputBaseStyles,
-  filledInputStyles,
   inputBaseVariants,
   outlinedInputStyles,
-  filledInputVariants,
   outlinedInputVariants,
 } from './text-field';
 
@@ -110,6 +107,10 @@ const defaultProps = {
 const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
+    root: {
+      // eslint-disable-next-line quotes
+      fontFeatureSettings: '"ss02"',
+    },
     actionBar: ({ theme }) => ({
       padding: theme.spacing(2),
       '& > :not(:first-of-type)': {
@@ -160,13 +161,19 @@ const inputComponents: Components<Theme> = {
     styleOverrides: {
       root: {
         variants: [
+          // existing: has value, blurred, label not yet shrunk
           {
             props: (props) => !props.isFieldFocused && !props.isFieldValueEmpty,
             style: {
               [`& .${inputLabelClasses.root}[data-shrink="false"] + .${pickersInputBaseClasses.root} > .${pickersSectionListClasses.root}`]:
-                {
-                  opacity: 0,
-                },
+                { opacity: 0 },
+            },
+          },
+          // NEW: empty + blurred → hide the YYYY/MM/DD tokens
+          {
+            props: (props) => !props.isFieldFocused && !!props.isFieldValueEmpty,
+            style: {
+              [`& .${pickersSectionListClasses.root}`]: { opacity: 0 },
             },
           },
         ],
@@ -183,13 +190,14 @@ const inputComponents: Components<Theme> = {
       }),
       sectionsContainer: ({ theme }) => ({
         ...inputBaseStyles.input('picker', theme),
+        fontFeatureSettings: '"ss02"',
         variants: [
           ...inputBaseVariants.input,
           {
             props: (props) => !props.isFieldFocused && !!props.isFieldValueEmpty,
             style: {
-              opacity: 1,
-              color: theme.vars.palette.text.disabled,
+              opacity: 0, // was: opacity: 1, color: text.disabled
+              pointerEvents: 'none',
             },
           },
         ],
@@ -204,7 +212,17 @@ const inputComponents: Components<Theme> = {
   MuiPickersOutlinedInput: {
     styleOverrides: {
       root: ({ theme }) => outlinedInputStyles.root(theme, pickersOutlinedInputClasses),
-      sectionsContainer: { variants: [...outlinedInputVariants.input] },
+      sectionsContainer: {
+        // eslint-disable-next-line quotes
+        fontFeatureSettings: '"ss02"',
+        variants: [
+          ...outlinedInputVariants.input,
+          {
+            props: (props) => !props.isFieldFocused && !!props.isFieldValueEmpty,
+            style: { opacity: 0, pointerEvents: 'none' },
+          },
+        ],
+      },
       notchedOutline: ({ theme }) => outlinedInputStyles.notchedOutline(theme),
     },
   },
@@ -213,8 +231,17 @@ const inputComponents: Components<Theme> = {
       disableUnderline: true,
     },
     styleOverrides: {
-      root: ({ theme }) => filledInputStyles.root(theme, pickersFilledInputClasses),
-      sectionsContainer: { variants: [...filledInputVariants.input] },
+      root: ({ theme }) => outlinedInputStyles.root(theme, pickersOutlinedInputClasses),
+      sectionsContainer: {
+        variants: [
+          ...outlinedInputVariants.input,
+          {
+            props: (props) => !props.isFieldFocused && !!props.isFieldValueEmpty,
+            style: { opacity: 0, pointerEvents: 'none' },
+          },
+        ],
+      },
+      notchedOutline: ({ theme }) => outlinedInputStyles.notchedOutline(theme),
     },
   },
 };

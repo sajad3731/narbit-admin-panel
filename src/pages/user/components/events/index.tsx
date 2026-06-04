@@ -32,13 +32,7 @@ export const Events: FC = () => {
 
   const { user } = useAuthContext();
 
-  console.log('userId: ', userId);
-
-  const { data, isPending, isFetching } = useSearchUserEvents(userId!, table, {
-    query: {
-      enabled: Boolean(userId),
-    },
-  });
+  const { data, isPending, isFetching } = useSearchUserEvents(userId, table);
   const rows = data?.rows ?? [];
   const isLoading = isPending || isFetching;
 

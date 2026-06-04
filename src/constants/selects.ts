@@ -1,24 +1,23 @@
-import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 import type {
-  DepositType,
-  KYCLevelType,
   CategoryType,
-  NotificationType,
+  DepositType,
   FeatureBadgeType,
   FeatureDisplayType,
-  OTCTradeStatusType,
-  KYCAssessStatusType,
-  OTCMarketStatusType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
+  KYCAssessStatusType,
+  KYCLevelType,
+  NotificationType,
+  OTCMarketStatusType,
+  OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
+import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 export const USER_LEVEL: {
   value: KYCLevelType;
   label: string;
 }[] = [
-  { value: 'ZEROTH', label: 'kyc-level.zeroth' },
   { value: 'BASIC', label: 'kyc-level.basic' },
   { value: 'ONE', label: 'kyc-level.one' },
   { value: 'TWO', label: 'kyc-level.two' },
@@ -82,6 +81,8 @@ export const FEATURE_BADGE: {
 }[] = [
   { value: 'NEW', label: 'feature-badges.NEW' },
   { value: 'COMING_SOON', label: 'feature-badges.COMING_SOON' },
+  { value: 'No_BADGE', label: 'feature-badges.No_BADGE' },
+  { value: 'TESTING', label: 'feature-badges.TESTING' },
 ];
 
 export const BANNER_STATUS: {
@@ -124,6 +125,7 @@ export const WITHDRAW_STATUS: {
   value: FiatWithdrawStatusType;
   label: string;
 }[] = [
+  { value: 'INITIATED', label: 'withdraw-statuses.INITIATED' },
   { value: 'PENDING', label: 'withdraw-statuses.PENDING' },
   { value: 'SENT', label: 'withdraw-statuses.SENT' },
   { value: 'SUCCESSFUL', label: 'withdraw-statuses.SUCCESSFUL' },

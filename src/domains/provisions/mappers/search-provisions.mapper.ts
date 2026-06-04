@@ -7,8 +7,8 @@ import type {
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
 } from 'src/api/generated/api';
 
-import { fNumber } from 'src/utils/format-number';
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
+import { normalizeAndTrimDecimal } from 'src/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -68,7 +68,7 @@ export const mapSearchProvisions = (
   priority: provision.priority,
   strategy: provision.strategy_type,
   status: provision.status_type,
-  coefficient: fNumber(provision.coefficient, { maximumFractionDigits: 5 }),
+  coefficient: normalizeAndTrimDecimal(provision.coefficient),
   isArchived: provision.is_archived,
   originId: provision.origin_uuid,
   createdAt: provision.created_at,

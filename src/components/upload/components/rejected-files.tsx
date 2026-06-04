@@ -4,7 +4,7 @@ import { varAlpha, mergeClasses } from 'minimal-shared/utils';
 
 import { styled } from '@mui/material/styles';
 
-import { fData } from 'src/utils/format-number';
+import { fData } from 'src/utils/number';
 
 import { uploadClasses } from '../classes';
 import { getFileMeta } from '../../file-thumbnail';

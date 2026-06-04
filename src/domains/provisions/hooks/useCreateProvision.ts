@@ -28,16 +28,14 @@ export const useCreateProvision = (
   signal?: AbortSignal,
   options?: UseCreateProvisionOptions
 ) =>
-  // const queryClient = useQueryClient();
-
   useMutation<MarketProvisionOutputDTOV1, any, MappedCreateProvisionInput, unknown>({
     mutationKey: ['createMarketProvisionApiV1AdminPriceProvisionsPost'],
     mutationFn: (rawData: MappedCreateProvisionInput) =>
       createMarketProvisionApiV1AdminPriceProvisionsPost(mapCreateProvisionInput(rawData), signal),
     onSuccess: (data, variables, context) => {
+      // ['provisions'] invalidation is handled by the create/edit market pages
+      // (src/pages/configs/markets), which invalidate once when leaving the page.
       onSuccess?.(mapCreateProvision(data), variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({ queryKey: ['provisions'] });
     },
     ...options,
   });

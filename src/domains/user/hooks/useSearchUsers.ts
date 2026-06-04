@@ -16,11 +16,9 @@ export const useSearchUsers = (
     query: {
       queryKey: ['users', params],
       ...options?.query,
-      select: (data) => ({
-        rows: data.items?.map(mapSearchUsers) ?? [],
-        total: data.total ?? 0,
-        page: data.page,
-        perPage: data.page_size ?? 0,
+      select: ({ items, total }) => ({
+        rows: items?.map(mapSearchUsers) ?? [],
+        total,
       }),
     },
   });

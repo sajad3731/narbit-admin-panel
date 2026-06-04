@@ -2,9 +2,10 @@ import type {
   BankMeta,
   BankAccountOutputDTOV1,
   SearchBankAccountsApiV1AdminBankAccountsGetParams,
+  BankType,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 export interface MappedSearchBankAccountsInput {
   page?: number;
@@ -16,7 +17,7 @@ export interface MappedSearchBankAccountsInput {
   sheba?: string | null;
   cardNumber?: string | null;
   accountNumber?: string | null;
-  bankType?: string | null;
+  bank?: BankType | null;
   includeDeleted?: boolean;
 }
 
@@ -25,7 +26,7 @@ export const mapSearchBankAccountsInput = (
 ): SearchBankAccountsApiV1AdminBankAccountsGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  bank_type: input.bankType,
+  bank_type: input.bank,
   user_uuid: input.userId,
   sheba_number: input.sheba,
   card_number: input.cardNumber,

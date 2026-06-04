@@ -4,5 +4,12 @@
   "select-is-required-": "Selecting {{fieldName}} is required",
   "minimum": "Enter at least {{minimum}} characters",
   "maximum": "Enter at most {{maximum}} characters",
-  "not-valid-": "{{fieldname}} is not valid"
+  "not-valid-": "{{fieldname}} is not valid",
+  "content": {
+    "slug-pattern": "Slug must match pattern: a-z, 0-9, dashes",
+    "site-key-pattern": "Key must start with a-z and contain only a-z, 0-9, _",
+    "scope-conflict": "Only one of currency or category may be selected",
+    "file-too-large": "File is larger than 5MB",
+    "file-type-not-allowed": "Unsupported file type"
+  }
 }

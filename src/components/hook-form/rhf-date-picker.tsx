@@ -13,12 +13,20 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
 type RHFDatePickerProps = DatePickerProps & {
   name: string;
+  /** Show a hover/focus-revealed X button that clears this single field. */
+  clearable?: boolean;
   slotProps?: DatePickerProps['slotProps'] & {
     textField?: Partial<PickersTextFieldProps>;
   };
 };
 
-export function RHFDatePicker({ name, slotProps, format, ...other }: RHFDatePickerProps) {
+export function RHFDatePicker({
+  name,
+  slotProps,
+  format,
+  clearable = false,
+  ...other
+}: RHFDatePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -35,10 +43,22 @@ export function RHFDatePicker({ name, slotProps, format, ...other }: RHFDatePick
           format={format ?? 'yyyy/MM/dd'} // فرمت پیش‌فرض شمسی
           slotProps={{
             ...slotProps,
+            ...(clearable && {
+              field: { clearable: true, onClear: () => field.onChange(null) },
+            }),
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}
@@ -52,12 +72,19 @@ export function RHFDatePicker({ name, slotProps, format, ...other }: RHFDatePick
 
 type RHFTimePickerProps = TimePickerProps & {
   name: string;
+  /** Show a hover/focus-revealed X button that clears this single field. */
+  clearable?: boolean;
   slotProps?: TimePickerProps['slotProps'] & {
     textField?: Partial<PickersTextFieldProps>;
   };
 };
 
-export function RHFTimePicker({ name, slotProps, ...other }: RHFTimePickerProps) {
+export function RHFTimePicker({
+  name,
+  slotProps,
+  clearable = false,
+  ...other
+}: RHFTimePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -73,10 +100,22 @@ export function RHFTimePicker({ name, slotProps, ...other }: RHFTimePickerProps)
           }}
           slotProps={{
             ...slotProps,
+            ...(clearable && {
+              field: { clearable: true, onClear: () => field.onChange(null) },
+            }),
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}
@@ -90,12 +129,19 @@ export function RHFTimePicker({ name, slotProps, ...other }: RHFTimePickerProps)
 
 type RHFDateTimePickerProps = DateTimePickerProps & {
   name: string;
+  /** Show a hover/focus-revealed X button that clears this single field. */
+  clearable?: boolean;
   slotProps?: DateTimePickerProps['slotProps'] & {
     textField?: Partial<PickersTextFieldProps>;
   };
 };
 
-export function RHFDateTimePicker({ name, slotProps, ...other }: RHFDateTimePickerProps) {
+export function RHFDateTimePicker({
+  name,
+  slotProps,
+  clearable = false,
+  ...other
+}: RHFDateTimePickerProps) {
   const { control } = useFormContext();
 
   return (
@@ -111,10 +157,22 @@ export function RHFDateTimePicker({ name, slotProps, ...other }: RHFDateTimePick
           }}
           slotProps={{
             ...slotProps,
+            ...(clearable && {
+              field: { clearable: true, onClear: () => field.onChange(null) },
+            }),
             textField: {
               ...slotProps?.textField,
+              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
               error: !!error,
               helperText: error?.message ?? slotProps?.textField?.helperText,
+            },
+            popper: {
+              ...slotProps?.popper,
+              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
+            },
+            mobilePaper: {
+              ...(slotProps?.mobilePaper as any),
+              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
             },
           }}
           {...other}

@@ -6,10 +6,15 @@ export type OriginalQueryOptions = Parameters<
   typeof useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet
 >;
 
-export const useUserReferralConfigs = (id: string, options?: OriginalQueryOptions[1]) =>
-  useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(id, {
+export const useUserReferralConfigs = (
+  id: string | undefined,
+  params: OriginalQueryOptions[1],
+  options?: OriginalQueryOptions[2]
+) =>
+  useListUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet(id || '', params, {
     query: {
       ...options?.query,
-      select: (data) => data.map(mapUserReferralConfigs),
+      select: ({ items, total }) => ({ items: items.map(mapUserReferralConfigs), total }),
+      enabled: Boolean(id),
     },
   });

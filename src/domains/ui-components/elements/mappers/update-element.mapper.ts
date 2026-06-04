@@ -1,12 +1,16 @@
-import type { BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut } from 'src/api/generated/api';
+import type {
+  BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
+  ColorType,
+  DeviceType,
+} from 'src/api/generated/api';
 
 // ================================================================= //
 
 export interface MappedUpdateElementInput {
   id: string;
   order?: number | string | null;
-  device?: string | null;
-  color?: string | null;
+  device?: DeviceType | null;
+  color?: ColorType | null;
   isActive?: boolean | null;
   title?: string | null;
   alt?: string | null;

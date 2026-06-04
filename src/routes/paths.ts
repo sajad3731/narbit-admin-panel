@@ -8,6 +8,7 @@ const ROOTS = {
   BANNERS: '/banners',
   INVENTORY: '/inventory',
   OTC: '/otc',
+  CONTENT: '/content',
 };
 
 // ----------------------------------------------------------------------
@@ -63,6 +64,34 @@ export const paths = {
   otc: {
     root: `${ROOTS.OTC}`,
     settlements: `${ROOTS.OTC}/settlements`,
+  },
+  // CONTENT
+  content: {
+    root: `${ROOTS.CONTENT}`,
+    categories: {
+      root: `${ROOTS.CONTENT}/categories`,
+      create: `${ROOTS.CONTENT}/categories/create`,
+      edit: `${ROOTS.CONTENT}/categories/:id`,
+    },
+    articles: {
+      root: `${ROOTS.CONTENT}/articles`,
+      create: `${ROOTS.CONTENT}/articles/create`,
+      edit: `${ROOTS.CONTENT}/articles/:id`,
+    },
+    faqs: {
+      root: `${ROOTS.CONTENT}/faqs`,
+    },
+    descriptions: {
+      root: `${ROOTS.CONTENT}/descriptions`,
+      create: `${ROOTS.CONTENT}/descriptions/create`,
+      edit: `${ROOTS.CONTENT}/descriptions/:id`,
+    },
+    site: {
+      root: `${ROOTS.CONTENT}/site`,
+    },
+    files: {
+      root: `${ROOTS.CONTENT}/files`,
+    },
   },
   // ERRORS
   errors: {

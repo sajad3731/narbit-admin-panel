@@ -16,7 +16,7 @@ export const BannerCard: FC<BannerCardProps> = ({ label, count, status, onClick 
 
   const statusMapper: Record<any, any> = {
     enable: <Chip size="small" label={t('active')} color="success" />,
-    disable: <Chip size="small" label={t('not-active')} color="black" />,
+    disable: <Chip size="small" label={t('not-active')} color="default" />,
   };
 
   return (
@@ -34,7 +34,7 @@ export const BannerCard: FC<BannerCardProps> = ({ label, count, status, onClick 
         {label}
       </Typography>
       <Stack direction="row" alignItems="center" justifyContent="start" gap={1.25}>
-        {/* <Chip size="small" label={`${count || 0} ${t('banner')}`} color="black" variant="filled" /> */}
+        {/* <Chip size="small" label={`${count || 0} ${t('banner')}`} color="default" variant="filled" /> */}
         {status && statusMapper[status]}
       </Stack>
     </Box>

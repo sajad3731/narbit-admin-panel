@@ -17,8 +17,8 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/format-number';
-import { fullNameCreator } from 'src/utils/fullname-creator';
+import { fThousandSeparator } from 'src/utils/number';
+import { fullNameCreator } from 'src/utils/format-name';
 
 import { useTranslate } from 'src/locales';
 import { useDeposit } from 'src/domains/deposits/hooks/useDeposit';

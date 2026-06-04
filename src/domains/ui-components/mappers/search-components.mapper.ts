@@ -4,14 +4,14 @@ import type {
   SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 
 export interface MappedSearchUiComponentsInput {
   page?: number;
   rowsPerPage?: number;
-  uiComponentType: string | null;
+  uiComponentType: UIComponentType | null;
   isActive: 'enable' | 'disable' | 'all';
   // TODO: need to change "isActive" key type from "enable, disable, all" to boolean
   // isActive?: boolean | null;

@@ -10,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
@@ -38,7 +38,11 @@ const Notifications: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const table = useTable();
+  const table = useTable({
+    defaultOrderBy: 'createdAt',
+    defaultOrder: 'desc',
+    defaultRowsPerPage: 10,
+  });
 
   // =============== TABLE DATA =============== //
   const methods = useForm<FormValues>({
@@ -69,7 +73,7 @@ const Notifications: FC = () => {
     [rawParams]
   );
 
-  const { data, isFetching, refetch } = useSearchNotificationConfigs(params);
+  const { data, isFetching } = useSearchNotificationConfigs(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [

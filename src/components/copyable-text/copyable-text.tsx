@@ -1,28 +1,59 @@
 import type { FC } from 'react';
 import type { CopyableTextProps } from './types';
 
-import { Box } from '@mui/material';
-
 import { useTranslate } from 'src/locales';
 
+import Box from '@mui/material/Box';
+import Tooltip from '@mui/material/Tooltip';
+import Typography from '@mui/material/Typography';
 import { toast } from 'src/components/snackbar';
 
-export const CopyableText: FC<CopyableTextProps> = ({ text, children }) => {
-  const { t } = useTranslate('common');
+export const CopyableText: FC<CopyableTextProps> = ({
+  text,
+  copyableText,
+  tooltip = true,
+  children,
+}) => {
+  const { t: m } = useTranslate('messages');
 
   const handleCopy = async () => {
+    const finalText = copyableText ?? text;
+    if (!finalText) return;
     try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t('successfully-copied'));
+      if (typeof finalText === 'number') {
+        await navigator.clipboard.writeText(finalText.toString());
+      } else {
+        await navigator.clipboard.writeText(finalText);
+      }
+
+      toast.success(m('common.copy-success'));
     } catch (err) {
       console.error('Failed to copy: ', err);
-      toast.error(t('copy-failed'));
+      toast.error(m('common.copy-failed'));
     }
   };
 
-  return (
+  if (children) {
+    return (
+      <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
+        {children}
+      </Box>
+    );
+  }
+
+  if (!text) return <Typography>-</Typography>;
+
+  const renderCopyableText = () => (
     <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
-      {children}
+      <Typography variant="body2" noWrap maxWidth={tooltip ? 60 : undefined}>
+        {text}
+      </Typography>
     </Box>
   );
+
+  if (tooltip) {
+    return <Tooltip title={text}>{renderCopyableText()}</Tooltip>;
+  } else {
+    return <>{renderCopyableText()}</>;
+  }
 };

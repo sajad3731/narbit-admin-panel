@@ -8,12 +8,23 @@ import { routesSection } from './routes/sections';
 import { ErrorBoundary } from './routes/components';
 
 // ----------------------------------------------------------------------
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: (failureCount, error: any) => {
+        const status = error?.response?.status;
+
+        // Never retry on these — they won't change on retry
+        const noRetryStatuses = new Set([400, 401, 403, 404, 409, 422]);
+        if (status && noRetryStatuses.has(status)) return false;
+
+        // For network errors or 5xx, allow up to 2 retries
+        return failureCount < 2;
+      },
       staleTime: 1000 * 60 * 5,
+    },
+    mutations: {
+      retry: false, // mutations should never retry silently
     },
   },
 });

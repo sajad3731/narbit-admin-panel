@@ -4,11 +4,11 @@ import type {
   CategoryType,
   NotificationType,
   NotificationConfigOutputDTOV1,
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 export interface MappedSearchNotificationConfigsInput {
   page?: number;
@@ -35,7 +35,7 @@ export const mapSearchNotificationConfigsInput = (
 
 export interface MappedSearchNotificationConfigs {
   id: string;
-  status: SrcModelsTypesEnumsActivationStatusType;
+  status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   type: NotificationType;
   smsId: string | null;
   emailId: string | null;
@@ -51,7 +51,7 @@ export interface MappedSearchNotificationConfigs {
   smsConfig?: {
     id: string;
     type: SMSType;
-    status: SrcModelsTypesEnumsActivationStatusType;
+    status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
     templateName: string | null;
     message: string | null;
     createdAt: string;

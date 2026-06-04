@@ -6,7 +6,6 @@ import type { InputLabelProps } from '@mui/material/InputLabel';
 import type { FormControlProps } from '@mui/material/FormControl';
 import type { FormHelperTextProps } from '@mui/material/FormHelperText';
 
-import { X } from 'lucide-react';
 import { merge } from 'es-toolkit';
 import { Controller, useFormContext } from 'react-hook-form';
 
@@ -18,15 +17,16 @@ import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
 import InputLabel from '@mui/material/InputLabel';
 import FormControl from '@mui/material/FormControl';
-import { IconButton, InputAdornment } from '@mui/material';
 
 import { HelperText } from './help-text';
+import { ClearAdornment, clearableInputSx } from './clearable-field';
 
 // ----------------------------------------------------------------------
 
 type RHFSelectProps = TextFieldProps & {
   name: string;
   children: React.ReactNode;
+  /** Show a hover/focus-revealed X button that clears this single field. */
   clearable?: boolean;
 };
 
@@ -35,7 +35,8 @@ export function RHFSelect({
   children,
   helperText,
   slotProps = {},
-  clearable = true,
+  sx,
+  clearable = false,
   ...other
 }: RHFSelectProps) {
   const { control } = useFormContext();
@@ -68,21 +69,14 @@ export function RHFSelect({
           fullWidth
           error={!!error}
           helperText={error?.message ?? helperText}
+          sx={[...(clearable ? [clearableInputSx] : []), ...(Array.isArray(sx) ? sx : [sx])]}
           slotProps={merge(baseSlotProps, {
             inputLabel: { shrink: !!field.value },
             input: {
               endAdornment:
                 !other.disabled && field.value && clearable ? (
-                  <InputAdornment position="end">
-                    <IconButton
-                      size="small"
-                      edge="end"
-                      onClick={() => field.onChange('')}
-                      sx={{ mr: 2 }}
-                    >
-                      <X size={14} />
-                    </IconButton>
-                  </InputAdornment>
+                  // mr offsets the X from the select's dropdown arrow.
+                  <ClearAdornment onClear={() => field.onChange('')} sx={{ mr: 2 }} />
                 ) : null,
             },
             ...slotProps,
@@ -105,6 +99,8 @@ type RHFMultiSelectProps = FormControlProps & {
   checkbox?: boolean;
   placeholder?: string;
   helperText?: React.ReactNode;
+  /** Show a hover/focus-revealed X button that clears this single field. */
+  clearable?: boolean;
   options: { label: string; value: string }[];
   slotProps?: {
     chip?: ChipProps;
@@ -124,6 +120,8 @@ export function RHFMultiSelect({
   placeholder,
   slotProps,
   helperText,
+  sx,
+  clearable = false,
   ...other
 }: RHFMultiSelectProps) {
   const { control } = useFormContext();
@@ -135,6 +133,9 @@ export function RHFMultiSelect({
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => {
+        const showClear =
+          clearable && !other.disabled && Array.isArray(field.value) && field.value.length > 0;
+
         const renderLabel = () => (
           <InputLabel htmlFor={labelId} {...slotProps?.inputLabel}>
             {label}
@@ -158,7 +159,12 @@ export function RHFMultiSelect({
           ));
 
         return (
-          <FormControl fullWidth error={!!error} {...other}>
+          <FormControl
+            fullWidth
+            error={!!error}
+            sx={[...(clearable ? [clearableInputSx] : []), ...(Array.isArray(sx) ? sx : [sx])]}
+            {...other}
+          >
             {label && renderLabel()}
 
             <Select
@@ -167,6 +173,12 @@ export function RHFMultiSelect({
               multiple
               displayEmpty={!!placeholder}
               label={label}
+              endAdornment={
+                showClear ? (
+                  // mr offsets the X from the select's dropdown arrow.
+                  <ClearAdornment onClear={() => field.onChange([])} sx={{ mr: 2 }} />
+                ) : undefined
+              }
               renderValue={(selected) => {
                 const selectedItems = options.filter((item) =>
                   (selected as string[]).includes(item.value)

@@ -8,27 +8,29 @@ import type {
   SearchUsersApiV1AdminUsersGetParams,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
+
+const orderByMapper: Partial<Record<string, 'created_at'>> = {
+  createdAt: 'created_at',
+};
 
 export interface MappedSearchUsersInput {
   page?: number;
   rowsPerPage?: number;
   orderBy?: string;
   order?: SortDirection;
-  firstName?: string | null;
-  lastName?: string | null;
   fullName?: string | null;
   phone?: string | null;
   email?: string | null;
   nationalCode?: string | null;
   userId?: string | null;
-  userType?: string[] | null;
-  status?: string[] | null;
-  level?: string[] | null;
-  createdAtFrom?: string | null;
-  createdAtTo?: string | null;
+  userType?: UserType[] | null;
+  status?: UserActivationStatusType[] | null;
+  level?: KYCLevelType[] | null;
+  from?: string | null;
+  to?: string | null;
 }
 
 export const mapSearchUsersInput = (
@@ -36,10 +38,8 @@ export const mapSearchUsersInput = (
 ): SearchUsersApiV1AdminUsersGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  sort_column: input.orderBy,
+  sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
-  first_name: input.firstName,
-  last_name: input.lastName,
   full_name: input.fullName,
   phone_number: addPhoneCountryPrefix(input.phone),
   email: input.email,
@@ -48,8 +48,8 @@ export const mapSearchUsersInput = (
   user_type: input.userType,
   status_type: input.status,
   kyc_level_type: input.level,
-  created_at_from: input.createdAtFrom,
-  created_at_to: input.createdAtTo,
+  created_at_from: input.from,
+  created_at_to: input.to,
 });
 
 export interface MappedSearchUsers {

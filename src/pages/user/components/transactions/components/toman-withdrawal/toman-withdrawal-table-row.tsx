@@ -3,12 +3,13 @@ import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/sea
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fNumber } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/date';
 
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
@@ -34,7 +35,11 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* bank */}
     <TableCell align="left">
-      <Typography variant="body2">{row.userBankAccount.bank_type_meta.persian_name}</Typography>
+      <ShowWithLogo
+        url={row.userBankAccount.bank_type_meta?.logo_url}
+        name={row.userBankAccount.bank_type_meta?.persian_name}
+        maxSize={100}
+      />
     </TableCell>
 
     {/* registration-date*/}
@@ -49,12 +54,12 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* amount */}
     <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.amount)}</Typography>
+      <ShowCurrency value={row.amount} />
     </TableCell>
 
     {/* fee */}
     <TableCell align="left">
-      <Typography variant="body2">{fNumber(row.serviceFee)}</Typography>
+      <ShowCurrency value={row.serviceFee} />
     </TableCell>
 
     {/* sheba */}

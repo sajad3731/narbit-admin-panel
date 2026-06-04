@@ -42,7 +42,9 @@ export const getEmailFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
     message: z.string().optional(),
-    status: z.boolean().optional(),
+    status: z.boolean().default(false).optional(),
+    isHtml: z.boolean().default(true),
+    subject: z.string().optional(),
   });
 
 export type EmailFormValues = z.infer<ReturnType<typeof getEmailFormSchema>>;
@@ -51,6 +53,8 @@ export const emailDefaultValues: EmailFormValues = {
   id: undefined,
   message: '',
   status: false,
+  isHtml: true,
+  subject: '',
 };
 
 // -------------------- SMS -------------------- //

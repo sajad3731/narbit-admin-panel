@@ -1,5 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 
+import i18n from 'i18next';
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -13,13 +14,20 @@ const _axios = axios.create({
   paramsSerializer: {
     indexes: null,
   },
-  // headers: {
-  //   'Content-Type': 'application/json',
-  // },
 });
 
 // ----------------------------------------------------------------------
-// Request interceptor: token رو از keycloak می‌خونیم (نه localStorage)
+// Resolve a toast string from the `messages` namespace. A literal Persian
+// fallback is provided so the message is still readable if i18next has not
+// finished loading the namespace when an early request fails.
+const tMsg = (key: string, fallback: string): string =>
+  i18n.t(key, { ns: 'messages', defaultValue: fallback });
+
+const isEnglish = (): boolean =>
+  (i18n.resolvedLanguage || i18n.language || 'fa').startsWith('en');
+
+// ----------------------------------------------------------------------
+// Request interceptor: read the token from keycloak (not localStorage)
 _axios.interceptors.request.use(async (config) => {
   if (keycloak.isTokenExpired(30)) {
     try {
@@ -34,17 +42,19 @@ _axios.interceptors.request.use(async (config) => {
     config.headers.Authorization = `Bearer ${keycloak.token}`;
   }
 
-  // ✅ فقط برای non-FormData درخواست‌ها
+  // Only set JSON content-type for non-FormData requests; axios sets the
+  // correct multipart boundary itself for FormData.
   if (!(config.data instanceof FormData)) {
     config.headers['Content-Type'] = 'application/json';
   }
-  // در غیر این صورت، Axios خودش Content-Type رو برای FormData تنظیم می‌کنه
 
   return config;
 });
 
 // ----------------------------------------------------------------------
-// Response interceptor
+// Response interceptor — the single source of API error toasts for the whole
+// app. Every request flows through here (orval calls the `axiosInstance`
+// mutator below), so feature code does not need to toast API errors itself.
 _axios.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -52,8 +62,13 @@ _axios.interceptors.response.use(
     const status = error?.response?.status;
     const errorData = error?.response?.data;
 
-    // ✅ اگر 401 و هنوز retry نکردیم: تلاش مجدد با refresh token
-    if (status === 401 && !originalRequest._retry) {
+    // 1) Cancelled request (AbortSignal) => no toast
+    if (axios.isCancel(error)) {
+      return Promise.reject(error);
+    }
+
+    // 2) 401 retry flow (no toast unless the refresh itself fails)
+    if (status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
@@ -61,74 +76,55 @@ _axios.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${keycloak.token}`;
         return _axios(originalRequest);
       } catch {
+        toast.error(
+          tMsg('errors.session-expired', 'جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.')
+        );
         keycloak.logout();
         return Promise.reject(new Error('Session expired. Please login again.'));
       }
     }
 
-    // ✅ Don't show toast if the error is due to Axios cancellation
-    if (!error.__CANCEL__) {
-      toast.error('مشکلی پیش آمده است.');
+    // 3) Status codes handled by the UI itself (e.g. not-found views) — silent.
+    const silentStatusCodes = new Set([404]);
+    if (status && silentStatusCodes.has(status)) {
+      return Promise.reject(error);
     }
 
-    // ✅ نمایش toast برای خطاهای 401، 409، 500 و 503 با پیام‌های چندزبانه
-    if ([400, 401, 409, 500, 503].includes(status)) {
-      const currentLang = localStorage.getItem('i18nextLng') || 'fa';
+    // 4) Decide which message to toast (exactly one).
+    const getBackendMessage = (): string | null => {
+      const detail = errorData?.detail;
+      if (!detail) return null;
+      return isEnglish()
+        ? detail.message_en || detail.message_fa || null
+        : detail.message_fa || detail.message_en || null;
+    };
 
-      // پیام‌های پیشفرض
-      const defaultMessages = {
-        fa: 'متاسفانه مشکلی پیش آمده است',
-        en: 'An error occurred',
-      };
+    // Status codes where a backend-provided message takes priority.
+    const showBackendMessageFor = new Set([400, 401, 403, 409, 422, 429, 500, 503]);
+    const backendMessage = getBackendMessage();
 
-      let message = defaultMessages.fa; // پیشفرض فارسی
-
-      if (errorData?.detail) {
-        if (currentLang === 'en' && errorData.detail.message_en) {
-          message = errorData.detail.message_en;
-        } else if (errorData.detail.message_fa) {
-          message = errorData.detail.message_fa;
-        } else if (errorData.detail.message_en) {
-          message = errorData.detail.message_en;
-        } else {
-          message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
-        }
-      } else {
-        message = currentLang === 'en' ? defaultMessages.en : defaultMessages.fa;
-      }
-
-      toast.error(message);
+    let toastMessage: string;
+    if (!status) {
+      // Network / no response (timeout, DNS, offline, …)
+      toastMessage = tMsg('errors.network', 'خطای شبکه. اتصال اینترنت را بررسی کنید.');
+    } else if (backendMessage && showBackendMessageFor.has(status)) {
+      toastMessage = backendMessage;
+    } else {
+      toastMessage = tMsg('errors.default', 'متاسفانه مشکلی پیش آمده است');
     }
 
-    const message = error?.response?.data?.message || error?.message || 'Something went wrong!';
-    console.error('Axios error:', message);
+    toast.error(toastMessage);
+    console.error('Axios error:', error?.response?.data?.message || error?.message || toastMessage);
 
     return Promise.reject(error);
   }
 );
 
 // ----------------------------------------------------------------------
-// ✅ mutator مورد استفاده توسط orval
+// Mutator used by orval-generated hooks.
 export const axiosInstance = <T>(config: AxiosRequestConfig): Promise<T> =>
-  _axios(config)
-    .then((res) => res.data as T)
-    .catch((err) => {
-      throw err;
-    });
+  _axios(config).then((res) => res.data as T);
 
 // ----------------------------------------------------------------------
-
-export const fetcher = async <T = unknown>(
-  args: string | [string, AxiosRequestConfig]
-): Promise<T> => {
-  try {
-    const [url, config] = Array.isArray(args) ? args : [args, {}];
-    const res = await _axios.get<T>(url, config);
-    return res.data;
-  } catch (error) {
-    console.error('Fetcher failed:', error);
-    throw error;
-  }
-};
 
 export default _axios;

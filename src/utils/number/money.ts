@@ -1,0 +1,124 @@
+import type { MoneyLike } from './types';
+
+import type { CurrencyType } from 'generated-api';
+import { CONFIG } from 'src/global-config';
+import { normalizeAndTrimDecimal } from './format';
+import { toTruncatedIntStringOrNull } from './raw-decimal';
+
+// Rial <-> Toman conversion. String-based and integer-only to avoid float drift,
+// preserving the exact input type via `Preserve<T>`.
+
+type Preserve<T> = T extends null
+  ? null
+  : T extends undefined
+    ? undefined
+    : T extends string
+      ? string
+      : T extends number
+        ? number
+        : T extends bigint
+          ? bigint
+          : never;
+
+function invalidFallbackSameType<T extends string | number | bigint>(v: T): T {
+  if (typeof v === 'number') return 0 as T;
+  if (typeof v === 'bigint') return 0n as T;
+  return '' as T;
+}
+
+function castIntStringToSameType<T extends string | number | bigint>(intStr: string, like: T): T {
+  if (typeof like === 'string') return intStr as T;
+  if (typeof like === 'bigint') return BigInt(intStr) as T;
+  return Number(intStr) as T; // number
+}
+
+/**
+ * ریال -> تومان
+ * - اعشار ریال در بدو ورود truncate می‌شود
+ * - خروجی تومان integer است (تقسیم صحیح بر 10)
+ * - نوع خروجی دقیقاً Preserve<T> است
+ */
+export function rialToToman<T extends MoneyLike>(value: T): Preserve<T> {
+  if (value === null) return null as Preserve<T>;
+  if (value === undefined) return undefined as Preserve<T>;
+
+  // از اینجا به بعد value قطعاً string|number|bigint است
+  const v = value as Exclude<T, null | undefined> as string | number | bigint;
+
+  const intStr = toTruncatedIntStringOrNull(v);
+  if (intStr === null) {
+    return invalidFallbackSameType(v as any) as Preserve<T>;
+  }
+
+  // تقسیم صحیح بر 10 (بدون اعشار)
+  const sign = intStr.startsWith('-') ? '-' : '';
+  const abs = sign ? intStr.slice(1) : intStr;
+
+  const tomanAbs = abs.length <= 1 ? '0' : abs.slice(0, -1);
+  const tomanStr = sign + (tomanAbs.replace(/^0+(?=\d)/, '') || '0');
+
+  return castIntStringToSameType(tomanStr, v as any) as Preserve<T>;
+}
+
+/**
+ * تومان -> ریال
+ * - اعشار تومان در بدو ورود truncate می‌شود
+ * - خروجی ریال integer است (×10)
+ * - نوع خروجی دقیقاً Preserve<T> است
+ */
+export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
+  if (value === null) return null as Preserve<T>;
+  if (value === undefined) return undefined as Preserve<T>;
+
+  const v = value as Exclude<T, null | undefined> as string | number | bigint;
+
+  const intStr = toTruncatedIntStringOrNull(v);
+  if (intStr === null) {
+    return invalidFallbackSameType(v as any) as Preserve<T>;
+  }
+
+  const sign = intStr.startsWith('-') ? '-' : '';
+  const abs = sign ? intStr.slice(1) : intStr;
+
+  const rialStr = sign + (abs + '0'); // ×10
+  return castIntStringToSameType(rialStr, v as any) as Preserve<T>;
+}
+
+type CurrencyMetaMap = Record<CurrencyType, { precision?: string | null }>;
+
+export const formatByCurrenciesObject = (
+  value?: string | null,
+  currency?: CurrencyType | null,
+  metaByCode?: CurrencyMetaMap
+) => {
+  if (!value) return value;
+
+  if (currency === 'IRR') {
+    return rialToToman(value);
+  } else if (currency === 'USDT') {
+    return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
+  }
+
+  const precision = currency ? metaByCode?.[currency]?.precision : undefined;
+
+  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
+};
+
+export const formatWithPrecision = (
+  value?: string | null,
+  precision?: string | 'IRR' | 'USDT' | 'USDC'
+) => {
+  if (!value) return '0';
+
+  const precisionMapper: Record<string | 'IRR' | 'USDT' | 'USDC', any> = {
+    IRR: rialToToman(value),
+    USDT: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
+    USDC: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
+  };
+
+  if (precision && precisionMapper[precision]) {
+    return precisionMapper[precision];
+  }
+
+  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
+};

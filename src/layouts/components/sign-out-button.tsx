@@ -6,6 +6,8 @@ import Button from '@mui/material/Button';
 
 import { useRouter } from 'src/routes/hooks';
 
+import { useTranslate } from 'src/locales';
+
 import { toast } from 'src/components/snackbar';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
@@ -18,6 +20,7 @@ type Props = ButtonProps & {
 
 export function SignOutButton({ onClose, sx, ...other }: Props) {
   const router = useRouter();
+  const { t: m } = useTranslate('messages');
 
   const { checkUserSession } = useAuthContext();
 
@@ -30,9 +33,9 @@ export function SignOutButton({ onClose, sx, ...other }: Props) {
       router.refresh();
     } catch (error) {
       console.error(error);
-      toast.error('Unable to logout!');
+      toast.error(m('errors.logout-failed'));
     }
-  }, [checkUserSession, onClose, router]);
+  }, [checkUserSession, onClose, router, m]);
 
   return (
     <Button

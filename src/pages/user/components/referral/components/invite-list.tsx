@@ -5,7 +5,7 @@ import { CircleUser } from 'lucide-react';
 import { blue } from '@mui/material/colors';
 import { Grid, Paper, Stack, Divider, Typography, CircularProgress } from '@mui/material';
 
-import { removePhoneCountryPrefix } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { useUserReferrals } from 'src/domains/referral/hooks/useUserReferrals';
@@ -21,14 +21,12 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
 
   const table = useTable();
 
-  const { data, isPending } = useUserReferrals(userId!, table, {
-    query: { enabled: Boolean(userId) },
-  });
+  const { data, isFetching } = useUserReferrals(userId, table);
 
   return (
     <Paper sx={{ p: 2, pb: 1 }}>
       <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
-        {isPending && (
+        {isFetching && (
           <Stack
             width="100%"
             height="100%"
@@ -46,10 +44,10 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
                 <CircleUser color="#020617" strokeWidth={1} />
                 <Stack direction="column" rowGap={0.5}>
                   <Typography variant="body1" sx={{ color: blue[500] }} fontWeight={600}>
-                    {removePhoneCountryPrefix(item.refereePhone)}
+                    {item.refereePhone}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {item.date}
+                    {toJalali(item.date)}
                   </Typography>
                 </Stack>
               </Stack>

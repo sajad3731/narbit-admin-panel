@@ -28,8 +28,6 @@ export const useCreateMarketConfigs = (
   signal?: AbortSignal,
   options?: UseCreateMarketConfigsOptions
 ) =>
-  // const queryClient = useQueryClient();
-
   useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
     mutationKey: ['createOtcMarketConfigApiV1AdminOtcMarketConfigsPost'],
     mutationFn: (rawData: MappedCreateMarketConfigsInput) =>
@@ -38,9 +36,10 @@ export const useCreateMarketConfigs = (
         signal
       ),
     onSuccess: (data, variables, context) => {
+      // ['markets'] / ['provisions'] invalidation is handled by the create/edit
+      // market pages (src/pages/configs/markets), which run the market and
+      // provision mutations together and invalidate once when leaving the page.
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({ queryKey: ['markets'] });
     },
     ...options,
   });

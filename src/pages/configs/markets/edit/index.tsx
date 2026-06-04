@@ -11,7 +11,7 @@ import { Box, Grid } from '@mui/material';
 import { paths } from 'src/routes/paths';
 import { useParams, useRouter } from 'src/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
@@ -31,6 +31,7 @@ import {
   detailsConfigDefaultValues,
   type DetailsConfigFormValues,
 } from '../schema';
+import type { CurrencyType } from 'generated-api';
 
 const EditMarket: FC = () => {
   // ===================== STATES ===================== //
@@ -58,7 +59,13 @@ const EditMarket: FC = () => {
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
     try {
-      await updateMarket(cleanEmptyParams({ id, ...rest }) as MappedUpdateMarketConfigsInput);
+      await updateMarket(
+        cleanEmptyParams({
+          id,
+          ...rest,
+          quoteCurrency: marketConfigs?.quoteCurrencyData?.precision,
+        }) as MappedUpdateMarketConfigsInput
+      );
 
       const noneEmptyList = provisions.filter(
         (item) =>
@@ -91,7 +98,8 @@ const EditMarket: FC = () => {
         }
       }
     } catch (error) {
-      console.log('error: ', error);
+      // The API error toast is shown globally by the axios interceptor.
+      console.error(error);
     } finally {
       push(paths.configs.root);
     }
@@ -130,6 +138,7 @@ const EditMarket: FC = () => {
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox
+              logoUrl={marketConfigs?.baseCurrencyData?.logo_url}
               baseCurrency={marketConfigs?.baseCurrencyData?.persian_name}
               quoteCurrency={marketConfigs?.quoteCurrencyData?.persian_name}
               mode={editMode ? 'EDIT' : null}
@@ -144,7 +153,10 @@ const EditMarket: FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <MarketInformationForm isEditMode={!mutationLoading && editMode} />
+            <MarketInformationForm
+              isEditMode={!mutationLoading && editMode}
+              quoteCurrency={marketConfigs?.quoteCurrencyData?.code as CurrencyType}
+            />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketProvidersForm mode={editMode && !mutationLoading ? 'EDIT' : null} />

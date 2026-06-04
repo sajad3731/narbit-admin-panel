@@ -1,37 +1,35 @@
-import type { FormValues } from './schema';
 import type { MappedAddBankAccountInput } from 'src/domains/bank-account/mappers/add-bank-account.mapper';
+import type { FormValues } from './schema';
 
-import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { varAlpha } from 'minimal-shared/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useState, useEffect, useCallback } from 'react';
+import { X } from 'lucide-react';
+import { type FC, useCallback, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Box,
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  Typography,
-  DialogTitle,
-  ToggleButton,
-  DialogContent,
+  Dialog,
   DialogActions,
-  type TabsProps,
-  InputAdornment,
+  DialogContent,
   type DialogProps,
+  DialogTitle,
+  IconButton,
+  InputAdornment,
+  Stack,
+  type TabsProps,
+  ToggleButton,
   ToggleButtonGroup,
+  Typography,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
-import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank-format';
+import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank';
+import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-// import BankLogo from 'src/assets/banks-logo/Eghtesad Novin.svg';
 import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
 import { defaultValues, getValidationSchema } from './schema';
 
@@ -53,25 +51,8 @@ const RenderTabs: FC<RenderTabsProps> = ({ inputType, handleChangeTab }) => {
       onChange={handleChangeTab}
       fullWidth
       sx={{
-        backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.25),
         borderRadius: 2,
         p: 0.5,
-        '& .MuiToggleButton-root': {
-          border: 'none',
-          borderRadius: 1.5,
-          px: 4,
-          py: 1,
-          '&.Mui-selected': {
-            backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
-            boxShadow: 1,
-            '&:hover': {
-              backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.16),
-            },
-          },
-          '&:hover': {
-            backgroundColor: 'transparent',
-          },
-        },
       }}
     >
       <ToggleButton value="CARD">{t('card-number')}</ToggleButton>
@@ -101,7 +82,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
   );
 
   // ==================== API CALL ==================== //
-  const { mutateAsync: createBankAccount } = useCreateBankAccount(() => {
+  const { mutateAsync: createBankAccount, isPending } = useCreateBankAccount(() => {
     modalCloseHandler({} as any);
   });
 
@@ -232,7 +213,7 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
             <Button type="button" variant="outlined" onClick={modalCloseHandler}>
               {t('cancel')}
             </Button>
-            <Button type="submit" variant="contained">
+            <Button type="submit" variant="contained" loading={isPending}>
               {t('register-and-review')}
             </Button>
           </Stack>

@@ -1,6 +1,6 @@
 import type { MappedUserAccountsInput } from '../mappers/user-accounts.mapper';
 
-import { rialToToman } from 'src/utils/money-api';
+import { formatWithPrecision, rialToToman } from 'src/utils/number';
 
 import { useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
 
@@ -11,12 +11,12 @@ type OriginalQueryOptions = Parameters<
 >;
 
 export const useUserAccounts = (
-  id: string,
+  id?: string,
   params?: MappedUserAccountsInput,
   options?: OriginalQueryOptions[2]
 ) =>
   useListUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet(
-    id,
+    id || '',
     params ? mapUserAccountsInput(params) : undefined,
     {
       query: {
@@ -26,8 +26,9 @@ export const useUserAccounts = (
           ...data,
           rows: items?.map(mapUserAccounts) ?? [],
           totalValueInToman: rialToToman(total_value_in_irr),
-          totalValueInUsdt: total_value_in_usdt,
+          totalValueInUsdt: formatWithPrecision(total_value_in_usdt, 'USDT'),
         }),
+        enabled: Boolean(id),
       },
     }
   );

@@ -53,6 +53,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
         label={t('price-coefficient')}
         sx={{ width: { xs: 130, sm: 170 } }}
         size="small"
+        type="number"
       />
 
       <Stack direction="row" alignItems="center" gap={1}>

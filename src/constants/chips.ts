@@ -1,10 +1,12 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
-  OTCTradeStatusType,
-  KYCAssessStatusType,
+  FiatDepositStatusType,
   FiatWithdrawStatusType,
+  KYCAssessStatusType,
+  OTCTradeStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   UserActivationStatusType,
-  SrcModelsTypesEnumsActivationStatusType,
+  KYCRequestStatusType,
 } from 'src/api/generated/api';
 
 export const TradeStatusChipMapper: Record<
@@ -19,7 +21,7 @@ export const TradeStatusChipMapper: Record<
 };
 
 export const NotificationStatusChipMapper: Record<
-  SrcModelsTypesEnumsActivationStatusType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
   ACTIVE: { label: 'active', color: 'success' },
@@ -62,7 +64,35 @@ export const FiatWithdrawStatusChipMapper: Record<
   ADMIN_REJECTED: { label: 'withdraw-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
+export const DepositStatusChipMapper: Record<
+  FiatDepositStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  PENDING: { label: 'deposit-statuses.PENDING', color: 'warning' },
+  SUCCESSFUL: { label: 'deposit-statuses.SUCCESSFUL', color: 'success' },
+  FAILED: { label: 'deposit-statuses.FAILED', color: 'error' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
 export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'error' },
+};
+
+export const KycStatusChipMapper: Record<
+  KYCRequestStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIATED: { label: 'kyc-statuses.INITIATED', color: 'default' },
+  PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'info' },
+  ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'primary' },
+  FAILED: { label: 'kyc-statuses.FAILED', color: 'error' },
+  CANCELED: { label: 'kyc-statuses.CANCELED', color: 'error' },
+  PENDING: { label: 'kyc-statuses.PENDING', color: 'warning' },
+  APPROVED: { label: 'kyc-statuses.APPROVED', color: 'success' },
 };

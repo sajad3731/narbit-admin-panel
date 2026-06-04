@@ -10,9 +10,8 @@ import type {
   SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
 } from 'src/api/generated/api';
 
-import { rialToToman } from 'src/utils/money-api';
-import { addPhoneCountryPrefix } from 'src/utils/format-number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { rialToToman, addPhoneCountryPrefix } from 'src/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
 
@@ -101,8 +100,8 @@ export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearch
   receiptFileId: deposit.receipt_file_uuid,
   receiptFileUrl: deposit.receipt_file_url,
   amount: rialToToman(deposit.amount),
-  serviceFee: deposit.service_fee,
-  paymentServiceFee: deposit.payment_service_fee,
+  serviceFee: rialToToman(deposit.service_fee),
+  paymentServiceFee: rialToToman(deposit.payment_service_fee),
   bankTransactionId: deposit.bank_transaction_id,
   paymentServiceTransactionId: deposit.payment_service_transaction_id,
   status: deposit.deposit_status_type,

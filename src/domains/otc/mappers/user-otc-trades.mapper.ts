@@ -1,18 +1,23 @@
 import type { SortDirection } from '@mui/material';
 import type {
-  CurrencyType,
   CurrencyMeta,
+  CurrencyType,
+  OTCMarketStatusType,
+  OTCTradeOutputDTOV1,
+  OTCTradeStatusType,
+  SearchOtcTradesApiV1AdminOtcTradesGetParams,
   StrategyType,
   TradeSideType,
-  OTCTradeStatusType,
-  OTCTradeOutputDTOV1,
-  OTCMarketStatusType,
-  SearchOtcTradesApiV1AdminOtcTradesGetParams,
 } from 'src/api/generated/api';
 
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
+import { formatWithPrecision, normalizeAndTrimDecimal } from 'src/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
+
+const orderByMapper: Partial<Record<string, 'created_at'>> = {
+  createdAt: 'created_at',
+};
 
 export interface MappedUserOtcTradesInput {
   page?: number;
@@ -20,7 +25,7 @@ export interface MappedUserOtcTradesInput {
   orderBy?: string;
   order?: SortDirection;
   id?: string | null;
-  baseCurrency?: CurrencyType | null;
+  baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType | null;
   side?: string | null;
   strategy?: StrategyType | null;
@@ -35,7 +40,7 @@ export const mapTradesInput = (
 ): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
-  sort_column: input.orderBy,
+  sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
   sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
   user_uuid: input.id,
   side_type: input.side,
@@ -44,15 +49,16 @@ export const mapTradesInput = (
   is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
+  base_currency: input.baseCurrency,
 });
 
 //-------------------------------------------------------------------------
 
 export interface MappedUserOtcTrades {
   id: string;
-  paymentCurrency: string;
+  paymentCurrency?: string;
   paymentAmount: string | null;
-  receivedCurrency: string;
+  receivedCurrency?: string;
   receivedAmount: string | null;
   transactionType: TradeSideType;
   unitPrice: string;
@@ -70,19 +76,82 @@ export interface MappedUserOtcTrades {
   inputAmount: string;
   expectedOutputAmount: string;
   outputAmount: string | null;
+  isQuoteRial: boolean;
+  isQuoteUsdt: boolean;
+  readonly base_currency_meta: CurrencyMeta | null;
+  readonly quote_currency_meta: CurrencyMeta | null;
+  base_currency: string;
+  quote_currency: string;
+  strategy_type: StrategyType;
+  fee_amount: string;
+  paymentCode?: string;
+  receivedCode?: string;
 }
 
 export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
   const isBuy = trade.side_type === 'BUY';
 
+  const isQuoteUsdt = trade.quote_currency === 'USDT';
+  const isQuoteRial = trade.quote_currency === 'IRR';
+
+  // -------------------------------------------------------------------------
+  // ۱. تابع کمکی برای اعمال Precision روی مقادیر Quote (با هندل کردن ریال)
+  // -------------------------------------------------------------------------
+  const formatQuoteAmount = (value: string) =>
+    formatWithPrecision(value, isQuoteRial ? 'IRR' : trade.quote_currency_meta?.precision);
+
+  // -------------------------------------------------------------------------
+  // ۲. تابع کمکی برای اعمال Precision روی مقادیر Base
+  // -------------------------------------------------------------------------
+  const formatBaseAmount = (value: string) =>
+    normalizeAndTrimDecimal(value, {
+      precision: trade.base_currency_meta?.precision,
+    });
+
+  // -------------------------------------------------------------------------
+
+  // Unit Price (قیمت اعمال شده): همیشه ارزش Base بر مبنای Quote هست، پس فرمت Quote می‌گیره
+  const unitPrice = formatQuoteAmount(trade.applied_price);
+
+  const quoteCurrencyName = trade.quote_currency_meta?.persian_name;
+  const baseCurrencyName = trade.base_currency_meta?.persian_name;
+  const quoteCode = trade.quote_currency_meta?.code;
+  const baseCode = trade.base_currency_meta?.code;
+
+  const paymentCurrency = isBuy ? quoteCurrencyName : baseCurrencyName;
+  const receivedCurrency = isBuy ? baseCurrencyName : quoteCurrencyName;
+  const paymentCode = isBuy ? quoteCode : baseCode;
+  const receivedCode = isBuy ? baseCode : quoteCode;
+
+  // input_amount همیشه حجم Quote است
+  // output_amount همیشه حجم Base است (ممکن است null باشد، پس باید چک شود)
+  const paymentAmount = isBuy
+    ? formatQuoteAmount(trade.input_amount) // BUY: کاربر Quote (مثل ریال/تتر) پرداخت می‌کند
+    : trade.output_amount
+      ? formatBaseAmount(trade.output_amount)
+      : null; // SELL: کاربر Base (مثل بیت‌کوین) پرداخت می‌کند
+
+  const receivedAmount = isBuy
+    ? trade.output_amount
+      ? formatBaseAmount(trade.output_amount)
+      : null // BUY: کاربر Base دریافت می‌کند
+    : formatQuoteAmount(trade.input_amount); // SELL: کاربر Quote دریافت می‌کند
+
+  // منطق کارمزد (fee_amount):
+  // معمولاً در صرافی‌ها، کارمزد از ارزی کسر می‌شود که کاربر دریافت می‌کند (Received Currency).
+  // پس اگر کاربر خرید انجام داده، کارمزد از Base و اگر فروش انجام داده از Quote کم می‌شود.
+  const fee_amount = isBuy
+    ? formatBaseAmount(trade.fee_amount)
+    : formatQuoteAmount(trade.fee_amount);
+
   return {
     id: trade.otc_trade_uuid,
-    paymentCurrency: isBuy ? trade.quote_currency : trade.base_currency,
-    paymentAmount: isBuy ? trade.input_amount : trade.output_amount,
-    receivedCurrency: isBuy ? trade.base_currency : trade.quote_currency,
-    receivedAmount: isBuy ? trade.output_amount : trade.input_amount,
+    paymentCurrency,
+    paymentAmount,
+    receivedCurrency,
+    receivedAmount,
     transactionType: trade.side_type,
-    unitPrice: trade.applied_price,
+    unitPrice,
     status: trade.status_type,
     date: trade.created_at,
     userUuid: trade.user_uuid,
@@ -95,5 +164,15 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     inputAmount: trade.input_amount,
     expectedOutputAmount: trade.expected_output_amount,
     outputAmount: trade.output_amount,
+    isQuoteRial,
+    isQuoteUsdt,
+    base_currency_meta: trade.base_currency_meta,
+    quote_currency_meta: trade.quote_currency_meta,
+    base_currency: trade.base_currency,
+    quote_currency: trade.quote_currency,
+    strategy_type: trade.strategy_type,
+    fee_amount,
+    paymentCode,
+    receivedCode,
   };
 };

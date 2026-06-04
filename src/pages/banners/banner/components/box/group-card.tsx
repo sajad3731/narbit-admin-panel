@@ -50,7 +50,7 @@ export const GroupCard: FC<GroupCardProps> = ({
         gap={2}
       >
         <Stack direction="row" gap={1} alignItems="center">
-          <Typography variant="subtitle1">{title || t('unknown')}</Typography>
+          <Typography variant="subtitle1">{title || '-'}</Typography>
           <Stack
             alignItems="center"
             justifyContent="center"
@@ -88,7 +88,7 @@ export const GroupCard: FC<GroupCardProps> = ({
           <IconButton size="small" onClick={onEdit}>
             <SquarePen size={16} />
           </IconButton>
-          <Chip size="small" color="info" label={`${t('banner-link')}: ${link ?? t('unknown')}`} />
+          <Chip size="small" color="info" label={`${t('banner-link')}: ${link ?? '-'}`} />
         </Stack>
       </Stack>
 

@@ -3,10 +3,14 @@ import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-d
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
-import { fNumber } from 'src/utils/format-number';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
+
+import { ShowCurrency } from 'src/components/show-currency';
+import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from 'src/components/translated-chip';
+import { DepositStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -35,7 +39,11 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* bank */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.bank_type_meta.persian_name}</Typography>
+        <ShowWithLogo
+          url={row.userBankAccount.bank_type_meta?.logo_url}
+          name={row.userBankAccount.bank_type_meta?.persian_name}
+          maxSize={100}
+        />
       </TableCell>
 
       {/* registration-type */}
@@ -50,12 +58,12 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* amount */}
       <TableCell align="left">
-        <Typography variant="body2">{fNumber(row.amount)}</Typography>
+        <ShowCurrency value={row.amount} />
       </TableCell>
 
       {/* fee */}
       <TableCell align="left">
-        <Typography variant="body2">{row.serviceFee === '0E-18' ? 0 : row.serviceFee}</Typography>
+        <ShowCurrency value={row.serviceFee} />
       </TableCell>
 
       {/* source-account */}
@@ -71,6 +79,11 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
       {/* deposit-type */}
       <TableCell align="left">
         <Typography variant="body2">{t(`deposit-types.${row?.type}`)}</Typography>
+      </TableCell>
+
+      {/* deposit-status */}
+      <TableCell align="left">
+        {row.status ? <TChip {...DepositStatusChipMapper[row.status]} /> : '-'}
       </TableCell>
     </TableRow>
   );

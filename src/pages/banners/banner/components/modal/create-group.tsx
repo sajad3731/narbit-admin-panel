@@ -1,98 +1,115 @@
-import type { FC } from 'react';
+// components/modal/create-group.tsx
 import type { DialogProps } from '@mui/material';
-import type { FormValues } from '../../schema';
+import type { FC } from 'react';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
+  Dialog,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
+import { Form } from 'src/components/hook-form/form-provider';
+import { getGroupSchema, groupDefaultValues, type GroupFormValues } from './schema';
 
-interface CreateGroupModalProps extends DialogProps {
+interface CreateGroupModalProps extends Omit<DialogProps, 'onClose' | 'onSubmit'> {
   itemsCount?: number;
-  onSubmit?: () => void;
+  /** seed values when editing an existing group; omit for create */
+  initialValues?: GroupFormValues | null;
+  onClose: () => void;
+  onSubmit: (values: GroupFormValues) => void;
 }
 
 export const CreateGroupModal: FC<CreateGroupModalProps> = ({
   itemsCount = 1,
+  initialValues,
+  onClose,
   onSubmit,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
 
-  const { control, reset } = useFormContext<FormValues>();
+  const methods = useForm<GroupFormValues>({
+    resolver: zodResolver(getGroupSchema(t)),
+    defaultValues: groupDefaultValues,
+    mode: 'onChange',
+  });
 
-  const currentOrder = useWatch({ control, name: 'order' });
+  const {
+    handleSubmit,
+    reset,
+    formState: { isValid },
+  } = methods;
 
-  const closeForm = () => {
-    if (!dialogProps.onClose) return;
-    dialogProps.onClose({}, 'escapeKeyDown');
-    reset();
+  // seed the form only when the modal transitions to open
+  useEffect(() => {
+    if (dialogProps.open) {
+      reset(initialValues ?? groupDefaultValues);
+    }
+    // intentionally omitting initialValues — we only want to seed on open, not on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogProps.open]);
+
+  const handleClose = () => {
+    onClose();
+    reset(groupDefaultValues);
   };
 
-  const submitHandler = () => {
-    if (!dialogProps.onClose) return;
-    dialogProps.onClose({}, 'escapeKeyDown');
-    if (!onSubmit) return;
-    onSubmit();
-  };
+  const submit = handleSubmit((values) => {
+    onSubmit(values);
+    reset(groupDefaultValues);
+  });
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={handleClose}>
       <DialogTitle
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          pb: 2,
-        }}
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
       >
-        {t('create-new-banner')}
-        <IconButton onClick={closeForm} size="small" edge="end">
+        {initialValues ? t('edit-banner') : t('create-new-banner')}
+        <IconButton onClick={handleClose} size="small" edge="end">
           <X />
         </IconButton>
       </DialogTitle>
-      <DialogContent>
-        <Stack direction="column" gap={3} pt={2}>
-          <Field.Text name="title" label={t('banner-name')} />
-          <Field.Text name="link" label={t('banner-link')} sx={{ direction: 'rtl' }} />
-          <Field.Select name="order" label={t('priority')} required>
-            {[...Array(itemsCount)].map((_item, index) => {
-              const showIndex = index + 1;
-              return (
-                <option
-                  disabled={currentOrder === showIndex}
-                  tabIndex={showIndex}
-                  style={{ cursor: 'pointer' }}
-                  key={`banner_order_select_${showIndex}`}
-                  value={showIndex}
-                >
-                  {showIndex}
-                </option>
-              );
-            })}
-          </Field.Select>
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={closeForm} variant="outlined" color="inherit">
-          {t('cancel')}
-        </Button>
-        <Button variant="contained" onClick={submitHandler}>
-          {t('confirm')}
-        </Button>
-      </DialogActions>
+
+      <Form methods={methods}>
+        <DialogContent>
+          <Stack direction="column" gap={3} pt={2}>
+            <Field.Text name="title" label={t('banner-name')} />
+            <Field.Text name="link" label={t('banner-link')} sx={{ direction: 'rtl' }} />
+            <Field.Select name="order" label={t('priority')} required>
+              {Array.from({ length: itemsCount }, (_, index) => {
+                const value = index + 1;
+                return (
+                  <MenuItem tabIndex={index} key={`banner_order_${value}`} value={value}>
+                    {value}
+                  </MenuItem>
+                );
+              })}
+            </Field.Select>
+          </Stack>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose} variant="outlined" color="inherit">
+            {t('cancel')}
+          </Button>
+          <Button variant="contained" onClick={submit} disabled={!isValid}>
+            {t('confirm')}
+          </Button>
+        </DialogActions>
+      </Form>
     </Dialog>
   );
 };

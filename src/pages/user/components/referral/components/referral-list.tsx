@@ -36,9 +36,16 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
 
   const theme = useTheme();
 
-  const { data, isPending } = useUserReferralConfigs(userId!, {
-    query: { enabled: Boolean(userId) },
-  });
+  const { data, isPending } = useUserReferralConfigs(
+    userId,
+    {
+      page: 1,
+      page_size: 100,
+    },
+    {
+      query: { enabled: Boolean(userId) },
+    }
+  );
 
   return (
     <Paper sx={{ p: 2 }}>
@@ -59,7 +66,7 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
             <CircularProgress size={32} />
           </Stack>
         )}
-        {data?.map((item) => (
+        {data?.items.map((item) => (
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             width="100%"

@@ -45,16 +45,26 @@ export const UseNavData = () => {
     {
       title: t('header.items.configs'),
       path: paths.configs.root,
-      // children: [
-      //   {
-      //     items: [
-      //       {
-      //         title: t('banners'),
-      //         path: paths.banners.root,
-      //       },
-      //     ],
-      //   },
-      // ],
+    },
+    {
+      title: t('header.items.content'),
+      path: paths.content.root,
+      deepMatch: true,
+      children: [
+        {
+          items: [
+            { title: t('header.items.content-categories'), path: paths.content.categories.root },
+            { title: t('header.items.content-articles'), path: paths.content.articles.root },
+            { title: t('header.items.content-faqs'), path: paths.content.faqs.root },
+            {
+              title: t('header.items.content-descriptions'),
+              path: paths.content.descriptions.root,
+            },
+            { title: t('header.items.content-site'), path: paths.content.site.root },
+            { title: t('header.items.content-files'), path: paths.content.files.root },
+          ],
+        },
+      ],
     },
   ];
   return { navData };

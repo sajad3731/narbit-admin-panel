@@ -1,3 +1,4 @@
+import type { Dayjs } from 'dayjs';
 import type { InitOptions } from 'i18next';
 import type { Theme, Components } from '@mui/material/styles';
 
@@ -19,6 +20,15 @@ export type LangCode = (typeof supportedLngs)[number];
 // Fallback and default namespace
 export const fallbackLng: LangCode = 'fa';
 export const defaultNS = 'common';
+
+// Namespaces that should always be loaded and used as lookup fallbacks,
+// regardless of the active namespace of a given `useTranslate(...)` call.
+// `validation` holds all the zod/form error messages, so any schema can
+// resolve them through the `t` it receives without each screen having to
+// explicitly load the namespace.
+// `messages` holds every toast/snackbar string and is preloaded so it can be
+// resolved synchronously from non-React code too (e.g. the axios layer).
+export const fallbackNS = ['common', 'validation', 'messages'] as const;
 
 // Storage config
 export const storageConfig = {
@@ -43,6 +53,20 @@ export type LangOption = {
   systemValue?: { components: Components<Theme> };
 };
 
+// Date.getDay() / Dayjs.day(): 0=Sun … 6=Sat
+const FA_WEEKDAYS = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'] as const;
+
+const getWeekdayIndex = (date: Dayjs | Date): number =>
+  date instanceof Date ? date.getDay() : date.day();
+
+const faPickerComponents: Components<Theme> = {
+  MuiDateCalendar: {
+    defaultProps: {
+      dayOfWeekFormatter: (date: Dayjs | Date) => FA_WEEKDAYS[getWeekdayIndex(date)],
+    },
+  },
+};
+
 export const allLangs: LangOption[] = [
   {
     value: 'fa',
@@ -51,7 +75,12 @@ export const allLangs: LangOption[] = [
     adapterLocale: 'fa',
     numberFormat: { code: 'fa-IR', currency: 'IRR' },
     systemValue: {
-      components: { ...faIRCore.components, ...faIRDate.components, ...faIRDataGrid.components },
+      components: {
+        ...faIRCore.components,
+        ...faIRDate.components,
+        ...faIRDataGrid.components,
+        ...faPickerComponents,
+      },
     },
   },
   {
@@ -73,15 +102,19 @@ export const i18nResourceLoader = resourcesToBackend(
 );
 
 export function i18nOptions(lang = fallbackLng, namespace = defaultNS): InitOptions {
+  // Always preload the fallback namespaces (e.g. `validation`) alongside the
+  // requested one so cross-namespace fallback lookups resolve synchronously.
+  const ns = Array.from(new Set([namespace, ...fallbackNS]));
+
   return {
     // debug: true,
     supportedLngs,
     fallbackLng,
     lng: lang,
     /********/
-    fallbackNS: defaultNS,
+    fallbackNS: [...fallbackNS],
     defaultNS,
-    ns: namespace,
+    ns,
   };
 }
 

@@ -9,9 +9,9 @@ import type {
   SearchKycRequestsApiV1AdminKycRequestsGetParams,
 } from 'src/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/fullname-creator';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table-utils';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/format-number';
+import { fullNameCreator } from 'src/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
 
 const searchMapper: Partial<Record<keyof MappedSearchKyc, SearchKYCRequestsSortColumnsType>> = {
   createdAt: 'created_at',
@@ -28,7 +28,7 @@ export interface MappedSearchKycInput {
   nationalCode?: string | null;
   nationalCardAssessType?: KYCAssessStatusType | null;
   commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
-  requestStatus?: KYCAssessStatusType | null;
+  requestStatus?: KYCRequestStatusType | null;
 }
 
 export const mapSearchKycInput = (
@@ -67,8 +67,8 @@ export interface MappedSearchKyc {
   } | null;
   commitmentFile: MappedSearchKyc['nationalCardFile'] | null;
   requestStatus?: KYCRequestStatusType | null;
-  nationalCardStatus?: KYCRequestStatusType | null;
-  commitmentStatus?: KYCRequestStatusType | null;
+  nationalCardStatus?: KYCAssessStatusType | null;
+  commitmentStatus?: KYCAssessStatusType | null;
 }
 
 const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({

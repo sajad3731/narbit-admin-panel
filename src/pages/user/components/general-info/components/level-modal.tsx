@@ -14,10 +14,11 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
+  MenuItem,
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { KYCLevelType } from 'src/api/generated/api';
+import { USER_LEVEL } from 'src/constants/selects';
 import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
 
 import { Form, Field } from 'src/components/hook-form';
@@ -66,19 +67,19 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
             <Field.Select required name="level" label={t('change-level-to')}>
-              <option value="" style={{ display: 'none' }} />
-              {Object.values(KYCLevelType).map((item, index) => (
-                <option
+              <MenuItem value="" sx={{ display: 'none' }} />
+              {USER_LEVEL.map(({ label, value }, index) => (
+                <MenuItem
                   tabIndex={index}
                   style={{
                     cursor: 'pointer',
                   }}
-                  key={`kyc level select - ${item + index}`}
-                  value={item}
-                  disabled={item === userLevel}
+                  disabled={value === userLevel}
+                  value={value}
+                  key={`kyc level select - ${index}`}
                 >
-                  {t(`kyc-level.${item.toLowerCase()}`)}
-                </option>
+                  {t(label)}
+                </MenuItem>
               ))}
             </Field.Select>
             <Field.Text required name="desc" label={t('description')} rows={3} multiline />

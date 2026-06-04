@@ -9,7 +9,14 @@
       "banners": "بنرها",
       "configs": "کانفیگ‌ها",
       "inventory": "مدیریت موجودی",
-      "otc": "تسویه‌های OTC"
+      "otc": "تسویه‌های OTC",
+      "content": "محتوا",
+      "content-categories": "دسته‌بندی‌ها",
+      "content-articles": "مقالات",
+      "content-faqs": "سوالات متداول",
+      "content-descriptions": "توضیحات ارز",
+      "content-site": "محتوای سایت",
+      "content-files": "فایل‌های رسانه"
     },
     "logout": "خروج"
   },
