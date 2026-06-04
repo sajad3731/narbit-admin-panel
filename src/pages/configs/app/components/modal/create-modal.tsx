@@ -2,8 +2,8 @@ import type { DialogProps } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { type FC, useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useEffect, type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Button,
@@ -12,99 +12,62 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  MenuItem,
   Stack,
 } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
-
-import { buildPath } from 'src/utils/params';
-
-import { StrategyType } from 'src/api/generated/api';
-import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
 import { useTranslate } from 'src/locales';
 
 import { Field, Form } from 'src/components/hook-form';
 
-import { toast } from 'src/components/snackbar';
+import { LoadingSection } from 'src/components/loading-section';
+import { useAppConfigs } from 'src/domains/configs/app/hooks/useAppConfigs';
+import { useCreateAppConfigs } from 'src/domains/configs/app/hooks/useCreateAppConfigs';
+import { useUpdateAppConfigs } from 'src/domains/configs/app/hooks/useUpdateAppConfigs';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
-import {
-  createConfigDefaultValues,
-  type CreateConfigFormValues,
-  getCreateFormSchema,
-} from '../../schema';
+interface CreateAppConfigModalProps extends DialogProps {
+  id?: string;
+}
 
-interface CreateMarketConfigModalProps extends DialogProps {}
-
-export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...dialogProps }) => {
-  // =============== STATES =============== //
-  const [canCreateNewConfig, setCanCreateNewConfig] = useState<boolean>(false);
-
+export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dialogProps }) => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
-  const { t: m_t } = useTranslate('messages');
-  const { push } = useRouter();
 
   // =============== FORM =============== //
-  const methods = useForm<CreateConfigFormValues>({
-    resolver: zodResolver(getCreateFormSchema(t) as any),
-    defaultValues: createConfigDefaultValues,
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(getFormSchema(t) as any),
+    defaultValues,
   });
-
-  const baseCurrencyValue = useWatch({ control: methods.control, name: 'baseCurrency' });
-  const quoteCurrencyValue = useWatch({ control: methods.control, name: 'quoteCurrency' });
-  const strategyValue = useWatch({ control: methods.control, name: 'strategy' });
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
     dialogProps.onClose({}, 'escapeKeyDown');
-    methods.reset(createConfigDefaultValues);
+    methods.reset(defaultValues);
   };
 
-  const onSubmit = (values: CreateConfigFormValues) => {
-    if (!canCreateNewConfig) {
-      toast.error(m_t('configs.market.this-market-config-is-already-exist'));
-      return;
+  const onSubmit = (values: FormValues) => {
+    if (id) {
+      updateAppConfigs({ id, ...values });
+    } else {
+      createAppConfigs(values);
     }
-    const destination = buildPath(paths.configs.markets.root, values);
-    push(destination);
   };
 
   // =============== API CALLS =============== //
-  const { data: marketConfigs, isFetching: marketConfigsLoading } = useSearchMarketConfigs(
-    {
-      page: 0,
-      rowsPerPage: 100,
-      baseCurrency: baseCurrencyValue,
-      quoteCurrency: quoteCurrencyValue,
-    },
-    { query: { enabled: Boolean(baseCurrencyValue && quoteCurrencyValue) } }
-  );
+  const { data: appConfigs, isFetching: appConfigsLoading } = useAppConfigs(id);
+  const { mutateAsync: createAppConfigs, isPending: createAppConfigsLoading } =
+    useCreateAppConfigs(closeFormHandler);
+  const { mutateAsync: updateAppConfigs, isPending: updateAppConfigsLoading } =
+    useUpdateAppConfigs();
 
-  // =============== CHECK EXIST DUPLICATE =============== //
-  useEffect(() => {
-    if (!baseCurrencyValue || !quoteCurrencyValue || !marketConfigs) return;
-    if (marketConfigs.total > 0) {
-      setCanCreateNewConfig(false);
-    } else {
-      setCanCreateNewConfig(true);
-    }
-  }, [baseCurrencyValue, marketConfigs, quoteCurrencyValue, canCreateNewConfig]);
+  const submittingLoading = createAppConfigsLoading || updateAppConfigsLoading;
 
-  // =============== SET STRATEGY VALUE =============== //
+  // =============== FILL FORM WITH EXISTED DATA =============== //
   useEffect(() => {
-    if (!quoteCurrencyValue) return;
-    if (quoteCurrencyValue === 'IRR') {
-      methods.setValue('strategy', 'TRIANGLE');
-    } else if (quoteCurrencyValue === 'USDT') {
-      methods.setValue('strategy', 'CROSS');
-    } else {
-      methods.setValue('strategy', '' as any);
-    }
+    if (!appConfigs) return;
+    methods.reset(appConfigs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteCurrencyValue]);
+  }, [appConfigs]);
 
   // =============== RENDERS =============== //
   return (
@@ -117,29 +80,32 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
           pb: 2,
         }}
       >
-        {t('create-new-market')}
+        {t('create-new-version')}
         <IconButton onClick={closeFormHandler} size="small" edge="end">
           <X />
         </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
-        <DialogContent>
+        <DialogContent sx={{ position: 'relative' }}>
+          <LoadingSection show={appConfigsLoading} />
           <Stack direction="column" gap={2} py={3}>
-            <CurrenciesAutoComplete name="baseCurrency" />
-            <CurrenciesAutoComplete name="quoteCurrency" showOnlyQuote />
-            <Field.Select disabled name="strategy" label={t('strategy')}>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {Object.values(StrategyType).map((item, index) => (
-                <MenuItem
-                  disabled
-                  tabIndex={index}
-                  key={`strategy id select - ${item + index}`}
-                  value={item}
-                >
-                  {item}
-                </MenuItem>
-              ))}
-            </Field.Select>
+            <Field.Text name="force_update_version" label={t('required-version')} required />
+            <Field.Text
+              name="force_update_message"
+              label={t('required-description')}
+              multiline
+              rows={3}
+            />
+            <Field.Text name="optional_update_version" label={t('optional-version')} required />
+            <Field.Text
+              name="optional_update_message"
+              label={t('optional-description')}
+              multiline
+              rows={3}
+            />
+            <Field.Text name="update_link" label={t('update-link')} />
+            <Field.Text name="website_url" label={t('website-address')} required />
+            <Field.Text name="web_version" label={t('web-version')} required />
           </Stack>
         </DialogContent>
         <DialogActions>
@@ -150,8 +116,8 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
             <Button
               variant="contained"
               type="submit"
-              disabled={marketConfigsLoading || !strategyValue}
-              loading={marketConfigsLoading}
+              disabled={appConfigsLoading}
+              loading={submittingLoading}
             >
               {t('confirm')}
             </Button>

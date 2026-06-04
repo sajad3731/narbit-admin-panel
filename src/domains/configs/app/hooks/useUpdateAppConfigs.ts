@@ -27,7 +27,7 @@ export const useUpdateAppConfigs = (
   options?: UseUpdateAppConfigsOptions
 ) => {
   const queryClient = useQueryClient();
-  useMutation<UpdateAppConfigRestInputDTOV1, any, MappedUpdateAppConfigsInput, unknown>({
+  return useMutation<UpdateAppConfigRestInputDTOV1, any, MappedUpdateAppConfigsInput, unknown>({
     mutationKey: ['updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateAppConfigsInput) => {
       const { id, ...data } = mapUpdateAppConfigsInput(rawData);

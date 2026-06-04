@@ -13,7 +13,6 @@ import { Paper, Table, TableBody } from '@mui/material';
 
 import { useRouter } from 'src/routes/hooks';
 
-import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
 import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form/form-provider';
@@ -26,8 +25,9 @@ import {
   useTable,
 } from 'src/components/table';
 
+import { useSearchAppConfigs } from 'src/domains/configs/app/hooks/useSearchAppConfigs';
 import { useTableSearchParams } from 'src/hooks/use-table-search-params';
-import { CreateMarketConfigModal } from './components/modal/create-modal';
+import { CreateAppConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { AppConfigsTableRow } from './components/table/table-row';
 import { defaultValues, getFormSchema } from './schema';
@@ -61,7 +61,7 @@ const AppConfigs: FC = () => {
     table,
   });
 
-  const { data, isFetching } = useSearchMarketConfigs(params);
+  const { data, isFetching } = useSearchAppConfigs(params);
 
   // =============== TABLE DATA =============== //
   const rows = data?.rows ?? [];
@@ -118,7 +118,7 @@ const AppConfigs: FC = () => {
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
 
-      <CreateMarketConfigModal
+      <CreateAppConfigModal
         open={showCreateModal}
         onClose={() => {
           setShowCreateModal(false);

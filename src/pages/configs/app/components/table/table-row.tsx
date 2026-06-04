@@ -1,15 +1,16 @@
 import type { FC } from 'react';
-import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
 import { Button, Link, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
+import type { AppConfigOutputDTOV1 } from 'generated-api';
 import { useTranslate } from 'src/locales';
+import { toJalali } from 'src/utils/date';
 
 // ----------------------------------------------------------------------
 
 type AppConfigsTableRowProps = {
   rowNumber: number;
-  row: MappedSearchMarketConfigs;
+  row: AppConfigOutputDTOV1;
   selected?: boolean;
   onRowAction?: () => void;
 };
@@ -36,26 +37,60 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
       {/* Required Version */}
-      <TableCell align="left" />
+      <TableCell align="left">
+        <Typography variant="body2">{row.force_update_version}</Typography>
+      </TableCell>
       {/* Required Description */}
-      <TableCell align="left" />
+      <TableCell align="left">
+        <Typography variant="body2">{row.force_update_message}</Typography>
+      </TableCell>
       {/* Optional Version */}
-      <TableCell align="center" />
+      <TableCell align="center">
+        <Typography variant="body2">{row.optional_update_version}</Typography>
+      </TableCell>
       {/* Optional Description */}
-      <TableCell align="right" />
+      <TableCell align="center">
+        <Typography variant="body2">{row.optional_update_message}</Typography>
+      </TableCell>
       {/* Web Version */}
-      <TableCell align="center" />
+      <TableCell align="center">
+        <Typography variant="body2">{row.web_version}</Typography>
+      </TableCell>
       {/* By */}
-      <TableCell align="center" />
+      <TableCell align="center">
+        <Typography variant="body2">{row.created_by_admin}</Typography>
+      </TableCell>
       {/* Date */}
-      <TableCell align="center" />
+      <TableCell align="center">
+        <Typography variant="body2">{toJalali(row.created_at)}</Typography>
+      </TableCell>
       {/* Action */}
       <TableCell align="center">
         <Stack direction="row" alignItems="center" justifyContent="center" gap={1}>
-          <Button LinkComponent={Link} variant="soft" color="info" href="" target="blank">
+          <Button
+            size="small"
+            LinkComponent={Link}
+            variant="soft"
+            color="info"
+            href={row.update_link!}
+            disabled={!row.update_link}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+          >
             {t('update-link')}
           </Button>
-          <Button LinkComponent={Link} variant="soft" color="info" href="">
+          <Button
+            size="small"
+            LinkComponent={Link}
+            variant="soft"
+            color="info"
+            href={row.website_url!}
+            disabled={!row.website_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+          >
             {t('website-address')}
           </Button>
         </Stack>

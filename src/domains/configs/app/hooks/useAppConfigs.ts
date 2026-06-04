@@ -6,7 +6,7 @@ export type OriginalQueryOptions = Parameters<
   typeof useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet
 >;
 
-export const useMarketConfigs = (
+export const useAppConfigs = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
