@@ -1,9 +1,7 @@
-import type { ChipProps } from '@mui/material';
 import type { FC } from 'react';
-import type { OTCMarketStatusType } from 'src/api/generated/api';
 import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
 
-import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
+import { Button, Link, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
@@ -24,17 +22,6 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const marketStatusMapper: Record<
-    OTCMarketStatusType,
-    { color: ChipProps['color']; label: ChipProps['label'] }
-  > = {
-    ACTIVE: { color: 'success', label: t('market-status.ACTIVE') },
-    INACTIVATED_BY_ADMIN: { color: 'error', label: t('market-status.INACTIVATED_BY_ADMIN') },
-    INACTIVATED_BY_PLATFORM: {
-      color: 'warning',
-      label: t('market-status.INACTIVATED_BY_PLATFORM'),
-    },
-  };
   return (
     <TableRow
       hover
@@ -64,9 +51,13 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       <TableCell align="center" />
       {/* Action */}
       <TableCell align="center">
-        <Stack direction="row" alignItems="center" justifyContent="center">
-          <Button>{t('update-link')}</Button>
-          <Button>{t('website-address')}</Button>
+        <Stack direction="row" alignItems="center" justifyContent="center" gap={1}>
+          <Button LinkComponent={Link} variant="soft" color="info" href="" target="blank">
+            {t('update-link')}
+          </Button>
+          <Button LinkComponent={Link} variant="soft" color="info" href="">
+            {t('website-address')}
+          </Button>
         </Stack>
       </TableCell>
     </TableRow>

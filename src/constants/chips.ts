@@ -5,6 +5,7 @@ import type {
   KYCAssessStatusType,
   KYCRequestStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  OTCMarketStatusType,
   OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
@@ -95,4 +96,13 @@ export const KycStatusChipMapper: Record<
   CANCELED: { label: 'kyc-statuses.CANCELED', color: 'error' },
   PENDING: { label: 'kyc-statuses.PENDING', color: 'warning' },
   APPROVED: { label: 'kyc-statuses.APPROVED', color: 'success' },
+};
+
+export const MarketStatusChipMapper: Record<
+  OTCMarketStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ACTIVE: { label: 'market-status.ACTIVE', color: 'success' },
+  INACTIVATED_BY_ADMIN: { label: 'market-status.INACTIVATED_BY_ADMIN', color: 'error' },
+  INACTIVATED_BY_PLATFORM: { label: 'market-status.INACTIVATED_BY_PLATFORM', color: 'warning' },
 };

@@ -71,9 +71,9 @@ const MarketsConfigs: FC = () => {
     { label: t('row') },
     { label: t('cryptocurrency') },
     { label: t('basic-market') },
-    { label: t('market-type') },
-    { label: t('spread') },
-    { label: t('status') },
+    { label: t('market-type'), align: 'center' },
+    { label: t('spread'), align: 'center' },
+    { label: t('status'), align: 'center' },
   ];
 
   return (
