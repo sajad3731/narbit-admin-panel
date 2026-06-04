@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { Button, Link, Stack, TableCell, TableRow, Typography } from '@mui/material';
+import { Button, Link, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import type { AppConfigOutputDTOV1 } from 'generated-api';
 import { useTranslate } from 'src/locales';
@@ -24,14 +24,7 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
   const { t } = useTranslate('common');
 
   return (
-    <TableRow
-      hover
-      selected={selected}
-      aria-checked={selected}
-      tabIndex={-1}
-      onClick={onRowAction}
-      sx={{ cursor: 'pointer' }}
-    >
+    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
@@ -42,9 +35,11 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       </TableCell>
       {/* Required Description */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
-          {row.force_update_message}
-        </Typography>
+        <Tooltip title={row.force_update_message}>
+          <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+            {row.force_update_message}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* Optional Version */}
       <TableCell align="center">
@@ -52,9 +47,11 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       </TableCell>
       {/* Optional Description */}
       <TableCell align="center">
-        <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
-          {row.optional_update_message}
-        </Typography>
+        <Tooltip title={row.optional_update_message}>
+          <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+            {row.optional_update_message}
+          </Typography>
+        </Tooltip>
       </TableCell>
       {/* Web Version */}
       <TableCell align="center">
