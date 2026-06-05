@@ -36,5 +36,7 @@ export const mapSearchPlatformBankAccountsInput = (
 
 export type MappedSearchPlatformBankAccounts = ReturnType<typeof mapSearchPlatformBankAccounts>;
 
-export const mapSearchPlatformBankAccounts = (config: PlatformBankAccountConfigOutputDTOV1) =>
-  config;
+export const mapSearchPlatformBankAccounts = (config: PlatformBankAccountConfigOutputDTOV1) => ({
+  ...config,
+  id: config.platform_bank_account_config_uuid,
+});
