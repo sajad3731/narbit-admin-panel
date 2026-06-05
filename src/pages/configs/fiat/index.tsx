@@ -14,6 +14,7 @@ import { LoadingSection } from 'src/components/loading-section';
 
 import { useSearchFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useSearchFiatConfigs';
 import { useUpdateFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useUpdateFiatConfigs';
+import { FiatConfigCard } from './components/fiat-config-card';
 import { FiatConfigsTopBox } from './components/top-box';
 import { defaultValues, getFormSchema } from './schema';
 
@@ -44,7 +45,21 @@ export const FiatConfigs: FC = () => {
   });
 
   const onSubmit = async (values: FormValues) => {
-    const promises = values.items.map(({ level, id, ...element }: any) =>
+    const originalById = new Map((data?.rows ?? []).map((row: any) => [row.id, row]));
+
+    // Only submit rows whose values actually changed.
+    const changedItems = values.items.filter(({ id, ...element }: any) => {
+      const original = originalById.get(id);
+      if (!original) return true;
+      return Object.keys(element).some((key) => element[key] !== (original as any)[key]);
+    });
+
+    if (changedItems.length === 0) {
+      setEditMode(false);
+      return;
+    }
+
+    const promises = changedItems.map(({ id, ...element }: any) =>
       updateFiat({
         id,
         ...element,
@@ -62,24 +77,22 @@ export const FiatConfigs: FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.rows, editMode]);
 
-  const cardsList = useMemo(() => {
-    const result: {
-      WITHDRAW: FormValues['items'];
-      DEPOSIT: FormValues['items'];
-    } = {
+  // INSTANT is the only withdrawal method; every other transfer method is a deposit method.
+  const groupedCards = useMemo(() => {
+    const result: Record<TABS_TYPE, { index: number; transferMethodType: string }[]> = {
       WITHDRAW: [],
       DEPOSIT: [],
     };
 
-    fields.forEach((_element, index) => {});
+    data?.rows?.forEach((row, index) => {
+      const tab: TABS_TYPE = row.transfer_method_type === 'INSTANT' ? 'WITHDRAW' : 'DEPOSIT';
+      result[tab].push({ index, transferMethodType: row.transfer_method_type });
+    });
 
-    // if (selectedTab === 'DEPOSIT') {
-    //   result = fields.filter((i) => i.deposit_status_type) || [];
-    // } else {
-    //   result = fields.filter((i) => i.withdraw_status_type) || [];
-    // }
     return result;
-  }, [fields, selectedTab]);
+  }, [data?.rows]);
+
+  const visibleCards = groupedCards[selectedTab];
 
   return (
     <Box sx={{ position: 'relative' }}>
@@ -117,24 +130,16 @@ export const FiatConfigs: FC = () => {
             <Tab value="DEPOSIT" label={t('deposits')} />
             <Tab value="WITHDRAW" label={t('withdrawals')} />
           </Tabs>
-          {/* {cardsList.map((field, index) => {
-            const item = data?.rows?.[index];
-
-            if (!item) return null;
-
-            return (
-              <Grid size={{ xs: 12, md: 6 }} key={field.id}>
-                <Paper sx={{ p: 3 }}>
-                  <Stack direction="column" width="100%" rowGap={3}>
-                    <Typography variant="body1" fontWeight="bold">
-                      {t(`transfer-method-types.${field.}`)}
-                    </Typography>
-                    {}
-                  </Stack>
-                </Paper>
-              </Grid>
-            );
-          })} */}
+          {visibleCards.map(({ index, transferMethodType }) => (
+            <Grid size={{ xs: 12, md: 6 }} key={fields[index]?.id ?? index}>
+              <FiatConfigCard
+                index={index}
+                type={selectedTab}
+                editMode={editMode}
+                title={t(`fiat-config-titles.${transferMethodType}`)}
+              />
+            </Grid>
+          ))}
         </Grid>
       </Form>
     </Box>

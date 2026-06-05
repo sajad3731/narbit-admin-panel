@@ -7,6 +7,7 @@ import type {
   SearchFiatConfigsSortColumnsType,
   TransferMethodType,
 } from 'src/api/generated/api';
+import { percent, rialToToman } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -41,4 +42,28 @@ export const mapSearchFiatConfigsInput = (
 
 export type MappedSearchFiatConfigs = ReturnType<typeof mapSearchFiatConfigs>;
 
-export const mapSearchFiatConfigs = (config: FiatConfigOutputDTOV1) => config;
+export const mapSearchFiatConfigs = ({
+  fiat_config_uuid,
+  minimum_deposit_amount,
+  minimum_deposit_fee_amount,
+  maximum_deposit_fee_amount,
+  minimum_withdraw_amount,
+  minimum_withdraw_fee_amount,
+  maximum_withdraw_fee_amount,
+  deposit_fee_percent,
+  withdraw_fee_percent,
+  ...config
+}: FiatConfigOutputDTOV1) => ({
+  ...config,
+  id: fiat_config_uuid,
+  // Amounts come from the backend in rial; convert to toman for display.
+  minimum_deposit_amount: rialToToman(minimum_deposit_amount),
+  minimum_deposit_fee_amount: rialToToman(minimum_deposit_fee_amount),
+  maximum_deposit_fee_amount: rialToToman(maximum_deposit_fee_amount),
+  minimum_withdraw_amount: rialToToman(minimum_withdraw_amount),
+  minimum_withdraw_fee_amount: rialToToman(minimum_withdraw_fee_amount),
+  maximum_withdraw_fee_amount: rialToToman(maximum_withdraw_fee_amount),
+  // Backend stores percents as a fraction (e.g. 0.01); show as 1 (with a % adornment).
+  deposit_fee_percent: percent(deposit_fee_percent, undefined, true),
+  withdraw_fee_percent: percent(withdraw_fee_percent, undefined, true),
+});

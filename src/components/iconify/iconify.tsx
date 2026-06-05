@@ -1,9 +1,9 @@
 import type { IconProps } from '@iconify/react';
 import type { IconifyName } from './register-icons';
 
-import { useId } from 'react';
 import { Icon } from '@iconify/react';
 import { mergeClasses } from 'minimal-shared/utils';
+import { useId } from 'react';
 
 import { styled } from '@mui/material/styles';
 

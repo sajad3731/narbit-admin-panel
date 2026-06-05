@@ -827,5 +827,16 @@
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
     "MANUAL": "دستی"
+  },
+  "toman-settings": "تنظیمات تومان",
+  "minimum-amount": "حداقل مقدار",
+  "fee-percent": "درصد کارمزد",
+  "minimum-fee": "حداقل کارمزد",
+  "maximum-fee": "حداکثر کارمزد",
+  "fiat-config-titles": {
+    "INSTANT": "برداشت پایا",
+    "ACCOUNT_TO_ACCOUNT": "واریز حساب به حساب خودکار",
+    "CARD_TO_CARD": "واریز کارت به کارت",
+    "MANUAL": "واریز حساب به حساب دستی"
   }
 }

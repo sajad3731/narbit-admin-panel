@@ -23,7 +23,7 @@ type TABS_TYPE =
 
 const Configs: FC = () => {
   // =============== STATES =============== //
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('APP');
+  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('DEPOSIT_WITHDRAW');
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');

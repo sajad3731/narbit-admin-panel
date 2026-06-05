@@ -1,9 +1,10 @@
 import type { FC, MouseEventHandler } from 'react';
 
-import { Info, SquarePen } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 
 import { Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
+import { Iconify } from 'src/components/iconify';
 import { useTranslate } from 'src/locales';
 
 export interface FiatConfigsTopBoxProps {
@@ -57,12 +58,10 @@ export const FiatConfigsTopBox: FC<FiatConfigsTopBoxProps> = ({
         gap={4}
       >
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
+          <Iconify icon="custom:toman" width={32} />
           <Typography variant="body1" fontWeight="Bold">
-            {t('authentication-levels')}
+            {t('toman-settings')}
           </Typography>
-          <IconButton disabled>
-            <Info />
-          </IconButton>
         </Stack>
         <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
           {actionsRender()}

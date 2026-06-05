@@ -1,5 +1,18 @@
 {
   "name": "Name",
+  "deposits": "Deposit",
+  "withdrawals": "Withdraw",
+  "toman-settings": "Toman settings",
+  "minimum-amount": "Minimum amount",
+  "fee-percent": "Fee percent",
+  "minimum-fee": "Minimum fee",
+  "maximum-fee": "Maximum fee",
+  "fiat-config-titles": {
+    "INSTANT": "Paya withdrawal",
+    "ACCOUNT_TO_ACCOUNT": "Automatic account-to-account deposit",
+    "CARD_TO_CARD": "Card-to-card deposit",
+    "MANUAL": "Manual account-to-account deposit"
+  },
   "search": "Search",
   "account-status": "Account status",
   "status": "Status",
