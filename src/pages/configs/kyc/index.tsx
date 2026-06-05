@@ -40,7 +40,20 @@ const KycLimitationConfigs: FC = () => {
   });
 
   const onSubmit = async (values: FormValues) => {
-    const promises = values.items.map(({ level, id, ...element }: any) =>
+    const originalById = new Map((data?.rows ?? []).map((row: any) => [row.id, row]));
+
+    const changedItems = values.items.filter(({ id, level, ...element }: any) => {
+      const original = originalById.get(id);
+      if (!original) return true;
+      return Object.keys(element).some((key) => element[key] !== (original as any)[key]);
+    });
+
+    if (changedItems.length === 0) {
+      setEditMode(false);
+      return;
+    }
+
+    const promises = changedItems.map(({ level, id, ...element }: any) =>
       updateKycLimitation({
         id,
         ...element,

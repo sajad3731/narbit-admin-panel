@@ -2,11 +2,11 @@ import type { FC, MouseEventHandler } from 'react';
 
 import { Info, SquarePen } from 'lucide-react';
 
-import { Paper, Stack, Button, IconButton, Typography } from '@mui/material';
+import { Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-export interface MarketConfigsTopBoxProps {
+export interface FiatConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
   onCancel?: MouseEventHandler<HTMLButtonElement>;
   onEdit?: MouseEventHandler<HTMLButtonElement>;
@@ -14,7 +14,7 @@ export interface MarketConfigsTopBoxProps {
   isSubmitting?: boolean;
 }
 
-export const KycLimitationConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
+export const FiatConfigsTopBox: FC<FiatConfigsTopBoxProps> = ({
   mode,
   onCancel,
   onEdit,

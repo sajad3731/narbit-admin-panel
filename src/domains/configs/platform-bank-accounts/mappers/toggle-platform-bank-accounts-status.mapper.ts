@@ -2,8 +2,7 @@ import type { TogglePlatformBankAccountConfigStatusRestInputDTOV1 } from 'src/ap
 
 // ================================================================= //
 
-export interface MappedTogglePlatformBankAccountsStatusInput
-  extends TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
+export interface MappedTogglePlatformBankAccountsStatusInput extends TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
   id: string;
 }
 

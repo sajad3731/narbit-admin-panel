@@ -1,25 +1,18 @@
-import type { TabsOwnProps } from '@mui/material';
+import { type FC } from 'react';
 
-import { type FC, useState } from 'react';
+import { Paper, Stack, Typography } from '@mui/material';
 
-import { Box, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
-
+import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 import { useTranslate } from 'src/locales';
-
-type TABS_TYPE = 'WITHDRAW' | 'DEPOSIT';
 
 interface FiatConfigCardProps {
   mode?: 'EDIT' | null;
   title?: string;
-  deposit?: React.ReactNode;
-  withdraw?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
-export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, deposit, withdraw, mode }) => {
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('DEPOSIT');
+export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, children }) => {
   const { t } = useTranslate('common');
-
-  const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
 
   return (
     <Paper sx={{ p: 3 }}>
@@ -27,21 +20,16 @@ export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, deposit, withdr
         <Typography variant="body1" fontWeight="bold">
           {title}
         </Typography>
-        <Box>
-          <Tabs
-            value={selectedTab}
-            onChange={handleChange}
-            variant="fullWidth"
-            scrollButtons="auto"
-            sx={{ borderBottom: 0.5, borderColor: 'divider' }}
-          >
-            <Tab value="DEPOSIT" label={t('deposits')} />
-            <Tab value="WITHDRAW" label={t('withdrawals')} />
-          </Tabs>
-        </Box>
-
-        <Box sx={{ display: selectedTab === 'DEPOSIT' ? 'block' : 'none' }}>{deposit}</Box>
-        <Box sx={{ display: selectedTab === 'WITHDRAW' ? 'block' : 'none' }}>{withdraw}</Box>
+        <Stack direction="row" alignItems="center" justifyContent="space-between">
+          <Typography>{t('status')}</Typography>
+          <RHFEnumSwitchWrapper
+            name="status"
+            activeEnum="ACTIVE"
+            inactiveEnum="INACTIVATED_BY_ADMIN"
+            activeLabel={t('active')}
+            inactiveLabel={t('not-active')}
+          />
+        </Stack>
       </Stack>
     </Paper>
   );

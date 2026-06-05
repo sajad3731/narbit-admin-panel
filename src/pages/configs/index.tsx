@@ -7,6 +7,7 @@ import { Box, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui
 import { useTranslate } from 'src/locales';
 
 import AppConfigs from './app';
+import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
 import MarketsConfigs from './markets';
 
@@ -22,7 +23,7 @@ type TABS_TYPE =
 
 const Configs: FC = () => {
   // =============== STATES =============== //
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('MARKETS');
+  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('APP');
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -34,7 +35,7 @@ const Configs: FC = () => {
   const tabs: Record<TABS_TYPE, FC> = {
     APP: AppConfigs,
     MARKETS: MarketsConfigs,
-    DEPOSIT_WITHDRAW: MarketsConfigs,
+    DEPOSIT_WITHDRAW: FiatConfigs,
     KYC: KycLimitationConfigs,
     TRADES: MarketsConfigs,
     NETWORK_CRYPTOCURRENCIES: AppConfigs,
@@ -55,10 +56,14 @@ const Configs: FC = () => {
         >
           <Tab value="APP" label={t('app')} />
           <Tab value="MARKETS" label={t('markets')} />
-          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} disabled />
+          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
           <Tab value="KYC" label={t('kyc')} />
           <Tab value="TRADES" label={t('trades')} disabled />
-          <Tab value="NETWORK_CRYPTOCURRENCIES" label={t('network-and-cryptocurrencies')} />
+          <Tab
+            value="NETWORK_CRYPTOCURRENCIES"
+            label={t('network-and-cryptocurrencies')}
+            disabled
+          />
         </Tabs>
       </Box>
       <TabContent />

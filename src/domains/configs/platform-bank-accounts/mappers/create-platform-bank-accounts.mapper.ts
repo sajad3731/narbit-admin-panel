@@ -2,8 +2,7 @@ import type { CreatePlatformBankAccountConfigRestInputDTOV1 } from 'generated-ap
 
 // ------------------------------------------------------
 
-export interface MappedCreatePlatformBankAccountsInput
-  extends CreatePlatformBankAccountConfigRestInputDTOV1 {}
+export interface MappedCreatePlatformBankAccountsInput extends CreatePlatformBankAccountConfigRestInputDTOV1 {}
 
 export const mapCreatePlatformBankAccountsInput = (
   input: MappedCreatePlatformBankAccountsInput

@@ -5,7 +5,7 @@ export default defineConfig({
     input: 'https://beta-backoffice.devnar.surf/openapi.json',
     output: {
       mode: 'single',
-      target: './generated-api.ts', // خارج از src
+      target: './generated-api.ts',
       client: 'react-query',
       httpClient: 'axios',
 

@@ -2,8 +2,7 @@ import type { UpdatePlatformBankAccountConfigRestInputDTOV1 } from 'src/api/gene
 
 // ================================================================= //
 
-export interface MappedUpdatePlatformBankAccountsInput
-  extends UpdatePlatformBankAccountConfigRestInputDTOV1 {
+export interface MappedUpdatePlatformBankAccountsInput extends UpdatePlatformBankAccountConfigRestInputDTOV1 {
   id: string;
 }
 

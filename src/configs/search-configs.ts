@@ -10,58 +10,69 @@ import type { SearchConfig } from 'src/utils/search';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Regex helpers
+//
+// Two layers per field:
+//   • FULL      — the complete, well-formed value. Only labels a hit as
+//                 `matched: 'full'`; it never anchors detection.
+//   • CANDIDATE — "could the whole input be a fragment of this kind of value?"
+//                 Based purely on CHARACTER CLASS + MAX LENGTH, with no prefix
+//                 anchoring, so a chunk taken from the MIDDLE of a number still
+//                 qualifies (e.g. "456" → phone / nationalCode / card / …).
+//
+// Detection fans out: every field whose CANDIDATE matches is returned. When the
+// input is ambiguous (a bare digit run) we surface every numeric key the user
+// might mean. Character class still excludes the impossible ones — a digit run
+// never matches a Persian name, which is why "456" must NOT search over fullName.
+// MAX LENGTH narrows the set as the user keeps typing: longer input drops the
+// shorter-capped fields (11+ digits ≠ nationalCode, 17+ ≠ card/account, …) until
+// a single key remains.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── Phone ────────────────────────────────────────────────────────────────────
+// ── Phone (max 11) ────────────────────────────────────────────────────────────
 const IR_MOBILE_FULL = /^09\d{9}$/;
-const IR_MOBILE_PARTIAL = /^09\d{0,9}$/;
-// Detects from "09X" (3 chars). Specific enough — nothing else starts with 09.
+const IR_MOBILE_CANDIDATE = /^\d{1,11}$/;
+// Any 1–11 digit run could be a fragment of a phone (max length 11).
 
-// ── National code ─────────────────────────────────────────────────────────────
+// ── National code (max 10) ────────────────────────────────────────────────────
 const NATIONAL_CODE_FULL = /^\d{10}$/;
-const NATIONAL_CODE_PARTIAL = /^(?!09)\d{6,10}$/;
-// Requires ≥ 6 digits to avoid noise from short numeric inputs,
-// and excludes 09… prefix so it never collides with phone.
+const NATIONAL_CODE_CANDIDATE = /^\d{1,10}$/;
+// Drops out of the fan-out once the input exceeds 10 digits.
 
 // ── UUID ──────────────────────────────────────────────────────────────────────
 const UUID_FULL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// No partial — UUID is only meaningful when complete.
+// No candidate — a UUID is only meaningful complete, and its dashes/hex keep it
+// from ever colliding with the numeric fan-out.
 
-// ── Email ─────────────────────────────────────────────────────────────────────
+// ── Email (requires @) ────────────────────────────────────────────────────────
 const EMAIL_FULL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const EMAIL_PARTIAL = /^[^\s@]{1,64}@[^\s@]{0,255}(\.[^\s@]{0,255})?$/;
-// Partial requires @ to be present, preventing false-positives on plain words.
-// "test@" → email partial. "test" → no match.
+const EMAIL_CANDIDATE = /^[^\s@]{1,64}@[^\s@]{0,255}(\.[^\s@]{0,255})?$/;
+// The required @ keeps plain words and digit runs out of the email bucket.
+// "test@" → email candidate. "test" → no match.
 
 // ── Persian name ──────────────────────────────────────────────────────────────
 const FA_NAME = /^[\u0600-\u06FF\s]+$/;
 const FA_NAME_WITH_DIGITS = /^[\u0600-\u06FF\u06F0-\u06F9\s]+$/;
-// Detection is gated by minWordsToSearchText (3 words), not by this regex.
-// The regex itself is used as both full and partialRegex — the word-count
-// rule is the real guard against false-positives.
+// The Persian-only character class is itself the guard: a digit run never
+// reaches a name field, so numeric searches never fan out over fullName / name.
 
-// ── SHEBA ─────────────────────────────────────────────────────────────────────
+// ── SHEBA (max 24 digits, optional IR prefix) ────────────────────────────────
 const SHEBA_FULL = /^(IR)?\d{24}$/i;
-const SHEBA_PARTIAL = /^IR\d{0,24}$|^\d{10,24}$/i;
-//                     ↑ IR prefix path       ↑ bare-digits path
-//
-// IR path  → detected as early as "IR" + 1 digit (3 chars total).
-//            Most users type IR first, so this triggers immediately.
-// Digits path → requires ≥ 10 bare digits to be reasonably confident it is
-//               not a phone / national-code / card prefix.
-// No `normalize` needed — (IR)? in SHEBA_FULL handles both forms natively.
+const SHEBA_CANDIDATE = /^(?:IR\d{0,24}|\d{1,24})$/i;
+// IR-prefixed input is unambiguously a SHEBA; bare digits join the numeric
+// fan-out and outlast the others past 16 digits, where only SHEBA can match.
+// No `normalize` needed — the IR branch handles both forms natively.
 
-// ── Card ──────────────────────────────────────────────────────────────────────
+// ── Card (max 16) ─────────────────────────────────────────────────────────────
 const CARD_FULL = /^\d{16}$/;
-const CARD_PARTIAL = /^6\d{2,15}$/;
-// All Iranian bank cards start with 6 (e.g. 6037, 6104, 6219…).
-// "6XX" (3 chars) already signals card — safely distinct from phone (09…).
+const CARD_CANDIDATE = /^\d{1,16}$/;
 
-// ── Account number ────────────────────────────────────────────────────────────
+// ── Account number (max 16) ───────────────────────────────────────────────────
 const ACCOUNT_FULL = /^\d{10,16}$/;
-const ACCOUNT_PARTIAL = /^\d{8,16}$/;
-// Requires ≥ 8 digits. Below that it is too noisy alongside national-code
-// and phone partials.
+const ACCOUNT_CANDIDATE = /^\d{1,16}$/;
+
+// ── Alphanumeric identifier (slug/code) ──────────────────────────────────────
+const IDENTIFIER_FULL = /^[a-zA-Z0-9]+$/;
+const IDENTIFIER_CANDIDATE = /^[a-zA-Z0-9]{1,64}$/;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configs
@@ -70,24 +81,24 @@ const ACCOUNT_PARTIAL = /^\d{8,16}$/;
 // ── USERS ─────────────────────────────────────────────────────────────────────
 export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
   fields: [
-    // UUID — only full match, no partial (guarded by its own very specific regex)
+    // UUID — complete only; its dashes/hex never join the numeric fan-out
     { apiKey: 'userId', regex: UUID_FULL, priority: 0 },
 
-    // Phone — "09X" is enough to be certain
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_PARTIAL, priority: 10 },
+    // Phone
+    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
 
-    // National code — ≥ 6 digits, not starting with 09
+    // National code
     {
       apiKey: 'nationalCode',
       regex: NATIONAL_CODE_FULL,
-      partialRegex: NATIONAL_CODE_PARTIAL,
+      partialRegex: NATIONAL_CODE_CANDIDATE,
       priority: 20,
     },
 
-    // Email — @ sign required in partial
-    { apiKey: 'email', regex: EMAIL_FULL, partialRegex: EMAIL_PARTIAL, priority: 30 },
+    // Email — @ sign required
+    { apiKey: 'email', regex: EMAIL_FULL, partialRegex: EMAIL_CANDIDATE, priority: 30 },
 
-    // Full name — gated by minWordsToSearchText
+    // Full name — Persian character class excludes any digit run
     { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 40 },
   ],
 };
@@ -95,11 +106,11 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
 // ── KYC ───────────────────────────────────────────────────────────────────────
 export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
   fields: [
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_PARTIAL, priority: 10 },
+    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
     {
       apiKey: 'nationalCode',
       regex: NATIONAL_CODE_FULL,
-      partialRegex: NATIONAL_CODE_PARTIAL,
+      partialRegex: NATIONAL_CODE_CANDIDATE,
       priority: 20,
     },
     { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 30 },
@@ -112,12 +123,12 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
     // Alphanumeric identifier (slug/code) — Latin letters + digits only
     {
       apiKey: 'identifier',
-      regex: /^[a-zA-Z0-9]+$/,
-      partialRegex: /^[a-zA-Z0-9]{3,64}$/,
+      regex: IDENTIFIER_FULL,
+      partialRegex: IDENTIFIER_CANDIDATE,
       priority: 0,
     },
 
-    // Persian feature name — gated by minWordsToSearchText
+    // Persian feature name
     { apiKey: 'name', regex: FA_NAME_WITH_DIGITS, partialRegex: FA_NAME_WITH_DIGITS, priority: 10 },
   ],
 };
@@ -125,25 +136,25 @@ export const featuresSearchConfig: SearchConfig<keyof MappedSearchFeaturesInput>
 // ── FINANCIAL (deposits: account-to-account / card-to-card) ──────────────────
 export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput> = {
   fields: [
-    // SHEBA — IR prefix: detects at 3 chars. Bare digits: needs ≥ 10.
-    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_PARTIAL, priority: 0 },
+    // SHEBA — IR prefix is unambiguous; bare digits join the numeric fan-out
+    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_CANDIDATE, priority: 0 },
 
     // Phone
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_PARTIAL, priority: 10 },
+    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
 
     // National code
     {
       apiKey: 'nationalCode',
       regex: NATIONAL_CODE_FULL,
-      partialRegex: NATIONAL_CODE_PARTIAL,
+      partialRegex: NATIONAL_CODE_CANDIDATE,
       priority: 20,
     },
 
-    // Card — starts with 6, detects at 3 chars
-    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_PARTIAL, priority: 30 },
+    // Card
+    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_CANDIDATE, priority: 30 },
 
-    // Account number — ≥ 8 digits
-    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_PARTIAL, priority: 40 },
+    // Account number
+    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_CANDIDATE, priority: 40 },
 
     // Full name
     { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 50 },
@@ -153,16 +164,16 @@ export const financialSearchConfig: SearchConfig<keyof MappedSearchDepositsInput
 // ── WITHDRAWALS ───────────────────────────────────────────────────────────────
 export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawalsInput> = {
   fields: [
-    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_PARTIAL, priority: 0 },
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_PARTIAL, priority: 10 },
+    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_CANDIDATE, priority: 0 },
+    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
     {
       apiKey: 'nationalCode',
       regex: NATIONAL_CODE_FULL,
-      partialRegex: NATIONAL_CODE_PARTIAL,
+      partialRegex: NATIONAL_CODE_CANDIDATE,
       priority: 20,
     },
-    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_PARTIAL, priority: 30 },
-    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_PARTIAL, priority: 40 },
+    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_CANDIDATE, priority: 30 },
+    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_CANDIDATE, priority: 40 },
     { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 50 },
   ],
 };
@@ -170,9 +181,9 @@ export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawals
 // ── BANK ACCOUNTS ─────────────────────────────────────────────────────────────
 export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccountsInput> = {
   fields: [
-    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_PARTIAL, priority: 0 },
-    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_PARTIAL, priority: 10 },
-    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_PARTIAL, priority: 20 },
+    { apiKey: 'sheba', regex: SHEBA_FULL, partialRegex: SHEBA_CANDIDATE, priority: 0 },
+    { apiKey: 'cardNumber', regex: CARD_FULL, partialRegex: CARD_CANDIDATE, priority: 10 },
+    { apiKey: 'accountNumber', regex: ACCOUNT_FULL, partialRegex: ACCOUNT_CANDIDATE, priority: 20 },
   ],
 };
 

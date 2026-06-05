@@ -1,33 +1,37 @@
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useEffect, useState } from 'react';
+import { type FC, useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import type { TabsOwnProps } from '@mui/material';
+import { Box, Grid, Tab, Tabs } from '@mui/material';
 
-import { useSearchKycLimitationConfigs } from 'src/domains/configs/kyc/hooks/useSearchKycLimitationConfigs';
-import { useUpdateKycLimitationConfigs } from 'src/domains/configs/kyc/hooks/useUpdateKycLimitationConfigs';
 import { useTranslate } from 'src/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Form } from 'src/components/hook-form';
 import { LoadingSection } from 'src/components/loading-section';
 
-import { FiatConfigCard } from './components/fiat-config-card';
-import { KycLimitationConfigsTopBox } from './components/top-box';
+import { useSearchFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useSearchFiatConfigs';
+import { useUpdateFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useUpdateFiatConfigs';
+import { FiatConfigsTopBox } from './components/top-box';
 import { defaultValues, getFormSchema } from './schema';
 
 // ------------------------------------------------------------ //
 
+type TABS_TYPE = 'WITHDRAW' | 'DEPOSIT';
+
 export const FiatConfigs: FC = () => {
+  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('DEPOSIT');
   const [editMode, setEditMode] = useState<boolean>(false);
   const { t } = useTranslate('common');
 
-  const { data, isFetching } = useSearchKycLimitationConfigs();
-  const { mutateAsync: updateKycLimitation, isPending: updateKycLimitationLoading } =
-    useUpdateKycLimitationConfigs(() => {
-      setEditMode(false);
-    });
+  const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
+
+  const { data, isFetching } = useSearchFiatConfigs();
+  const { mutateAsync: updateFiat, isPending: updateFiatLoading } = useUpdateFiatConfigs(() => {
+    setEditMode(false);
+  });
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(getFormSchema(t, data?.total || 0) as any),
@@ -41,7 +45,7 @@ export const FiatConfigs: FC = () => {
 
   const onSubmit = async (values: FormValues) => {
     const promises = values.items.map(({ level, id, ...element }: any) =>
-      updateKycLimitation({
+      updateFiat({
         id,
         ...element,
       })
@@ -58,6 +62,25 @@ export const FiatConfigs: FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.rows, editMode]);
 
+  const cardsList = useMemo(() => {
+    const result: {
+      WITHDRAW: FormValues['items'];
+      DEPOSIT: FormValues['items'];
+    } = {
+      WITHDRAW: [],
+      DEPOSIT: [],
+    };
+
+    fields.forEach((_element, index) => {});
+
+    // if (selectedTab === 'DEPOSIT') {
+    //   result = fields.filter((i) => i.deposit_status_type) || [];
+    // } else {
+    //   result = fields.filter((i) => i.withdraw_status_type) || [];
+    // }
+    return result;
+  }, [fields, selectedTab]);
+
   return (
     <Box sx={{ position: 'relative' }}>
       <LoadingSection
@@ -72,7 +95,7 @@ export const FiatConfigs: FC = () => {
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <Grid container sx={{ position: 'relative', width: '100%' }} spacing={3}>
           <Grid size={{ xs: 12 }}>
-            <KycLimitationConfigsTopBox
+            <FiatConfigsTopBox
               mode={editMode ? 'EDIT' : undefined}
               onEdit={() => setEditMode(true)}
               onCancel={() => {
@@ -81,79 +104,37 @@ export const FiatConfigs: FC = () => {
                   methods.reset({ items: data.rows });
                 }
               }}
-              isSubmitting={updateKycLimitationLoading}
+              isSubmitting={updateFiatLoading}
             />
           </Grid>
+          <Tabs
+            value={selectedTab}
+            onChange={handleChange}
+            variant="fullWidth"
+            scrollButtons="auto"
+            sx={{ borderBottom: 0.5, borderColor: 'divider', width: '100%' }}
+          >
+            <Tab value="DEPOSIT" label={t('deposits')} />
+            <Tab value="WITHDRAW" label={t('withdrawals')} />
+          </Tabs>
+          {/* {cardsList.map((field, index) => {
+            const item = data?.rows?.[index];
 
-          {fields.map((field, index) => {
-            const kycLevel = data?.rows?.[index];
-            if (!kycLevel) return null;
+            if (!item) return null;
 
             return (
               <Grid size={{ xs: 12, md: 6 }} key={field.id}>
-                <FiatConfigCard
-                  mode={editMode ? 'EDIT' : undefined}
-                  title={t(`kyc-level.${kycLevel.level}`)}
-                  deposit={
-                    <Stack direction="column" gap={3}>
-                      <Typography variant="body1" fontWeight="bold">
-                        {t('cryptocurrency-deposit')}
-                      </Typography>
-                      <Field.Text
-                        name={`items.${index}.crypto_maximum_deposit_amount_24h_irr`}
-                        label={t('cryptocurrency-deposit-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.crypto_deposit_status_type === 'INACTIVE'}
-                      />
-                      <Typography variant="body1" fontWeight="bold">
-                        {t('toman-deposit')}
-                      </Typography>
-                      <Field.Text
-                        name={`items.${index}.fiat_maximum_deposit_amount_24h_irr`}
-                        label={t('toman-deposit-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.fiat_deposit_status_type === 'INACTIVE'}
-                      />
-                    </Stack>
-                  }
-                  withdraw={
-                    <Stack direction="column" gap={3}>
-                      <Typography variant="body1" fontWeight="bold">
-                        {t('cryptocurrency-withdrawals')}
-                      </Typography>
-                      <Field.Text
-                        name={`items.${index}.crypto_maximum_withdraw_amount_24h_irr`}
-                        label={t('cryptocurrency-withdrawal-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.crypto_withdraw_status_type === 'INACTIVE'}
-                      />
-                      <Field.Text
-                        name={`items.${index}.crypto_maximum_automatic_withdraw_amount_24h_irr`}
-                        label={t('cryptocurrency-automatic-withdrawal-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.crypto_withdraw_status_type === 'INACTIVE'}
-                      />
-                      <Typography variant="body1" fontWeight="bold">
-                        {t('toman-withdrawal')}
-                      </Typography>
-                      <Field.Text
-                        name={`items.${index}.fiat_maximum_withdraw_amount_24h_irr`}
-                        label={t('toman-withdrawal-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.fiat_withdraw_status_type === 'INACTIVE'}
-                      />
-                      <Field.Text
-                        name={`items.${index}.fiat_maximum_automatic_withdraw_amount_24h_irr`}
-                        label={t('toman-automatic-withdrawal-limit-in-24-hours')}
-                        type="number"
-                        disabled={!editMode || kycLevel.fiat_withdraw_status_type === 'INACTIVE'}
-                      />
-                    </Stack>
-                  }
-                />
+                <Paper sx={{ p: 3 }}>
+                  <Stack direction="column" width="100%" rowGap={3}>
+                    <Typography variant="body1" fontWeight="bold">
+                      {t(`transfer-method-types.${field.}`)}
+                    </Typography>
+                    {}
+                  </Stack>
+                </Paper>
               </Grid>
             );
-          })}
+          })} */}
         </Grid>
       </Form>
     </Box>

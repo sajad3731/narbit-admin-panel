@@ -1,12 +1,17 @@
 export interface SearchFieldConfig<TApiKey extends string = string> {
   type?: string;
 
-  /** Regex for a definitive/complete match (e.g. full 11-digit mobile) */
+  /**
+   * Regex for the complete, well-formed value (e.g. a full 11-digit mobile).
+   * Used to label a hit as `matched: 'full'`; it does NOT anchor detection.
+   */
   regex: RegExp;
 
   /**
-   * Regex for an early/prefix match (e.g. "0912" → phone).
-   * Falls back to `regex` if omitted.
+   * Candidate matcher for fan-out detection: "could the whole input be a
+   * fragment of this kind of value?" Based on character class + max length,
+   * with NO prefix anchoring, so a chunk taken from the middle of a number
+   * still qualifies. Falls back to `regex` if omitted.
    */
   partialRegex?: RegExp;
 
@@ -89,37 +94,38 @@ export function detectSearchType<TApiKey extends string>(
 
   const sorted = [...config.fields].sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999));
 
-  // ── Phase 1: definitive full match ──────────────────────────────────────
-  for (const field of sorted) {
-    if (textKeys.has(field.apiKey) && wordsCount < minWordsToSearchText) continue;
-
-    if (field.regex.test(getTestValue(field, trimmed))) {
-      return { mode: 'single', key: field.apiKey, value: trimmed, matched: 'full' };
-    }
-  }
-
-  // ── Phase 2: early/prefix partial matches ────────────────────────────────
-  const partialMatches: TApiKey[] = [];
+  // ── Fan-out: collect every field whose candidate matcher accepts the input ─
+  // No prefix anchoring — a field qualifies on character class + length alone,
+  // so a fragment from the middle of a number still matches. Ambiguous input
+  // (e.g. a bare digit run) therefore yields several keys; character class and
+  // max length are what keep the impossible ones out (a digit run never reaches
+  // a name field; a long digit run drops the shorter-capped numeric fields).
+  const matches: SearchFieldConfig<TApiKey>[] = [];
 
   for (const field of sorted) {
     if (textKeys.has(field.apiKey) && wordsCount < minWordsToSearchText) continue;
 
-    const pr = field.partialRegex ?? field.regex;
-    if (pr.test(getTestValue(field, trimmed))) {
-      partialMatches.push(field.apiKey);
+    const matcher = field.partialRegex ?? field.regex;
+    if (matcher.test(getTestValue(field, trimmed))) {
+      matches.push(field);
     }
   }
 
-  if (partialMatches.length === 1) {
-    return { mode: 'single', key: partialMatches[0], value: trimmed, matched: 'partial' };
+  // Nothing matched → fall back to defaultField if available.
+  if (matches.length === 0) {
+    return config.defaultField
+      ? { mode: 'single', key: config.defaultField, value: trimmed, matched: 'partial' }
+      : null;
   }
 
-  if (partialMatches.length > 1) {
-    return { mode: 'multi', keys: partialMatches, value: trimmed, matched: 'partial' };
+  // A single candidate → unambiguous. Label 'full' when the complete-value
+  // regex also matches, otherwise it is a partial/fragment hit.
+  if (matches.length === 1) {
+    const field = matches[0];
+    const matched = field.regex.test(getTestValue(field, trimmed)) ? 'full' : 'partial';
+    return { mode: 'single', key: field.apiKey, value: trimmed, matched };
   }
 
-  // ── Phase 3: nothing matched → use defaultField if available ────────────
-  return config.defaultField
-    ? { mode: 'single', key: config.defaultField, value: trimmed, matched: 'partial' }
-    : null;
+  // Several candidates → surface them all; each key is searched in parallel.
+  return { mode: 'multi', keys: matches.map((f) => f.apiKey), value: trimmed, matched: 'partial' };
 }
