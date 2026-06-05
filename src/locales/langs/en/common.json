@@ -1,5 +1,24 @@
 {
   "name": "Name",
+  "account-name": "Account name",
+  "transfer-type": "Transfer type",
+  "transfer-method": "Transfer method",
+  "automated": "Automated",
+  "yes": "Yes",
+  "no": "No",
+  "new-account": "New account",
+  "new-bank-account": "New bank account",
+  "platform-bank-accounts": "Platform bank accounts",
+  "fiat-transfer-types": {
+    "DEPOSIT": "Deposit",
+    "WITHDRAW": "Withdraw"
+  },
+  "transfer-method-types": {
+    "INSTANT": "Instant",
+    "ACCOUNT_TO_ACCOUNT": "Account to account",
+    "CARD_TO_CARD": "Card to card",
+    "MANUAL": "Manual"
+  },
   "deposits": "Deposit",
   "withdrawals": "Withdraw",
   "toman-settings": "Toman settings",

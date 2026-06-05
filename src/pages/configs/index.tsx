@@ -10,16 +10,11 @@ import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
 import MarketsConfigs from './markets';
+import { PlatformBankAccountConfigs } from './platform-bank-acconts';
 
 // ------------------------------------------------------------ //
 
-type TABS_TYPE =
-  | 'APP'
-  | 'MARKETS'
-  | 'DEPOSIT_WITHDRAW'
-  | 'KYC'
-  | 'TRADES'
-  | 'NETWORK_CRYPTOCURRENCIES';
+type TABS_TYPE = 'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT';
 
 const Configs: FC = () => {
   // =============== STATES =============== //
@@ -37,8 +32,7 @@ const Configs: FC = () => {
     MARKETS: MarketsConfigs,
     DEPOSIT_WITHDRAW: FiatConfigs,
     KYC: KycLimitationConfigs,
-    TRADES: MarketsConfigs,
-    NETWORK_CRYPTOCURRENCIES: AppConfigs,
+    PLATFORM_BANK_ACCOUNT: PlatformBankAccountConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -58,12 +52,7 @@ const Configs: FC = () => {
           <Tab value="MARKETS" label={t('markets')} />
           <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
           <Tab value="KYC" label={t('kyc')} />
-          <Tab value="TRADES" label={t('trades')} disabled />
-          <Tab
-            value="NETWORK_CRYPTOCURRENCIES"
-            label={t('network-and-cryptocurrencies')}
-            disabled
-          />
+          <Tab value="PLATFORM_BANK_ACCOUNT" label={t('network-and-cryptocurrencies')} />
         </Tabs>
       </Box>
       <TabContent />

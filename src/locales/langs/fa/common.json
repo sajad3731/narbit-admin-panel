@@ -1,5 +1,18 @@
 {
   "name": "نام",
+  "account-name": "نام حساب",
+  "transfer-type": "نوع انتقال",
+  "transfer-method": "متد انتقال",
+  "automated": "خودکار",
+  "yes": "بله",
+  "no": "خیر",
+  "new-account": "حساب جدید",
+  "new-bank-account": "حساب بانکی جدید",
+  "platform-bank-accounts": "حساب‌های بانکی پلتفرم",
+  "fiat-transfer-types": {
+    "DEPOSIT": "واریز",
+    "WITHDRAW": "برداشت"
+  },
   "search": "جستجو",
   "latest": "آخرین‌ها",
   "account-status": "وضعیت حساب",
