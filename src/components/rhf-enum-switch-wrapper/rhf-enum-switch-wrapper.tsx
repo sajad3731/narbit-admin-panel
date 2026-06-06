@@ -14,6 +14,7 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
   activeLabel,
   inactiveLabel,
   disabled,
+  onBeforeChange,
   activeColor = 'success',
   inactiveColor = 'default',
   activeBgColor = 'success.lighter',
@@ -47,6 +48,7 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
         inactiveEnum={inactiveEnum}
         activeLabel={activeLabel}
         inactiveLabel={inactiveLabel}
+        onBeforeChange={onBeforeChange}
         activeColor={activeColor}
         inactiveColor={inactiveColor}
         slotProps={{

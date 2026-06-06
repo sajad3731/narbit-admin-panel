@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { BankType, FiatTransferType, TransferMethodType } from 'src/api/generated/api';
+import {
+  BankType,
+  FiatTransferType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  TransferMethodType,
+} from 'src/api/generated/api';
 import { getSchemaUtils, optionalField } from 'src/components/hook-form';
 
 type TranslateFn = (key: string) => string;
@@ -13,11 +18,15 @@ export const getFormSchema = (t: TranslateFn) => {
     sheba_number: schemaUtils.sheba(),
     card_number: optionalField(schemaUtils.cardNumber()).optional().nullable(),
     account_number: schemaUtils.string(),
-    fiat_transfer_type: z.nativeEnum(FiatTransferType),
-    transfer_method_type: z.nativeEnum(TransferMethodType),
+    fiat_transfer_type: schemaUtils.enum(FiatTransferType),
+    transfer_method_type: schemaUtils.enum(TransferMethodType),
+    is_automated: schemaUtils.boolean().default(false),
     // ── Derived from the sheba inquiry endpoint (no visible input) ───────────
-    bank_type: z.nativeEnum(BankType).optional(),
+    bank_type: optionalField(schemaUtils.enum(BankType)),
     account_name: optionalField(schemaUtils.string()).optional().nullable(),
+    status_type: optionalField(
+      schemaUtils.enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
+    ).default('ACTIVE'),
   });
 };
 
@@ -29,6 +38,8 @@ export const defaultValues: FormValues = {
   account_number: '',
   fiat_transfer_type: '' as FiatTransferType,
   transfer_method_type: '' as TransferMethodType,
-  bank_type: undefined,
+  is_automated: false,
+  bank_type: undefined as any,
   account_name: '',
+  status_type: 'ACTIVE',
 };

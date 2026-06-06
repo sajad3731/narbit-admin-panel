@@ -8,6 +8,7 @@ import { Box, Chip, Paper, Stack, Button, IconButton, Typography } from '@mui/ma
 
 import { useTranslate } from 'src/locales';
 
+import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 
@@ -31,11 +32,15 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
   isSubmitting,
 }) => {
   const { t } = useTranslate();
+  const { t: m_t } = useTranslate('messages');
 
   const { control } = useFormContext<DetailsConfigFormValues>();
 
   const statusValue = useWatch({ control, name: 'status' });
+  const provisions = useWatch({ control, name: 'provisions' });
   const isActive = statusValue === 'ACTIVE';
+
+  const hasActiveProvision = Boolean(provisions?.some((item) => item?.status === 'ACTIVE'));
 
   const imageRender = (imageSrc?: string) =>
     imageSrc ? (
@@ -113,6 +118,13 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
               inactiveEnum="INACTIVATED_BY_ADMIN"
               activeLabel={t('active')}
               inactiveLabel={t('not-active')}
+              onBeforeChange={(nextValue) => {
+                if (nextValue === 'ACTIVE' && !hasActiveProvision) {
+                  toast.error(m_t('configs.market.activation-requires-active-provision'));
+                  return false;
+                }
+                return undefined;
+              }}
             />
           )}
         </Stack>

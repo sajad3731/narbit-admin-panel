@@ -15,10 +15,12 @@ export const TradeStatusChipMapper: Record<
   Pick<ChipProps, 'color' | 'label'>
 > = {
   INITIAL: { label: 'trade-status.INITIAL', color: 'info' },
-  SENT: { label: 'trade-status.SENT', color: 'warning' },
-  COMPLETED: { label: 'trade-status.COMPLETED', color: 'success' },
+  PENDING: { label: 'trade-status.PENDING', color: 'warning' },
+  SENT: { label: 'trade-status.SENT', color: 'success' },
   AWAITING_FULFILLMENT: { label: 'trade-status.AWAITING_FULFILLMENT', color: 'secondary' },
+  COMPLETED: { label: 'trade-status.COMPLETED', color: 'success' },
   INCOMPLETE: { label: 'trade-status.INCOMPLETE', color: 'error' },
+  EXPIRED: { label: 'trade-status.EXPIRED', color: 'default' },
 };
 
 export const NotificationStatusChipMapper: Record<

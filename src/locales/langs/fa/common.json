@@ -291,6 +291,7 @@
   "web-version": "نسخه وب",
   "update-link": "لینک آپدیت",
   "website-address": "آدرس وبسایت",
+  "is-automated": "به شکل خودکار",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",

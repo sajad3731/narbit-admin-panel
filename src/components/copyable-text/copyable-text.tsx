@@ -52,7 +52,11 @@ export const CopyableText: FC<CopyableTextProps> = ({
   );
 
   if (tooltip) {
-    return <Tooltip title={text}>{renderCopyableText()}</Tooltip>;
+    return (
+      <Tooltip title={text} className="ss02">
+        {renderCopyableText()}
+      </Tooltip>
+    );
   } else {
     return <>{renderCopyableText()}</>;
   }

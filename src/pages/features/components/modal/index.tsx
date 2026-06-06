@@ -15,7 +15,7 @@ import {
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { FEATURE_BADGE, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import { FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
 import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
@@ -40,7 +40,6 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
   });
 
   const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
-  const badgeValue = useWatch({ control: methods.control, name: 'badge' });
 
   const handleCloseDialog = () => {
     if (!props.onClose) return;
@@ -136,19 +135,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
                 </MenuItem>
               ))}
             </Field.Select>
-            <Field.Select name="badge" label={t('default-badge')}>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {FEATURE_BADGE.map(({ label, value }, index) => (
-                <MenuItem
-                  disabled={value === badgeValue}
-                  tabIndex={index}
-                  key={`default badge select - ${value + index}`}
-                  value={value}
-                >
-                  {t(label)}
-                </MenuItem>
-              ))}
-            </Field.Select>
+            <Field.Text name="badge" label={t('default-badge')} />
           </Stack>
         </DialogContent>
         <DialogActions>

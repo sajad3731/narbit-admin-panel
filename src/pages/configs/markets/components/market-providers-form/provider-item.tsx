@@ -10,6 +10,7 @@ import { Chip, Stack, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
+import { toast } from 'src/components/snackbar';
 import { Field } from 'src/components/hook-form';
 import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
 
@@ -21,7 +22,8 @@ type ProviderItemProps = {
 
 export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => {
   const { t } = useTranslate('common');
-  const { control } = useFormContext<DetailsConfigFormValues>();
+  const { t: m_t } = useTranslate('messages');
+  const { control, getValues, setValue } = useFormContext<DetailsConfigFormValues>();
 
   const item = useWatch({ control, name: `provisions.${index}` });
 
@@ -64,6 +66,22 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
             inactiveEnum="INACTIVE"
             activeLabel={t('active')}
             inactiveLabel={t('not-active')}
+            onBeforeChange={(nextValue) => {
+              // When deactivating the last active provision, an ACTIVE market can no
+              // longer satisfy the "at least one active provision" invariant, so flip
+              // the market to inactive and let the user know.
+              if (nextValue !== 'INACTIVE') return;
+
+              const provisions = getValues('provisions');
+              const anotherActive = provisions?.some(
+                (provision, i) => i !== index && provision?.status === 'ACTIVE'
+              );
+
+              if (!anotherActive && getValues('status') === 'ACTIVE') {
+                setValue('status', 'INACTIVATED_BY_ADMIN', { shouldDirty: true });
+                toast.info(m_t('configs.market.deactivated-due-to-no-active-provision'));
+              }
+            }}
           />
         ) : (
           <Chip

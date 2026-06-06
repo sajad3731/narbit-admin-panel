@@ -1,8 +1,9 @@
 import type { FC } from 'react';
 import type { MappedSearchPlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
 
-import { TableCell, TableRow, Tooltip, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
+import { CopyableText } from 'src/components/copyable-text';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TChip } from 'src/components/translated-chip';
 import { NotificationStatusChipMapper } from 'src/constants/chips';
@@ -40,27 +41,21 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
       </TableCell>
       {/* account number */}
       <TableCell align="center">
-        <Typography variant="body2">{row.account_number}</Typography>
+        <CopyableText text={row.account_number} tooltip />
       </TableCell>
       {/* sheba number */}
       <TableCell align="center">
-        <Tooltip title={row.sheba_number}>
-          <Typography variant="body2" noWrap maxWidth={120} textOverflow="ellipsis">
-            {row.sheba_number}
-          </Typography>
-        </Tooltip>
+        <CopyableText text={row.sheba_number} tooltip />
       </TableCell>
       {/* card number */}
       <TableCell align="center">
-        <Tooltip title={row.card_number ?? ''}>
-          <Typography variant="body2" noWrap maxWidth={120} textOverflow="ellipsis">
-            {row.card_number || '-'}
-          </Typography>
-        </Tooltip>
+        <CopyableText text={row.card_number} tooltip />
       </TableCell>
       {/* transfer type */}
       <TableCell align="center">
-        <Typography variant="body2">{t(`fiat-transfer-types.${row.fiat_transfer_type}`)}</Typography>
+        <Typography variant="body2">
+          {t(`fiat-transfer-types.${row.fiat_transfer_type}`)}
+        </Typography>
       </TableCell>
       {/* transfer method */}
       <TableCell align="center">

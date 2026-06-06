@@ -1,15 +1,11 @@
-import type {
-  FeatureBadgeType,
-  FeatureDisplayType,
-  FeatureOutputDTOV1,
-} from 'src/api/generated/api';
+import type { FeatureDisplayType, FeatureOutputDTOV1 } from 'src/api/generated/api';
 
 export interface MappedFeature {
   id: string;
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  badge: FeatureBadgeType | null;
+  badge: string | null;
   parentId: string | null;
   createdAt: string;
   updatedAt: string;

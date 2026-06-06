@@ -1,10 +1,9 @@
 import type { SortDirection } from '@mui/material';
 import type {
   FeatureDTO,
-  FeatureBadgeType,
   FeatureDisplayType,
-  SearchFeaturesSortColumnsType,
   SearchFeaturesApiV1AdminFeaturesGetParams,
+  SearchFeaturesSortColumnsType,
 } from 'src/api/generated/api';
 
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
@@ -27,7 +26,7 @@ export interface MappedSearchFeaturesInput {
   name?: string | null;
   identifier?: string | null;
   displayTypes?: FeatureDisplayType[];
-  badges?: FeatureBadgeType[];
+  badges?: string[];
   parentId?: string | null;
 }
 
@@ -52,7 +51,7 @@ export interface MappedSearchFeatures {
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  badge?: FeatureBadgeType | null;
+  badge?: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin?: string | null;

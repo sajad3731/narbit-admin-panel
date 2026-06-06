@@ -26,6 +26,11 @@ export type RHFEnumSwitchProps = Omit<FormControlLabelProps, 'control' | 'label'
   activeColor?: SwitchProps['color'];
   /** رنگ سوییچ در حالت غیرفعال */
   inactiveColor?: SwitchProps['color'];
+  /**
+   * قبل از اعمال تغییر مقدار صدا زده می‌شود. اگر `false` برگرداند تغییر اعمال نمی‌شود
+   * (برای بلاک کردن toggle). در غیر این صورت تغییر طبق روال انجام می‌شود.
+   */
+  onBeforeChange?: (nextValue: string) => boolean | void;
   helperText?: React.ReactNode;
   slotProps?: {
     wrapper?: BoxProps;
@@ -43,6 +48,7 @@ export const RHFEnumSwitch: FC<RHFEnumSwitchProps> = ({
   inactiveLabel,
   activeColor = 'success',
   inactiveColor = 'default',
+  onBeforeChange,
   helperText,
   slotProps,
   sx,
@@ -74,7 +80,9 @@ export const RHFEnumSwitch: FC<RHFEnumSwitchProps> = ({
                   inputRef={field.ref}
                   checked={isActive}
                   onChange={(_, checked) => {
-                    field.onChange(checked ? activeEnum : inactiveEnum);
+                    const nextValue = checked ? activeEnum : inactiveEnum;
+                    if (onBeforeChange?.(nextValue) === false) return;
+                    field.onChange(nextValue);
                   }}
                   color={isActive ? activeColor : inactiveColor}
                   {...slotProps?.switch}

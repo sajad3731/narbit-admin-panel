@@ -53,7 +53,9 @@
   },
   "configs": {
     "market": {
-      "this-market-config-is-already-exist": "در حال حاضر این تنظیمات بازار موجود می‌باشد. لطفاً تنظیمات غیر تکراری انتخاب کنید"
+      "this-market-config-is-already-exist": "در حال حاضر این تنظیمات بازار موجود می‌باشد. لطفاً تنظیمات غیر تکراری انتخاب کنید",
+      "activation-requires-active-provision": "برای فعال‌سازی بازار باید حداقل یک تامین‌کننده فعال داشته باشید.",
+      "deactivated-due-to-no-active-provision": "بازار غیرفعال شد، زیرا هیچ تامین‌کننده فعالی ندارد."
     }
   },
   "kyc": {

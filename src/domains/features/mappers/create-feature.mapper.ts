@@ -1,8 +1,7 @@
 import type {
-  FeatureBadgeType,
+  CreateFeatureRestInputDTOV1,
   FeatureDisplayType,
   FeatureOutputDTOV1,
-  CreateFeatureRestInputDTOV1,
 } from 'src/api/generated/api';
 
 // ================================================================= //
@@ -12,7 +11,7 @@ export interface MappedCreateFeatureInput {
   identifier: string;
   displayType: FeatureDisplayType;
   parentId?: string | null;
-  badge?: FeatureBadgeType | null;
+  badge?: string | null;
 }
 
 export const mapCreateFeatureInput = (

@@ -12,6 +12,11 @@ export interface RHFEnumSwitchWrapperProps<T extends string = string> {
   /** اگر پاس ندی، از isSubmitting فرم استفاده می‌کنه */
   disabled?: boolean;
 
+  /**
+   * قبل از اعمال تغییر مقدار صدا زده می‌شود. اگر `false` برگرداند تغییر بلاک می‌شود.
+   */
+  onBeforeChange?: (nextValue: T) => boolean | void;
+
   /** رنگ خود Switch */
   activeColor?: SwitchProps['color'];
   inactiveColor?: SwitchProps['color'];

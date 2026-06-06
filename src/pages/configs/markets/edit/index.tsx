@@ -19,6 +19,7 @@ import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvis
 import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
 import { useUpdateMarketConfigs } from 'src/domains/configs/markets/hooks/useUpdateMarketConfigs';
 
+import { toast } from 'src/components/snackbar';
 import { Form } from 'src/components/hook-form';
 import { LoadingSection } from 'src/components/loading-section';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -39,6 +40,7 @@ const EditMarket: FC = () => {
 
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
+  const { t: m_t } = useTranslate('messages');
   const { id } = useParams();
   const { push } = useRouter();
   const queryClient = useQueryClient();
@@ -58,6 +60,14 @@ const EditMarket: FC = () => {
   });
 
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
+    // Guard against saving an inconsistent state (e.g. a market loaded as ACTIVE with
+    // zero active provisions before this rule existed): an ACTIVE market must keep at
+    // least one active provision.
+    if (rest.status === 'ACTIVE' && !provisions.some((item) => item.status === 'ACTIVE')) {
+      toast.error(m_t('configs.market.activation-requires-active-provision'));
+      return;
+    }
+
     try {
       await updateMarket(
         cleanEmptyParams({

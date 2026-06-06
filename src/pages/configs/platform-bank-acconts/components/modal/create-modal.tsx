@@ -2,8 +2,8 @@ import type { DialogProps } from '@mui/material';
 import type { MappedCreatePlatformBankAccountsInput } from 'src/domains/configs/platform-bank-accounts/mappers/create-platform-bank-accounts.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
-import { type FC } from 'react';
+import { BadgeCheck, X } from 'lucide-react';
+import { useEffect, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -15,11 +15,13 @@ import {
   IconButton,
   MenuItem,
   Stack,
+  Typography,
 } from '@mui/material';
 
-import { FiatTransferType, TransferMethodType } from 'src/api/generated/api';
+import { BankType, FiatTransferType, TransferMethodType } from 'src/api/generated/api';
 import { useCreatePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
 import { useTranslate } from 'src/locales';
+import { getShebaBank } from 'src/utils/bank/sheba';
 
 import { Field, Form } from 'src/components/hook-form';
 
@@ -31,7 +33,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
   ...dialogProps
 }) => {
   // =============== HOOKS =============== //
-  const { t } = useTranslate('common');
+  const { t, currentLang } = useTranslate('common');
 
   // =============== FORM =============== //
   const methods = useForm<FormValues>({
@@ -44,6 +46,25 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
     dialogProps.onClose({}, 'escapeKeyDown');
     methods.reset(defaultValues);
   };
+
+  // Resolve the bank from the leading digits of the entered sheba number so we
+  // can show its name beneath the input as soon as it is identifiable.
+  const shebaNumber = methods.watch('sheba_number');
+  const shebaBank = getShebaBank(shebaNumber);
+  // Persian is the primary language; fall back to it if the English name is missing.
+  const shebaBankName = shebaBank
+    ? currentLang.value === 'en'
+      ? shebaBank.name || shebaBank.persianName
+      : shebaBank.persianName
+    : null;
+
+  // Keep the (hidden) bank_type in sync with the identified bank. The create API
+  // requires it but it has no manual input; unrecognized banks fall back to
+  // UNKNOWN so the user is never blocked.
+  const shebaBankType = shebaBank?.bankType ?? BankType.UNKNOWN;
+  useEffect(() => {
+    methods.setValue('bank_type', shebaBankType);
+  }, [shebaBankType, methods]);
 
   const onSubmit = (values: FormValues) => {
     createBankAccount({
@@ -78,13 +99,36 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
           <Stack direction="column" gap={2} py={3}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ border: 0.5, borderColor: 'divider', borderRadius: 1, px: 2, py: 1 }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                {t('is-automated')}
+              </Typography>
+              {/* ================== STATUS ================== */}
+              <Field.Switch name="is_automated" label="" />
+            </Stack>
             {/*
-              TODO: when the sheba field is completed, call the sheba-inquiry
-              endpoint and populate `bank_type` and `account_name` via
-              methods.setValue(...). Those two values are required by the create
-              API but are not entered manually (see schema.ts).
+              `bank_type` is derived locally from the sheba number (see the
+              effect above). TODO: also populate `account_name` from the
+              sheba-inquiry endpoint once available — it is required by the
+              create API but is not entered manually (see schema.ts).
             */}
-            <Field.Text name="sheba_number" label={t('sheba-number')} required />
+            <Field.Text name="account_name" label={t('account-name')} required />
+            <Stack gap={0.75}>
+              <Field.Text name="sheba_number" label={t('sheba-number')} required />
+              {shebaBankName && (
+                <Stack direction="row" alignItems="center" gap={0.75} color="success.main">
+                  <BadgeCheck size={18} />
+                  <Typography variant="body2" fontWeight={600}>
+                    {shebaBankName}
+                  </Typography>
+                </Stack>
+              )}
+            </Stack>
             <Field.Text name="card_number" label={t('card-number')} />
             <Field.Text name="account_number" label={t('account-number')} required />
 

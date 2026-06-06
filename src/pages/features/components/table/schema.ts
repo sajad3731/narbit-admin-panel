@@ -2,7 +2,7 @@ import type { TranslateFn } from 'src/types/schema.types';
 
 import { z } from 'zod';
 
-import { FeatureBadgeType, FeatureDisplayType } from 'src/api/generated/api';
+import { FeatureDisplayType } from 'src/api/generated/api';
 
 import { getSchemaUtils } from 'src/components/hook-form';
 
@@ -12,7 +12,7 @@ export const getFormSchema = (t: TranslateFn) => {
   return z.object({
     search: z.string().optional(),
     displayTypes: z.array(schemaUtils.enum(FeatureDisplayType).optional()).optional(),
-    badges: z.array(schemaUtils.enum(FeatureBadgeType).optional()).optional(),
+    badges: z.array(schemaUtils.string().optional()).optional(),
   });
 };
 

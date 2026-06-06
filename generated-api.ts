@@ -273,23 +273,10 @@ export const FeatureDisplayType = {
   DISABLE: 'DISABLE',
 } as const;
 
-/**
- * Feature Badge type enumeration.
- */
-export type FeatureBadgeType = typeof FeatureBadgeType[keyof typeof FeatureBadgeType];
-
-
-export const FeatureBadgeType = {
-  NEW: 'NEW',
-  COMING_SOON: 'COMING_SOON',
-  No_BADGE: 'No_BADGE',
-  TESTING: 'TESTING',
-} as const;
-
 export interface AssignFeatureFlagRestInputDTOV1 {
   user_uuid: string;
   display_type: FeatureDisplayType;
-  badge_type?: FeatureBadgeType | null;
+  badge_type?: string | null;
 }
 
 export interface AssignIdentifiedDepositRestInputDTOV1 {
@@ -678,7 +665,7 @@ export interface CreateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: FeatureBadgeType | null;
+  badge_type?: string | null;
   parent_uuid?: string | null;
 }
 
@@ -808,6 +795,8 @@ export const NotificationType = {
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
   OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
   OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
+  OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE: 'OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE',
+  OTC_REFUND_OPEN_PROVIDER_EXPOSURE: 'OTC_REFUND_OPEN_PROVIDER_EXPOSURE',
   OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
   ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
   ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
@@ -1076,7 +1065,7 @@ export interface FeatureDTO {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: FeatureBadgeType | null;
+  badge_type?: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin?: string | null;
@@ -1091,7 +1080,7 @@ export interface FeatureOutputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type: FeatureBadgeType | null;
+  badge_type: string | null;
   parent_uuid: string | null;
   created_at: string;
   updated_at: string;
@@ -1891,10 +1880,12 @@ export type OTCTradeStatusType = typeof OTCTradeStatusType[keyof typeof OTCTrade
 
 export const OTCTradeStatusType = {
   INITIAL: 'INITIAL',
+  PENDING: 'PENDING',
   SENT: 'SENT',
   AWAITING_FULFILLMENT: 'AWAITING_FULFILLMENT',
   COMPLETED: 'COMPLETED',
   INCOMPLETE: 'INCOMPLETE',
+  EXPIRED: 'EXPIRED',
 } as const;
 
 export interface OTCTradeSettlementOutputDTOV1 {
@@ -2569,7 +2560,7 @@ export interface UpdateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: FeatureBadgeType | null;
+  badge_type?: string | null;
   parent_uuid?: string | null;
 }
 
@@ -2704,7 +2695,7 @@ export interface UserFeatureFlagOutputDTOV1 {
   user_uuid: string;
   feature_uuid: string;
   display_type: FeatureDisplayType;
-  badge_type: FeatureBadgeType | null;
+  badge_type: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -9234,7 +9225,7 @@ sort_order?: SortOrderType;
 name?: string | null;
 identifier?: string | null;
 display_types?: FeatureDisplayType[] | null;
-badge_types?: FeatureBadgeType[] | null;
+badge_types?: string[] | null;
 parent_uuid?: string | null;
 };
 
