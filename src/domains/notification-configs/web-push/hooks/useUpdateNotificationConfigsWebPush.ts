@@ -1,10 +1,11 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { WebPushConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut } from 'src/api/generated/api';
 
+import { notificationKeys } from '../../notification-configs.keys';
 import {
   mapUpdateNotificationConfigsWebPushInput,
   type MappedUpdateNotificationConfigsWebPushInput,
@@ -30,10 +31,15 @@ export const useUpdateNotificationConfigsWebPush = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
-) =>
-  // const queryClient = useQueryClient();
+) => {
+  const queryClient = useQueryClient();
 
-  useMutation<WebPushConfigOutputDTOV1, any, MappedUpdateNotificationConfigsWebPushInput, unknown>({
+  return useMutation<
+    WebPushConfigOutputDTOV1,
+    any,
+    MappedUpdateNotificationConfigsWebPushInput,
+    unknown
+  >({
     mutationKey: ['updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsWebPushInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsWebPushInput(rawData);
@@ -44,14 +50,13 @@ export const useUpdateNotificationConfigsWebPush = (
       );
     },
     onSuccess: (data, variables, context) => {
+      // Refresh only this channel's detail; the list is invalidated once by the
+      // modal after the whole save settles (see notifications modal handleSubmit).
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.channel('webPush', variables.id),
+      });
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });
+};

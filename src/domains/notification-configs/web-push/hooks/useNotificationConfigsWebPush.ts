@@ -1,5 +1,6 @@
 import { useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet } from 'src/api/generated/api';
 
+import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsWebPush } from '../mappers/notification-configs-web-push.mapper';
 
 export type OriginalQueryOptions = Parameters<
@@ -12,7 +13,7 @@ export const useNotificationConfigsWebPush = (
 ) =>
   useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet(id ?? '', {
     query: {
-      queryKey: ['notifications', 'webPush', id],
+      queryKey: notificationKeys.channel('webPush', id),
       ...options?.query,
       select: (data) => mapNotificationConfigsWebPush(data),
       enabled: Boolean(id),

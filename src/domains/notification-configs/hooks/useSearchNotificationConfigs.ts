@@ -1,5 +1,6 @@
 import { useSearchNotificationConfigsApiV1AdminNotificationConfigsGet } from 'src/api/generated/api';
 
+import { notificationKeys } from '../notification-configs.keys';
 import {
   mapSearchNotificationConfigs,
   mapSearchNotificationConfigsInput,
@@ -18,7 +19,7 @@ export const useSearchNotificationConfigs = (
     params ? mapSearchNotificationConfigsInput(params) : undefined,
     {
       query: {
-        queryKey: ['notifications', params],
+        queryKey: notificationKeys.list(params),
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,

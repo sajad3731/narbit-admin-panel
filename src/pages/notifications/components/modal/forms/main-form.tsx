@@ -39,7 +39,7 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
           </MenuItem>
         ))}
       </Field.Select>
-      <Field.Text name="" label={t('description')} sx={{ mb: 1 }} disabled />
+      <Field.Text name="title" label={t('description')} sx={{ mb: 1 }} disabled />
       <Stack
         direction="row"
         alignItems="center"

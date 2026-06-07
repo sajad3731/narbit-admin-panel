@@ -1,27 +1,29 @@
-import type { Config } from './notification-configs.mapper';
 import type {
-  SMSType,
   CategoryType,
-  SortOrderType,
-  NotificationType,
   CommonSortColumnsType,
-  NotificationConfigOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  NotificationConfigOutputDTOV1,
+  NotificationType,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
+  SMSType,
+  SortOrderType,
 } from 'src/api/generated/api';
+import type { Config } from './notification-configs.mapper';
 
-import { tablePageCorrection, convertStatusToBoolean } from 'src/utils/table';
+import { convertStatusToBoolean, sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+
+const orderByMapper: Partial<Record<'createdAt' | 'updatedAt', CommonSortColumnsType>> = {
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+};
 
 export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
   type?: NotificationType[] | null;
   status?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
-  sortColumn?: CommonSortColumnsType;
-  sortOrder?: SortOrderType;
-  shouldPersist?: 'ACTIVE' | 'INACTIVE' | null;
-  includeArchived?: boolean;
-  category?: CategoryType | null;
+  orderBy?: 'createdAt' | 'updatedAt';
+  order?: SortOrderType;
 }
 
 export const mapSearchNotificationConfigsInput = (
@@ -31,12 +33,8 @@ export const mapSearchNotificationConfigsInput = (
   page_size: input.rowsPerPage,
   notification_type: input.type,
   status_type: input.status,
-  sort_column: input.sortColumn,
-  sort_order: input.sortOrder,
-  // TODO: need to be enable after API update and cover this filter
-  // should_persist: convertStatusToBoolean(input?.shouldPersist),
-  // category: input.category,
-  // include_archived: input.includeArchived,
+  sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,
+  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
 });
 
 // ----------------------------------------------------------------------------- //
@@ -45,13 +43,12 @@ export interface MappedSearchNotificationConfigs {
   id: string;
   status: boolean;
   type: NotificationType;
+  title: string;
   smsId: string | null;
   emailId: string | null;
   webPushId: string | null;
   appPushId: string | null;
   shouldPersist: boolean;
-  // isArchived: boolean;
-  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -79,6 +76,7 @@ export const mapSearchNotificationConfigs = (
   id: config.notification_config_uuid,
   status: convertStatusToBoolean(config.status_type),
   type: config.notification_type,
+  title: config.notification_type_meta.title,
   smsId: config.sms_config_uuid,
   smsConfig: config.sms_config
     ? {
@@ -97,8 +95,6 @@ export const mapSearchNotificationConfigs = (
   webPushId: config.web_push_config_uuid,
   appPushId: config.app_push_config_uuid,
   shouldPersist: config.should_persist,
-  // isArchived: config.is_archived,
-  // originId: config.origin_uuid,
   createdAt: config.created_at,
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,

@@ -1,18 +1,14 @@
 import type { FC } from 'react';
 import type { FormValues } from './schema';
 
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Grid, Button, MenuItem } from '@mui/material';
+import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
+import { ACTIVATION_STATUS, NOTIFICATION_TYPE } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
-import {
-  NOTIFICATION_TYPE,
-  NOTIFICATION_CATEGORY,
-  NOTIFICATION_SHOULD_PERSIST,
-} from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
@@ -30,9 +26,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
   const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
-  const typeValue = useWatch({ control, name: 'type' });
-  const categoryValue = useWatch({ control, name: 'category' });
-  // const shouldPersistValue = useWatch({ control, name: 'shouldPersist' });
+  const statusValue = useWatch({ control, name: 'status' });
 
   return (
     <Grid
@@ -43,47 +37,26 @@ export const SearchForm: FC<SearchFormProps> = () => {
       spacing={2}
     >
       {/* -------- Type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="type" label={t('notification-type')} clearable>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {NOTIFICATION_TYPE.map(({ label, value }, index) => (
-            <MenuItem
-              tabIndex={index}
-              disabled={value === typeValue}
-              key={`notification_configs_display_status_${index}`}
-              value={value}
-            >
-              {t(label)}
-            </MenuItem>
-          ))}
-        </Field.Select>
-      </Grid>
-
-      {/* -------- Category -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="category" label={t('category')} disabled>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {NOTIFICATION_CATEGORY.map(({ label, value }, index) => (
-            <MenuItem
-              tabIndex={index}
-              disabled={value === categoryValue}
-              key={`notification_configs_category_${index}`}
-              value={value}
-            >
-              {t(label)}
-            </MenuItem>
-          ))}
-        </Field.Select>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Field.Autocomplete
+          name="type"
+          label={t('notification-type')}
+          options={NOTIFICATION_TYPE}
+          valueKey="value"
+          getOptionLabel={(option) => (option?.label ? t(option.label) : '')}
+          isOptionEqualToValue={(option, value) => option.value === value?.value}
+          clearable
+        />
       </Grid>
 
       {/* -------- Should persist -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="shouldPersist" label={t('display')} disabled>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Field.Select name="status" label={t('display')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {NOTIFICATION_SHOULD_PERSIST.map(({ label, value }, index) => (
+          {ACTIVATION_STATUS.map(({ label, value }, index) => (
             <MenuItem
+              disabled={value === statusValue}
               tabIndex={index}
-              // disabled={value === shouldPersistValue}
               key={`notification_configs_should_persist_${index}`}
               value={value}
             >
@@ -94,7 +67,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
 
       {/* -------- Reset Button -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <Button
           fullWidth
           variant="contained"

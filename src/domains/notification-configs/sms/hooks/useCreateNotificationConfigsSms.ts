@@ -24,8 +24,8 @@ type UseCreateNotificationConfigsSmsOptions = Omit<
 };
 
 export function useCreateNotificationConfigsSms(options?: UseCreateNotificationConfigsSmsOptions) {
-  // const queryClient = useQueryClient();
-
+  // Creates a brand-new channel config: there is no cached detail to refresh,
+  // and the list is invalidated once by the modal after the save settles.
   return useMutation<SMSConfigOutputDTOV1, any, MappedCreateNotificationConfigsSmsInput, unknown>({
     mutationKey: ['createSmsConfigApiV1AdminNotificationConfigsSmsPost'],
     mutationFn: (rawData) => {
@@ -33,12 +33,6 @@ export function useCreateNotificationConfigsSms(options?: UseCreateNotificationC
       return createSmsConfigApiV1AdminNotificationConfigsSmsPost(data);
     },
     onSuccess: (data, variables, context) => {
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
       options?.onSuccess?.(data, variables, context);
     },
     ...options,

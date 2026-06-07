@@ -22,7 +22,17 @@ export const AppPushConfigForm: FC<AppPushConfigFormProps> = () => {
       <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
         <Field.Switch name="status" label={t('activation')} />
       </Stack>
-      {isActive && <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />}
+      {isActive && (
+        <Stack direction="column" rowGap={2}>
+          <Field.Text name="title" placeholder={t('title')} />
+          <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />
+          <Field.Text name="imageUrl" placeholder={t('image-url')} />
+          <Field.Text name="clickAction" placeholder={t('more-info-link')} />
+          <Field.Text name="androidChannelId" placeholder={t('android-channel-id')} />
+          <Field.Text name="sound" placeholder={t('sound')} />
+          <Field.Text name="priority" placeholder={t('priority')} />
+        </Stack>
+      )}
     </Stack>
   );
 };

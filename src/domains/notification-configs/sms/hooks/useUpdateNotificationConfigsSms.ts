@@ -1,10 +1,11 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { SMSConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut } from 'src/api/generated/api';
 
+import { notificationKeys } from '../../notification-configs.keys';
 import {
   mapUpdateNotificationConfigsSmsInput,
   type MappedUpdateNotificationConfigsSmsInput,
@@ -25,24 +26,21 @@ export const useUpdateNotificationConfigsSms = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
-) =>
-  // const queryClient = useQueryClient();
+) => {
+  const queryClient = useQueryClient();
 
-  useMutation<SMSConfigOutputDTOV1, any, MappedUpdateNotificationConfigsSmsInput, unknown>({
+  return useMutation<SMSConfigOutputDTOV1, any, MappedUpdateNotificationConfigsSmsInput, unknown>({
     mutationKey: ['updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsSmsInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsSmsInput(rawData);
       return updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
+      // Refresh only this channel's detail; the list is invalidated once by the
+      // modal after the whole save settles (see notifications modal handleSubmit).
+      queryClient.invalidateQueries({ queryKey: notificationKeys.channel('sms', variables.id) });
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });
+};

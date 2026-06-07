@@ -1,11 +1,5 @@
 import type { DialogProps } from '@mui/material';
-import type {
-  SmsFormValues,
-  EmailFormValues,
-  AppPushFormValues,
-  WebPushFormValues,
-  NotificationConfigFormValues,
-} from './schema';
+import type { NotificationConfigFormValues } from './schema';
 
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -30,42 +24,20 @@ import {
 import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
+import { isNotificationListQuery } from 'src/domains/notification-configs/notification-configs.keys';
 import { useNotificationConfigs } from 'src/domains/notification-configs/hooks/useNotificationConfigs';
-import { useNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useNotificationConfigsSms';
 import { useUpdateNotificationConfigs } from 'src/domains/notification-configs/hooks/useUpdateNotificationConfigs';
-import { useNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useNotificationConfigsEmail';
-import { useCreateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useCreateNotificationConfigsSms';
-import { useUpdateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useUpdateNotificationConfigsSms';
-import { useNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useNotificationConfigsAppPush';
-import { useNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useNotificationConfigsWebPush';
-import { useCreateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useCreateNotificationConfigsEmail';
-import { useUpdateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useUpdateNotificationConfigsEmail';
-import { useUpdateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useUpdateNotificationConfigsAppPush';
-import { useCreateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useCreateNotificationConfigsAppPush';
-import { useUpdateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
-import { useCreateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
 
 import { toast } from 'src/components/snackbar';
 import { Form } from 'src/components/hook-form/form-provider';
 
-import { SmsConfigForm } from './forms/sms-form';
+import { useSmsChannel } from './hooks/useSmsChannel';
 import { TabPanel } from './components/tab-panel';
-import { EmailConfigForm } from './forms/email-form';
+import { useEmailChannel } from './hooks/useEmailChannel';
 import { MainNotificationForm } from './forms/main-form';
-import { AppPushConfigForm } from './forms/app-push-form';
-import { WebPushConfigForm } from './forms/web-push-form';
-import {
-  getSmsFormSchema,
-  smsDefaultValues,
-  emailDefaultValues,
-  getEmailFormSchema,
-  getAppPushFormSchema,
-  appPushDefaultValues,
-  webPushDefaultValues,
-  getWebPushFormSchema,
-  getNotificationConfigFormSchema,
-  notificationConfigDefaultValues,
-} from './schema';
+import { useAppPushChannel } from './hooks/useAppPushChannel';
+import { useWebPushChannel } from './hooks/useWebPushChannel';
+import { getNotificationConfigFormSchema, notificationConfigDefaultValues } from './schema';
 
 export type NotificationConfigsModalProps = DialogProps & {
   notificationConfigId?: string | null;
@@ -83,240 +55,147 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   // ========================= QUERY CLIENT ========================= //
   const queryClient = useQueryClient();
 
-  // ========================= FORMS ========================= //
+  // ========================= MAIN CONFIG ========================= //
   const notifConfigForm = useForm<NotificationConfigFormValues>({
     resolver: zodResolver(getNotificationConfigFormSchema(t)),
     defaultValues: notificationConfigDefaultValues,
     mode: 'onChange',
   });
 
-  const smsForm = useForm<SmsFormValues>({
-    resolver: zodResolver(getSmsFormSchema(t)),
-    defaultValues: smsDefaultValues,
-    mode: 'onChange',
-  });
-
-  const emailForm = useForm<EmailFormValues>({
-    resolver: zodResolver(getEmailFormSchema(t) as any),
-    defaultValues: emailDefaultValues,
-    mode: 'onChange',
-  });
-
-  const appPushForm = useForm<AppPushFormValues>({
-    resolver: zodResolver(getAppPushFormSchema(t)),
-    defaultValues: appPushDefaultValues,
-    mode: 'onChange',
-  });
-
-  const webPushForm = useForm<WebPushFormValues>({
-    resolver: zodResolver(getWebPushFormSchema(t)),
-    defaultValues: webPushDefaultValues,
-    mode: 'onChange',
-  });
-
-  // ========================= CLOSE FORM ========================= //
-  const closeForm = () => {
-    if (!dialogProps.onClose || submitLoading) return;
-    dialogProps.onClose({}, 'escapeKeyDown');
-    notifConfigForm.reset(notificationConfigDefaultValues);
-    smsForm.reset(smsDefaultValues);
-    emailForm.reset(emailDefaultValues);
-    appPushForm.reset(appPushDefaultValues);
-    webPushForm.reset(webPushDefaultValues);
-    setSelectedTab('EMAIL');
-    queryClient.invalidateQueries({ queryKey: ['notifications'] });
-  };
-
-  // ========================= APIs ========================= //
   const { data: notificationConfig, isFetching: notificationConfigLoading } =
     useNotificationConfigs(notificationConfigId);
-  const { mutateAsync: updateNotifConfigFn } = useUpdateNotificationConfigs(closeForm);
+  const { mutateAsync: updateNotifConfigFn } = useUpdateNotificationConfigs();
 
-  const { data: smsConfigData, isFetching: smsConfigDataLoading } = useNotificationConfigsSms(
-    notificationConfig?.smsId
-  );
-  const { mutateAsync: createSmsConfigFn } = useCreateNotificationConfigsSms();
-  const { mutateAsync: updateSmsConfigFn } = useUpdateNotificationConfigsSms();
+  // ========================= CHANNELS ========================= //
+  // Each channel owns its form, data fetching, mutations and reset wiring.
+  // Order here drives the tab order (EMAIL is the default tab).
+  const channels = [
+    useEmailChannel(notificationConfig?.emailId),
+    useSmsChannel(notificationConfig?.smsId),
+    useAppPushChannel(notificationConfig?.appPushId),
+    useWebPushChannel(notificationConfig?.webPushId),
+  ];
 
-  const { data: emailConfigData, isFetching: emailConfigDataLoading } = useNotificationConfigsEmail(
-    notificationConfig?.emailId
-  );
-  const { mutateAsync: createEmailConfigFn } = useCreateNotificationConfigsEmail();
-  const { mutateAsync: updateEmailConfigFn } = useUpdateNotificationConfigsEmail();
+  // ========================= DIRTY STATE ========================= //
+  // react-hook-form's `formState` is a Proxy: a field is only change-tracked
+  // once it is read during render. We read isDirty here (not just inside the
+  // submit handler) so the subscription is enabled — otherwise RHF skips
+  // computing it and `formState.isDirty` stays a stale `false`, making submit
+  // wrongly think nothing changed and silently close without saving.
+  const dirtyChannels = channels.filter((channel) => channel.form.formState.isDirty);
+  const isMainConfigDirty = notifConfigForm.formState.isDirty;
 
-  const { data: appPushConfigData, isFetching: appPushConfigDataLoading } =
-    useNotificationConfigsAppPush(notificationConfig?.appPushId);
-  const { mutateAsync: createAppPushConfigFn } = useCreateNotificationConfigsAppPush();
-  const { mutateAsync: updateAppPushConfigFn } = useUpdateNotificationConfigsAppPush();
+  // ========================= CLOSE FORM ========================= //
+  // Resets every form and dismisses the dialog. No cache invalidation here —
+  // a plain cancel must not refetch anything; the save flow refreshes the list
+  // itself (see handleSubmit), and each channel/config mutation already refreshes
+  // its own detail in the mutation hook.
+  const resetAndClose = () => {
+    dialogProps.onClose?.({}, 'escapeKeyDown');
+    notifConfigForm.reset(notificationConfigDefaultValues);
+    channels.forEach((channel) => channel.form.reset(channel.defaultValues));
+    setSelectedTab('EMAIL');
+  };
 
-  const { data: webPushConfigData, isFetching: webPushConfigDataLoading } =
-    useNotificationConfigsWebPush(notificationConfig?.webPushId);
-  const { mutateAsync: createWebPushConfigFn } = useCreateNotificationConfigsWebPush();
-  const { mutateAsync: updateWebPushConfigFn } = useUpdateNotificationConfigsWebPush();
+  // User-initiated close (cancel / X) — ignored while a save is in flight.
+  const closeForm = () => {
+    if (submitLoading) return;
+    resetAndClose();
+  };
 
-  // ========================= PUT OLD DATA IN FORM ========================= //
+  // ========================= PUT OLD DATA IN MAIN FORM ========================= //
   useEffect(() => {
     if (!notificationConfig) return;
-    notifConfigForm.setValue('type', notificationConfig.type);
-    notifConfigForm.setValue('category', notificationConfig.category);
-    notifConfigForm.setValue('shouldPersist', notificationConfig.shouldPersist);
-    notifConfigForm.setValue('smsId', notificationConfig.smsId);
-    notifConfigForm.setValue('emailId', notificationConfig.emailId);
-    notifConfigForm.setValue('appPushId', notificationConfig.appPushId);
-    notifConfigForm.setValue('webPushId', notificationConfig.webPushId);
+    // reset (not setValue) so the form baseline matches the loaded data and
+    // formState.isDirty reflects only the user's own edits.
+    notifConfigForm.reset({
+      type: notificationConfig.type,
+      title: notificationConfig.title,
+      category: notificationConfig.category,
+      shouldPersist: notificationConfig.shouldPersist,
+      smsId: notificationConfig.smsId,
+      emailId: notificationConfig.emailId,
+      appPushId: notificationConfig.appPushId,
+      webPushId: notificationConfig.webPushId,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationConfig]);
-
-  useEffect(() => {
-    if (!smsConfigData) return;
-    smsForm.reset({
-      id: smsConfigData.id,
-      message: smsConfigData.message || '',
-      status: smsConfigData.status,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [smsConfigData]);
-
-  useEffect(() => {
-    if (!emailConfigData) return;
-    emailForm.reset({
-      id: emailConfigData.id,
-      message: emailConfigData.message || '',
-      status: emailConfigData.status || false,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emailConfigData]);
-
-  useEffect(() => {
-    if (!appPushConfigData) return;
-    appPushForm.reset({
-      id: appPushConfigData.id,
-      message: appPushConfigData.message || '',
-      status: appPushConfigData.status || false,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appPushConfigData]);
-
-  useEffect(() => {
-    if (!webPushConfigData) return;
-    webPushForm.reset({
-      id: webPushConfigData.id,
-      message: webPushConfigData.message || '',
-      status: webPushConfigData.status || false,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [webPushConfigData]);
-
-  // ========================= TABS ========================= //
-  const tabs = [
-    {
-      key: 'EMAIL',
-      label: 'email',
-      content: (
-        <Form methods={emailForm}>
-          <EmailConfigForm />
-        </Form>
-      ),
-      loading: emailConfigDataLoading,
-    },
-    {
-      key: 'SMS',
-      label: 'sms',
-      content: (
-        <Form methods={smsForm}>
-          <SmsConfigForm />
-        </Form>
-      ),
-      loading: smsConfigDataLoading,
-    },
-    {
-      key: 'APP_PUSH',
-      label: 'app-push',
-      content: (
-        <Form methods={appPushForm}>
-          <AppPushConfigForm />
-        </Form>
-      ),
-      loading: appPushConfigDataLoading,
-    },
-    {
-      key: 'WEB_PUSH',
-      label: 'web-push',
-      content: (
-        <Form methods={webPushForm}>
-          <WebPushConfigForm />
-        </Form>
-      ),
-      loading: webPushConfigDataLoading,
-    },
-  ];
 
   // ========================= SUBMIT ========================= //
   const handleSubmit = async () => {
     if (!notificationConfig?.id || submitLoading) return;
     const notifConfigFormValues = notifConfigForm.getValues();
-    const smsFormValues = smsForm.getValues();
-    const emailFormValues = emailForm.getValues();
-    const appPushFormValues = appPushForm.getValues();
-    const webPushFormValues = webPushForm.getValues();
+
+    // Nothing changed — just dismiss the dialog without hitting the API.
+    // dirtyChannels / isMainConfigDirty are derived during render so RHF keeps
+    // the dirty state up to date (see the DIRTY STATE block above).
+    if (!dirtyChannels.length && !isMainConfigDirty) {
+      resetAndClose();
+      return;
+    }
 
     setSubmitLoading(true);
     try {
-      const results = await Promise.allSettled([
-        smsFormValues?.id
-          ? updateSmsConfigFn(cleanEmptyParams(smsFormValues) as any)
-          : smsFormValues.message
-            ? createSmsConfigFn(cleanEmptyParams(smsFormValues) as any)
-            : Promise.resolve(null),
-        emailFormValues?.id
-          ? updateEmailConfigFn(cleanEmptyParams(emailFormValues) as any)
-          : emailFormValues.message
-            ? createEmailConfigFn(cleanEmptyParams(emailFormValues) as any)
-            : Promise.resolve(null),
-        appPushFormValues.id
-          ? updateAppPushConfigFn(cleanEmptyParams(appPushFormValues) as any)
-          : appPushFormValues.message
-            ? createAppPushConfigFn(cleanEmptyParams(appPushFormValues) as any)
-            : Promise.resolve(null),
-        webPushFormValues.id
-          ? updateWebPushConfigFn(cleanEmptyParams(webPushFormValues) as any)
-          : webPushFormValues.message
-            ? createWebPushConfigFn(cleanEmptyParams(webPushFormValues) as any)
-            : Promise.resolve(null),
-      ]);
+      const payloads = dirtyChannels.map((channel) => ({
+        channel,
+        values: channel.form.getValues(),
+      }));
 
-      const failures = results.filter((r) => r.status === 'rejected');
+      const results = await Promise.allSettled(
+        payloads.map(({ channel, values }) =>
+          values.id
+            ? channel.update(cleanEmptyParams(values) as any)
+            : channel.canCreate(values)
+              ? channel.create(cleanEmptyParams(values) as any)
+              : Promise.resolve(null)
+        )
+      );
+
+      const failures = results.filter((result) => result.status === 'rejected');
       if (failures.length > 0) {
         toast.warning(m('notifications.partial-save-warning', { count: failures.length }));
       }
 
-      await updateNotifConfigFn({
-        id: notificationConfig.id,
-        status: true,
-        shouldPersist: notifConfigFormValues.shouldPersist || false,
-        smsId:
-          results[0].status === 'fulfilled'
-            ? (results[0].value?.sms_config_uuid ?? notifConfigFormValues.smsId ?? undefined)
-            : undefined,
-        emailId:
-          results[1].status === 'fulfilled'
-            ? (results[1].value?.email_config_uuid ?? notifConfigFormValues.emailId ?? undefined)
-            : undefined,
-        appPushId:
-          results[2].status === 'fulfilled'
-            ? (results[2].value?.app_push_config_uuid ??
-              notifConfigFormValues.appPushId ??
-              undefined)
-            : undefined,
-        webPushId:
-          results[3].status === 'fulfilled'
-            ? (results[3].value?.web_push_config_uuid ??
-              notifConfigFormValues.webPushId ??
-              undefined)
-            : undefined,
+      // Refresh the table once for the whole save. Each channel/config mutation
+      // already invalidated its own detail; here we only refresh the list rows
+      // (status / linked channels may have changed) without touching the cached
+      // detail of channels the user never opened.
+      queryClient.invalidateQueries({
+        predicate: (query) => isNotificationListQuery(query.queryKey),
       });
 
-      toast.success(m('notifications.save-success'));
+      // Start from the currently linked ids and only override channels that
+      // were just created (an update keeps the same uuid).
+      const linkedIds = {
+        smsId: notifConfigFormValues.smsId ?? undefined,
+        emailId: notifConfigFormValues.emailId ?? undefined,
+        appPushId: notifConfigFormValues.appPushId ?? undefined,
+        webPushId: notifConfigFormValues.webPushId ?? undefined,
+      };
+      let linkedNewChannel = false;
+      payloads.forEach(({ channel, values }, index) => {
+        const result = results[index];
+        if (result.status === 'fulfilled' && result.value?.[channel.uuidKey] && !values.id) {
+          linkedIds[channel.configIdField] = result.value[channel.uuidKey];
+          linkedNewChannel = true;
+        }
+      });
+
+      // The parent config only needs a write when persistence toggled or a new
+      // channel config must be linked to it.
+      if (isMainConfigDirty || linkedNewChannel) {
+        await updateNotifConfigFn({
+          id: notificationConfig.id,
+          status: true,
+          shouldPersist: notifConfigFormValues.shouldPersist || false,
+          ...linkedIds,
+        });
+      }
+
+      if (!failures.length) {
+        toast.success(m('notifications.save-success'));
+        resetAndClose();
+      }
     } catch (error) {
       // Per-request API error toasts are shown globally by the axios interceptor.
       console.error(error);
@@ -383,21 +262,26 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
               mt: 3,
             }}
           >
-            {tabs.map((tab) => (
-              <Tab key={tab.key} value={tab.key} label={t(tab.label)} iconPosition="start" />
+            {channels.map((channel) => (
+              <Tab
+                key={channel.key}
+                value={channel.key}
+                label={t(channel.label)}
+                iconPosition="start"
+              />
             ))}
           </Tabs>
 
           {/* Tab Panels */}
           {dialogProps.open
-            ? tabs.map((tab) => (
+            ? channels.map((channel) => (
                 <TabPanel
-                  key={tab.key}
-                  value={tab.key}
+                  key={channel.key}
+                  value={channel.key}
                   activeValue={selectedTab}
-                  loading={tab.loading || notificationConfigLoading}
+                  loading={channel.isLoading || notificationConfigLoading}
                 >
-                  {tab.content}
+                  <Form methods={channel.form}>{channel.node}</Form>
                 </TabPanel>
               ))
             : null}

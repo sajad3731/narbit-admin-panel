@@ -1,10 +1,11 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
 import type { NotificationConfigOutputDTOV1 } from 'src/api/generated/api';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut } from 'src/api/generated/api';
 
+import { notificationKeys } from '../notification-configs.keys';
 import {
   mapUpdateNotificationConfigsInput,
   type MappedUpdateNotificationConfigsInput,
@@ -30,10 +31,15 @@ export const useUpdateNotificationConfigs = (
   onSuccess?: OnSuccessCallback,
   signal?: AbortSignal,
   options?: UseUpdateNotificationConfigsOptions
-) =>
-  // const queryClient = useQueryClient();
+) => {
+  const queryClient = useQueryClient();
 
-  useMutation<NotificationConfigOutputDTOV1, any, MappedUpdateNotificationConfigsInput, unknown>({
+  return useMutation<
+    NotificationConfigOutputDTOV1,
+    any,
+    MappedUpdateNotificationConfigsInput,
+    unknown
+  >({
     mutationKey: ['updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsInput) => {
       const { notificationConfigUuid, ...data } = mapUpdateNotificationConfigsInput(rawData);
@@ -44,14 +50,11 @@ export const useUpdateNotificationConfigs = (
       );
     },
     onSuccess: (data, variables, context) => {
+      // Refresh only this config's detail; the list is invalidated once by the
+      // modal after the whole save settles (see notifications modal handleSubmit).
+      queryClient.invalidateQueries({ queryKey: notificationKeys.config(variables.id) });
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });
+};

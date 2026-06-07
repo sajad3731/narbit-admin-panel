@@ -2,7 +2,7 @@ import type { TranslateFn } from 'src/types/schema.types';
 
 import { z } from 'zod';
 
-import { NotificationType } from 'src/api/generated/api';
+import { SMSType, NotificationType } from 'src/api/generated/api';
 
 import { getSchemaUtils } from 'src/components/hook-form';
 
@@ -13,6 +13,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) => {
 
   return z.object({
     type: schemaUtils.enum(NotificationType),
+    title: z.string().optional().nullable(),
     category: z.string().optional().nullable(),
     smsId: z.string().optional().nullable(),
     emailId: z.string().optional().nullable(),
@@ -28,6 +29,7 @@ export type NotificationConfigFormValues = z.infer<
 
 export const notificationConfigDefaultValues: NotificationConfigFormValues = {
   type: '' as any,
+  title: '',
   category: '',
   smsId: '',
   emailId: '',
@@ -62,6 +64,8 @@ export const emailDefaultValues: EmailFormValues = {
 export const getSmsFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
+    type: z.nativeEnum(SMSType).optional(),
+    templateName: z.string().optional(),
     message: z.string().optional(),
     status: z.boolean().optional(),
   });
@@ -70,6 +74,8 @@ export type SmsFormValues = z.infer<ReturnType<typeof getSmsFormSchema>>;
 
 export const smsDefaultValues: SmsFormValues = {
   id: undefined,
+  type: SMSType.PLAIN_TEXT,
+  templateName: '',
   message: '',
   status: false,
 };
@@ -79,7 +85,13 @@ export const smsDefaultValues: SmsFormValues = {
 export const getAppPushFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
+    title: z.string().optional(),
     message: z.string().optional(),
+    imageUrl: z.string().optional(),
+    clickAction: z.string().optional(),
+    androidChannelId: z.string().optional(),
+    sound: z.string().optional(),
+    priority: z.string().optional(),
     status: z.boolean().optional(),
   });
 
@@ -87,7 +99,13 @@ export type AppPushFormValues = z.infer<ReturnType<typeof getAppPushFormSchema>>
 
 export const appPushDefaultValues: AppPushFormValues = {
   id: undefined,
+  title: '',
   message: '',
+  imageUrl: '',
+  clickAction: '',
+  androidChannelId: '',
+  sound: '',
+  priority: '',
   status: false,
 };
 
@@ -96,7 +114,12 @@ export const appPushDefaultValues: AppPushFormValues = {
 export const getWebPushFormSchema = (_t: TranslateFn) =>
   z.object({
     id: z.string().optional(),
+    title: z.string().optional(),
     message: z.string().optional(),
+    iconUrl: z.string().optional(),
+    badgeUrl: z.string().optional(),
+    clickUrl: z.string().optional(),
+    tag: z.string().optional(),
     status: z.boolean().optional(),
   });
 
@@ -104,6 +127,11 @@ export type WebPushFormValues = z.infer<ReturnType<typeof getWebPushFormSchema>>
 
 export const webPushDefaultValues: WebPushFormValues = {
   id: undefined,
+  title: '',
   message: '',
+  iconUrl: '',
+  badgeUrl: '',
+  clickUrl: '',
+  tag: '',
   status: false,
 };

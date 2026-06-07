@@ -11,7 +11,6 @@ import {
   OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
-import type { MappedSearchNotificationConfigsInput } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -47,8 +46,8 @@ export const ACCOUNT_STATUS = enumToOptions(UserActivationStatusType, 'user-stat
 export const KYC_ACCESS_STATUS = enumToOptions(KYCAssessStatusType, 'kyc-assess-type');
 
 // Custom: no matching enum in the generated api.
-export const NOTIFICATION_SHOULD_PERSIST: {
-  value: Exclude<MappedSearchNotificationConfigsInput['shouldPersist'], null | undefined>;
+export const ACTIVATION_STATUS: {
+  value: Exclude<'ACTIVE' | 'INACTIVE', null | undefined>;
   label: string;
 }[] = [
   { value: 'ACTIVE', label: 'active' },

@@ -39,6 +39,12 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
           {t(`notification-types.${row.type}`)}
         </Typography>
       </TableCell>
+      {/* توضیحات */}
+      <TableCell align="left">
+        <Typography variant="body2" noWrap>
+          {row.title || '-'}
+        </Typography>
+      </TableCell>
       {/* دسته‌بندی */}
       <TableCell align="left">
         <Typography variant="body2" dir="ltr">
@@ -51,35 +57,19 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       </TableCell>
       {/* پست الکترونیکی */}
       <TableCell align="center">
-        {row.emailConfig?.status ? (
-          <TChip {...NotificationStatusChipMapper[row.emailConfig.status]} />
-        ) : (
-          '-'
-        )}
+        <TChip {...NotificationStatusChipMapper[row.emailConfig?.status ?? 'INACTIVE']} />
       </TableCell>
       {/* پیامک */}
       <TableCell align="center">
-        {row.smsConfig?.status ? (
-          <TChip {...NotificationStatusChipMapper[row.smsConfig.status]} />
-        ) : (
-          '-'
-        )}
+        <TChip {...NotificationStatusChipMapper[row.smsConfig?.status ?? 'INACTIVE']} />
       </TableCell>
       {/* اپ پوش */}
       <TableCell align="center">
-        {row.appPushConfig?.status ? (
-          <TChip {...NotificationStatusChipMapper[row.appPushConfig.status]} />
-        ) : (
-          '-'
-        )}
+        <TChip {...NotificationStatusChipMapper[row.appPushConfig?.status ?? 'INACTIVE']} />
       </TableCell>
       {/* وب پوش */}
       <TableCell align="center">
-        {row.webPushConfig?.status ? (
-          <TChip {...NotificationStatusChipMapper[row.webPushConfig.status]} />
-        ) : (
-          '-'
-        )}
+        <TChip {...NotificationStatusChipMapper[row.webPushConfig?.status ?? 'INACTIVE']} />
       </TableCell>
       {/* عملیات */}
       <TableCell align="center">

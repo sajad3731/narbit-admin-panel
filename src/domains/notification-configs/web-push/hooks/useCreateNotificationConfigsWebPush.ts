@@ -31,8 +31,8 @@ export const useCreateNotificationConfigsWebPush = (
   signal?: AbortSignal,
   options?: UseCreateNotificationConfigsOptions
 ) =>
-  // const queryClient = useQueryClient();
-
+  // Creates a brand-new channel config: there is no cached detail to refresh,
+  // and the list is invalidated once by the modal after the save settles.
   useMutation<WebPushConfigOutputDTOV1, any, MappedCreateNotificationConfigsWebPushInput, unknown>({
     mutationKey: ['createWebPushConfigApiV1AdminNotificationConfigsWebPushPost'],
     mutationFn: (rawData: MappedCreateNotificationConfigsWebPushInput) => {
@@ -41,13 +41,6 @@ export const useCreateNotificationConfigsWebPush = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
-      // Invalidate all search queries
-      // queryClient.invalidateQueries({
-      //   predicate: (query) => {
-      //     const queryKey = String(query.queryKey[0] || '');
-      //     return queryKey.includes('/api/v1/admin/notification-configs');
-      //   },
-      // });
     },
     ...options,
   });

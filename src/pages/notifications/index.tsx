@@ -4,31 +4,30 @@ import type {
   MappedSearchNotificationConfigsInput,
 } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
-import { type FC, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type FC, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
-
-import { useTranslate } from 'src/locales';
 import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { SearchForm } from './components/table/search-form';
+import { useTableSearchParams } from 'src/hooks/use-table-search-params';
 import { NotificationConfigsModal } from './components/modal';
-import { getFormSchema, defaultValues, type FormValues } from './components/table/schema';
 import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
+import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';
+import { SearchForm } from './components/table/search-form';
 
 // ------------------------------------------------------------ //
 
@@ -51,40 +50,26 @@ const Notifications: FC = () => {
     mode: 'onSubmit',
   });
 
-  const type = useWatch({ control: methods.control, name: 'type' });
-  // const shouldPersist = useWatch({ control: methods.control, name: 'shouldPersist' });
-  // const category = useWatch({ control: methods.control, name: 'category' });
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      order: table.order,
-      orderBy: table.orderBy,
-      type,
-      // shouldPersist,
-      // category,
-    }),
-    [table.page, table.rowsPerPage, table.order, table.orderBy, type]
-  );
-
-  const params: MappedSearchNotificationConfigsInput = useMemo(
-    () => cleanEmptyParams(rawParams),
-    [rawParams]
-  );
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchNotificationConfigsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['type', 'status'],
+    table,
+  });
 
   const { data, isFetching } = useSearchNotificationConfigs(params);
   const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
-    { label: t('notification-type'), id: 'type' },
+    { label: t('notification-type') },
+    { label: t('description') },
     { label: t('category') },
-    { label: t('display-in-panel'), id: 'shouldPersist' },
-    { label: t('email'), id: 'emailId' },
+    { label: t('display-in-panel') },
+    { label: t('email') },
     { label: t('sms') },
-    { label: t('app-push'), id: 'appPushId' },
-    { label: t('web-push'), id: 'webPushId' },
+    { label: t('app-push') },
+    { label: t('web-push') },
     { label: t('action') },
   ];
 

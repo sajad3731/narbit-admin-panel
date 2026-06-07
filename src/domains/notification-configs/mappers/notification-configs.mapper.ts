@@ -1,9 +1,9 @@
 import type {
-  SMSType,
   CategoryType,
-  NotificationType,
-  NotificationConfigOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  NotificationConfigOutputDTOV1,
+  NotificationType,
+  SMSType,
 } from 'src/api/generated/api';
 
 import { convertStatusToBoolean } from 'src/utils/table';
@@ -22,6 +22,7 @@ export interface MappedNotificationConfigs {
   id: string;
   status: boolean;
   type: NotificationType;
+  title: string;
   smsId: string | null;
   smsConfig?: {
     id: string;
@@ -41,8 +42,6 @@ export interface MappedNotificationConfigs {
   appPushId: string | null;
   appPushConfig: Config | null;
   shouldPersist: boolean;
-  // isArchived: boolean;
-  // originId: string | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -56,6 +55,7 @@ export const mapNotificationConfigs = (
   id: config.notification_config_uuid,
   status: convertStatusToBoolean(config.status_type),
   type: config.notification_type,
+  title: config.notification_type_meta.title,
   smsId: config.sms_config_uuid,
   smsConfig: config.sms_config
     ? {
@@ -107,8 +107,6 @@ export const mapNotificationConfigs = (
       }
     : null,
   shouldPersist: config.should_persist,
-  // isArchived: config.is_archived,
-  // originId: config.origin_uuid,
   createdAt: config.created_at,
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,
