@@ -35,9 +35,9 @@ export const UserActivationStatusChipMapper: Record<
   UserActivationStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
-  ACTIVE: { label: 'user-status.active', color: 'success' },
-  INACTIVE: { label: 'user-status.inactive', color: 'warning' },
-  BLOCKED: { label: 'user-status.blocked', color: 'error' },
+  ACTIVE: { label: 'user-status.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'user-status.INACTIVE', color: 'warning' },
+  BLOCKED: { label: 'user-status.BLOCKED', color: 'error' },
 };
 
 export const KycAccessStatusChipMapper: Record<

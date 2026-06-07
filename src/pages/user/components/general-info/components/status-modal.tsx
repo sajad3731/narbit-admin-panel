@@ -62,9 +62,9 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
   };
 
   const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
-    ACTIVE: <Chip label={t('user-status.active')} variant="soft" color="success" />,
-    BLOCKED: <Chip label={t('user-status.blocked')} variant="soft" color="error" />,
-    INACTIVE: <Chip label={t('user-status.inactive')} variant="soft" color="warning" />,
+    ACTIVE: <Chip label={t('user-status.ACTIVE')} variant="soft" color="success" />,
+    BLOCKED: <Chip label={t('user-status.BLOCKED')} variant="soft" color="error" />,
+    INACTIVE: <Chip label={t('user-status.INACTIVE')} variant="soft" color="warning" />,
   };
 
   return (
@@ -96,7 +96,7 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
                   value={item}
                   disabled={item === userStatus}
                 >
-                  {t(`user-status.${item.toLowerCase()}`)}
+                  {t(`user-status.${item}`)}
                 </MenuItem>
               ))}
             </Field.Select>

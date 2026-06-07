@@ -63,7 +63,7 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
           <DialogContentText component="div" variant="caption" sx={{ mb: 2 }}>
-            {t('user-current-level')}: {t(`kyc-level.${userLevel?.toLowerCase()}`) || '-'}
+            {t('user-current-level')}: {t(`kyc-level.${userLevel}`) || '-'}
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
             <Field.Select required name="level" label={t('change-level-to')}>

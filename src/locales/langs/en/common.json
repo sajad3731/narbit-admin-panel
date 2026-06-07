@@ -188,15 +188,20 @@
   "details": "Details",
   "created-at": "Created at",
   "user-status": {
-    "active": "Active",
-    "blocked": "Blocked",
-    "inactive": "Inactive"
+    "ACTIVE": "Active",
+    "BLOCKED": "Blocked",
+    "INACTIVE": "Inactive"
+  },
+  "kyc-assess-type": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected"
   },
   "kyc-level": {
-    "zeroth": "Level zero",
-    "basic": "Basic",
-    "one": "Level one",
-    "two": "Level two"
+    "ZEROTH": "Level zero",
+    "BASIC": "Basic",
+    "ONE": "Level one",
+    "TWO": "Level two"
   },
   "kyc-document-type": {
     "pending": "Pending",

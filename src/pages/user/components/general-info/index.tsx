@@ -183,7 +183,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('user-level')}</Typography>
           <Typography variant="body1" fontWeight="bold">
-            {t(`kyc-level.${user?.level.toLocaleLowerCase()}`)}
+            {t(`kyc-level.${user?.level}`)}
           </Typography>
         </Stack>
         <Button
@@ -211,7 +211,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         <Stack direction="column" rowGap={0.5}>
           <Typography variant="caption">{t('2fa')}</Typography>
           <Typography variant="body1" fontWeight="bold">
-            {t(`user-status.${user?.twoFactor?.toLocaleLowerCase()}`)}
+            {t(`user-status.${user?.twoFactor}`)}
           </Typography>
         </Stack>
         {user?.twoFactor === 'ACTIVE' && (

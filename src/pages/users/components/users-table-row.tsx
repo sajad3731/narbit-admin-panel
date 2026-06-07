@@ -34,9 +34,9 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
   const { t: m } = useTranslate('messages');
 
   const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
-    ACTIVE: <Chip label={t('user-status.active')} variant="soft" color="success" />,
-    BLOCKED: <Chip label={t('user-status.blocked')} variant="soft" color="error" />,
-    INACTIVE: <Chip label={t('user-status.inactive')} variant="soft" color="warning" />,
+    ACTIVE: <Chip label={t('user-status.ACTIVE')} variant="soft" color="success" />,
+    BLOCKED: <Chip label={t('user-status.BLOCKED')} variant="soft" color="error" />,
+    INACTIVE: <Chip label={t('user-status.INACTIVE')} variant="soft" color="warning" />,
   };
 
   const handleCopy = async (text: string) => {
@@ -86,7 +86,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
 
       {/* سطح کاربری */}
       <TableCell align="left">
-        <Typography variant="body2">{t(`kyc-level.${row.level.toLocaleLowerCase()}`)}</Typography>
+        <Typography variant="body2">{t(`kyc-level.${row.level}`)}</Typography>
       </TableCell>
 
       {/* وضعیت کاربر */}

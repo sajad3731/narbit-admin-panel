@@ -321,26 +321,24 @@
     "verified": "تایید شده"
   },
   "kyc-level": {
-    "zeroth": "سطح صفر",
-    "basic": "سطح پایه",
-    "one": "سطح یک",
-    "two": "سطح دو",
     "ZEROTH": "سطح صفر",
     "BASIC": "سطح پایه",
     "ONE": "سطح یک",
     "TWO": "سطح دو"
   },
   "user-status": {
-    "active": "فعال",
-    "blocked": "مسدود",
-    "inactive": "غیرفعال"
+    "ACTIVE": "فعال",
+    "BLOCKED": "مسدود",
+    "INACTIVE": "غیرفعال"
   },
   "trade-status": {
     "INITIAL": "ایحاد شده",
+    "PENDING": "در انتظار",
     "SENT": "در حال انجام",
     "COMPLETED": "موفق",
     "AWAITING_FULFILLMENT": "در انتظار تکمیل",
-    "INCOMPLETE": "ناموفق"
+    "INCOMPLETE": "ناموفق",
+    "EXPIRED": "منقضی شده"
   },
   "modal": {
     "title": {
@@ -372,9 +370,6 @@
     "rejected": "رد شده"
   },
   "kyc-assess-type": {
-    "pending": "در انتظار",
-    "approved": "تایید شده",
-    "rejected": "رد شده",
     "PENDING": "در انتظار",
     "APPROVED": "تایید شده",
     "REJECTED": "رد شده"
@@ -434,6 +429,8 @@
     "OTC_TRADE_CREATED": "معامله OTC ایجاد شد  ",
     "OTC_TRADE_COMPLETED": "معامله OTC تکمیل شد  ",
     "OTC_TRADE_AWAITING_FULFILLMENT": "معامله OTC در انتظار تسویه است  ",
+    "OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE": "معامله OTC در انتظار تسویه با اکسپوژر باز",
+    "OTC_REFUND_OPEN_PROVIDER_EXPOSURE": "بازگشت وجه OTC با اکسپوژر باز تأمین‌کننده",
     "OTC_TRADE_INCOMPLETE": "معامله OTC ناتمام است  ",
     "FIAT_DEPOSIT_SUBMITTED": "درخواست واریز ریالی ثبت شد  ",
     "FIAT_DEPOSIT_CONFIRMED": "واریز ریالی تأیید شد  ",
