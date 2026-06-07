@@ -945,9 +945,6 @@ export type UIComponentType = typeof UIComponentType[keyof typeof UIComponentTyp
 
 
 export const UIComponentType = {
-  REGISTER_HEADER: 'REGISTER_HEADER',
-  LOGIN_HEADER: 'LOGIN_HEADER',
-  DASHBOARD_HEADER: 'DASHBOARD_HEADER',
   SPLASH: 'SPLASH',
   REGISTER: 'REGISTER',
   LOGIN: 'LOGIN',
@@ -2282,9 +2279,15 @@ export interface SearchOTCProviderInventoryMovementsOutputDTOV1 {
 export interface SearchOTCTradesOutputDTOV1 {
   items: OTCTradeOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchOTCTradesSortColumnsType = typeof SearchOTCTradesSortColumnsType[keyof typeof SearchOTCTradesSortColumnsType];
+
+
+export const SearchOTCTradesSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchPaymentServiceConfigsOutputDTOV1 {
   items: PaymentServiceConfigOutputDTOV1[];
@@ -14293,14 +14296,14 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-sort_column?: string;
-sort_order?: string;
+sort_column?: SearchOTCTradesSortColumnsType;
+sort_order?: SortOrderType;
 user_uuid?: string | null;
 base_currency?: CurrencyType | null;
 quote_currency?: CurrencyType | null;
-side_type?: string | null;
+side_type?: TradeSideType | null;
 strategy_type?: StrategyType | null;
-status_type?: OTCMarketStatusType | null;
+status_type?: OTCTradeStatusType | null;
 is_parent?: boolean | null;
 date_from?: string | null;
 date_to?: string | null;
