@@ -1,7 +1,6 @@
 import type { SortDirection } from '@mui/material';
 import type {
   CurrencyType,
-  OTCMarketStatusType,
   OTCTradeOutputDTOV1,
   OTCTradeStatusType,
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
@@ -9,7 +8,7 @@ import type {
   TradeSideType,
 } from 'src/api/generated/api';
 
-import { rialToToman, normalizeAndTrimDecimal } from 'src/utils/number';
+import { normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
@@ -26,9 +25,9 @@ export interface MappedUserOtcTradesInput {
   id?: string | null;
   baseCurrency?: CurrencyType | null;
   quoteCurrency?: CurrencyType | null;
-  side?: string | null;
+  side?: TradeSideType | null;
   strategy?: StrategyType | null;
-  status?: OTCMarketStatusType | null;
+  status?: OTCTradeStatusType | null;
   isParent?: boolean | null;
   from?: string | null;
   to?: string | null;

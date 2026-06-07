@@ -2,7 +2,6 @@ import type { SortDirection } from '@mui/material';
 import type {
   CurrencyMeta,
   CurrencyType,
-  OTCMarketStatusType,
   OTCTradeOutputDTOV1,
   OTCTradeStatusType,
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
@@ -27,9 +26,9 @@ export interface MappedUserOtcTradesInput {
   id?: string | null;
   baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType | null;
-  side?: string | null;
+  side?: TradeSideType | null;
   strategy?: StrategyType | null;
-  status?: OTCMarketStatusType | null;
+  status?: OTCTradeStatusType | null;
   isParent?: boolean | null;
   from?: string | null;
   to?: string | null;
