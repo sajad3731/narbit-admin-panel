@@ -1,11 +1,11 @@
-import type { TabsOwnProps } from '@mui/material';
-
-import { type FC, useState } from 'react';
+import { type FC } from 'react';
 
 import { Box, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
+import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
@@ -14,18 +14,24 @@ import { PlatformBankAccountConfigs } from './platform-bank-acconts';
 
 // ------------------------------------------------------------ //
 
-type TABS_TYPE = 'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT';
+type TABS_TYPE =
+  | 'APP'
+  | 'MARKETS'
+  | 'DEPOSIT_WITHDRAW'
+  | 'KYC'
+  | 'PLATFORM_BANK_ACCOUNT'
+  | 'NETWORKS';
 
-const Configs: FC = () => {
-  // =============== STATES =============== //
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('DEPOSIT_WITHDRAW');
+interface ConfigsProps {
+  selectedTab: TABS_TYPE;
+}
 
+const Configs: FC<ConfigsProps> = ({ selectedTab }) => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
+  const { push } = useRouter();
 
   const tabs: Record<TABS_TYPE, FC> = {
     APP: AppConfigs,
@@ -33,6 +39,7 @@ const Configs: FC = () => {
     DEPOSIT_WITHDRAW: FiatConfigs,
     KYC: KycLimitationConfigs,
     PLATFORM_BANK_ACCOUNT: PlatformBankAccountConfigs,
+    NETWORKS: PlatformBankAccountConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -43,16 +50,35 @@ const Configs: FC = () => {
       <Box>
         <Tabs
           value={selectedTab}
-          onChange={handleChange}
           variant={isMobile ? 'scrollable' : 'fullWidth'}
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="APP" label={t('app')} />
-          <Tab value="MARKETS" label={t('markets')} />
-          <Tab value="DEPOSIT_WITHDRAW" label={t('deposits-and-withdrawals')} />
-          <Tab value="KYC" label={t('kyc')} />
-          <Tab value="PLATFORM_BANK_ACCOUNT" label={t('network-and-cryptocurrencies')} />
+          <Tab onClick={() => push(paths.configs.appVersions)} value="APP" label={t('app')} />
+          <Tab
+            onClick={() => push(paths.configs.markets.root)}
+            value="MARKETS"
+            label={t('markets')}
+          />
+          <Tab
+            onClick={() => push(paths.configs.fiatConfig)}
+            value="DEPOSIT_WITHDRAW"
+            label={t('deposits-and-withdrawals')}
+          />
+          <Tab onClick={() => push(paths.configs.kycLimitations)} value="KYC" label={t('kyc')} />
+          <Tab
+            onClick={() => push(paths.configs.platformBankAccounts)}
+            value="PLATFORM_BANK_ACCOUNT"
+            label={t('platform-bank-accounts')}
+          />
+          <Tab
+            onClick={() => {
+              // push(paths.configs.networks);
+            }}
+            value="NETWORK"
+            label={t('network-and-cryptocurrencies')}
+            disabled
+          />
         </Tabs>
       </Box>
       <TabContent />

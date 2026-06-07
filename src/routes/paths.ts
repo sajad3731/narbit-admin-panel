@@ -1,14 +1,10 @@
 const ROOTS = {
-  KYC: '/authentication',
   USERS: '/users',
+  KYC: '/authentication',
   FINANCIAL: '/financial',
-  FEATURES: '/features',
-  NOTIFICATIONS: '/notifications',
+  CONTENT: '/content',
   CONFIGS: '/configs',
   BANNERS: '/banners',
-  INVENTORY: '/inventory',
-  OTC: '/otc',
-  CONTENT: '/content',
 };
 
 // ----------------------------------------------------------------------
@@ -27,22 +23,26 @@ export const paths = {
   // FINANCIAL
   financial: {
     root: `${ROOTS.FINANCIAL}`,
-  },
-  // FEATURES
-  features: {
-    root: `${ROOTS.FEATURES}`,
-  },
-  // NOTIFICATIONS
-  notifications: {
-    root: `${ROOTS.NOTIFICATIONS}`,
+    accountToAccount: `${ROOTS.FINANCIAL}/account-to-account`,
+    cardToCard: `${ROOTS.FINANCIAL}/card-to-card`,
+    tomanWithdraw: `${ROOTS.FINANCIAL}/toman-withdraw`,
+    cryptoWithdraw: `${ROOTS.FINANCIAL}/crypto-withdraw`,
   },
   // CONFIGS
   configs: {
     root: `${ROOTS.CONFIGS}`,
+    notifications: `${ROOTS.CONFIGS}/notifications`,
+    features: `${ROOTS.CONFIGS}/features`,
+    appVersions: `${ROOTS.CONFIGS}/app-versions`,
     markets: {
       root: `${ROOTS.CONFIGS}/markets`,
+      create: `${ROOTS.CONFIGS}/markets/create`,
       edit: `${ROOTS.CONFIGS}/markets/:id`,
     },
+    kycLimitations: `${ROOTS.CONFIGS}/kyc-limitations`,
+    networks: `${ROOTS.CONFIGS}/networks`,
+    platformBankAccounts: `${ROOTS.CONFIGS}/platform-bank-accounts`,
+    fiatConfig: `${ROOTS.CONFIGS}/fiat-config`,
   },
   // BANNERS
   banners: {
@@ -76,22 +76,20 @@ export const paths = {
     files: {
       root: `${ROOTS.CONTENT}/files`,
     },
-  },
-  // INVENTORY
-  inventory: {
-    root: `${ROOTS.INVENTORY}`,
-    movements: `${ROOTS.INVENTORY}/movements`,
-    configs: {
-      root: `${ROOTS.INVENTORY}/configs`,
-      edit: `${ROOTS.INVENTORY}/configs/:uuid`,
+    inventory: {
+      root: `${ROOTS.CONTENT}/inventory`,
+      movements: `${ROOTS.CONTENT}/inventory/movements`,
+      configs: {
+        root: `${ROOTS.CONTENT}/inventory/configs`,
+        edit: `${ROOTS.CONTENT}/inventory/configs/:uuid`,
+      },
+      alerts: `${ROOTS.CONTENT}/inventory/alerts`,
+      reports: `${ROOTS.CONTENT}/inventory/reports`,
     },
-    alerts: `${ROOTS.INVENTORY}/alerts`,
-    reports: `${ROOTS.INVENTORY}/reports`,
-  },
-  // OTC
-  otc: {
-    root: `${ROOTS.OTC}`,
-    settlements: `${ROOTS.OTC}/settlements`,
+    otc: {
+      root: `${ROOTS.CONTENT}/otc`,
+      settlements: `${ROOTS.CONTENT}/otc/settlements`,
+    },
   },
   // ERRORS
   errors: {

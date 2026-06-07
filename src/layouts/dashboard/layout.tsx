@@ -1,28 +1,28 @@
 import type { Breakpoint } from '@mui/material/styles';
+import type { HeaderSectionProps, LayoutSectionProps, MainSectionProps } from '../core';
 import type { NavMainProps } from './nav/types';
-import type { MainSectionProps, HeaderSectionProps, LayoutSectionProps } from '../core';
 
 import { merge } from 'es-toolkit';
-import { Sun, Moon } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useBoolean } from 'minimal-shared/hooks';
 
-import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
-import { useTheme, useColorScheme } from '@mui/material/styles';
 import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
+import { useColorScheme, useTheme } from '@mui/material/styles';
 
 import { Logo } from 'src/components/logo';
 import { useSettingsContext } from 'src/components/settings';
 
+import { AccountDrawer } from '../components/account-drawer';
+import { MenuButton } from '../components/menu-button';
+import { HeaderSection, LayoutSection, MainSection, layoutClasses } from '../core';
+import { _account } from '../nav-config-account';
+import { UseNavData } from '../nav-config-main';
+import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import { NavDesktop } from './nav/desktop';
 import { NavMobile } from './nav/mobile/index';
-import { UseNavData } from '../nav-config-main';
-import { _account } from '../nav-config-account';
-import { MenuButton } from '../components/menu-button';
-import { AccountDrawer } from '../components/account-drawer';
-import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
-import { MainSection, layoutClasses, HeaderSection, LayoutSection } from '../core';
 
 // ----------------------------------------------------------------------
 

@@ -6,6 +6,8 @@ export interface MappedUpdateNotificationConfigsEmailInput {
   id: string;
   message: string;
   status: boolean;
+  subject?: string | null;
+  isHtml?: boolean;
 }
 
 export const mapUpdateNotificationConfigsEmailInput = (
@@ -14,4 +16,6 @@ export const mapUpdateNotificationConfigsEmailInput = (
   id: input.id,
   message: input.message,
   status_type: convertBooleanToStatus(input.status),
+  subject: input.subject,
+  is_html: input.isHtml,
 });

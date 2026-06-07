@@ -7,42 +7,42 @@ import { useMemo, useState } from 'react';
 
 import {
   Box,
-  Stack,
-  Table,
+  FormControlLabel,
+  IconButton,
   Paper,
+  Stack,
   Switch,
-  TableRow,
+  Table,
   TableBody,
   TableCell,
+  TableRow,
   Typography,
-  IconButton,
-  FormControlLabel,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import { fDateTime } from 'src/utils/format-time';
 
+import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
-import { HistoryDrawer } from './components/history-drawer';
 import { CreateConfigModal } from './components/create-config-modal';
+import { HistoryDrawer } from './components/history-drawer';
 
 const InventoryConfigsPage: FC = () => {
   const { t } = useTranslate('common');
@@ -164,7 +164,7 @@ const InventoryConfigsPage: FC = () => {
                             variant="caption"
                             sx={{ cursor: 'pointer', color: 'primary.main' }}
                             onClick={() =>
-                              push(paths.inventory.configs.edit.replace(':uuid', row.id))
+                              push(paths.content.inventory.configs.edit.replace(':uuid', row.id))
                             }
                           >
                             {t('inventory.edit-config')}

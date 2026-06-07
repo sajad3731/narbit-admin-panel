@@ -2,18 +2,23 @@ import type { Config } from './notification-configs.mapper';
 import type {
   SMSType,
   CategoryType,
+  SortOrderType,
   NotificationType,
+  CommonSortColumnsType,
   NotificationConfigOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection, convertStatusToBoolean } from 'src/utils/table';
 
 export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
   type?: NotificationType[] | null;
+  status?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+  sortColumn?: CommonSortColumnsType;
+  sortOrder?: SortOrderType;
   shouldPersist?: 'ACTIVE' | 'INACTIVE' | null;
   includeArchived?: boolean;
   category?: CategoryType | null;
@@ -25,6 +30,9 @@ export const mapSearchNotificationConfigsInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   notification_type: input.type,
+  status_type: input.status,
+  sort_column: input.sortColumn,
+  sort_order: input.sortOrder,
   // TODO: need to be enable after API update and cover this filter
   // should_persist: convertStatusToBoolean(input?.shouldPersist),
   // category: input.category,
@@ -35,7 +43,7 @@ export const mapSearchNotificationConfigsInput = (
 
 export interface MappedSearchNotificationConfigs {
   id: string;
-  status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  status: boolean;
   type: NotificationType;
   smsId: string | null;
   emailId: string | null;
@@ -69,7 +77,7 @@ export const mapSearchNotificationConfigs = (
   config: NotificationConfigOutputDTOV1
 ): MappedSearchNotificationConfigs => ({
   id: config.notification_config_uuid,
-  status: config.status_type,
+  status: convertStatusToBoolean(config.status_type),
   type: config.notification_type,
   smsId: config.sms_config_uuid,
   smsConfig: config.sms_config

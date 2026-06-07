@@ -3,22 +3,37 @@
     "items": {
       "users": "کاربران",
       "authentication": "احراز هویت",
-      "financial-management": "مدیریت مالی",
-      "features": "فیچرها",
-      "notifications": "اعلان‌ها",
+      "financial-management": {
+        "root": "مدیریت مالی",
+        "account-to-account": "حساب به حساب",
+        "card-to-card": "کارت به کارت",
+        "toman-withdraw": "برداشت تومان",
+        "crypto-withdraw": "برداشت رمزارز",
+        "asset-management": "مدیریت دارایی"
+      },
+      "configs": {
+        "root": "کانفیگ‌ها",
+        "notifications": "اعلان‌ها",
+        "features": "فیچرها",
+        "app-versions": "نسخه اپلیکیشن",
+        "markets": "بازارها",
+        "kyc-limitations": "محدودیت احراز هویت",
+        "networks": "شبکه‌ها",
+        "platform-bank-accounts": "حساب‌های بانکی پلتفرم",
+        "fiat-config": "کانفیگ فیات"
+      },
       "banners": "بنرها",
-      "configs": "کانفیگ‌ها",
-      "inventory": "مدیریت موجودی",
-      "otc": "تسویه‌های OTC",
-      "content": "محتوا",
-      "content-categories": "دسته‌بندی‌ها",
-      "content-articles": "مقالات",
-      "content-faqs": "سوالات متداول",
-      "content-descriptions": "توضیحات ارز",
-      "content-site": "محتوای سایت",
-      "content-files": "فایل‌های رسانه",
-      "inventory": "مدیریت موجودی",
-      "otc": "تسویه‌های OTC"
+      "content": {
+        "root": "محتوا",
+        "categories": "دسته‌بندی‌ها",
+        "articles": "مقالات",
+        "faqs": "سوالات متداول",
+        "descriptions": "توضیحات ارز",
+        "site": "محتوای سایت",
+        "files": "فایل‌های رسانه",
+        "inventory": "مدیریت موجودی",
+        "otc": "تسویه‌های OTC"
+      }
     },
     "logout": "خروج"
   },

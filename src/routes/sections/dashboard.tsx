@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
-import { Outlet } from 'react-router';
 import { lazy, Suspense } from 'react';
+import { Outlet } from 'react-router';
 
 import { DashboardLayout } from 'src/layouts/dashboard';
 
@@ -9,8 +9,8 @@ import { SplashScreen } from 'src/components/loading-screen';
 
 import { AuthGuard } from 'src/auth/guard';
 
-import { paths } from '../paths';
 import { usePathname } from '../hooks';
+import { paths } from '../paths';
 
 // ----------------------------------------------------------------------
 
@@ -68,25 +68,44 @@ export const dashboardRoutes: RouteObject[] = [
   {
     element: <DashboardOutlet />,
     children: [
+      // USERS
       { path: paths.home, element: <UsersPage /> },
       { path: paths.users.root, element: <UsersPage /> },
       { path: paths.users.details, element: <UserPage /> },
+      // KYC
       { path: paths.kyc.root, element: <KYCPage /> },
-      { path: paths.notifications.root, element: <NotificationPage /> },
-      { path: paths.features.root, element: <FeaturesPage /> },
+      // FINANCIAL_MANAGEMENT
+      { path: paths.financial.root, element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" /> },
+      {
+        path: paths.financial.accountToAccount,
+        element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />,
+      },
+      { path: paths.financial.cardToCard, element: <FinancialPage selectedTab="CARD_TO_CARD" /> },
+      {
+        path: paths.financial.tomanWithdraw,
+        element: <FinancialPage selectedTab="RIAL_WITHDRAWAL" />,
+      },
+      {
+        path: paths.financial.cryptoWithdraw,
+        element: <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />,
+      },
+      // CONFIGS
+      { path: paths.configs.root, element: <ConfigsPage selectedTab="APP" /> },
+      { path: paths.configs.notifications, element: <NotificationPage /> },
+      { path: paths.configs.features, element: <FeaturesPage /> },
+      { path: paths.configs.markets.root, element: <ConfigsPage selectedTab="MARKETS" /> },
+      { path: paths.configs.markets.create, element: <CreateMarketPage /> },
+      { path: paths.configs.markets.edit, element: <EditMarketPage /> },
+      { path: paths.configs.appVersions, element: <ConfigsPage selectedTab="APP" /> },
+      { path: paths.configs.kycLimitations, element: <ConfigsPage selectedTab="KYC" /> },
+      { path: paths.configs.fiatConfig, element: <ConfigsPage selectedTab="DEPOSIT_WITHDRAW" /> },
+      {
+        path: paths.configs.platformBankAccounts,
+        element: <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />,
+      },
+      // BANNERS
       { path: paths.banners.root, element: <BannersPage /> },
       { path: paths.banners.details, element: <BannerPage /> },
-      { path: paths.financial.root, element: <FinancialPage /> },
-      { path: paths.configs.root, element: <ConfigsPage /> },
-      { path: paths.configs.markets.root, element: <CreateMarketPage /> },
-      { path: paths.configs.markets.edit, element: <EditMarketPage /> },
-      { path: paths.inventory.root, element: <InventoryDashboardPage /> },
-      { path: paths.inventory.movements, element: <InventoryMovementsPage /> },
-      { path: paths.inventory.configs.root, element: <InventoryConfigsPage /> },
-      { path: paths.inventory.configs.edit, element: <InventoryConfigEditPage /> },
-      { path: paths.inventory.alerts, element: <InventoryAlertsPage /> },
-      { path: paths.inventory.reports, element: <InventoryReportsPage /> },
-      { path: paths.otc.settlements, element: <OtcSettlementsPage /> },
       // Content
       { path: paths.content.files.root, element: <ContentFilesPage /> },
       { path: paths.content.categories.root, element: <CoinCategoriesPage /> },
@@ -100,14 +119,13 @@ export const dashboardRoutes: RouteObject[] = [
       { path: paths.content.descriptions.create, element: <CreateCoinDescriptionPage /> },
       { path: paths.content.descriptions.edit, element: <EditCoinDescriptionPage /> },
       { path: paths.content.site.root, element: <SiteContentPage /> },
-      // Inventory
-      { path: paths.inventory.root, element: <InventoryDashboardPage /> },
-      { path: paths.inventory.movements, element: <InventoryMovementsPage /> },
-      { path: paths.inventory.configs.root, element: <InventoryConfigsPage /> },
-      { path: paths.inventory.configs.edit, element: <InventoryConfigEditPage /> },
-      { path: paths.inventory.alerts, element: <InventoryAlertsPage /> },
-      { path: paths.inventory.reports, element: <InventoryReportsPage /> },
-      { path: paths.otc.settlements, element: <OtcSettlementsPage /> },
+      { path: paths.content.inventory.root, element: <InventoryDashboardPage /> },
+      { path: paths.content.inventory.movements, element: <InventoryMovementsPage /> },
+      { path: paths.content.inventory.configs.root, element: <InventoryConfigsPage /> },
+      { path: paths.content.inventory.configs.edit, element: <InventoryConfigEditPage /> },
+      { path: paths.content.inventory.alerts, element: <InventoryAlertsPage /> },
+      { path: paths.content.inventory.reports, element: <InventoryReportsPage /> },
+      { path: paths.content.otc.settlements, element: <OtcSettlementsPage /> },
     ],
   },
 ];

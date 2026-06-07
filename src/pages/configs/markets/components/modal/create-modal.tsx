@@ -68,7 +68,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       toast.error(m_t('configs.market.this-market-config-is-already-exist'));
       return;
     }
-    const destination = buildPath(paths.configs.markets.root, values);
+    const destination = buildPath(paths.configs.markets.create, values);
     push(destination);
   };
 

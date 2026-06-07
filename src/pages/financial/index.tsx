@@ -1,31 +1,31 @@
-import type { TabsOwnProps } from '@mui/material';
+import { type FC } from 'react';
 
-import { type FC, useState } from 'react';
-
-import { Box, Tab, Tabs, Stack, Paper, useTheme, Typography, useMediaQuery } from '@mui/material';
+import { Box, Paper, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { CardToCard } from './card-to-card';
-import { RialWithdrawal } from './rial-withdrawal';
+import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 import { AccountToAccount } from './account-to-account';
+import { CardToCard } from './card-to-card';
 import { ComingSoonTab } from './components/coming-soon-tab';
 import { TabLabelWithNew } from './components/tab-label-with-new';
+import { RialWithdrawal } from './rial-withdrawal';
 
 // ------------------------------------------------------------ //
 
 type TABS_TYPE = 'ACCOUNT_TO_ACCOUNT' | 'CARD_TO_CARD' | 'RIAL_WITHDRAWAL' | 'CRYPTO_WITHDRAWAL';
 
-const Financial: FC = () => {
-  // =============== STATES =============== //
-  const [selectedTab, setSelectedTab] = useState<TABS_TYPE>('ACCOUNT_TO_ACCOUNT');
+interface FinancialProps {
+  selectedTab: TABS_TYPE;
+}
 
+const Financial: FC<FinancialProps> = ({ selectedTab }) => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const handleChange: TabsOwnProps['onChange'] = (_, newValue) => setSelectedTab(newValue);
+  const { push } = useRouter();
 
   const tabs: Record<TABS_TYPE, FC> = {
     ACCOUNT_TO_ACCOUNT: AccountToAccount,
@@ -42,15 +42,27 @@ const Financial: FC = () => {
       <Box>
         <Tabs
           value={selectedTab}
-          onChange={handleChange}
           variant={isMobile ? 'scrollable' : 'fullWidth'}
           scrollButtons="auto"
           sx={{ borderBottom: 0.5, borderColor: 'divider' }}
         >
-          <Tab value="ACCOUNT_TO_ACCOUNT" label={t('account-to-account')} />
-          <Tab value="CARD_TO_CARD" label={t('card-to-card')} />
-          <Tab value="RIAL_WITHDRAWAL" label={t('rial-withdrawal')} />
           <Tab
+            onClick={() => push(paths.financial.accountToAccount)}
+            value="ACCOUNT_TO_ACCOUNT"
+            label={t('account-to-account')}
+          />
+          <Tab
+            onClick={() => push(paths.financial.cardToCard)}
+            value="CARD_TO_CARD"
+            label={t('card-to-card')}
+          />
+          <Tab
+            onClick={() => push(paths.financial.tomanWithdraw)}
+            value="RIAL_WITHDRAWAL"
+            label={t('rial-withdrawal')}
+          />
+          <Tab
+            onClick={() => push(paths.financial.cryptoWithdraw)}
             value="CRYPTO_WITHDRAWAL"
             label={<TabLabelWithNew>{t('crypto-withdrawal')}</TabLabelWithNew>}
           />

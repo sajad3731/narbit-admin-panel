@@ -1,37 +1,37 @@
 import type { FC } from 'react';
 import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
 
-import { toast } from 'sonner';
-import { useParams } from 'react-router';
-import { useForm } from 'react-hook-form';
-import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router';
+import { toast } from 'sonner';
 
 import {
-  Box,
-  Stack,
   Alert,
-  Paper,
+  Box,
   Button,
-  Dialog,
-  MenuItem,
-  Typography,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  MenuItem,
+  Paper,
+  Stack,
+  Typography,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
+import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
+import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
-import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
@@ -134,7 +134,7 @@ const InventoryConfigEditPage: FC = () => {
       });
       toast.success(t('inventory.save-success'));
       setPendingValues(null);
-      push(paths.inventory.configs.root);
+      push(paths.content.inventory.configs.root);
     } catch {
       // global toast handled by axios interceptor for 401/409/500/503
     }
@@ -216,7 +216,7 @@ const InventoryConfigEditPage: FC = () => {
 
           {canWrite ? (
             <Stack direction="row" gap={1.5}>
-              <Button variant="outlined" onClick={() => push(paths.inventory.configs.root)}>
+              <Button variant="outlined" onClick={() => push(paths.content.inventory.configs.root)}>
                 {t('back')}
               </Button>
               <Button variant="contained" type="submit">

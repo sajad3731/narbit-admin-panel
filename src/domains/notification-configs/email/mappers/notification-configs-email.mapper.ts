@@ -8,6 +8,8 @@ export interface MappedNotificationConfigsEmail {
   id: string;
   message: string;
   status: boolean;
+  subject?: string | null;
+  isHtml?: boolean;
   // isArchived: boolean;
   // originId: string | null;
   createdAt: string;
@@ -22,6 +24,8 @@ export const mapNotificationConfigsEmail = (
   id: email.email_config_uuid,
   message: email.message,
   status: convertStatusToBoolean(email.status_type),
+  subject: email.subject,
+  isHtml: email.is_html,
   // isArchived: email.is_archived,
   // originId: email.origin_uuid,
   createdAt: email.created_at,

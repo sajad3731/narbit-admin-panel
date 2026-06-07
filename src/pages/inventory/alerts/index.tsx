@@ -5,36 +5,36 @@ import { useState } from 'react';
 
 import {
   Box,
-  Stack,
-  Table,
+  Button,
+  FormControl,
+  InputLabel,
+  MenuItem,
   Paper,
   Select,
-  Button,
-  Tooltip,
-  TableRow,
-  MenuItem,
+  Stack,
+  Table,
   TableBody,
   TableCell,
   TableHead,
+  TableRow,
+  Tooltip,
   Typography,
-  InputLabel,
-  FormControl,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { fToNow, fDateTime } from 'src/utils/format-time';
+import { fDateTime, fToNow } from 'src/utils/format-time';
 
+import { useInventoryAlerts } from 'src/domains/inventory/hooks/useInventoryAlerts';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { useInventoryAlerts } from 'src/domains/inventory/hooks/useInventoryAlerts';
 
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
 
-import { hasOtcRead } from 'src/auth/roles';
 import { useRoles } from 'src/auth/context/use-roles';
+import { hasOtcRead } from 'src/auth/roles';
 
 const STATE_COLOR: Record<'WARN' | 'ALERT' | 'NEGATIVE', LabelColor> = {
   WARN: 'warning',
@@ -70,7 +70,7 @@ const InventoryAlertsPage: FC = () => {
     sp.set('currencyType', currencyType);
     sp.set('from', from.toISOString());
     sp.set('to', to.toISOString());
-    push(`${paths.inventory.movements}?${sp.toString()}`);
+    push(`${paths.content.inventory.movements}?${sp.toString()}`);
   };
 
   return (

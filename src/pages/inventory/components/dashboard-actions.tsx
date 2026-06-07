@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 import type { MappedInventoryDashboardRow } from 'src/domains/inventory/mappers/inventory-dashboard.mapper';
 
-import { useState } from 'react';
 import { MoreVertical } from 'lucide-react';
+import { useState } from 'react';
 
-import { Menu, MenuItem, IconButton } from '@mui/material';
+import { IconButton, Menu, MenuItem } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import { useTranslate } from 'src/locales';
 
@@ -36,13 +36,13 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
   const goToMovements = () => {
     close();
     push(
-      `${paths.inventory.movements}?providerName=${encodeURIComponent(row.providerName)}&currencyType=${encodeURIComponent(row.currencyType)}`
+      `${paths.content.inventory.movements}?providerName=${encodeURIComponent(row.providerName)}&currencyType=${encodeURIComponent(row.currencyType)}`
     );
   };
 
   const goToEditConfig = () => {
     close();
-    push(paths.inventory.configs.edit.replace(':uuid', row.configId));
+    push(paths.content.inventory.configs.edit.replace(':uuid', row.configId));
   };
 
   return (

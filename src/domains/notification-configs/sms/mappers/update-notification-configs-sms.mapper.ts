@@ -1,13 +1,13 @@
-import type { UpdateSMSConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { SMSType, UpdateSMSConfigRestInputDTOV1 } from 'src/api/generated/api';
 
 import { convertBooleanToStatus } from 'src/utils/table';
 
 export interface MappedUpdateNotificationConfigsSmsInput {
   id: string;
   status: boolean;
-  message: string;
-  // type: SMSType;
-  // templateName?: string | null;
+  message?: string | null;
+  type?: SMSType;
+  templateName?: string | null;
 }
 
 export const mapUpdateNotificationConfigsSmsInput = (
@@ -16,6 +16,6 @@ export const mapUpdateNotificationConfigsSmsInput = (
   id: input.id,
   message: input.message,
   status_type: convertBooleanToStatus(input.status),
-  sms_type: 'PLAIN_TEXT',
-  // template_name: input.templateName,
+  sms_type: input.type ?? 'PLAIN_TEXT',
+  template_name: input.templateName,
 });
