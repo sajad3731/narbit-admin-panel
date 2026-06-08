@@ -8,6 +8,7 @@ import { toJalali } from 'src/utils/date';
 import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
 
 import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from 'src/components/copyable-text';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 
@@ -64,12 +65,12 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
 
     {/* sheba */}
     <TableCell align="left">
-      <Typography variant="body2">{row.userBankAccount.sheba_number || '-'}</Typography>
+      <CopyableText text={row.userBankAccount.sheba_number} tooltip />
     </TableCell>
 
     {/* card-number */}
     <TableCell align="left">
-      <Typography variant="body2">{row.userBankAccount.card_number}</Typography>
+      <CopyableText text={row.userBankAccount.card_number} tooltip />
     </TableCell>
 
     {/* tracking-code */}

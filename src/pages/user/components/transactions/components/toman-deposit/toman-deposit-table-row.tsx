@@ -7,6 +7,7 @@ import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
+import { CopyableText } from 'src/components/copyable-text';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TChip } from 'src/components/translated-chip';
@@ -68,12 +69,12 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
 
       {/* source-account */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.account_number}</Typography>
+        <CopyableText text={row.userBankAccount.account_number} tooltip />
       </TableCell>
 
       {/* source-card-number */}
       <TableCell align="left">
-        <Typography variant="body2">{row.userBankAccount.card_number}</Typography>
+        <CopyableText text={row.userBankAccount.card_number} tooltip />
       </TableCell>
 
       {/* deposit-type */}

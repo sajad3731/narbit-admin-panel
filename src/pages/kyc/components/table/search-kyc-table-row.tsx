@@ -11,6 +11,7 @@ import { useTranslate } from 'src/locales';
 
 import { toast } from 'src/components/snackbar';
 import { TChip } from 'src/components/translated-chip';
+import { UsernameLink } from 'src/components/username-link';
 import { KycAccessStatusChipMapper } from 'src/constants/chips';
 import type { KYCAssessStatusType } from 'generated-api';
 
@@ -94,9 +95,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       </TableCell>
       {/* نام و نام خانوادگی */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {row.fullName}
-        </Typography>
+        <UsernameLink firstName={row.firstName} lastName={row.lastName} id={row.id} tooltip />
       </TableCell>
       {/* شماره موبایل */}
       <TableCell align="left">

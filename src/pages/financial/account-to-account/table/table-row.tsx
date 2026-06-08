@@ -1,10 +1,9 @@
 import type { FC } from 'react';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { Button, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
+import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
-import { fullNameCreator } from 'src/utils/format-name';
 
 import { DepositStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
@@ -13,6 +12,7 @@ import { CopyableText } from 'src/components/copyable-text';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TChip } from 'src/components/translated-chip';
+import { UsernameLink } from 'src/components/username-link';
 
 // ----------------------------------------------------------------------
 
@@ -61,11 +61,12 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* name */}
       <TableCell align="left">
-        <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
-          <Typography variant="body2" noWrap maxWidth={70}>
-            {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-          </Typography>
-        </Tooltip>
+        <UsernameLink
+          firstName={row.user.first_name}
+          lastName={row.user.last_name}
+          id={row.userId}
+          tooltip
+        />
       </TableCell>
       {/* bank */}
       <TableCell align="left">
@@ -77,7 +78,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* sheba */}
       <TableCell align="left">
-        <CopyableText text={row.userBankAccount.sheba_number} />
+        <CopyableText text={row.userBankAccount.sheba_number} tooltip />
       </TableCell>
       {/* status */}
       <TableCell align="left">

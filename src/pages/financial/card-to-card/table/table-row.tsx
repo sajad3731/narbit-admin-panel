@@ -1,14 +1,15 @@
 import type { FC } from 'react';
 import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
 
-import { TableCell, TableRow, Tooltip, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
-import { fullNameCreator } from 'src/utils/format-name';
 
+import { CopyableText } from 'src/components/copyable-text';
 import { ShowCurrency } from 'src/components/show-currency';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TChip } from 'src/components/translated-chip';
+import { UsernameLink } from 'src/components/username-link';
 import { DepositStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
@@ -33,11 +34,12 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
     </TableCell>
     {/* name */}
     <TableCell align="left">
-      <Tooltip title={fullNameCreator(row.user.first_name, row.user.last_name)}>
-        <Typography variant="body2" noWrap maxWidth={70}>
-          {fullNameCreator(row.user.first_name, row.user.last_name) || '-'}
-        </Typography>
-      </Tooltip>
+      <UsernameLink
+        firstName={row.user.first_name}
+        lastName={row.user.last_name}
+        id={row.userId}
+        tooltip
+      />
     </TableCell>
     {/* bank */}
     <TableCell align="left">
@@ -49,11 +51,7 @@ export const CardToCardTableRow: FC<CardToCardTableRowProps> = ({
     </TableCell>
     {/* card number */}
     <TableCell align="left">
-      <Tooltip title={row.userBankAccount.card_number}>
-        <Typography variant="body2" noWrap maxWidth={60}>
-          {row.userBankAccount.card_number || '-'}
-        </Typography>
-      </Tooltip>
+      <CopyableText text={row.userBankAccount.card_number} tooltip />
     </TableCell>
     {/* status */}
     <TableCell align="left">
