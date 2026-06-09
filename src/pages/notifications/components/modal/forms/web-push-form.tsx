@@ -24,12 +24,12 @@ export const WebPushConfigForm: FC<WebPushConfigFormProps> = () => {
       </Stack>
       {isActive && (
         <Stack direction="column" rowGap={2}>
-          <Field.Text name="title" placeholder={t('title')} />
-          <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />
-          <Field.Text name="iconUrl" placeholder={t('icon-url')} />
-          <Field.Text name="badgeUrl" placeholder={t('badge-url')} />
-          <Field.Text name="clickUrl" placeholder={t('more-info-link')} />
-          <Field.Text name="tag" placeholder={t('tag')} />
+          <Field.Text name="title" label={t('title')} />
+          <Field.Text name="message" rows={3} multiline label={t('message-text')} />
+          <Field.Text name="iconUrl" label={t('icon-url')} />
+          <Field.Text name="badgeUrl" label={t('badge-url')} />
+          <Field.Text name="clickUrl" label={t('more-info-link')} />
+          <Field.Text name="tag" label={t('tag')} />
         </Stack>
       )}
     </Stack>

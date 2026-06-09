@@ -70,7 +70,6 @@ const Notifications: FC = () => {
     { label: t('sms') },
     { label: t('app-push') },
     { label: t('web-push') },
-    { label: t('action') },
   ];
 
   return (

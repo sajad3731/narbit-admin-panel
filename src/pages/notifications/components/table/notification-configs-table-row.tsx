@@ -1,12 +1,10 @@
 import type { FC } from 'react';
 import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
 
-import { SquarePen } from 'lucide-react';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { Tooltip, TableRow, TableCell, Typography, IconButton } from '@mui/material';
-
-import { useTranslate } from 'src/locales';
 import { BooleanChipMapper, NotificationStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from 'src/locales';
 
 import { TChip } from 'src/components/translated-chip';
 
@@ -28,7 +26,16 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
   const { t } = useTranslate('common');
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow
+      hover
+      selected={selected}
+      aria-checked={selected}
+      tabIndex={-1}
+      onClick={onRowAction}
+      sx={{
+        cursor: 'pointer',
+      }}
+    >
       {/* ردیف */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
@@ -70,14 +77,6 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       {/* وب پوش */}
       <TableCell align="center">
         <TChip {...NotificationStatusChipMapper[row.webPushConfig?.status ?? 'INACTIVE']} />
-      </TableCell>
-      {/* عملیات */}
-      <TableCell align="center">
-        <Tooltip title={t('edit-notification')}>
-          <IconButton onClick={onRowAction}>
-            <SquarePen />
-          </IconButton>
-        </Tooltip>
       </TableCell>
     </TableRow>
   );

@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Stack, MenuItem } from '@mui/material';
+import { MenuItem, Stack } from '@mui/material';
 
 import { SMSType } from 'src/api/generated/api';
 import { useTranslate } from 'src/locales';
@@ -31,9 +31,9 @@ export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
             <MenuItem value={SMSType.TEMPLATE}>{t('sms-type-template')}</MenuItem>
           </Field.Select>
           {smsType === SMSType.TEMPLATE ? (
-            <Field.Text name="templateName" placeholder={t('template-name')} />
+            <Field.Text name="templateName" label={t('template-name')} />
           ) : (
-            <Field.Text name="message" rows={3} multiline placeholder={t('message-text')} />
+            <Field.Text name="message" rows={3} multiline label={t('message-text')} />
           )}
         </Stack>
       )}

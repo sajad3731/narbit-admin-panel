@@ -24,7 +24,7 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
       </Stack>
       {isActive && (
         <Stack direction="column" rowGap={2}>
-          <Field.Text name="subject" placeholder={t('title')} />
+          <Field.Text name="subject" label={t('title')} />
           <Field.Editor fullItem name="message" sx={{ maxHeight: 480 }} />
         </Stack>
       )}
