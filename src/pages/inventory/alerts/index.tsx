@@ -24,8 +24,7 @@ import {
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 
-import { toJalali } from 'src/utils/date';
-import { fToNow } from 'src/utils/format-time';
+import { fToNow, toJalali } from 'src/utils/date';
 
 import { useInventoryAlerts } from 'src/domains/inventory/hooks/useInventoryAlerts';
 import { useTranslate } from 'src/locales';
