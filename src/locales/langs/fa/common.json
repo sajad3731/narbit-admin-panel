@@ -779,6 +779,7 @@
   "fee-rate": "نرخ کارمزد",
   "total-value": "ارزش کل",
   "value-in-irr": "ارزش (ریال)",
+  "value-in-toman": "ارزش (تومان)",
   "external-trace-id": "شناسه پیگیری خارجی",
   "otc-settlements": "تسویه‌های OTC",
   "otc-mismatch": "مغایرت",

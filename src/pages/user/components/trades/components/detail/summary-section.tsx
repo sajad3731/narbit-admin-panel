@@ -53,8 +53,14 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
       <DetailRow label={t('date')} value={toJalali(trade.createdAt, 'YYYY/MM/DD HH:mm') ?? '—'} />
       <DetailRow label={t('input-amount')} value={fmtAmount(trade.inputAmount, inputCurrency)} />
       <DetailRow label={t('output-amount')} value={fmtAmount(trade.outputAmount, outputCurrency)} />
-      <DetailRow label={t('applied-price')} value={fmtAmount(trade.appliedPrice)} />
-      <DetailRow label={t('market-price')} value={fmtAmount(trade.marketPrice)} />
+      <DetailRow
+        label={t('applied-price')}
+        value={fmtAmount(trade.appliedPrice, trade.quoteCurrency)}
+      />
+      <DetailRow
+        label={t('market-price')}
+        value={fmtAmount(trade.marketPrice, trade.quoteCurrency)}
+      />
       <DetailRow label={t('spread-rate')} value={fmtPercent(trade.spreadAsPercent)} />
       <DetailRow label={t('fee-rate')} value={fmtPercent(trade.feeRateAsPercent)} />
       <DetailRow label={t('fee')} value={fmtAmount(trade.feeAmount, trade.quoteCurrency)} />
@@ -66,7 +72,7 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
         label={t('total-value')}
         value={fmtAmount(trade.totalValue, trade.quoteCurrency)}
       />
-      <DetailRow label={t('value-in-irr')} value={fmtAmount(trade.valueInIrr, 'IRR')} />
+      <DetailRow label={t('value-in-toman')} value={fmtAmount(trade.valueInIrr, 'IRR')} />
       {trade.externalTraceId ? (
         <DetailRow
           label={t('external-trace-id')}

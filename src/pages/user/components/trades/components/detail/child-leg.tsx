@@ -67,10 +67,17 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
               label={t('output-amount')}
               value={fmtAmount(child.outputAmount, child.mismatchCurrency)}
             />
-            <DetailRow label={t('applied-price')} value={fmtAmount(child.appliedPrice)} />
+            <DetailRow
+              label={t('applied-price')}
+              value={fmtAmount(child.appliedPrice, child.quoteCurrency)}
+            />
           </Stack>
           <SettlementSection trade={child} compact />
-          <AttemptsSection attempts={child.attempts} />
+          <AttemptsSection
+            attempts={child.attempts}
+            quoteCurrency={child.quoteCurrency}
+            baseCurrency={child.baseCurrency}
+          />
         </Stack>
       </AccordionDetails>
     </Accordion>

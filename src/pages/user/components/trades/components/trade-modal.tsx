@@ -110,7 +110,11 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
             <SettlementSection trade={data} />
 
             {/* Section C */}
-            <AttemptsSection attempts={data.attempts} />
+            <AttemptsSection
+              attempts={data.attempts}
+              quoteCurrency={data.quoteCurrency}
+              baseCurrency={data.baseCurrency}
+            />
 
             {/* Section D */}
             {data.displayedChildren.length > 0 ? (

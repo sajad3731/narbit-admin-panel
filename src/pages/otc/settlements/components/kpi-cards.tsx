@@ -2,9 +2,9 @@ import type { FC } from 'react';
 
 import { Grid, Paper, Stack, Typography } from '@mui/material';
 
-import { fNumber } from 'src/utils/format-number';
-
 import { useTranslate } from 'src/locales';
+
+import { fmtAmount } from 'src/pages/user/components/trades/components/detail/detail-shared';
 
 export interface CurrencyAmount {
   currency: string;
@@ -38,7 +38,7 @@ const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
       <Stack rowGap={0.25} mt={0.5}>
         {lines.map((line) => (
           <Typography key={line.currency} variant="subtitle1" dir="ltr" sx={{ color }}>
-            {fNumber(line.amount, { maximumFractionDigits: 2 })} {line.currency}
+            {fmtAmount(line.amount, line.currency)}
           </Typography>
         ))}
       </Stack>

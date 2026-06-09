@@ -7,8 +7,11 @@ import type {
   OTCOrderAttemptStatusType,
 } from 'src/api/generated/api';
 
+import i18n from 'i18next';
+
 import { Stack, Tooltip, Typography } from '@mui/material';
 
+import { rialToToman } from 'src/utils/number';
 import { fNumber } from 'src/utils/format-number';
 
 import { useTranslate } from 'src/locales';
@@ -38,12 +41,31 @@ export const DetailRow: FC<{ label: string; value: ReactNode }> = ({ label, valu
 
 const EMPTY = '—';
 
-/** Format a Decimal-string amount with an optional currency suffix. Null/empty → em dash. */
+/** Backend currency code for rial. The panel always presents rial as Toman. */
+const RIAL_CODE = 'IRR';
+
+/**
+ * Display label for a currency code. Rial (`IRR`) is shown as Toman, matching
+ * the rest of the panel; any other code is shown as-is.
+ */
+export const currencyDisplayLabel = (currency?: string): string | undefined => {
+  if (!currency) return undefined;
+  return currency === RIAL_CODE
+    ? i18n.t('toman', { ns: 'common', defaultValue: 'تومان' })
+    : currency;
+};
+
+/**
+ * Format a Decimal-string amount with an optional currency suffix. Null/empty → em dash.
+ * Rial amounts (`currency === 'IRR'`) are converted to Toman and labelled accordingly.
+ */
 export const fmtAmount = (value: string | number | null | undefined, currency?: string): string => {
   if (value === null || value === undefined || value === '') return EMPTY;
-  const formatted = fNumber(value);
+  const amount = currency === RIAL_CODE ? rialToToman(value) : value;
+  const formatted = fNumber(amount);
   if (formatted === '') return EMPTY;
-  return currency ? `${formatted} ${currency}` : formatted;
+  const label = currencyDisplayLabel(currency);
+  return label ? `${formatted} ${label}` : formatted;
 };
 
 /** Format a 0..100 percentage number. */

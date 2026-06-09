@@ -13,9 +13,17 @@ import { fmtAmount, UuidShort, AttemptStatusChip } from './detail-shared';
 
 interface AttemptsSectionProps {
   attempts: MappedOtcAttempt[];
+  /** Quote currency, used to convert/label the price & provider-fee columns (rial → Toman). */
+  quoteCurrency: string;
+  /** Base currency, used to convert/label the requested & filled columns (rial → Toman). */
+  baseCurrency: string;
 }
 
-export const AttemptsSection: FC<AttemptsSectionProps> = ({ attempts }) => {
+export const AttemptsSection: FC<AttemptsSectionProps> = ({
+  attempts,
+  quoteCurrency,
+  baseCurrency,
+}) => {
   const { t } = useTranslate('common');
 
   // Parents have no attempts of their own; render nothing.
@@ -49,16 +57,16 @@ export const AttemptsSection: FC<AttemptsSectionProps> = ({ attempts }) => {
                   <AttemptStatusChip status={attempt.status} />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.requestedAmount)}
+                  {fmtAmount(attempt.requestedAmount, baseCurrency)}
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.filledAmount)}
+                  {fmtAmount(attempt.filledAmount, baseCurrency)}
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.executedPrice)}
+                  {fmtAmount(attempt.executedPrice, quoteCurrency)}
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.providerFeeAmount)}
+                  {fmtAmount(attempt.providerFeeAmount, quoteCurrency)}
                 </TableCell>
                 <TableCell dir="ltr">{toJalali(attempt.createdAt, 'YYYY/MM/DD HH:mm')}</TableCell>
               </TableRow>
