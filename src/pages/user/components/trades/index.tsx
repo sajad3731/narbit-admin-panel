@@ -1,8 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
-  MappedUserOtcTrades,
-  MappedUserOtcTradesInput,
-} from 'src/domains/otc/mappers/user-otc-trades.mapper';
+  MappedSearchOtcTrades,
+  MappedSearchOtcTradesInput,
+} from 'src/domains/otc/mappers/search-otc-trades.mapper';
 import type { FormValues } from './components/schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -52,7 +52,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedUserOtcTradesInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
     control: methods.control,
     searchField: 'search',
     filterFields: ['baseCurrency', 'from', 'to'],
@@ -64,7 +64,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
     { label: t('row') },
     { label: t('payment-currency'), id: 'paymentCurrency' },
     { label: t('payment-amount'), id: 'paymentAmount' },

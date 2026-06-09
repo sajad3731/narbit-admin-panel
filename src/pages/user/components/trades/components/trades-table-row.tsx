@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
 import { ChevronLeft } from 'lucide-react';
 
@@ -18,7 +18,7 @@ import { TChip } from 'src/components/translated-chip';
 
 type TradesTableRowProps = {
   rowNumber: number;
-  row: MappedUserOtcTrades;
+  row: MappedSearchOtcTrades;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
@@ -74,8 +74,8 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
           currencyType={
             row.isQuoteRial
               ? t('toman')
-              : row.quote_currency_meta?.persian_name
-                ? row.quote_currency_meta?.persian_name
+              : row.quoteCurrencyMeta?.persian_name
+                ? row.quoteCurrencyMeta?.persian_name
                 : ''
           }
         />

@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { type FC } from 'react';
@@ -54,7 +54,7 @@ export const TomanWithdrawal: FC = () => {
   const { data, refetch, isFetching } = useSearchWithdrawals({ userId: id, ...params });
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
     { label: t('row'), id: 'id' },
     { label: t('bank') },
     { label: t('registration-date') },

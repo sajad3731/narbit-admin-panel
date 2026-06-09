@@ -18,7 +18,7 @@ const orderByMapper: Partial<Record<string, 'created_at'>> = {
   createdAt: 'created_at',
 };
 
-export interface MappedUserOtcTradesInput {
+export interface MappedSearchOtcTradesInput {
   page?: number;
   rowsPerPage?: number;
   orderBy?: string;
@@ -34,8 +34,8 @@ export interface MappedUserOtcTradesInput {
   to?: string | null;
 }
 
-export const mapTradesInput = (
-  input: MappedUserOtcTradesInput
+export const mapSearchOtcTradesInput = (
+  input: MappedSearchOtcTradesInput
 ): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
@@ -53,7 +53,7 @@ export const mapTradesInput = (
 
 //-------------------------------------------------------------------------
 
-export interface MappedUserOtcTrades {
+export interface MappedSearchOtcTrades {
   id: string;
   paymentCurrency?: string;
   paymentAmount: string | null;
@@ -77,17 +77,11 @@ export interface MappedUserOtcTrades {
   outputAmount: string | null;
   isQuoteRial: boolean;
   isQuoteUsdt: boolean;
-  readonly base_currency_meta: CurrencyMeta | null;
-  readonly quote_currency_meta: CurrencyMeta | null;
-  base_currency: string;
-  quote_currency: string;
-  strategy_type: StrategyType;
-  fee_amount: string;
   paymentCode?: string;
   receivedCode?: string;
 }
 
-export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
+export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcTrades => {
   const isBuy = trade.side_type === 'BUY';
 
   const isQuoteUsdt = trade.quote_currency === 'USDT';
@@ -136,10 +130,6 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
       : null // BUY: کاربر Base دریافت می‌کند
     : formatQuoteAmount(trade.input_amount); // SELL: کاربر Quote دریافت می‌کند
 
-  const fee_amount = isBuy
-    ? formatBaseAmount(trade.fee_amount)
-    : formatQuoteAmount(trade.fee_amount);
-
   return {
     id: trade.otc_trade_uuid,
     paymentCurrency,
@@ -162,12 +152,6 @@ export const mapTrades = (trade: OTCTradeOutputDTOV1): MappedUserOtcTrades => {
     outputAmount: trade.output_amount,
     isQuoteRial,
     isQuoteUsdt,
-    base_currency_meta: trade.base_currency_meta,
-    quote_currency_meta: trade.quote_currency_meta,
-    base_currency: trade.base_currency,
-    quote_currency: trade.quote_currency,
-    strategy_type: trade.strategy_type,
-    fee_amount,
     paymentCode,
     receivedCode,
   };

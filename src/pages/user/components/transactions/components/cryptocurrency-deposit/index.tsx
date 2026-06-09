@@ -1,8 +1,8 @@
 import type { TableHeadCellProps } from 'src/components/table';
 import type {
-  MappedUserOtcTrades,
-  MappedUserOtcTradesInput,
-} from 'src/domains/otc/mappers/user-otc-trades.mapper';
+  MappedSearchOtcTrades,
+  MappedSearchOtcTradesInput,
+} from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
 import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
@@ -46,7 +46,7 @@ export const CryptocurrencyDeposit: FC = () => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedUserOtcTradesInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
     control: methods.control,
     filterFields: ['network', 'from', 'to'],
     table,
@@ -55,7 +55,7 @@ export const CryptocurrencyDeposit: FC = () => {
   const { data, refetch, isFetching } = useUserOtcTrades({ id, ...params });
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedUserOtcTrades>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
     { label: t('row'), id: 'id' },
     { label: t('cryptocurrency'), id: 'paymentCurrency' },
     { label: t('registration-date'), id: 'paymentAmount' },

@@ -1,19 +1,20 @@
-import type { MappedUserOtcTradesInput } from '../mappers/user-otc-trades.mapper';
+import type { MappedSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 
 import { useSearchOtcTradesApiV1AdminOtcTradesGet } from 'src/api/generated/api';
 
-import { mapTrades, mapTradesInput } from '../mappers/user-otc-trades.mapper';
+import { mapSearchOtcTrades, mapSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchOtcTradesApiV1AdminOtcTradesGet>;
 
 export const useUserOtcTrades = (
-  params?: MappedUserOtcTradesInput,
+  params?: MappedSearchOtcTradesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchOtcTradesApiV1AdminOtcTradesGet(params ? mapTradesInput(params) : undefined, {
+  useSearchOtcTradesApiV1AdminOtcTradesGet(params ? mapSearchOtcTradesInput(params) : undefined, {
     query: {
+      queryKey: ['otc-trades', params],
       ...options?.query,
-      select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapTrades) ?? [] }),
+      select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapSearchOtcTrades) ?? [] }),
       enabled: Boolean(params?.id),
     },
   });

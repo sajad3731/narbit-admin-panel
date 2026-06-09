@@ -3,7 +3,7 @@ import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-det
 
 import { Link, Stack, Divider, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';

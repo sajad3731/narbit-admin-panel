@@ -3,7 +3,7 @@ import type { MappedOtcAttempt } from 'src/domains/otc/mappers/otc-trade-detail.
 
 import { Table, Stack, TableRow, TableBody, TableCell, TableHead, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedUserOtcTrades } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
 import { Button, TableRow, TableCell, Typography } from '@mui/material';
 
@@ -12,7 +12,7 @@ import { TChip } from 'src/components/translated-chip';
 
 type CryptocurrencyWithdrawalTableRowProps = {
   rowNumber: number;
-  row: MappedUserOtcTrades;
+  row: MappedSearchOtcTrades;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;

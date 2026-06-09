@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { OTCTradeOutputDTOV1 } from 'src/api/generated/api';
 import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
-import type { MappedUserOtcTradesInput } from 'src/domains/otc/mappers/user-otc-trades.mapper';
+import type { MappedSearchOtcTradesInput } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
 import dayjs from 'dayjs';
 import { useQueries } from '@tanstack/react-query';
@@ -10,37 +10,27 @@ import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
 import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronLeft, LoaderCircle } from 'lucide-react';
 
 import { LoadingButton } from '@mui/lab';
 import {
-  Box,
   Stack,
   Table,
   Paper,
   Switch,
-  TableRow,
   TableBody,
-  TableCell,
   Typography,
-  IconButton,
   FormControlLabel,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/format-time';
 import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { TradeStatusChipMapper } from 'src/constants/chips';
-import { otcMismatchTextColor } from 'src/domains/otc/utils';
 import { useSearchOtcTrades } from 'src/domains/otc/hooks/useSearchOtcTrades';
 import { mapOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 import { getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions } from 'src/api/generated/api';
 
 import { Scrollbar } from 'src/components/scrollbar';
-import { TChip } from 'src/components/translated-chip';
-import { CopyableText } from 'src/components/copyable-text';
 import { Form } from 'src/components/hook-form/form-provider';
 import {
   useTable,
@@ -53,6 +43,7 @@ import {
 import { hasOtcRead } from 'src/auth/roles';
 import { useRoles } from 'src/auth/context/use-roles';
 
+import { SettlementsTableRow } from './components/table-row';
 import { SettlementsSearchForm } from './components/search-form';
 import { KpiCards, sumByCurrency, type SettlementsKpi } from './components/kpi-cards';
 import { TradeDetailsModal } from '../../user/components/trades/components/trade-modal';
@@ -61,13 +52,6 @@ import {
   type SettlementsFiltersValues,
   buildDefaultSettlementsFilters,
 } from './schema';
-import {
-  SideChip,
-  fmtAmount,
-  UuidShort,
-  marketLabel,
-  StrategyChip,
-} from '../../user/components/trades/components/detail/detail-shared';
 
 // ----------------------------------------------------------------------
 
@@ -76,18 +60,6 @@ const toIso = (val: string | Date | null): string | null => {
   const day = dayjs(val);
   return day.isValid() ? day.toISOString() : null;
 };
-
-const Spinner: FC = () => (
-  <Box
-    sx={{
-      display: 'inline-flex',
-      animation: 'otc-spin 1s linear infinite',
-      '@keyframes otc-spin': { to: { transform: 'rotate(360deg)' } },
-    }}
-  >
-    <LoaderCircle size={14} />
-  </Box>
-);
 
 // ----------------------------------------------------------------------
 
@@ -124,7 +96,7 @@ const OtcSettlementsPage: FC = () => {
   const serverStatus = statusTypes.length === 1 ? statusTypes[0] : null;
   const statusKey = statusTypes.join(',');
 
-  const params: MappedUserOtcTradesInput = useMemo(
+  const params: MappedSearchOtcTradesInput = useMemo(
     () =>
       cleanEmptyParams({
         page: table.page,
@@ -167,6 +139,9 @@ const OtcSettlementsPage: FC = () => {
     queries: rows.map((row) =>
       getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions<MappedOtcTradeDetail>(row.id, {
         query: {
+          // Same key as useOtcTradeDetail so opening a row's trade modal reuses
+          // the detail already fetched here instead of refetching.
+          queryKey: ['otc-trades', 'trade', row.id],
           enabled: settlementsLoadEnabled,
           staleTime: 5 * 60_000,
           select: (detail: OTCTradeOutputDTOV1) => mapOtcTradeDetail(detail),
@@ -239,31 +214,6 @@ const OtcSettlementsPage: FC = () => {
     { label: '' },
   ];
 
-  const renderSettlementCell = (uuid: string, kind: 'mismatch' | 'net') => {
-    if (!settlementsLoadEnabled) return '—';
-    const query = detailByUuid.get(uuid);
-    if (query?.isLoading) return <Spinner />;
-    const detail = query?.data;
-    if (!detail || !detail.hasSettlement) return '—';
-
-    if (kind === 'mismatch') {
-      return (
-        <Typography
-          variant="body2"
-          dir="ltr"
-          sx={{ color: otcMismatchTextColor(detail.mismatchSignedNumber) }}
-        >
-          {fmtAmount(detail.settlement?.mismatchAmount, detail.mismatchCurrency)}
-        </Typography>
-      );
-    }
-    return (
-      <Typography variant="body2" dir="ltr">
-        {fmtAmount(detail.settlement?.netProfitAmount, detail.quoteCurrency)}
-      </Typography>
-    );
-  };
-
   if (!canRead) {
     return <AccessForbidden />;
   }
@@ -313,67 +263,16 @@ const OtcSettlementsPage: FC = () => {
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
               <>
-                {visibleRows.map((row, index) => {
-                  const isBuy = row.transactionType === 'BUY';
-                  const inputCurrency = isBuy ? row.quoteCurrency : row.baseCurrency;
-                  const outputCurrency = isBuy ? row.baseCurrency : row.quoteCurrency;
-                  return (
-                    <TableRow
-                      key={row.id}
-                      hover
-                      sx={{ cursor: 'pointer' }}
-                      onClick={() => setSelectedTradeUuid(row.id)}
-                    >
-                      <TableCell>{table.page * table.rowsPerPage + index + 1}</TableCell>
-                      <TableCell onClick={(e) => e.stopPropagation()}>
-                        <CopyableText text={row.id}>
-                          <UuidShort uuid={row.id} />
-                        </CopyableText>
-                      </TableCell>
-                      <TableCell onClick={(e) => e.stopPropagation()}>
-                        <CopyableText text={row.userUuid}>
-                          <UuidShort uuid={row.userUuid} />
-                        </CopyableText>
-                      </TableCell>
-                      <TableCell>
-                        {marketLabel(
-                          row.baseCurrency,
-                          row.quoteCurrency,
-                          row.baseCurrencyMeta,
-                          row.quoteCurrencyMeta
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <SideChip side={row.transactionType} />
-                      </TableCell>
-                      <TableCell>
-                        <StrategyChip strategy={row.strategy} />
-                      </TableCell>
-                      <TableCell>
-                        <TChip size="small" {...TradeStatusChipMapper[row.status]} />
-                      </TableCell>
-                      <TableCell align="right" dir="ltr">
-                        {fmtAmount(row.inputAmount, inputCurrency)}
-                      </TableCell>
-                      <TableCell align="right" dir="ltr">
-                        {fmtAmount(row.expectedOutputAmount, outputCurrency)}
-                      </TableCell>
-                      <TableCell align="right" dir="ltr">
-                        {fmtAmount(row.outputAmount, outputCurrency)}
-                      </TableCell>
-                      <TableCell align="right">
-                        {renderSettlementCell(row.id, 'mismatch')}
-                      </TableCell>
-                      <TableCell align="right">{renderSettlementCell(row.id, 'net')}</TableCell>
-                      <TableCell dir="ltr">{toJalali(row.date, 'YYYY/MM/DD HH:mm')}</TableCell>
-                      <TableCell>
-                        <IconButton size="small">
-                          <ChevronLeft size={18} />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                {visibleRows.map((row, index) => (
+                  <SettlementsTableRow
+                    key={row.id}
+                    row={row}
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    settlementsEnabled={settlementsLoadEnabled}
+                    detailQuery={detailByUuid.get(row.id)}
+                    onRowAction={() => setSelectedTradeUuid(row.id)}
+                  />
+                ))}
                 <TableNoData notFound={!visibleRows.length} />
               </>
             )}

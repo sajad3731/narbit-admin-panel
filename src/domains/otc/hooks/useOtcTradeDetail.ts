@@ -27,6 +27,7 @@ export const useOtcTradeDetail = (
   useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<MappedOtcTradeDetail>(otcTradeUuid ?? '', {
     query: {
       enabled: !!otcTradeUuid,
+      queryKey: ['otc-trades', 'trade', otcTradeUuid],
       ...options?.query,
       select: (data: OTCTradeOutputDTOV1) => mapOtcTradeDetail(data),
     },
