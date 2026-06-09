@@ -1,16 +1,35 @@
 import type { FC } from 'react';
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { Stack, MenuItem } from '@mui/material';
+import { useFormContext } from 'react-hook-form';
+
+import { Chip, Stack, Tooltip, MenuItem, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { NOTIFICATION_TYPE, NOTIFICATION_CATEGORY } from 'src/constants/selects';
 
 import { Field } from 'src/components/hook-form';
 
-type MainNotificationFormProps = {};
+import { type NotificationConfigFormValues } from '../schema';
 
-export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
+type MainNotificationFormProps = {
+  variables?: MappedTemplateVariable[];
+};
+
+export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
+  const { getValues, setValue } = useFormContext<NotificationConfigFormValues>();
+
+  // Append the chosen placeholder to the message so admins don't have to type
+  // `{name}` by hand and can't misspell a key the dispatcher won't resolve.
+  const insertVariable = (name: string) => {
+    const current = getValues('message') ?? '';
+    const token = `{${name}}`;
+    setValue('message', current ? `${current} ${token}` : token, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
 
   return (
     <Stack direction="column" gap={2} sx={{ pt: 2 }}>
@@ -40,6 +59,28 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = () => {
         ))}
       </Field.Select>
       <Field.Text name="title" label={t('description')} sx={{ mb: 1 }} disabled />
+
+      <Field.Text name="message" label={t('notification-message')} multiline rows={3} />
+      {variables.length ? (
+        <Stack direction="column" gap={0.5}>
+          <Typography variant="caption" color="text.secondary">
+            {t('available-variables')}
+          </Typography>
+          <Stack direction="row" gap={0.5} flexWrap="wrap">
+            {variables.map((variable) => (
+              <Tooltip key={variable.name} title={variable.description} placement="top">
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={`{${variable.name}}`}
+                  onClick={() => insertVariable(variable.name)}
+                />
+              </Tooltip>
+            ))}
+          </Stack>
+        </Stack>
+      ) : null}
+
       <Stack
         direction="row"
         alignItems="center"

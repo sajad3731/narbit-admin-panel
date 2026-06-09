@@ -35,6 +35,7 @@ export const CurrencyType = {
   HYPE: 'HYPE',
   IRR: 'IRR',
   LINK: 'LINK',
+  PAXG: 'PAXG',
   SOL: 'SOL',
   SUI: 'SUI',
   TRX: 'TRX',
@@ -820,6 +821,7 @@ export interface CreateNotificationConfigRestInputDTOV1 {
   web_push_config_uuid?: string | null;
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
+  message?: string | null;
 }
 
 export interface CreateOTCFeeConfigRestInputDTOV1 {
@@ -1683,15 +1685,36 @@ export interface WebPushConfigDTOV1 {
 }
 
 /**
+ * A placeholder an admin may use in a message template for a given type.
+ *
+ * ``name`` is the metadata key the producer passes at ``emit()`` time; the
+ * dispatcher resolves ``{name}`` via ``str.format(**notification.metadata)``
+ * (narbit-backend-serve notification_dispatcher_logic._render). ``description``
+ * is the human label shown next to the template editor in the admin panel.
+ */
+export interface TemplateVariable {
+  name: string;
+  description: string;
+}
+
+/**
  * Static, per-type metadata used by producers.
  *
  * Holds only what's intrinsic to the event itself. Per-channel rendering is
  * not here -- those templates live on the channel-config rows and are
  * admin-editable.
+ *
+ * ``variables`` declares the placeholders an admin may reference in a
+ * template for this type (``{name}``). It is the single source of truth read
+ * by both producers (which must pass these metadata keys) and the backoffice
+ * config endpoint (which surfaces it to the admin UI via
+ * ``NotificationConfigOutputDTOV1.notification_type_meta``). Keep it in sync
+ * with the ``emit()`` call site for the type.
  */
 export interface NotificationMeta {
   category_type: CategoryType;
   title: string;
+  variables?: TemplateVariable[];
 }
 
 export interface NotificationConfigOutputDTOV1 {
@@ -1707,6 +1730,7 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config_uuid: string | null;
   app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
+  message?: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -2610,6 +2634,7 @@ export interface UpdateNotificationConfigRestInputDTOV1 {
   web_push_config_uuid?: string | null;
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
+  message?: string | null;
 }
 
 export interface UpdateOTCFeeConfigRestInputDTOV1 {

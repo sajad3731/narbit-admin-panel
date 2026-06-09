@@ -5,6 +5,7 @@ import { convertBooleanToStatus } from 'src/utils/table';
 export interface MappedUpdateNotificationConfigsInput {
   id: string;
   status: boolean;
+  message?: string | null;
   smsId?: string | null;
   emailId?: string | null;
   webPushId?: string | null;
@@ -17,6 +18,7 @@ export const mapUpdateNotificationConfigsInput = (
 ): UpdateNotificationConfigRestInputDTOV1 & { notificationConfigUuid: string } => ({
   notificationConfigUuid: input.id,
   status_type: convertBooleanToStatus(input.status),
+  message: input.message,
   sms_config_uuid: input.smsId,
   email_config_uuid: input.emailId,
   web_push_config_uuid: input.webPushId,

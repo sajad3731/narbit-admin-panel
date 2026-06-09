@@ -112,6 +112,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       type: notificationConfig.type,
       title: notificationConfig.title,
       category: notificationConfig.category,
+      message: notificationConfig.message ?? '',
       shouldPersist: notificationConfig.shouldPersist,
       smsId: notificationConfig.smsId,
       emailId: notificationConfig.emailId,
@@ -187,6 +188,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         await updateNotifConfigFn({
           id: notificationConfig.id,
           status: true,
+          message: notifConfigFormValues.message ?? null,
           shouldPersist: notifConfigFormValues.shouldPersist || false,
           ...linkedIds,
         });
@@ -244,7 +246,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
                   <CircularProgress size={32} />
                 </Stack>
               )}
-              <MainNotificationForm />
+              <MainNotificationForm variables={notificationConfig?.variables ?? []} />
             </Form>
           </Box>
 

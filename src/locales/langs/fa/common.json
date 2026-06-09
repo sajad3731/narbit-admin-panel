@@ -179,6 +179,8 @@
   "search-by-type": "جستجو بر اساس تایپ",
   "display": "نمایش",
   "edit-notification": "ویرایش اعلان",
+  "notification-message": "متن اعلان",
+  "available-variables": "متغیرهای قابل استفاده",
   "enable-email": "فعال سازی ایمیل",
   "enable-sms": "فعال سازی پیامک",
   "message-text": "متن پیام",

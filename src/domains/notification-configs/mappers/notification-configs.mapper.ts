@@ -4,6 +4,7 @@ import type {
   NotificationConfigOutputDTOV1,
   NotificationType,
   SMSType,
+  TemplateVariable,
 } from 'src/api/generated/api';
 
 import { convertStatusToBoolean } from 'src/utils/table';
@@ -18,11 +19,18 @@ export interface Config {
   updatedByAdmin: string | null;
 }
 
+export interface MappedTemplateVariable {
+  name: string;
+  description: string;
+}
+
 export interface MappedNotificationConfigs {
   id: string;
   status: boolean;
   type: NotificationType;
   title: string;
+  message: string | null;
+  variables: MappedTemplateVariable[];
   smsId: string | null;
   smsConfig?: {
     id: string;
@@ -56,6 +64,11 @@ export const mapNotificationConfigs = (
   status: convertStatusToBoolean(config.status_type),
   type: config.notification_type,
   title: config.notification_type_meta.title,
+  message: config.message ?? null,
+  variables: (config.notification_type_meta.variables ?? []).map((variable: TemplateVariable) => ({
+    name: variable.name,
+    description: variable.description,
+  })),
   smsId: config.sms_config_uuid,
   smsConfig: config.sms_config
     ? {

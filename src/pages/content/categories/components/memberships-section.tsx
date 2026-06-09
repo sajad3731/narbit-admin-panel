@@ -39,6 +39,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import { CurrencyType } from 'src/api/generated/api';
 import { useCreateMembership } from 'src/domains/content/categories/memberships/hooks/useCreateMembership';
 import { useDeleteMembership } from 'src/domains/content/categories/memberships/hooks/useDeleteMembership';
 import { useReorderMemberships } from 'src/domains/content/categories/memberships/hooks/useReorderMemberships';
@@ -156,24 +157,7 @@ const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, cate
           <Stack spacing={2} py={1}>
             <Field.Select name="currencyType" label={t('content.article.currency-type')}>
               <MenuItem value="" />
-              {[
-                'ADA',
-                'BCH',
-                'BNB',
-                'BTC',
-                'DOGE',
-                'ETH',
-                'HYPE',
-                'IRR',
-                'LINK',
-                'SOL',
-                'SUI',
-                'TRX',
-                'USDC',
-                'USDT',
-                'XLM',
-                'XRP',
-              ].map((c) => (
+              {Object.values(CurrencyType).map((c) => (
                 <MenuItem key={c} value={c}>
                   {c}
                 </MenuItem>

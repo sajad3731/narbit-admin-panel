@@ -163,6 +163,8 @@
   "web-push": "Web push",
   "display": "Display",
   "edit-notification": "Edit notification",
+  "notification-message": "Notification message",
+  "available-variables": "Available variables",
   "message-text": "Message text",
   "more-info-link": "More info link",
   "sms-type": "SMS type",
