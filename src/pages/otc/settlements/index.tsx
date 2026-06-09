@@ -28,7 +28,7 @@ import {
 } from '@mui/material';
 
 import { toJalali } from 'src/utils/format-time';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';

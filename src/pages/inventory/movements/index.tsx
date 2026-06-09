@@ -3,8 +3,7 @@ import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
 
 import dayjs from 'dayjs';
-import { toast } from 'sonner';
-import { Copy, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { useDebounce } from 'minimal-shared/hooks';
 import { useForm, useWatch } from 'react-hook-form';
@@ -12,26 +11,13 @@ import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { LoadingButton } from '@mui/lab';
-import {
-  Box,
-  Stack,
-  Table,
-  Paper,
-  Tooltip,
-  TableRow,
-  TableBody,
-  TableCell,
-  Typography,
-  IconButton,
-} from '@mui/material';
+import { Stack, Table, Paper, TableBody, Typography } from '@mui/material';
 
-import { fDateTime } from 'src/utils/format-time';
-import { cleanEmptyParams } from 'src/utils/clean-empty-params';
+import { cleanEmptyParams } from 'src/utils/params';
 
 import _axios from 'src/api/client/axios';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { inventoryDeltaColor, formatInventoryBalance } from 'src/domains/inventory/utils';
 import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 import { useSearchInventoryMovements } from 'src/domains/inventory/hooks/useSearchInventoryMovements';
 
@@ -48,9 +34,9 @@ import {
 import { hasOtcRead } from 'src/auth/roles';
 import { useRoles } from 'src/auth/context/use-roles';
 
+import { MovementsTableRow } from './components/table-row';
 import { MovementDrawer } from './components/movement-drawer';
 import { MovementsSearchForm } from './components/search-form';
-import { MovementTypeLabel } from '../components/movement-type-label';
 import {
   movementsFiltersSchema,
   type MovementsFiltersValues,
@@ -206,15 +192,6 @@ const InventoryMovementsPage: FC = () => {
     }
   };
 
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t('successfully-copied'));
-    } catch {
-      toast.error(t('copy-failed'));
-    }
-  };
-
   if (!canRead) {
     return <AccessForbidden />;
   }
@@ -246,71 +223,7 @@ const InventoryMovementsPage: FC = () => {
             ) : (
               <>
                 {rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    hover
-                    sx={{ cursor: 'pointer' }}
-                    onClick={() => setSelected(row)}
-                  >
-                    <TableCell>
-                      <Tooltip title={fDateTime(row.createdAt)} placement="top">
-                        <Box component="span">{fDateTime(row.createdAt, 'YYYY/MM/DD HH:mm')}</Box>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell>{row.providerName}</TableCell>
-                    <TableCell>{row.currencyMeta?.persian_name ?? row.currencyType}</TableCell>
-                    <TableCell>
-                      <MovementTypeLabel movementType={row.movementType} />
-                    </TableCell>
-                    <TableCell align="right" sx={{ color: inventoryDeltaColor(row.signedAmount) }}>
-                      {formatInventoryBalance(row.signedAmount, row.currencyMeta)}
-                    </TableCell>
-                    <TableCell>{row.unitPrice ?? '—'}</TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      {row.referenceUuid ? (
-                        <Stack direction="row" alignItems="center" gap={0.5}>
-                          <Tooltip title={row.referenceUuid} placement="top">
-                            <Typography variant="caption">
-                              {row.referenceType ?? ''} · {row.referenceUuid.slice(0, 8)}…
-                            </Typography>
-                          </Tooltip>
-                          <IconButton
-                            size="small"
-                            onClick={() => copyToClipboard(row.referenceUuid!)}
-                          >
-                            <Copy size={12} />
-                          </IconButton>
-                        </Stack>
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {row.createdByAdmin ??
-                        (row.movementType === 'TRADE_FILL' ? t('inventory.system') : '—')}
-                    </TableCell>
-                    <TableCell>
-                      {row.notes ? (
-                        <Tooltip title={row.notes} placement="top">
-                          <Box
-                            component="span"
-                            sx={{
-                              display: 'inline-block',
-                              maxWidth: 220,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              verticalAlign: 'bottom',
-                            }}
-                          >
-                            {row.notes}
-                          </Box>
-                        </Tooltip>
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                  </TableRow>
+                  <MovementsTableRow key={row.id} row={row} onRowAction={() => setSelected(row)} />
                 ))}
                 <TableNoData notFound={!rows.length} />
               </>

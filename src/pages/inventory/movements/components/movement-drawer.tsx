@@ -5,10 +5,12 @@ import { X } from 'lucide-react';
 
 import { Box, Stack, Drawer, IconButton, Typography } from '@mui/material';
 
-import { fDateTime } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { formatInventoryBalance } from 'src/domains/inventory/utils';
+
+import { ShowWithLogo } from 'src/components/show-with-logo';
 
 import { MovementTypeLabel } from '../../components/movement-type-label';
 
@@ -52,7 +54,14 @@ export const MovementDrawer: FC<MovementDrawerProps> = ({ movement, onClose }) =
           <Row label={t('inventory.provider')} value={movement.providerName} />
           <Row
             label={t('inventory.currency')}
-            value={movement.currencyMeta?.persian_name ?? movement.currencyType}
+            value={
+              <ShowWithLogo
+                url={movement.currencyMeta?.logo_url}
+                name={movement.currencyMeta?.persian_name}
+                code={movement.currencyType}
+                stackProps={{ justifyContent: 'flex-end' }}
+              />
+            }
           />
           <Row
             label={t('inventory.signed-amount')}
@@ -66,7 +75,10 @@ export const MovementDrawer: FC<MovementDrawerProps> = ({ movement, onClose }) =
             value={movement.createdByAdmin ?? t('inventory.system')}
           />
           <Row label={t('inventory.notes')} value={movement.notes ?? '—'} />
-          <Row label={t('inventory.timestamp')} value={fDateTime(movement.createdAt)} />
+          <Row
+            label={t('inventory.timestamp')}
+            value={toJalali(movement.createdAt, 'YYYY/MM/DD HH:mm')}
+          />
         </Box>
       ) : null}
     </Drawer>

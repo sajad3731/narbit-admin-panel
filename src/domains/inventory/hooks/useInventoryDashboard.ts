@@ -9,6 +9,7 @@ type OriginalQueryOptions = Parameters<
 export const useInventoryDashboard = (options?: OriginalQueryOptions[0]) =>
   useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet({
     query: {
+      queryKey: ['inventory-dashboard'],
       ...options?.query,
       select: mapInventoryDashboard,
     },

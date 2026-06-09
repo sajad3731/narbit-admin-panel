@@ -79,6 +79,7 @@ export const useInventoryAlerts = (
     { limit },
     {
       query: {
+        queryKey: ['inventory-alerts', { limit }],
         ...options?.query,
         select: validateAlerts,
       },

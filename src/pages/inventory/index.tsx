@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import {
-  Box,
   Stack,
   Table,
   Paper,
@@ -20,7 +19,7 @@ import {
   AccordionSummary,
 } from '@mui/material';
 
-import { fDateTime } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
@@ -33,6 +32,7 @@ import {
 } from 'src/domains/inventory/utils';
 
 import { Scrollbar } from 'src/components/scrollbar';
+import { ShowWithLogo } from 'src/components/show-with-logo';
 import { TableSkeleton } from 'src/components/table';
 
 import { useRoles } from 'src/auth/context/use-roles';
@@ -108,7 +108,7 @@ const InventoryDashboardPage: FC = () => {
           ) : null}
           {data?.generatedAt ? (
             <Typography variant="caption" color="text.secondary">
-              {t('inventory.last-refreshed')}: {fDateTime(data.generatedAt)}
+              {t('inventory.last-refreshed')}: {toJalali(data.generatedAt, 'YYYY/MM/DD HH:mm')}
             </Typography>
           ) : null}
         </Stack>
@@ -148,18 +148,11 @@ const InventoryDashboardPage: FC = () => {
                     {providerRows.map((row) => (
                       <TableRow key={row.configId} hover>
                         <TableCell>
-                          <Stack direction="row" gap={1} alignItems="center">
-                            {row.currencyMeta?.logo_url ? (
-                              <Box
-                                component="img"
-                                src={row.currencyMeta.logo_url}
-                                sx={{ width: 24, height: 24, borderRadius: '50%' }}
-                              />
-                            ) : null}
-                            <Typography variant="body2">
-                              {row.currencyMeta?.persian_name ?? row.currencyType}
-                            </Typography>
-                          </Stack>
+                          <ShowWithLogo
+                            url={row.currencyMeta?.logo_url}
+                            name={row.currencyMeta?.persian_name}
+                            code={row.currencyType}
+                          />
                         </TableCell>
                         <TableCell>
                           {formatInventoryBalance(row.currentBalance, row.currencyMeta)}

@@ -4,7 +4,7 @@ import type {
   SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
 } from 'src/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table-utils';
+import { tablePageCorrection } from 'src/utils/table';
 
 import { type InventoryMovementType } from '../types';
 

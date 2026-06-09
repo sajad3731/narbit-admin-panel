@@ -6,7 +6,6 @@ import { CirclePlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import {
-  Box,
   FormControlLabel,
   IconButton,
   Paper,
@@ -14,21 +13,16 @@ import {
   Switch,
   Table,
   TableBody,
-  TableCell,
-  TableRow,
   Typography,
 } from '@mui/material';
 
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 
-import { fDateTime } from 'src/utils/format-time';
-
 import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
 
-import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
 import {
   TableHeadCustom,
@@ -41,6 +35,7 @@ import {
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
+import { ConfigsTableRow } from './components/table/table-row';
 import { CreateConfigModal } from './components/create-config-modal';
 import { HistoryDrawer } from './components/history-drawer';
 
@@ -127,64 +122,20 @@ const InventoryConfigsPage: FC = () => {
             ) : (
               <>
                 {rows.map((row) => (
-                  <TableRow key={row.id} hover>
-                    <TableCell>{row.providerName}</TableCell>
-                    <TableCell>{row.currencyMeta?.persian_name ?? row.currencyType}</TableCell>
-                    <TableCell>{row.desiredBalance}</TableCell>
-                    <TableCell>
-                      <Label color={row.trackMovements ? 'success' : 'default'} variant="soft">
-                        {row.trackMovements ? t('active') : t('not-active')}
-                      </Label>
-                    </TableCell>
-                    <TableCell>
-                      <Label
-                        color={row.enforcementMode === 'BLOCK_ON_EMPTY' ? 'error' : 'default'}
-                        variant="soft"
-                      >
-                        {t(`inventory.enforcement-modes.${row.enforcementMode}`)}
-                      </Label>
-                    </TableCell>
-                    <TableCell>{row.warnDeviationPercent ?? '—'}</TableCell>
-                    <TableCell>{row.alertDeviationPercent ?? '—'}</TableCell>
-                    <TableCell>{fDateTime(row.createdAt)}</TableCell>
-                    <TableCell>
-                      <Box>
-                        <Typography variant="caption">{fDateTime(row.updatedAt)}</Typography>
-                        {row.updatedByAdmin ? (
-                          <Typography variant="caption" display="block" color="text.secondary">
-                            {row.updatedByAdmin}
-                          </Typography>
-                        ) : null}
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Stack direction="row" gap={0.5}>
-                        {canWrite && !row.isArchived ? (
-                          <Typography
-                            variant="caption"
-                            sx={{ cursor: 'pointer', color: 'primary.main' }}
-                            onClick={() =>
-                              push(paths.content.inventory.configs.edit.replace(':uuid', row.id))
-                            }
-                          >
-                            {t('inventory.edit-config')}
-                          </Typography>
-                        ) : null}
-                        <Typography
-                          variant="caption"
-                          sx={{ cursor: 'pointer', color: 'primary.main' }}
-                          onClick={() =>
-                            setHistoryTarget({
-                              providerName: row.providerName,
-                              currencyType: row.currencyType,
-                            })
-                          }
-                        >
-                          {t('inventory.view-history')}
-                        </Typography>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
+                  <ConfigsTableRow
+                    key={row.id}
+                    row={row}
+                    canWrite={canWrite}
+                    onEdit={() =>
+                      push(paths.content.inventory.configs.edit.replace(':uuid', row.id))
+                    }
+                    onViewHistory={() =>
+                      setHistoryTarget({
+                        providerName: row.providerName,
+                        currencyType: row.currencyType,
+                      })
+                    }
+                  />
                 ))}
                 <TableNoData notFound={!rows.length} />
               </>

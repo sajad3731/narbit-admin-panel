@@ -24,7 +24,8 @@ import {
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 
-import { fDateTime, fToNow } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
+import { fToNow } from 'src/utils/format-time';
 
 import { useInventoryAlerts } from 'src/domains/inventory/hooks/useInventoryAlerts';
 import { useTranslate } from 'src/locales';
@@ -114,7 +115,7 @@ const InventoryAlertsPage: FC = () => {
                 hover
               >
                 <TableCell>
-                  <Tooltip title={fDateTime(row.timestamp)}>
+                  <Tooltip title={toJalali(row.timestamp, 'YYYY/MM/DD HH:mm') ?? ''}>
                     <Box component="span">{fToNow(row.timestamp)}</Box>
                   </Tooltip>
                 </TableCell>

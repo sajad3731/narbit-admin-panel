@@ -18,6 +18,7 @@ export const useSearchInventoryConfigs = (
     params ? mapSearchInventoryConfigsInput(params) : undefined,
     {
       query: {
+        queryKey: ['inventory-configs', params],
         ...options?.query,
         select: ({ items, ...rest }) => ({
           ...rest,

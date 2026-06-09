@@ -18,6 +18,7 @@ export const useSearchInventoryMovements = (
     params ? mapSearchInventoryMovementsInput(params) : undefined,
     {
       query: {
+        queryKey: ['inventory-movements', params],
         ...options?.query,
         select: ({ items, ...rest }) => ({
           ...rest,

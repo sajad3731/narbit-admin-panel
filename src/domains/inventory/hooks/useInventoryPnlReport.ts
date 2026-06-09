@@ -16,6 +16,7 @@ export const useInventoryPnlReport = (
 ) =>
   useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet(mapInventoryPnlInput(params), {
     query: {
+      queryKey: ['inventory-pnl-report', params],
       ...options?.query,
       enabled: Boolean(params.from && params.to) && options?.query?.enabled !== false,
       select: mapInventoryPnl,

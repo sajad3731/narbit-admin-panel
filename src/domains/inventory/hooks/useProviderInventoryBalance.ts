@@ -20,6 +20,7 @@ export const useProviderInventoryBalance = (
     },
     {
       query: {
+        queryKey: ['inventory-provider-balance', { providerName, currencyType }],
         ...options?.query,
         enabled: Boolean(providerName && currencyType) && options?.query?.enabled !== false,
       },

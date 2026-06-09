@@ -13,7 +13,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { fDateTime } from 'src/utils/format-time';
+import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
@@ -92,7 +92,7 @@ export const HistoryDrawer: FC<HistoryDrawerProps> = ({
             <Box key={row.id} sx={{ py: 2 }}>
               <Stack direction="row" justifyContent="space-between" mb={1}>
                 <Typography variant="body2" color="text.secondary">
-                  {fDateTime(row.createdAt)} ·{' '}
+                  {toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')} ·{' '}
                   {row.updatedByAdmin ?? row.createdByAdmin ?? t('inventory.system')}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
