@@ -1,16 +1,18 @@
 import type { DetailsConfigFormValues } from '../schema';
 
-import { type FC } from 'react';
 import { SquarePen } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { type FC } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Box, Chip, Paper, Stack, Button, IconButton, Typography } from '@mui/material';
+import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
+import { toast } from 'src/components/snackbar';
+import { TChip } from 'src/components/translated-chip';
+import { BooleanChipMapper } from 'src/constants/chips';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
@@ -106,11 +108,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
           {!mode ? (
-            <Chip
-              size="small"
-              label={t(isActive ? 'active' : 'not-active')}
-              color={isActive ? 'success' : 'default'}
-            />
+            <TChip {...BooleanChipMapper[`${isActive}`]} />
           ) : (
             <RHFEnumSwitchWrapper
               name="status"

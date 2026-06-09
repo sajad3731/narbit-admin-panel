@@ -60,7 +60,7 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
     { label: t('total-assets') },
     { label: t('tradable-assets'), id: 'available' },
     { label: t('blocked-assets'), id: 'blocked' },
-    { label: t('asset-value-in-tomans'), id: 'value_in_irr' },
+    { label: t('asset-value-in-toman'), id: 'value_in_irr' },
     { label: t('asset-value-in-usdt'), id: 'valueInUsdt' },
   ];
 

@@ -1,13 +1,13 @@
 import { type FC, useState } from 'react';
 
-import { Grid, Paper, Stack, Select, MenuItem, Typography, CircularProgress } from '@mui/material';
+import { CircularProgress, Grid, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
-import { useTranslate } from 'src/locales';
 import { BANNER_STATUS } from 'src/constants/selects';
 import { useSearchUiComponents } from 'src/domains/ui-components/hooks/useSearchComponents';
+import { useTranslate } from 'src/locales';
 
 import { BannerCard } from './components/banner-card';
 
@@ -65,7 +65,7 @@ const Banners: FC = () => {
             <Grid size={{ xs: 6, sm: 4, md: 3 }} key={`banners_list_item_${id}`}>
               <BannerCard
                 label={t(`ui-components.${type}`) || '-'}
-                status={isActive ? 'enable' : 'disable'}
+                isActive={isActive}
                 onClick={() => push(paths.banners.details.replace(':id', id))}
               />
             </Grid>

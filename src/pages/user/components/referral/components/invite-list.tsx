@@ -65,7 +65,7 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
             <Grid size={{ xs: 12, sm: 4 }}>
               <Stack spacing={0.5} alignItems="flex-end">
                 <Typography variant="caption" color="text.secondary">
-                  {t('amount-received-in-tomans')}
+                  {t('amount-received-in-toman')}
                 </Typography>
                 <Typography variant="h6" fontWeight={700}>
                   -{/* {item.amount.toLocaleString('fa-IR')} */}

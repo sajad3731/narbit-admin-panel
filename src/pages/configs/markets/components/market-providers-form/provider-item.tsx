@@ -1,18 +1,20 @@
 import type { DetailsConfigFormValues } from '../../schema';
 
-import { type FC } from 'react';
-import { Menu } from 'lucide-react';
-import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { CSS } from '@dnd-kit/utilities';
+import { Menu } from 'lucide-react';
+import { type FC } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Chip, Stack, IconButton, Typography } from '@mui/material';
+import { IconButton, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
 import { Field } from 'src/components/hook-form';
 import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
+import { toast } from 'src/components/snackbar';
+import { TChip } from 'src/components/translated-chip';
+import { BooleanChipMapper } from 'src/constants/chips';
 
 type ProviderItemProps = {
   mode?: 'EDIT' | null;
@@ -84,11 +86,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
             }}
           />
         ) : (
-          <Chip
-            size="small"
-            label={t(isActive ? 'active' : 'not-active')}
-            color={isActive ? 'success' : 'default'}
-          />
+          <TChip {...BooleanChipMapper[`${isActive}`]} />
         )}
 
         <Typography pl={1}>{name}</Typography>

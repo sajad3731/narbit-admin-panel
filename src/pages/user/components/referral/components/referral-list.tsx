@@ -2,30 +2,11 @@ import type { FC } from 'react';
 
 import { Users } from 'lucide-react';
 
-import { Chip, CircularProgress, Divider, Paper, Stack, Typography, useTheme } from '@mui/material';
+import { Chip, CircularProgress, Divider, Paper, Stack, useTheme } from '@mui/material';
 
+import { VerticalItem } from 'src/components/vertical-item';
 import { useSearchUserReferralConfigs } from 'src/domains/referral/hooks/useSearchUserReferralConfigs';
 import { useTranslate } from 'src/locales';
-
-const verticalItem = (title?: string | null, text?: string | null, badge?: any) => (
-  <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} rowGap={0.5}>
-    <Typography variant="caption" color="text.secondary">
-      {title}
-    </Typography>
-    {badge ? (
-      <Stack direction="row" alignItems="center" columnGap={1}>
-        <Typography variant="body1" fontWeight={600}>
-          {text}
-        </Typography>
-        {badge}
-      </Stack>
-    ) : (
-      <Typography variant="body1" fontWeight={600}>
-        {text}
-      </Typography>
-    )}
-  </Stack>
-);
 
 interface ReferralItemProps {
   userId?: string;
@@ -78,16 +59,15 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
             spacing={2}
           >
             <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} gap={2}>
-              {verticalItem(
-                t('invitation-code'),
-                item.code,
-                item.isDefault && <Chip variant="soft" color="success" label={t('default')} />
-              )}
+              <VerticalItem
+                title={t('invitation-code')}
+                text={item.code}
+                badge={
+                  item.isDefault && <Chip variant="soft" color="success" label={t('default')} />
+                }
+              />
               -
-              {verticalItem(
-                t('total-received-in-tomans')
-                // fThousandSeparator(item.amount)
-              )}
+              <VerticalItem title={t('total-received-in-toman')} />
             </Stack>
             <Stack direction="column" alignItems={{ xs: 'center', sm: 'start' }} gap={3}>
               <Stack direction="row" columnGap={0.8}>
@@ -95,8 +75,8 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
                 {t('people-invited-', { count: item.count })}
               </Stack>
               <Stack direction="row" gap={3}>
-                {verticalItem(t('user-share'), `${Number(item.percent)}%`)}
-                {verticalItem(t('friend-share'), `${item.referralFee}%`)}
+                <VerticalItem title={t('user-share')} text={`${Number(item.percent)}%`} />
+                <VerticalItem title={t('friend-share')} text={`${Number(item.referralFee)}%`} />
               </Stack>
             </Stack>
           </Stack>

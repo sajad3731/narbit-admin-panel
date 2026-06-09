@@ -1,17 +1,18 @@
 import type { FC } from 'react';
-import type { UserActivationStatusType } from 'src/api/generated/api';
 import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
 
 import { Copy } from 'lucide-react';
 
-import { Chip, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+import { Chip, TableCell, TableRow, Tooltip, Typography, useTheme } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
 import { EmailVerification } from 'src/components/email-verification';
+import { toast } from 'src/components/snackbar';
+import { TChip } from 'src/components/translated-chip';
+import { UserActivationStatusChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -32,12 +33,6 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
   const theme = useTheme();
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
-
-  const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
-    ACTIVE: <Chip label={t('user-status.ACTIVE')} variant="soft" color="success" />,
-    BLOCKED: <Chip label={t('user-status.BLOCKED')} variant="soft" color="error" />,
-    INACTIVE: <Chip label={t('user-status.INACTIVE')} variant="soft" color="warning" />,
-  };
 
   const handleCopy = async (text: string) => {
     try {
@@ -90,7 +85,9 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
       </TableCell>
 
       {/* وضعیت کاربر */}
-      <TableCell align="left">{userStatusMapper[row.status]}</TableCell>
+      <TableCell align="left">
+        <TChip {...UserActivationStatusChipMapper[row.status]} />
+      </TableCell>
 
       {/* ایمیل */}
       <TableCell align="left">

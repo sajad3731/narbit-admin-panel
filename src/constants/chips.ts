@@ -1,5 +1,6 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
+  FeatureDisplayType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
@@ -107,4 +108,13 @@ export const MarketStatusChipMapper: Record<
   ACTIVE: { label: 'market-status.ACTIVE', color: 'success' },
   INACTIVATED_BY_ADMIN: { label: 'market-status.INACTIVATED_BY_ADMIN', color: 'error' },
   INACTIVATED_BY_PLATFORM: { label: 'market-status.INACTIVATED_BY_PLATFORM', color: 'warning' },
+};
+
+export const FeatureStatusChipMapper: Record<
+  FeatureDisplayType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  DISABLE: { label: 'feature-display-types.DISABLE', color: 'error' },
+  HIDDEN: { label: 'feature-display-types.HIDDEN', color: 'default' },
+  SHOW: { label: 'feature-display-types.SHOW', color: 'success' },
 };

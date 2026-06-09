@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import type { FeatureDisplayType } from 'src/api/generated/api';
 import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
 import { SquarePen } from 'lucide-react';
@@ -9,6 +8,8 @@ import { Chip, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } fro
 import { useTranslate } from 'src/locales';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
+import { TChip } from 'src/components/translated-chip';
+import { FeatureStatusChipMapper } from 'src/constants/chips';
 
 // ---------------------------------------------------------------------- //
 
@@ -28,12 +29,6 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
   const { t } = useTranslate('common');
 
   const { user: admin } = useAuthContext();
-
-  const displayTypeMapper: Record<FeatureDisplayType, any> = {
-    DISABLE: <Chip label={t(`feature-display-types.DISABLE`)} color="error" />,
-    HIDDEN: <Chip label={t(`feature-display-types.HIDDEN`)} color="default" />,
-    SHOW: <Chip label={t(`feature-display-types.SHOW`)} color="success" />,
-  };
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1}>
@@ -61,7 +56,9 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
         </Typography>
       </TableCell>
       {/* وضعیت پیشفرض */}
-      <TableCell align="center">{displayTypeMapper[row.displayType]}</TableCell>
+      <TableCell align="center">
+        <TChip {...FeatureStatusChipMapper[row.displayType]} />
+      </TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="center">
         {row.badge && (

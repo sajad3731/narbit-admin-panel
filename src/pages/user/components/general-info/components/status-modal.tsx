@@ -1,31 +1,32 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
+import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
-  Chip,
-  Stack,
-  Dialog,
   Button,
-  DialogTitle,
+  Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
+  DialogTitle,
   MenuItem,
+  Stack,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
 import { UserActivationStatusType } from 'src/api/generated/api';
 import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
+import { TChip } from 'src/components/translated-chip';
+import { UserActivationStatusChipMapper } from 'src/constants/chips';
 import { getStatusFormSchema, statusDefaultValues } from './schema';
 
 interface StatusModalProps extends DialogProps {
@@ -61,12 +62,6 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
     updateUserStatus(cleanEmptyParams(values) as MappedUserStatusInput);
   };
 
-  const userStatusMapper: Record<UserActivationStatusType, React.JSX.Element> = {
-    ACTIVE: <Chip label={t('user-status.ACTIVE')} variant="soft" color="success" />,
-    BLOCKED: <Chip label={t('user-status.BLOCKED')} variant="soft" color="error" />,
-    INACTIVE: <Chip label={t('user-status.INACTIVE')} variant="soft" color="warning" />,
-  };
-
   return (
     <Dialog
       {...props}
@@ -78,7 +73,8 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
           <DialogContentText component="div" variant="caption" sx={{ mb: 2 }}>
-            {t('user-current-status')}: {userStatus ? userStatusMapper[userStatus] : ''}
+            {t('user-current-status')}:{' '}
+            {userStatus ? <TChip {...UserActivationStatusChipMapper[userStatus]} /> : ''}
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
             <Field.Select
