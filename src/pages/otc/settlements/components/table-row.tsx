@@ -4,21 +4,20 @@ import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-t
 
 import { ChevronLeft, LoaderCircle } from 'lucide-react';
 
-import { Box, TableRow, TableCell, Typography, IconButton } from '@mui/material';
+import { Box, IconButton, TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
 import { TradeStatusChipMapper } from 'src/constants/chips';
 import { otcMismatchTextColor } from 'src/domains/otc/utils';
 
-import { TChip } from 'src/components/translated-chip';
 import { CopyableText } from 'src/components/copyable-text';
+import { TChip } from 'src/components/translated-chip';
 
 import {
-  SideChip,
   fmtAmount,
-  UuidShort,
   marketLabel,
+  SideChip,
   StrategyChip,
 } from '../../../user/components/trades/components/detail/detail-shared';
 
@@ -87,17 +86,13 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
       <TableCell>{rowNumber}</TableCell>
 
       {/* otc-trade-uuid */}
-      <TableCell onClick={(e) => e.stopPropagation()}>
-        <CopyableText text={row.id}>
-          <UuidShort uuid={row.id} />
-        </CopyableText>
+      <TableCell>
+        <CopyableText text={row.id} tooltip />
       </TableCell>
 
       {/* user-uuid */}
-      <TableCell onClick={(e) => e.stopPropagation()}>
-        <CopyableText text={row.userUuid}>
-          <UuidShort uuid={row.userUuid} />
-        </CopyableText>
+      <TableCell>
+        <CopyableText text={row.userUuid} tooltip />
       </TableCell>
 
       {/* market */}
