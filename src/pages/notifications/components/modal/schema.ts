@@ -11,17 +11,27 @@ import { getSchemaUtils } from 'src/components/hook-form';
 export const getNotificationConfigFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
-  return z.object({
-    type: schemaUtils.enum(NotificationType),
-    title: z.string().optional().nullable(),
-    category: z.string().optional().nullable(),
-    message: z.string().optional().nullable(),
-    smsId: z.string().optional().nullable(),
-    emailId: z.string().optional().nullable(),
-    webPushId: z.string().optional().nullable(),
-    appPushId: z.string().optional().nullable(),
-    shouldPersist: z.boolean().optional(),
-  });
+  return z
+    .object({
+      type: schemaUtils.enum(NotificationType),
+      title: z.string().optional().nullable(),
+      category: z.string().optional().nullable(),
+      message: z.string().optional().nullable(),
+      smsId: z.string().optional().nullable(),
+      emailId: z.string().optional().nullable(),
+      webPushId: z.string().optional().nullable(),
+      appPushId: z.string().optional().nullable(),
+      shouldPersist: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (values.shouldPersist && !values.message) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['message'],
+          message: t('field-required'),
+        });
+      }
+    });
 };
 
 export type NotificationConfigFormValues = z.infer<

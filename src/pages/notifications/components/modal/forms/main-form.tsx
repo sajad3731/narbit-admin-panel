@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Chip, Stack, Tooltip, MenuItem, Typography } from '@mui/material';
 
@@ -18,7 +18,9 @@ type MainNotificationFormProps = {
 
 export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
-  const { getValues, setValue } = useFormContext<NotificationConfigFormValues>();
+  const { control, getValues, setValue } = useFormContext<NotificationConfigFormValues>();
+
+  const messageIsRequired = useWatch({ control, name: 'shouldPersist' });
 
   // Append the chosen placeholder to the message so admins don't have to type
   // `{name}` by hand and can't misspell a key the dispatcher won't resolve.
@@ -60,7 +62,6 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
       </Field.Select>
       <Field.Text name="title" label={t('description')} sx={{ mb: 1 }} disabled />
 
-      <Field.Text name="message" label={t('notification-message')} multiline rows={3} />
       {variables.length ? (
         <Stack direction="column" gap={0.5}>
           <Typography variant="caption" color="text.secondary">
@@ -93,6 +94,13 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
       >
         <Field.Switch name="shouldPersist" label={t('display-in-panel')} />
       </Stack>
+      <Field.Text
+        name="message"
+        label={t('notification-message')}
+        multiline
+        rows={3}
+        required={messageIsRequired}
+      />
     </Stack>
   );
 };
