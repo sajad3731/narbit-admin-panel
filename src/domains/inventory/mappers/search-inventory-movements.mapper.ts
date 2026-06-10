@@ -1,12 +1,14 @@
 import type {
   CurrencyMeta,
+  CurrencyType,
   OTCProviderInventoryMovementOutputDTOV1,
   SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
 } from 'src/api/generated/api';
 
 import { tablePageCorrection } from 'src/utils/table';
 
-import { type InventoryMovementType } from '../types';
+import { formatByCurrenciesMeta, rialToToman } from 'src/utils/number';
+import type { InventoryMovementType } from './inventory-dashboard.mapper';
 
 export interface MappedSearchInventoryMovementsInput {
   page?: number;
@@ -32,23 +34,10 @@ export const mapSearchInventoryMovementsInput = (
   date_to: input.to ?? null,
 });
 
-const MOVEMENT_VALUES = new Set<InventoryMovementType>([
-  'TRADE_FILL',
-  'REBALANCE_TOPUP',
-  'REBALANCE_WITHDRAWAL',
-  'INITIAL_SEED',
-  'CORRECTION',
-]);
-
-const coerceMovementType = (value: string): InventoryMovementType =>
-  MOVEMENT_VALUES.has(value as InventoryMovementType)
-    ? (value as InventoryMovementType)
-    : 'CORRECTION';
-
 export interface MappedInventoryMovement {
   id: string;
   providerName: string;
-  currencyType: string;
+  currencyType: CurrencyType;
   signedAmount: string;
   movementType: InventoryMovementType;
   unitPrice: string | null;
@@ -58,6 +47,7 @@ export interface MappedInventoryMovement {
   notes: string | null;
   createdAt: string;
   currencyMeta: CurrencyMeta | null;
+  isRial: boolean;
 }
 
 export const mapInventoryMovement = (
@@ -65,14 +55,15 @@ export const mapInventoryMovement = (
 ): MappedInventoryMovement => ({
   id: row.otc_provider_inventory_movement_uuid,
   providerName: row.provider_name,
-  currencyType: row.currency_type,
-  signedAmount: row.signed_amount,
-  movementType: coerceMovementType(row.movement_type),
-  unitPrice: row.unit_price,
+  currencyType: row.currency_type as CurrencyType,
+  signedAmount: formatByCurrenciesMeta(row.signed_amount, row.currency_meta),
+  movementType: row.movement_type as InventoryMovementType,
+  unitPrice: rialToToman(row.unit_price),
   referenceType: row.reference_type,
   referenceUuid: row.reference_uuid,
   createdByAdmin: row.created_by_admin,
   notes: row.notes,
   createdAt: row.created_at,
   currencyMeta: row.currency_meta,
+  isRial: row.currency_type === 'IRR',
 });

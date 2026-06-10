@@ -1,15 +1,15 @@
 import type { FC } from 'react';
 
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, Button, MenuItem } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { INVENTORY_MOVEMENT_TYPES } from 'src/domains/inventory/types';
 
 import { Field } from 'src/components/hook-form';
 
 import { type MovementsFiltersValues, buildDefaultMovementsFilters } from '../schema';
+import { INVENTORY_MOVEMENT } from 'src/constants/selects';
 
 interface MovementsSearchFormProps {
   providerOptions: string[];
@@ -21,7 +21,9 @@ export const MovementsSearchForm: FC<MovementsSearchFormProps> = ({
   currencyOptions,
 }) => {
   const { t } = useTranslate('common');
-  const { reset } = useFormContext<MovementsFiltersValues>();
+  const { control, reset } = useFormContext<MovementsFiltersValues>();
+
+  const movementTypeValue = useWatch({ control, name: 'movementType' });
 
   return (
     <Grid container spacing={2} p={2} alignItems="start">
@@ -44,11 +46,16 @@ export const MovementsSearchForm: FC<MovementsSearchFormProps> = ({
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="movementType" label={t('inventory.movement-type')}>
-          <MenuItem value="">{t('all')}</MenuItem>
-          {INVENTORY_MOVEMENT_TYPES.map((type) => (
-            <MenuItem key={type} value={type}>
-              {t(`inventory.movement-types.${type}`)}
+        <Field.Select name="movementType" label={t('inventory.movement-type')} clearable>
+          <MenuItem value="status" sx={{ display: 'none' }} />
+          {INVENTORY_MOVEMENT.map(({ label, value }, index) => (
+            <MenuItem
+              disabled={movementTypeValue === value}
+              tabIndex={index}
+              key={`status id select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
             </MenuItem>
           ))}
         </Field.Select>

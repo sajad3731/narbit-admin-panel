@@ -27,7 +27,7 @@ import { paths } from 'src/routes/paths';
 
 import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/types/inventory-movement.types';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
 

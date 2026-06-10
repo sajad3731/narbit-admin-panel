@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, MouseEventHandler } from 'react';
 import type { CopyableTextProps } from './types';
 
 import { useTranslate } from 'src/locales';
@@ -13,10 +13,13 @@ export const CopyableText: FC<CopyableTextProps> = ({
   copyableText,
   tooltip = true,
   children,
+  typographyProps,
 }) => {
   const { t: m } = useTranslate('messages');
 
-  const handleCopy = async () => {
+  const handleCopy: MouseEventHandler<HTMLDivElement> = async (event) => {
+    event.stopPropagation();
+    event.preventDefault();
     const finalText = copyableText ?? text;
     if (!finalText) return;
     try {
@@ -41,11 +44,11 @@ export const CopyableText: FC<CopyableTextProps> = ({
     );
   }
 
-  if (!text) return <Typography>-</Typography>;
+  if (!text) return <Typography {...typographyProps}>-</Typography>;
 
   const renderCopyableText = () => (
     <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
-      <Typography variant="body2" noWrap maxWidth={tooltip ? 60 : undefined}>
+      <Typography variant="body2" noWrap maxWidth={tooltip ? 60 : undefined} {...typographyProps}>
         {text}
       </Typography>
     </Box>

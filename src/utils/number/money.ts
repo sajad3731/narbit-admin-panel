@@ -1,7 +1,8 @@
 import type { MoneyLike } from './types';
 
-import type { CurrencyType } from 'generated-api';
+import type { CurrencyMeta, CurrencyType } from 'generated-api';
 import { CONFIG } from 'src/global-config';
+import type { NormalizeInput } from './format';
 import { normalizeAndTrimDecimal } from './format';
 import { toTruncatedIntStringOrNull } from './raw-decimal';
 
@@ -103,6 +104,21 @@ export const formatByCurrenciesObject = (
 
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 };
+
+export function formatByCurrenciesMeta<T extends NormalizeInput>(
+  value: T,
+  metaData?: CurrencyMeta | null
+) {
+  if (!value) return value;
+
+  if (metaData?.code === 'IRR') {
+    return rialToToman(value);
+  }
+
+  const precision = metaData?.precision ?? null;
+
+  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
+}
 
 export const formatWithPrecision = (
   value?: string | null,

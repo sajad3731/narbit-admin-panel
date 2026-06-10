@@ -10,8 +10,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { LoadingButton } from '@mui/lab';
-import { Stack, Table, Paper, TableBody, Typography } from '@mui/material';
+import { Stack, Table, Paper, TableBody, Typography, Button } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
@@ -35,7 +34,7 @@ import { hasOtcRead } from 'src/auth/roles';
 import { useRoles } from 'src/auth/context/use-roles';
 
 import { MovementsTableRow } from './components/table-row';
-import { MovementDrawer } from './components/movement-drawer';
+import { MovementDetailsModal } from './components/movement-details-modal';
 import { MovementsSearchForm } from './components/search-form';
 import {
   movementsFiltersSchema,
@@ -74,7 +73,7 @@ const InventoryMovementsPage: FC = () => {
   const [csvDownloading, setCsvDownloading] = useState(false);
 
   const methods = useForm<MovementsFiltersValues>({
-    resolver: zodResolver(movementsFiltersSchema as any),
+    resolver: zodResolver(movementsFiltersSchema(t)),
     defaultValues: buildInitialFromSearchParams(searchParams),
     mode: 'onBlur',
   });
@@ -86,7 +85,7 @@ const InventoryMovementsPage: FC = () => {
   const fromDate = useWatch({ control: methods.control, name: 'from' });
   const toDate = useWatch({ control: methods.control, name: 'to' });
 
-  const debouncedReference = useDebounce(referenceUuid, 500);
+  const debouncedReference = useDebounce(referenceUuid as string, 500);
 
   useEffect(() => {
     const next = new URLSearchParams();
@@ -116,8 +115,8 @@ const InventoryMovementsPage: FC = () => {
         currencyType: currencyType || null,
         movementType: movementType || null,
         referenceUuid: debouncedReference || null,
-        from: toIso(fromDate),
-        to: toIso(toDate),
+        from: toIso(fromDate as string),
+        to: toIso(toDate as string),
       }),
     [
       table.page,
@@ -169,8 +168,8 @@ const InventoryMovementsPage: FC = () => {
         provider_name: providerName || undefined,
         currency_type: currencyType || undefined,
         movement_type: movementType || undefined,
-        date_from: toIso(fromDate) ?? undefined,
-        date_to: toIso(toDate) ?? undefined,
+        date_from: toIso(fromDate as string) ?? undefined,
+        date_to: toIso(toDate as string) ?? undefined,
       });
       const res = await _axios.get('/admin/otc/provider-inventory-movements.csv', {
         params: csvParams,
@@ -200,14 +199,14 @@ const InventoryMovementsPage: FC = () => {
     <Paper>
       <Stack direction="row" alignItems="center" justifyContent="space-between" px={2} pt={2}>
         <Typography variant="h5">{t('inventory.movements-title')}</Typography>
-        <LoadingButton
+        <Button
           variant="contained"
           startIcon={<Download size={16} />}
           loading={csvDownloading}
           onClick={handleExport}
         >
           {t('inventory.export-csv')}
-        </LoadingButton>
+        </Button>
       </Stack>
 
       <Form methods={methods}>
@@ -241,7 +240,11 @@ const InventoryMovementsPage: FC = () => {
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
 
-      <MovementDrawer movement={selected} onClose={() => setSelected(null)} />
+      <MovementDetailsModal
+        open={!!selected}
+        movement={selected}
+        onClose={() => setSelected(null)}
+      />
     </Paper>
   );
 };

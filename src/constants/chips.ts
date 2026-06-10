@@ -10,6 +10,7 @@ import type {
   OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
+import type { InventoryMovementType, InventoryState } from 'src/types/inventory-movement.types';
 
 export const TradeStatusChipMapper: Record<
   OTCTradeStatusType,
@@ -117,4 +118,28 @@ export const FeatureStatusChipMapper: Record<
   DISABLE: { label: 'feature-display-types.DISABLE', color: 'error' },
   HIDDEN: { label: 'feature-display-types.HIDDEN', color: 'default' },
   SHOW: { label: 'feature-display-types.SHOW', color: 'success' },
+};
+
+export const MovementTypeChipMapper: Record<
+  InventoryMovementType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'info' },
+  REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'success' },
+  REBALANCE_WITHDRAWAL: {
+    label: 'inventory.movement-types.REBALANCE_WITHDRAWAL',
+    color: 'warning',
+  },
+  INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'secondary' },
+  CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'default' },
+};
+
+export const InventoryStateChipMapper: Record<
+  InventoryState,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  OK: { label: 'inventory.states.OK', color: 'default' },
+  WARN: { label: 'inventory.states.WARN', color: 'warning' },
+  ALERT: { label: 'inventory.states.ALERT', color: 'error' },
+  NEGATIVE: { label: 'inventory.states.NEGATIVE', color: 'error' },
 };

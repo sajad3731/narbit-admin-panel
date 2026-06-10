@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/types/inventory-movement.types';
 
 import { type TranslateFn } from 'src/types/schema.types';
 

@@ -11,7 +11,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useMemo, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { LoadingButton } from '@mui/lab';
 import {
   Stack,
   Table,
@@ -20,6 +19,7 @@ import {
   TableBody,
   Typography,
   FormControlLabel,
+  Button,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
@@ -229,14 +229,14 @@ const OtcSettlementsPage: FC = () => {
       </Form>
 
       <Stack direction="row" alignItems="center" gap={2} px={2} py={1} flexWrap="wrap">
-        <LoadingButton
+        <Button
           variant="contained"
           loading={settlementsLoading}
           disabled={rows.length === 0}
           onClick={() => setSettlementsLoadEnabled(true)}
         >
           {t('otc-load-settlements')}
-        </LoadingButton>
+        </Button>
         <FormControlLabel
           control={
             <Switch

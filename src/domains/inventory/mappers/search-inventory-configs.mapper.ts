@@ -6,7 +6,7 @@ import type {
 
 import { tablePageCorrection } from 'src/utils/table';
 
-import { type InventoryEnforcementMode } from '../types';
+import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedSearchInventoryConfigsInput {
   page?: number;

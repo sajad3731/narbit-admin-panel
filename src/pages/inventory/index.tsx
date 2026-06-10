@@ -24,12 +24,7 @@ import { toJalali } from 'src/utils/date';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
 import { useInventoryDashboard } from 'src/domains/inventory/hooks/useInventoryDashboard';
-import {
-  inventoryDeltaColor,
-  formatInventoryPercent,
-  formatInventoryBalance,
-  compareInventoryRowsByState,
-} from 'src/domains/inventory/utils';
+import { inventoryDeltaColor } from 'src/domains/inventory/utils';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { ShowWithLogo } from 'src/components/show-with-logo';
@@ -39,10 +34,28 @@ import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
 import { TopupModal } from './components/modals/topup-modal';
-import { InventoryStateLabel } from './components/state-label';
 import { DashboardRowActions } from './components/dashboard-actions';
 import { CorrectionModal } from './components/modals/correction-modal';
 import { WithdrawalModal } from './components/modals/withdrawal-modal';
+import { formatByCurrenciesMeta } from 'src/utils/number';
+import { fPercent } from 'src/utils/format-number';
+import type { InventoryState } from 'src/types/inventory-movement.types';
+import { INVENTORY_STATE_PRIORITY } from 'src/types/inventory-movement.types';
+import { TChip } from 'src/components/translated-chip';
+import { InventoryStateChipMapper } from 'src/constants/chips';
+
+export const compareInventoryRowsByState = <
+  T extends { state: InventoryState; deviationPercent: string | null },
+>(
+  a: T,
+  b: T
+): number => {
+  const stateDiff = INVENTORY_STATE_PRIORITY[a.state] - INVENTORY_STATE_PRIORITY[b.state];
+  if (stateDiff !== 0) return stateDiff;
+  const aDev = a.deviationPercent ? Number(a.deviationPercent) : -Infinity;
+  const bDev = b.deviationPercent ? Number(b.deviationPercent) : -Infinity;
+  return bDev - aDev;
+};
 
 interface ActionTarget {
   providerName: string;
@@ -155,17 +168,21 @@ const InventoryDashboardPage: FC = () => {
                           />
                         </TableCell>
                         <TableCell>
-                          {formatInventoryBalance(row.currentBalance, row.currencyMeta)}
+                          {formatByCurrenciesMeta(row.currentBalance, row.currencyMeta)}
                         </TableCell>
                         <TableCell>
-                          {formatInventoryBalance(row.desiredBalance, row.currencyMeta)}
+                          {formatByCurrenciesMeta(row.desiredBalance, row.currencyMeta)}
                         </TableCell>
                         <TableCell sx={{ color: inventoryDeltaColor(row.delta) }}>
-                          {formatInventoryBalance(row.delta, row.currencyMeta)}
+                          {formatByCurrenciesMeta(row.delta, row.currencyMeta)}
                         </TableCell>
-                        <TableCell>{formatInventoryPercent(row.deviationPercent)}</TableCell>
                         <TableCell>
-                          <InventoryStateLabel state={row.state} />
+                          {fPercent(row.deviationPercent, {
+                            maximumFractionDigits: 2,
+                          })}
+                        </TableCell>
+                        <TableCell>
+                          <TChip {...InventoryStateChipMapper[row.state]} />
                         </TableCell>
                         <TableCell align="center">
                           <DashboardRowActions

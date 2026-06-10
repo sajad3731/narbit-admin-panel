@@ -8,7 +8,7 @@ import {
   type InventoryState,
   type InventoryMovementType,
   type InventoryEnforcementMode,
-} from '../types';
+} from '../../../types/inventory-movement.types';
 
 export interface MappedInventoryDashboardRow {
   configId: string;

@@ -11,6 +11,7 @@ import {
   OTCTradeStatusType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
+import { InventoryMovementType } from 'src/types/inventory-movement.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -79,3 +80,5 @@ export const DEPOSIT_TYPE = enumToOptions(DepositType, 'deposit-types');
 export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
 
 export const MARKET_CONFIGS_STATUS = enumToOptions(OTCMarketStatusType, 'market-status');
+
+export const INVENTORY_MOVEMENT = enumToOptions(InventoryMovementType, 'inventory.movement-types');

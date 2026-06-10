@@ -1,17 +1,19 @@
 import type { FC } from 'react';
 import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
 
-import { Box, Tooltip, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Tooltip, TableRow, TableCell } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
-import { inventoryDeltaColor, formatInventoryBalance } from 'src/domains/inventory/utils';
+import { inventoryDeltaColor } from 'src/domains/inventory/utils';
 
 import { CopyableText } from 'src/components/copyable-text';
 import { ShowWithLogo } from 'src/components/show-with-logo';
 
-import { MovementTypeLabel } from '../../components/movement-type-label';
+import { ShowCurrency } from 'src/components/show-currency';
+import { TChip } from 'src/components/translated-chip';
+import { MovementTypeChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -23,13 +25,19 @@ type MovementsTableRowProps = {
 export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction }) => {
   const { t } = useTranslate('common');
 
+  const isRial = row.currencyMeta?.code === 'IRR';
+
   return (
     <TableRow hover sx={{ cursor: 'pointer' }} onClick={onRowAction}>
       {/* timestamp */}
       <TableCell dir="ltr">
-        <Tooltip title={toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')} placement="top">
-          <Box component="span">{toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')}</Box>
-        </Tooltip>
+        <CopyableText
+          text={toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')}
+          tooltip
+          typographyProps={{
+            maxWidth: 110,
+          }}
+        />
       </TableCell>
 
       {/* provider */}
@@ -39,47 +47,50 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
       <TableCell>
         <ShowWithLogo
           url={row.currencyMeta?.logo_url}
-          name={row.currencyMeta?.persian_name}
+          name={!isRial ? row.currencyMeta?.persian_name : t('toman')}
           code={row.currencyType}
         />
       </TableCell>
 
       {/* movement-type */}
       <TableCell>
-        <MovementTypeLabel movementType={row.movementType} />
+        <TChip {...MovementTypeChipMapper[row.movementType]} />
       </TableCell>
 
       {/* signed-amount */}
       <TableCell align="right" sx={{ color: inventoryDeltaColor(row.signedAmount) }}>
-        {formatInventoryBalance(row.signedAmount, row.currencyMeta)}
+        <ShowCurrency
+          value={row.signedAmount}
+          currencyType=" "
+          stackProps={{
+            justifyContent: 'end',
+          }}
+        />
       </TableCell>
 
       {/* unit-price */}
-      <TableCell>{row.unitPrice ?? '—'}</TableCell>
+      <TableCell align="right">
+        <ShowCurrency
+          value={row.unitPrice}
+          currencyType=" "
+          stackProps={{
+            justifyContent: 'end',
+          }}
+        />
+      </TableCell>
 
       {/* reference */}
-      <TableCell onClick={(e) => e.stopPropagation()}>
-        {row.referenceUuid ? (
-          <CopyableText copyableText={row.referenceUuid}>
-            <Tooltip title={row.referenceUuid} placement="top">
-              <Typography variant="caption">
-                {row.referenceType ?? ''} · {row.referenceUuid.slice(0, 8)}…
-              </Typography>
-            </Tooltip>
-          </CopyableText>
-        ) : (
-          '—'
-        )}
+      <TableCell align="center">
+        <CopyableText text={row.referenceUuid} copyableText={row.referenceUuid} />
       </TableCell>
 
       {/* created-by */}
-      <TableCell>
-        {row.createdByAdmin ??
-          (row.movementType === 'TRADE_FILL' ? t('inventory.system') : '—')}
+      <TableCell align="center">
+        {row.createdByAdmin ?? (row.movementType === 'TRADE_FILL' ? t('inventory.system') : '—')}
       </TableCell>
 
       {/* notes */}
-      <TableCell>
+      <TableCell align="center">
         {row.notes ? (
           <Tooltip title={row.notes} placement="top">
             <Box
@@ -97,7 +108,7 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
             </Box>
           </Tooltip>
         ) : (
-          '—'
+          '-'
         )}
       </TableCell>
     </TableRow>

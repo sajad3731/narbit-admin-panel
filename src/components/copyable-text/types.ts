@@ -1,3 +1,4 @@
+import type { TypographyProps } from '@mui/material';
 import type { ReactNode } from 'react';
 
 export interface CopyableTextProps {
@@ -9,4 +10,5 @@ export interface CopyableTextProps {
    * provided, clicking still copies `copyableText ?? text` to the clipboard.
    */
   children?: ReactNode;
+  typographyProps?: TypographyProps;
 }

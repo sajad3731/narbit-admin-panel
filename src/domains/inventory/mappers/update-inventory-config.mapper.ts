@@ -3,7 +3,7 @@ import type {
   UpdateOTCProviderInventoryConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
-import { type InventoryEnforcementMode } from '../types';
+import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedCreateInventoryConfigInput {
   providerName: string;

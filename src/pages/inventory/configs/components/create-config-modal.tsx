@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/domains/inventory/types';
+import { INVENTORY_ENFORCEMENT_MODES } from 'src/types/inventory-movement.types';
 import { useCreateInventoryConfig } from 'src/domains/inventory/hooks/useCreateInventoryConfig';
 
 import { Form, Field } from 'src/components/hook-form';
