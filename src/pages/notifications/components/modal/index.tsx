@@ -125,6 +125,13 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   // ========================= SUBMIT ========================= //
   const handleSubmit = async () => {
     if (!notificationConfig?.id || submitLoading) return;
+
+    // Validate the main form before doing anything. trigger() runs the zod
+    // schema and surfaces inline errors (e.g. a missing required message when
+    // "display in panel" is on); bail out so we never submit an invalid config.
+    const isMainConfigValid = await notifConfigForm.trigger();
+    if (!isMainConfigValid) return;
+
     const notifConfigFormValues = notifConfigForm.getValues();
 
     // Nothing changed — just dismiss the dialog without hitting the API.
