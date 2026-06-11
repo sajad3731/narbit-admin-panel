@@ -4,7 +4,7 @@ import z from 'zod';
 
 import { FeatureDisplayType } from 'src/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from 'src/components/hook-form';
 
 export const formSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -18,7 +18,7 @@ export const formSchema = (t: TranslateFn) => {
       .optional()
       .nullable()
       .or(z.string().optional().nullable()),
-    badge: schemaUtils.string().optional().nullable(),
+    badge: optionalField(schemaUtils.string()),
   });
 };
 
