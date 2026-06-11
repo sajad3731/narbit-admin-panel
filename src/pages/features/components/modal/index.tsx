@@ -103,7 +103,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
           <Stack direction="column" rowGap={2}>
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
-            <Field.Select name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
+            <Field.Select clearable name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
               <MenuItem value="parent" sx={{ display: 'none' }} />
               {PARENT_LIST.map(({ label, value }, index) => (
                 <MenuItem
