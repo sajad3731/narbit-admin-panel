@@ -15,6 +15,7 @@ export const useSearchFeatures = (
   useSearchFeaturesApiV1AdminFeaturesGet(params ? mapSearchFeaturesInput(params) : undefined, {
     query: {
       ...options?.query,
+      queryKey: ['features', params],
       select: ({ items, ...data }) => ({
         ...data,
         rows: items?.map(mapSearchFeatures) ?? [],

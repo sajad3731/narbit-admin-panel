@@ -209,6 +209,7 @@
   "features": "فیچرها",
   "user-flag-template": "قالب فلگ کاربران",
   "create-new-feature": "ایجاد فیچر جدید",
+  "edit-feature": "ویرایش فیچر",
   "kinds": "انواع",
   "banners": "بنرها",
   "all": "همه",
@@ -306,6 +307,8 @@
   "website-address": "آدرس وبسایت",
   "is-automated": "به شکل خودکار",
   "close": "بستن",
+  "badge-label": "برچسب نشان",
+  "badge-variant": "نوع نشان",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -477,10 +480,9 @@
     "SCHEDULER_JOB_FAILED": "اجرای کار زمان‌بندی‌شده ناموفق بود"
   },
   "feature-display-types": {
-    "SHOW": "نمایش",
+    "VISIBLE": "نمایش",
     "HIDDEN": "پنهان",
-    "DISABLE": "غیرفعال",
-    "COMING_SOON": "به زودی"
+    "DISABLED": "غیرفعال"
   },
   "feature-badges": {
     "NEW": "جدید",
@@ -864,5 +866,14 @@
     "ACCOUNT_TO_ACCOUNT": "واریز حساب به حساب خودکار",
     "CARD_TO_CARD": "واریز کارت به کارت",
     "MANUAL": "واریز حساب به حساب دستی"
+  },
+  "feature-badge-variants": {
+    "DEFAULT": "پیش‌فرض",
+    "PRIMARY": "اولیه",
+    "SECONDARY": "ثانویه",
+    "SUCCESS": "موفقیت",
+    "WARNING": "هشدار",
+    "DANGER": "خطر",
+    "INFO": "اطلاعات"
   }
 }

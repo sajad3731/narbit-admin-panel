@@ -2,6 +2,7 @@ import type { KYCLevelType } from 'src/api/generated/api';
 import {
   CategoryType,
   DepositType,
+  FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
@@ -96,6 +97,11 @@ export const ENFORCEMENT_MODE = enumToOptions(
 export const TRADE_SIDE = enumToOptions(TradeSideType, 'trade-sides');
 
 export const TRADE_STRATEGY = enumToOptions(StrategyType, 'strategy-type');
+
+export const FEATURE_BADGES_VARIANTS = enumToOptions(
+  FeatureBadgeVariantType,
+  'feature-badge-variants'
+);
 
 export const CONTENT_PUBLISHED_STATUS: {
   value: 'true' | 'false';

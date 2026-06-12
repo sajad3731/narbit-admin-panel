@@ -15,7 +15,7 @@ import {
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
 import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
@@ -30,7 +30,7 @@ interface CreateFeatureModalProps extends DialogProps {
   featureId?: string | null;
 }
 
-export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...props }) => {
+export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...dialogProps }) => {
   const { t } = useTranslate('common');
 
   // =============================== FORM =============================== //
@@ -40,11 +40,11 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
   });
 
   const displayTypeValue = useWatch({ control: methods.control, name: 'displayType' });
+  const badgeVariantValue = useWatch({ control: methods.control, name: 'badge_variant' });
 
   const handleCloseDialog = () => {
-    if (!props.onClose) return;
-    props.onClose({}, 'escapeKeyDown');
-    methods.reset(defaultValues);
+    if (!dialogProps.onClose) return;
+    dialogProps.onClose({}, 'escapeKeyDown');
   };
 
   // =============================== APIs =============================== //
@@ -56,13 +56,13 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
     },
     {
       query: {
-        enabled: props.open,
+        enabled: dialogProps.open,
       },
     }
   );
   const { data: featureData, isFetching: featureLoading } = useFeature(featureId, {
     query: {
-      enabled: Boolean(props.open && featureId),
+      enabled: Boolean(dialogProps.open && featureId),
     },
   });
   const { mutate: createFeature, isPending: createFeatureLoading } =
@@ -70,14 +70,31 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
   const { mutate: updateFeature, isPending: updateFeatureLoading } =
     useUpdateFeature(handleCloseDialog);
 
-  // =============================== FILL OLD DATE (UPDATE MODE) =============================== //
-  const formIdentifier = useWatch({ control: methods.control, name: 'identifier' });
-
+  // =============================== SYNC FORM WITH DIALOG STATE =============================== //
   useEffect(() => {
-    if (!featureData || formIdentifier === featureData.identifier) return;
-    methods.reset(featureData);
+    if (!dialogProps.open) return;
+
+    // Create mode → defaults right away.
+    if (!featureId) {
+      methods.reset(defaultValues);
+      return;
+    }
+
+    // Edit mode → wait for the feature AND the parent options, so the parentId
+    // select already has a matching <MenuItem> when its value is set (otherwise
+    // MUI warns about an out-of-range value while the options are still loading).
+    if (!featureData || !featuresSearchData) return;
+
+    methods.reset({
+      name: featureData.name,
+      identifier: featureData.identifier,
+      displayType: featureData.displayType,
+      parentId: featureData.parentId ?? '',
+      badge_label: featureData.badge_label ?? '',
+      badge_variant: featureData.badge_variant ?? ('' as any),
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [featureData, formIdentifier]);
+  }, [dialogProps.open, featureId, featureData, featuresSearchData]);
 
   // =============================== PARENT_LIST =============================== //
   const PARENT_LIST = useMemo(
@@ -96,14 +113,19 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
 
   // =============================== RENDER =============================== //
   return (
-    <Dialog {...props}>
-      <DialogTitle>{t('create-new-feature')}</DialogTitle>
+    <Dialog {...dialogProps}>
+      <DialogTitle>{t(featureId ? 'edit-feature' : 'create-new-feature')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
           <Stack direction="column" rowGap={2}>
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
-            <Field.Select clearable name="parentId" label={t('parent')} disabled={featuresSearchLoading}>
+            <Field.Select
+              clearable
+              name="parentId"
+              label={t('parent')}
+              disabled={featuresSearchLoading}
+            >
               <MenuItem value="parent" sx={{ display: 'none' }} />
               {PARENT_LIST.map(({ label, value }, index) => (
                 <MenuItem
@@ -115,13 +137,6 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
                 </MenuItem>
               ))}
             </Field.Select>
-            {/* TODO: need API changes due to accept multi values */}
-            {/* <Field.MultiSelect
-              name="parentId"
-              label={t('parent')}
-              options={PARENT_LIST}
-              disabled={featuresSearchLoading}
-            /> */}
             <Field.Select name="displayType" label={t('statuses')} required>
               <MenuItem value="" sx={{ display: 'none' }} />
               {FEATURE_DISPLAY_TYPE.map(({ label, value }, index) => (
@@ -135,7 +150,20 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
                 </MenuItem>
               ))}
             </Field.Select>
-            <Field.Text name="badge" label={t('default-badge')} />
+            <Field.Text name="badge_label" label={t('badge-label')} />
+            <Field.Select name="badge_variant" label={t('badge-variant')} required>
+              <MenuItem value="" sx={{ display: 'none' }} />
+              {FEATURE_BADGES_VARIANTS.map(({ label, value }, index) => (
+                <MenuItem
+                  disabled={value === badgeVariantValue}
+                  tabIndex={index}
+                  key={`default status select - ${value + index}`}
+                  value={value}
+                >
+                  {t(label)}
+                </MenuItem>
+              ))}
+            </Field.Select>
           </Stack>
         </DialogContent>
         <DialogActions>

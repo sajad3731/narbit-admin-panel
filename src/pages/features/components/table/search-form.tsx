@@ -7,7 +7,7 @@ import { Button, Grid } from '@mui/material';
 
 import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
 
-import { FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
@@ -54,7 +54,15 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
       {/* -------- Badge -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3, lg: 3 }}>
-        <Field.Text name="badges" label={t('badge')} clearable />
+        <Field.MultiSelect
+          name="badge_variants"
+          label={t('badge-variant')}
+          clearable
+          options={FEATURE_BADGES_VARIANTS.map(({ label, value }) => ({
+            value,
+            label: t(label),
+          }))}
+        />
       </Grid>
 
       {/* -------- Reset Button -------- */}

@@ -1,5 +1,6 @@
 import type { ChipProps } from '@mui/material/Chip';
 import type {
+  FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
@@ -121,9 +122,9 @@ export const FeatureStatusChipMapper: Record<
   FeatureDisplayType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
-  DISABLE: { label: 'feature-display-types.DISABLE', color: 'error' },
+  DISABLED: { label: 'feature-display-types.DISABLED', color: 'error' },
   HIDDEN: { label: 'feature-display-types.HIDDEN', color: 'default' },
-  SHOW: { label: 'feature-display-types.SHOW', color: 'success' },
+  VISIBLE: { label: 'feature-display-types.VISIBLE', color: 'success' },
 };
 
 export const MovementTypeChipMapper: Record<
@@ -191,3 +192,16 @@ export const ContentFlagChip = {
   featured: { label: 'content.is-featured', color: 'warning' },
   deleted: { label: 'content.deleted', color: 'error' },
 } satisfies Record<string, Pick<ChipProps, 'color' | 'label'>>;
+
+export const FeatureBadgeVariants: Record<
+  FeatureBadgeVariantType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  DEFAULT: { label: 'feature-badge-variants.DEFAULT', color: 'default' },
+  PRIMARY: { label: 'feature-badge-variants.PRIMARY', color: 'primary' },
+  SECONDARY: { label: 'feature-badge-variants.SECONDARY', color: 'secondary' },
+  SUCCESS: { label: 'feature-badge-variants.SUCCESS', color: 'success' },
+  WARNING: { label: 'feature-badge-variants.WARNING', color: 'warning' },
+  DANGER: { label: 'feature-badge-variants.DANGER', color: 'error' },
+  INFO: { label: 'feature-badge-variants.INFO', color: 'info' },
+};

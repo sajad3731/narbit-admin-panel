@@ -263,21 +263,38 @@ export const AssessResultType = {
 } as const;
 
 /**
- * Feature display type enumeration.
+ * Feature display state — describes how the feature is rendered to the user.
  */
 export type FeatureDisplayType = typeof FeatureDisplayType[keyof typeof FeatureDisplayType];
 
 
 export const FeatureDisplayType = {
-  SHOW: 'SHOW',
+  VISIBLE: 'VISIBLE',
   HIDDEN: 'HIDDEN',
-  DISABLE: 'DISABLE',
+  DISABLED: 'DISABLED',
+} as const;
+
+/**
+ * Badge color/intent variant. Frontend maps each token to a theme color.
+ */
+export type FeatureBadgeVariantType = typeof FeatureBadgeVariantType[keyof typeof FeatureBadgeVariantType];
+
+
+export const FeatureBadgeVariantType = {
+  DEFAULT: 'DEFAULT',
+  PRIMARY: 'PRIMARY',
+  SECONDARY: 'SECONDARY',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  DANGER: 'DANGER',
+  INFO: 'INFO',
 } as const;
 
 export interface AssignFeatureFlagRestInputDTOV1 {
   user_uuid: string;
   display_type: FeatureDisplayType;
-  badge_type?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
 }
 
 export interface AssignIdentifiedDepositRestInputDTOV1 {
@@ -666,7 +683,8 @@ export interface CreateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
   parent_uuid?: string | null;
 }
 
@@ -1064,7 +1082,8 @@ export interface FeatureDTO {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
   created_at: string;
   updated_at: string;
   created_by_admin?: string | null;
@@ -1079,7 +1098,8 @@ export interface FeatureOutputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type: string | null;
+  badge_label: string | null;
+  badge_variant: FeatureBadgeVariantType | null;
   parent_uuid: string | null;
   created_at: string;
   updated_at: string;
@@ -2587,7 +2607,8 @@ export interface UpdateFeatureRestInputDTOV1 {
   name: string;
   identifier: string;
   display_type: FeatureDisplayType;
-  badge_type?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
   parent_uuid?: string | null;
 }
 
@@ -2723,7 +2744,8 @@ export interface UserFeatureFlagOutputDTOV1 {
   user_uuid: string;
   feature_uuid: string;
   display_type: FeatureDisplayType;
-  badge_type: string | null;
+  badge_label: string | null;
+  badge_variant: FeatureBadgeVariantType | null;
   created_at: string;
   updated_at: string;
 }
@@ -9253,7 +9275,7 @@ sort_order?: SortOrderType;
 name?: string | null;
 identifier?: string | null;
 display_types?: FeatureDisplayType[] | null;
-badge_types?: string[] | null;
+badge_variants?: FeatureBadgeVariantType[] | null;
 parent_uuid?: string | null;
 };
 

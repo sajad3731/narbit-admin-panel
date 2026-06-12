@@ -1,5 +1,6 @@
 import type { SortDirection } from '@mui/material';
 import type {
+  FeatureBadgeVariantType,
   FeatureDTO,
   FeatureDisplayType,
   SearchFeaturesApiV1AdminFeaturesGetParams,
@@ -25,8 +26,8 @@ export interface MappedSearchFeaturesInput {
   order?: SortDirection;
   name?: string | null;
   identifier?: string | null;
-  displayTypes?: FeatureDisplayType[];
-  badges?: string;
+  displayTypes?: FeatureDisplayType[] | null;
+  badge_variants?: FeatureBadgeVariantType[] | null;
   parentId?: string | null;
 }
 
@@ -40,7 +41,7 @@ export const mapSearchFeaturesInput = (
   name: input.name,
   identifier: input.identifier,
   display_types: input.displayTypes,
-  badge_types: input.badges ? [input.badges] : [],
+  badge_variants: input.badge_variants,
   parent_uuid: input.parentId,
 });
 
@@ -51,7 +52,8 @@ export interface MappedSearchFeatures {
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  badge?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
   createdAt: string;
   updatedAt: string;
   createdByAdmin?: string | null;
@@ -69,7 +71,8 @@ export const mapSearchFeatures = (feature: FeatureDTO): MappedSearchFeatures => 
   parentId: feature.parent_uuid,
   createdAt: feature.created_at,
   updatedAt: feature.updated_at,
-  badge: feature.badge_type,
+  badge_label: feature.badge_label,
+  badge_variant: feature.badge_variant,
   createdByAdmin: feature.created_by_admin,
   updatedByAdmin: feature.updated_by_admin,
   parent: feature.parent ? mapSearchFeatures(feature.parent) : null,

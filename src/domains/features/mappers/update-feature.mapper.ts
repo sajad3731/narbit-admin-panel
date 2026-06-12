@@ -1,12 +1,17 @@
-import type { FeatureDisplayType, UpdateFeatureRestInputDTOV1 } from 'src/api/generated/api';
+import type {
+  FeatureBadgeVariantType,
+  FeatureDisplayType,
+  UpdateFeatureRestInputDTOV1,
+} from 'src/api/generated/api';
 
 export interface MappedUpdateFeatureInput {
   id: string;
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
   parentId?: string[] | string | null;
-  badge?: string | null;
 }
 
 export const mapUpdateFeatureInput = (
@@ -16,7 +21,7 @@ export const mapUpdateFeatureInput = (
   name: input.name,
   identifier: input.identifier,
   display_type: input.displayType,
-  // TODO: need attention from backend developers
+  badge_label: input.badge_label,
+  badge_variant: input.badge_variant,
   parent_uuid: input.parentId as any,
-  badge_type: input.badge,
 });

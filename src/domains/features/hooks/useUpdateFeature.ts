@@ -35,11 +35,7 @@ export const useUpdateFeature = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/features',
-      });
-      // qu
+      queryClient.invalidateQueries({ queryKey: ['features'] });
     },
     ...options,
   });

@@ -41,7 +41,6 @@ const OtcSettlementsPage: FC = () => {
     table,
     isFetching,
     rows,
-    visibleRows,
     detailByUuid,
     total,
     settlementsLoadEnabled,

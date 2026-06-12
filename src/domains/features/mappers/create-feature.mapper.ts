@@ -1,5 +1,6 @@
 import type {
   CreateFeatureRestInputDTOV1,
+  FeatureBadgeVariantType,
   FeatureDisplayType,
   FeatureOutputDTOV1,
 } from 'src/api/generated/api';
@@ -11,7 +12,8 @@ export interface MappedCreateFeatureInput {
   identifier: string;
   displayType: FeatureDisplayType;
   parentId?: string | null;
-  badge?: string | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
 }
 
 export const mapCreateFeatureInput = (
@@ -21,7 +23,8 @@ export const mapCreateFeatureInput = (
   identifier: input.identifier,
   display_type: input.displayType,
   parent_uuid: input.parentId,
-  badge_type: input.badge,
+  badge_label: input.badge_label,
+  badge_variant: input.badge_variant,
 });
 
 // ================================================================= //
@@ -31,9 +34,11 @@ export interface MappedCreateFeature {
   name: string;
   identifier: string;
   displayType: FeatureDisplayType;
-  parentId: string | null;
+  badge_label: string | null;
+  badge_variant: FeatureBadgeVariantType | null;
   createdAt: string;
   updatedAt: string;
+  parentId: string | null;
 }
 
 export const mapCreateFeature = (featuresFlag: FeatureOutputDTOV1): MappedCreateFeature => ({
@@ -41,7 +46,9 @@ export const mapCreateFeature = (featuresFlag: FeatureOutputDTOV1): MappedCreate
   name: featuresFlag.name,
   identifier: featuresFlag.identifier,
   displayType: featuresFlag.display_type,
-  parentId: featuresFlag.parent_uuid,
+  badge_label: featuresFlag.badge_label,
+  badge_variant: featuresFlag.badge_variant,
   createdAt: featuresFlag.created_at,
   updatedAt: featuresFlag.updated_at,
+  parentId: featuresFlag.parent_uuid,
 });

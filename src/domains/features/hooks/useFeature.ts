@@ -8,6 +8,7 @@ export const useFeature = (id?: string | null, options?: OriginalQueryOptions[1]
   useGetFeatureApiV1AdminFeaturesFeatureUuidGet(id ?? '', {
     query: {
       ...options?.query,
+      queryKey: ['features', 'feature', id],
       select: (data) => mapFeature(data),
       enabled: Boolean(id),
     },

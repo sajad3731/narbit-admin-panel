@@ -36,10 +36,7 @@ export const useCreateFeature = (
       createFeatureApiV1AdminFeaturesPost(mapCreateFeatureInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(mapCreateFeature(data), variables, context);
-      queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey[0] === 'https://beta-backoffice.devnar.surf/api/v1/admin/features',
-      });
+      queryClient.invalidateQueries({ queryKey: ['features'] });
     },
     ...options,
   });
