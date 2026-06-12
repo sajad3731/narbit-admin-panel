@@ -59,7 +59,11 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
         <Field.Select name="isPublished" label={t('content.filters.status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {CONTENT_PUBLISHED_STATUS.map((option) => (
-            <MenuItem key={option.value} value={option.value} disabled={isPublished === option.value}>
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              disabled={isPublished === option.value}
+            >
               {t(option.label)}
             </MenuItem>
           ))}

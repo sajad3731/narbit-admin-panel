@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
-
 import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
@@ -56,9 +55,11 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, on
       </TableCell>
       {/* تگ پیشفرض */}
       <TableCell align="left">
-        {row.badge_label && <Typography variant="body2" dir="ltr">
-          {row.badge_label}
-        </Typography>}
+        {row.badge_label && (
+          <Typography variant="body2" dir="ltr">
+            {row.badge_label}
+          </Typography>
+        )}
       </TableCell>
 
       <TableCell align="left">

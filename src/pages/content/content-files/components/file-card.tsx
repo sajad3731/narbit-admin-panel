@@ -3,15 +3,7 @@ import type { MappedContentFile } from 'src/domains/content/content-files/mapper
 
 import { Pencil, Trash2, RotateCcw } from 'lucide-react';
 
-import {
-  Box,
-  Card,
-  Stack,
-  Tooltip,
-  IconButton,
-  Typography,
-  CardContent,
-} from '@mui/material';
+import { Box, Card, Stack, Tooltip, IconButton, Typography, CardContent } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 import { TChip } from 'src/components/translated-chip';
