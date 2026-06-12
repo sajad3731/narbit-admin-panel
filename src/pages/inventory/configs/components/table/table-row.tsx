@@ -1,7 +1,8 @@
 import type { FC } from 'react';
+import type { LabelColor } from 'src/components/label';
 import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
 
-import { Box, Stack, TableRow, TableCell, Typography } from '@mui/material';
+import { Box, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
@@ -9,6 +10,9 @@ import { useTranslate } from 'src/locales';
 
 import { Label } from 'src/components/label';
 import { ShowWithLogo } from 'src/components/show-with-logo';
+
+import { ShowCurrency } from 'src/components/show-currency';
+import { EnforcementModeChipMapper, TrackMovementsChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -27,6 +31,9 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
+  const trackChip = TrackMovementsChipMapper[String(row.trackMovements) as 'true' | 'false'];
+  const enforcementChip = EnforcementModeChipMapper[row.enforcementMode];
+
   return (
     <TableRow hover>
       {/* provider */}
@@ -42,22 +49,21 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
       </TableCell>
 
       {/* desired-balance */}
-      <TableCell>{row.desiredBalance}</TableCell>
+      <TableCell>
+        <ShowCurrency value={row.desiredBalance} currencyType={row.currencyMeta?.persian_name} />
+      </TableCell>
 
       {/* track-movements */}
       <TableCell>
-        <Label color={row.trackMovements ? 'success' : 'default'} variant="soft">
-          {row.trackMovements ? t('active') : t('not-active')}
+        <Label color={trackChip.color as LabelColor} variant="soft">
+          {t(trackChip.label as string)}
         </Label>
       </TableCell>
 
       {/* enforcement-mode */}
       <TableCell>
-        <Label
-          color={row.enforcementMode === 'BLOCK_ON_EMPTY' ? 'error' : 'default'}
-          variant="soft"
-        >
-          {t(`inventory.enforcement-modes.${row.enforcementMode}`)}
+        <Label color={enforcementChip.color as LabelColor} variant="soft">
+          {t(enforcementChip.label as string)}
         </Label>
       </TableCell>
 

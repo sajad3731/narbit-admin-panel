@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import type { CurrencyAmount, SettlementsKpi } from '../use-otc-settlements';
 
 import { Grid, Paper, Stack, Typography } from '@mui/material';
 
@@ -6,18 +7,7 @@ import { useTranslate } from 'src/locales';
 
 import { fmtAmount } from 'src/pages/user/components/trades/components/detail/detail-shared';
 
-export interface CurrencyAmount {
-  currency: string;
-  amount: number;
-}
-
-export interface SettlementsKpi {
-  tradesOnPage: number;
-  mismatchCount: number;
-  positiveMismatch: CurrencyAmount[];
-  negativeMismatch: CurrencyAmount[];
-  netProfit: CurrencyAmount[];
-}
+// ----------------------------------------------------------------------
 
 interface KpiCardProps {
   title: string;
@@ -46,12 +36,17 @@ const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
   </Paper>
 );
 
-interface KpiCardsProps {
-  kpi: SettlementsKpi;
+// ----------------------------------------------------------------------
+
+interface KpiProps {
+  /** The page KPI, or `null` until settlements are loaded (then hidden). */
+  kpi: SettlementsKpi | null;
 }
 
-export const KpiCards: FC<KpiCardsProps> = ({ kpi }) => {
+export const Kpi: FC<KpiProps> = ({ kpi }) => {
   const { t } = useTranslate('common');
+
+  if (!kpi) return null;
 
   return (
     <Grid container spacing={2} px={2} pb={1}>
@@ -89,12 +84,4 @@ export const KpiCards: FC<KpiCardsProps> = ({ kpi }) => {
       </Grid>
     </Grid>
   );
-};
-
-// ----------------------------------------------------------------------
-
-export const sumByCurrency = (entries: CurrencyAmount[]): CurrencyAmount[] => {
-  const map = new Map<string, number>();
-  entries.forEach(({ currency, amount }) => map.set(currency, (map.get(currency) ?? 0) + amount));
-  return Array.from(map.entries()).map(([currency, amount]) => ({ currency, amount }));
 };

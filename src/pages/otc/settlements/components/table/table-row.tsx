@@ -2,24 +2,24 @@ import type { FC } from 'react';
 import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
-import { ChevronLeft, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 
-import { Box, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Chip, TableCell, TableRow, Typography } from '@mui/material';
 
+import { signedAmountSxColor } from 'src/utils/amount-color';
 import { toJalali } from 'src/utils/date';
 
-import { TradeStatusChipMapper } from 'src/constants/chips';
-import { otcMismatchTextColor } from 'src/domains/otc/utils';
+import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
 
 import { CopyableText } from 'src/components/copyable-text';
 import { TChip } from 'src/components/translated-chip';
 
+import { ShowCurrency } from 'src/components/show-currency';
+import { useTranslate } from 'src/locales';
 import {
   fmtAmount,
   marketLabel,
-  SideChip,
-  StrategyChip,
-} from '../../../user/components/trades/components/detail/detail-shared';
+} from '../../../../user/components/trades/components/detail/detail-shared';
 
 // ----------------------------------------------------------------------
 
@@ -52,9 +52,9 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
   detailQuery,
   onRowAction,
 }) => {
-  const isBuy = row.transactionType === 'BUY';
-  const inputCurrency = isBuy ? row.quoteCurrency : row.baseCurrency;
-  const outputCurrency = isBuy ? row.baseCurrency : row.quoteCurrency;
+  // const isBuy = row.transactionType === 'BUY';
+  // const inputCurrency = isBuy ? row.quoteCurrency : row.baseCurrency;
+  // const outputCurrency = isBuy ? row.baseCurrency : row.quoteCurrency;
 
   const renderSettlement = (kind: 'mismatch' | 'net') => {
     if (!settlementsEnabled) return '—';
@@ -67,7 +67,7 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
         <Typography
           variant="body2"
           dir="ltr"
-          sx={{ color: otcMismatchTextColor(detail.mismatchSignedNumber) }}
+          sx={{ color: signedAmountSxColor(detail.mismatchSignedNumber) }}
         >
           {fmtAmount(detail.settlement?.mismatchAmount, detail.mismatchCurrency)}
         </Typography>
@@ -79,6 +79,8 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
       </Typography>
     );
   };
+
+  const { t } = useTranslate();
 
   return (
     <TableRow hover sx={{ cursor: 'pointer' }} onClick={onRowAction}>
@@ -107,12 +109,12 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
 
       {/* side */}
       <TableCell>
-        <SideChip side={row.transactionType} />
+        <TChip size="small" {...SideChipMapper[row.side]} />
       </TableCell>
 
       {/* strategy */}
       <TableCell>
-        <StrategyChip strategy={row.strategy} />
+        <Chip size="small" variant="outlined" label={t(`strategy-type.${row.strategy}`)} />
       </TableCell>
 
       {/* status */}
@@ -121,18 +123,21 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
       </TableCell>
 
       {/* input-amount */}
-      <TableCell align="right" dir="ltr">
-        {fmtAmount(row.inputAmount, inputCurrency)}
+      <TableCell align="right" dir="rtl">
+        <ShowCurrency value={row.inputAmount} />
+        {/* {(row.inputAmount, inputCurrency)} */}
       </TableCell>
 
       {/* expected-output */}
-      <TableCell align="right" dir="ltr">
-        {fmtAmount(row.expectedOutputAmount, outputCurrency)}
+      <TableCell align="right" dir="rtl">
+        <ShowCurrency value={row.expectedOutputAmount} />
+        {/* {fmtAmount(row.expectedOutputAmount, outputCurrency)} */}
       </TableCell>
 
       {/* actual-output */}
-      <TableCell align="right" dir="ltr">
-        {fmtAmount(row.outputAmount, outputCurrency)}
+      <TableCell align="right" dir="rtl">
+        <ShowCurrency value={row.outputAmount} />
+        {/* {fmtAmount(row.outputAmount, outputCurrency)} */}
       </TableCell>
 
       {/* mismatch */}
@@ -143,13 +148,6 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
 
       {/* date */}
       <TableCell dir="ltr">{toJalali(row.date, 'YYYY/MM/DD HH:mm')}</TableCell>
-
-      {/* action */}
-      <TableCell>
-        <IconButton size="small">
-          <ChevronLeft size={18} />
-        </IconButton>
-      </TableCell>
     </TableRow>
   );
 };

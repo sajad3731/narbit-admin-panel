@@ -4,9 +4,9 @@ import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-det
 import { Box, Stack, Divider, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
+import { signedAmountSxColor } from 'src/utils/amount-color';
 
 import { useTranslate } from 'src/locales';
-import { otcMismatchTextColor } from 'src/domains/otc/utils';
 
 import { DetailRow, fmtAmount } from './detail-shared';
 
@@ -36,7 +36,7 @@ export const SettlementSection: FC<SettlementSectionProps> = ({ trade, compact =
               <Typography
                 variant="caption"
                 dir="ltr"
-                sx={{ color: otcMismatchTextColor(mismatchSignedNumber) }}
+                sx={{ color: signedAmountSxColor(mismatchSignedNumber) }}
               >
                 {fmtAmount(settlement.mismatchAmount, mismatchCurrency)}
               </Typography>

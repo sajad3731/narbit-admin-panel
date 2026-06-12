@@ -59,7 +59,7 @@ export interface MappedSearchOtcTrades {
   paymentAmount: string | null;
   receivedCurrency?: string;
   receivedAmount: string | null;
-  transactionType: TradeSideType;
+  side: TradeSideType;
   unitPrice: string;
   status: OTCTradeStatusType;
   date: string;
@@ -136,7 +136,7 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     paymentAmount,
     receivedCurrency,
     receivedAmount,
-    transactionType: trade.side_type,
+    side: trade.side_type,
     unitPrice,
     status: trade.status_type,
     date: trade.created_at,

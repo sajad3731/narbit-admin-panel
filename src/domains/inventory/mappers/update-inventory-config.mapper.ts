@@ -3,6 +3,8 @@ import type {
   UpdateOTCProviderInventoryConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
+import { normalizeAndTrimDecimal, toRialByCurrency } from 'src/utils/number';
+
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedCreateInventoryConfigInput {
@@ -20,14 +22,16 @@ export const mapCreateInventoryConfigInput = (
 ): CreateOTCProviderInventoryConfigRestInputDTOV1 => ({
   provider_name: input.providerName,
   currency_type: input.currencyType,
-  desired_balance: input.desiredBalance,
+  // `desired_balance` follows the config currency → toman→rial only for IRR.
+  desired_balance: toRialByCurrency(input.desiredBalance, input.currencyType),
   track_movements: input.trackMovements,
   enforcement_mode: input.enforcementMode,
-  warn_deviation_percent: input.warnDeviationPercent ?? null,
-  alert_deviation_percent: input.alertDeviationPercent ?? null,
+  warn_deviation_percent: normalizeAndTrimDecimal(input.warnDeviationPercent),
+  alert_deviation_percent: normalizeAndTrimDecimal(input.alertDeviationPercent),
 });
 
 export interface MappedUpdateInventoryConfigInput {
+  currencyType: string;
   desiredBalance: number | string;
   trackMovements?: boolean | null;
   enforcementMode?: InventoryEnforcementMode | null;
@@ -38,9 +42,10 @@ export interface MappedUpdateInventoryConfigInput {
 export const mapUpdateInventoryConfigInput = (
   input: MappedUpdateInventoryConfigInput
 ): UpdateOTCProviderInventoryConfigRestInputDTOV1 => ({
-  desired_balance: input.desiredBalance,
+  // `desired_balance` follows the config currency → toman→rial only for IRR.
+  desired_balance: toRialByCurrency(input.desiredBalance, input.currencyType),
   track_movements: input.trackMovements ?? null,
   enforcement_mode: input.enforcementMode ?? null,
-  warn_deviation_percent: input.warnDeviationPercent ?? null,
-  alert_deviation_percent: input.alertDeviationPercent ?? null,
+  warn_deviation_percent: normalizeAndTrimDecimal(input.warnDeviationPercent),
+  alert_deviation_percent: normalizeAndTrimDecimal(input.alertDeviationPercent),
 });

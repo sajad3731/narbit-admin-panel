@@ -3,9 +3,11 @@ import type { MappedCoinArticle } from 'src/domains/content/articles/mappers/sea
 
 import { Trash2, Pencil, RotateCcw } from 'lucide-react';
 
-import { Chip, Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
+import { Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { TChip } from 'src/components/translated-chip';
+import { ContentFlagChip } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -43,10 +45,8 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
       </TableCell>
       <TableCell>
         <Stack direction="row" spacing={0.5}>
-          {row.isPublished && (
-            <Chip label={t('content.is-published')} color="success" size="small" />
-          )}
-          {row.isDeleted && <Chip label={t('content.deleted')} color="error" size="small" />}
+          {row.isPublished && <TChip {...ContentFlagChip.published} size="small" />}
+          {row.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
         </Stack>
       </TableCell>
       <TableCell align="center">

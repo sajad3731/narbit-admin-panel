@@ -1,23 +1,17 @@
 import type { FC } from 'react';
 
-import { X, CirclePlus } from 'lucide-react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { CirclePlus, X } from 'lucide-react';
+import { useFormContext, useWatch } from 'react-hook-form';
 
-import {
-  Grid,
-  Button,
-  Switch,
-  IconButton,
-  InputAdornment,
-  FormControlLabel,
-  MenuItem,
-} from '@mui/material';
+import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { CurrencyType } from 'src/api/generated/api';
 import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
+
+import { CONTENT_PUBLISHED_STATUS } from 'src/constants/selects';
 
 import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
 
@@ -31,7 +25,6 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
   const { control, reset, setValue } = useFormContext<FiltersFormValues>();
   const search = useWatch({ control, name: 'search' });
   const scope = useWatch({ control, name: 'scope' });
-  const includeDeleted = useWatch({ control, name: 'includeDeleted' });
   const isPublished = useWatch({ control, name: 'isPublished' });
 
   const { data: categoriesData } = useSearchCategories({
@@ -62,18 +55,18 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           }}
         />
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <Field.Select name="scope" label={t('content.faq.scope')}>
-          <MenuItem value="">{t('all-markets')}</MenuItem>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Select name="scope" label={t('content.faq.scope')} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
           <MenuItem value="global">{t('content.faq.scope-global')}</MenuItem>
           <MenuItem value="coin">{t('content.faq.scope-coin')}</MenuItem>
           <MenuItem value="category">{t('content.faq.scope-category')}</MenuItem>
         </Field.Select>
       </Grid>
       {scope === 'coin' && (
-        <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-          <Field.Select name="currencyType" label={t('content.filters.currency')}>
-            <MenuItem value="">{t('all-markets')}</MenuItem>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Field.Select name="currencyType" label={t('content.filters.currency')} clearable>
+            <MenuItem value="" sx={{ display: 'none' }} />
             {Object.values(CurrencyType).map((c) => (
               <MenuItem key={c} value={c}>
                 {c}
@@ -83,9 +76,9 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
         </Grid>
       )}
       {scope === 'category' && (
-        <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-          <Field.Select name="coinCategoryId" label={t('content.filters.category')}>
-            <MenuItem value="">{t('all-markets')}</MenuItem>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Field.Select name="coinCategoryId" label={t('content.filters.category')} clearable>
+            <MenuItem value="" sx={{ display: 'none' }} />
             {(categoriesData?.rows ?? []).map((c) => (
               <MenuItem key={c.id} value={c.id}>
                 {c.nameFa}
@@ -94,52 +87,44 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           </Field.Select>
         </Grid>
       )}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <Field.Select name="isPublished" label={t('content.filters.status')}>
-          <MenuItem value="">{t('content.all-statuses')}</MenuItem>
-          <MenuItem value="true" disabled={isPublished === 'true'}>
-            {t('content.published')}
-          </MenuItem>
-          <MenuItem value="false" disabled={isPublished === 'false'}>
-            {t('content.draft')}
-          </MenuItem>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Select name="isPublished" label={t('content.filters.status')} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
+          {CONTENT_PUBLISHED_STATUS.map((option) => (
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              disabled={isPublished === option.value}
+            >
+              {t(option.label)}
+            </MenuItem>
+          ))}
         </Field.Select>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <FormControlLabel
-          control={
-            <Switch
-              checked={Boolean(includeDeleted)}
-              onChange={(_, checked) => setValue('includeDeleted', checked, { shouldDirty: true })}
-            />
-          }
-          label={t('content.show-deleted')}
-        />
+
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Button
+          fullWidth
+          variant="contained"
+          size="large"
+          onClick={() => reset(filtersDefaultValues)}
+        >
+          {t('remove-all-filters')}
+        </Button>
       </Grid>
-      <Grid size={{ xs: 12 }}>
-        <Grid container spacing={1}>
-          <Grid size={{ xs: 6, md: 3 }}>
-            <Button
-              fullWidth
-              variant="contained"
-              size="large"
-              onClick={() => reset(filtersDefaultValues)}
-            >
-              {t('remove-all-filters')}
-            </Button>
-          </Grid>
-          <Grid size={{ xs: 6, md: 3 }}>
-            <Button
-              fullWidth
-              variant="outlined"
-              size="large"
-              startIcon={<CirclePlus size={16} />}
-              onClick={onCreate}
-            >
-              {t('content.create-new')}
-            </Button>
-          </Grid>
-        </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Button
+          fullWidth
+          variant="outlined"
+          size="large"
+          startIcon={<CirclePlus size={16} />}
+          onClick={onCreate}
+        >
+          {t('content.create-new')}
+        </Button>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Switch name="includeDeleted" label={t('content.show-deleted')} />
       </Grid>
     </Grid>
   );

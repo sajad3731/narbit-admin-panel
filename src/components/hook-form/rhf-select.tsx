@@ -133,8 +133,9 @@ export function RHFMultiSelect({
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => {
-        const showClear =
-          clearable && !other.disabled && Array.isArray(field.value) && field.value.length > 0;
+        const value: string[] = Array.isArray(field.value) ? field.value : [];
+
+        const showClear = clearable && !other.disabled && value.length > 0;
 
         const renderLabel = () => (
           <InputLabel htmlFor={labelId} {...slotProps?.inputLabel}>
@@ -149,7 +150,7 @@ export function RHFMultiSelect({
                 <Checkbox
                   size="small"
                   disableRipple
-                  checked={field.value.includes(option.value)}
+                  checked={value.includes(option.value)}
                   {...slotProps?.checkbox}
                 />
               )}
@@ -170,6 +171,7 @@ export function RHFMultiSelect({
             <Select
               fullWidth
               {...field}
+              value={value}
               multiple
               displayEmpty={!!placeholder}
               label={label}

@@ -85,6 +85,21 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
   return castIntStringToSameType(rialStr, v as any) as Preserve<T>;
 }
 
+/**
+ * تومان -> ریال بر اساس نوع ارز (سمت ارسال به سرور)
+ * Outgoing counterpart of `formatByCurrenciesObject`: IRR values are entered as
+ * toman in the UI and must be sent to the backend as rial; values in any other
+ * currency are already in their own unit and pass through unchanged.
+ * Note: unit prices are always rial regardless of currency — use `tomanToRial`
+ * directly for those.
+ */
+export function toRialByCurrency<T extends MoneyLike>(
+  value: T,
+  currency?: string | null
+): Preserve<T> {
+  return currency === 'IRR' ? tomanToRial(value) : (value as unknown as Preserve<T>);
+}
+
 type CurrencyMetaMap = Record<CurrencyType, { precision?: string | null }>;
 
 export const formatByCurrenciesObject = (

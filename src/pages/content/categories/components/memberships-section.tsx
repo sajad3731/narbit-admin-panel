@@ -27,7 +27,6 @@ import { toast } from 'sonner';
 import {
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -48,6 +47,9 @@ import { useSearchMemberships } from 'src/domains/content/categories/memberships
 import { useTranslate } from 'src/locales';
 
 import { Field, Form } from 'src/components/hook-form';
+import { TChip } from 'src/components/translated-chip';
+
+import { ContentFlagChip } from 'src/constants/chips';
 
 import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
 import { ConfirmModal } from './modal/confirm-modal';
@@ -65,7 +67,6 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
   onDelete,
   onRestore,
 }) => {
-  const { t } = useTranslate('common');
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: membership.id,
   });
@@ -97,7 +98,7 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
       <Typography variant="body2" sx={{ flex: 1 }}>
         {membership.currencyType}
       </Typography>
-      {membership.isDeleted && <Chip label={t('content.deleted')} color="error" size="small" />}
+      {membership.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
       <Typography variant="caption" color="text.secondary">
         #{membership.displayOrder}
       </Typography>

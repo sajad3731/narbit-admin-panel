@@ -9,9 +9,14 @@ import {
   NotificationType,
   OTCMarketStatusType,
   OTCTradeStatusType,
+  StrategyType,
+  TradeSideType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
-import { InventoryMovementType } from 'src/types/inventory-movement.types';
+import {
+  InventoryEnforcementMode,
+  InventoryMovementType,
+} from 'src/types/inventory-movement.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -82,3 +87,20 @@ export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
 export const MARKET_CONFIGS_STATUS = enumToOptions(OTCMarketStatusType, 'market-status');
 
 export const INVENTORY_MOVEMENT = enumToOptions(InventoryMovementType, 'inventory.movement-types');
+
+export const ENFORCEMENT_MODE = enumToOptions(
+  InventoryEnforcementMode,
+  'inventory.enforcement-modes'
+);
+
+export const TRADE_SIDE = enumToOptions(TradeSideType, 'trade-sides');
+
+export const TRADE_STRATEGY = enumToOptions(StrategyType, 'strategy-type');
+
+export const CONTENT_PUBLISHED_STATUS: {
+  value: 'true' | 'false';
+  label: string;
+}[] = [
+  { value: 'true', label: 'content.published' },
+  { value: 'false', label: 'content.draft' },
+];

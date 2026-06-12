@@ -18,12 +18,21 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
   if (!value) return <Typography variant="body2">-</Typography>;
 
   return (
-    <Stack direction="row" gap={0.8} alignItems="center" justifyContent="center" {...stackProps}>
-      <Typography variant="body2" {...typographyProps}>
+    <Stack
+      direction="row"
+      gap={0.8}
+      alignItems="center"
+      justifyContent="center"
+      flexWrap="nowrap"
+      {...stackProps}
+    >
+      <Typography variant="body2" sx={{ direction: 'rtl' }} {...typographyProps}>
         {fThousandSeparator(value)}
       </Typography>
       <Typography variant="body2" {...typographyProps}>
-        {currencyType || t('toman')}
+        {!currencyType || currencyType === 'ریال' || currencyType === 'IRR'
+          ? t('toman')
+          : currencyType}
       </Typography>
     </Stack>
   );

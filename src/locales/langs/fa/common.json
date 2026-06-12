@@ -305,7 +305,7 @@
   "update-link": "لینک آپدیت",
   "website-address": "آدرس وبسایت",
   "is-automated": "به شکل خودکار",
-  "close":"بستن",
+  "close": "بستن",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -817,8 +817,8 @@
   "otc-kpi-positive-mismatch": "مغایرت مثبت (کاربر بیشتر گرفت)",
   "otc-kpi-negative-mismatch": "مغایرت منفی (کاربر کمتر گرفت)",
   "otc-kpi-net-profit": "سود خالص این صفحه",
-  "side": {
-    "label": "سمت",
+  "trade-side": "سمت",
+  "trade-sides": {
     "BUY": "خرید",
     "SELL": "فروش"
   },

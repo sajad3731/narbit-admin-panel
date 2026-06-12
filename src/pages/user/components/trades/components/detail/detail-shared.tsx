@@ -1,22 +1,23 @@
-import type { FC, ReactNode } from 'react';
 import type { ChipProps } from '@mui/material/Chip';
+import type { FC, ReactNode } from 'react';
 import type {
   CurrencyMeta,
+  OTCOrderAttemptStatusType,
   StrategyType,
   TradeSideType,
-  OTCOrderAttemptStatusType,
 } from 'src/api/generated/api';
 
 import i18n from 'i18next';
 
 import { Stack, Tooltip, Typography } from '@mui/material';
 
-import { rialToToman } from 'src/utils/number';
 import { fNumber } from 'src/utils/format-number';
+import { rialToToman } from 'src/utils/number';
 
 import { useTranslate } from 'src/locales';
 
 import { TChip } from 'src/components/translated-chip';
+import { AttemptStatusChipMapper, SideChipMapper } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -86,12 +87,7 @@ export const marketLabel = (
 export const SideChip: FC<{ side: TradeSideType; size?: ChipProps['size'] }> = ({
   side,
   size = 'small',
-}) => {
-  const { t } = useTranslate('common');
-  return (
-    <TChip size={size} label={t(`side.${side}`)} color={side === 'BUY' ? 'success' : 'error'} />
-  );
-};
+}) => <TChip size={size} {...SideChipMapper[side]} />;
 
 export const StrategyChip: FC<{ strategy: StrategyType; size?: ChipProps['size'] }> = ({
   strategy,
@@ -101,26 +97,9 @@ export const StrategyChip: FC<{ strategy: StrategyType; size?: ChipProps['size']
   return <TChip size={size} variant="outlined" label={t(`strategy-type.${strategy}`)} />;
 };
 
-const ATTEMPT_STATUS_COLOR: Record<OTCOrderAttemptStatusType, ChipProps['color']> = {
-  INITIAL: 'info',
-  PENDING: 'warning',
-  SENT: 'warning',
-  FULL_FILLED: 'success',
-  INCOMPLETE: 'error',
-  FAILED: 'error',
-  CANCELED: 'default',
-};
-
-export const AttemptStatusChip: FC<{ status: OTCOrderAttemptStatusType }> = ({ status }) => {
-  const { t } = useTranslate('common');
-  return (
-    <TChip
-      size="small"
-      label={t(`attempt-status.${status}`)}
-      color={ATTEMPT_STATUS_COLOR[status]}
-    />
-  );
-};
+export const AttemptStatusChip: FC<{ status: OTCOrderAttemptStatusType }> = ({ status }) => (
+  <TChip size="small" {...AttemptStatusChipMapper[status]} />
+);
 
 // ----------------------------------------------------------------------
 

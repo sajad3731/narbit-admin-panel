@@ -18,10 +18,11 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/types/inventory-movement.types';
 import { useCreateInventoryConfig } from 'src/domains/inventory/hooks/useCreateInventoryConfig';
 
 import { Form, Field } from 'src/components/hook-form';
+
+import { ENFORCEMENT_MODE } from 'src/constants/selects';
 
 import {
   configCreateDefaults,
@@ -87,9 +88,9 @@ export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose })
             />
             <Field.Switch name="trackMovements" label={t('inventory.track-movements')} />
             <Field.Select name="enforcementMode" label={t('inventory.enforcement-mode')}>
-              {INVENTORY_ENFORCEMENT_MODES.map((mode) => (
-                <MenuItem key={mode} value={mode}>
-                  {t(`inventory.enforcement-modes.${mode}`)}
+              {ENFORCEMENT_MODE.map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {t(option.label)}
                 </MenuItem>
               ))}
             </Field.Select>

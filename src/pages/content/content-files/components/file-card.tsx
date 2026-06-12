@@ -6,7 +6,6 @@ import { Pencil, Trash2, RotateCcw } from 'lucide-react';
 import {
   Box,
   Card,
-  Chip,
   Stack,
   Tooltip,
   IconButton,
@@ -15,6 +14,8 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
+import { TChip } from 'src/components/translated-chip';
+import { ContentFlagChip } from 'src/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -63,9 +64,8 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
           </Typography>
         )}
         {file.isDeleted && (
-          <Chip
-            label={t('content.deleted')}
-            color="error"
+          <TChip
+            {...ContentFlagChip.deleted}
             size="small"
             sx={{ position: 'absolute', top: 8, left: 8 }}
           />

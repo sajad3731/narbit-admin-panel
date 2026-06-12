@@ -7,10 +7,16 @@ import type {
   KYCRequestStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
+  OTCOrderAttemptStatusType,
   OTCTradeStatusType,
+  TradeSideType,
   UserActivationStatusType,
 } from 'src/api/generated/api';
-import type { InventoryMovementType, InventoryState } from 'src/types/inventory-movement.types';
+import type {
+  InventoryEnforcementMode,
+  InventoryMovementType,
+  InventoryState,
+} from 'src/types/inventory-movement.types';
 
 export const TradeStatusChipMapper: Record<
   OTCTradeStatusType,
@@ -135,11 +141,53 @@ export const MovementTypeChipMapper: Record<
 };
 
 export const InventoryStateChipMapper: Record<
-  InventoryState,
+  Partial<InventoryState>,
   Pick<ChipProps, 'color' | 'label'>
 > = {
   OK: { label: 'inventory.states.OK', color: 'default' },
   WARN: { label: 'inventory.states.WARN', color: 'warning' },
   ALERT: { label: 'inventory.states.ALERT', color: 'error' },
   NEGATIVE: { label: 'inventory.states.NEGATIVE', color: 'error' },
+  UNTRACKED: { label: 'inventory.states.OK', color: 'default' },
 };
+
+export const EnforcementModeChipMapper: Record<
+  InventoryEnforcementMode,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  ALERT_ONLY: { label: 'inventory.enforcement-modes.ALERT_ONLY', color: 'default' },
+  BLOCK_ON_EMPTY: { label: 'inventory.enforcement-modes.BLOCK_ON_EMPTY', color: 'error' },
+};
+
+export const TrackMovementsChipMapper: Record<
+  'true' | 'false',
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  true: { label: 'active', color: 'success' },
+  false: { label: 'not-active', color: 'default' },
+};
+
+export const SideChipMapper: Record<TradeSideType, Pick<ChipProps, 'color' | 'label'>> = {
+  BUY: { label: 'trade-sides.BUY', color: 'success' },
+  SELL: { label: 'trade-sides.SELL', color: 'error' },
+};
+
+export const AttemptStatusChipMapper: Record<
+  OTCOrderAttemptStatusType,
+  Pick<ChipProps, 'color' | 'label'>
+> = {
+  INITIAL: { label: 'attempt-status.INITIAL', color: 'info' },
+  PENDING: { label: 'attempt-status.PENDING', color: 'warning' },
+  SENT: { label: 'attempt-status.SENT', color: 'warning' },
+  FULL_FILLED: { label: 'attempt-status.FULL_FILLED', color: 'success' },
+  INCOMPLETE: { label: 'attempt-status.INCOMPLETE', color: 'error' },
+  FAILED: { label: 'attempt-status.FAILED', color: 'error' },
+  CANCELED: { label: 'attempt-status.CANCELED', color: 'default' },
+};
+
+// Independent content flags (rendered conditionally, not an enum lookup).
+export const ContentFlagChip = {
+  published: { label: 'content.is-published', color: 'success' },
+  featured: { label: 'content.is-featured', color: 'warning' },
+  deleted: { label: 'content.deleted', color: 'error' },
+} satisfies Record<string, Pick<ChipProps, 'color' | 'label'>>;

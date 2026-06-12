@@ -1,12 +1,12 @@
 import type { FC } from 'react';
 import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
 
-import { Box, Tooltip, TableRow, TableCell } from '@mui/material';
+import { Box, TableCell, TableRow, Tooltip } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
-import { inventoryDeltaColor } from 'src/domains/inventory/utils';
+import { signedAmountSxColor } from 'src/utils/amount-color';
 
 import { CopyableText } from 'src/components/copyable-text';
 import { ShowWithLogo } from 'src/components/show-with-logo';
@@ -58,7 +58,7 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
       </TableCell>
 
       {/* signed-amount */}
-      <TableCell align="right" sx={{ color: inventoryDeltaColor(row.signedAmount) }}>
+      <TableCell align="right" sx={{ color: signedAmountSxColor(row.signedAmount) }}>
         <ShowCurrency
           value={row.signedAmount}
           currencyType=" "
@@ -72,7 +72,6 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
       <TableCell align="right">
         <ShowCurrency
           value={row.unitPrice}
-          currencyType=" "
           stackProps={{
             justifyContent: 'end',
           }}

@@ -1,55 +1,40 @@
-import type {
-  CurrencyType,
-  StrategyType,
-  TradeSideType,
-  OTCTradeStatusType,
-} from 'src/api/generated/api';
+import dayjs from 'dayjs';
+import { OTCTradeStatusType, StrategyType, TradeSideType } from 'src/api/generated/api';
+import { getSchemaUtils, optionalField } from 'src/components/hook-form';
+import type { TranslateFn } from 'src/types/schema.types';
 
 import * as z from 'zod';
 
-export const TRADE_STATUS_VALUES = [
-  'INITIAL',
-  'SENT',
-  'AWAITING_FULFILLMENT',
-  'COMPLETED',
-  'INCOMPLETE',
-] as const satisfies readonly OTCTradeStatusType[];
+export const getFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
 
-export const settlementsFiltersSchema = z.object({
-  from: z.union([z.string(), z.date()]).nullable().optional(),
-  to: z.union([z.string(), z.date()]).nullable().optional(),
-  sideType: z.enum(['', 'BUY', 'SELL'] as const).optional(),
-  strategyType: z.enum(['', 'CROSS', 'TRIANGLE'] as const).optional(),
-  statusTypes: z.array(z.enum(TRADE_STATUS_VALUES)).optional(),
-  isParent: z.boolean().optional(),
-  userUuid: z.string().nullable().optional(),
-  baseCurrency: z.string().nullable().optional(),
-  quoteCurrency: z.string().nullable().optional(),
-});
-
-export type SettlementsFiltersValues = {
-  from: string | Date | null;
-  to: string | Date | null;
-  sideType: '' | TradeSideType;
-  strategyType: '' | StrategyType;
-  statusTypes: OTCTradeStatusType[];
-  isParent: boolean;
-  userUuid: string;
-  baseCurrency: '' | CurrencyType;
-  quoteCurrency: '' | CurrencyType;
+  return z
+    .object({
+      side: optionalField(schemaUtils.enum(TradeSideType)),
+      strategy: optionalField(schemaUtils.enum(StrategyType)),
+      status: optionalField(schemaUtils.enum(OTCTradeStatusType)),
+      isParent: optionalField(schemaUtils.boolean()).optional(),
+      id: z.string().nullable().optional(),
+      baseCurrency: z.string().nullable().optional(),
+      quoteCurrency: z.string().nullable().optional(),
+    })
+    .extend(schemaUtils.dateRange('from', 'to'))
+    .superRefine(schemaUtils.dateRangeRefine('from', 'to'));
 };
 
-const dayMs = 24 * 60 * 60 * 1000;
+export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
-export const buildDefaultSettlementsFilters = (): SettlementsFiltersValues => ({
-  from: new Date(Date.now() - 7 * dayMs),
-  to: new Date(),
-  sideType: '',
-  strategyType: '',
-  // Statuses where a settlement (or a stuck state) matters.
-  statusTypes: ['COMPLETED', 'INCOMPLETE', 'AWAITING_FULFILLMENT'],
+export const defaultValues: FormValues = {
+  // Native Date (not dayjs) — matches what the Jalali date-fns picker emits and
+  // serializes to a valid ISO datetime. A dayjs default serializes via
+  // `.toString()` (RFC 1123) and the backend rejects it.
+  from: dayjs().subtract(7, 'day').toDate() as any,
+  to: dayjs().toDate() as any,
+  side: '' as any,
+  strategy: '' as any,
+  status: '' as any,
   isParent: true,
-  userUuid: '',
+  id: '',
   baseCurrency: '',
   quoteCurrency: '',
-});
+};

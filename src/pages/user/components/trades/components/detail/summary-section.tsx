@@ -1,22 +1,22 @@
 import type { FC } from 'react';
 import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 
-import { Link, Stack, Divider, Typography } from '@mui/material';
+import { Divider, Link, Stack, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
-import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from 'src/locales';
 
-import { TChip } from 'src/components/translated-chip';
 import { CopyableText } from 'src/components/copyable-text';
+import { TChip } from 'src/components/translated-chip';
 
 import {
-  SideChip,
   DetailRow,
   fmtAmount,
   fmtPercent,
   marketLabel,
+  SideChip,
   StrategyChip,
 } from './detail-shared';
 
@@ -35,7 +35,7 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
 
   return (
     <Stack direction="column" divider={<Divider />} rowGap={1}>
-      <DetailRow label={t('side.label')} value={<SideChip side={trade.side} />} />
+      <DetailRow label={t('trade-side')} value={<SideChip side={trade.side} />} />
       <DetailRow
         label={t('status')}
         value={<TChip size="small" {...TradeStatusChipMapper[trade.status]} />}

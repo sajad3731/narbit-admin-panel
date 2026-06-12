@@ -27,7 +27,6 @@ import { paths } from 'src/routes/paths';
 
 import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
 import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
-import { INVENTORY_ENFORCEMENT_MODES } from 'src/types/inventory-movement.types';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
 
@@ -35,6 +34,7 @@ import { Field, Form } from 'src/components/hook-form';
 
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
+import { ENFORCEMENT_MODE } from 'src/constants/selects';
 
 import {
   configUpdateDefaults,
@@ -104,27 +104,23 @@ const InventoryConfigEditPage: FC = () => {
   });
 
   useEffect(() => {
-    if (target) {
-      methods.reset({
-        desiredBalance: target.desiredBalance,
-        trackMovements: target.trackMovements,
-        enforcementMode: target.enforcementMode,
-        warnDeviationPercent: target.warnDeviationPercent ?? '',
-        alertDeviationPercent: target.alertDeviationPercent ?? '',
-      });
-    }
-  }, [target, methods]);
+    if (!target) return;
+    methods.reset(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
 
   const onSubmit = methods.handleSubmit((values) => {
     setPendingValues(values);
   });
 
   const onConfirm = async () => {
-    if (!uuid || !pendingValues) return;
+    if (!uuid || !pendingValues || !target) return;
     try {
       await mutateAsync({
         uuid,
         input: {
+          // currencyType drives toman→rial conversion in the mapper (IRR only).
+          currencyType: target.currencyType,
           desiredBalance: pendingValues.desiredBalance,
           trackMovements: pendingValues.trackMovements,
           enforcementMode: pendingValues.enforcementMode,
@@ -195,9 +191,9 @@ const InventoryConfigEditPage: FC = () => {
             label={t('inventory.enforcement-mode')}
             disabled={!canWrite}
           >
-            {INVENTORY_ENFORCEMENT_MODES.map((mode) => (
-              <MenuItem key={mode} value={mode}>
-                {t(`inventory.enforcement-modes.${mode}`)}
+            {ENFORCEMENT_MODE.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {t(option.label)}
               </MenuItem>
             ))}
           </Field.Select>

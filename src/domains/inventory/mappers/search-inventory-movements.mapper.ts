@@ -7,8 +7,8 @@ import type {
 
 import { tablePageCorrection } from 'src/utils/table';
 
+import type { InventoryMovementType } from 'src/types/inventory-movement.types';
 import { formatByCurrenciesMeta, rialToToman } from 'src/utils/number';
-import type { InventoryMovementType } from './inventory-dashboard.mapper';
 
 export interface MappedSearchInventoryMovementsInput {
   page?: number;

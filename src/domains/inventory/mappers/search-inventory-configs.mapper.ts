@@ -6,6 +6,7 @@ import type {
 
 import { tablePageCorrection } from 'src/utils/table';
 
+import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from 'src/utils/number';
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedSearchInventoryConfigsInput {
@@ -25,13 +26,6 @@ export const mapSearchInventoryConfigsInput = (
   currency_type: input.currencyType ?? null,
   include_archived: input.includeArchived,
 });
-
-const ENFORCEMENT_VALUES = new Set<InventoryEnforcementMode>(['ALERT_ONLY', 'BLOCK_ON_EMPTY']);
-
-const coerceEnforcement = (value: string): InventoryEnforcementMode =>
-  ENFORCEMENT_VALUES.has(value as InventoryEnforcementMode)
-    ? (value as InventoryEnforcementMode)
-    : 'ALERT_ONLY';
 
 export interface MappedInventoryConfig {
   id: string;
@@ -57,11 +51,11 @@ export const mapInventoryConfig = (
   id: row.otc_provider_inventory_config_uuid,
   providerName: row.provider_name,
   currencyType: row.currency_type,
-  desiredBalance: row.desired_balance,
+  desiredBalance: formatByCurrenciesMeta(row.desired_balance, row.currency_meta),
   trackMovements: row.track_movements,
-  enforcementMode: coerceEnforcement(row.enforcement_mode),
-  warnDeviationPercent: row.warn_deviation_percent,
-  alertDeviationPercent: row.alert_deviation_percent,
+  enforcementMode: row.enforcement_mode as InventoryEnforcementMode,
+  warnDeviationPercent: normalizeAndTrimDecimal(row.warn_deviation_percent),
+  alertDeviationPercent: normalizeAndTrimDecimal(row.alert_deviation_percent),
   isArchived: row.is_archived,
   originUuid: row.origin_uuid,
   createdAt: row.created_at,

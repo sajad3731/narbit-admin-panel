@@ -17,6 +17,8 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
+import { CONTENT_PUBLISHED_STATUS } from 'src/constants/selects';
+
 import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
 
 // ----------------------------------------------------------------------
@@ -54,14 +56,13 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="isPublished" label={t('content.filters.status')}>
-          <MenuItem value="">{t('content.all-statuses')}</MenuItem>
-          <MenuItem value="true" disabled={isPublished === 'true'}>
-            {t('content.published')}
-          </MenuItem>
-          <MenuItem value="false" disabled={isPublished === 'false'}>
-            {t('content.draft')}
-          </MenuItem>
+        <Field.Select name="isPublished" label={t('content.filters.status')} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
+          {CONTENT_PUBLISHED_STATUS.map((option) => (
+            <MenuItem key={option.value} value={option.value} disabled={isPublished === option.value}>
+              {t(option.label)}
+            </MenuItem>
+          ))}
         </Field.Select>
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>

@@ -1,30 +1,29 @@
 import type { FC } from 'react';
 import type { MappedInventoryDashboardRow } from 'src/domains/inventory/mappers/inventory-dashboard.mapper';
 
-import { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
+  Paper,
   Stack,
   Table,
-  Paper,
-  Alert,
-  TableRow,
   TableBody,
   TableCell,
   TableHead,
-  Accordion,
+  TableRow,
   Typography,
-  AccordionDetails,
-  AccordionSummary,
 } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
+import { useInventoryDashboard } from 'src/domains/inventory/hooks/useInventoryDashboard';
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { useInventoryDashboard } from 'src/domains/inventory/hooks/useInventoryDashboard';
-import { inventoryDeltaColor } from 'src/domains/inventory/utils';
 
 import { Scrollbar } from 'src/components/scrollbar';
 import { ShowWithLogo } from 'src/components/show-with-logo';
@@ -33,16 +32,17 @@ import { TableSkeleton } from 'src/components/table';
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
-import { TopupModal } from './components/modals/topup-modal';
-import { DashboardRowActions } from './components/dashboard-actions';
-import { CorrectionModal } from './components/modals/correction-modal';
-import { WithdrawalModal } from './components/modals/withdrawal-modal';
-import { formatByCurrenciesMeta } from 'src/utils/number';
-import { fPercent } from 'src/utils/format-number';
-import type { InventoryState } from 'src/types/inventory-movement.types';
-import { INVENTORY_STATE_PRIORITY } from 'src/types/inventory-movement.types';
+import { ShowCurrency } from 'src/components/show-currency';
 import { TChip } from 'src/components/translated-chip';
 import { InventoryStateChipMapper } from 'src/constants/chips';
+import type { InventoryState } from 'src/types/inventory-movement.types';
+import { INVENTORY_STATE_PRIORITY } from 'src/types/inventory-movement.types';
+import { signedAmountSxColor } from 'src/utils/amount-color';
+import { fPercent } from 'src/utils/format-number';
+import { DashboardRowActions } from './components/dashboard-actions';
+import { CorrectionModal } from './components/modals/correction-modal';
+import { TopupModal } from './components/modals/topup-modal';
+import { WithdrawalModal } from './components/modals/withdrawal-modal';
 
 export const compareInventoryRowsByState = <
   T extends { state: InventoryState; deviationPercent: string | null },
@@ -148,12 +148,12 @@ const InventoryDashboardPage: FC = () => {
                 <Table size="small" sx={{ minWidth: 900 }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell>{t('inventory.currency')}</TableCell>
-                      <TableCell>{t('inventory.current-balance')}</TableCell>
-                      <TableCell>{t('inventory.desired-balance')}</TableCell>
-                      <TableCell>{t('inventory.delta')}</TableCell>
-                      <TableCell>{t('inventory.deviation-percent')}</TableCell>
-                      <TableCell>{t('inventory.state')}</TableCell>
+                      <TableCell align="center">{t('inventory.currency')}</TableCell>
+                      <TableCell align="center">{t('inventory.current-balance')}</TableCell>
+                      <TableCell align="center">{t('inventory.desired-balance')}</TableCell>
+                      <TableCell align="center">{t('inventory.delta')}</TableCell>
+                      <TableCell align="center">{t('inventory.deviation-percent')}</TableCell>
+                      <TableCell align="center">{t('inventory.state')}</TableCell>
                       <TableCell align="center">{t('inventory.actions')}</TableCell>
                     </TableRow>
                   </TableHead>
@@ -168,20 +168,29 @@ const InventoryDashboardPage: FC = () => {
                           />
                         </TableCell>
                         <TableCell>
-                          {formatByCurrenciesMeta(row.currentBalance, row.currencyMeta)}
+                          <ShowCurrency
+                            value={row.currentBalance}
+                            currencyType={row.currencyMeta?.persian_name}
+                          />
                         </TableCell>
                         <TableCell>
-                          {formatByCurrenciesMeta(row.desiredBalance, row.currencyMeta)}
+                          <ShowCurrency
+                            value={row.desiredBalance}
+                            currencyType={row.currencyMeta?.persian_name}
+                          />
                         </TableCell>
-                        <TableCell sx={{ color: inventoryDeltaColor(row.delta) }}>
-                          {formatByCurrenciesMeta(row.delta, row.currencyMeta)}
+                        <TableCell sx={{ color: signedAmountSxColor(row.delta) }}>
+                          <ShowCurrency
+                            value={row.delta}
+                            currencyType={row.currencyMeta?.persian_name}
+                          />
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           {fPercent(row.deviationPercent, {
                             maximumFractionDigits: 2,
                           })}
                         </TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           <TChip {...InventoryStateChipMapper[row.state]} />
                         </TableCell>
                         <TableCell align="center">

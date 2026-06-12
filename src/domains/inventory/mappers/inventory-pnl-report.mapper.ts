@@ -4,6 +4,8 @@ import type {
   GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
 } from 'src/api/generated/api';
 
+import { rialToToman } from 'src/utils/number';
+
 export interface MappedInventoryPnlInput {
   from: string;
   to: string;
@@ -32,14 +34,17 @@ export interface MappedInventoryPnlRow {
 export const mapInventoryPnlRow = (row: InventoryPnlRowOutputDTOV1): MappedInventoryPnlRow => ({
   providerName: row.provider_name,
   currencyType: row.currency_type,
+  // Volumes stay in the asset's own unit (no currency meta on this row, so they
+  // can't be safely converted). Unit prices and variances are always rial, so
+  // convert them to toman at the mapper boundary — matching the movements list.
   tradeFillVolume: row.trade_fill_volume,
   tradeFillVolumeSigned: row.trade_fill_volume_signed,
-  bookedAvgUnitPrice: row.booked_avg_unit_price,
+  bookedAvgUnitPrice: rialToToman(row.booked_avg_unit_price),
   rebalanceVolume: row.rebalance_volume,
   rebalanceVolumeSigned: row.rebalance_volume_signed,
-  realizedAvgUnitPrice: row.realized_avg_unit_price,
-  variancePerUnit: row.variance_per_unit,
-  totalVariance: row.total_variance,
+  realizedAvgUnitPrice: rialToToman(row.realized_avg_unit_price),
+  variancePerUnit: rialToToman(row.variance_per_unit),
+  totalVariance: rialToToman(row.total_variance),
 });
 
 export interface MappedInventoryPnl {

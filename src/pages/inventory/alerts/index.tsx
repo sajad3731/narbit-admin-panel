@@ -35,12 +35,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead } from 'src/auth/roles';
-
-const STATE_COLOR: Record<'WARN' | 'ALERT' | 'NEGATIVE', LabelColor> = {
-  WARN: 'warning',
-  ALERT: 'error',
-  NEGATIVE: 'error',
-};
+import { InventoryStateChipMapper } from 'src/constants/chips';
 
 const InventoryAlertsPage: FC = () => {
   const { t } = useTranslate('common');
@@ -122,10 +117,10 @@ const InventoryAlertsPage: FC = () => {
                 <TableCell>{row.currencyType}</TableCell>
                 <TableCell>
                   <Label
-                    color={STATE_COLOR[row.state]}
+                    color={InventoryStateChipMapper[row.state].color as LabelColor}
                     variant={row.state === 'NEGATIVE' ? 'filled' : 'soft'}
                   >
-                    {t(`inventory.states.${row.state}`)}
+                    {t(InventoryStateChipMapper[row.state].label as string)}
                   </Label>
                 </TableCell>
                 <TableCell>{row.currentBalance}</TableCell>

@@ -12,9 +12,10 @@ import {
   AccordionSummary,
 } from '@mui/material';
 
+import { signedAmountSxColor } from 'src/utils/amount-color';
+
 import { useTranslate } from 'src/locales';
 import { TradeStatusChipMapper } from 'src/constants/chips';
-import { otcMismatchTextColor } from 'src/domains/otc/utils';
 
 import { TChip } from 'src/components/translated-chip';
 
@@ -49,7 +50,7 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
             <Typography
               variant="caption"
               dir="ltr"
-              sx={{ color: otcMismatchTextColor(child.mismatchSignedNumber) }}
+              sx={{ color: signedAmountSxColor(child.mismatchSignedNumber) }}
             >
               {fmtAmount(child.settlement?.mismatchAmount, child.mismatchCurrency)}
             </Typography>

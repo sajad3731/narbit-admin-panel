@@ -47,7 +47,7 @@ export const MovementsSearchForm: FC<MovementsSearchFormProps> = ({
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Select name="movementType" label={t('inventory.movement-type')} clearable>
-          <MenuItem value="status" sx={{ display: 'none' }} />
+          <MenuItem value="" sx={{ display: 'none' }} />
           {INVENTORY_MOVEMENT.map(({ label, value }, index) => (
             <MenuItem
               disabled={movementTypeValue === value}

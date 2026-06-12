@@ -22,7 +22,7 @@ import {
 
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
-import { inventoryDeltaColor } from 'src/domains/inventory/utils';
+import { signedAmountSxColor } from 'src/utils/amount-color';
 import { useInventoryDigest } from 'src/domains/inventory/hooks/useInventoryDigest';
 import { useInventoryPnlReport } from 'src/domains/inventory/hooks/useInventoryPnlReport';
 
@@ -183,7 +183,7 @@ const InventoryReportsPage: FC = () => {
                       <TableCell align="right">{row.movementCount}</TableCell>
                       <TableCell
                         align="right"
-                        sx={{ color: inventoryDeltaColor(row.netSignedAmount) }}
+                        sx={{ color: signedAmountSxColor(row.netSignedAmount) }}
                       >
                         {row.netSignedAmount}
                       </TableCell>
@@ -271,13 +271,13 @@ const InventoryReportsPage: FC = () => {
                       <TableCell align="right">{row.realizedAvgUnitPrice ?? '—'}</TableCell>
                       <TableCell
                         align="right"
-                        sx={{ color: inventoryDeltaColor(row.variancePerUnit) }}
+                        sx={{ color: signedAmountSxColor(row.variancePerUnit) }}
                       >
                         {row.variancePerUnit ?? '—'}
                       </TableCell>
                       <TableCell
                         align="right"
-                        sx={{ color: inventoryDeltaColor(row.totalVariance) }}
+                        sx={{ color: signedAmountSxColor(row.totalVariance) }}
                       >
                         {row.totalVariance ?? '—'}
                       </TableCell>
