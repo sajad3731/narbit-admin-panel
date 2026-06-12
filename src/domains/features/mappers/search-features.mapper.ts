@@ -26,8 +26,9 @@ export interface MappedSearchFeaturesInput {
   order?: SortDirection;
   name?: string | null;
   identifier?: string | null;
-  displayTypes?: FeatureDisplayType[] | null;
   badge_variants?: FeatureBadgeVariantType[] | null;
+  displayTypes?: FeatureDisplayType[];
+  badge_variant?: FeatureBadgeVariantType;
   parentId?: string | null;
 }
 
@@ -41,7 +42,7 @@ export const mapSearchFeaturesInput = (
   name: input.name,
   identifier: input.identifier,
   display_types: input.displayTypes,
-  badge_variants: input.badge_variants,
+  badge_variants: input.badge_variant ? [input.badge_variant] : [],
   parent_uuid: input.parentId,
 });
 

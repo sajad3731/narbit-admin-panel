@@ -65,6 +65,7 @@ export function RHFSelect({
       render={({ field, fieldState: { error } }) => (
         <TextField
           {...field}
+          value={field.value ?? ''}
           select
           fullWidth
           error={!!error}

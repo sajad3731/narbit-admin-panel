@@ -1,13 +1,14 @@
 import type { FC } from 'react';
 import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
 
+
 import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
 import { useAuthContext } from 'src/auth/context/use-auth-context';
 import { TChip } from 'src/components/translated-chip';
-import { FeatureBadgeVariants, FeatureStatusChipMapper } from 'src/constants/chips';
+import { FeatureStatusChipMapper } from 'src/constants/chips';
 
 // ---------------------------------------------------------------------- //
 
@@ -49,29 +50,26 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, on
           {row.name}
         </Typography>
       </TableCell>
-      {/* توضیحات */}
-      {/* TODO: need to add */}
-      {/* <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {t('unknown')}
-        </Typography>
-      </TableCell> */}
       {/* وضعیت پیشفرض */}
-      <TableCell align="center">
+      <TableCell align="left">
         <TChip {...FeatureStatusChipMapper[row.displayType]} />
       </TableCell>
-      {/* برچسب نشان */}
-      <TableCell align="center">
-        <Typography variant="body2" dir="ltr">
+      {/* تگ پیشفرض */}
+      <TableCell align="left">
+        {row.badge_label && <Typography variant="body2" dir="ltr">
           {row.badge_label}
-        </Typography>
+        </Typography>}
       </TableCell>
-      {/* نوع نشان */}
-      <TableCell align="center">
-        {row.badge_variant && <TChip {...FeatureBadgeVariants[row.badge_variant]} />}
+
+      <TableCell align="left">
+        {row.badge_variant && (
+          <Typography variant="body2" dir="ltr">
+            {row.badge_variant}
+          </Typography>
+        )}
       </TableCell>
       {/* والد */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" dir="ltr">
           {row.parent?.name || '-'}
         </Typography>

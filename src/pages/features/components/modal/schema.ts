@@ -13,9 +13,9 @@ export const formSchema = (t: TranslateFn) => {
     name: schemaUtils.string(),
     identifier: schemaUtils.string(),
     displayType: schemaUtils.enum(FeatureDisplayType),
-    parentId: z.string().optional().nullable(),
-    badge_label: optionalField(schemaUtils.string()).nullable(),
-    badge_variant: optionalField(schemaUtils.enum(FeatureBadgeVariantType)).nullable(),
+    parentId: optionalField(z.string()).optional().nullable(),
+    badge_label: optionalField(z.string()).optional().nullable(),
+    badge_variant: optionalField(schemaUtils.enum(FeatureBadgeVariantType)).optional().nullable(),
   });
 };
 
@@ -25,7 +25,7 @@ export const defaultValues: FormSchema = {
   name: '',
   identifier: '',
   displayType: '' as any,
-  parentId: '',
+  parentId: '' as any,
   badge_label: '',
   badge_variant: '' as any,
 };

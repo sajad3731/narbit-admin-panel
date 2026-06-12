@@ -70,13 +70,12 @@ const Features: FC = () => {
   // ── Table head ───────────────────────────────────────────────────────────
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchFeatures>[] = [
     { label: t('row') },
-    { label: t('feature-id') },
-    { label: t('feature-name') },
-    // { label: t('description') },
-    { label: t('default-status') },
-    { label: t('badge-label') },
-    { label: t('badge-variant') },
-    { label: t('parent') },
+    { label: t('feature-id'), id: 'id' },
+    { label: t('feature-name'), id: 'name' },
+    { label: t('default-status'), id: 'displayType' },
+    { label: t('default-badge-label'), id: 'badge_label' },
+    { label: t('default-badge-variant'), id: 'badge_variant' },
+    { label: t('parent'), id: 'parent' },
     { label: t('created-by') },
   ];
 

@@ -201,7 +201,8 @@
   "feature-id": "آیدی فیچر",
   "feature-name": "نام فیچر",
   "default-status": "وضعیت پیشفرض",
-  "default-badge": "تگ پیشفرض",
+  "default-badge-label": "عنوان تگ پیشفرض",
+  "default-badge-variant": "نوع تگ پیشفرض",
   "parent": "والد",
   "created-by": "ساخته شده توسط",
   "statuses": "وضعیت‌ها",
@@ -307,8 +308,6 @@
   "website-address": "آدرس وبسایت",
   "is-automated": "به شکل خودکار",
   "close": "بستن",
-  "badge-label": "برچسب نشان",
-  "badge-variant": "نوع نشان",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -482,7 +481,17 @@
   "feature-display-types": {
     "VISIBLE": "نمایش",
     "HIDDEN": "پنهان",
-    "DISABLED": "غیرفعال"
+    "DISABLED": "غیرفعال",
+    "COMING_SOON": "به زودی"
+  },
+  "feature-badge-variants": {
+    "DEFAULT": "DEFAULT",
+    "PRIMARY": "PRIMARY",
+    "SECONDARY": "SECONDARY",
+    "SUCCESS": "SUCCESS",
+    "WARNING": "WARNING",
+    "DANGER": "DANGER",
+    "INFO": "INFO"
   },
   "feature-badges": {
     "NEW": "جدید",

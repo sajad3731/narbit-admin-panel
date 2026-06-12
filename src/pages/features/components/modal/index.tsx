@@ -15,7 +15,9 @@ import {
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import { FEATURE_BADGE_VARIANT, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import type { MappedFeature } from 'src/domains/features/mappers/feature.mapper';
+
 import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
 import { useFeature } from 'src/domains/features/hooks/useFeature';
 import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
@@ -25,6 +27,15 @@ import { useTranslate } from 'src/locales';
 import { Field, Form } from 'src/components/hook-form';
 
 import { defaultValues, formSchema, type FormSchema } from './schema';
+
+const mapFeatureToFormValues = (feature: MappedFeature): FormSchema => ({
+  name: feature.name,
+  identifier: feature.identifier,
+  displayType: feature.displayType,
+  parentId: (feature.parentId ?? '') as FormSchema['parentId'],
+  badge_label: feature.badge_label ?? '',
+  badge_variant: (feature.badge_variant ?? '') as FormSchema['badge_variant'],
+});
 
 interface CreateFeatureModalProps extends DialogProps {
   featureId?: string | null;
@@ -126,7 +137,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
               label={t('parent')}
               disabled={featuresSearchLoading}
             >
-              <MenuItem value="parent" sx={{ display: 'none' }} />
+              <MenuItem value="" sx={{ display: 'none' }} />
               {PARENT_LIST.map(({ label, value }, index) => (
                 <MenuItem
                   tabIndex={index}
@@ -150,10 +161,10 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
                 </MenuItem>
               ))}
             </Field.Select>
-            <Field.Text name="badge_label" label={t('badge-label')} />
-            <Field.Select name="badge_variant" label={t('badge-variant')} required>
+            <Field.Text name="badge_label" label={t('default-badge-label')} />
+            <Field.Select name="badge_variant" label={t('default-badge-variant')} clearable>
               <MenuItem value="" sx={{ display: 'none' }} />
-              {FEATURE_BADGES_VARIANTS.map(({ label, value }, index) => (
+              {FEATURE_BADGE_VARIANT.map(({ label, value }, index) => (
                 <MenuItem
                   disabled={value === badgeVariantValue}
                   tabIndex={index}

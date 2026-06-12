@@ -64,6 +64,7 @@ export const ACTIVATION_STATUS: {
 export const NOTIFICATION_TYPE = enumToOptions(NotificationType, 'notification-types');
 
 export const FEATURE_DISPLAY_TYPE = enumToOptions(FeatureDisplayType, 'feature-display-types');
+export const FEATURE_BADGE_VARIANT = enumToOptions(FeatureBadgeVariantType, 'feature-badge-variants');
 
 // Custom: no matching enum in the generated api.
 export const BANNER_STATUS: {
