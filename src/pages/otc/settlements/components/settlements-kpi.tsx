@@ -5,7 +5,7 @@ import { Grid, Paper, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from 'src/locales';
 
-import { fmtAmount } from 'src/pages/user/components/trades/components/detail/detail-shared';
+import { ShowCurrency } from 'src/components/show-currency';
 
 // ----------------------------------------------------------------------
 
@@ -27,9 +27,17 @@ const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
     ) : (
       <Stack rowGap={0.25} mt={0.5}>
         {lines.map((line) => (
-          <Typography key={line.currency} variant="subtitle1" dir="ltr" sx={{ color }}>
-            {fmtAmount(line.amount, line.currency)}
-          </Typography>
+          <ShowCurrency
+            key={line.currency}
+            typographyProps={{
+              variant: 'subtitle1',
+              sx: { color },
+            }}
+            value={line.amount}
+          />
+          // <Typography key={line.currency} variant="subtitle1" dir="ltr" sx={{ color }}>
+          //   {fmtAmount(line.amount, line.currency)}
+          // </Typography>
         ))}
       </Stack>
     )}

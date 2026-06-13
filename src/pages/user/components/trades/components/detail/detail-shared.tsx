@@ -69,10 +69,6 @@ export const fmtAmount = (value: string | number | null | undefined, currency?: 
   return label ? `${formatted} ${label}` : formatted;
 };
 
-/** Format a 0..100 percentage number. */
-export const fmtPercent = (value: number): string =>
-  `${fNumber(value, { maximumFractionDigits: 2 })}%`;
-
 /** `base / quote` market label, preferring Persian currency names when present. */
 export const marketLabel = (
   baseCurrency: string,

@@ -11,14 +11,8 @@ import { useTranslate } from 'src/locales';
 import { CopyableText } from 'src/components/copyable-text';
 import { TChip } from 'src/components/translated-chip';
 
-import {
-  DetailRow,
-  fmtAmount,
-  fmtPercent,
-  marketLabel,
-  SideChip,
-  StrategyChip,
-} from './detail-shared';
+import { fPercent } from 'src/utils/format-number';
+import { DetailRow, fmtAmount, marketLabel, SideChip, StrategyChip } from './detail-shared';
 
 interface SummarySectionProps {
   trade: MappedOtcTradeDetail;
@@ -61,8 +55,8 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
         label={t('market-price')}
         value={fmtAmount(trade.marketPrice, trade.quoteCurrency)}
       />
-      <DetailRow label={t('spread-rate')} value={fmtPercent(trade.spreadAsPercent)} />
-      <DetailRow label={t('fee-rate')} value={fmtPercent(trade.feeRateAsPercent)} />
+      <DetailRow label={t('spread-rate')} value={fPercent(trade.spreadAsPercent)} />
+      <DetailRow label={t('fee-rate')} value={fPercent(trade.feeRateAsPercent)} />
       <DetailRow label={t('fee')} value={fmtAmount(trade.feeAmount, trade.quoteCurrency)} />
       <DetailRow
         label={t('otc-provider-fee')}

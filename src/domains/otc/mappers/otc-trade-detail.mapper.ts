@@ -1,12 +1,12 @@
 import type {
   CurrencyMeta,
+  OTCOrderAttemptOutputDTOV1,
+  OTCOrderAttemptStatusType,
+  OTCTradeOutputDTOV1,
+  OTCTradeSettlementOutputDTOV1,
+  OTCTradeStatusType,
   StrategyType,
   TradeSideType,
-  OTCTradeStatusType,
-  OTCTradeOutputDTOV1,
-  OTCOrderAttemptStatusType,
-  OTCOrderAttemptOutputDTOV1,
-  OTCTradeSettlementOutputDTOV1,
 } from 'src/api/generated/api';
 
 // ----------------------------------------------------------------------
@@ -72,9 +72,9 @@ export interface MappedOtcTradeDetail {
   /** Signed mismatch value for coloring/sorting. `0` when no settlement. */
   mismatchSignedNumber: number;
   /** Spread rate as a 0..100 percentage (source field is a fraction). */
-  spreadAsPercent: number;
+  spreadAsPercent: string;
   /** Fee rate as a 0..100 percentage (source field is a fraction). */
-  feeRateAsPercent: number;
+  feeRateAsPercent: string;
   hasSettlement: boolean;
 
   settlement: MappedOtcSettlement | null;
@@ -111,10 +111,10 @@ const mapSettlement = (settlement: OTCTradeSettlementOutputDTOV1): MappedOtcSett
   settledAt: settlement.settled_at,
 });
 
-const toPercent = (value: string | null | undefined): number => {
-  const numeric = Number(value);
-  return Number.isFinite(numeric) ? numeric * 100 : 0;
-};
+// const toPercent = (value: string | null | undefined): number => {
+//   const numeric = Number(value);
+//   return Number.isFinite(numeric) ? numeric * 100 : 0;
+// };
 
 /**
  * Map an `OTCTradeOutputDTOV1` (with nested attempts/settlement/children) to the
@@ -158,8 +158,8 @@ export const mapOtcTradeDetail = (trade: OTCTradeOutputDTOV1, depth = 0): Mapped
 
     mismatchCurrency: isBuy ? trade.base_currency : trade.quote_currency,
     mismatchSignedNumber: Number(settlement?.mismatchAmount ?? 0) || 0,
-    spreadAsPercent: toPercent(trade.spread_rate),
-    feeRateAsPercent: toPercent(trade.fee_rate),
+    spreadAsPercent: trade.spread_rate,
+    feeRateAsPercent: trade.fee_rate,
     hasSettlement: settlement !== null,
 
     settlement,

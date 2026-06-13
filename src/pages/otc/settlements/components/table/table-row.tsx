@@ -52,10 +52,6 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
   detailQuery,
   onRowAction,
 }) => {
-  // const isBuy = row.transactionType === 'BUY';
-  // const inputCurrency = isBuy ? row.quoteCurrency : row.baseCurrency;
-  // const outputCurrency = isBuy ? row.baseCurrency : row.quoteCurrency;
-
   const renderSettlement = (kind: 'mismatch' | 'net') => {
     if (!settlementsEnabled) return '—';
     if (detailQuery?.isLoading) return <Spinner />;
@@ -69,6 +65,7 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
           dir="ltr"
           sx={{ color: signedAmountSxColor(detail.mismatchSignedNumber) }}
         >
+          <ShowCurrency value={detail.settlement?.mismatchAmount} />
           {fmtAmount(detail.settlement?.mismatchAmount, detail.mismatchCurrency)}
         </Typography>
       );
@@ -125,19 +122,16 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
       {/* input-amount */}
       <TableCell align="right" dir="rtl">
         <ShowCurrency value={row.inputAmount} />
-        {/* {(row.inputAmount, inputCurrency)} */}
       </TableCell>
 
       {/* expected-output */}
       <TableCell align="right" dir="rtl">
         <ShowCurrency value={row.expectedOutputAmount} />
-        {/* {fmtAmount(row.expectedOutputAmount, outputCurrency)} */}
       </TableCell>
 
       {/* actual-output */}
       <TableCell align="right" dir="rtl">
         <ShowCurrency value={row.outputAmount} />
-        {/* {fmtAmount(row.outputAmount, outputCurrency)} */}
       </TableCell>
 
       {/* mismatch */}

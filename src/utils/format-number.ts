@@ -69,7 +69,7 @@ export function fPercent(inputValue: InputNumberValue, options?: Options) {
   return new Intl.NumberFormat(locale.code, {
     style: 'percent',
     minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 2,
     ...options,
   }).format(number / 100);
 }
