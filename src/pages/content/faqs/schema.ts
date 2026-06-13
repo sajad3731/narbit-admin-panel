@@ -44,7 +44,7 @@ export const getModalSchema = (t: TranslateFn) => {
     .object({
       question: z.string().min(1, { error: t('field-required') }),
       answer: z.string().min(1, { error: t('field-required') }),
-      displayOrder: z.number().int().min(0).default(0),
+      displayOrder: utils.numberInput({ int: true, min: 0 }),
       isPublished: utils.boolean().default(false),
       scope: z.enum(['global', 'coin', 'category']),
       currencyType: z.string().nullable().optional(),

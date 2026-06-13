@@ -49,7 +49,7 @@ export const getDetailsSchema = (t: TranslateFn) => {
     longDescriptionHtml: z.string().optional().nullable(),
     coverFileId: z.string().nullable().optional(),
     iconFileId: z.string().nullable().optional(),
-    displayOrder: z.number().int().min(0).default(0),
+    displayOrder: utils.numberInput({ int: true, min: 0 }),
     isPublished: utils.boolean().default(false),
     isFeatured: utils.boolean().default(false),
     seoTitle: z.string().optional().nullable(),
@@ -80,7 +80,7 @@ export const getMembershipSchema = (t: TranslateFn) => {
   const utils = getSchemaUtils(t);
   return z.object({
     currencyType: utils.enum(CurrencyType),
-    displayOrder: z.number().int().min(0).default(0),
+    displayOrder: utils.numberInput({ int: true, min: 0 }),
   });
 };
 

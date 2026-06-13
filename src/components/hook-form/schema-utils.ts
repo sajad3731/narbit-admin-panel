@@ -144,6 +144,33 @@ export function getSchemaUtils(t: TranslateFn) {
     boolean: (props?: { error?: string }) =>
       z.boolean({ error: props?.error ?? t('field-required') }),
 
+    /**
+     * Numeric text input — for `<Field.Text type="number" />`.
+     * That field keeps its form value as a *raw string* ('' when empty),
+     * so accept string/number and coerce to a number before validating.
+     */
+    numberInput: (props?: {
+      min?: number;
+      max?: number;
+      int?: boolean;
+      fallback?: number;
+      error?: string;
+    }) => {
+      let num = z.number({ error: props?.error ?? t('field-required') });
+      if (props?.int) num = num.int({ error: props?.error });
+      if (props?.min != null) num = num.min(props.min, { error: props?.error });
+      if (props?.max != null) num = num.max(props.max, { error: props?.error });
+
+      return z
+        .union([z.string(), z.number(), z.null(), z.undefined()])
+        .transform((val) => {
+          if (val === '' || val == null) return props?.fallback ?? 0;
+          const n = typeof val === 'string' ? Number(val) : val;
+          return Number.isNaN(n) ? (props?.fallback ?? 0) : n;
+        })
+        .pipe(num);
+    },
+
     // برای checkboxهای «حتماً باید تیک بخورد»
     mustBeTrue: (props?: { error?: string }) =>
       z.boolean().refine((v) => v === true, { error: props?.error ?? t('field-required') }),
