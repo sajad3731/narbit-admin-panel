@@ -27,8 +27,6 @@ type RialWithdrawalTableRowProps = {
 export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
   rowNumber,
   row,
-  selected,
-  onRowAction,
   onPaymentConfirmation,
 }) => {
   const { t } = useTranslate('common');
