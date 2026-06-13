@@ -17,11 +17,34 @@ export const ShowSelectedFile: FC<ShowSelectedFileProps> = ({
   onDelete,
   ...props
 }) => (
-  <Stack direction="row" alignItems="center" gap={1} justifyContent="space-between" p={1}>
-    <Stack direction="row" alignItems="center" gap={1} {...props}>
+  <Stack
+    direction="row"
+    sx={{
+      alignItems: 'center',
+      gap: 1,
+      justifyContent: 'space-between',
+      p: 1,
+    }}
+  >
+    <Stack
+      direction="row"
+      {...props}
+      sx={[
+        {
+          alignItems: 'center',
+          gap: 1,
+        },
+        ...(props?.sx ? (Array.isArray(props.sx) ? props.sx : [props.sx]) : []),
+      ]}
+    >
       {icon ?? <File />}
       <Typography variant="body2">{name}</Typography>
-      <Typography variant="caption" color="text.secondary">
+      <Typography
+        variant="caption"
+        sx={{
+          color: 'text.secondary',
+        }}
+      >
         ({size && (size / 1024).toFixed(1)} KB)
       </Typography>
     </Stack>

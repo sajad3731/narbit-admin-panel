@@ -82,15 +82,15 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
       ref={setNodeRef}
       style={style}
       direction="row"
-      alignItems="center"
+      spacing={1}
       sx={{
+        alignItems: 'center',
         p: 1.5,
         bgcolor: membership.isDeleted ? 'action.disabledBackground' : 'background.paper',
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: 1,
       }}
-      spacing={1}
     >
       <IconButton size="small" {...attributes} {...listeners} sx={{ cursor: 'grab' }}>
         <GripVertical size={16} />
@@ -99,7 +99,12 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
         {membership.currencyType}
       </Typography>
       {membership.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
-      <Typography variant="caption" color="text.secondary">
+      <Typography
+        variant="caption"
+        sx={{
+          color: 'text.secondary',
+        }}
+      >
         #{membership.displayOrder}
       </Typography>
       {membership.isDeleted ? (
@@ -155,7 +160,12 @@ const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, cate
       <DialogTitle>{t('content.category.add-member')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Stack spacing={2} py={1}>
+          <Stack
+            spacing={2}
+            sx={{
+              py: 1,
+            }}
+          >
             <Field.Select name="currencyType" label={t('content.article.currency-type')}>
               <MenuItem value="" />
               {Object.values(CurrencyType).map((c) => (
@@ -254,7 +264,14 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+        }}
+      >
         <Typography variant="h6">{t('content.category.memberships')}</Typography>
         <Stack direction="row" spacing={1}>
           {dirty && (
@@ -273,13 +290,25 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
       </Stack>
       {localList.length === 0 ? (
         <Box sx={{ py: 4, textAlign: 'center' }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('content.category.no-members')}
           </Typography>
         </Box>
       ) : (
         <>
-          <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+              mb: 1,
+              display: 'block',
+            }}
+          >
             {t('content.category.drag-to-reorder')}
           </Typography>
           <DndContext
@@ -306,7 +335,6 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
           </DndContext>
         </>
       )}
-
       <AddMembershipDialog
         open={showAdd}
         onClose={() => setShowAdd(false)}

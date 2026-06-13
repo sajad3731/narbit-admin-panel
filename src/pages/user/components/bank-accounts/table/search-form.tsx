@@ -33,10 +33,12 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      p={2}
       spacing={2}
-      alignItems="center"
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        p: 2,
+        alignItems: 'center',
+      }}
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 3 }}>

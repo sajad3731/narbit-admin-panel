@@ -46,7 +46,7 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
 
   return (
     <Dialog {...dialogProps}>
-      <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
+      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
         {t('reason-for-deposit-slip-rejection')}
         <IconButton
           aria-label="close"
@@ -74,10 +74,12 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
         <DialogActions>
           <Stack
             direction="row"
-            alignItems="center"
-            justifyContent="end"
             spacing={1.5}
-            width="100%"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              width: '100%',
+            }}
           >
             <Button type="button" variant="outlined" onClick={modalCloseHandler}>
               {t('back')}

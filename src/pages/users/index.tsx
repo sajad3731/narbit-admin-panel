@@ -81,8 +81,22 @@ const Users: FC = () => {
   ];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3} my={3}>
-      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
+    <Stack
+      direction="column"
+      sx={{
+        width: '100%',
+        rowGap: 3,
+        my: 3,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          width: '100%',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Typography variant="h4">{t('users')}</Typography>
         <Button
           variant="outlined"

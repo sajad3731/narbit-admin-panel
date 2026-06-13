@@ -75,7 +75,12 @@ export const EditFileModal: FC<EditFileModalProps> = ({ file, ...dialogProps }) 
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Stack spacing={2} py={1}>
+          <Stack
+            spacing={2}
+            sx={{
+              py: 1,
+            }}
+          >
             <Field.Text name="altText" label={t('content.file.alt-text')} />
           </Stack>
         </DialogContent>

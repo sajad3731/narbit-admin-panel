@@ -104,7 +104,13 @@ export const CorrectionModal: FC<CorrectionModalProps> = ({
           />
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={onClose}>
               {t('cancel')}
             </Button>

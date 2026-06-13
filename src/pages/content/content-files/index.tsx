@@ -104,17 +104,34 @@ const ContentFilesPage: FC = () => {
   }, [restoreFile, restoreFileAsync]);
 
   return (
-    <Stack direction="column" rowGap={3} my={3}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+    <Stack
+      direction="column"
+      sx={{
+        rowGap: 3,
+        my: 3,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Typography variant="h4">{t('content.files')}</Typography>
         <Button variant="contained" onClick={() => setShowUpload(true)}>
           {t('content.upload-file')}
         </Button>
       </Stack>
-
       <Paper sx={{ p: 2 }}>
         <Form methods={methods}>
-          <Grid container spacing={2} alignItems="center">
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <Field.Text name="search" label={t('content.file.mime-type')} placeholder="image/" />
             </Grid>
@@ -134,13 +151,17 @@ const ContentFilesPage: FC = () => {
           </Grid>
         </Form>
       </Paper>
-
       <Paper sx={{ p: 2, minHeight: 200 }}>
         {isFetching ? (
           <TableSkeleton rowCount={table.rowsPerPage} cellCount={1} />
         ) : rows.length === 0 ? (
           <Box sx={{ py: 6, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {t('content.file.no-files')}
             </Typography>
           </Box>
@@ -166,7 +187,6 @@ const ContentFilesPage: FC = () => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-
       <UploadFileModal open={showUpload} onClose={() => setShowUpload(false)} />
       <EditFileModal file={editFile} open={Boolean(editFile)} onClose={() => setEditFile(null)} />
       <ConfirmModal

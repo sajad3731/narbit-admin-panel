@@ -162,18 +162,30 @@ const Banner: FC = () => {
         links={[{ name: t('banner-pages'), href: paths.banners.root }, { name: componentTitle }]}
         sx={{ my: 3 }}
       />
-
       {/* ---------------------- HEADER ---------------------- */}
       <Paper sx={{ p: 3 }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Stack direction="row" gap={1}>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Stack
+            direction="row"
+            sx={{
+              gap: 1,
+            }}
+          >
             <Typography variant="h5">{componentTitle}</Typography>
             <Stack
-              alignItems="center"
-              justifyContent="center"
-              pr={1}
-              bgcolor={isComponentActive ? 'success.lighter' : 'action.hover'}
-              borderRadius={1}
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                pr: 1,
+                bgcolor: isComponentActive ? 'success.lighter' : 'action.hover',
+                borderRadius: 1,
+              }}
             >
               <FormControlLabel
                 disabled={componentLoading || isProcessing}
@@ -208,12 +220,19 @@ const Banner: FC = () => {
           </Button>
         </Stack>
       </Paper>
-
       {/* ---------------------- SERVER GROUPS ---------------------- */}
-      <Stack direction="column" px={{ xs: 0, lg: 2.1 }} mt={3} position="relative" gap={3}>
+      <Stack
+        direction="column"
+        sx={{
+          px: { xs: 0, lg: 2.1 },
+          mt: 3,
+          position: 'relative',
+          gap: 3,
+        }}
+      >
         <LoadingSection
           show={isLoading}
-          stackProps={{ minHeight: groups.length > 0 ? 300 : undefined }}
+          stackProps={{ sx: { minHeight: groups.length > 0 ? 300 : undefined } }}
         />
 
         {groups.map((group, groupIndex) => {
@@ -267,9 +286,14 @@ const Banner: FC = () => {
           );
         })}
       </Stack>
-
       {/* ---------------------- DRAFT GROUP + MODALS ---------------------- */}
-      <Box px={{ xs: 0, lg: 2.1 }} mt={3} position="relative">
+      <Box
+        sx={{
+          px: { xs: 0, lg: 2.1 },
+          mt: 3,
+          position: 'relative',
+        }}
+      >
         <Form methods={methods}>
           {draft && (
             <>

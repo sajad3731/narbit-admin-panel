@@ -59,9 +59,14 @@ export const BaseMovementForm: FC<BaseMovementFormProps> = ({
       : sumValues(currentBalance, signedDelta);
 
   return (
-    <Stack direction="column" gap={2} pt={2}>
+    <Stack
+      direction="column"
+      sx={{
+        gap: 2,
+        pt: 2,
+      }}
+    >
       {warningBanner}
-
       <Field.Autocomplete
         name="providerName"
         label={t('inventory.provider')}
@@ -70,7 +75,6 @@ export const BaseMovementForm: FC<BaseMovementFormProps> = ({
         disabled={lockProviderCurrency}
         getOptionLabel={(option) => (typeof option === 'string' ? option : '')}
       />
-
       <Field.Autocomplete
         name="currencyType"
         label={t('inventory.currency')}
@@ -79,21 +83,18 @@ export const BaseMovementForm: FC<BaseMovementFormProps> = ({
         disabled={lockProviderCurrency}
         getOptionLabel={(option) => (typeof option === 'string' ? option : '')}
       />
-
       <Field.Text
         name="amount"
         type="number"
         label={t('inventory.amount')}
         helperText={t('inventory.amount-positive-hint')}
       />
-
       <Field.Text
         name="unitPrice"
         type="number"
         label={t('inventory.unit-price')}
         helperText={t('inventory.unit-price-hint')}
       />
-
       <Field.Text
         name="notes"
         label={t('inventory.notes')}
@@ -101,18 +102,31 @@ export const BaseMovementForm: FC<BaseMovementFormProps> = ({
         rows={3}
         required={variant === 'correction'}
       />
-
       {variant !== 'correction' && (
-        <Stack direction="column" gap={0.5}>
-          <Typography variant="caption" color="text.secondary">
+        <Stack
+          direction="column"
+          sx={{
+            gap: 0.5,
+          }}
+        >
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('inventory.balance-before', { before: currentBalance })}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('inventory.balance-after', { after: projected })}
           </Typography>
         </Stack>
       )}
-
       {variant === 'correction' && (
         <Alert severity="warning">{t('inventory.correction-warning')}</Alert>
       )}

@@ -142,7 +142,13 @@ const InventoryConfigEditPage: FC = () => {
 
   if (isFetching && !target) {
     return (
-      <Box display="flex" justifyContent="center" py={6}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          py: 6,
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -151,7 +157,12 @@ const InventoryConfigEditPage: FC = () => {
   if (!target) {
     return (
       <Paper sx={{ p: 3 }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {t('inventory.no-configs')}
         </Typography>
       </Paper>
@@ -162,19 +173,32 @@ const InventoryConfigEditPage: FC = () => {
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack mb={2} gap={1}>
+      <Stack
+        sx={{
+          mb: 2,
+          gap: 1,
+        }}
+      >
         <Typography variant="h5">{t('inventory.config-edit-title')}</Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {target.providerName} · {target.currencyMeta?.persian_name ?? target.currencyType}
         </Typography>
       </Stack>
-
       <Alert severity="warning" sx={{ mb: 2 }}>
         {t('inventory.warning-versioning')}
       </Alert>
-
       <Form methods={methods} onSubmit={onSubmit}>
-        <Stack gap={2} maxWidth={520}>
+        <Stack
+          sx={{
+            gap: 2,
+            maxWidth: 520,
+          }}
+        >
           <Field.Text
             name="desiredBalance"
             type="number"
@@ -211,7 +235,12 @@ const InventoryConfigEditPage: FC = () => {
           />
 
           {canWrite ? (
-            <Stack direction="row" gap={1.5}>
+            <Stack
+              direction="row"
+              sx={{
+                gap: 1.5,
+              }}
+            >
               <Button
                 variant="outlined"
                 onClick={() => push(paths.financial.inventory.configs.root)}
@@ -225,7 +254,6 @@ const InventoryConfigEditPage: FC = () => {
           ) : null}
         </Stack>
       </Form>
-
       <Dialog
         open={Boolean(pendingValues)}
         onClose={() => setPendingValues(null)}
@@ -235,11 +263,20 @@ const InventoryConfigEditPage: FC = () => {
         <DialogTitle>{t('inventory.diff-title')}</DialogTitle>
         <DialogContent>
           {diffs.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               —
             </Typography>
           ) : (
-            <Stack gap={0.5}>
+            <Stack
+              sx={{
+                gap: 0.5,
+              }}
+            >
               {diffs.map((d) => (
                 <Typography key={d.key} variant="body2">
                   <strong>{d.key}</strong>: {d.before} → {d.after}

@@ -48,7 +48,21 @@ export const CopyableText: FC<CopyableTextProps> = ({
 
   const renderCopyableText = () => (
     <Box component="div" onClick={handleCopy} sx={{ cursor: 'pointer' }}>
-      <Typography variant="body2" noWrap maxWidth={tooltip ? 60 : undefined} {...typographyProps}>
+      <Typography
+        variant="body2"
+        noWrap
+        {...typographyProps}
+        sx={[
+          {
+            maxWidth: tooltip ? 60 : undefined,
+          },
+          ...(typographyProps?.sx
+            ? Array.isArray(typographyProps.sx)
+              ? typographyProps.sx
+              : [typographyProps.sx]
+            : []),
+        ]}
+      >
         {text}
       </Typography>
     </Box>

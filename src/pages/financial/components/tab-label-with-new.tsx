@@ -14,7 +14,13 @@ export const TabLabelWithNew: FC<TabLabelWithNewProps> = ({ children }) => {
   const { t } = useTranslate('common');
 
   return (
-    <Stack direction="row" alignItems="center" gap={1}>
+    <Stack
+      direction="row"
+      sx={{
+        alignItems: 'center',
+        gap: 1,
+      }}
+    >
       {children}
       <Label color="info" variant="soft">
         {t('feature-badges.COMING_SOON')}

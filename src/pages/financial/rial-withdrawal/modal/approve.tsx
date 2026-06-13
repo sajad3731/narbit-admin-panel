@@ -72,7 +72,14 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />
         <Typography>{t('withdrawal-confirmation-message')}</Typography>
-        <Stack direction="column" divider={<Divider flexItem />} gap={3} py={2}>
+        <Stack
+          direction="column"
+          divider={<Divider flexItem />}
+          sx={{
+            gap: 3,
+            py: 2,
+          }}
+        >
           <VerticalItem
             title={t('full-name')}
             text={fullNameCreator(withdrawalData?.user.first_name, withdrawalData?.user.last_name)}
@@ -88,7 +95,14 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Grid container alignItems="center" spacing={1.5} width="100%">
+        <Grid
+          container
+          spacing={1.5}
+          sx={{
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
           <Grid size={{ xs: 6 }}>
             <Button
               variant="soft"

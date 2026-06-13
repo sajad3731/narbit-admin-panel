@@ -76,22 +76,52 @@ export function AccountDrawer({ data = [], sx, ...other }: AccountDrawerProps) {
             xs: 'column',
             sm: 'row-reverse',
           }}
-          gap={{ xs: 1, sm: 3 }}
-          p={{ xs: 1, sm: 2 }}
-          alignItems="center"
-          justifyContent="space-between"
-          minWidth={{ xs: 320, sm: 373 }}
+          sx={{
+            gap: { xs: 1, sm: 3 },
+            p: { xs: 1, sm: 2 },
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            minWidth: { xs: 320, sm: 373 },
+          }}
         >
-          <Stack direction="row-reverse" alignItems="center" columnGap={1}>
+          <Stack
+            direction="row-reverse"
+            sx={{
+              alignItems: 'center',
+              columnGap: 1,
+            }}
+          >
             <User />
-            <Stack direction="column" rowGap={0.5} alignItems="end">
-              <Typography fontSize={14} fontWeight={600} variant="body1">
+            <Stack
+              direction="column"
+              sx={{
+                rowGap: 0.5,
+                alignItems: 'end',
+              }}
+            >
+              <Typography
+                variant="body1"
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 600,
+                }}
+              >
                 {user?.name}
               </Typography>
-              <Typography fontSize={12} variant="body1">
+              <Typography
+                variant="body1"
+                sx={{
+                  fontSize: 12,
+                }}
+              >
                 {user?.email}
               </Typography>
-              <Typography fontSize={12} variant="body1">
+              <Typography
+                variant="body1"
+                sx={{
+                  fontSize: 12,
+                }}
+              >
                 company name placeholder
               </Typography>
             </Stack>

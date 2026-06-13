@@ -31,14 +31,21 @@ export const UsernameLink: FC<UsernameLinkProps> = ({
 
   const renderName = () => (
     <Typography
-      sx={{
-        textDecoration: 'none',
-        color: 'inherit',
-      }}
       variant="body2"
       noWrap
-      maxWidth={tooltip ? 70 : undefined}
       {...typographyProps}
+      sx={[
+        {
+          maxWidth: tooltip ? 70 : undefined,
+          textDecoration: 'none',
+          color: 'inherit',
+        },
+        ...(typographyProps?.sx
+          ? Array.isArray(typographyProps.sx)
+            ? typographyProps.sx
+            : [typographyProps.sx]
+          : []),
+      ]}
     >
       {name}
     </Typography>

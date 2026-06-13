@@ -131,8 +131,20 @@ const CoinFaqsPage: FC = () => {
   ];
 
   return (
-    <Stack direction="column" rowGap={3} my={3}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+    <Stack
+      direction="column"
+      sx={{
+        rowGap: 3,
+        my: 3,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Typography variant="h4">{t('content.faqs')}</Typography>
       </Stack>
       <Paper>
@@ -183,7 +195,6 @@ const CoinFaqsPage: FC = () => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-
       <FaqModal
         faq={editFaq ?? null}
         open={modalOpen}

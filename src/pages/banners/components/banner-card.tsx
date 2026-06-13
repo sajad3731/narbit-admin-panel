@@ -14,19 +14,32 @@ interface BannerCardProps {
 
 export const BannerCard: FC<BannerCardProps> = ({ label, isActive, onClick }) => (
   <Box
-    p={3}
     onClick={onClick}
     sx={{
+      p: 3,
+      bgcolor: 'background.neutral',
       height: 110,
       borderRadius: 2,
       cursor: 'pointer',
     }}
-    bgcolor="background.neutral"
   >
-    <Typography color="textPrimary" variant="h5" mb={1.25}>
+    <Typography
+      color="textPrimary"
+      variant="h5"
+      sx={{
+        mb: 1.25,
+      }}
+    >
       {label}
     </Typography>
-    <Stack direction="row" alignItems="center" justifyContent="start" gap={1.25}>
+    <Stack
+      direction="row"
+      sx={{
+        alignItems: 'center',
+        justifyContent: 'start',
+        gap: 1.25,
+      }}
+    >
       <TChip {...BooleanChipMapper[`${isActive}`]} />
     </Stack>
   </Box>

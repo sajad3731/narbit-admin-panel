@@ -51,7 +51,12 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
             style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
           />
         ) : (
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {file.mimeType ?? 'file'}
           </Typography>
         )}
@@ -70,14 +75,32 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
               {file.fileName}
             </Typography>
           </Tooltip>
-          <Typography variant="caption" color="text.secondary" noWrap>
+          <Typography
+            variant="caption"
+            noWrap
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {file.altText || '—'}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {formatSize(file.sizeBytes)}
           </Typography>
         </Stack>
-        <Stack direction="row" justifyContent="flex-end" spacing={0.5} sx={{ mt: 1 }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            justifyContent: 'flex-end',
+            mt: 1,
+          }}
+        >
           {file.isDeleted ? (
             <Tooltip title={t('content.restore')}>
               <IconButton size="small" onClick={onRestore}>

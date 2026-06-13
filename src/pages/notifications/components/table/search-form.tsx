@@ -31,10 +31,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      alignItems="start"
-      p={2}
       spacing={2}
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        alignItems: 'start',
+        p: 2,
+      }}
     >
       {/* -------- Type -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
@@ -48,7 +50,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           clearable
         />
       </Grid>
-
       {/* -------- Should persist -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <Field.Select name="status" label={t('display')} clearable>
@@ -65,7 +66,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-
       {/* -------- Reset Button -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <Button

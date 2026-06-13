@@ -61,9 +61,13 @@ const MuiTableCell: Components<Theme>['MuiTableCell'] = {
 const MuiTablePagination: Components<Theme>['MuiTablePagination'] = {
   // ▼▼▼▼▼▼▼▼ ⚙️ PROPS ▼▼▼▼▼▼▼▼
   defaultProps: {
-    backIconButtonProps: { size: 'small' },
-    nextIconButtonProps: { size: 'small' },
-    slotProps: { select: { name: 'table-pagination-select' } },
+    slotProps: {
+      select: { name: 'table-pagination-select' },
+      actions: {
+        previousButton: { size: 'small' },
+        nextButton: { size: 'small' },
+      },
+    },
   },
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {

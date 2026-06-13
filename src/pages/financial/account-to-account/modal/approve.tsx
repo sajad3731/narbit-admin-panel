@@ -71,7 +71,14 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
       </DialogTitle>
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />
-        <Stack direction="column" divider={<Divider flexItem />} gap={3} py={2}>
+        <Stack
+          direction="column"
+          divider={<Divider flexItem />}
+          sx={{
+            gap: 3,
+            py: 2,
+          }}
+        >
           <VerticalItem
             title={t('full-name')}
             text={fullNameCreator(depositData?.user.first_name, depositData?.user.last_name)}
@@ -85,15 +92,23 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             text={`${fThousandSeparator(depositData?.amount || 0)} ${t('toman')}`}
           />
           <VerticalItem title={t('tracking-code')} text={depositData?.bankTransactionId || '-'} />
-          <Stack direction="column" gap={1}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 1,
+            }}
+          >
             <Typography variant="subtitle1">{t('deposit-slip-image')}</Typography>
             <Stack
-              alignItems="center"
-              justifyContent="center"
-              borderRadius={1}
-              overflow="hidden"
-              sx={{ objectFit: 'cover', objectPosition: 'center' }}
-              height={258}
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 1,
+                overflow: 'hidden',
+                height: 258,
+                objectFit: 'cover',
+                objectPosition: 'center',
+              }}
             >
               {depositData?.receiptFileUrl && (
                 <img
@@ -110,7 +125,14 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Grid container alignItems="center" spacing={1.5} width="100%">
+        <Grid
+          container
+          spacing={1.5}
+          sx={{
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
           <Grid size={{ xs: 6 }}>
             <Button
               variant="soft"

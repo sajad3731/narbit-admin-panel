@@ -54,13 +54,13 @@ export function RHFSwitch({
               <Switch
                 name={field.name}
                 onBlur={field.onBlur}
-                inputRef={field.ref}
                 checked={!!field.value}
                 onChange={(e, checked) => field.onChange(checked)}
                 {...slotProps?.switch}
                 slotProps={{
                   ...slotProps?.switch?.slotProps,
                   input: {
+                    ref: field.ref,
                     id: `${name}-switch`,
                     ...(!label && { 'aria-label': `${name} switch` }),
                     ...slotProps?.switch?.slotProps?.input,

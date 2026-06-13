@@ -70,7 +70,14 @@ const InventoryAlertsPage: FC = () => {
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+        }}
+      >
         <Typography variant="h5">{t('inventory.alerts-title')}</Typography>
         <FormControl size="small" sx={{ minWidth: 120 }}>
           <InputLabel id="alerts-limit-label">{t('inventory.limit')}</InputLabel>
@@ -87,7 +94,6 @@ const InventoryAlertsPage: FC = () => {
           </Select>
         </FormControl>
       </Stack>
-
       <Scrollbar>
         <Table size="small" sx={{ minWidth: 900 }}>
           <TableHead>
@@ -140,7 +146,13 @@ const InventoryAlertsPage: FC = () => {
             {!isFetching && rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center">
-                  <Typography variant="body2" color="text.secondary" py={2}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                      py: 2,
+                    }}
+                  >
                     {t('inventory.no-alerts')}
                   </Typography>
                 </TableCell>

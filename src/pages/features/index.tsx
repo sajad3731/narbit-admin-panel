@@ -81,8 +81,22 @@ const Features: FC = () => {
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
-    <Stack direction="column" width="100%" rowGap={3} my={3}>
-      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
+    <Stack
+      direction="column"
+      sx={{
+        width: '100%',
+        rowGap: 3,
+        my: 3,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          width: '100%',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Typography variant="h4">{t('features')}</Typography>
         <Button
           variant="outlined"
@@ -92,7 +106,6 @@ const Features: FC = () => {
           {t('create-new-feature')}
         </Button>
       </Stack>
-
       <Paper className="ss02">
         <Form methods={methods}>
           <SearchForm />
@@ -136,7 +149,6 @@ const Features: FC = () => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-
       <CreateFeatureModal
         open={Boolean(createModalStatus || selectedModal)}
         onClose={() => {

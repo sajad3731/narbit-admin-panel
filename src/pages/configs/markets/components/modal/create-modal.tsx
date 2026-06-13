@@ -124,7 +124,13 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Stack direction="column" gap={2} py={3}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 2,
+              py: 3,
+            }}
+          >
             <CurrenciesAutoComplete name="baseCurrency" />
             <CurrenciesAutoComplete name="quoteCurrency" showOnlyQuote />
             <Field.Select disabled name="strategy" label={t('strategy')}>
@@ -143,7 +149,13 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>

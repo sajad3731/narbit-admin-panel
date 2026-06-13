@@ -47,9 +47,11 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
       ref={setNodeRef}
       style={style}
       direction="row"
-      alignItems="center"
-      justifyContent="space-between"
       {...attributes}
+      sx={{
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
     >
       <Field.Text
         disabled={mode !== 'EDIT'}
@@ -59,8 +61,13 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
         size="small"
         type="number"
       />
-
-      <Stack direction="row" alignItems="center" gap={1}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          gap: 1,
+        }}
+      >
         {mode === 'EDIT' ? (
           <RHFEnumSwitchWrapper
             name={`provisions.${index}.status`}
@@ -89,7 +96,13 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
           <TChip {...BooleanChipMapper[`${isActive}`]} />
         )}
 
-        <Typography pl={1}>{name}</Typography>
+        <Typography
+          sx={{
+            pl: 1,
+          }}
+        >
+          {name}
+        </Typography>
 
         {mode === 'EDIT' && (
           <IconButton

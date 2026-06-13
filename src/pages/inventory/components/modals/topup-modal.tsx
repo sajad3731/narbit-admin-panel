@@ -102,13 +102,25 @@ export const TopupModal: FC<TopupModalProps> = ({
             lockProviderCurrency={Boolean(providerName && currencyType)}
           />
           {submitError ? (
-            <Stack mt={2} color="error.main" fontSize={14}>
+            <Stack
+              sx={{
+                mt: 2,
+                color: 'error.main',
+                fontSize: 14,
+              }}
+            >
               {submitError}
             </Stack>
           ) : null}
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={onClose}>
               {t('cancel')}
             </Button>

@@ -107,7 +107,14 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ item, ...dialogPro
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Grid container columnSpacing={2} rowSpacing={3} py={1}>
+          <Grid
+            container
+            columnSpacing={2}
+            rowSpacing={3}
+            sx={{
+              py: 1,
+            }}
+          >
             <Grid size={{ xs: 12, sm: 8 }}>
               <Field.Text
                 name="contentKey"

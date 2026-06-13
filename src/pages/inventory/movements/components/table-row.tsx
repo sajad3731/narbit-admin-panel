@@ -34,9 +34,7 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
         <CopyableText
           text={toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')}
           tooltip
-          typographyProps={{
-            maxWidth: 110,
-          }}
+          typographyProps={{ sx: { maxWidth: 110 } }}
         />
       </TableCell>
 
@@ -62,20 +60,13 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
         <ShowCurrency
           value={row.signedAmount}
           currencyType=" "
-          stackProps={{
-            justifyContent: 'end',
-          }}
+          stackProps={{ sx: { justifyContent: 'end' } }}
         />
       </TableCell>
 
       {/* unit-price */}
       <TableCell align="right">
-        <ShowCurrency
-          value={row.unitPrice}
-          stackProps={{
-            justifyContent: 'end',
-          }}
-        />
+        <ShowCurrency value={row.unitPrice} stackProps={{ sx: { justifyContent: 'end' } }} />
       </TableCell>
 
       {/* reference */}

@@ -33,8 +33,8 @@ export const DescriptionTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
       <TableCell>
         <Typography
           variant="caption"
-          color="text.secondary"
           sx={{
+            color: 'text.secondary',
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -51,7 +51,13 @@ export const DescriptionTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
         </Stack>
       </TableCell>
       <TableCell align="center">
-        <Stack direction="row" justifyContent="center" spacing={0.5}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            justifyContent: 'center',
+          }}
+        >
           {row.isDeleted ? (
             <Tooltip title={t('content.restore')}>
               <IconButton size="small" onClick={onRestore}>

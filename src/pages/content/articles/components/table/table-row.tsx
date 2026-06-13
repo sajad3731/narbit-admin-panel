@@ -36,7 +36,12 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
         <Typography variant="body2">{row.title}</Typography>
       </TableCell>
       <TableCell>
-        <Typography variant="caption" color="text.secondary">
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {scope}
         </Typography>
       </TableCell>
@@ -50,7 +55,13 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
         </Stack>
       </TableCell>
       <TableCell align="center">
-        <Stack direction="row" justifyContent="center" spacing={0.5}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            justifyContent: 'center',
+          }}
+        >
           {row.isDeleted ? (
             <Tooltip title={t('content.restore')}>
               <IconButton size="small" onClick={onRestore}>

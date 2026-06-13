@@ -49,7 +49,14 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
         );
 
       default:
-        return <Stack direction="column" gap={0.5} />;
+        return (
+          <Stack
+            direction="column"
+            sx={{
+              gap: 0.5,
+            }}
+          />
+        );
     }
   };
 
@@ -102,13 +109,25 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap maxWidth={75}>
+        <Typography
+          variant="body2"
+          noWrap
+          sx={{
+            maxWidth: 75,
+          }}
+        >
           {toJalali(row?.createdAt)}
         </Typography>
       </TableCell>
       {/* update */}
       <TableCell align="left">
-        <Typography variant="body2" noWrap maxWidth={75}>
+        <Typography
+          variant="body2"
+          noWrap
+          sx={{
+            maxWidth: 75,
+          }}
+        >
           {toJalali(row?.updatedAt)}
         </Typography>
       </TableCell>

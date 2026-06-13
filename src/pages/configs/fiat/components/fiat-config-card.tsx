@@ -57,18 +57,41 @@ export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, index, type, ed
 
   return (
     <Paper sx={{ p: 3, height: '100%' }}>
-      <Stack direction="column" width="100%" rowGap={3}>
-        <Typography variant="body1" fontWeight="bold">
+      <Stack
+        direction="column"
+        sx={{
+          width: '100%',
+          rowGap: 3,
+        }}
+      >
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {title}
         </Typography>
 
         <Stack
           direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          sx={{ border: 0.5, borderColor: 'divider', borderRadius: 1, px: 2, py: 1 }}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            border: 0.5,
+            borderColor: 'divider',
+            borderRadius: 1,
+            px: 2,
+            py: 1,
+          }}
         >
-          <Typography color="text.secondary">{t('status')}</Typography>
+          <Typography
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
+            {t('status')}
+          </Typography>
           {/* ================== STATUS ================== */}
           <RHFEnumSwitchWrapper
             name={`${prefix}.${keys.status}`}
@@ -98,7 +121,12 @@ export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, index, type, ed
           slotProps={percentAdornment}
         />
 
-        <Stack direction="row" gap={2}>
+        <Stack
+          direction="row"
+          sx={{
+            gap: 2,
+          }}
+        >
           {/* ================== MIN FEE ================== */}
           <Field.Text
             name={`${prefix}.${keys.minFee}`}

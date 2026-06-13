@@ -30,12 +30,21 @@ const Banners: FC = () => {
   const rows = data?.rows ?? [];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3} my={3}>
+    <Stack
+      direction="column"
+      sx={{
+        width: '100%',
+        rowGap: 3,
+        my: 3,
+      }}
+    >
       <Typography variant="h4">{t('banner-pages')}</Typography>
       <Paper className="ss02" sx={{ p: 3, position: 'relative', minHeight: '' }}>
         {isFetching && (
           <Stack
             sx={{
+              alignItems: 'center',
+              justifyContent: 'center',
               position: 'absolute',
               width: '100%',
               height: '100%',
@@ -43,8 +52,6 @@ const Banners: FC = () => {
               backdropFilter: 'blur(2px)',
               zIndex: 10,
             }}
-            alignItems="center"
-            justifyContent="center"
           >
             <CircularProgress />
           </Stack>

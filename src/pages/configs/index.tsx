@@ -45,7 +45,14 @@ const Configs: FC<ConfigsProps> = ({ selectedTab }) => {
   const TabContent: FC = tabs[selectedTab];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3} my={3}>
+    <Stack
+      direction="column"
+      sx={{
+        width: '100%',
+        rowGap: 3,
+        my: 3,
+      }}
+    >
       <Typography variant="h4">{t('configs')}</Typography>
       <Box>
         <Tabs

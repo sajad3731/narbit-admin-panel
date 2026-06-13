@@ -65,7 +65,12 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
           <DialogContentText component="div" variant="caption" sx={{ mb: 2 }}>
             {t('user-current-level')}: {t(`kyc-level.${userLevel}`) || '-'}
           </DialogContentText>
-          <Stack direction="column" rowGap={2}>
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 2,
+            }}
+          >
             <Field.Select required name="level" label={t('change-level-to')}>
               <MenuItem value="" sx={{ display: 'none' }} />
               {USER_LEVEL.map(({ label, value }, index) => (
@@ -101,7 +106,14 @@ export const LevelModal: FC<LevelModalProps> = ({ userId, userLevel, ...props })
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              gap: 1.5,
+            }}
+          >
             <Button type="button" variant="outlined" onClick={closeForm}>
               {t('cancel')}
             </Button>

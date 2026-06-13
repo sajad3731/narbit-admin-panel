@@ -22,15 +22,30 @@ export const SettlementSection: FC<SettlementSectionProps> = ({ trade, compact =
   const { settlement, quoteCurrency, mismatchCurrency, mismatchSignedNumber } = trade;
 
   return (
-    <Stack direction="column" rowGap={1}>
+    <Stack
+      direction="column"
+      sx={{
+        rowGap: 1,
+      }}
+    >
       <Typography variant={compact ? 'caption' : 'subtitle2'}>{t('otc-settlement')}</Typography>
-
       {!settlement ? (
-        <Typography variant="caption" color="text.disabled">
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.disabled',
+          }}
+        >
           {t('otc-no-settlement')}
         </Typography>
       ) : (
-        <Stack direction="column" divider={<Divider />} rowGap={1}>
+        <Stack
+          direction="column"
+          divider={<Divider />}
+          sx={{
+            rowGap: 1,
+          }}
+        >
           <DetailRow
             label={t('otc-mismatch')}
             value={
@@ -75,32 +90,62 @@ export const SettlementSection: FC<SettlementSectionProps> = ({ trade, compact =
             }
           />
 
-          <Stack direction="row" gap={2} justifyContent="space-between">
-            <Stack flex={1}>
-              <Typography variant="caption" color="text.secondary">
+          <Stack
+            direction="row"
+            sx={{
+              gap: 2,
+              justifyContent: 'space-between',
+            }}
+          >
+            <Stack
+              sx={{
+                flex: 1,
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {t('otc-gross-profit')}
               </Typography>
               <ShowCurrency
                 value={settlement.grossProfitAmount}
                 currencyType={quoteCurrency}
-                stackProps={{ justifyContent: 'flex-start' }}
+                stackProps={{ sx: { justifyContent: 'flex-start' } }}
               />
             </Stack>
             <Box sx={{ width: '1px', bgcolor: 'divider' }} />
-            <Stack flex={1} alignItems="flex-end">
-              <Typography variant="caption" color="text.secondary">
+            <Stack
+              sx={{
+                flex: 1,
+                alignItems: 'flex-end',
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {t('otc-net-profit')}
               </Typography>
               <ShowCurrency
                 value={settlement.netProfitAmount}
                 currencyType={quoteCurrency}
                 typographyProps={{ variant: 'subtitle2', color: 'primary.main' }}
-                stackProps={{ justifyContent: 'flex-end' }}
+                stackProps={{ sx: { justifyContent: 'flex-end' } }}
               />
             </Stack>
           </Stack>
 
-          <Typography variant="caption" color="text.disabled">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.disabled',
+            }}
+          >
             {t('otc-settled-by')}: {settlement.settledBy ?? '—'}
             {settlement.settledAt ? ` · ${toJalali(settlement.settledAt, 'YYYY/MM/DD HH:mm')}` : ''}
           </Typography>

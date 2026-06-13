@@ -24,7 +24,14 @@ export function FutureActionButton({ label, onClick, ...other }: FutureActionBut
 
   return (
     <Button onClick={handleClick} {...other}>
-      <Stack direction="row" alignItems="center" justifyContent="center" gap={1}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 1,
+        }}
+      >
         {label}
         <Label color="info" variant="soft">
           {t('feature-badges.COMING_SOON')}

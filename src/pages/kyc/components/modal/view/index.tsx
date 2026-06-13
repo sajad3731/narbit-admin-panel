@@ -41,7 +41,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
 
   return (
     <Dialog {...props} className="ss02">
-      <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
+      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
         {label}
         <IconButton
           aria-label="close"
@@ -57,7 +57,15 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
         </IconButton>
       </DialogTitle>
       <DialogContent sx={{ p: 3 }}>
-        <Stack direction="column" gap={0.5} justifyContent="center" alignItems="center" py={3}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 0.5,
+            justifyContent: 'center',
+            alignItems: 'center',
+            py: 3,
+          }}
+        >
           <Typography variant="caption" color={theme.palette.grey[500]}>
             {t('full-name')}
           </Typography>
@@ -73,14 +81,18 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
               sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
             />
           }
-          py={3}
+          sx={{
+            py: 3,
+          }}
         >
           <Stack
-            width="50%"
             direction="column"
-            gap={0.5}
-            justifyContent="center"
-            alignItems="center"
+            sx={{
+              width: '50%',
+              gap: 0.5,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
@@ -88,11 +100,13 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
             <Typography variant="subtitle1">{toJalali(rowData.createdAt)}</Typography>
           </Stack>
           <Stack
-            width="50%"
             direction="column"
-            gap={0.5}
-            justifyContent="center"
-            alignItems="center"
+            sx={{
+              width: '50%',
+              gap: 0.5,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('national-code')}
@@ -101,9 +115,21 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
           </Stack>
         </Stack>
         <Divider />
-        <Stack direction="column" gap={1} pt={3}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 1,
+            pt: 3,
+          }}
+        >
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258}>
+          <Box
+            sx={{
+              borderRadius: 1,
+              overflow: 'hidden',
+              height: 258,
+            }}
+          >
             {imageUrl && (
               <img
                 src={imageUrl}

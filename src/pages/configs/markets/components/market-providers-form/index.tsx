@@ -147,13 +147,25 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
   return (
     <Paper sx={{ px: 3, py: 4, position: 'relative' }}>
       <LoadingSection show={providersLoading || provisionsLoading} />
-      <Typography variant="body1" fontWeight="bold">
+      <Typography
+        variant="body1"
+        sx={{
+          fontWeight: 'bold',
+        }}
+      >
         {t('providers')}
       </Typography>
       {/* DnD Context */}
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
-          <Stack direction="column" divider={<Divider flexItem />} mt={3} gap={3}>
+          <Stack
+            direction="column"
+            divider={<Divider flexItem />}
+            sx={{
+              mt: 3,
+              gap: 3,
+            }}
+          >
             {fields?.map((item, index) => (
               <ProviderItem
                 mode={mode}

@@ -71,9 +71,21 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        <Stack direction="column" gap={3} pt={2}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 3,
+            pt: 2,
+          }}
+        >
           <Field.Upload name="file" onDelete={clearFile} />
-          <Typography variant="caption" color="action.active" textAlign="right">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'action.active',
+              textAlign: 'right',
+            }}
+          >
             {file?.name}
           </Typography>
           <Field.Text name="alt" label="alt" />

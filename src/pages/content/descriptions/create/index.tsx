@@ -59,7 +59,14 @@ const CreateCoinDescriptionPage: FC = () => {
       />
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <Paper sx={{ p: 3 }}>
-          <Grid container columnSpacing={2} rowSpacing={3} alignItems="center">
+          <Grid
+            container
+            columnSpacing={2}
+            rowSpacing={3}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Grid size={{ xs: 12, sm: 6 }}>
               <Field.Select name="currencyType" label={t('content.description.currency-type')}>
                 <MenuItem value="" />
@@ -85,7 +92,13 @@ const CreateCoinDescriptionPage: FC = () => {
               <Field.Editor name="longDescriptionHtml" />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <Stack direction="row" justifyContent="end" spacing={1.5}>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                sx={{
+                  justifyContent: 'end',
+                }}
+              >
                 <Button variant="outlined" onClick={() => push(paths.content.descriptions.root)}>
                   {t('cancel')}
                 </Button>

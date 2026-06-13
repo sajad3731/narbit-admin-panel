@@ -104,7 +104,12 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({ ...dialogProps }) =>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Stack spacing={2} py={1}>
+          <Stack
+            spacing={2}
+            sx={{
+              py: 1,
+            }}
+          >
             <Box
               {...getRootProps()}
               sx={{
@@ -119,16 +124,36 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({ ...dialogProps }) =>
             >
               <input {...getInputProps()} />
               {fileValue ? (
-                <Stack spacing={0.5} alignItems="center">
+                <Stack
+                  spacing={0.5}
+                  sx={{
+                    alignItems: 'center',
+                  }}
+                >
                   <Typography variant="subtitle2">{fileValue.name}</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     {(fileValue.size / 1024).toFixed(1)} KB
                   </Typography>
                 </Stack>
               ) : (
-                <Stack spacing={0.5} alignItems="center">
+                <Stack
+                  spacing={0.5}
+                  sx={{
+                    alignItems: 'center',
+                  }}
+                >
                   <Typography variant="body2">{t('content.file.drop-or-click')}</Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     {t('content.file.accepted-formats')}
                   </Typography>
                 </Stack>
@@ -138,7 +163,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({ ...dialogProps }) =>
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>

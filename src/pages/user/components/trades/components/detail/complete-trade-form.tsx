@@ -94,7 +94,13 @@ export const CompleteTradeForm: FC<CompleteTradeFormProps> = ({ otcTradeUuid, on
             <Field.Text name="provider_fee_amount" type="number" label={t('otc-provider-fee')} />
           </Grid>
         </Grid>
-        <Stack direction="row" justifyContent="flex-end" mt={2}>
+        <Stack
+          direction="row"
+          sx={{
+            justifyContent: 'flex-end',
+            mt: 2,
+          }}
+        >
           <Button variant="contained" type="submit" loading={isPending}>
             {t('confirm')}
           </Button>

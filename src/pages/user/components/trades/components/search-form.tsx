@@ -26,15 +26,16 @@ export const SearchForm: FC<SearchFormProps> = () => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      p={2}
       spacing={2}
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        p: 2,
+      }}
     >
       {/* -------- Search -------- */}
       {/* <Grid size={{ xs: 12, sm: 6, md: 2.33 }}>
         <Field.Text name="search" label={t('search')} />
       </Grid> */}
-
       {/* -------- Markets -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <CurrenciesAutoComplete name="baseCurrency" />

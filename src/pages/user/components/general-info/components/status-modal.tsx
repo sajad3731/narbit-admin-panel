@@ -76,7 +76,12 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
             {t('user-current-status')}:{' '}
             {userStatus ? <TChip {...UserActivationStatusChipMapper[userStatus]} /> : ''}
           </DialogContentText>
-          <Stack direction="column" rowGap={2}>
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 2,
+            }}
+          >
             <Field.Select required name="status" label={t('change-status-to')}>
               <MenuItem value="" sx={{ display: 'none' }} />
               {ACCOUNT_STATUS.map(({ label, value }, index) => (
@@ -102,7 +107,14 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              gap: 1.5,
+            }}
+          >
             <Button type="button" variant="outlined" onClick={closeForm}>
               {t('cancel')}
             </Button>

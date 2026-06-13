@@ -31,16 +31,17 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      p={2}
       spacing={2}
-      alignItems="center"
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        p: 2,
+        alignItems: 'center',
+      }}
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Text name="search" label={t('search')} clearable />
       </Grid>
-
       {/* -------- Network -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="network" label={t('network')} disabled>

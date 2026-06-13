@@ -107,15 +107,31 @@ export const FilePicker: FC<FilePickerProps> = ({
               <Typography variant="body2" noWrap>
                 {currentFile.fileName}
               </Typography>
-              <Typography variant="caption" color="text.secondary" noWrap>
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {currentFile.altText ?? '-'}
               </Typography>
             </Stack>
           </>
         ) : (
-          <Stack alignItems="center" sx={{ flex: 1 }}>
+          <Stack
+            sx={{
+              alignItems: 'center',
+              flex: 1,
+            }}
+          >
             <ImageIcon size={32} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {t('content.file.select-file')}
             </Typography>
           </Stack>
@@ -147,7 +163,6 @@ export const FilePicker: FC<FilePickerProps> = ({
           {helperText}
         </FormHelperText>
       )}
-
       <Dialog open={pickerOpen} onClose={() => setPickerOpen(false)} fullWidth maxWidth="md">
         <DialogTitle
           sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
@@ -181,7 +196,12 @@ export const FilePicker: FC<FilePickerProps> = ({
             <Typography variant="body2">{t('upload')}</Typography>
           ) : rows.length === 0 ? (
             <Box sx={{ py: 6, textAlign: 'center' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {t('content.file.no-files')}
               </Typography>
             </Box>

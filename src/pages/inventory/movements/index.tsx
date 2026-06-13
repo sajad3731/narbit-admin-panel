@@ -197,7 +197,15 @@ const InventoryMovementsPage: FC = () => {
 
   return (
     <Paper>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" px={2} pt={2}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          px: 2,
+          pt: 2,
+        }}
+      >
         <Typography variant="h5">{t('inventory.movements-title')}</Typography>
         <Button
           variant="contained"
@@ -208,11 +216,9 @@ const InventoryMovementsPage: FC = () => {
           {t('inventory.export-csv')}
         </Button>
       </Stack>
-
       <Form methods={methods}>
         <MovementsSearchForm providerOptions={providerOptions} currencyOptions={currencyOptions} />
       </Form>
-
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1100 }}>
           <TableHeadCustom headCells={TABLE_HEAD} />
@@ -230,7 +236,6 @@ const InventoryMovementsPage: FC = () => {
           </TableBody>
         </Table>
       </Scrollbar>
-
       <TablePaginationCustom
         page={table.page}
         count={data?.total || 0}
@@ -239,7 +244,6 @@ const InventoryMovementsPage: FC = () => {
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
-
       <MovementDetailsModal
         open={!!selected}
         movement={selected}

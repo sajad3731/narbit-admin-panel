@@ -31,10 +31,12 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      p={2}
       spacing={2}
-      alignItems="center"
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        p: 2,
+        alignItems: 'center',
+      }}
     >
       {/* -------- Deposit type -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>

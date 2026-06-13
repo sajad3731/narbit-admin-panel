@@ -30,7 +30,13 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
   const outputCurrency = trade.mismatchCurrency;
 
   return (
-    <Stack direction="column" divider={<Divider />} rowGap={1}>
+    <Stack
+      direction="column"
+      divider={<Divider />}
+      sx={{
+        rowGap: 1,
+      }}
+    >
       <DetailRow
         label={t('trade-side')}
         value={<TChip size="small" {...SideChipMapper[trade.side]} />}

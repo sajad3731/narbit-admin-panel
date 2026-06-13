@@ -36,7 +36,14 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       {/* Required Description */}
       <TableCell align="left">
         <Tooltip title={row.force_update_message}>
-          <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+          <Typography
+            variant="body2"
+            noWrap
+            sx={{
+              maxWidth: 100,
+              textOverflow: 'ellipsis',
+            }}
+          >
             {row.force_update_message}
           </Typography>
         </Tooltip>
@@ -48,7 +55,14 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       {/* Optional Description */}
       <TableCell align="center">
         <Tooltip title={row.optional_update_message}>
-          <Typography variant="body2" noWrap maxWidth={100} textOverflow="ellipsis">
+          <Typography
+            variant="body2"
+            noWrap
+            sx={{
+              maxWidth: 100,
+              textOverflow: 'ellipsis',
+            }}
+          >
             {row.optional_update_message}
           </Typography>
         </Tooltip>
@@ -67,7 +81,14 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
       </TableCell>
       {/* Action */}
       <TableCell align="center">
-        <Stack direction="row" alignItems="center" justifyContent="center" gap={1}>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1,
+          }}
+        >
           <Button
             size="small"
             LinkComponent={Link}

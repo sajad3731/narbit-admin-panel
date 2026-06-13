@@ -28,46 +28,109 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
       <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
         {isFetching && (
           <Stack
-            width="100%"
-            height="100%"
-            alignItems="center"
-            justifyContent="center"
-            sx={{ backdropFilter: 'blue(2px)' }}
+            sx={{
+              width: '100%',
+              height: '100%',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backdropFilter: 'blue(2px)',
+            }}
           >
             <CircularProgress size={32} />
           </Stack>
         )}
         {data?.rows.map((item) => (
-          <Grid container key={item.referralId} alignItems="center" p={2.63} spacing={2}>
+          <Grid
+            container
+            key={item.referralId}
+            spacing={2}
+            sx={{
+              alignItems: 'center',
+              p: 2.63,
+            }}
+          >
             <Grid size={{ xs: 12, sm: 4 }}>
-              <Stack direction="row" spacing={1} alignItems="center" flex={1}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: 'center',
+                  flex: 1,
+                }}
+              >
                 <CircleUser color="#020617" strokeWidth={1} />
-                <Stack direction="column" rowGap={0.5}>
-                  <Typography variant="body1" sx={{ color: blue[500] }} fontWeight={600}>
+                <Stack
+                  direction="column"
+                  sx={{
+                    rowGap: 0.5,
+                  }}
+                >
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      fontWeight: 600,
+                      color: blue[500],
+                    }}
+                  >
                     {item.refereePhone}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     {toJalali(item.date)}
                   </Typography>
                 </Stack>
               </Stack>
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <Stack spacing={0.5} alignItems="flex-end">
-                <Typography variant="caption" color="text.secondary">
+              <Stack
+                spacing={0.5}
+                sx={{
+                  alignItems: 'flex-end',
+                }}
+              >
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {t('invitation-code')}
                 </Typography>
-                <Typography variant="h6" fontWeight={600}>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 600,
+                  }}
+                >
                   {item.code}
                 </Typography>
               </Stack>
             </Grid>
             <Grid size={{ xs: 12, sm: 4 }}>
-              <Stack spacing={0.5} alignItems="flex-end">
-                <Typography variant="caption" color="text.secondary">
+              <Stack
+                spacing={0.5}
+                sx={{
+                  alignItems: 'flex-end',
+                }}
+              >
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {t('amount-received-in-toman')}
                 </Typography>
-                <Typography variant="h6" fontWeight={700}>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 700,
+                  }}
+                >
                   -{/* {item.amount.toLocaleString('fa-IR')} */}
                 </Typography>
               </Stack>
@@ -75,7 +138,6 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
           </Grid>
         ))}
       </Stack>
-
       <TablePaginationCustom
         count={data?.rows.length || 0}
         page={table.page}

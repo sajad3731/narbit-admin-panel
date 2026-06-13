@@ -24,6 +24,8 @@ export const TabPanel: FC<TabPanelProps> = ({ children, value, activeValue, load
     {loading && (
       <Stack
         sx={{
+          alignItems: 'center',
+          justifyContent: 'center',
           width: '100%',
           height: '100%',
           position: 'absolute',
@@ -31,8 +33,6 @@ export const TabPanel: FC<TabPanelProps> = ({ children, value, activeValue, load
           backdropFilter: 'blur(2px)',
           zIndex: 10,
         }}
-        alignItems="center"
-        justifyContent="center"
       >
         <CircularProgress size={32} />
       </Stack>

@@ -44,19 +44,29 @@ export const GroupCard: FC<GroupCardProps> = ({
     <Paper sx={{ p: 3, maxWidth: 1006, mx: 'auto' }}>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
-        alignItems="center"
-        justifyContent="space-between"
-        mb={2}
-        gap={2}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+          gap: 2,
+        }}
       >
-        <Stack direction="row" gap={1} alignItems="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+          }}
+        >
           <Typography variant="subtitle1">{title || '-'}</Typography>
           <Stack
-            alignItems="center"
-            justifyContent="center"
-            pr={1}
-            bgcolor={isActive ? 'success.lighter' : 'action.hover'}
-            borderRadius={1}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              pr: 1,
+              bgcolor: isActive ? 'success.lighter' : 'action.hover',
+              borderRadius: 1,
+            }}
           >
             <FormControlLabel
               disabled={!onSwitch}
@@ -81,7 +91,13 @@ export const GroupCard: FC<GroupCardProps> = ({
             />
           </Stack>
         </Stack>
-        <Stack direction="row-reverse" gap={1} alignItems="center">
+        <Stack
+          direction="row-reverse"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+          }}
+        >
           <IconButton size="small" color="error" onClick={onDelete}>
             <Trash2 size={16} />
           </IconButton>
@@ -91,7 +107,6 @@ export const GroupCard: FC<GroupCardProps> = ({
           <Chip size="small" color="info" label={`${t('banner-link')}: ${link ?? '-'}`} />
         </Stack>
       </Stack>
-
       {children}
     </Paper>
   );

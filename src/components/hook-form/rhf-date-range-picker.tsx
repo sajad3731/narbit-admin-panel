@@ -59,7 +59,13 @@ export function RHFDateRangePicker({
   const rangeError = fIsAfter(startValue, endValue);
 
   return (
-    <Box display="flex" gap={2} {...slotProps?.wrapper}>
+    <Box
+      {...slotProps?.wrapper}
+      sx={{
+        display: 'flex',
+        gap: 2,
+      }}
+    >
       <Controller
         name={startName}
         control={control}
@@ -101,7 +107,6 @@ export function RHFDateRangePicker({
           />
         )}
       />
-
       <Controller
         name={endName}
         control={control}

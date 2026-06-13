@@ -82,10 +82,15 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
           <X />
         </IconButton>
       </DialogTitle>
-
       <Form methods={methods}>
         <DialogContent>
-          <Stack direction="column" gap={3} pt={2}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 3,
+              pt: 2,
+            }}
+          >
             <Field.Text name="title" label={t('banner-name')} />
             <Field.Text name="link" label={t('banner-link')} sx={{ direction: 'rtl' }} />
             <Field.Select name="order" label={t('priority')} required>

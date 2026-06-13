@@ -24,8 +24,20 @@ import { TChip } from 'src/components/translated-chip';
 import { MovementTypeChipMapper } from 'src/constants/chips';
 
 const Row: FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
-  <Stack direction="row" justifyContent="space-between" gap={2} py={1}>
-    <Typography variant="body2" color="text.secondary">
+  <Stack
+    direction="row"
+    sx={{
+      justifyContent: 'space-between',
+      gap: 2,
+      py: 1,
+    }}
+  >
+    <Typography
+      variant="body2"
+      sx={{
+        color: 'text.secondary',
+      }}
+    >
       {label}
     </Typography>
     <Box sx={{ wordBreak: 'break-all', textAlign: 'end' }}>{value}</Box>
@@ -78,7 +90,7 @@ export const MovementDetailsModal: FC<MovementDetailsModalProps> = ({
               url={movement?.currencyMeta?.logo_url}
               name={movement?.currencyMeta?.persian_name}
               code={movement?.currencyType}
-              stackProps={{ justifyContent: 'flex-end' }}
+              stackProps={{ sx: { justifyContent: 'flex-end' } }}
             />
           }
         />

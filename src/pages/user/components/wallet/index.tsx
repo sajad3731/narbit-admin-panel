@@ -69,8 +69,20 @@ export const Wallet: FC<WalletProps> = ({ id }) => {
       // TODO: need to apply "ss02" class dynamically due to cover font family changes
       className="ss02"
     >
-      <Stack direction="row" alignItems="center" justifyContent="start" sx={{ p: 2 }}>
-        <Stack direction="column" gap={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'start',
+          p: 2,
+        }}
+      >
+        <Stack
+          direction="column"
+          sx={{
+            gap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('total-assets')}</Typography>
           <Typography variant="h5">{`${data?.totalValueInUsdt ? fThousandSeparator(data?.totalValueInUsdt) : '-'} ${t('usdt')}`}</Typography>
           <Typography variant="caption">{`= ${data?.totalValueInToman ? fThousandSeparator(data?.totalValueInToman) : '-'} ${t('toman')}`}</Typography>

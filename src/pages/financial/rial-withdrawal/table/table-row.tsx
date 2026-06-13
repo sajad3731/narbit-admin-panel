@@ -47,7 +47,14 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
         );
 
       default:
-        return <Stack direction="column" gap={0.5} />;
+        return (
+          <Stack
+            direction="column"
+            sx={{
+              gap: 0.5,
+            }}
+          />
+        );
     }
   };
 

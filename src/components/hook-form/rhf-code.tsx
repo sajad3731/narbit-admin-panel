@@ -58,7 +58,7 @@ export function RHFCode({
           <MuiOtpInput
             {...field}
             autoFocus
-            gap={1.5}
+            sx={{ gap: 1.5 }}
             length={6}
             TextFieldsProps={{
               placeholder,

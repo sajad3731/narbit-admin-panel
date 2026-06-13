@@ -138,7 +138,14 @@ export const FaqModal: FC<FaqModalProps> = ({ faq, ...dialogProps }) => {
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Grid container columnSpacing={2} rowSpacing={3} py={1}>
+          <Grid
+            container
+            columnSpacing={2}
+            rowSpacing={3}
+            sx={{
+              py: 1,
+            }}
+          >
             <Grid size={{ xs: 12 }}>
               <Field.Text name="question" label={t('content.faq.question')} />
             </Grid>

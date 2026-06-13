@@ -73,8 +73,22 @@ const Notifications: FC = () => {
   ];
 
   return (
-    <Stack direction="column" width="100%" rowGap={3} my={3}>
-      <Stack direction="row" width="100%" justifyContent="space-between" alignItems="center">
+    <Stack
+      direction="column"
+      sx={{
+        width: '100%',
+        rowGap: 3,
+        my: 3,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{
+          width: '100%',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Typography variant="h4">{t('notifications')}</Typography>
       </Stack>
       <Paper className="ss02">
@@ -122,7 +136,6 @@ const Notifications: FC = () => {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-
       <NotificationConfigsModal
         open={Boolean(selectedModal)}
         onClose={() => {

@@ -32,16 +32,28 @@ export const ImageBox: FC<ImageBoxProps> = ({
 
   return (
     <Box
-      p={3}
       sx={{
+        bgcolor: 'background.neutral',
         borderRadius: 2,
         p: 2,
         maxWidth: 471,
       }}
-      bgcolor="background.neutral"
     >
-      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1}>
-        <Stack direction="row" alignItems="center" gap={1}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 1,
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
           <Chip
             size="small"
             color={color === 'DARK' ? 'black' : 'white'}
@@ -55,7 +67,12 @@ export const ImageBox: FC<ImageBoxProps> = ({
             label={t(`banner-color.${color}`)}
           />
         </Stack>
-        <Stack direction="row" alignItems="center">
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+          }}
+        >
           {onEdit && (
             <IconButton size="small" onClick={onEdit}>
               <SquarePen size={16} />
@@ -74,8 +91,20 @@ export const ImageBox: FC<ImageBoxProps> = ({
           cursor: onClick ? 'pointer' : 'default',
         }}
       />
-      <Stack direction="row" justifyContent="end">
-        <Typography variant="caption" textOverflow="ellipsis" maxWidth="100%" noWrap>
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: 'end',
+        }}
+      >
+        <Typography
+          variant="caption"
+          noWrap
+          sx={{
+            textOverflow: 'ellipsis',
+            maxWidth: '100%',
+          }}
+        >
           {filePath ? filePath : 'Upload'}
         </Typography>
       </Stack>

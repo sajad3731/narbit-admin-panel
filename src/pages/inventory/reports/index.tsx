@@ -107,18 +107,31 @@ const InventoryReportsPage: FC = () => {
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+        }}
+      >
         <Typography variant="h5">{t('inventory.reports-title')}</Typography>
       </Stack>
-
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
         <Tab value="digest" label={t('inventory.tabs.digest')} />
         <Tab value="pnl" label={t('inventory.tabs.pnl')} />
       </Tabs>
-
       {tab === 'digest' ? (
         <Box>
-          <Stack direction="row" gap={2} alignItems="center" mb={2} flexWrap="wrap">
+          <Stack
+            direction="row"
+            sx={{
+              gap: 2,
+              alignItems: 'center',
+              mb: 2,
+              flexWrap: 'wrap',
+            }}
+          >
             <TextField
               type="datetime-local"
               size="small"
@@ -135,7 +148,11 @@ const InventoryReportsPage: FC = () => {
               onChange={(e) => setDigestTo(fromLocalInputValue(e.target.value))}
               slotProps={{ inputLabel: { shrink: true } }}
             />
-            <Box ml="auto">
+            <Box
+              sx={{
+                ml: 'auto',
+              }}
+            >
               <CsvDownloadButton
                 filename={`inventory-digest-${digestFrom.slice(0, 10)}-${digestTo.slice(0, 10)}.csv`}
                 headers={[
@@ -155,7 +172,13 @@ const InventoryReportsPage: FC = () => {
 
           <Scrollbar>
             {digestLoading ? (
-              <Box display="flex" justifyContent="center" py={4}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  py: 4,
+                }}
+              >
                 <CircularProgress />
               </Box>
             ) : (
@@ -201,7 +224,15 @@ const InventoryReportsPage: FC = () => {
         </Box>
       ) : (
         <Box>
-          <Stack direction="row" gap={2} alignItems="center" mb={2} flexWrap="wrap">
+          <Stack
+            direction="row"
+            sx={{
+              gap: 2,
+              alignItems: 'center',
+              mb: 2,
+              flexWrap: 'wrap',
+            }}
+          >
             <TextField
               type="datetime-local"
               size="small"
@@ -218,7 +249,11 @@ const InventoryReportsPage: FC = () => {
               onChange={(e) => setPnlTo(fromLocalInputValue(e.target.value))}
               slotProps={{ inputLabel: { shrink: true } }}
             />
-            <Box ml="auto">
+            <Box
+              sx={{
+                ml: 'auto',
+              }}
+            >
               <CsvDownloadButton
                 filename={`inventory-variance-${pnlFrom.slice(0, 10)}-${pnlTo.slice(0, 10)}.csv`}
                 headers={[
@@ -242,7 +277,13 @@ const InventoryReportsPage: FC = () => {
 
           <Scrollbar>
             {pnlLoading ? (
-              <Box display="flex" justifyContent="center" py={4}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  py: 4,
+                }}
+              >
                 <CircularProgress />
               </Box>
             ) : (

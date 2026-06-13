@@ -20,11 +20,16 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
   return (
     <Stack
       direction="row"
-      gap={0.8}
-      alignItems="center"
-      justifyContent="center"
-      flexWrap="nowrap"
       {...stackProps}
+      sx={[
+        {
+          gap: 0.8,
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexWrap: 'nowrap',
+        },
+        ...(stackProps?.sx ? (Array.isArray(stackProps.sx) ? stackProps.sx : [stackProps.sx]) : []),
+      ]}
     >
       <Typography variant="body2" sx={{ direction: 'rtl' }} {...typographyProps}>
         {fThousandSeparator(value)}

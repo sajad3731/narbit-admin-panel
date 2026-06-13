@@ -61,9 +61,18 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
         <Typography
           variant="body2"
           noWrap
-          maxWidth={maxSize}
-          textOverflow="ellipsis"
           {...typographyProps}
+          sx={[
+            {
+              maxWidth: maxSize,
+              textOverflow: 'ellipsis',
+            },
+            ...(typographyProps?.sx
+              ? Array.isArray(typographyProps.sx)
+                ? typographyProps.sx
+                : [typographyProps.sx]
+              : []),
+          ]}
         >
           {name || '-'}
         </Typography>
@@ -72,9 +81,18 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
       <Typography
         variant="body2"
         noWrap
-        maxWidth={maxSize}
-        textOverflow="ellipsis"
         {...typographyProps}
+        sx={[
+          {
+            maxWidth: maxSize,
+            textOverflow: 'ellipsis',
+          },
+          ...(typographyProps?.sx
+            ? Array.isArray(typographyProps.sx)
+              ? typographyProps.sx
+              : [typographyProps.sx]
+            : []),
+        ]}
       >
         {name || '-'}
       </Typography>
@@ -88,7 +106,17 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
     );
 
   return (
-    <Stack direction="row" gap={1} alignItems="center" {...stackProps}>
+    <Stack
+      direction="row"
+      {...stackProps}
+      sx={[
+        {
+          gap: 1,
+          alignItems: 'center',
+        },
+        ...(stackProps?.sx ? (Array.isArray(stackProps.sx) ? stackProps.sx : [stackProps.sx]) : []),
+      ]}
+    >
       {renderLogo()}
       {renderName()}
       {renderCode()}

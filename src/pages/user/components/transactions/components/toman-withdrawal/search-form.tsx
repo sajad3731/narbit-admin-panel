@@ -34,10 +34,12 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'start' }}
-      p={2}
       spacing={2}
-      alignItems="center"
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'start' },
+        p: 2,
+        alignItems: 'center',
+      }}
     >
       {/* -------- Bank -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
@@ -55,7 +57,6 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
           ))}
         </Field.Select>
       </Grid>
-
       {/* -------- Status -------- */}
       <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Field.Select name="status" label={t('status')} clearable>

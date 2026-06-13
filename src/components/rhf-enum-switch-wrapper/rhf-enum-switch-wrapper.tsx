@@ -36,11 +36,13 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
 
   return (
     <Stack
-      alignItems="center"
-      justifyContent="center"
-      pr={1}
-      bgcolor={isActive ? activeBgColor : inactiveBgColor}
-      borderRadius={1}
+      sx={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        pr: 1,
+        bgcolor: isActive ? activeBgColor : inactiveBgColor,
+        borderRadius: 1,
+      }}
     >
       <RHFEnumSwitch
         name={name}

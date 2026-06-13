@@ -27,8 +27,10 @@ const MuiListItemText: Components<Theme>['MuiListItemText'] = {
   // ▼▼▼▼▼▼▼▼ ⚙️ PROPS ▼▼▼▼▼▼▼▼
   defaultProps: {
     slotProps: {
-      primary: { typography: 'subtitle2' },
-      secondary: { component: 'span' },
+      primary: { sx: { typography: 'subtitle2' } },
+      // v9 locks the secondary slot's `component` generic to its default in
+      // theme defaultProps; cast to keep rendering the secondary text as <span>.
+      secondary: { component: 'span' } as any,
     },
   },
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼

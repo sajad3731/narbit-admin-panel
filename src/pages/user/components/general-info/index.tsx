@@ -35,8 +35,20 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
 
   return (
     <>
-      <Stack sx={{ mb: 1 }} direction="row" alignItems="center" justifyContent="space-between">
-        <Typography variant="body1" fontWeight="bold">
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 1,
+        }}
+      >
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {title}
         </Typography>
         {verificationState ? (
@@ -55,13 +67,13 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
       >
         <Stack
           direction="column"
-          rowGap={1}
-          alignItems="center"
-          justifyContent="center"
-          height={186}
-          overflow="hidden"
-          borderRadius={1}
           sx={{
+            rowGap: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 186,
+            overflow: 'hidden',
+            borderRadius: 1,
             border: '1px solid',
             borderColor: 'divider',
             bgcolor: 'background.default',
@@ -82,7 +94,13 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
           ) : (
             <>
               <Image style={{ opacity: '0.5' }} />
-              <Typography sx={{ opacity: '0.5' }} variant="caption" fontWeight="bold">
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 'bold',
+                  opacity: '0.5',
+                }}
+              >
                 {t('placeholders.no-image')}
               </Typography>
             </>
@@ -138,38 +156,85 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
 
   const userInfoRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('full-name')}</Typography>
-        <Typography variant="body1" fontWeight="bold">
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {user?.fullName}
         </Typography>
       </Stack>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('phone-number')}</Typography>
-        <Typography variant="body1" fontWeight="bold" sx={{ direction: 'rtl', textAlign: 'left' }}>
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+            direction: 'rtl',
+            textAlign: 'left',
+          }}
+        >
           {user?.phone}
         </Typography>
       </Stack>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('national-code')}</Typography>
-        <Typography variant="body1" fontWeight="bold">
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {user?.nationalCode || '-'}
         </Typography>
       </Stack>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('birth-date')}</Typography>
-        <Typography variant="body1" fontWeight="bold">
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {toJalali(user?.birthdate)}
         </Typography>
       </Stack>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('email')}</Typography>
         {user && (
           <EmailVerification
             {...user}
             typographyProps={{
               variant: 'body1',
-              fontWeight: 'bold',
+              sx: { fontWeight: 'bold' },
             }}
           />
         )}
@@ -179,10 +244,26 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
 
   const userStatusRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('user-level')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
+          <Typography
+            variant="body1"
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             {t(`kyc-level.${user?.level}`)}
           </Typography>
         </Stack>
@@ -194,8 +275,19 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           {t('change-level')}
         </Button>
       </Stack>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('status')}</Typography>
           {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
         </Stack>
@@ -207,10 +299,26 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           {t('change-status')}
         </Button>
       </Stack>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('2fa')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
+          <Typography
+            variant="body1"
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             {t(`user-status.${user?.twoFactor}`)}
           </Typography>
         </Stack>
@@ -224,28 +332,60 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           </Button>
         )}
       </Stack>
-      <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
         <Typography variant="caption">{t('30day-trading-volume')}</Typography>
-        <Typography variant="body1" fontWeight="bold">
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {t('unknown')}
         </Typography>
       </Stack>
-      <Stack direction="row" gap={1.6}>
-        <Stack direction="column" rowGap={0.5}>
+      <Stack
+        direction="row"
+        sx={{
+          gap: 1.6,
+        }}
+      >
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('postal-code')}</Typography>
-          <Typography variant="body1" fontWeight="bold">
+          <Typography
+            variant="body1"
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             {user?.postalCode || '-'}
           </Typography>
         </Stack>
-        <Stack direction="column" rowGap={0.5}>
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 0.5,
+          }}
+        >
           <Typography variant="caption">{t('address')}</Typography>
           <Tooltip title={user?.address || '-'}>
             <Typography
               variant="body1"
-              fontWeight="bold"
               noWrap
-              maxWidth={{ xs: 200, sm: 400, md: 600 }}
-              textOverflow="ellipsis"
+              sx={{
+                fontWeight: 'bold',
+                maxWidth: { xs: 200, sm: 400, md: 600 },
+                textOverflow: 'ellipsis',
+              }}
             >
               {user?.address || '-'}
             </Typography>
@@ -264,7 +404,13 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
 
   return (
     <>
-      <Grid container spacing={3} position="relative">
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          position: 'relative',
+        }}
+      >
         <LoadingSection show={isLoading} />
         <Grid size={{ xs: 12, lg: 4 }}>
           <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>

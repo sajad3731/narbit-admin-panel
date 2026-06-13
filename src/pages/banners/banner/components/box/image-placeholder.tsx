@@ -21,20 +21,20 @@ export const ImagePlaceholder: FC<ImagePlaceholderProps> = ({ fileUrl, onClick, 
     <Stack
       onClick={onClick}
       direction="column"
-      alignItems="center"
-      justifyContent="center"
-      gap={0.5}
-      height={127}
-      maxWidth={471}
-      borderRadius={1.5}
       sx={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 0.5,
+        height: 127,
+        maxWidth: 471,
+        borderRadius: 1.5,
+        bgcolor: 'action.hover',
+        overflow: 'hidden',
         cursor: 'pointer',
         border: fileUrl ? undefined : '1px dashed',
         borderColor: 'action.hover',
         ...sx,
       }}
-      bgcolor="action.hover"
-      overflow="hidden"
     >
       {fileUrl ? (
         <img
@@ -50,7 +50,12 @@ export const ImagePlaceholder: FC<ImagePlaceholderProps> = ({ fileUrl, onClick, 
         <>
           <Iconify icon="eva:cloud-upload-fill" width={33} color={theme.palette.action.active} />
           <Typography variant="body2">{t('upload-file')}</Typography>
-          <Typography variant="body2" color="action.disabled">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'action.disabled',
+            }}
+          >
             {t('upload-image-format')}
           </Typography>
         </>

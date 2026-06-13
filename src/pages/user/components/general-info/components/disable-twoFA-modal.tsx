@@ -66,7 +66,12 @@ export const DisableTwoFAModal: FC<DisableTwoFAModalProps> = ({ userId, userLeve
           <DialogContentText component="div" variant="caption" sx={{ mb: 2 }}>
             {t('modal.warning-text.disable-2fa')}
           </DialogContentText>
-          <Stack direction="column" rowGap={2}>
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 2,
+            }}
+          >
             <Field.Text required name="desc" label={t('description')} rows={3} multiline />
             <Field.Upload
               sx={{
@@ -79,7 +84,14 @@ export const DisableTwoFAModal: FC<DisableTwoFAModalProps> = ({ userId, userLeve
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              gap: 1.5,
+            }}
+          >
             <Button type="button" variant="outlined" onClick={closeForm}>
               {t('cancel')}
             </Button>

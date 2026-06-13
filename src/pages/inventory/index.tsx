@@ -111,22 +111,44 @@ const InventoryDashboardPage: FC = () => {
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 2,
+        }}
+      >
         <Typography variant="h5">{t('inventory.dashboard-title')}</Typography>
-        <Stack direction="row" gap={2} alignItems="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 2,
+            alignItems: 'center',
+          }}
+        >
           {isAnyModalOpen ? (
-            <Typography variant="caption" color="warning.main">
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'warning.main',
+              }}
+            >
               {t('inventory.auto-refresh-paused')}
             </Typography>
           ) : null}
           {data?.generatedAt ? (
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {t('inventory.last-refreshed')}: {toJalali(data.generatedAt, 'YYYY/MM/DD HH:mm')}
             </Typography>
           ) : null}
         </Stack>
       </Stack>
-
       {isFetching && !data ? (
         <Scrollbar>
           <Table size="small">
@@ -226,7 +248,6 @@ const InventoryDashboardPage: FC = () => {
           </Accordion>
         ))
       )}
-
       <TopupModal
         open={Boolean(topupTarget)}
         onClose={() => setTopupTarget(null)}

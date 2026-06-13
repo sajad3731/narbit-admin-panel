@@ -19,11 +19,23 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
 
   return (
     <Stack direction="column">
-      <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'start',
+          height: 86,
+        }}
+      >
         <Field.Switch name="status" label={t('activation')} />
       </Stack>
       {isActive && (
-        <Stack direction="column" rowGap={2}>
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 2,
+          }}
+        >
           <Field.Text name="subject" label={t('title')} />
           <Field.Editor fullItem name="message" sx={{ maxHeight: 480 }} />
         </Stack>

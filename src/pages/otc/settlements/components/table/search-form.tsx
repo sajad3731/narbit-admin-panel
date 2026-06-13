@@ -20,14 +20,20 @@ export const SettlementsSearchForm: FC = () => {
   const sideValue = useWatch({ control, name: 'side' });
 
   return (
-    <Grid container spacing={2} p={2} alignItems="center">
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        p: 2,
+        alignItems: 'center',
+      }}
+    >
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.DatePicker name="from" label={t('inventory.from')} />
       </Grid>
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.DatePicker name="to" label={t('inventory.to')} />
       </Grid>
-
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.Select name="side" label={t('trade-side')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
@@ -58,7 +64,6 @@ export const SettlementsSearchForm: FC = () => {
           ))}
         </Field.Select>
       </Grid>
-
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
@@ -83,7 +88,6 @@ export const SettlementsSearchForm: FC = () => {
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.Text name="userUuid" label={t('user-uuid')} />
       </Grid>
-
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.Switch name="isParent" label={t('otc-parent-only')} />
       </Grid>

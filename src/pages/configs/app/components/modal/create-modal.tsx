@@ -79,7 +79,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }}>
           <LoadingSection show={appConfigsLoading} />
-          <Stack direction="column" gap={2} py={3}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 2,
+              py: 3,
+            }}
+          >
             <Field.Text name="force_update_version" label={t('required-version')} required />
             <Field.Text
               name="force_update_message"
@@ -100,7 +106,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>

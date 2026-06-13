@@ -108,8 +108,18 @@ const KycLimitationConfigs: FC = () => {
                   mode={editMode ? 'EDIT' : undefined}
                   title={t(`kyc-level.${kycLevel.level}`)}
                   deposit={
-                    <Stack direction="column" gap={3}>
-                      <Typography variant="body1" fontWeight="bold">
+                    <Stack
+                      direction="column"
+                      sx={{
+                        gap: 3,
+                      }}
+                    >
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
                         {t('cryptocurrency-deposit')}
                       </Typography>
                       <Field.Text
@@ -118,7 +128,12 @@ const KycLimitationConfigs: FC = () => {
                         type="number"
                         disabled={!editMode || kycLevel.crypto_deposit_status_type === 'INACTIVE'}
                       />
-                      <Typography variant="body1" fontWeight="bold">
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
                         {t('toman-deposit')}
                       </Typography>
                       <Field.Text
@@ -130,8 +145,18 @@ const KycLimitationConfigs: FC = () => {
                     </Stack>
                   }
                   withdraw={
-                    <Stack direction="column" gap={3}>
-                      <Typography variant="body1" fontWeight="bold">
+                    <Stack
+                      direction="column"
+                      sx={{
+                        gap: 3,
+                      }}
+                    >
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
                         {t('cryptocurrency-withdrawals')}
                       </Typography>
                       <Field.Text
@@ -146,7 +171,12 @@ const KycLimitationConfigs: FC = () => {
                         type="number"
                         disabled={!editMode || kycLevel.crypto_withdraw_status_type === 'INACTIVE'}
                       />
-                      <Typography variant="body1" fontWeight="bold">
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
                         {t('toman-withdrawal')}
                       </Typography>
                       <Field.Text

@@ -98,14 +98,31 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
-          <Stack direction="column" gap={2} py={3}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 2,
+              py: 3,
+            }}
+          >
             <Stack
               direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ border: 0.5, borderColor: 'divider', borderRadius: 1, px: 2, py: 1 }}
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                border: 0.5,
+                borderColor: 'divider',
+                borderRadius: 1,
+                px: 2,
+                py: 1,
+              }}
             >
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {t('is-automated')}
               </Typography>
               {/* ================== STATUS ================== */}
@@ -118,12 +135,28 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
               create API but is not entered manually (see schema.ts).
             */}
             <Field.Text name="account_name" label={t('account-name')} required />
-            <Stack gap={0.75}>
+            <Stack
+              sx={{
+                gap: 0.75,
+              }}
+            >
               <Field.Text name="sheba_number" label={t('sheba-number')} required />
               {shebaBankName && (
-                <Stack direction="row" alignItems="center" gap={0.75} color="success.main">
+                <Stack
+                  direction="row"
+                  sx={{
+                    alignItems: 'center',
+                    gap: 0.75,
+                    color: 'success.main',
+                  }}
+                >
                   <BadgeCheck size={18} />
-                  <Typography variant="body2" fontWeight={600}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 600,
+                    }}
+                  >
                     {shebaBankName}
                   </Typography>
                 </Stack>
@@ -152,7 +185,13 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>

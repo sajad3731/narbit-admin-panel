@@ -38,7 +38,6 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
     <TableRow hover>
       {/* provider */}
       <TableCell>{row.providerName}</TableCell>
-
       {/* currency */}
       <TableCell>
         <ShowWithLogo
@@ -47,52 +46,61 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
           code={row.currencyType}
         />
       </TableCell>
-
       {/* desired-balance */}
       <TableCell>
         <ShowCurrency value={row.desiredBalance} currencyType={row.currencyMeta?.persian_name} />
       </TableCell>
-
       {/* track-movements */}
       <TableCell>
         <Label color={trackChip.color as LabelColor} variant="soft">
           {t(trackChip.label as string)}
         </Label>
       </TableCell>
-
       {/* enforcement-mode */}
       <TableCell>
         <Label color={enforcementChip.color as LabelColor} variant="soft">
           {t(enforcementChip.label as string)}
         </Label>
       </TableCell>
-
       {/* warn-deviation-percent */}
       <TableCell>{row.warnDeviationPercent ?? '—'}</TableCell>
-
       {/* alert-deviation-percent */}
       <TableCell>{row.alertDeviationPercent ?? '—'}</TableCell>
-
       {/* created-at */}
       <TableCell dir="ltr">{toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')}</TableCell>
-
       {/* update */}
       <TableCell>
         <Box>
-          <Typography variant="caption" dir="ltr" display="block">
+          <Typography
+            variant="caption"
+            dir="ltr"
+            sx={{
+              display: 'block',
+            }}
+          >
             {toJalali(row.updatedAt, 'YYYY/MM/DD HH:mm')}
           </Typography>
           {row.updatedByAdmin ? (
-            <Typography variant="caption" display="block" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                color: 'text.secondary',
+              }}
+            >
               {row.updatedByAdmin}
             </Typography>
           ) : null}
         </Box>
       </TableCell>
-
       {/* actions */}
       <TableCell>
-        <Stack direction="row" gap={0.5}>
+        <Stack
+          direction="row"
+          sx={{
+            gap: 0.5,
+          }}
+        >
           {canWrite && !row.isArchived ? (
             <Typography
               variant="caption"

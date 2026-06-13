@@ -52,19 +52,40 @@ export const KycLimitationConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
     <Paper sx={{ p: 3 }}>
       <Stack
         direction={mode ? { xs: 'column', sm: 'row' } : 'row'}
-        alignItems="center"
-        justifyContent="space-between"
-        gap={4}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 4,
+        }}
       >
-        <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
-          <Typography variant="body1" fontWeight="Bold">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Typography
+            variant="body1"
+            sx={{
+              fontWeight: 'Bold',
+            }}
+          >
             {t('authentication-levels')}
           </Typography>
           <IconButton disabled>
             <Info />
           </IconButton>
         </Stack>
-        <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {actionsRender()}
         </Stack>
       </Stack>

@@ -118,7 +118,12 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
       <DialogTitle>{t(featureId ? 'edit-feature' : 'create-new-feature')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
-          <Stack direction="column" rowGap={2}>
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 2,
+            }}
+          >
             <Field.Text required name="identifier" label={t('feature-id')} />
             <Field.Text required name="name" label={t('feature-name')} />
             <Field.Select
@@ -168,7 +173,14 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap={1.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              gap: 1.5,
+            }}
+          >
             <Button type="button" variant="outlined" onClick={handleCloseDialog}>
               {t('cancel')}
             </Button>

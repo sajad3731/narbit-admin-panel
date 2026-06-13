@@ -27,16 +27,17 @@ export const SearchForm: FC<SearchFormProps> = () => {
   return (
     <Grid
       container
-      justifyContent={{ xs: 'center', sm: 'space-evenly', md: 'space-between' }}
-      p={2}
       spacing={2}
-      alignItems="center"
+      sx={{
+        justifyContent: { xs: 'center', sm: 'space-evenly', md: 'space-between' },
+        p: 2,
+        alignItems: 'center',
+      }}
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Field.Text name="search" label={t('search')} clearable />
       </Grid>
-
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Field.Select name="status" label={t('account-status')} clearable>
@@ -53,7 +54,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-
       {/* -------- User Level -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Field.Select name="level" label={t('user-level')} clearable>
@@ -70,7 +70,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-
       {/* -------- Date -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 4.8 }} className="ss02">
         <Field.DateRangePicker

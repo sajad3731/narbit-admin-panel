@@ -34,7 +34,14 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
   });
 
   return (
-    <Grid container alignItems="center" p={2} spacing={2}>
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        alignItems: 'center',
+        p: 2,
+      }}
+    >
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Text
           name="search"
@@ -101,7 +108,6 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           ))}
         </Field.Select>
       </Grid>
-
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Button
           fullWidth

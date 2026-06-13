@@ -87,15 +87,23 @@ const InventoryConfigsPage: FC = () => {
     <Paper>
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        px={2}
-        pt={2}
-        gap={2}
-        flexWrap="wrap"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          px: 2,
+          pt: 2,
+          gap: 2,
+          flexWrap: 'wrap',
+        }}
       >
         <Typography variant="h5">{t('inventory.configs-title')}</Typography>
-        <Stack direction="row" gap={2} alignItems="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 2,
+            alignItems: 'center',
+          }}
+        >
           <FormControlLabel
             control={
               <Switch
@@ -112,7 +120,6 @@ const InventoryConfigsPage: FC = () => {
           ) : null}
         </Stack>
       </Stack>
-
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1100 }}>
           <TableHeadCustom headCells={TABLE_HEAD} />
@@ -143,7 +150,6 @@ const InventoryConfigsPage: FC = () => {
           </TableBody>
         </Table>
       </Scrollbar>
-
       <TablePaginationCustom
         page={table.page}
         count={data?.total || 0}
@@ -152,7 +158,6 @@ const InventoryConfigsPage: FC = () => {
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
-
       <CreateConfigModal open={createOpen} onClose={() => setCreateOpen(false)} />
       <HistoryDrawer
         open={Boolean(historyTarget)}

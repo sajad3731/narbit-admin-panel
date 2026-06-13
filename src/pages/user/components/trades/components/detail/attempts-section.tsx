@@ -33,7 +33,12 @@ export const AttemptsSection: FC<AttemptsSectionProps> = ({
   if (attempts.length === 0) return null;
 
   return (
-    <Stack direction="column" rowGap={1}>
+    <Stack
+      direction="column"
+      sx={{
+        rowGap: 1,
+      }}
+    >
       <Typography variant="subtitle2">{t('otc-attempts')}</Typography>
       <Scrollbar>
         <Table size="small" sx={{ minWidth: 720 }}>
@@ -63,28 +68,28 @@ export const AttemptsSection: FC<AttemptsSectionProps> = ({
                   <ShowCurrency
                     value={attempt.requestedAmount}
                     currencyType={baseCurrency}
-                    stackProps={{ justifyContent: 'flex-end' }}
+                    stackProps={{ sx: { justifyContent: 'flex-end' } }}
                   />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
                   <ShowCurrency
                     value={attempt.filledAmount}
                     currencyType={baseCurrency}
-                    stackProps={{ justifyContent: 'flex-end' }}
+                    stackProps={{ sx: { justifyContent: 'flex-end' } }}
                   />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
                   <ShowCurrency
                     value={attempt.executedPrice}
                     currencyType={quoteCurrency}
-                    stackProps={{ justifyContent: 'flex-end' }}
+                    stackProps={{ sx: { justifyContent: 'flex-end' } }}
                   />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
                   <ShowCurrency
                     value={attempt.providerFeeAmount}
                     currencyType={quoteCurrency}
-                    stackProps={{ justifyContent: 'flex-end' }}
+                    stackProps={{ sx: { justifyContent: 'flex-end' } }}
                   />
                 </TableCell>
                 <TableCell dir="ltr">{toJalali(attempt.createdAt, 'YYYY/MM/DD HH:mm')}</TableCell>

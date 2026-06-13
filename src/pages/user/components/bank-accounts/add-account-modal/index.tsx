@@ -192,7 +192,12 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
                   sx: { direction: 'ltr' },
                   endAdornment: (
                     <InputAdornment position="start">
-                      <Typography fontWeight={500} color="text.secondary">
+                      <Typography
+                        sx={{
+                          fontWeight: 500,
+                          color: 'text.secondary',
+                        }}
+                      >
                         IR
                       </Typography>
                     </InputAdornment>
@@ -209,7 +214,13 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
           </Box>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button type="button" variant="outlined" onClick={modalCloseHandler}>
               {t('cancel')}
             </Button>

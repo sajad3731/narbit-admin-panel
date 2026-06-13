@@ -67,7 +67,13 @@ const CreateCoinArticlePage: FC = () => {
             <ArticleInformationForm isEditMode />
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <Stack direction="row" justifyContent="end" spacing={1.5}>
+            <Stack
+              direction="row"
+              spacing={1.5}
+              sx={{
+                justifyContent: 'end',
+              }}
+            >
               <Button variant="outlined" onClick={() => push(paths.content.articles.root)}>
                 {t('cancel')}
               </Button>

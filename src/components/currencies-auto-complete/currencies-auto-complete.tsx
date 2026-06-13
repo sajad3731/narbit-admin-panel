@@ -32,9 +32,7 @@ export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({
         <ShowWithLogo
           url={value.logo}
           name={value.label}
-          typographyProps={{
-            fontSize: 12,
-          }}
+          typographyProps={{ sx: { fontSize: 12 } }}
         />
       )}
       renderOption={(props, { logo, label }) => {
@@ -42,13 +40,7 @@ export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({
 
         return (
           <li key={key} {...restProps}>
-            <ShowWithLogo
-              url={logo}
-              name={label}
-              typographyProps={{
-                fontSize: 12,
-              }}
-            />
+            <ShowWithLogo url={logo} name={label} typographyProps={{ sx: { fontSize: 12 } }} />
           </li>
         );
       }}

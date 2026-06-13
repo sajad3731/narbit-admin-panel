@@ -112,7 +112,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
 
   return (
     <Dialog {...props}>
-      <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
+      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
         {data.label}
         <IconButton
           aria-label="close"
@@ -160,10 +160,12 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
         <DialogActions>
           <Stack
             direction="row"
-            alignItems="center"
-            justifyContent="end"
             spacing={1.5}
-            width="100%"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              width: '100%',
+            }}
           >
             <Button type="button" variant="outlined" onClick={onReject}>
               {t('back')}

@@ -77,7 +77,6 @@ export const RHFEnumSwitch: FC<RHFEnumSwitchProps> = ({
                 <Switch
                   name={field.name}
                   onBlur={field.onBlur}
-                  inputRef={field.ref}
                   checked={isActive}
                   onChange={(_, checked) => {
                     const nextValue = checked ? activeEnum : inactiveEnum;
@@ -89,6 +88,7 @@ export const RHFEnumSwitch: FC<RHFEnumSwitchProps> = ({
                   slotProps={{
                     ...slotProps?.switch?.slotProps,
                     input: {
+                      ref: field.ref,
                       id: `${name}-switch`,
                       ...(!activeLabel &&
                         !inactiveLabel && {

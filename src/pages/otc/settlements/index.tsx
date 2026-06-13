@@ -73,9 +73,19 @@ const OtcSettlementsPage: FC = () => {
   }
 
   return (
-    <Stack direction="column" gap={2}>
+    <Stack
+      direction="column"
+      sx={{
+        gap: 2,
+      }}
+    >
       <Paper sx={{ p: 2 }}>
-        <Stack direction="column" gap={4}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 4,
+          }}
+        >
           <SettlementsControls
             loading={settlementsLoading}
             loaded={settlementsLoaded}
@@ -88,7 +98,12 @@ const OtcSettlementsPage: FC = () => {
         </Stack>
       </Paper>
       <Paper>
-        <Stack px={2} pt={2}>
+        <Stack
+          sx={{
+            px: 2,
+            pt: 2,
+          }}
+        >
           <Typography variant="h5">{t('otc-settlements')}</Typography>
         </Stack>
 

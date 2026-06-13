@@ -234,7 +234,6 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           <X />
         </IconButton>
       </DialogTitle>
-
       {/* Content */}
       <DialogContent>
         <Stack direction="column" sx={{ height: '100%' }}>
@@ -244,6 +243,8 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
               {notificationConfigLoading && (
                 <Stack
                   sx={{
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     width: '100%',
                     height: '100%',
                     position: 'absolute',
@@ -251,8 +252,6 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
                     backdropFilter: 'blur(2px)',
                     zIndex: 10,
                   }}
-                  alignItems="center"
-                  justifyContent="center"
                 >
                   <CircularProgress size={32} />
                 </Stack>
@@ -300,7 +299,6 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
             : null}
         </Stack>
       </DialogContent>
-
       {/* Actions */}
       <DialogActions
         sx={{

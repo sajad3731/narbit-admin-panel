@@ -116,7 +116,14 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
       {/* عملیات */}
       {!isAllRequiredState ? (
         <TableCell>
-          <Stack direction="row" alignItems="center" justifyContent="end" gap={0.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              gap: 0.5,
+            }}
+          >
             <Button
               size="small"
               sx={{ padding: 0, fontWeight: 'medium' }}

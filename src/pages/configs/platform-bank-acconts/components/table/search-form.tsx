@@ -20,12 +20,19 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
-      justifyContent="space-between"
-      alignItems="center"
-      gap={2}
-      p={2}
+      sx={{
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 2,
+        p: 2,
+      }}
     >
-      <Typography variant="h6" fontWeight={700}>
+      <Typography
+        variant="h6"
+        sx={{
+          fontWeight: 700,
+        }}
+      >
         {t('platform-bank-accounts')}
       </Typography>
       <Button

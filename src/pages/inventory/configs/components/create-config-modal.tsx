@@ -78,7 +78,13 @@ export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose })
       </DialogTitle>
       <Form methods={methods} onSubmit={onSubmit}>
         <DialogContent>
-          <Stack direction="column" gap={2} pt={2}>
+          <Stack
+            direction="column"
+            sx={{
+              gap: 2,
+              pt: 2,
+            }}
+          >
             <Field.Text name="providerName" label={t('inventory.provider')} />
             <Field.Text name="currencyType" label={t('inventory.currency')} />
             <Field.Text
@@ -107,7 +113,13 @@ export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose })
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+            }}
+          >
             <Button variant="outlined" onClick={onClose}>
               {t('cancel')}
             </Button>

@@ -21,11 +21,23 @@ export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
 
   return (
     <Stack direction="column">
-      <Stack direction="row" alignItems="center" justifyContent="start" height={86}>
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'start',
+          height: 86,
+        }}
+      >
         <Field.Switch name="status" label={t('activation')} />
       </Stack>
       {isActive && (
-        <Stack direction="column" rowGap={2}>
+        <Stack
+          direction="column"
+          sx={{
+            rowGap: 2,
+          }}
+        >
           <Field.Select name="type" label={t('sms-type')}>
             <MenuItem value={SMSType.PLAIN_TEXT}>{t('sms-type-plain-text')}</MenuItem>
             <MenuItem value={SMSType.TEMPLATE}>{t('sms-type-template')}</MenuItem>

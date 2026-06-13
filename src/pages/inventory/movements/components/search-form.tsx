@@ -26,7 +26,14 @@ export const MovementsSearchForm: FC<MovementsSearchFormProps> = ({
   const movementTypeValue = useWatch({ control, name: 'movementType' });
 
   return (
-    <Grid container spacing={2} p={2} alignItems="start">
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        p: 2,
+        alignItems: 'start',
+      }}
+    >
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Autocomplete
           name="providerName"

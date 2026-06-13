@@ -28,10 +28,12 @@ export const SettlementsControls: FC<SettlementsControlsProps> = ({
   return (
     <Stack
       direction="row"
-      alignItems="center"
-      justifyContent={{ xs: 'center', sm: 'start' }}
-      gap={2}
-      flexWrap="wrap"
+      sx={{
+        alignItems: 'center',
+        justifyContent: { xs: 'center', sm: 'start' },
+        gap: 2,
+        flexWrap: 'wrap',
+      }}
     >
       <Button variant="contained" loading={loading} disabled={disabled} onClick={onLoad}>
         {t('otc-load-settlements')}
@@ -46,7 +48,12 @@ export const SettlementsControls: FC<SettlementsControlsProps> = ({
         label={t('otc-only-mismatches')}
       />
       {onlyMismatches && !loaded ? (
-        <Typography variant="caption" color="warning.main">
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'warning.main',
+          }}
+        >
           {t('otc-load-hint')}
         </Typography>
       ) : null}

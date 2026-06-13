@@ -72,8 +72,19 @@ export const HistoryDrawer: FC<HistoryDrawerProps> = ({
       onClose={onClose}
       slotProps={{ paper: { sx: { width: { xs: '100%', sm: 520 } } } }}
     >
-      <Box p={3}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
+      <Box
+        sx={{
+          p: 3,
+        }}
+      >
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            mb: 2,
+          }}
+        >
           <Typography variant="h6">{t('inventory.history')}</Typography>
           <IconButton size="small" onClick={onClose}>
             <X />
@@ -81,7 +92,12 @@ export const HistoryDrawer: FC<HistoryDrawerProps> = ({
         </Stack>
         {isFetching ? <CircularProgress size={20} /> : null}
         {!isFetching && sorted.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('inventory.no-configs')}
           </Typography>
         ) : null}
@@ -90,21 +106,46 @@ export const HistoryDrawer: FC<HistoryDrawerProps> = ({
           const diffs = diffRows(row, previous);
           return (
             <Box key={row.id} sx={{ py: 2 }}>
-              <Stack direction="row" justifyContent="space-between" mb={1}>
-                <Typography variant="body2" color="text.secondary">
+              <Stack
+                direction="row"
+                sx={{
+                  justifyContent: 'space-between',
+                  mb: 1,
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {toJalali(row.createdAt, 'YYYY/MM/DD HH:mm')} ·{' '}
                   {row.updatedByAdmin ?? row.createdByAdmin ?? t('inventory.system')}
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {row.isArchived ? 'archived' : 'active'}
                 </Typography>
               </Stack>
               {diffs.length === 0 ? (
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   — initial version —
                 </Typography>
               ) : (
-                <Stack gap={0.5}>
+                <Stack
+                  sx={{
+                    gap: 0.5,
+                  }}
+                >
                   {diffs.map((d) => (
                     <Typography key={d.key} variant="caption">
                       <strong>{d.key}</strong>: {d.before} → {d.after}

@@ -168,7 +168,6 @@ export function RHFMultiSelect({
             {...other}
           >
             {label && renderLabel()}
-
             <Select
               fullWidth
               {...field}
@@ -217,7 +216,6 @@ export function RHFMultiSelect({
             >
               {renderOptions()}
             </Select>
-
             <HelperText
               {...slotProps?.helperText}
               errorMessage={error?.message}

@@ -43,8 +43,18 @@ const NotificationImageField = () => {
   const handleDelete = () => setValue('imgUrl', '', { shouldDirty: true });
 
   return (
-    <Stack direction="column" gap={0.5}>
-      <Typography variant="caption" color="text.secondary">
+    <Stack
+      direction="column"
+      sx={{
+        gap: 0.5,
+      }}
+    >
+      <Typography
+        variant="caption"
+        sx={{
+          color: 'text.secondary',
+        }}
+      >
         {t('image-url')}
       </Typography>
       <Upload
@@ -76,7 +86,13 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
   };
 
   return (
-    <Stack direction="column" gap={2} sx={{ pt: 2 }}>
+    <Stack
+      direction="column"
+      sx={{
+        gap: 2,
+        pt: 2,
+      }}
+    >
       <Field.Select
         name="type"
         label={t('notification-type')}
@@ -103,13 +119,28 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
         ))}
       </Field.Select>
       <Field.Text name="title" label={t('description')} sx={{ mb: 1 }} disabled />
-
       {variables.length ? (
-        <Stack direction="column" gap={0.5}>
-          <Typography variant="caption" color="text.secondary">
+        <Stack
+          direction="column"
+          sx={{
+            gap: 0.5,
+          }}
+        >
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('available-variables')}
           </Typography>
-          <Stack direction="row" gap={0.5} flexWrap="wrap">
+          <Stack
+            direction="row"
+            sx={{
+              gap: 0.5,
+              flexWrap: 'wrap',
+            }}
+          >
             {variables.map((variable) => (
               <Tooltip key={variable.name} title={variable.description} placement="top">
                 <Chip
@@ -123,16 +154,17 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
           </Stack>
         </Stack>
       ) : null}
-
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="start"
-        height={86}
-        border={1}
-        borderColor={(tm) => tm.palette.grey[300]}
-        borderRadius={1}
-        px={2}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'start',
+          height: 86,
+          border: 1,
+          borderColor: (tm) => tm.palette.grey[300],
+          borderRadius: 1,
+          px: 2,
+        }}
       >
         <Field.Switch name="shouldPersist" label={t('display-in-panel')} />
       </Stack>
@@ -143,9 +175,7 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
         rows={3}
         required={messageIsRequired}
       />
-
       <Field.Text name="navigationLink" label={t('navigation-link')} />
-
       <NotificationImageField />
     </Stack>
   );

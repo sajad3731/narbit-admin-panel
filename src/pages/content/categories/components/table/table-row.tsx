@@ -31,7 +31,12 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
         <Typography variant="body2">{row.nameFa}</Typography>
       </TableCell>
       <TableCell>
-        <Typography variant="caption" color="text.secondary">
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {row.slug}
         </Typography>
       </TableCell>
@@ -46,7 +51,13 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
         </Stack>
       </TableCell>
       <TableCell align="center">
-        <Stack direction="row" justifyContent="center" spacing={0.5}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            justifyContent: 'center',
+          }}
+        >
           {row.isDeleted ? (
             <Tooltip title={t('content.restore')}>
               <IconButton size="small" onClick={onRestore}>

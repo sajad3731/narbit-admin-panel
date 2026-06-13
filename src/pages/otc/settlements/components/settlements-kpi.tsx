@@ -17,7 +17,12 @@ interface KpiCardProps {
 
 const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
   <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-    <Typography variant="caption" color="text.secondary">
+    <Typography
+      variant="caption"
+      sx={{
+        color: 'text.secondary',
+      }}
+    >
       {title}
     </Typography>
     {lines.length === 0 ? (
@@ -25,7 +30,12 @@ const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
         0
       </Typography>
     ) : (
-      <Stack rowGap={0.25} mt={0.5}>
+      <Stack
+        sx={{
+          rowGap: 0.25,
+          mt: 0.5,
+        }}
+      >
         {lines.map((line) => (
           <ShowCurrency
             key={line.currency}
@@ -55,17 +65,41 @@ export const Kpi: FC<KpiProps> = ({ kpi }) => {
   if (!kpi) return null;
 
   return (
-    <Grid container spacing={2} px={2} pb={1}>
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        px: 2,
+        pb: 1,
+      }}
+    >
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {t('otc-kpi-trades-on-page')}
           </Typography>
-          <Stack direction="row" alignItems="baseline" gap={1} mt={0.5}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'baseline',
+              gap: 1,
+              mt: 0.5,
+            }}
+          >
             <Typography variant="h6" dir="ltr">
               {kpi.tradesOnPage}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {t('otc-kpi-with-mismatch', { count: kpi.mismatchCount })}
             </Typography>
           </Stack>

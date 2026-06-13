@@ -10,7 +10,11 @@ export const ComingSoonTab: FC = () => {
   const { t } = useTranslate('common');
 
   return (
-    <Stack py={6}>
+    <Stack
+      sx={{
+        py: 6,
+      }}
+    >
       <EmptyContent
         filled
         title={t('feature-display-types.COMING_SOON')}

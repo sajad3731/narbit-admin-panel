@@ -37,7 +37,14 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
   return (
     <Accordion disableGutters sx={{ flex: 1, minWidth: { xs: '100%', md: 280 } }}>
       <AccordionSummary expandIcon={<ChevronDown size={16} />}>
-        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
+          }}
+        >
           <TChip size="small" {...SideChipMapper[child.side]} />
           <Typography variant="caption">
             {marketLabel(
@@ -61,8 +68,19 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
         </Stack>
       </AccordionSummary>
       <AccordionDetails>
-        <Stack direction="column" rowGap={1.5} divider={<Divider />}>
-          <Stack direction="column" rowGap={1}>
+        <Stack
+          direction="column"
+          divider={<Divider />}
+          sx={{
+            rowGap: 1.5,
+          }}
+        >
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 1,
+            }}
+          >
             <DetailRow
               label={t('input-amount')}
               value={

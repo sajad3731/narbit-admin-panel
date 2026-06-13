@@ -95,7 +95,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
 
   return (
     <Dialog {...props}>
-      <DialogTitle sx={{ m: 0 }} fontSize="20px !important">
+      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
         {label}
         <IconButton
           aria-label="close"
@@ -111,20 +111,36 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
         </IconButton>
       </DialogTitle>
       <DialogContent sx={{ p: 3 }}>
-        <Stack direction="column" gap={0.5} justifyContent="center" alignItems="center" py={3}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 0.5,
+            justifyContent: 'center',
+            alignItems: 'center',
+            py: 3,
+          }}
+        >
           <Typography variant="caption" color={theme.palette.grey[500]}>
             {t('full-name')}
           </Typography>
           <Typography variant="subtitle1">{rowData.fullName}</Typography>
         </Stack>
         <Divider />
-        <Stack direction="row" divider={<Divider flexItem orientation="vertical" />} py={3}>
+        <Stack
+          direction="row"
+          divider={<Divider flexItem orientation="vertical" />}
+          sx={{
+            py: 3,
+          }}
+        >
           <Stack
-            width="50%"
             direction="column"
-            gap={0.5}
-            justifyContent="center"
-            alignItems="center"
+            sx={{
+              width: '50%',
+              gap: 0.5,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('request-date')}
@@ -132,11 +148,13 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
             <Typography variant="subtitle1">{toJalali(rowData?.createdAt)}</Typography>
           </Stack>
           <Stack
-            width="50%"
             direction="column"
-            gap={0.5}
-            justifyContent="center"
-            alignItems="center"
+            sx={{
+              width: '50%',
+              gap: 0.5,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
           >
             <Typography variant="caption" color={theme.palette.grey[500]}>
               {t('national-code')}
@@ -145,9 +163,22 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           </Stack>
         </Stack>
         <Divider />
-        <Stack direction="column" gap={1} pt={3}>
+        <Stack
+          direction="column"
+          sx={{
+            gap: 1,
+            pt: 3,
+          }}
+        >
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box borderRadius={1} overflow="hidden" height={258} width={{ xs: '100%' }}>
+          <Box
+            sx={{
+              borderRadius: 1,
+              overflow: 'hidden',
+              height: 258,
+              width: { xs: '100%' },
+            }}
+          >
             {imageUrl && (
               <img
                 src={imageUrl}
@@ -163,7 +194,14 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Grid container alignItems="center" spacing={1.5} width="100%">
+        <Grid
+          container
+          spacing={1.5}
+          sx={{
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
           <Grid size={{ xs: 6 }}>
             <Button
               variant="soft"

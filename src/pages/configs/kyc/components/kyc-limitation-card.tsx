@@ -28,8 +28,19 @@ export const KycLimitationCard: FC<KycLimitationCardProps> = ({
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack direction="column" width="100%" rowGap={3}>
-        <Typography variant="body1" fontWeight="bold">
+      <Stack
+        direction="column"
+        sx={{
+          width: '100%',
+          rowGap: 3,
+        }}
+      >
+        <Typography
+          variant="body1"
+          sx={{
+            fontWeight: 'bold',
+          }}
+        >
           {title}
         </Typography>
         <Box>

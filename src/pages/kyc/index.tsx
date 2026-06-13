@@ -62,15 +62,27 @@ interface InfoCardProps {
 const InfoCard: FC<InfoCardProps> = ({ icon, title, text, loading }) => (
   <Paper sx={{ width: '100%', height: 88, p: { xs: 2, md: 0 } }}>
     <Stack
-      sx={{ height: '100%' }}
       direction="row"
-      columnGap={2}
-      alignItems="center"
-      justifyContent={{ xs: 'left', md: 'center' }}
+      sx={{
+        columnGap: 2,
+        alignItems: 'center',
+        justifyContent: { xs: 'left', md: 'center' },
+        height: '100%',
+      }}
     >
       {icon}
-      <Stack direction="column" rowGap={0.5}>
-        <Typography variant="caption" color="text.secondary">
+      <Stack
+        direction="column"
+        sx={{
+          rowGap: 0.5,
+        }}
+      >
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {title}
         </Typography>
         {loading ? (
@@ -176,7 +188,14 @@ const KYC: FC = () => {
 
   return (
     <>
-      <Stack direction="column" width="100%" rowGap={3} my={3}>
+      <Stack
+        direction="column"
+        sx={{
+          width: '100%',
+          rowGap: 3,
+          my: 3,
+        }}
+      >
         <Typography variant="h4">{t('level-2-authentication-requests')}</Typography>
         {/* کارت‌های آماری */}
         <Grid container spacing={2}>
@@ -289,7 +308,6 @@ const KYC: FC = () => {
           />
         </Paper>
       </Stack>
-
       {/* مدال‌ها */}
       <KycReviewModal
         open={modalState.nationalCardReview || modalState.commitmentReview}
@@ -323,7 +341,6 @@ const KYC: FC = () => {
         }}
         className="ss02"
       />
-
       <KycRejectModal
         open={modalState.nationalCardReject || modalState.commitmentReject}
         reviewType={modalState.nationalCardReject ? 'nationalCard' : 'commitment'}
@@ -342,7 +359,6 @@ const KYC: FC = () => {
           paper: { sx: { minWidth: { xs: 350, sm: 480 } } },
         }}
       />
-
       <KycViewModal
         open={modalState.nationalCardView || modalState.commitmentView}
         onClose={closeAllModals}

@@ -91,10 +91,13 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
           <XCircle />
         </IconButton>
       </DialogTitle>
-
       <DialogContent dividers>
         {isLoading ? (
-          <Stack rowGap={1}>
+          <Stack
+            sx={{
+              rowGap: 1,
+            }}
+          >
             {Array.from({ length: 8 }).map((_, idx) => (
               <Skeleton key={idx} variant="rounded" height={28} />
             ))}
@@ -102,7 +105,14 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
         ) : isError ? (
           <Alert severity="error">{getErrorMessage(error) || t('otc-load-error')}</Alert>
         ) : data ? (
-          <Stack direction="column" rowGap={2.5} divider={<Divider />} py={1}>
+          <Stack
+            direction="column"
+            divider={<Divider />}
+            sx={{
+              rowGap: 2.5,
+              py: 1,
+            }}
+          >
             {/* Section A */}
             <SummarySection trade={data} onOpenTrade={onOpenTrade} />
 
@@ -118,9 +128,20 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
 
             {/* Section D */}
             {data.displayedChildren.length > 0 ? (
-              <Stack direction="column" rowGap={1}>
+              <Stack
+                direction="column"
+                sx={{
+                  rowGap: 1,
+                }}
+              >
                 <Typography variant="subtitle2">{t('otc-children-legs')}</Typography>
-                <Stack direction={{ xs: 'column', md: 'row' }} gap={1.5} alignItems="flex-start">
+                <Stack
+                  direction={{ xs: 'column', md: 'row' }}
+                  sx={{
+                    gap: 1.5,
+                    alignItems: 'flex-start',
+                  }}
+                >
                   {data.displayedChildren.map((child) => (
                     <ChildLeg key={child.id} child={child} />
                   ))}

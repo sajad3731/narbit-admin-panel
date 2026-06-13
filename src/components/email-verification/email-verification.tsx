@@ -42,7 +42,17 @@ export const EmailVerification: FC<EmailVerificationProps> = ({
   };
 
   return (
-    <Stack direction="row" alignItems="center" gap={1} {...stackProps}>
+    <Stack
+      direction="row"
+      {...stackProps}
+      sx={[
+        {
+          alignItems: 'center',
+          gap: 1,
+        },
+        ...(stackProps?.sx ? (Array.isArray(stackProps.sx) ? stackProps.sx : [stackProps.sx]) : []),
+      ]}
+    >
       {emailVerification && emailVerificationMapper[emailVerification]}
       <Typography {...typographyProps}>{email || '-'}</Typography>
     </Stack>

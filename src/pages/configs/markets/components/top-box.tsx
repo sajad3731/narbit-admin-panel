@@ -98,13 +98,27 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
     <Paper sx={{ p: 3 }}>
       <Stack
         direction={mode ? { xs: 'column', sm: 'row' } : 'row'}
-        alignItems="center"
-        justifyContent="space-between"
-        gap={4}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 4,
+        }}
       >
-        <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {imageRender(logoUrl)}
-          <Typography variant="body1" fontWeight="Bold">
+          <Typography
+            variant="body1"
+            sx={{
+              fontWeight: 'Bold',
+            }}
+          >
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
           {!mode ? (
@@ -126,7 +140,14 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
             />
           )}
         </Stack>
-        <Stack direction="row" gap={1} alignItems="center" justifyContent="center">
+        <Stack
+          direction="row"
+          sx={{
+            gap: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {actionsRender()}
         </Stack>
       </Stack>
