@@ -1,10 +1,10 @@
+import type { Components, Theme } from '@mui/material/styles';
 import type { SvgIconProps } from '@mui/material/SvgIcon';
-import type { Theme, Components } from '@mui/material/styles';
 import type { TextFieldProps } from '@mui/material/TextField';
 
-import SvgIcon from '@mui/material/SvgIcon';
 import { buttonClasses } from '@mui/material/Button';
 import { inputLabelClasses } from '@mui/material/InputLabel';
+import SvgIcon from '@mui/material/SvgIcon';
 import { pickersSectionListClasses } from '@mui/x-date-pickers/PickersSectionList';
 import {
   pickersInputBaseClasses,
@@ -12,9 +12,9 @@ import {
 } from '@mui/x-date-pickers/PickersTextField';
 
 import {
-  inputStyles,
   inputBaseStyles,
   inputBaseVariants,
+  inputStyles,
   outlinedInputStyles,
   outlinedInputVariants,
 } from './text-field';
@@ -108,7 +108,6 @@ const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
   // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
   styleOverrides: {
     root: {
-      // eslint-disable-next-line quotes
       fontFeatureSettings: '"ss02"',
     },
     actionBar: ({ theme }) => ({
@@ -213,7 +212,6 @@ const inputComponents: Components<Theme> = {
     styleOverrides: {
       root: ({ theme }) => outlinedInputStyles.root(theme, pickersOutlinedInputClasses),
       sectionsContainer: {
-        // eslint-disable-next-line quotes
         fontFeatureSettings: '"ss02"',
         variants: [
           ...outlinedInputVariants.input,
