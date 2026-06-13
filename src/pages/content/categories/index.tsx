@@ -2,46 +2,46 @@ import type { FC } from 'react';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedCoinCategory } from 'src/domains/content/categories/mappers/search-categories.mapper';
 
-import { toast } from 'sonner';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState, useCallback } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
 import { useCategory } from 'src/domains/content/categories/hooks/useCategory';
 import { useDeleteCategory } from 'src/domains/content/categories/hooks/useDeleteCategory';
 import { useRestoreCategory } from 'src/domains/content/categories/hooks/useRestoreCategory';
 import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
+import { ConfirmModal } from './components/modal/confirm-modal';
 import { SearchForm } from './components/table/search-form';
 import { CategoryTableRow } from './components/table/table-row';
-import { ConfirmModal } from './components/modal/confirm-modal';
-import { getFiltersSchema, filtersDefaultValues, type FiltersFormValues } from './schema';
+import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
 
 // ------------------------------------------------------------ //
 
 const CoinCategoriesPage: FC = () => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 20 });
+  const table = useTable({ defaultRowsPerPage: 25 });
   const { push } = useRouter();
 
   const [deleteId, setDeleteId] = useState<string | null>(null);

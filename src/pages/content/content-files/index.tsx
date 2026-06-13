@@ -1,38 +1,38 @@
 import type { FC } from 'react';
 import type { MappedContentFile } from 'src/domains/content/content-files/mappers/search-content-files.mapper';
 
-import { toast } from 'sonner';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState, useCallback } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import {
   Box,
+  Button,
+  FormControlLabel,
   Grid,
   Paper,
   Stack,
-  Button,
   Switch,
   Typography,
-  FormControlLabel,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
 import { useDeleteContentFile } from 'src/domains/content/content-files/hooks/useDeleteContentFile';
-import { useSearchContentFiles } from 'src/domains/content/content-files/hooks/useSearchContentFiles';
 import { useRestoreContentFile } from 'src/domains/content/content-files/hooks/useRestoreContentFile';
+import { useSearchContentFiles } from 'src/domains/content/content-files/hooks/useSearchContentFiles';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
-import { useTable, TableSkeleton, TablePaginationCustom } from 'src/components/table';
+import { Field, Form } from 'src/components/hook-form';
+import { TablePaginationCustom, TableSkeleton, useTable } from 'src/components/table';
 
 import { FileCard } from './components/file-card';
-import { EditFileModal } from './components/modal/edit-modal';
 import { ConfirmModal } from './components/modal/confirm-modal';
+import { EditFileModal } from './components/modal/edit-modal';
 import { UploadFileModal } from './components/modal/upload-modal';
-import { getFiltersSchema, filtersDefaultValues, type FiltersFormValues } from './schema';
+import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
 
 // ------------------------------------------------------------ //
 
@@ -46,7 +46,7 @@ const ContentFilesPage: FC = () => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 20 });
+  const table = useTable({ defaultRowsPerPage: 25 });
 
   // =============== FORM =============== //
   const methods = useForm<FiltersFormValues>({

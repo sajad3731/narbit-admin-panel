@@ -2,44 +2,44 @@ import type { FC } from 'react';
 import type { TableHeadCellProps } from 'src/components/table';
 import type { MappedSiteContent } from 'src/domains/content/site-content/mappers/search-site-contents.mapper';
 
-import { toast } from 'sonner';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState, useCallback } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { useSiteContent } from 'src/domains/content/site-content/hooks/useSiteContent';
 import { useDeleteSiteContent } from 'src/domains/content/site-content/hooks/useDeleteSiteContent';
-import { useSearchSiteContents } from 'src/domains/content/site-content/hooks/useSearchSiteContents';
 import { useRestoreSiteContent } from 'src/domains/content/site-content/hooks/useRestoreSiteContent';
+import { useSearchSiteContents } from 'src/domains/content/site-content/hooks/useSearchSiteContents';
+import { useSiteContent } from 'src/domains/content/site-content/hooks/useSiteContent';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { SearchForm } from './components/table/search-form';
 import { ConfirmModal } from './components/modal/confirm-modal';
-import { SiteContentTableRow } from './components/table/table-row';
 import { SiteContentModal } from './components/modal/site-content-modal';
-import { getFiltersSchema, filtersDefaultValues, type FiltersFormValues } from './schema';
+import { SearchForm } from './components/table/search-form';
+import { SiteContentTableRow } from './components/table/table-row';
+import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
 
 // ------------------------------------------------------------ //
 
 const SiteContentPage: FC = () => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 20 });
+  const table = useTable({ defaultRowsPerPage: 25 });
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);

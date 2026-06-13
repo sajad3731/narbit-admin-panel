@@ -127,7 +127,10 @@ function toDisplayAmount(
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 }
 
-const mapAttempt = (attempt: OTCOrderAttemptOutputDTOV1, ctx: CurrencyContext): MappedOtcAttempt => ({
+const mapAttempt = (
+  attempt: OTCOrderAttemptOutputDTOV1,
+  ctx: CurrencyContext
+): MappedOtcAttempt => ({
   id: attempt.otc_order_attempt_uuid,
   attemptNumber: attempt.attempt_number,
   providerUuid: attempt.price_provider_uuid,

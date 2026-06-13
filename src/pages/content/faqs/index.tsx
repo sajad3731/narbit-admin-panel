@@ -5,44 +5,44 @@ import type {
   MappedCoinFaq,
 } from 'src/domains/content/faqs/mappers/search-faqs.mapper';
 
-import { toast } from 'sonner';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState, useCallback } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { useCallback, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { useFaq } from 'src/domains/content/faqs/hooks/useFaq';
 import { useDeleteFaq } from 'src/domains/content/faqs/hooks/useDeleteFaq';
-import { useSearchFaqs } from 'src/domains/content/faqs/hooks/useSearchFaqs';
+import { useFaq } from 'src/domains/content/faqs/hooks/useFaq';
 import { useRestoreFaq } from 'src/domains/content/faqs/hooks/useRestoreFaq';
+import { useSearchFaqs } from 'src/domains/content/faqs/hooks/useSearchFaqs';
+import { useTranslate } from 'src/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from 'src/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from 'src/components/table';
 
-import { FaqModal } from './components/modal/faq-modal';
-import { FaqTableRow } from './components/table/table-row';
-import { SearchForm } from './components/table/search-form';
 import { ConfirmModal } from './components/modal/confirm-modal';
-import { getFiltersSchema, filtersDefaultValues, type FiltersFormValues } from './schema';
+import { FaqModal } from './components/modal/faq-modal';
+import { SearchForm } from './components/table/search-form';
+import { FaqTableRow } from './components/table/table-row';
+import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
 
 // ------------------------------------------------------------ //
 
 const CoinFaqsPage: FC = () => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 20 });
+  const table = useTable({ defaultRowsPerPage: 25 });
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
