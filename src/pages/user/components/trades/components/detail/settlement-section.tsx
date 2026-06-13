@@ -8,7 +8,8 @@ import { signedAmountSxColor } from 'src/utils/amount-color';
 
 import { useTranslate } from 'src/locales';
 
-import { DetailRow, fmtAmount } from './detail-shared';
+import { ShowCurrency } from 'src/components/show-currency';
+import { DetailRow } from 'src/components/detail-row';
 
 interface SettlementSectionProps {
   trade: MappedOtcTradeDetail;
@@ -33,26 +34,45 @@ export const SettlementSection: FC<SettlementSectionProps> = ({ trade, compact =
           <DetailRow
             label={t('otc-mismatch')}
             value={
-              <Typography
-                variant="caption"
-                dir="ltr"
-                sx={{ color: signedAmountSxColor(mismatchSignedNumber) }}
-              >
-                {fmtAmount(settlement.mismatchAmount, mismatchCurrency)}
-              </Typography>
+              <ShowCurrency
+                value={settlement.mismatchAmount}
+                currencyType={mismatchCurrency}
+                typographyProps={{
+                  variant: 'caption',
+                  sx: { color: signedAmountSxColor(mismatchSignedNumber) },
+                }}
+              />
             }
           />
           <DetailRow
             label={t('otc-spread-income')}
-            value={fmtAmount(settlement.spreadIncomeAmount, quoteCurrency)}
+            value={
+              <ShowCurrency
+                value={settlement.spreadIncomeAmount}
+                currencyType={quoteCurrency}
+                typographyProps={{ variant: 'caption' }}
+              />
+            }
           />
           <DetailRow
             label={t('otc-fee-income')}
-            value={fmtAmount(settlement.feeIncomeAmount, quoteCurrency)}
+            value={
+              <ShowCurrency
+                value={settlement.feeIncomeAmount}
+                currencyType={quoteCurrency}
+                typographyProps={{ variant: 'caption' }}
+              />
+            }
           />
           <DetailRow
             label={t('otc-provider-cost')}
-            value={fmtAmount(settlement.providerCostAmount, quoteCurrency)}
+            value={
+              <ShowCurrency
+                value={settlement.providerCostAmount}
+                currencyType={quoteCurrency}
+                typographyProps={{ variant: 'caption' }}
+              />
+            }
           />
 
           <Stack direction="row" gap={2} justifyContent="space-between">
@@ -60,18 +80,23 @@ export const SettlementSection: FC<SettlementSectionProps> = ({ trade, compact =
               <Typography variant="caption" color="text.secondary">
                 {t('otc-gross-profit')}
               </Typography>
-              <Typography variant="body2" dir="ltr">
-                {fmtAmount(settlement.grossProfitAmount, quoteCurrency)}
-              </Typography>
+              <ShowCurrency
+                value={settlement.grossProfitAmount}
+                currencyType={quoteCurrency}
+                stackProps={{ justifyContent: 'flex-start' }}
+              />
             </Stack>
             <Box sx={{ width: '1px', bgcolor: 'divider' }} />
             <Stack flex={1} alignItems="flex-end">
               <Typography variant="caption" color="text.secondary">
                 {t('otc-net-profit')}
               </Typography>
-              <Typography variant="subtitle2" dir="ltr" color="primary.main">
-                {fmtAmount(settlement.netProfitAmount, quoteCurrency)}
-              </Typography>
+              <ShowCurrency
+                value={settlement.netProfitAmount}
+                currencyType={quoteCurrency}
+                typographyProps={{ variant: 'subtitle2', color: 'primary.main' }}
+                stackProps={{ justifyContent: 'flex-end' }}
+              />
             </Stack>
           </Stack>
 

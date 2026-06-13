@@ -73,7 +73,7 @@ const EditMarket: FC = () => {
         cleanEmptyParams({
           id,
           ...rest,
-          quoteCurrency: marketConfigs?.quoteCurrencyData?.precision,
+          quoteCurrency: marketConfigs?.quoteCurrencyData?.code,
         }) as MappedUpdateMarketConfigsInput
       );
 

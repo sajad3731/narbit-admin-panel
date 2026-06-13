@@ -7,9 +7,12 @@ import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
+import { ShowCurrency } from 'src/components/show-currency';
 import { Scrollbar } from 'src/components/scrollbar';
 
-import { fmtAmount, UuidShort, AttemptStatusChip } from './detail-shared';
+import { TChip } from 'src/components/translated-chip';
+import { AttemptStatusChipMapper } from 'src/constants/chips';
+import { CopyableText } from 'src/components/copyable-text';
 
 interface AttemptsSectionProps {
   attempts: MappedOtcAttempt[];
@@ -51,22 +54,38 @@ export const AttemptsSection: FC<AttemptsSectionProps> = ({
               <TableRow key={attempt.id} hover>
                 <TableCell>{attempt.attemptNumber}</TableCell>
                 <TableCell>
-                  <UuidShort uuid={attempt.providerUuid} />
+                  <CopyableText text={attempt.providerUuid} />
                 </TableCell>
                 <TableCell>
-                  <AttemptStatusChip status={attempt.status} />
+                  <TChip size="small" {...AttemptStatusChipMapper[attempt.status]} />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.requestedAmount, baseCurrency)}
+                  <ShowCurrency
+                    value={attempt.requestedAmount}
+                    currencyType={baseCurrency}
+                    stackProps={{ justifyContent: 'flex-end' }}
+                  />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.filledAmount, baseCurrency)}
+                  <ShowCurrency
+                    value={attempt.filledAmount}
+                    currencyType={baseCurrency}
+                    stackProps={{ justifyContent: 'flex-end' }}
+                  />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.executedPrice, quoteCurrency)}
+                  <ShowCurrency
+                    value={attempt.executedPrice}
+                    currencyType={quoteCurrency}
+                    stackProps={{ justifyContent: 'flex-end' }}
+                  />
                 </TableCell>
                 <TableCell align="right" dir="ltr">
-                  {fmtAmount(attempt.providerFeeAmount, quoteCurrency)}
+                  <ShowCurrency
+                    value={attempt.providerFeeAmount}
+                    currencyType={quoteCurrency}
+                    stackProps={{ justifyContent: 'flex-end' }}
+                  />
                 </TableCell>
                 <TableCell dir="ltr">{toJalali(attempt.createdAt, 'YYYY/MM/DD HH:mm')}</TableCell>
               </TableRow>

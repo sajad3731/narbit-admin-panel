@@ -75,10 +75,10 @@ export const SettlementsSearchForm: FC = () => {
         </Field.Select>
       </Grid>
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-        <CurrenciesAutoComplete name="baseCurrency" />
+        <CurrenciesAutoComplete name="baseCurrency" label={t('base-currency')} />
       </Grid>
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
-        <CurrenciesAutoComplete name="quoteCurrency" />
+        <CurrenciesAutoComplete name="quoteCurrency" showOnlyQuote label={t('quote-currency')} />
       </Grid>
       <Grid size={{ xs: 6, sm: 4, md: 3 }}>
         <Field.Text name="userUuid" label={t('user-uuid')} />

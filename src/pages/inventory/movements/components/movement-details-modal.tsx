@@ -84,7 +84,7 @@ export const MovementDetailsModal: FC<MovementDetailsModalProps> = ({
         />
         <Row
           label={t('inventory.signed-amount')}
-          value={<ShowCurrency value={movement?.signedAmount} />}
+          value={<ShowCurrency value={movement?.signedAmount} currencyType=" " />}
         />
         <Row label={t('inventory.unit-price')} value={movement?.unitPrice ?? '—'} />
         <Row label={t('inventory.reference')} value={movement?.referenceType ?? '—'} />

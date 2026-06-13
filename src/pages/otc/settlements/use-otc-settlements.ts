@@ -1,5 +1,8 @@
 import type { OTCTradeOutputDTOV1 } from 'src/api/generated/api';
-import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
+import {
+  type MappedOtcTradeDetail,
+  mapOtcTradeDetail,
+} from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 import type { MappedSearchOtcTradesInput } from 'src/domains/otc/mappers/search-otc-trades.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,7 +12,6 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import { getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions } from 'src/api/generated/api';
 import { useSearchOtcTrades } from 'src/domains/otc/hooks/useSearchOtcTrades';
-import { mapOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 import { useTranslate } from 'src/locales';
 
 import { useTable } from 'src/components/table';

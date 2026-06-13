@@ -97,7 +97,7 @@ const OtcSettlementsPage: FC = () => {
         </Form>
 
         <Scrollbar>
-          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1400 }}>
+          <Table>
             <TableHeadCustom headCells={TABLE_HEAD} />
             <TableBody>
               {isFetching ? (

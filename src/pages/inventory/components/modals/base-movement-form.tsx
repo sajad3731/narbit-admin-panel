@@ -5,8 +5,6 @@ import { useWatch } from 'react-hook-form';
 
 import { Alert, Stack, Typography } from '@mui/material';
 
-import { rialToToman } from 'src/utils/number';
-
 import { useTranslate } from 'src/locales';
 import { useProviderInventoryBalance } from 'src/domains/inventory/hooks/useProviderInventoryBalance';
 
@@ -46,12 +44,10 @@ export const BaseMovementForm: FC<BaseMovementFormProps> = ({
 
   const { data: balance } = useProviderInventoryBalance({ providerName, currencyType });
 
-  // The balance endpoint returns the raw API value (rial for IRR). Show it as
-  // toman for IRR so it lines up with the toman-entered `amount` in the
-  // before/after preview; other currencies are shown in their own unit.
+  // The mapper already converts the balance to the display unit (toman for IRR),
+  // matching the toman-entered `amount` in the before/after preview.
   const rawBalance = (balance as { balance?: string } | undefined)?.balance;
-  const currentBalance =
-    rawBalance == null ? '—' : currencyType === 'IRR' ? rialToToman(rawBalance) : rawBalance;
+  const currentBalance = rawBalance == null ? '—' : rawBalance;
   const numericAmount = typeof amount === 'number' ? amount : Number(amount);
   const signedDelta =
     variant === 'withdrawal'

@@ -4,6 +4,8 @@ import type {
   GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
 } from 'src/api/generated/api';
 
+import { rialToToman } from 'src/utils/number';
+
 export interface MappedInventoryDigestInput {
   from: string;
   to: string;
@@ -33,7 +35,9 @@ export const mapInventoryDigestRow = (
   providerName: row.provider_name,
   currencyType: row.currency_type,
   movementCount: row.movement_count,
-  netSignedAmount: row.net_signed_amount,
+  // net_signed_amount is rial for IRR inventories; convert to toman at the boundary.
+  netSignedAmount:
+    row.currency_type === 'IRR' ? rialToToman(row.net_signed_amount) : row.net_signed_amount,
   tradeFillCount: row.trade_fill_count,
   rebalanceTopupCount: row.rebalance_topup_count,
   rebalanceWithdrawalCount: row.rebalance_withdrawal_count,

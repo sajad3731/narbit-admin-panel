@@ -1,18 +1,20 @@
 import type { FC } from 'react';
 import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
 
-import { Divider, Link, Stack, Typography } from '@mui/material';
+import { Chip, Divider, Link, Stack, Typography } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
-import { TradeStatusChipMapper } from 'src/constants/chips';
+import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
 
 import { CopyableText } from 'src/components/copyable-text';
+import { ShowCurrency } from 'src/components/show-currency';
 import { TChip } from 'src/components/translated-chip';
 
 import { fPercent } from 'src/utils/format-number';
-import { DetailRow, fmtAmount, marketLabel, SideChip, StrategyChip } from './detail-shared';
+import { marketLabel } from './detail-shared';
+import { DetailRow } from 'src/components/detail-row';
 
 interface SummarySectionProps {
   trade: MappedOtcTradeDetail;
@@ -29,12 +31,20 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
 
   return (
     <Stack direction="column" divider={<Divider />} rowGap={1}>
-      <DetailRow label={t('trade-side')} value={<SideChip side={trade.side} />} />
+      <DetailRow
+        label={t('trade-side')}
+        value={<TChip size="small" {...SideChipMapper[trade.side]} />}
+      />
       <DetailRow
         label={t('status')}
         value={<TChip size="small" {...TradeStatusChipMapper[trade.status]} />}
       />
-      <DetailRow label={t('strategy')} value={<StrategyChip strategy={trade.strategy} />} />
+      <DetailRow
+        label={t('strategy')}
+        value={
+          <Chip size="small" variant="outlined" label={t(`strategy-type.${trade.strategy}`)} />
+        }
+      />
       <DetailRow
         label={t('market')}
         value={marketLabel(
@@ -45,28 +55,82 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
         )}
       />
       <DetailRow label={t('date')} value={toJalali(trade.createdAt, 'YYYY/MM/DD HH:mm') ?? '—'} />
-      <DetailRow label={t('input-amount')} value={fmtAmount(trade.inputAmount, inputCurrency)} />
-      <DetailRow label={t('output-amount')} value={fmtAmount(trade.outputAmount, outputCurrency)} />
+      <DetailRow
+        label={t('input-amount')}
+        value={
+          <ShowCurrency
+            value={trade.inputAmount}
+            currencyType={inputCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
+      />
+      <DetailRow
+        label={t('output-amount')}
+        value={
+          <ShowCurrency
+            value={trade.outputAmount}
+            currencyType={outputCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
+      />
       <DetailRow
         label={t('applied-price')}
-        value={fmtAmount(trade.appliedPrice, trade.quoteCurrency)}
+        value={
+          <ShowCurrency
+            value={trade.appliedPrice}
+            currencyType={trade.quoteCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
       />
       <DetailRow
         label={t('market-price')}
-        value={fmtAmount(trade.marketPrice, trade.quoteCurrency)}
+        value={
+          <ShowCurrency
+            value={trade.marketPrice}
+            currencyType={trade.quoteCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
       />
       <DetailRow label={t('spread-rate')} value={fPercent(trade.spreadAsPercent)} />
       <DetailRow label={t('fee-rate')} value={fPercent(trade.feeRateAsPercent)} />
-      <DetailRow label={t('fee')} value={fmtAmount(trade.feeAmount, trade.quoteCurrency)} />
+      <DetailRow
+        label={t('fee')}
+        value={
+          <ShowCurrency
+            value={trade.feeAmount}
+            currencyType={trade.quoteCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
+      />
       <DetailRow
         label={t('otc-provider-fee')}
-        value={fmtAmount(trade.providerFeeAmount, trade.quoteCurrency)}
+        value={
+          <ShowCurrency
+            value={trade.providerFeeAmount}
+            currencyType={trade.quoteCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
       />
       <DetailRow
         label={t('total-value')}
-        value={fmtAmount(trade.totalValue, trade.quoteCurrency)}
+        value={
+          <ShowCurrency
+            value={trade.totalValue}
+            currencyType={trade.quoteCurrency}
+            typographyProps={{ variant: 'caption' }}
+          />
+        }
       />
-      <DetailRow label={t('value-in-toman')} value={fmtAmount(trade.valueInIrr, 'IRR')} />
+      <DetailRow
+        label={t('value-in-toman')}
+        value={<ShowCurrency value={trade.valueInIrr} typographyProps={{ variant: 'caption' }} />}
+      />
       {trade.externalTraceId ? (
         <DetailRow
           label={t('external-trace-id')}

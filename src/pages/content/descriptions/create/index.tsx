@@ -59,7 +59,7 @@ const CreateCoinDescriptionPage: FC = () => {
       />
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <Paper sx={{ p: 3 }}>
-          <Grid container columnSpacing={2} rowSpacing={3}>
+          <Grid container columnSpacing={2} rowSpacing={3} alignItems="center">
             <Grid size={{ xs: 12, sm: 6 }}>
               <Field.Select name="currencyType" label={t('content.description.currency-type')}>
                 <MenuItem value="" />

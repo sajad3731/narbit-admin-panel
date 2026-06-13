@@ -29,15 +29,13 @@ const KpiCard: FC<KpiCardProps> = ({ title, lines, color }) => (
         {lines.map((line) => (
           <ShowCurrency
             key={line.currency}
+            value={line.amount}
+            currencyType={line.currency}
             typographyProps={{
               variant: 'subtitle1',
               sx: { color },
             }}
-            value={line.amount}
           />
-          // <Typography key={line.currency} variant="subtitle1" dir="ltr" sx={{ color }}>
-          //   {fmtAmount(line.amount, line.currency)}
-          // </Typography>
         ))}
       </Stack>
     )}

@@ -116,19 +116,19 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
   const paymentCode = isBuy ? quoteCode : baseCode;
   const receivedCode = isBuy ? baseCode : quoteCode;
 
-  // input_amount همیشه حجم Quote است
-  // output_amount همیشه حجم Base است (ممکن است null باشد، پس باید چک شود)
+  // input_amount = سمتی که کاربر می‌پردازد (BUY → Quote، SELL → Base)
+  // output_amount = سمتی که کاربر دریافت می‌کند (BUY → Base، SELL → Quote) — ممکن است null باشد
   const paymentAmount = isBuy
     ? formatQuoteAmount(trade.input_amount) // BUY: کاربر Quote (مثل ریال/تتر) پرداخت می‌کند
-    : trade.output_amount
-      ? formatBaseAmount(trade.output_amount)
-      : null; // SELL: کاربر Base (مثل بیت‌کوین) پرداخت می‌کند
+    : formatBaseAmount(trade.input_amount); // SELL: کاربر Base (مثل بیت‌کوین) پرداخت می‌کند
 
   const receivedAmount = isBuy
     ? trade.output_amount
       ? formatBaseAmount(trade.output_amount)
       : null // BUY: کاربر Base دریافت می‌کند
-    : formatQuoteAmount(trade.input_amount); // SELL: کاربر Quote دریافت می‌کند
+    : trade.output_amount
+      ? formatQuoteAmount(trade.output_amount)
+      : null; // SELL: کاربر Quote دریافت می‌کند
 
   return {
     id: trade.otc_trade_uuid,
@@ -147,9 +147,13 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     quoteCurrencyMeta: trade.quote_currency_meta,
     strategy: trade.strategy_type,
     isParent: trade.is_parent,
-    inputAmount: trade.input_amount,
-    expectedOutputAmount: trade.expected_output_amount,
-    outputAmount: trade.output_amount,
+    // Display-ready amounts (rial → toman for IRR, currency precision otherwise),
+    // matching paymentAmount/receivedAmount so the settlements table never converts.
+    inputAmount: paymentAmount,
+    expectedOutputAmount: isBuy
+      ? formatBaseAmount(trade.expected_output_amount)
+      : formatQuoteAmount(trade.expected_output_amount),
+    outputAmount: receivedAmount,
     isQuoteRial,
     isQuoteUsdt,
     paymentCode,

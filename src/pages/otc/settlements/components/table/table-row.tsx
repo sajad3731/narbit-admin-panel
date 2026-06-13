@@ -16,10 +16,7 @@ import { TChip } from 'src/components/translated-chip';
 
 import { ShowCurrency } from 'src/components/show-currency';
 import { useTranslate } from 'src/locales';
-import {
-  fmtAmount,
-  marketLabel,
-} from '../../../../user/components/trades/components/detail/detail-shared';
+import { marketLabel } from 'src/pages/user/components/trades/components/detail/detail-shared';
 
 // ----------------------------------------------------------------------
 
@@ -53,31 +50,37 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
   onRowAction,
 }) => {
   const renderSettlement = (kind: 'mismatch' | 'net') => {
-    if (!settlementsEnabled) return '—';
+    if (!settlementsEnabled) return '-';
     if (detailQuery?.isLoading) return <Spinner />;
     const detail = detailQuery?.data;
     if (!detail || !detail.hasSettlement) return '—';
 
     if (kind === 'mismatch') {
       return (
-        <Typography
-          variant="body2"
-          dir="ltr"
-          sx={{ color: signedAmountSxColor(detail.mismatchSignedNumber) }}
-        >
-          <ShowCurrency value={detail.settlement?.mismatchAmount} />
-          {fmtAmount(detail.settlement?.mismatchAmount, detail.mismatchCurrency)}
-        </Typography>
+        <ShowCurrency
+          value={detail.settlement?.mismatchAmount}
+          currencyType={detail.mismatchCurrency}
+          typographyProps={{
+            variant: 'body2',
+            sx: { color: signedAmountSxColor(detail.mismatchSignedNumber) },
+          }}
+        />
       );
     }
     return (
-      <Typography variant="body2" dir="ltr">
-        {fmtAmount(detail.settlement?.netProfitAmount, detail.quoteCurrency)}
-      </Typography>
+      <ShowCurrency
+        value={detail.settlement?.netProfitAmount}
+        currencyType={detail.quoteCurrency}
+        typographyProps={{ variant: 'body2' }}
+      />
     );
   };
 
   const { t } = useTranslate();
+
+  // The currency each side is denominated in: paid (input) vs received (output).
+  const inputCurrency = row.side === 'BUY' ? row.quoteCurrency : row.baseCurrency;
+  const receivedCurrency = row.side === 'BUY' ? row.baseCurrency : row.quoteCurrency;
 
   return (
     <TableRow hover sx={{ cursor: 'pointer' }} onClick={onRowAction}>
@@ -96,12 +99,14 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
 
       {/* market */}
       <TableCell>
-        {marketLabel(
-          row.baseCurrency,
-          row.quoteCurrency,
-          row.baseCurrencyMeta,
-          row.quoteCurrencyMeta
-        )}
+        <Typography variant="body2" noWrap>
+          {marketLabel(
+            row.baseCurrency,
+            row.quoteCurrency,
+            row.baseCurrencyMeta,
+            row.quoteCurrencyMeta
+          )}
+        </Typography>
       </TableCell>
 
       {/* side */}
@@ -121,27 +126,31 @@ export const SettlementsTableRow: FC<SettlementsTableRowProps> = ({
 
       {/* input-amount */}
       <TableCell align="right" dir="rtl">
-        <ShowCurrency value={row.inputAmount} />
+        <ShowCurrency value={row.inputAmount} currencyType={inputCurrency} />
       </TableCell>
 
       {/* expected-output */}
       <TableCell align="right" dir="rtl">
-        <ShowCurrency value={row.expectedOutputAmount} />
+        <ShowCurrency value={row.expectedOutputAmount} currencyType={receivedCurrency} />
       </TableCell>
 
       {/* actual-output */}
       <TableCell align="right" dir="rtl">
-        <ShowCurrency value={row.outputAmount} />
+        <ShowCurrency value={row.outputAmount} currencyType={receivedCurrency} />
       </TableCell>
 
       {/* mismatch */}
-      <TableCell align="right">{renderSettlement('mismatch')}</TableCell>
+      <TableCell align="center">{renderSettlement('mismatch')}</TableCell>
 
       {/* net-profit */}
-      <TableCell align="right">{renderSettlement('net')}</TableCell>
+      <TableCell align="center">{renderSettlement('net')}</TableCell>
 
       {/* date */}
-      <TableCell dir="ltr">{toJalali(row.date, 'YYYY/MM/DD HH:mm')}</TableCell>
+      <TableCell dir="ltr">
+        <Typography variant="body2" noWrap>
+          {toJalali(row.date, 'YYYY/MM/DD HH:mm')}
+        </Typography>
+      </TableCell>
     </TableRow>
   );
 };

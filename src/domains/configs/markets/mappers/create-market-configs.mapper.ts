@@ -4,7 +4,7 @@ import type {
   OTCMarketStatusType,
   CreateOTCMarketConfigRestInputDTOV1,
 } from 'src/api/generated/api';
-import { formatWithPrecision, percent } from 'src/utils/number';
+import { percent, toRialByCurrency } from 'src/utils/number';
 
 // ================================================================= //
 
@@ -35,8 +35,9 @@ export const mapCreateMarketConfigsInput = (
   quote_amount_tick_size: input.quoteAmountTickSize,
   base_amount_tick_size: input.baseAmountTickSize,
   max_order_attempt_count: input.maxOrderAttemptCount,
-  min_order_value: formatWithPrecision(input.minOrderValue, input.quoteCurrency),
-  max_order_value: formatWithPrecision(input.maxOrderValue, input.quoteCurrency),
+  // Form holds toman for IRR; convert to rial for the backend (others pass through).
+  min_order_value: toRialByCurrency(input.minOrderValue, input.quoteCurrency),
+  max_order_value: toRialByCurrency(input.maxOrderValue, input.quoteCurrency),
   spread_rate: percent(input.spreadRate),
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,

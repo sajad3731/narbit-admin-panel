@@ -1,5 +1,5 @@
 import type { CurrencyType } from 'generated-api';
-import { toRialByCurrency } from 'src/utils/number';
+import { formatByCurrenciesObject } from 'src/utils/number';
 
 type rowType = {
   balance: string;
@@ -7,7 +7,9 @@ type rowType = {
 };
 
 export const mapProviderInventoryBalance = ({ balance, currency_type, ...row }: rowType) => ({
-  balance: toRialByCurrency(balance, currency_type),
+  // API returns the balance in the asset's base unit (rial for IRR). Convert to the
+  // display unit here (rial → toman for IRR) so the UI layer never converts.
+  balance: formatByCurrenciesObject(balance, currency_type),
   currency_type,
   ...row,
 });

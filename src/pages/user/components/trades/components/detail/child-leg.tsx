@@ -15,13 +15,15 @@ import {
 import { signedAmountSxColor } from 'src/utils/amount-color';
 
 import { useTranslate } from 'src/locales';
-import { TradeStatusChipMapper } from 'src/constants/chips';
+import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
 
+import { ShowCurrency } from 'src/components/show-currency';
 import { TChip } from 'src/components/translated-chip';
 
 import { AttemptsSection } from './attempts-section';
 import { SettlementSection } from './settlement-section';
-import { SideChip, DetailRow, fmtAmount, marketLabel } from './detail-shared';
+import { marketLabel } from './detail-shared';
+import { DetailRow } from 'src/components/detail-row';
 
 interface ChildLegProps {
   child: MappedOtcTradeDetail;
@@ -36,7 +38,7 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
     <Accordion disableGutters sx={{ flex: 1, minWidth: { xs: '100%', md: 280 } }}>
       <AccordionSummary expandIcon={<ChevronDown size={16} />}>
         <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-          <SideChip side={child.side} />
+          <TChip size="small" {...SideChipMapper[child.side]} />
           <Typography variant="caption">
             {marketLabel(
               child.baseCurrency,
@@ -47,13 +49,14 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
           </Typography>
           <TChip size="small" {...TradeStatusChipMapper[child.status]} />
           {child.hasSettlement ? (
-            <Typography
-              variant="caption"
-              dir="ltr"
-              sx={{ color: signedAmountSxColor(child.mismatchSignedNumber) }}
-            >
-              {fmtAmount(child.settlement?.mismatchAmount, child.mismatchCurrency)}
-            </Typography>
+            <ShowCurrency
+              value={child.settlement?.mismatchAmount}
+              currencyType={child.mismatchCurrency}
+              typographyProps={{
+                variant: 'caption',
+                sx: { color: signedAmountSxColor(child.mismatchSignedNumber) },
+              }}
+            />
           ) : null}
         </Stack>
       </AccordionSummary>
@@ -62,15 +65,33 @@ export const ChildLeg: FC<ChildLegProps> = ({ child }) => {
           <Stack direction="column" rowGap={1}>
             <DetailRow
               label={t('input-amount')}
-              value={fmtAmount(child.inputAmount, inputCurrency)}
+              value={
+                <ShowCurrency
+                  value={child.inputAmount}
+                  currencyType={inputCurrency}
+                  typographyProps={{ variant: 'caption' }}
+                />
+              }
             />
             <DetailRow
               label={t('output-amount')}
-              value={fmtAmount(child.outputAmount, child.mismatchCurrency)}
+              value={
+                <ShowCurrency
+                  value={child.outputAmount}
+                  currencyType={child.mismatchCurrency}
+                  typographyProps={{ variant: 'caption' }}
+                />
+              }
             />
             <DetailRow
               label={t('applied-price')}
-              value={fmtAmount(child.appliedPrice, child.quoteCurrency)}
+              value={
+                <ShowCurrency
+                  value={child.appliedPrice}
+                  currencyType={child.quoteCurrency}
+                  typographyProps={{ variant: 'caption' }}
+                />
+              }
             />
           </Stack>
           <SettlementSection trade={child} compact />

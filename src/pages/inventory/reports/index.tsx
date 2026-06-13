@@ -23,6 +23,7 @@ import {
 import { useTranslate } from 'src/locales';
 import { AccessForbidden } from 'src/pages/error/403';
 import { signedAmountSxColor } from 'src/utils/amount-color';
+import { fThousandSeparator } from 'src/utils/number';
 import { useInventoryDigest } from 'src/domains/inventory/hooks/useInventoryDigest';
 import { useInventoryPnlReport } from 'src/domains/inventory/hooks/useInventoryPnlReport';
 
@@ -185,7 +186,7 @@ const InventoryReportsPage: FC = () => {
                         align="right"
                         sx={{ color: signedAmountSxColor(row.netSignedAmount) }}
                       >
-                        {row.netSignedAmount}
+                        {fThousandSeparator(row.netSignedAmount) ?? '—'}
                       </TableCell>
                       <TableCell align="right">{row.tradeFillCount}</TableCell>
                       <TableCell align="right">{row.rebalanceTopupCount}</TableCell>
@@ -265,21 +266,29 @@ const InventoryReportsPage: FC = () => {
                     <TableRow key={`${row.providerName}-${row.currencyType}`} hover>
                       <TableCell>{row.providerName}</TableCell>
                       <TableCell>{row.currencyType}</TableCell>
-                      <TableCell align="right">{row.tradeFillVolume}</TableCell>
-                      <TableCell align="right">{row.bookedAvgUnitPrice ?? '—'}</TableCell>
-                      <TableCell align="right">{row.rebalanceVolume}</TableCell>
-                      <TableCell align="right">{row.realizedAvgUnitPrice ?? '—'}</TableCell>
+                      <TableCell align="right">
+                        {fThousandSeparator(row.tradeFillVolume) ?? '—'}
+                      </TableCell>
+                      <TableCell align="right">
+                        {fThousandSeparator(row.bookedAvgUnitPrice) ?? '—'}
+                      </TableCell>
+                      <TableCell align="right">
+                        {fThousandSeparator(row.rebalanceVolume) ?? '—'}
+                      </TableCell>
+                      <TableCell align="right">
+                        {fThousandSeparator(row.realizedAvgUnitPrice) ?? '—'}
+                      </TableCell>
                       <TableCell
                         align="right"
                         sx={{ color: signedAmountSxColor(row.variancePerUnit) }}
                       >
-                        {row.variancePerUnit ?? '—'}
+                        {fThousandSeparator(row.variancePerUnit) ?? '—'}
                       </TableCell>
                       <TableCell
                         align="right"
                         sx={{ color: signedAmountSxColor(row.totalVariance) }}
                       >
-                        {row.totalVariance ?? '—'}
+                        {fThousandSeparator(row.totalVariance) ?? '—'}
                       </TableCell>
                     </TableRow>
                   ))}
