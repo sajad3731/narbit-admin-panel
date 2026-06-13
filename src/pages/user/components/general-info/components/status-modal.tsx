@@ -19,7 +19,6 @@ import {
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { UserActivationStatusType } from 'src/api/generated/api';
 import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
 import { useTranslate } from 'src/locales';
 
@@ -27,6 +26,7 @@ import { Field, Form } from 'src/components/hook-form';
 
 import { TChip } from 'src/components/translated-chip';
 import { UserActivationStatusChipMapper } from 'src/constants/chips';
+import { ACCOUNT_STATUS } from 'src/constants/selects';
 import { getStatusFormSchema, statusDefaultValues } from './schema';
 
 interface StatusModalProps extends DialogProps {
@@ -77,22 +77,16 @@ export const StatusModal: FC<StatusModalProps> = ({ userId, userStatus, ...props
             {userStatus ? <TChip {...UserActivationStatusChipMapper[userStatus]} /> : ''}
           </DialogContentText>
           <Stack direction="column" rowGap={2}>
-            <Field.Select
-              required
-              name="status"
-              label={t('change-status-to')}
-              slotProps={{
-                select: { native: true },
-              }}
-            >
+            <Field.Select required name="status" label={t('change-status-to')}>
               <MenuItem value="" sx={{ display: 'none' }} />
-              {Object.values(UserActivationStatusType).map((item, index) => (
+              {ACCOUNT_STATUS.map(({ label, value }, index) => (
                 <MenuItem
-                  key={`user status - ${item + index}`}
-                  value={item}
-                  disabled={item === userStatus}
+                  key={`user status - ${value + index}`}
+                  value={value}
+                  disabled={value === userStatus}
+                  tabIndex={index}
                 >
-                  {t(`user-status.${item}`)}
+                  {t(label)}
                 </MenuItem>
               ))}
             </Field.Select>
