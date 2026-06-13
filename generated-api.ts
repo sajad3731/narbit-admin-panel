@@ -840,6 +840,8 @@ export interface CreateNotificationConfigRestInputDTOV1 {
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
+  navigation_link?: string | null;
+  img_url?: string | null;
 }
 
 export interface CreateOTCFeeConfigRestInputDTOV1 {
@@ -1751,6 +1753,8 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
   message?: string | null;
+  navigation_link?: string | null;
+  img_url?: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -2656,6 +2660,8 @@ export interface UpdateNotificationConfigRestInputDTOV1 {
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
+  navigation_link?: string | null;
+  img_url?: string | null;
 }
 
 export interface UpdateOTCFeeConfigRestInputDTOV1 {

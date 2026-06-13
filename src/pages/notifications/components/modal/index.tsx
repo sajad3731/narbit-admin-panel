@@ -113,6 +113,8 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       title: notificationConfig.title,
       category: notificationConfig.category,
       message: notificationConfig.message ?? '',
+      navigationLink: notificationConfig.navigationLink ?? '',
+      imgUrl: notificationConfig.imgUrl ?? '',
       shouldPersist: notificationConfig.shouldPersist,
       smsId: notificationConfig.smsId,
       emailId: notificationConfig.emailId,
@@ -196,6 +198,8 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           id: notificationConfig.id,
           status: true,
           message: notifConfigFormValues.message ?? null,
+          navigationLink: notifConfigFormValues.navigationLink ?? null,
+          imgUrl: notifConfigFormValues.imgUrl ?? null,
           shouldPersist: notifConfigFormValues.shouldPersist || false,
           ...linkedIds,
         });

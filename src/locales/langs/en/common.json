@@ -172,6 +172,7 @@
   "sms-type-template": "Template",
   "template-name": "Template name",
   "image-url": "Image URL",
+  "navigation-link": "Navigation link",
   "android-channel-id": "Android channel ID",
   "sound": "Sound",
   "priority": "Priority",

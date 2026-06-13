@@ -30,6 +30,8 @@ export interface MappedNotificationConfigs {
   type: NotificationType;
   title: string;
   message: string | null;
+  navigationLink: string | null;
+  imgUrl: string | null;
   variables: MappedTemplateVariable[];
   smsId: string | null;
   smsConfig?: {
@@ -65,6 +67,8 @@ export const mapNotificationConfigs = (
   type: config.notification_type,
   title: config.notification_type_meta.title,
   message: config.message ?? null,
+  navigationLink: config.navigation_link ?? null,
+  imgUrl: config.img_url ?? null,
   variables: (config.notification_type_meta.variables ?? []).map((variable: TemplateVariable) => ({
     name: variable.name,
     description: variable.description,
