@@ -2,6 +2,10 @@
   "compilerOptions": {
     /* Bundler */
     "baseUrl": ".",
+    // TS 6.0 deprecates `baseUrl` (removed in TS 7.0). It still resolves the
+    // bare `src/...` imports here, so silence the deprecation until the
+    // `baseUrl` -> `paths` migration is done as part of the TS 7 upgrade.
+    "ignoreDeprecations": "6.0",
     "module": "ESNext",
     "jsx": "react-jsx",
     "allowJs": true,
