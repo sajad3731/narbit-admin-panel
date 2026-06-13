@@ -9,7 +9,9 @@
         "card-to-card": "کارت به کارت",
         "toman-withdraw": "برداشت تومان",
         "crypto-withdraw": "برداشت رمزارز",
-        "asset-management": "مدیریت دارایی"
+        "asset-management": "مدیریت دارایی",
+        "inventory": "مدیریت موجودی",
+        "otc": "تسویه‌های OTC"
       },
       "configs": {
         "root": "کانفیگ‌ها",
@@ -30,9 +32,7 @@
         "faqs": "سوالات متداول",
         "descriptions": "توضیحات ارز",
         "site": "محتوای سایت",
-        "files": "فایل‌های رسانه",
-        "inventory": "مدیریت موجودی",
-        "otc": "تسویه‌های OTC"
+        "files": "فایل‌های رسانه"
       }
     },
     "logout": "خروج"

@@ -130,7 +130,7 @@ const InventoryConfigEditPage: FC = () => {
       });
       toast.success(t('inventory.save-success'));
       setPendingValues(null);
-      push(paths.content.inventory.configs.root);
+      push(paths.financial.inventory.configs.root);
     } catch {
       // global toast handled by axios interceptor for 401/409/500/503
     }
@@ -212,7 +212,10 @@ const InventoryConfigEditPage: FC = () => {
 
           {canWrite ? (
             <Stack direction="row" gap={1.5}>
-              <Button variant="outlined" onClick={() => push(paths.content.inventory.configs.root)}>
+              <Button
+                variant="outlined"
+                onClick={() => push(paths.financial.inventory.configs.root)}
+              >
                 {t('back')}
               </Button>
               <Button variant="contained" type="submit">

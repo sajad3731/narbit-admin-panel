@@ -27,6 +27,20 @@ export const paths = {
     cardToCard: `${ROOTS.FINANCIAL}/card-to-card`,
     tomanWithdraw: `${ROOTS.FINANCIAL}/toman-withdraw`,
     cryptoWithdraw: `${ROOTS.FINANCIAL}/crypto-withdraw`,
+    inventory: {
+      root: `${ROOTS.FINANCIAL}/inventory`,
+      movements: `${ROOTS.FINANCIAL}/inventory/movements`,
+      configs: {
+        root: `${ROOTS.FINANCIAL}/inventory/configs`,
+        edit: `${ROOTS.FINANCIAL}/inventory/configs/:uuid`,
+      },
+      alerts: `${ROOTS.FINANCIAL}/inventory/alerts`,
+      reports: `${ROOTS.FINANCIAL}/inventory/reports`,
+    },
+    otc: {
+      root: `${ROOTS.FINANCIAL}/otc`,
+      settlements: `${ROOTS.FINANCIAL}/otc/settlements`,
+    },
   },
   // CONFIGS
   configs: {
@@ -75,20 +89,6 @@ export const paths = {
     },
     files: {
       root: `${ROOTS.CONTENT}/files`,
-    },
-    inventory: {
-      root: `${ROOTS.CONTENT}/inventory`,
-      movements: `${ROOTS.CONTENT}/inventory/movements`,
-      configs: {
-        root: `${ROOTS.CONTENT}/inventory/configs`,
-        edit: `${ROOTS.CONTENT}/inventory/configs/:uuid`,
-      },
-      alerts: `${ROOTS.CONTENT}/inventory/alerts`,
-      reports: `${ROOTS.CONTENT}/inventory/reports`,
-    },
-    otc: {
-      root: `${ROOTS.CONTENT}/otc`,
-      settlements: `${ROOTS.CONTENT}/otc/settlements`,
     },
   },
   // ERRORS

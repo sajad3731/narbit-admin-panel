@@ -36,13 +36,13 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
   const goToMovements = () => {
     close();
     push(
-      `${paths.content.inventory.movements}?providerName=${encodeURIComponent(row.providerName)}&currencyType=${encodeURIComponent(row.currencyType)}`
+      `${paths.financial.inventory.movements}?providerName=${encodeURIComponent(row.providerName)}&currencyType=${encodeURIComponent(row.currencyType)}`
     );
   };
 
   const goToEditConfig = () => {
     close();
-    push(paths.content.inventory.configs.edit.replace(':uuid', row.configId));
+    push(paths.financial.inventory.configs.edit.replace(':uuid', row.configId));
   };
 
   return (

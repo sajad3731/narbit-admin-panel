@@ -44,6 +44,14 @@ export const UseNavData = () => {
               title: t('header.items.financial-management.asset-management'),
               path: paths.financial.root,
             },
+            {
+              title: t('header.items.financial-management.inventory'),
+              path: paths.financial.inventory.root,
+            },
+            {
+              title: t('header.items.financial-management.otc'),
+              path: paths.financial.otc.settlements,
+            },
           ],
         },
       ],
@@ -110,14 +118,6 @@ export const UseNavData = () => {
             },
             { title: t('header.items.content.site'), path: paths.content.site.root },
             { title: t('header.items.content.files'), path: paths.content.files.root },
-            {
-              title: t('header.items.content.inventory'),
-              path: paths.content.inventory.root,
-            },
-            {
-              title: t('header.items.content.otc'),
-              path: paths.content.otc.settlements,
-            },
           ],
         },
       ],

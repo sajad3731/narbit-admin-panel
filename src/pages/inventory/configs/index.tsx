@@ -35,9 +35,9 @@ import {
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
-import { ConfigsTableRow } from './components/table/table-row';
 import { CreateConfigModal } from './components/create-config-modal';
 import { HistoryDrawer } from './components/history-drawer';
+import { ConfigsTableRow } from './components/table/table-row';
 
 const InventoryConfigsPage: FC = () => {
   const { t } = useTranslate('common');
@@ -127,7 +127,7 @@ const InventoryConfigsPage: FC = () => {
                     row={row}
                     canWrite={canWrite}
                     onEdit={() =>
-                      push(paths.content.inventory.configs.edit.replace(':uuid', row.id))
+                      push(paths.financial.inventory.configs.edit.replace(':uuid', row.id))
                     }
                     onViewHistory={() =>
                       setHistoryTarget({

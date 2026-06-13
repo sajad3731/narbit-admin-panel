@@ -65,7 +65,7 @@ const InventoryAlertsPage: FC = () => {
     sp.set('currencyType', currencyType);
     sp.set('from', from.toISOString());
     sp.set('to', to.toISOString());
-    push(`${paths.content.inventory.movements}?${sp.toString()}`);
+    push(`${paths.financial.inventory.movements}?${sp.toString()}`);
   };
 
   return (

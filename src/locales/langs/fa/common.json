@@ -555,7 +555,7 @@
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
     "MANUAL": "دستی",
-    "INSTANT": "آنی"
+    "INSTANT": "پایا"
   },
   "market-status": {
     "ACTIVE": "فعال",
@@ -861,7 +861,7 @@
     "CANCELED": "لغو شده"
   },
   "transfer-method-types": {
-    "INSTANT": "آنی",
+    "INSTANT": "پایا",
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
     "CARD_TO_CARD": "کارت به کارت",
     "MANUAL": "دستی"
