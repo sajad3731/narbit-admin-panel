@@ -3,7 +3,7 @@ import type { MappedSearchNotificationConfigs } from 'src/domains/notification-c
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { BooleanChipMapper, NotificationStatusChipMapper } from 'src/constants/chips';
+import { BooleanChipMapper } from 'src/constants/chips';
 import { useTranslate } from 'src/locales';
 
 import { TChip } from 'src/components/translated-chip';
@@ -64,19 +64,19 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       </TableCell>
       {/* پست الکترونیکی */}
       <TableCell align="center">
-        <TChip {...NotificationStatusChipMapper[row.emailConfig?.status ?? 'INACTIVE']} />
+        <TChip {...BooleanChipMapper[row.isEmailActive.toString()]} />
       </TableCell>
       {/* پیامک */}
       <TableCell align="center">
-        <TChip {...NotificationStatusChipMapper[row.smsConfig?.status ?? 'INACTIVE']} />
+        <TChip {...BooleanChipMapper[row.isSmsActive.toString()]} />
       </TableCell>
       {/* اپ پوش */}
       <TableCell align="center">
-        <TChip {...NotificationStatusChipMapper[row.appPushConfig?.status ?? 'INACTIVE']} />
+        <TChip {...BooleanChipMapper[row.isAppPushActive.toString()]} />
       </TableCell>
       {/* وب پوش */}
       <TableCell align="center">
-        <TChip {...NotificationStatusChipMapper[row.webPushConfig?.status ?? 'INACTIVE']} />
+        <TChip {...BooleanChipMapper[row.isWebPushActive.toString()]} />
       </TableCell>
     </TableRow>
   );
