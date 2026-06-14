@@ -32,7 +32,7 @@ import { TableSkeleton } from 'src/components/table';
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
 
-import type { CurrencyType } from 'generated-api';
+import type { CurrencyType } from 'src/api/generated/api';
 import { ShowCurrency } from 'src/components/show-currency';
 import { TChip } from 'src/components/translated-chip';
 import { InventoryStateChipMapper } from 'src/constants/chips';

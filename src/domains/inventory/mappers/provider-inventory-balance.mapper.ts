@@ -1,4 +1,4 @@
-import type { CurrencyType } from 'generated-api';
+import type { CurrencyType } from 'src/api/generated/api';
 import { formatByCurrenciesObject } from 'src/utils/number';
 
 type rowType = {

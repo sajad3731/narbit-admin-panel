@@ -3,17 +3,17 @@ import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper'
 
 import { Copy } from 'lucide-react';
 
-import { Stack, Button, Tooltip, TableRow, useTheme, TableCell, Typography } from '@mui/material';
+import { Button, Stack, TableCell, TableRow, Tooltip, Typography, useTheme } from '@mui/material';
 
 import { toJalali } from 'src/utils/date';
 
 import { useTranslate } from 'src/locales';
 
+import type { KYCAssessStatusType } from 'src/api/generated/api';
 import { toast } from 'src/components/snackbar';
 import { TChip } from 'src/components/translated-chip';
 import { UsernameLink } from 'src/components/username-link';
 import { KycAccessStatusChipMapper } from 'src/constants/chips';
-import type { KYCAssessStatusType } from 'generated-api';
 
 // ----------------------------------------------------------------------
 

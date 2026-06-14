@@ -21,7 +21,7 @@ import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 
-import type { CurrencyType } from 'generated-api';
+import type { CurrencyType } from 'src/api/generated/api';
 import { BaseMovementForm } from './base-movement-form';
 import {
   getMovementFormSchema,

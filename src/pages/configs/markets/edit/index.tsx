@@ -1,38 +1,38 @@
-import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
 import type { MappedUpdateMarketConfigsInput } from 'src/domains/configs/markets/mappers/update-market-configs.mapper';
+import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
 
-import { useForm } from 'react-hook-form';
-import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { type FC, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Box, Grid } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
 import { useParams, useRouter } from 'src/routes/hooks';
+import { paths } from 'src/routes/paths';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
-import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
 import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
 import { useUpdateMarketConfigs } from 'src/domains/configs/markets/hooks/useUpdateMarketConfigs';
+import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
+import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
+import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
+import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Form } from 'src/components/hook-form';
 import { LoadingSection } from 'src/components/loading-section';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { toast } from 'src/components/snackbar';
 
-import { MarketConfigsTopBox } from '../components/top-box';
-import { MarketProvidersForm } from '../components/market-providers-form';
+import type { CurrencyType } from 'src/api/generated/api';
 import { MarketInformationForm } from '../components/market-information-form';
+import { MarketProvidersForm } from '../components/market-providers-form';
+import { MarketConfigsTopBox } from '../components/top-box';
 import {
-  getDetailsFormSchema,
   detailsConfigDefaultValues,
   type DetailsConfigFormValues,
+  getDetailsFormSchema,
 } from '../schema';
-import type { CurrencyType } from 'generated-api';
 
 const EditMarket: FC = () => {
   // ===================== STATES ===================== //

@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { CurrencyType } from 'generated-api';
+import { CurrencyType } from 'src/api/generated/api';
 import { getSchemaUtils } from 'src/components/hook-form';
 import { type TranslateFn } from 'src/types/schema.types';
 
