@@ -10,7 +10,6 @@ import { useForm } from 'react-hook-form';
 import {
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -31,6 +30,7 @@ import { useTranslate } from 'src/locales';
 import { Form } from 'src/components/hook-form/form-provider';
 import { toast } from 'src/components/snackbar';
 
+import { LoadingSection } from 'src/components/loading-section';
 import { TabPanel } from './components/tab-panel';
 import { MainNotificationForm } from './forms/main-form';
 import { useAppPushChannel } from './hooks/useAppPushChannel';
@@ -113,7 +113,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       title: notificationConfig.title,
       category: notificationConfig.category,
       message: notificationConfig.message ?? '',
-      navigationLink: notificationConfig.navigationLink ?? '',
+      navigation_link: notificationConfig.navigation_link ?? '',
       image_url: notificationConfig.image_url ?? '',
       shouldPersist: notificationConfig.shouldPersist,
       smsId: notificationConfig.smsId,
@@ -198,7 +198,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           id: notificationConfig.id,
           status: true,
           message: notifConfigFormValues.message ?? null,
-          navigationLink: notifConfigFormValues.navigationLink ?? null,
+          navigation_link: notifConfigFormValues.navigation_link ?? null,
           image_url: notifConfigFormValues.image_url ?? null,
           shouldPersist: notifConfigFormValues.shouldPersist || false,
           ...linkedIds,
@@ -240,22 +240,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           {/* Main Form */}
           <Box sx={{ position: 'relative' }}>
             <Form methods={notifConfigForm}>
-              {notificationConfigLoading && (
-                <Stack
-                  sx={{
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '100%',
-                    height: '100%',
-                    position: 'absolute',
-                    inset: 0,
-                    backdropFilter: 'blur(2px)',
-                    zIndex: 10,
-                  }}
-                >
-                  <CircularProgress size={32} />
-                </Stack>
-              )}
+              <LoadingSection show={notificationConfigLoading} />
               <MainNotificationForm variables={notificationConfig?.variables ?? []} />
             </Form>
           </Box>

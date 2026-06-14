@@ -1,72 +1,20 @@
 import type { FC } from 'react';
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
 
 import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Chip, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
 
 import { NOTIFICATION_CATEGORY, NOTIFICATION_TYPE } from 'src/constants/selects';
-import { useUploadContentFile } from 'src/domains/content/content-files/hooks/useUploadContentFile';
 import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
-import { Upload } from 'src/components/upload';
 
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
 import { type NotificationConfigFormValues } from '../schema';
 
-type MainNotificationFormProps = {
+interface MainNotificationFormProps {
   variables?: MappedTemplateVariable[];
-};
-
-// Image field for the notification's `img_url`. The form stores a plain URL
-// string, so dropping a file first uploads it through the content-file endpoint
-// and then writes the returned url back into the form.
-const NotificationImageField = () => {
-  const { t } = useTranslate();
-  const { control, setValue } = useFormContext<NotificationConfigFormValues>();
-  const imgUrl = useWatch({ control, name: 'image_url' });
-  const { mutateAsync: uploadFile, isPending } = useUploadContentFile();
-
-  const handleDrop = async (acceptedFiles: File[]) => {
-    const file = acceptedFiles[0];
-    if (!file) return;
-    try {
-      const uploaded = await uploadFile({ file });
-      if (uploaded.url) {
-        setValue('image_url', uploaded.url, { shouldDirty: true, shouldValidate: true });
-      }
-    } catch {
-      // The axios interceptor surfaces the upload error toast globally.
-    }
-  };
-
-  const handleDelete = () => setValue('image_url', '', { shouldDirty: true });
-
-  return (
-    <Stack
-      direction="column"
-      sx={{
-        gap: 0.5,
-      }}
-    >
-      <Typography
-        variant="caption"
-        sx={{
-          color: 'text.secondary',
-        }}
-      >
-        {t('image-url')}
-      </Typography>
-      <Upload
-        value={imgUrl || null}
-        accept={{ 'image/*': [] }}
-        loading={isPending}
-        onDrop={handleDrop}
-        onDelete={handleDelete}
-      />
-    </Stack>
-  );
-};
+}
 
 export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
@@ -175,8 +123,8 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
         rows={3}
         required={messageIsRequired}
       />
-      <Field.Text name="navigationLink" label={t('navigation-link')} />
-      <NotificationImageField />
+      <Field.Text name="navigation-ink" label={t('navigation-link')} />
+      <Field.Text name="image_url" label={t('image-url')} />
     </Stack>
   );
 };
