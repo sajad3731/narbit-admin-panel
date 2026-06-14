@@ -42,7 +42,7 @@ export const mapSearchFeaturesInput = (
   name: input.name,
   identifier: input.identifier,
   display_types: input.displayTypes,
-  badge_variants: input.badge_variant ? [input.badge_variant] : [],
+  badge_variants: input.badge_variants,
   parent_uuid: input.parentId,
 });
 

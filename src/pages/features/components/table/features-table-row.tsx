@@ -61,11 +61,11 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, on
           </Typography>
         )}
       </TableCell>
-
+      {/* نوع تگ */}
       <TableCell align="left">
         {row.badge_variant && (
           <Typography variant="body2" dir="ltr">
-            {row.badge_variant}
+            {t(`feature-badge-variants.${row.badge_variant}`)}
           </Typography>
         )}
       </TableCell>
