@@ -1,41 +1,41 @@
 import type { DialogProps } from '@mui/material';
 import type { NotificationConfigFormValues } from './schema';
 
-import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { type FC, useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { X } from 'lucide-react';
+import { type FC, useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
-  Tab,
   Box,
-  Tabs,
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
+  Tab,
+  Tabs,
 } from '@mui/material';
 
 import { cleanEmptyParams } from 'src/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { isNotificationListQuery } from 'src/domains/notification-configs/notification-configs.keys';
 import { useNotificationConfigs } from 'src/domains/notification-configs/hooks/useNotificationConfigs';
 import { useUpdateNotificationConfigs } from 'src/domains/notification-configs/hooks/useUpdateNotificationConfigs';
+import { isNotificationListQuery } from 'src/domains/notification-configs/notification-configs.keys';
+import { useTranslate } from 'src/locales';
 
-import { toast } from 'src/components/snackbar';
 import { Form } from 'src/components/hook-form/form-provider';
+import { toast } from 'src/components/snackbar';
 
-import { useSmsChannel } from './hooks/useSmsChannel';
 import { TabPanel } from './components/tab-panel';
-import { useEmailChannel } from './hooks/useEmailChannel';
 import { MainNotificationForm } from './forms/main-form';
 import { useAppPushChannel } from './hooks/useAppPushChannel';
+import { useEmailChannel } from './hooks/useEmailChannel';
+import { useSmsChannel } from './hooks/useSmsChannel';
 import { useWebPushChannel } from './hooks/useWebPushChannel';
 import { getNotificationConfigFormSchema, notificationConfigDefaultValues } from './schema';
 
@@ -114,7 +114,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       category: notificationConfig.category,
       message: notificationConfig.message ?? '',
       navigationLink: notificationConfig.navigationLink ?? '',
-      imgUrl: notificationConfig.imgUrl ?? '',
+      image_url: notificationConfig.image_url ?? '',
       shouldPersist: notificationConfig.shouldPersist,
       smsId: notificationConfig.smsId,
       emailId: notificationConfig.emailId,
@@ -199,7 +199,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
           status: true,
           message: notifConfigFormValues.message ?? null,
           navigationLink: notifConfigFormValues.navigationLink ?? null,
-          imgUrl: notifConfigFormValues.imgUrl ?? null,
+          image_url: notifConfigFormValues.image_url ?? null,
           shouldPersist: notifConfigFormValues.shouldPersist || false,
           ...linkedIds,
         });

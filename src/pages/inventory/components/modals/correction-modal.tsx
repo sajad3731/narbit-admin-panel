@@ -1,30 +1,31 @@
 import type { FC } from 'react';
 
-import { toast } from 'sonner';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
 
 import {
-  Stack,
   Button,
   Dialog,
-  IconButton,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { useRecordCorrection } from 'src/domains/inventory/hooks/useRecordCorrection';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 
+import type { CurrencyType } from 'generated-api';
 import { BaseMovementForm } from './base-movement-form';
 import {
-  movementDefaults,
   getMovementFormSchema,
+  movementDefaults,
   type MovementFormValues,
 } from './movement-form-schema';
 
@@ -32,7 +33,7 @@ interface CorrectionModalProps {
   open: boolean;
   onClose: () => void;
   providerName?: string | null;
-  currencyType?: string | null;
+  currencyType?: CurrencyType | null;
   providerOptions: string[];
   currencyOptions: string[];
 }
@@ -54,13 +55,13 @@ export const CorrectionModal: FC<CorrectionModalProps> = ({
   });
 
   useEffect(() => {
-    if (open) {
-      methods.reset({
-        ...movementDefaults,
-        providerName: providerName ?? '',
-        currencyType: currencyType ?? '',
-      });
-    }
+    if (!open || !currencyType) return;
+
+    methods.reset({
+      ...movementDefaults,
+      providerName: providerName ?? '',
+      currencyType,
+    });
   }, [open, providerName, currencyType, methods]);
 
   const onSubmit = methods.handleSubmit(async (values) => {

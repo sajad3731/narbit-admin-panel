@@ -840,12 +840,13 @@ export interface CreateNotificationConfigRestInputDTOV1 {
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
+  image_url?: string | null;
   navigation_link?: string | null;
-  img_url?: string | null;
 }
 
 export interface CreateOTCFeeConfigRestInputDTOV1 {
-  market_type: string;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   fee_rate: number | string;
   fee_account_uuid: string;
   is_active?: boolean;
@@ -879,12 +880,27 @@ export interface CreateOTCMarketConfigRestInputDTOV1 {
   display_position: number;
 }
 
+/**
+ * How an inventory shortage on a provider currency is enforced.
+ *
+ * ALERT_ONLY: trades still fulfil; balance can go below zero; alerts fire on deviation.
+ * BLOCK_ON_EMPTY: trades that would push the running balance below zero are routed to
+ *                 AWAITING_FULFILLMENT instead of auto-fulfilling.
+ */
+export type OTCProviderInventoryEnforcementMode = typeof OTCProviderInventoryEnforcementMode[keyof typeof OTCProviderInventoryEnforcementMode];
+
+
+export const OTCProviderInventoryEnforcementMode = {
+  ALERT_ONLY: 'ALERT_ONLY',
+  BLOCK_ON_EMPTY: 'BLOCK_ON_EMPTY',
+} as const;
+
 export interface CreateOTCProviderInventoryConfigRestInputDTOV1 {
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   desired_balance: number | string;
   track_movements?: boolean;
-  enforcement_mode?: string;
+  enforcement_mode?: OTCProviderInventoryEnforcementMode;
   warn_deviation_percent?: number | string | null;
   alert_deviation_percent?: number | string | null;
 }
@@ -1403,7 +1419,7 @@ export interface IgnoreIdentifiedDepositRestInputDTOV1 {
 export interface InventoryDashboardRowOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
@@ -1411,7 +1427,7 @@ export interface InventoryDashboardRowOutputDTOV1 {
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   delta: string;
   deviation_percent: string | null;
-  enforcement_mode: string;
+  enforcement_mode: OTCProviderInventoryEnforcementMode;
   track_movements: boolean;
   warn_deviation_percent: string | null;
   alert_deviation_percent: string | null;
@@ -1426,7 +1442,7 @@ export interface InventoryDashboardOutputDTOV1 {
 
 export interface InventoryDigestRowOutputDTOV1 {
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   movement_count: number;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   net_signed_amount: string;
@@ -1455,7 +1471,7 @@ export interface InventoryDigestOutputDTOV1 {
  */
 export interface InventoryPnlRowOutputDTOV1 {
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   trade_fill_volume: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
@@ -1753,8 +1769,8 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config?: AppPushConfigDTOV1 | null;
   should_persist: boolean;
   message?: string | null;
+  image_url?: string | null;
   navigation_link?: string | null;
-  img_url?: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
@@ -1793,7 +1809,8 @@ export interface NotificationOutputDTOV1 {
 
 export interface OTCFeeConfigOutputDTOV1 {
   otc_fee_config_uuid: string;
-  market_type: string;
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_rate: string;
   fee_account_uuid: string;
@@ -1874,11 +1891,11 @@ export interface OTCOrderAttemptOutputDTOV1 {
 export interface OTCProviderInventoryConfigOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   track_movements: boolean;
-  enforcement_mode: string;
+  enforcement_mode: OTCProviderInventoryEnforcementMode;
   warn_deviation_percent: string | null;
   alert_deviation_percent: string | null;
   is_archived: boolean;
@@ -1890,13 +1907,27 @@ export interface OTCProviderInventoryConfigOutputDTOV1 {
   readonly currency_meta: CurrencyMeta | null;
 }
 
+/**
+ * Source of a provider-inventory movement entry.
+ */
+export type OTCProviderInventoryMovementType = typeof OTCProviderInventoryMovementType[keyof typeof OTCProviderInventoryMovementType];
+
+
+export const OTCProviderInventoryMovementType = {
+  TRADE_FILL: 'TRADE_FILL',
+  REBALANCE_TOPUP: 'REBALANCE_TOPUP',
+  REBALANCE_WITHDRAWAL: 'REBALANCE_WITHDRAWAL',
+  INITIAL_SEED: 'INITIAL_SEED',
+  CORRECTION: 'CORRECTION',
+} as const;
+
 export interface OTCProviderInventoryMovementOutputDTOV1 {
   otc_provider_inventory_movement_uuid: string;
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   signed_amount: string;
-  movement_type: string;
+  movement_type: OTCProviderInventoryMovementType;
   unit_price: string | null;
   reference_type: string | null;
   reference_uuid: string | null;
@@ -2045,7 +2076,7 @@ export interface PriceProviderOutputDTOV1 {
  */
 export interface RecordInventoryMovementRestInputDTOV1 {
   provider_name: string;
-  currency_type: string;
+  currency_type: CurrencyType;
   amount: number | string;
   unit_price?: number | string | null;
   notes?: string | null;
@@ -2238,9 +2269,15 @@ export interface SearchIdentifiedDepositsOutputDTOV1 {
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchJournalEntriesSortColumnsType = typeof SearchJournalEntriesSortColumnsType[keyof typeof SearchJournalEntriesSortColumnsType];
+
+
+export const SearchJournalEntriesSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchKYCLimitationConfigsOutputDTOV1 {
   items: KYCLimitationConfigOutputDTOV1[];
@@ -2285,9 +2322,15 @@ export interface SearchNotificationsOutputDTOV1 {
 export interface SearchOTCFeeConfigsOutputDTOV1 {
   items: OTCFeeConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchOTCFeeConfigsSortColumnsType = typeof SearchOTCFeeConfigsSortColumnsType[keyof typeof SearchOTCFeeConfigsSortColumnsType];
+
+
+export const SearchOTCFeeConfigsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchOTCMarketConfigsOutputDTOV1 {
   items: OTCMarketConfigOutputDTOV1[];
@@ -2313,16 +2356,20 @@ export const SearchOTCMarketProvisionsSortColumnsType = {
 export interface SearchOTCProviderInventoryConfigsOutputDTOV1 {
   items: OTCProviderInventoryConfigOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
 
 export interface SearchOTCProviderInventoryMovementsOutputDTOV1 {
   items: OTCProviderInventoryMovementOutputDTOV1[];
   total: number;
-  page: number;
-  page_size: number;
 }
+
+export type SearchOTCProviderInventoryMovementsSortColumnsType = typeof SearchOTCProviderInventoryMovementsSortColumnsType[keyof typeof SearchOTCProviderInventoryMovementsSortColumnsType];
+
+
+export const SearchOTCProviderInventoryMovementsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchOTCTradesOutputDTOV1 {
   items: OTCTradeOutputDTOV1[];
@@ -2660,8 +2707,8 @@ export interface UpdateNotificationConfigRestInputDTOV1 {
   app_push_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
+  image_url?: string | null;
   navigation_link?: string | null;
-  img_url?: string | null;
 }
 
 export interface UpdateOTCFeeConfigRestInputDTOV1 {
@@ -2686,7 +2733,7 @@ export interface UpdateOTCMarketConfigRestInputDTOV1 {
 export interface UpdateOTCProviderInventoryConfigRestInputDTOV1 {
   desired_balance: number | string;
   track_movements?: boolean | null;
-  enforcement_mode?: string | null;
+  enforcement_mode?: OTCProviderInventoryEnforcementMode | null;
   warn_deviation_percent?: number | string | null;
   alert_deviation_percent?: number | string | null;
 }
@@ -13959,7 +14006,10 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
-market_type?: string | null;
+sort_column?: SearchOTCFeeConfigsSortColumnsType;
+sort_order?: SortOrderType;
+base_currency?: CurrencyType | null;
+quote_currency?: CurrencyType | null;
 is_active?: boolean | null;
 include_archived?: boolean;
 };
@@ -15101,9 +15151,11 @@ page?: number;
  * @maximum 500
  */
 page_size?: number;
+sort_column?: SearchOTCProviderInventoryMovementsSortColumnsType;
+sort_order?: SortOrderType;
 provider_name?: string | null;
-currency_type?: string | null;
-movement_type?: string | null;
+currency_type?: CurrencyType | null;
+movement_type?: OTCProviderInventoryMovementType | null;
 reference_uuid?: string | null;
 date_from?: string | null;
 date_to?: string | null;
@@ -16995,6 +17047,8 @@ reference_type?: string | null;
 status?: string | null;
 date_from?: string | null;
 date_to?: string | null;
+sort_column?: SearchJournalEntriesSortColumnsType;
+sort_order?: SortOrderType;
 };
 
 /**

@@ -1,26 +1,26 @@
 import type { FC } from 'react';
 
-import { toast } from 'sonner';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
 
 import {
-  Stack,
   Button,
   Dialog,
-  MenuItem,
-  IconButton,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  MenuItem,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { useCreateInventoryConfig } from 'src/domains/inventory/hooks/useCreateInventoryConfig';
+import { useTranslate } from 'src/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Field, Form } from 'src/components/hook-form';
 
 import { ENFORCEMENT_MODE } from 'src/constants/selects';
 
@@ -45,8 +45,10 @@ export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose })
   });
 
   useEffect(() => {
-    if (open) methods.reset(configCreateDefaults);
-  }, [open, methods]);
+    if (!open) return;
+    methods.reset(configCreateDefaults);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {

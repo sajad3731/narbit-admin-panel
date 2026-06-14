@@ -12,7 +12,7 @@ export interface MappedUpdateNotificationConfigsInput {
   appPushId?: string | null;
   shouldPersist?: boolean;
   navigationLink?: string | null;
-  imgUrl?: string | null;
+  image_url?: string | null;
 }
 
 export const mapUpdateNotificationConfigsInput = (
@@ -27,5 +27,5 @@ export const mapUpdateNotificationConfigsInput = (
   app_push_config_uuid: input.appPushId,
   should_persist: input.shouldPersist,
   navigation_link: input.navigationLink,
-  img_url: input.imgUrl,
+  image_url: input.image_url,
 });

@@ -1,8 +1,9 @@
 import * as z from 'zod';
 
-import { InventoryEnforcementMode } from 'src/types/inventory-movement.types';
 import { getSchemaUtils } from 'src/components/hook-form';
+import { InventoryEnforcementMode } from 'src/types/inventory-movement.types';
 
+import { CurrencyType } from 'generated-api';
 import { type TranslateFn } from 'src/types/schema.types';
 
 export const getConfigCreateSchema = (t: TranslateFn) => {
@@ -10,7 +11,7 @@ export const getConfigCreateSchema = (t: TranslateFn) => {
 
   return z.object({
     providerName: z.string({ error: t('field-required') }).min(1, { error: t('field-required') }),
-    currencyType: z.string({ error: t('field-required') }).min(1, { error: t('field-required') }),
+    currencyType: schemaUtils.enum(CurrencyType),
     desiredBalance: z.union([z.string(), z.number()]).refine(
       (v) => {
         const n = typeof v === 'number' ? v : Number(v);
@@ -29,7 +30,7 @@ export type ConfigCreateFormValues = z.infer<ReturnType<typeof getConfigCreateSc
 
 export const configCreateDefaults: ConfigCreateFormValues = {
   providerName: '',
-  currencyType: '',
+  currencyType: '' as any,
   desiredBalance: '',
   trackMovements: false,
   enforcementMode: 'ALERT_ONLY',

@@ -1,5 +1,6 @@
 import type {
   CreateOTCProviderInventoryConfigRestInputDTOV1,
+  CurrencyType,
   UpdateOTCProviderInventoryConfigRestInputDTOV1,
 } from 'src/api/generated/api';
 
@@ -9,7 +10,7 @@ import { type InventoryEnforcementMode } from '../../../types/inventory-movement
 
 export interface MappedCreateInventoryConfigInput {
   providerName: string;
-  currencyType: string;
+  currencyType: CurrencyType;
   desiredBalance: number | string;
   trackMovements?: boolean;
   enforcementMode?: InventoryEnforcementMode;

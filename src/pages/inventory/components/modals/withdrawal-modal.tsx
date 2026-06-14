@@ -1,30 +1,31 @@
 import type { FC } from 'react';
 
-import { toast } from 'sonner';
-import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import {
-  Stack,
   Button,
   Dialog,
-  IconButton,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { useRecordWithdrawal } from 'src/domains/inventory/hooks/useRecordWithdrawal';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 
+import type { CurrencyType } from 'generated-api';
 import { BaseMovementForm } from './base-movement-form';
 import {
-  movementDefaults,
   getMovementFormSchema,
+  movementDefaults,
   type MovementFormValues,
 } from './movement-form-schema';
 
@@ -32,7 +33,7 @@ interface WithdrawalModalProps {
   open: boolean;
   onClose: () => void;
   providerName?: string | null;
-  currencyType?: string | null;
+  currencyType?: CurrencyType | null;
   providerOptions: string[];
   currencyOptions: string[];
 }
@@ -55,14 +56,13 @@ export const WithdrawalModal: FC<WithdrawalModalProps> = ({
   });
 
   useEffect(() => {
-    if (open) {
-      methods.reset({
-        ...movementDefaults,
-        providerName: providerName ?? '',
-        currencyType: currencyType ?? '',
-      });
-      setSubmitError(null);
-    }
+    if (!open || !currencyType) return;
+    methods.reset({
+      ...movementDefaults,
+      providerName: providerName ?? '',
+      currencyType,
+    });
+    setSubmitError(null);
   }, [open, providerName, currencyType, methods]);
 
   const onSubmit = methods.handleSubmit(async (values) => {

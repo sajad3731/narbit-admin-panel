@@ -1,32 +1,33 @@
 import type { FC } from 'react';
 
-import { toast } from 'sonner';
-import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import {
   Alert,
-  Stack,
   Button,
   Dialog,
-  IconButton,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
 import { useRecordInitialSeed } from 'src/domains/inventory/hooks/useRecordInitialSeed';
 import { useSearchInventoryMovements } from 'src/domains/inventory/hooks/useSearchInventoryMovements';
+import { useTranslate } from 'src/locales';
 
 import { Form } from 'src/components/hook-form';
 
+import type { CurrencyType } from 'generated-api';
 import { BaseMovementForm } from './base-movement-form';
 import {
-  movementDefaults,
   getMovementFormSchema,
+  movementDefaults,
   type MovementFormValues,
 } from './movement-form-schema';
 
@@ -34,7 +35,7 @@ interface InitialSeedModalProps {
   open: boolean;
   onClose: () => void;
   providerName?: string | null;
-  currencyType?: string | null;
+  currencyType?: CurrencyType | null;
   providerOptions: string[];
   currencyOptions: string[];
 }
@@ -57,15 +58,15 @@ export const InitialSeedModal: FC<InitialSeedModalProps> = ({
   });
 
   useEffect(() => {
-    if (open) {
-      methods.reset({
-        ...movementDefaults,
-        providerName: providerName ?? '',
-        currencyType: currencyType ?? '',
-      });
-      setConflict(false);
-    }
-  }, [open, providerName, currencyType, methods]);
+    if (!open || !currencyType) return;
+    methods.reset({
+      ...movementDefaults,
+      providerName: providerName ?? '',
+      currencyType,
+    });
+    setConflict(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, providerName, currencyType]);
 
   const { data: existingMovements } = useSearchInventoryMovements(
     {

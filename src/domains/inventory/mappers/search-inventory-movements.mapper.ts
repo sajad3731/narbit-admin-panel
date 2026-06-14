@@ -14,7 +14,7 @@ export interface MappedSearchInventoryMovementsInput {
   page?: number;
   rowsPerPage?: number;
   providerName?: string | null;
-  currencyType?: string | null;
+  currencyType?: CurrencyType | null;
   movementType?: InventoryMovementType | null;
   referenceUuid?: string | null;
   from?: string | null;

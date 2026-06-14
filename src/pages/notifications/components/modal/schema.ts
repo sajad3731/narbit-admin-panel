@@ -2,7 +2,7 @@ import type { TranslateFn } from 'src/types/schema.types';
 
 import { z } from 'zod';
 
-import { SMSType, NotificationType } from 'src/api/generated/api';
+import { NotificationType, SMSType } from 'src/api/generated/api';
 
 import { getSchemaUtils } from 'src/components/hook-form';
 
@@ -18,7 +18,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) => {
       category: z.string().optional().nullable(),
       message: z.string().optional().nullable(),
       navigationLink: z.string().optional().nullable(),
-      imgUrl: z.string().optional().nullable(),
+      image_url: z.string().optional().nullable(),
       smsId: z.string().optional().nullable(),
       emailId: z.string().optional().nullable(),
       webPushId: z.string().optional().nullable(),
@@ -46,7 +46,7 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
   category: '',
   message: '',
   navigationLink: '',
-  imgUrl: '',
+  image_url: '',
   smsId: '',
   emailId: '',
   webPushId: '',

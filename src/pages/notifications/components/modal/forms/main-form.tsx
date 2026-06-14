@@ -3,14 +3,14 @@ import type { MappedTemplateVariable } from 'src/domains/notification-configs/ma
 
 import { useFormContext, useWatch } from 'react-hook-form';
 
-import { Chip, Stack, Tooltip, MenuItem, Typography } from '@mui/material';
+import { Chip, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { NOTIFICATION_TYPE, NOTIFICATION_CATEGORY } from 'src/constants/selects';
+import { NOTIFICATION_CATEGORY, NOTIFICATION_TYPE } from 'src/constants/selects';
 import { useUploadContentFile } from 'src/domains/content/content-files/hooks/useUploadContentFile';
+import { useTranslate } from 'src/locales';
 
-import { Upload } from 'src/components/upload';
 import { Field } from 'src/components/hook-form';
+import { Upload } from 'src/components/upload';
 
 import { type NotificationConfigFormValues } from '../schema';
 
@@ -24,7 +24,7 @@ type MainNotificationFormProps = {
 const NotificationImageField = () => {
   const { t } = useTranslate();
   const { control, setValue } = useFormContext<NotificationConfigFormValues>();
-  const imgUrl = useWatch({ control, name: 'imgUrl' });
+  const imgUrl = useWatch({ control, name: 'image_url' });
   const { mutateAsync: uploadFile, isPending } = useUploadContentFile();
 
   const handleDrop = async (acceptedFiles: File[]) => {
@@ -33,14 +33,14 @@ const NotificationImageField = () => {
     try {
       const uploaded = await uploadFile({ file });
       if (uploaded.url) {
-        setValue('imgUrl', uploaded.url, { shouldDirty: true, shouldValidate: true });
+        setValue('image_url', uploaded.url, { shouldDirty: true, shouldValidate: true });
       }
     } catch {
       // The axios interceptor surfaces the upload error toast globally.
     }
   };
 
-  const handleDelete = () => setValue('imgUrl', '', { shouldDirty: true });
+  const handleDelete = () => setValue('image_url', '', { shouldDirty: true });
 
   return (
     <Stack

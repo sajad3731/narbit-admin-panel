@@ -1,5 +1,6 @@
 import type {
   CurrencyMeta,
+  CurrencyType,
   InventoryDashboardOutputDTOV1,
   InventoryDashboardRowOutputDTOV1,
 } from 'src/api/generated/api';
@@ -14,7 +15,7 @@ import {
 export interface MappedInventoryDashboardRow {
   configId: string;
   providerName: string;
-  currencyType: string;
+  currencyType: CurrencyType;
   currentBalance: string;
   desiredBalance: string;
   delta: string;
