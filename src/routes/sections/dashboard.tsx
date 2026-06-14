@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router';
 
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Outlet } from 'react-router';
 
 import { DashboardLayout } from 'src/layouts/dashboard';
+
+import { lazyWithRetry } from 'src/utils/lazy-with-retry';
 
 import { SplashScreen } from 'src/components/loading-screen';
 
@@ -14,38 +16,40 @@ import { paths } from '../paths';
 
 // ----------------------------------------------------------------------
 
-const UsersPage = lazy(() => import('src/pages/users'));
-const UserPage = lazy(() => import('src/pages/user'));
-const KYCPage = lazy(() => import('src/pages/kyc'));
-const NotificationPage = lazy(() => import('src/pages/notifications'));
-const FeaturesPage = lazy(() => import('src/pages/features'));
-const BannersPage = lazy(() => import('src/pages/banners'));
-const BannerPage = lazy(() => import('src/pages/banners/banner'));
-const FinancialPage = lazy(() => import('src/pages/financial'));
-const ConfigsPage = lazy(() => import('src/pages/configs'));
-const CreateMarketPage = lazy(() => import('src/pages/configs/markets/create'));
-const EditMarketPage = lazy(() => import('src/pages/configs/markets/edit'));
-const InventoryDashboardPage = lazy(() => import('src/pages/inventory'));
-const InventoryMovementsPage = lazy(() => import('src/pages/inventory/movements'));
-const InventoryConfigsPage = lazy(() => import('src/pages/inventory/configs'));
-const InventoryConfigEditPage = lazy(() => import('src/pages/inventory/configs/edit'));
-const InventoryAlertsPage = lazy(() => import('src/pages/inventory/alerts'));
-const InventoryReportsPage = lazy(() => import('src/pages/inventory/reports'));
-const OtcSettlementsPage = lazy(() => import('src/pages/otc/settlements'));
+const UsersPage = lazyWithRetry(() => import('src/pages/users'));
+const UserPage = lazyWithRetry(() => import('src/pages/user'));
+const KYCPage = lazyWithRetry(() => import('src/pages/kyc'));
+const NotificationPage = lazyWithRetry(() => import('src/pages/notifications'));
+const FeaturesPage = lazyWithRetry(() => import('src/pages/features'));
+const BannersPage = lazyWithRetry(() => import('src/pages/banners'));
+const BannerPage = lazyWithRetry(() => import('src/pages/banners/banner'));
+const FinancialPage = lazyWithRetry(() => import('src/pages/financial'));
+const ConfigsPage = lazyWithRetry(() => import('src/pages/configs'));
+const CreateMarketPage = lazyWithRetry(() => import('src/pages/configs/markets/create'));
+const EditMarketPage = lazyWithRetry(() => import('src/pages/configs/markets/edit'));
+const InventoryDashboardPage = lazyWithRetry(() => import('src/pages/inventory'));
+const InventoryMovementsPage = lazyWithRetry(() => import('src/pages/inventory/movements'));
+const InventoryConfigsPage = lazyWithRetry(() => import('src/pages/inventory/configs'));
+const InventoryConfigEditPage = lazyWithRetry(() => import('src/pages/inventory/configs/edit'));
+const InventoryAlertsPage = lazyWithRetry(() => import('src/pages/inventory/alerts'));
+const InventoryReportsPage = lazyWithRetry(() => import('src/pages/inventory/reports'));
+const OtcSettlementsPage = lazyWithRetry(() => import('src/pages/otc/settlements'));
 
 // Content domain pages
-const ContentFilesPage = lazy(() => import('src/pages/content/content-files'));
-const CoinCategoriesPage = lazy(() => import('src/pages/content/categories'));
-const CreateCoinCategoryPage = lazy(() => import('src/pages/content/categories/create'));
-const EditCoinCategoryPage = lazy(() => import('src/pages/content/categories/edit'));
-const CoinArticlesPage = lazy(() => import('src/pages/content/articles'));
-const CreateCoinArticlePage = lazy(() => import('src/pages/content/articles/create'));
-const EditCoinArticlePage = lazy(() => import('src/pages/content/articles/edit'));
-const CoinFaqsPage = lazy(() => import('src/pages/content/faqs'));
-const CoinDescriptionsPage = lazy(() => import('src/pages/content/descriptions'));
-const CreateCoinDescriptionPage = lazy(() => import('src/pages/content/descriptions/create'));
-const EditCoinDescriptionPage = lazy(() => import('src/pages/content/descriptions/edit'));
-const SiteContentPage = lazy(() => import('src/pages/content/site-content'));
+const ContentFilesPage = lazyWithRetry(() => import('src/pages/content/content-files'));
+const CoinCategoriesPage = lazyWithRetry(() => import('src/pages/content/categories'));
+const CreateCoinCategoryPage = lazyWithRetry(() => import('src/pages/content/categories/create'));
+const EditCoinCategoryPage = lazyWithRetry(() => import('src/pages/content/categories/edit'));
+const CoinArticlesPage = lazyWithRetry(() => import('src/pages/content/articles'));
+const CreateCoinArticlePage = lazyWithRetry(() => import('src/pages/content/articles/create'));
+const EditCoinArticlePage = lazyWithRetry(() => import('src/pages/content/articles/edit'));
+const CoinFaqsPage = lazyWithRetry(() => import('src/pages/content/faqs'));
+const CoinDescriptionsPage = lazyWithRetry(() => import('src/pages/content/descriptions'));
+const CreateCoinDescriptionPage = lazyWithRetry(
+  () => import('src/pages/content/descriptions/create')
+);
+const EditCoinDescriptionPage = lazyWithRetry(() => import('src/pages/content/descriptions/edit'));
+const SiteContentPage = lazyWithRetry(() => import('src/pages/content/site-content'));
 
 // ----------------------------------------------------------------------
 
