@@ -26,8 +26,9 @@ import { useSearchContentFiles } from 'src/domains/content/content-files/hooks/u
 import { useTranslate } from 'src/locales';
 
 import { Field, Form } from 'src/components/hook-form';
-import { TablePaginationCustom, TableSkeleton, useTable } from 'src/components/table';
+import { TablePaginationCustom, useTable } from 'src/components/table';
 
+import { LoadingSection } from 'src/components/loading-section';
 import { FileCard } from './components/file-card';
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { EditFileModal } from './components/modal/edit-modal';
@@ -151,10 +152,9 @@ const ContentFilesPage: FC = () => {
           </Grid>
         </Form>
       </Paper>
-      <Paper sx={{ p: 2, minHeight: 200 }}>
-        {isFetching ? (
-          <TableSkeleton rowCount={table.rowsPerPage} cellCount={1} />
-        ) : rows.length === 0 ? (
+      <Paper sx={{ p: 2, minHeight: 200, position: 'relative' }}>
+        <LoadingSection show={isFetching} />
+        {rows.length === 0 ? (
           <Box sx={{ py: 6, textAlign: 'center' }}>
             <Typography
               variant="body2"

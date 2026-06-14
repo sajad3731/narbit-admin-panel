@@ -62,7 +62,7 @@ export const FiatWithdrawStatusChipMapper: Record<
   FiatWithdrawStatusType,
   Pick<ChipProps, 'color' | 'label'>
 > = {
-  INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'white' },
+  INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'default' },
   PENDING: { label: 'withdraw-statuses.PENDING', color: 'warning' },
   SENT: { label: 'withdraw-statuses.SENT', color: 'black' },
   SUCCESSFUL: { label: 'withdraw-statuses.SUCCESSFUL', color: 'success' },
