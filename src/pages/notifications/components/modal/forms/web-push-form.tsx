@@ -8,14 +8,21 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-interface WebPushConfigFormProps {}
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import { useEditorVariables } from './use-editor-variables';
 
-export const WebPushConfigForm: FC<WebPushConfigFormProps> = () => {
+interface WebPushConfigFormProps {
+  variables?: MappedTemplateVariable[];
+}
+
+export const WebPushConfigForm: FC<WebPushConfigFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
 
   const { watch } = useFormContext();
 
   const isActive = watch('status');
+
+  const editorVariables = useEditorVariables(variables);
 
   return (
     <Stack direction="column">
@@ -37,7 +44,11 @@ export const WebPushConfigForm: FC<WebPushConfigFormProps> = () => {
           }}
         >
           <Field.Text name="title" label={t('title')} />
-          <Field.Text name="message" rows={3} multiline label={t('message-text')} />
+          <Field.Editor
+            name="message"
+            placeholder={t('message-text')}
+            variables={editorVariables}
+          />
           <Field.Text name="iconUrl" label={t('icon-url')} />
           <Field.Text name="badgeUrl" label={t('badge-url')} />
           <Field.Text name="clickUrl" label={t('more-info-link')} />

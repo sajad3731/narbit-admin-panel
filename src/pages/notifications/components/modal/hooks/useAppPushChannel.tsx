@@ -9,10 +9,17 @@ import { useNotificationConfigsAppPush } from 'src/domains/notification-configs/
 import { useCreateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useCreateNotificationConfigsAppPush';
 import { useUpdateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useUpdateNotificationConfigsAppPush';
 
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+
+import { isEditorContentEmpty } from 'src/components/editor';
+
 import { AppPushConfigForm } from '../forms/app-push-form';
 import { type AppPushFormValues, appPushDefaultValues, getAppPushFormSchema } from '../schema';
 
-export const useAppPushChannel = (appPushId?: string | null): NotificationChannel => {
+export const useAppPushChannel = (
+  appPushId?: string | null,
+  variables?: MappedTemplateVariable[]
+): NotificationChannel => {
   const { t } = useTranslate('common');
 
   const form = useForm<AppPushFormValues>({
@@ -46,12 +53,12 @@ export const useAppPushChannel = (appPushId?: string | null): NotificationChanne
     label: 'app-push',
     form,
     defaultValues: appPushDefaultValues,
-    node: <AppPushConfigForm />,
+    node: <AppPushConfigForm variables={variables} />,
     isLoading: isFetching,
     create,
     update,
     uuidKey: 'app_push_config_uuid',
     configIdField: 'appPushId',
-    canCreate: (values) => Boolean(values.message),
+    canCreate: (values) => !isEditorContentEmpty(values.message),
   };
 };

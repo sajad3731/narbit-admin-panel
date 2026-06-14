@@ -8,14 +8,21 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-interface AppPushConfigFormProps {}
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import { useEditorVariables } from './use-editor-variables';
 
-export const AppPushConfigForm: FC<AppPushConfigFormProps> = () => {
+interface AppPushConfigFormProps {
+  variables?: MappedTemplateVariable[];
+}
+
+export const AppPushConfigForm: FC<AppPushConfigFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
 
   const { watch } = useFormContext();
 
   const isActive = watch('status');
+
+  const editorVariables = useEditorVariables(variables);
 
   return (
     <Stack direction="column">
@@ -37,7 +44,11 @@ export const AppPushConfigForm: FC<AppPushConfigFormProps> = () => {
           }}
         >
           <Field.Text name="title" label={t('title')} />
-          <Field.Text name="message" rows={3} multiline label={t('message-text')} />
+          <Field.Editor
+            name="message"
+            placeholder={t('message-text')}
+            variables={editorVariables}
+          />
           <Field.Text name="imageUrl" label={t('image-url')} />
           <Field.Text name="clickAction" label={t('more-info-link')} />
           <Field.Text name="androidChannelId" label={t('android-channel-id')} />

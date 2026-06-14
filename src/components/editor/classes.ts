@@ -4,6 +4,7 @@ import { createClasses } from 'src/theme/create-classes';
 
 export const editorClasses = {
   root: createClasses('editor__root'),
+  variableBar: createClasses('editor__variable__bar'),
   toolbar: {
     hr: createClasses('editor__toolbar__hr'),
     root: createClasses('editor__toolbar__root'),
@@ -34,6 +35,7 @@ export const editorClasses = {
     root: createClasses('editor__content__root'),
     link: createClasses('editor__content__link'),
     image: createClasses('editor__content__image'),
+    variable: createClasses('editor__content__variable'),
     codeInline: createClasses('editor__content__code'),
     heading: createClasses('editor__content__heading'),
     listItem: createClasses('editor__content__listItem'),

@@ -9,10 +9,17 @@ import { useNotificationConfigsSms } from 'src/domains/notification-configs/sms/
 import { useCreateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useCreateNotificationConfigsSms';
 import { useUpdateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useUpdateNotificationConfigsSms';
 
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+
+import { isEditorContentEmpty } from 'src/components/editor';
+
 import { SmsConfigForm } from '../forms/sms-form';
 import { type SmsFormValues, smsDefaultValues, getSmsFormSchema } from '../schema';
 
-export const useSmsChannel = (smsId?: string | null): NotificationChannel => {
+export const useSmsChannel = (
+  smsId?: string | null,
+  variables?: MappedTemplateVariable[]
+): NotificationChannel => {
   const { t } = useTranslate('common');
 
   const form = useForm<SmsFormValues>({
@@ -42,13 +49,13 @@ export const useSmsChannel = (smsId?: string | null): NotificationChannel => {
     label: 'sms',
     form,
     defaultValues: smsDefaultValues,
-    node: <SmsConfigForm />,
+    node: <SmsConfigForm variables={variables} />,
     isLoading: isFetching,
     create,
     update,
     uuidKey: 'sms_config_uuid',
     configIdField: 'smsId',
     // SMS may be template-only (a template name with no free-text message).
-    canCreate: (values) => Boolean(values.message || values.templateName),
+    canCreate: (values) => !isEditorContentEmpty(values.message) || Boolean(values.templateName),
   };
 };

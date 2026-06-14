@@ -1,8 +1,6 @@
 import type { FC } from 'react';
 
-import { useFormContext, useWatch } from 'react-hook-form';
-
-import { Chip, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
+import { MenuItem, Stack } from '@mui/material';
 
 import { NOTIFICATION_CATEGORY, NOTIFICATION_TYPE } from 'src/constants/selects';
 import { useTranslate } from 'src/locales';
@@ -10,7 +8,7 @@ import { useTranslate } from 'src/locales';
 import { Field } from 'src/components/hook-form';
 
 import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
-import { type NotificationConfigFormValues } from '../schema';
+import { useEditorVariables } from './use-editor-variables';
 
 interface MainNotificationFormProps {
   variables?: MappedTemplateVariable[];
@@ -18,20 +16,8 @@ interface MainNotificationFormProps {
 
 export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
-  const { control, getValues, setValue } = useFormContext<NotificationConfigFormValues>();
 
-  const messageIsRequired = useWatch({ control, name: 'shouldPersist' });
-
-  // Append the chosen placeholder to the message so admins don't have to type
-  // `{name}` by hand and can't misspell a key the dispatcher won't resolve.
-  const insertVariable = (name: string) => {
-    const current = getValues('message') ?? '';
-    const token = `{${name}}`;
-    setValue('message', current ? `${current} ${token}` : token, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  };
+  const editorVariables = useEditorVariables(variables);
 
   return (
     <Stack
@@ -67,41 +53,6 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
         ))}
       </Field.Select>
       <Field.Text name="title" label={t('description')} sx={{ mb: 1 }} disabled />
-      {variables.length ? (
-        <Stack
-          direction="column"
-          sx={{
-            gap: 0.5,
-          }}
-        >
-          <Typography
-            variant="caption"
-            sx={{
-              color: 'text.secondary',
-            }}
-          >
-            {t('available-variables')}
-          </Typography>
-          <Stack
-            direction="row"
-            sx={{
-              gap: 0.5,
-              flexWrap: 'wrap',
-            }}
-          >
-            {variables.map((variable) => (
-              <Tooltip key={variable.name} title={variable.description} placement="top">
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  label={`{${variable.name}}`}
-                  onClick={() => insertVariable(variable.name)}
-                />
-              </Tooltip>
-            ))}
-          </Stack>
-        </Stack>
-      ) : null}
       <Stack
         direction="row"
         sx={{
@@ -116,12 +67,10 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
       >
         <Field.Switch name="shouldPersist" label={t('display-in-panel')} />
       </Stack>
-      <Field.Text
+      <Field.Editor
         name="message"
-        label={t('notification-message')}
-        multiline
-        rows={3}
-        required={messageIsRequired}
+        placeholder={t('notification-message')}
+        variables={editorVariables}
       />
       <Field.Text name="navigation-ink" label={t('navigation-link')} />
       <Field.Text name="image_url" label={t('image-url')} />

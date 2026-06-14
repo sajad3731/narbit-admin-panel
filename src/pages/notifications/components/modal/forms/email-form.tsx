@@ -8,14 +8,21 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-interface EmailConfigFormProps {}
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import { useEditorVariables } from './use-editor-variables';
 
-export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
+interface EmailConfigFormProps {
+  variables?: MappedTemplateVariable[];
+}
+
+export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
 
   const { watch } = useFormContext();
 
   const isActive = watch('status');
+
+  const editorVariables = useEditorVariables(variables);
 
   return (
     <Stack direction="column">
@@ -37,7 +44,12 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = () => {
           }}
         >
           <Field.Text name="subject" label={t('title')} />
-          <Field.Editor fullItem name="message" sx={{ maxHeight: 480 }} />
+          <Field.Editor
+            fullItem
+            name="message"
+            variables={editorVariables}
+            sx={{ maxHeight: 480 }}
+          />
         </Stack>
       )}
     </Stack>

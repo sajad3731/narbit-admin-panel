@@ -70,10 +70,10 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   // Each channel owns its form, data fetching, mutations and reset wiring.
   // Order here drives the tab order (EMAIL is the default tab).
   const channels = [
-    useEmailChannel(notificationConfig?.emailId),
-    useSmsChannel(notificationConfig?.smsId),
-    useAppPushChannel(notificationConfig?.appPushId),
-    useWebPushChannel(notificationConfig?.webPushId),
+    useEmailChannel(notificationConfig?.emailId, notificationConfig?.variables),
+    useSmsChannel(notificationConfig?.smsId, notificationConfig?.variables),
+    useAppPushChannel(notificationConfig?.appPushId, notificationConfig?.variables),
+    useWebPushChannel(notificationConfig?.webPushId, notificationConfig?.variables),
   ];
 
   // ========================= DIRTY STATE ========================= //

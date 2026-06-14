@@ -9,10 +9,17 @@ import { useNotificationConfigsWebPush } from 'src/domains/notification-configs/
 import { useCreateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
 import { useUpdateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
 
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+
+import { isEditorContentEmpty } from 'src/components/editor';
+
 import { WebPushConfigForm } from '../forms/web-push-form';
 import { type WebPushFormValues, webPushDefaultValues, getWebPushFormSchema } from '../schema';
 
-export const useWebPushChannel = (webPushId?: string | null): NotificationChannel => {
+export const useWebPushChannel = (
+  webPushId?: string | null,
+  variables?: MappedTemplateVariable[]
+): NotificationChannel => {
   const { t } = useTranslate('common');
 
   const form = useForm<WebPushFormValues>({
@@ -45,12 +52,12 @@ export const useWebPushChannel = (webPushId?: string | null): NotificationChanne
     label: 'web-push',
     form,
     defaultValues: webPushDefaultValues,
-    node: <WebPushConfigForm />,
+    node: <WebPushConfigForm variables={variables} />,
     isLoading: isFetching,
     create,
     update,
     uuidKey: 'web_push_config_uuid',
     configIdField: 'webPushId',
-    canCreate: (values) => Boolean(values.message),
+    canCreate: (values) => !isEditorContentEmpty(values.message),
   };
 };

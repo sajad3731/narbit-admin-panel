@@ -9,10 +9,17 @@ import { useNotificationConfigsEmail } from 'src/domains/notification-configs/em
 import { useCreateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useCreateNotificationConfigsEmail';
 import { useUpdateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useUpdateNotificationConfigsEmail';
 
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+
+import { isEditorContentEmpty } from 'src/components/editor';
+
 import { EmailConfigForm } from '../forms/email-form';
 import { type EmailFormValues, emailDefaultValues, getEmailFormSchema } from '../schema';
 
-export const useEmailChannel = (emailId?: string | null): NotificationChannel => {
+export const useEmailChannel = (
+  emailId?: string | null,
+  variables?: MappedTemplateVariable[]
+): NotificationChannel => {
   const { t } = useTranslate('common');
 
   const form = useForm<EmailFormValues>({
@@ -42,12 +49,12 @@ export const useEmailChannel = (emailId?: string | null): NotificationChannel =>
     label: 'email',
     form,
     defaultValues: emailDefaultValues,
-    node: <EmailConfigForm />,
+    node: <EmailConfigForm variables={variables} />,
     isLoading: isFetching,
     create,
     update,
     uuidKey: 'email_config_uuid',
     configIdField: 'emailId',
-    canCreate: (values) => Boolean(values.message),
+    canCreate: (values) => !isEditorContentEmpty(values.message),
   };
 };

@@ -9,15 +9,22 @@ import { useTranslate } from 'src/locales';
 
 import { Field } from 'src/components/hook-form';
 
-interface SmsConfigFormProps {}
+import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import { useEditorVariables } from './use-editor-variables';
 
-export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
+interface SmsConfigFormProps {
+  variables?: MappedTemplateVariable[];
+}
+
+export const SmsConfigForm: FC<SmsConfigFormProps> = ({ variables = [] }) => {
   const { t } = useTranslate();
 
   const { control } = useFormContext();
 
   const isActive = useWatch({ control, name: 'status' });
   const smsType = useWatch({ control, name: 'type' });
+
+  const editorVariables = useEditorVariables(variables);
 
   return (
     <Stack direction="column">
@@ -45,7 +52,11 @@ export const SmsConfigForm: FC<SmsConfigFormProps> = () => {
           {smsType === SMSType.TEMPLATE ? (
             <Field.Text name="templateName" label={t('template-name')} />
           ) : (
-            <Field.Text name="message" rows={3} multiline label={t('message-text')} />
+            <Field.Editor
+              name="message"
+              placeholder={t('message-text')}
+              variables={editorVariables}
+            />
           )}
         </Stack>
       )}

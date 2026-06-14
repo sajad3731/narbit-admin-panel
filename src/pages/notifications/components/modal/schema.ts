@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { NotificationType, SMSType } from 'src/api/generated/api';
 
+import { isEditorContentEmpty } from 'src/components/editor';
 import { getSchemaUtils } from 'src/components/hook-form';
 
 // -------------------- NOTIFICATION_CONFIG -------------------- //
@@ -26,7 +27,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) => {
       shouldPersist: z.boolean().optional(),
     })
     .superRefine((values, ctx) => {
-      if (values.shouldPersist && !values.message) {
+      if (values.shouldPersist && isEditorContentEmpty(values.message)) {
         ctx.addIssue({
           code: 'custom',
           path: ['message'],
@@ -56,14 +57,21 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
 
 // -------------------- EMAIL -------------------- //
 
-export const getEmailFormSchema = (_t: TranslateFn) =>
-  z.object({
-    id: z.string().optional(),
-    message: z.string().optional(),
-    status: z.boolean().default(false).optional(),
-    isHtml: z.boolean().default(true),
-    subject: z.string().optional(),
-  });
+export const getEmailFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      message: z.string().optional(),
+      status: z.boolean().default(false).optional(),
+      isHtml: z.boolean().default(true),
+      subject: z.string().optional(),
+    })
+    .superRefine((values, ctx) => {
+      // The message is required only while this channel is enabled.
+      if (values.status && isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
 
 export type EmailFormValues = z.infer<ReturnType<typeof getEmailFormSchema>>;
 
@@ -77,14 +85,27 @@ export const emailDefaultValues: EmailFormValues = {
 
 // -------------------- SMS -------------------- //
 
-export const getSmsFormSchema = (_t: TranslateFn) =>
-  z.object({
-    id: z.string().optional(),
-    type: z.nativeEnum(SMSType).optional(),
-    templateName: z.string().optional(),
-    message: z.string().optional(),
-    status: z.boolean().optional(),
-  });
+export const getSmsFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      type: z.nativeEnum(SMSType).optional(),
+      templateName: z.string().optional(),
+      message: z.string().optional(),
+      status: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (!values.status) return;
+
+      // Template mode uses `templateName`; plain-text mode uses the message editor.
+      if (values.type === SMSType.TEMPLATE) {
+        if (!values.templateName) {
+          ctx.addIssue({ code: 'custom', path: ['templateName'], message: t('field-required') });
+        }
+      } else if (isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
 
 export type SmsFormValues = z.infer<ReturnType<typeof getSmsFormSchema>>;
 
@@ -98,18 +119,24 @@ export const smsDefaultValues: SmsFormValues = {
 
 // -------------------- APP_PUSH -------------------- //
 
-export const getAppPushFormSchema = (_t: TranslateFn) =>
-  z.object({
-    id: z.string().optional(),
-    title: z.string().optional(),
-    message: z.string().optional(),
-    imageUrl: z.string().optional(),
-    clickAction: z.string().optional(),
-    androidChannelId: z.string().optional(),
-    sound: z.string().optional(),
-    priority: z.string().optional(),
-    status: z.boolean().optional(),
-  });
+export const getAppPushFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      title: z.string().optional(),
+      message: z.string().optional(),
+      imageUrl: z.string().optional(),
+      clickAction: z.string().optional(),
+      androidChannelId: z.string().optional(),
+      sound: z.string().optional(),
+      priority: z.string().optional(),
+      status: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (values.status && isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
 
 export type AppPushFormValues = z.infer<ReturnType<typeof getAppPushFormSchema>>;
 
@@ -127,17 +154,23 @@ export const appPushDefaultValues: AppPushFormValues = {
 
 // -------------------- WEB_PUSH -------------------- //
 
-export const getWebPushFormSchema = (_t: TranslateFn) =>
-  z.object({
-    id: z.string().optional(),
-    title: z.string().optional(),
-    message: z.string().optional(),
-    iconUrl: z.string().optional(),
-    badgeUrl: z.string().optional(),
-    clickUrl: z.string().optional(),
-    tag: z.string().optional(),
-    status: z.boolean().optional(),
-  });
+export const getWebPushFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      title: z.string().optional(),
+      message: z.string().optional(),
+      iconUrl: z.string().optional(),
+      badgeUrl: z.string().optional(),
+      clickUrl: z.string().optional(),
+      tag: z.string().optional(),
+      status: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (values.status && isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
 
 export type WebPushFormValues = z.infer<ReturnType<typeof getWebPushFormSchema>>;
 

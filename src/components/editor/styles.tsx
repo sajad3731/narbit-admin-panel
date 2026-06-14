@@ -81,6 +81,22 @@ export const EditorRoot = styled('div')(({ theme }) => ({
        */
       [`& .${editorClasses.content.link}`]: { color: theme.vars.palette.primary.main },
       /**
+       * Variable (`{{TOKEN}}`) chip
+       */
+      [`& .${editorClasses.content.variable}`]: {
+        ...theme.typography.caption,
+        fontWeight: theme.typography.fontWeightMedium,
+        padding: '0.1em 0.4em',
+        borderRadius: Number(theme.shape.borderRadius) * 0.75,
+        whiteSpace: 'nowrap',
+        cursor: 'default',
+        color: theme.vars.palette.primary.dark,
+        backgroundColor: varAlpha(theme.vars.palette.primary.mainChannel, 0.12),
+        '&.ProseMirror-selectednode': {
+          outline: `2px solid ${theme.vars.palette.primary.main}`,
+        },
+      },
+      /**
        * Hr divider
        */
       [`& .${editorClasses.content.hr}`]: {

@@ -5,6 +5,16 @@ import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 
 // ----------------------------------------------------------------------
 
+/**
+ * A `{{KEY}}` placeholder that can be inserted into the editor.
+ * `key` is the token (e.g. `USER_NAME`), `label`/`description` are UI-only.
+ */
+export type EditorVariable = {
+  key: string;
+  label: string;
+  description?: string;
+};
+
 export type EditorProps = UseEditorOptions & {
   value?: string;
   error?: boolean;
@@ -13,6 +23,7 @@ export type EditorProps = UseEditorOptions & {
   sx?: SxProps<Theme>;
   resetValue?: boolean;
   placeholder?: string;
+  variables?: EditorVariable[];
   helperText?: React.ReactNode;
   onChange?: (value: string) => void;
   slotProps?: {
