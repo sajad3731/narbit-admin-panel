@@ -38,7 +38,7 @@ const Notifications: FC = () => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
-    defaultOrderBy: 'updatedAt',
+    defaultOrderBy: 'createdAt',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
@@ -58,7 +58,7 @@ const Notifications: FC = () => {
   });
 
   const { data, isFetching } = useSearchNotificationConfigs(params);
-  const rows = data?.rows.filter(({ variables }) => variables && variables.length > 0) ?? [];
+  const rows = data?.rows ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
