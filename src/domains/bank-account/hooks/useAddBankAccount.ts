@@ -5,7 +5,10 @@ import type {
 
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 
-import { createBankAccountApiV1AdminBankAccountsPost } from 'src/api/generated/api';
+import {
+  createBankAccountApiV1AdminBankAccountsPost,
+  getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey,
+} from 'src/api/generated/api';
 
 import {
   mapAddBankAccountInput,
@@ -38,7 +41,12 @@ export const useCreateBankAccount = (
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
-      queryClient.invalidateQueries({ queryKey: ['user', variables.userId] });
+      // Refresh the bank-accounts table. The list is keyed by the generated
+      // endpoint key (not a user key), so a params-less prefix matches every
+      // page/filter variation for the account that was just added.
+      queryClient.invalidateQueries({
+        queryKey: getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey(),
+      });
     },
     ...options,
   });

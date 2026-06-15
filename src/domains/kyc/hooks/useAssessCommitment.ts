@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch } from 'src/api/generated/api';
 
+import { userKeys } from 'src/domains/user/user.keys';
+
 import {
   mapAssessCommitmentInput,
   type MappedAssessCommitmentInput,
@@ -38,7 +40,10 @@ export const useAssessCommitment = (
       );
     },
     onSuccess: (data, variables, context) => {
+      // Refresh the KYC-requests table + stats on this page, and any cached
+      // user-detail KYC view for the assessed user (kept in the user namespace).
       queryClient.invalidateQueries({ queryKey: ['kyc'] });
+      queryClient.invalidateQueries({ queryKey: userKeys.kyc(variables.id) });
       onSuccess?.(data, variables, context);
     },
     ...options,

@@ -4,6 +4,8 @@ import { formatWithPrecision, rialToToman } from 'src/utils/number';
 
 import { useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
 
+import { userKeys } from 'src/domains/user/user.keys';
+
 import { mapUserAccounts, mapUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 
 type OriginalQueryOptions = Parameters<
@@ -20,7 +22,7 @@ export const useUserAccounts = (
     params ? mapUserAccountsInput(params) : undefined,
     {
       query: {
-        queryKey: ['user', id, 'accounts'],
+        queryKey: userKeys.accounts(id, params),
         ...options?.query,
         select: ({ total_value_in_usdt, total_value_in_irr, items, ...data }) => ({
           ...data,

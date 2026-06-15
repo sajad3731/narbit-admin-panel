@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch } from 'src/api/generated/api';
 
+import { userKeys } from 'src/domains/user/user.keys';
+
 import {
   mapAssessNationalCardInput,
   type MappedAssessNationalCardInput,
@@ -34,7 +36,10 @@ export const useAssessNationalCard = (
       return assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch(userUuid, data, signal);
     },
     onSuccess: (data, variables, context) => {
+      // Refresh the KYC-requests table + stats on this page, and any cached
+      // user-detail KYC view for the assessed user (kept in the user namespace).
       queryClient.invalidateQueries({ queryKey: ['kyc'] });
+      queryClient.invalidateQueries({ queryKey: userKeys.kyc(variables.id) });
       onSuccess?.(data, variables, context);
     },
     ...options,

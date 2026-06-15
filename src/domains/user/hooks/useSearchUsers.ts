@@ -1,5 +1,6 @@
 import { useSearchUsersApiV1AdminUsersGet } from 'src/api/generated/api';
 
+import { userKeys } from '../user.keys';
 import {
   mapSearchUsers,
   mapSearchUsersInput,
@@ -14,7 +15,7 @@ export const useSearchUsers = (
 ) =>
   useSearchUsersApiV1AdminUsersGet(params ? mapSearchUsersInput(params) : undefined, {
     query: {
-      queryKey: ['users', params],
+      queryKey: userKeys.list(params),
       ...options?.query,
       select: ({ items, total }) => ({
         rows: items?.map(mapSearchUsers) ?? [],
