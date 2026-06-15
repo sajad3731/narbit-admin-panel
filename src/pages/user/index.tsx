@@ -69,7 +69,7 @@ const User: FC = () => {
     };
   }
 
-  const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
+  const handleChange: TabsOwnProps['onChange'] = (_event, newValue) => {
     setValue(newValue);
   };
 
