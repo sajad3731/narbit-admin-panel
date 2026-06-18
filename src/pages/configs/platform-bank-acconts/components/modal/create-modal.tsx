@@ -21,15 +21,22 @@ import {
 import { BankType, FiatTransferType, TransferMethodType } from 'src/api/generated/api';
 import { useCreatePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
 import { useTranslate } from 'src/locales';
+import { normalizeShebaNumber, toApiShebaNumber } from 'src/utils/bank';
 import { getShebaBank } from 'src/utils/bank/sheba';
 
 import { Field, Form } from 'src/components/hook-form';
 
+import { LoadingSection } from 'src/components/loading-section';
+import { usePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/usePlatformBankAccounts';
+import { useUpdatePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useUpdatePlatformBankAccounts';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
-interface CreatePlatformBankAccountModalProps extends DialogProps {}
+interface CreatePlatformBankAccountModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
+}
 
 export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalProps> = ({
+  id,
   ...dialogProps
 }) => {
   // =============== HOOKS =============== //
@@ -67,18 +74,42 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
   }, [shebaBankType, methods]);
 
   const onSubmit = (values: FormValues) => {
+    if (id) {
+      // The form is reset() with the loaded data, so `isDirty` reflects whether
+      // the user actually changed anything — skip the update call if not.
+      if (!methods.formState.isDirty) {
+        closeFormHandler();
+        return;
+      }
+      updateBankAccount({
+        id,
+        ...values,
+        sheba_number: toApiShebaNumber(values.sheba_number),
+      });
+      return;
+    }
     createBankAccount({
       ...values,
       // Sheba is stored as 24 digits in the form; the API expects the IR prefix.
-      sheba_number: values.sheba_number.startsWith('IR')
-        ? values.sheba_number
-        : `IR${values.sheba_number}`,
+      sheba_number: toApiShebaNumber(values.sheba_number),
     } as MappedCreatePlatformBankAccountsInput);
   };
 
   // =============== API CALLS =============== //
+  const { data, isLoading } = usePlatformBankAccounts(id);
   const { mutateAsync: createBankAccount, isPending: createLoading } =
     useCreatePlatformBankAccounts(closeFormHandler);
+  const { mutateAsync: updateBankAccount, isPending: updateLoading } =
+    useUpdatePlatformBankAccounts(closeFormHandler);
+
+  // =============== PUT OLD DATA INTO THE FORM =============== //
+  useEffect(() => {
+    if (!data || !id) return;
+    // Backend returns sheba_number with the `IR` prefix; the form stores 24 bare
+    // digits (see the `sheba` validation in schema-utils), so strip it on load.
+    methods.reset({ ...data, sheba_number: normalizeShebaNumber(data.sheba_number) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, id]);
 
   // =============== RENDERS =============== //
   return (
@@ -97,7 +128,8 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
         </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
-        <DialogContent>
+        <DialogContent sx={{ position: 'relative' }}>
+          <LoadingSection show={isLoading} />
           <Stack
             direction="column"
             sx={{
@@ -165,23 +197,27 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
             <Field.Text name="card_number" label={t('card-number')} />
             <Field.Text name="account_number" label={t('account-number')} required />
 
-            <Field.Select name="fiat_transfer_type" label={t('transfer-type')} required>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {Object.values(FiatTransferType).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {t(`fiat-transfer-types.${value}`)}
-                </MenuItem>
-              ))}
-            </Field.Select>
+            {!id && (
+              <>
+                <Field.Select name="fiat_transfer_type" label={t('transfer-type')} required>
+                  <MenuItem value="" sx={{ display: 'none' }} />
+                  {Object.values(FiatTransferType).map((value) => (
+                    <MenuItem key={value} value={value}>
+                      {t(`fiat-transfer-types.${value}`)}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
 
-            <Field.Select name="transfer_method_type" label={t('transfer-method')} required>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {Object.values(TransferMethodType).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {t(`transfer-method-types.${value}`)}
-                </MenuItem>
-              ))}
-            </Field.Select>
+                <Field.Select name="transfer_method_type" label={t('transfer-method')} required>
+                  <MenuItem value="" sx={{ display: 'none' }} />
+                  {Object.values(TransferMethodType).map((value) => (
+                    <MenuItem key={value} value={value}>
+                      {t(`transfer-method-types.${value}`)}
+                    </MenuItem>
+                  ))}
+                </Field.Select>
+              </>
+            )}
           </Stack>
         </DialogContent>
         <DialogActions>
@@ -195,7 +231,12 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>
-            <Button variant="contained" type="submit" loading={createLoading}>
+            <Button
+              variant="contained"
+              type="submit"
+              loading={createLoading || updateLoading}
+              disabled={Boolean(id) && !methods.formState.isDirty}
+            >
               {t('confirm')}
             </Button>
           </Stack>

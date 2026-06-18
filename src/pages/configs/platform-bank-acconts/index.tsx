@@ -29,6 +29,7 @@ import { PlatformBankAccountsTableRow } from './components/table/table-row';
 export const PlatformBankAccountConfigs: FC = () => {
   // =============== STATES =============== //
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -85,6 +86,10 @@ export const PlatformBankAccountConfigs: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
+                    onRowAction={() => {
+                      setShowCreateModal(true);
+                      setSelectedRow(row.id);
+                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -104,7 +109,11 @@ export const PlatformBankAccountConfigs: FC = () => {
 
       <CreatePlatformBankAccountModal
         open={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
+        onClose={() => {
+          setShowCreateModal(false);
+          setSelectedRow(null);
+        }}
+        id={selectedRow}
       />
     </Paper>
   );

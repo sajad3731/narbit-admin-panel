@@ -44,7 +44,7 @@ export function DashboardLayout({
   cssVars,
   children,
   slotProps,
-  layoutQuery = 'lg',
+  layoutQuery = 'xl',
 }: DashboardLayoutProps) {
   const theme = useTheme();
 
@@ -65,7 +65,7 @@ export function DashboardLayout({
   const renderHeader = () => {
     const headerSlotProps: HeaderSectionProps['slotProps'] = {
       container: {
-        maxWidth: 'lg',
+        maxWidth: 'xl',
         sx: {
           ...(isNavVertical && { px: { [layoutQuery]: 5 } }),
           ...(isNavHorizontal && {
@@ -179,7 +179,9 @@ export function DashboardLayout({
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
-      <Container sx={{ pb: 5, overflowX: 'hidden' }}>{renderMain()}</Container>
+      <Container maxWidth="xl" sx={{ pb: 5, overflowX: 'hidden' }}>
+        {renderMain()}
+      </Container>
     </LayoutSection>
   );
 }

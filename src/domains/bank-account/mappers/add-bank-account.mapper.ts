@@ -1,4 +1,5 @@
 import type { CreateBankAccountRestInputDTOV1 } from 'src/api/generated/api';
+import { toApiShebaNumber } from 'src/utils/bank';
 
 export interface MappedAddBankAccountInput {
   userId: string;
@@ -11,5 +12,5 @@ export const mapAddBankAccountInput = (
 ): CreateBankAccountRestInputDTOV1 => ({
   user_uuid: input.userId,
   card_number: input.cardNumber,
-  sheba_number: input.sheba?.includes('IR') ? input.sheba : `IR${input.sheba}`,
+  sheba_number: input.sheba ? toApiShebaNumber(input.sheba) : input.sheba,
 });

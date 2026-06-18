@@ -38,5 +38,6 @@ export type MappedSearchPlatformBankAccounts = ReturnType<typeof mapSearchPlatfo
 
 export const mapSearchPlatformBankAccounts = (config: PlatformBankAccountConfigOutputDTOV1) => ({
   ...config,
+  sheba_number: config.sheba_number,
   id: config.platform_bank_account_config_uuid,
 });

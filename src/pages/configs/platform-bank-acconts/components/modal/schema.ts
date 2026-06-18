@@ -16,14 +16,14 @@ export const getFormSchema = (t: TranslateFn) => {
   return z.object({
     // ── Visible inputs ──────────────────────────────────────────────────────
     sheba_number: schemaUtils.sheba(),
-    card_number: optionalField(schemaUtils.cardNumber()).optional().nullable(),
+    card_number: optionalField(schemaUtils.cardNumber()),
     account_number: schemaUtils.string(),
     fiat_transfer_type: schemaUtils.enum(FiatTransferType),
     transfer_method_type: schemaUtils.enum(TransferMethodType),
     is_automated: schemaUtils.boolean().default(false),
     // ── Derived from the sheba inquiry endpoint (no visible input) ───────────
-    bank_type: optionalField(schemaUtils.enum(BankType)),
-    account_name: optionalField(schemaUtils.string()).optional().nullable(),
+    bank_type: schemaUtils.enum(BankType),
+    account_name: schemaUtils.string(),
     status_type: optionalField(
       schemaUtils.enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
     ).default('ACTIVE'),

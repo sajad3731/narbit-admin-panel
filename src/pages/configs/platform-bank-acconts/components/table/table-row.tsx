@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, MouseEventHandler } from 'react';
 import type { MappedSearchPlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
@@ -15,18 +15,18 @@ import { toJalali } from 'src/utils/date';
 type PlatformBankAccountsTableRowProps = {
   rowNumber: number;
   row: MappedSearchPlatformBankAccounts;
-  selected?: boolean;
+  onRowAction?: MouseEventHandler<HTMLTableRowElement>;
 };
 
 export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps> = ({
   rowNumber,
   row,
-  selected,
+  onRowAction,
 }) => {
   const { t } = useTranslate('common');
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1}>
+    <TableRow hover onClick={onRowAction} sx={{ cursor: 'pointer' }}>
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
@@ -37,7 +37,9 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
       </TableCell>
       {/* account name */}
       <TableCell align="left">
-        <Typography variant="body2">{row.account_name}</Typography>
+        <Typography variant="body2" noWrap>
+          {row.account_name}
+        </Typography>
       </TableCell>
       {/* account number */}
       <TableCell align="center">
@@ -59,7 +61,7 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
       </TableCell>
       {/* transfer method */}
       <TableCell align="center">
-        <Typography variant="body2">
+        <Typography variant="body2" noWrap>
           {t(`transfer-method-types.${row.transfer_method_type}`)}
         </Typography>
       </TableCell>
@@ -78,7 +80,9 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
       </TableCell>
       {/* by */}
       <TableCell align="center">
-        <Typography variant="body2">{row.created_by_admin || '-'}</Typography>
+        <Typography variant="body2" noWrap>
+          {row.created_by_admin || '-'}
+        </Typography>
       </TableCell>
       {/* date */}
       <TableCell align="center">
