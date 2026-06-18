@@ -6,7 +6,7 @@ import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 // ----------------------------------------------------------------------
 
 /**
- * A `{{KEY}}` placeholder that can be inserted into the editor.
+ * A `{KEY}` placeholder that can be inserted into the editor.
  * `key` is the token (e.g. `USER_NAME`), `label`/`description` are UI-only.
  */
 export type EditorVariable = {

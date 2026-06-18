@@ -62,8 +62,8 @@ export function Editor({
   const variablesEnabled = variables != null;
   const hasVariableChips = !!variables?.length;
 
-  // When variables are enabled, `{{TOKEN}}` strings round-trip through chip nodes:
-  // tokens are wrapped into nodes on the way in, and unwrapped back to `{{TOKEN}}` on the way out.
+  // When variables are enabled, `{TOKEN}` strings round-trip through chip nodes:
+  // tokens are wrapped into nodes on the way in, and unwrapped back to `{TOKEN}` on the way out.
   const inputContent = useMemo(
     () => (variablesEnabled ? deserializeVariables(initialContent) : initialContent),
     [variablesEnabled, initialContent]

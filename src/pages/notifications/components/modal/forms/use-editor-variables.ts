@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 
 /**
  * Adapts the per-config template variables into the shape the Editor expects.
- * `name` is the backend token (emitted as `{{name}}`); `description` is the
+ * `name` is the backend token (emitted as `{name}`); `description` is the
  * human label shown in the picker.
  */
 export function useEditorVariables(variables: MappedTemplateVariable[] = []): EditorVariable[] {

@@ -81,7 +81,7 @@ export const EditorRoot = styled('div')(({ theme }) => ({
        */
       [`& .${editorClasses.content.link}`]: { color: theme.vars.palette.primary.main },
       /**
-       * Variable (`{{TOKEN}}`) chip
+       * Variable (`{TOKEN}`) chip
        */
       [`& .${editorClasses.content.variable}`]: {
         ...theme.typography.caption,

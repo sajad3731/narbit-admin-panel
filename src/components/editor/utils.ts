@@ -5,7 +5,7 @@
  *
  * The editor serializes an empty document to `<p></p>` — a non-empty string —
  * so a plain `!value` check treats a visually-empty editor as filled. This
- * strips tags/entities and also treats an image or a `{{TOKEN}}` placeholder as
+ * strips tags/entities and also treats an image or a `{TOKEN}` placeholder as
  * content.
  */
 export function isEditorContentEmpty(html?: string | null): boolean {
