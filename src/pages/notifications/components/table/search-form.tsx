@@ -39,7 +39,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       }}
     >
       {/* -------- Type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 6 }}>
         <Field.Autocomplete
           name="type"
           label={t('notification-type')}
@@ -52,7 +52,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
       {/* -------- Should persist -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-        <Field.Select name="status" label={t('display')} clearable>
+        <Field.Select name="status" label={t('display')} clearable disabled>
           <MenuItem value="" sx={{ display: 'none' }} />
           {ACTIVATION_STATUS.map(({ label, value }, index) => (
             <MenuItem
@@ -67,7 +67,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
         </Field.Select>
       </Grid>
       {/* -------- Reset Button -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
         <Button
           fullWidth
           variant="contained"

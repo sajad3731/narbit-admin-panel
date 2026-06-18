@@ -28,6 +28,8 @@ type RHFSelectProps = TextFieldProps & {
   children: React.ReactNode;
   /** Show a hover/focus-revealed X button that clears this single field. */
   clearable?: boolean;
+  /** Hide the default MUI Select dropdown chevron icon. */
+  hideIcon?: boolean;
 };
 
 export function RHFSelect({
@@ -37,6 +39,7 @@ export function RHFSelect({
   slotProps = {},
   sx,
   clearable = false,
+  hideIcon = false,
   ...other
 }: RHFSelectProps) {
   const { control } = useFormContext();
@@ -45,7 +48,12 @@ export function RHFSelect({
 
   const baseSlotProps: TextFieldProps['slotProps'] = {
     select: {
-      sx: { textTransform: 'capitalize' },
+      sx: {
+        textTransform: 'capitalize',
+        // Reclaim the space MUI reserves for the chevron when it's hidden.
+        ...(hideIcon && { '& .MuiSelect-select': { pr: '14px !important' } }),
+      },
+      ...(hideIcon && { IconComponent: () => null }),
       MenuProps: {
         slotProps: {
           paper: {

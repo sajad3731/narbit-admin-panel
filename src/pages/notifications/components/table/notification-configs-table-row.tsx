@@ -43,13 +43,7 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       {/* نوع اعلان */}
       <TableCell align="left">
         <Typography variant="body2" noWrap>
-          {t(`notification-types.${row.type}`)}
-        </Typography>
-      </TableCell>
-      {/* توضیحات */}
-      <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {row.title || '-'}
+          {row.title}
         </Typography>
       </TableCell>
       {/* دسته‌بندی */}

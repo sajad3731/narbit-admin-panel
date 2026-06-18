@@ -63,13 +63,13 @@ const Notifications: FC = () => {
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchNotificationConfigs>[] = [
     { label: t('row') },
     { label: t('notification-type') },
-    { label: t('description') },
+    // { label: t('description') },
     { label: t('category') },
-    { label: t('display-in-panel') },
-    { label: t('email') },
-    { label: t('sms') },
-    { label: t('app-push') },
-    { label: t('web-push') },
+    { label: t('display'), align: 'center' },
+    { label: t('email'), align: 'center' },
+    { label: t('sms'), align: 'center' },
+    { label: t('app-push'), align: 'center' },
+    { label: t('web-push'), align: 'center' },
   ];
 
   return (
