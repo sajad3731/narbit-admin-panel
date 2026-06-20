@@ -165,16 +165,18 @@ const Banner: FC = () => {
       {/* ---------------------- HEADER ---------------------- */}
       <Paper sx={{ p: 3 }}>
         <Stack
-          direction="row"
+          direction={{ xs: 'column', sm: 'row' }}
           sx={{
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 2,
           }}
         >
           <Stack
             direction="row"
             sx={{
               gap: 1,
+              alignItems: 'center',
             }}
           >
             <Typography variant="h5">{componentTitle}</Typography>
@@ -249,7 +251,7 @@ const Banner: FC = () => {
               onDelete={() => deleteGroup(elementIds)}
               onEdit={() => openEditGroup(group)}
             >
-              <Grid container spacing={2}>
+              <Grid container spacing={2} sx={{ justifyContent: 'center' }}>
                 {normalized.map((element, idx) => {
                   const pos = BANNER_GROUP_POSITIONS[idx];
 

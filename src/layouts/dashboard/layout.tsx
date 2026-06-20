@@ -26,6 +26,8 @@ import { NavMobile } from './nav/mobile/index';
 
 // ----------------------------------------------------------------------
 
+const headerDesktopBreakpoint = 'md';
+
 type LayoutBaseProps = Pick<LayoutSectionProps, 'sx' | 'children' | 'cssVars'>;
 
 export type DashboardLayoutProps = LayoutBaseProps & {
@@ -92,17 +94,25 @@ export function DashboardLayout({
             sx={{
               mr: 1,
               ml: -1,
-              [theme.breakpoints.up(layoutQuery)]: { display: 'none' },
+              [theme.breakpoints.up(headerDesktopBreakpoint)]: { display: 'none' },
             }}
           />
-          <NavMobile data={navData} open={open} onClose={onClose} />
+          <NavMobile
+            data={navData}
+            open={open}
+            onClose={onClose}
+            sx={{
+              display: 'inline-flex',
+              [theme.breakpoints.up(headerDesktopBreakpoint)]: { display: 'none' },
+            }}
+          />
           {/** @slot Logo */}
-          <Logo sx={{ ml: { xs: '-30px', lg: 0 } }} />
+          <Logo sx={{ ml: { xs: '-30px', md: 0 } }} />
           <NavDesktop
             data={navData}
             sx={{
               display: 'none',
-              [theme.breakpoints.up(layoutQuery)]: { mr: 2.5, display: 'flex' },
+              [theme.breakpoints.up(headerDesktopBreakpoint)]: { mr: 2.5, display: 'flex' },
             }}
           />
         </>

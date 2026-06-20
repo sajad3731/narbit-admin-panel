@@ -37,6 +37,7 @@ export const ImageBox: FC<ImageBoxProps> = ({
         borderRadius: 2,
         p: 2,
         maxWidth: 471,
+        mx: 'auto',
       }}
     >
       <Stack
@@ -102,7 +103,7 @@ export const ImageBox: FC<ImageBoxProps> = ({
           noWrap
           sx={{
             textOverflow: 'ellipsis',
-            maxWidth: '100%',
+            maxWidth: { xs: 100, sm: 200, md: 300 },
           }}
         >
           {filePath ? filePath : 'Upload'}

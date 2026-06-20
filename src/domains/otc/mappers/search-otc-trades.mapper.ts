@@ -9,7 +9,7 @@ import type {
   TradeSideType,
 } from 'src/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal } from 'src/utils/number';
+import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
 
 //-------------------------------------------------------------------------
@@ -79,6 +79,7 @@ export interface MappedSearchOtcTrades {
   isQuoteUsdt: boolean;
   paymentCode?: string;
   receivedCode?: string;
+  total: string;
 }
 
 export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcTrades => {
@@ -158,5 +159,6 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     isQuoteUsdt,
     paymentCode,
     receivedCode,
+    total: rialToToman(trade.total_value),
   };
 };

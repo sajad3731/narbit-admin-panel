@@ -20,12 +20,12 @@ import {
 import { useRoles } from 'src/auth/context/use-roles';
 import { hasOtcRead } from 'src/auth/roles';
 
-import { TradeDetailsModal } from '../../user/components/trades/components/trade-modal';
 import { SettlementsControls } from './components/settlements-controls';
 import { Kpi } from './components/settlements-kpi';
 import { SettlementsSearchForm } from './components/table/search-form';
 import { SettlementsTableRow } from './components/table/table-row';
 import { useOtcSettlements } from './use-otc-settlements';
+import { TradeDetailsModal } from 'src/pages/user/components/trades/components/modal/more-details-modal';
 
 // ----------------------------------------------------------------------
 

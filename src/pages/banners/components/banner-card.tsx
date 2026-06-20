@@ -28,7 +28,10 @@ export const BannerCard: FC<BannerCardProps> = ({ label, isActive, onClick }) =>
       variant="h5"
       sx={{
         mb: 1.25,
+        maxWidth: '100%',
+        textOverflow: 'ellipsis',
       }}
+      noWrap
     >
       {label}
     </Typography>

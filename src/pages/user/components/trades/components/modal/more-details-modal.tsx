@@ -23,12 +23,12 @@ import { useOtcTradeDetail } from 'src/domains/otc/hooks/useOtcTradeDetail';
 import { hasOtcWrite } from 'src/auth/roles';
 import { useRoles } from 'src/auth/context/use-roles';
 
-import { ChildLeg } from './detail/child-leg';
-import { marketLabel } from './detail/detail-shared';
-import { SummarySection } from './detail/summary-section';
-import { AttemptsSection } from './detail/attempts-section';
-import { SettlementSection } from './detail/settlement-section';
-import { CompleteTradeForm } from './detail/complete-trade-form';
+import { ChildLeg } from '../detail/child-leg';
+import { marketLabel } from '../detail/detail-shared';
+import { SummarySection } from '../detail/summary-section';
+import { AttemptsSection } from '../detail/attempts-section';
+import { SettlementSection } from '../detail/settlement-section';
+import { CompleteTradeForm } from '../detail/complete-trade-form';
 
 // ----------------------------------------------------------------------
 

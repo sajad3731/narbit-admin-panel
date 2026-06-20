@@ -3,7 +3,6 @@ import type {
   MappedSearchOtcTrades,
   MappedSearchOtcTradesInput,
 } from 'src/domains/otc/mappers/search-otc-trades.mapper';
-import type { FormValues } from './components/schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useState } from 'react';
@@ -26,10 +25,11 @@ import {
 } from 'src/components/table';
 
 import { useTableSearchParams } from 'src/hooks/use-table-search-params';
-import { defaultValues, getFormSchema } from './components/schema';
-import { SearchForm } from './components/search-form';
-import { TradeDetailsModal } from './components/trade-modal';
-import { TradesTableRow } from './components/trades-table-row';
+import type { FormValues } from './components/table/schema';
+import { defaultValues, getFormSchema } from './components/table/schema';
+import { SearchForm } from './components/table/search-form';
+import { TradesTableRow } from './components/table/trades-table-row';
+import { TradeDetailsModal } from './components/modal/more-details-modal';
 
 interface TradesProps {
   id?: string;

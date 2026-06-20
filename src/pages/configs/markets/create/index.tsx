@@ -31,14 +31,12 @@ import {
   type DetailsConfigFormValues,
 } from '../schema';
 
-const marketConfigsPage = paths.configs.root;
-
 const CreateMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { push } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
-  const goMarketsPage = () => push(marketConfigsPage);
+  const goMarketsPage = () => push(paths.configs.markets.root);
   const queryClient = useQueryClient();
 
   // ===================== API CALLs ===================== //
@@ -92,7 +90,7 @@ const CreateMarket: FC = () => {
       // The API error toast is shown globally by the axios interceptor.
       console.error(error);
     } finally {
-      push(paths.configs.root);
+      goMarketsPage();
     }
   };
 
