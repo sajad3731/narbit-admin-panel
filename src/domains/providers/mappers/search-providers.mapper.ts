@@ -1,4 +1,4 @@
-import type { PriceProviderOutputDTOV1, ProviderType } from 'src/api/generated/api';
+import type { PriceProviderOutputDTOV1, ProviderType } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 

@@ -3,9 +3,9 @@ import type {
   BankAccountOutputDTOV1,
   SearchBankAccountsApiV1AdminBankAccountsGetParams,
   BankType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
 export interface MappedSearchBankAccountsInput {
   page?: number;

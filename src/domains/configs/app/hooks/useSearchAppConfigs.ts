@@ -1,4 +1,4 @@
-import { useSearchAppConfigsApiV1AdminAppConfigsGet } from 'src/api/generated/api';
+import { useSearchAppConfigsApiV1AdminAppConfigsGet } from '@/api/generated/api';
 
 import {
   mapSearchAppConfigs,

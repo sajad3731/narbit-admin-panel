@@ -2,9 +2,9 @@ import type {
   CreateOTCProviderInventoryConfigRestInputDTOV1,
   CurrencyType,
   UpdateOTCProviderInventoryConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { normalizeAndTrimDecimal, toRialByCurrency } from 'src/utils/number';
+import { normalizeAndTrimDecimal, toRialByCurrency } from '@/utils/number';
 
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 

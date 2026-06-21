@@ -17,16 +17,16 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/number';
-import { fullNameCreator } from 'src/utils/format-name';
+import { fThousandSeparator } from '@/utils/number';
+import { fullNameCreator } from '@/utils/format-name';
 
-import { useTranslate } from 'src/locales';
-import { useDeposit } from 'src/domains/deposits/hooks/useDeposit';
-import { useApproveDeposit } from 'src/domains/deposits/hooks/useApproveDeposit';
+import { useTranslate } from '@/locales';
+import { useDeposit } from '@/domains/deposits/hooks/useDeposit';
+import { useApproveDeposit } from '@/domains/deposits/hooks/useApproveDeposit';
 
-import { toast } from 'src/components/snackbar';
-import { VerticalItem } from 'src/components/vertical-item';
-import { LoadingSection } from 'src/components/loading-section';
+import { toast } from '@/components/snackbar';
+import { VerticalItem } from '@/components/vertical-item';
+import { LoadingSection } from '@/components/loading-section';
 
 interface ApproveModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;

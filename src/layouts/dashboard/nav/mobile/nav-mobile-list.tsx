@@ -6,11 +6,11 @@ import { varAlpha, isActiveLink, isExternalLink } from 'minimal-shared/utils';
 
 import Collapse from '@mui/material/Collapse';
 
-import { usePathname } from 'src/routes/hooks';
+import { usePathname } from '@/routes/hooks';
 
-import { CONFIG } from 'src/global-config';
+import { CONFIG } from '@/global-config';
 
-import { navSectionClasses, NavSectionVertical } from 'src/components/nav-section';
+import { navSectionClasses, NavSectionVertical } from '@/components/nav-section';
 
 import { NavLi } from '../components';
 import { NavItem } from './nav-mobile-item';

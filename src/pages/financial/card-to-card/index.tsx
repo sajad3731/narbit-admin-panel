@@ -1,5 +1,5 @@
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,21 +8,21 @@ import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { financialSearchConfig } from 'src/configs/search-configs';
-import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
-import { useTranslate } from 'src/locales';
+import { financialSearchConfig } from '@/configs/search-configs';
+import { useSearchDeposits } from '@/domains/deposits/hooks/useSearchDeposits';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { ApproveModal } from './modal/approve';
 import { RejectModal } from './modal/reject';
 import { defaultValues, getFormSchema } from './schema';

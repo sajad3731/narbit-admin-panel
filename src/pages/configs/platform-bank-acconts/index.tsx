@@ -1,25 +1,25 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchPlatformBankAccounts,
   MappedSearchPlatformBankAccountsInput,
-} from 'src/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
+} from '@/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
 
 import { type FC, useMemo, useState } from 'react';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useSearchPlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
+import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
 import { CreatePlatformBankAccountModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { PlatformBankAccountsTableRow } from './components/table/table-row';

@@ -1,25 +1,25 @@
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-user-events.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedSearchUserEvents } from '@/domains/user/mappers/search-user-events.mapper';
 
 import { type FC } from 'react';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useSearchUserEvents } from 'src/domains/user/hooks/useSearchUserEvents';
+import { useTranslate } from '@/locales';
+import { useSearchUserEvents } from '@/domains/user/hooks/useSearchUserEvents';
 
-import { Scrollbar } from 'src/components/scrollbar';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useAuthContext } from 'src/auth/context/use-auth-context';
+import { useAuthContext } from '@/auth/context/use-auth-context';
 
 import { EventsTableRow } from './events-table-row';
 

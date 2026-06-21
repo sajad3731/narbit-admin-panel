@@ -2,8 +2,8 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { AppConfigOutputDTOV1 } from 'src/api/generated/api';
-import { createAppConfigApiV1AdminAppConfigsPost } from 'src/api/generated/api';
+import type { AppConfigOutputDTOV1 } from '@/api/generated/api';
+import { createAppConfigApiV1AdminAppConfigsPost } from '@/api/generated/api';
 
 import {
   mapCreateAppConfigsInput,

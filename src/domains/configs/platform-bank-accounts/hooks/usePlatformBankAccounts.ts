@@ -1,4 +1,4 @@
-import { useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet } from 'src/api/generated/api';
+import { useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet } from '@/api/generated/api';
 
 import { mapSearchPlatformBankAccounts } from '../mappers/search-platform-bank-accounts.mapper';
 

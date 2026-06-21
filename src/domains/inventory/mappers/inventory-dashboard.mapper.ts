@@ -3,14 +3,14 @@ import type {
   CurrencyType,
   InventoryDashboardOutputDTOV1,
   InventoryDashboardRowOutputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from 'src/utils/number';
+import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from '@/utils/number';
 
 import {
   type InventoryEnforcementMode,
   type InventoryState,
-} from 'src/types/inventory-movement.types';
+} from '@/types/inventory-movement.types';
 
 export interface MappedInventoryDashboardRow {
   configId: string;

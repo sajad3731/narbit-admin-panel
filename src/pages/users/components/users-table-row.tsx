@@ -1,18 +1,18 @@
 import type { FC } from 'react';
-import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
+import type { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
 
 import { Copy } from 'lucide-react';
 
 import { Chip, TableCell, TableRow, Tooltip, Typography, useTheme } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { EmailVerification } from 'src/components/email-verification';
-import { toast } from 'src/components/snackbar';
-import { TChip } from 'src/components/translated-chip';
-import { UserActivationStatusChipMapper } from 'src/constants/chips';
+import { EmailVerification } from '@/components/email-verification';
+import { toast } from '@/components/snackbar';
+import { TChip } from '@/components/translated-chip';
+import { UserActivationStatusChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

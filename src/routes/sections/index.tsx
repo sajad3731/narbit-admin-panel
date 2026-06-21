@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router';
 
-import { NotFound } from 'src/pages/error/404';
+import { NotFound } from '@/pages/error/404';
 
 import { dashboardRoutes } from './dashboard';
 

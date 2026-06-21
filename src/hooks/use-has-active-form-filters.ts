@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
-import { hasActiveFormFilters } from 'src/utils/params';
+import { hasActiveFormFilters } from '@/utils/params';
 
 export function useHasActiveFormFilters<T extends Record<string, unknown>>(defaults: T) {
   const { control } = useFormContext<T>();

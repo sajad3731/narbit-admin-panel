@@ -1,5 +1,5 @@
 import type { LabelRoot } from './styles';
-import type { PaletteColorKey, CommonColorsKeys } from 'src/theme/core';
+import type { PaletteColorKey, CommonColorsKeys } from '@/theme/core';
 
 // ----------------------------------------------------------------------
 

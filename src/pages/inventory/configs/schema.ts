@@ -1,10 +1,10 @@
 import * as z from 'zod';
 
-import { getSchemaUtils } from 'src/components/hook-form';
-import { InventoryEnforcementMode } from 'src/types/inventory-movement.types';
+import { getSchemaUtils } from '@/components/hook-form';
+import { InventoryEnforcementMode } from '@/types/inventory-movement.types';
 
-import { CurrencyType } from 'src/api/generated/api';
-import { type TranslateFn } from 'src/types/schema.types';
+import { CurrencyType } from '@/api/generated/api';
+import { type TranslateFn } from '@/types/schema.types';
 
 export const getConfigCreateSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

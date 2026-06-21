@@ -1,8 +1,8 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { optionalField, getSchemaUtils } from 'src/components/hook-form';
+import { optionalField, getSchemaUtils } from '@/components/hook-form';
 
 export const getValidationSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

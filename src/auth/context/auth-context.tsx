@@ -1,4 +1,4 @@
-import type { KeycloakUserType } from 'src/types/keycloak.types';
+import type { KeycloakUserType } from '@/types/keycloak.types';
 
 import { createContext } from 'react';
 

@@ -1,12 +1,12 @@
 import type { FC } from 'react';
-import type { MappedSearchNotificationConfigs } from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type { MappedSearchNotificationConfigs } from '@/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { BooleanChipMapper } from 'src/constants/chips';
-import { useTranslate } from 'src/locales';
+import { BooleanChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
-import { TChip } from 'src/components/translated-chip';
+import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-import { useSearchMarketProvisionsApiV1AdminPriceProvisionsGet } from 'src/api/generated/api';
+import { useSearchMarketProvisionsApiV1AdminPriceProvisionsGet } from '@/api/generated/api';
 
 import {
   mapSearchProvisions,

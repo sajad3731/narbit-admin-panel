@@ -5,9 +5,9 @@ import type {
   FeatureDisplayType,
   SearchFeaturesApiV1AdminFeaturesGetParams,
   SearchFeaturesSortColumnsType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

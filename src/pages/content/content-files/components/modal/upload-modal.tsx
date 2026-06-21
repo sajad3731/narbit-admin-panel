@@ -16,10 +16,10 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useUploadContentFile } from 'src/domains/content/content-files/hooks/useUploadContentFile';
-import { useTranslate } from 'src/locales';
+import { useUploadContentFile } from '@/domains/content/content-files/hooks/useUploadContentFile';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
 import { getUploadSchema, uploadDefaultValues, type UploadFormValues } from '../../schema';
 

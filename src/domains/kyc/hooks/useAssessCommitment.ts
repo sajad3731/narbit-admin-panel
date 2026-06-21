@@ -2,9 +2,9 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch } from 'src/api/generated/api';
+import { assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch } from '@/api/generated/api';
 
-import { userKeys } from 'src/domains/user/user.keys';
+import { userKeys } from '@/domains/user/user.keys';
 
 import {
   mapAssessCommitmentInput,

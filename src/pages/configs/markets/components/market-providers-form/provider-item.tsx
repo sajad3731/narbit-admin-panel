@@ -8,13 +8,13 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { IconButton, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
-import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
-import { toast } from 'src/components/snackbar';
-import { TChip } from 'src/components/translated-chip';
-import { BooleanChipMapper } from 'src/constants/chips';
+import { Field } from '@/components/hook-form';
+import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
+import { toast } from '@/components/snackbar';
+import { TChip } from '@/components/translated-chip';
+import { BooleanChipMapper } from '@/constants/chips';
 
 type ProviderItemProps = {
   mode?: 'EDIT' | null;

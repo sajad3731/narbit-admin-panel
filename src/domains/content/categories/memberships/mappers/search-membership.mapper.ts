@@ -2,7 +2,7 @@ import type {
   CoinCategoryMembershipOutputDTOV1,
   CreateCoinCategoryMembershipRestInputDTOV1,
   ReorderCoinCategoryMembershipsRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 

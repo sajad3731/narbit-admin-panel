@@ -1,6 +1,6 @@
 import type { StackProps } from '@mui/material/Stack';
 import type { TypographyProps } from '@mui/material/Typography';
-import type { MappedSearchUsers } from 'src/domains/user/mappers/search-users.mapper';
+import type { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
 
 export interface EmailVerificationProps extends Pick<
   MappedSearchUsers,

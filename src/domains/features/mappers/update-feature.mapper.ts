@@ -2,7 +2,7 @@ import type {
   FeatureBadgeVariantType,
   FeatureDisplayType,
   UpdateFeatureRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 export interface MappedUpdateFeatureInput {
   id: string;

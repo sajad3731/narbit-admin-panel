@@ -1,4 +1,4 @@
-import type { UpdatePlatformBankAccountConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdatePlatformBankAccountConfigRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

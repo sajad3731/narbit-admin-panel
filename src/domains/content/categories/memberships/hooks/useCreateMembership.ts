@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type CoinCategoryMembershipOutputDTOV1,
   createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapCreateMembershipInput,

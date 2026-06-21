@@ -1,5 +1,5 @@
-import type { CurrencyType } from 'src/api/generated/api';
-import { formatByCurrenciesObject } from 'src/utils/number';
+import type { CurrencyType } from '@/api/generated/api';
+import { formatByCurrenciesObject } from '@/utils/number';
 
 type rowType = {
   balance: string;

@@ -1,4 +1,4 @@
-import type { TogglePlatformBankAccountConfigStatusRestInputDTOV1 } from 'src/api/generated/api';
+import type { TogglePlatformBankAccountConfigStatusRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

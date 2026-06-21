@@ -5,13 +5,13 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
-import { CurrencyType } from 'src/api/generated/api';
-import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
-import { useTranslate } from 'src/locales';
+import { CurrencyType } from '@/api/generated/api';
+import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
-import { CONTENT_PUBLISHED_STATUS } from 'src/constants/selects';
+import { CONTENT_PUBLISHED_STATUS } from '@/constants/selects';
 
 import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
 

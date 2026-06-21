@@ -6,12 +6,12 @@ import { useForm, useFieldArray } from 'react-hook-form';
 
 import { Box, Grid, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useSearchKycLimitationConfigs } from 'src/domains/configs/kyc/hooks/useSearchKycLimitationConfigs';
-import { useUpdateKycLimitationConfigs } from 'src/domains/configs/kyc/hooks/useUpdateKycLimitationConfigs';
+import { useTranslate } from '@/locales';
+import { useSearchKycLimitationConfigs } from '@/domains/configs/kyc/hooks/useSearchKycLimitationConfigs';
+import { useUpdateKycLimitationConfigs } from '@/domains/configs/kyc/hooks/useUpdateKycLimitationConfigs';
 
-import { Form, Field } from 'src/components/hook-form';
-import { LoadingSection } from 'src/components/loading-section';
+import { Form, Field } from '@/components/hook-form';
+import { LoadingSection } from '@/components/loading-section';
 
 import { defaultValues, getFormSchema } from './schema';
 import { KycLimitationConfigsTopBox } from './components/top-box';

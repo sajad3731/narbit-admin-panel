@@ -1,6 +1,6 @@
-import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { EmailConfigOutputDTOV1 } from '@/api/generated/api';
 
-import { convertStatusToBoolean } from 'src/utils/table';
+import { convertStatusToBoolean } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

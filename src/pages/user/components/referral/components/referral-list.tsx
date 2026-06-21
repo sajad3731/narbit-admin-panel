@@ -4,9 +4,9 @@ import { Users } from 'lucide-react';
 
 import { Chip, CircularProgress, Divider, Paper, Stack, useTheme } from '@mui/material';
 
-import { VerticalItem } from 'src/components/vertical-item';
-import { useSearchUserReferralConfigs } from 'src/domains/referral/hooks/useSearchUserReferralConfigs';
-import { useTranslate } from 'src/locales';
+import { VerticalItem } from '@/components/vertical-item';
+import { useSearchUserReferralConfigs } from '@/domains/referral/hooks/useSearchUserReferralConfigs';
+import { useTranslate } from '@/locales';
 
 interface ReferralItemProps {
   userId?: string;

@@ -4,7 +4,7 @@ import NProgress from 'nprogress';
 import { useRef, useEffect } from 'react';
 import { isEqualPath } from 'minimal-shared/utils';
 
-import { usePathname } from 'src/routes/hooks';
+import { usePathname } from '@/routes/hooks';
 
 // ----------------------------------------------------------------------
 

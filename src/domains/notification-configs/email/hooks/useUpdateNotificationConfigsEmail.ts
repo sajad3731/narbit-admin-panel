@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { EmailConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { EmailConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut } from 'src/api/generated/api';
+import { updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {

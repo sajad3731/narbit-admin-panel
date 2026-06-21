@@ -2,7 +2,7 @@ import { mergeClasses } from 'minimal-shared/utils';
 
 import { styled } from '@mui/material/styles';
 
-import { navSectionClasses } from 'src/components/nav-section';
+import { navSectionClasses } from '@/components/nav-section';
 
 // ----------------------------------------------------------------------
 

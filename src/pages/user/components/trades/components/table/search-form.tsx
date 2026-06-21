@@ -2,12 +2,12 @@ import type { FC } from 'react';
 
 import { Button, Grid } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 import { useFormContext } from 'react-hook-form';
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
-import { Field } from 'src/components/hook-form';
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
+import { Field } from '@/components/hook-form';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { defaultValues, type FormValues } from './schema';
 
 // ----------------------------------------------------------------------

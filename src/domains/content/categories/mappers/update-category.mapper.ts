@@ -1,4 +1,4 @@
-import type { UpdateCoinCategoryRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdateCoinCategoryRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

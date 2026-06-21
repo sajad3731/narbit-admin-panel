@@ -1,31 +1,31 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 
 import { useState } from 'react';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useRoles } from 'src/auth/context/use-roles';
-import { hasOtcRead } from 'src/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
+import { hasOtcRead } from '@/auth/roles';
 
 import { SettlementsControls } from './components/settlements-controls';
 import { Kpi } from './components/settlements-kpi';
 import { SettlementsSearchForm } from './components/table/search-form';
 import { SettlementsTableRow } from './components/table/table-row';
 import { useOtcSettlements } from './use-otc-settlements';
-import { TradeDetailsModal } from 'src/pages/user/components/trades/components/modal/more-details-modal';
+import { TradeDetailsModal } from '@/pages/user/components/trades/components/modal/more-details-modal';
 
 // ----------------------------------------------------------------------
 

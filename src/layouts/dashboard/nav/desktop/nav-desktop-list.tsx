@@ -4,7 +4,7 @@ import { useBoolean } from 'minimal-shared/hooks';
 import { useRef, useEffect, useCallback } from 'react';
 import { isEqualPath, isActiveLink, isExternalLink } from 'minimal-shared/utils';
 
-import { usePathname } from 'src/routes/hooks';
+import { usePathname } from '@/routes/hooks';
 
 import { NavItem } from './nav-desktop-item';
 import { Nav, NavLi, NavUl, NavDropdown } from '../components';

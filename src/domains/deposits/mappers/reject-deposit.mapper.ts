@@ -1,4 +1,4 @@
-import type { RejectFiatDepositRestInputDTOV1 } from 'src/api/generated/api';
+import type { RejectFiatDepositRestInputDTOV1 } from '@/api/generated/api';
 
 export interface MappedRejectDepositInput {
   id: string;

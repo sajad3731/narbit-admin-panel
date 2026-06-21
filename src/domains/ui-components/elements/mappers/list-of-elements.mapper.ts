@@ -1,4 +1,4 @@
-import type { ColorType, DeviceType, UIElementOutputDTOV1 } from 'src/api/generated/api';
+import type { ColorType, DeviceType, UIElementOutputDTOV1 } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 

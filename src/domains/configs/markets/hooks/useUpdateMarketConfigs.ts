@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { OTCMarketConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { OTCMarketConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch } from 'src/api/generated/api';
+import { updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch } from '@/api/generated/api';
 
 import {
   mapUpdateMarketConfigsInput,

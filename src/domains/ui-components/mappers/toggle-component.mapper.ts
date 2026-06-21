@@ -1,4 +1,4 @@
-import type { ToggleUIComponentConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { ToggleUIComponentConfigRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

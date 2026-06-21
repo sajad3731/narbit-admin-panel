@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { UIComponentConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { UIComponentConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut } from 'src/api/generated/api';
+import { updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut } from '@/api/generated/api';
 
 import {
   mapUpdateComponentInput,

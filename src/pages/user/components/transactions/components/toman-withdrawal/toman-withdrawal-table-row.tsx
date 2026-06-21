@@ -1,16 +1,16 @@
 import type { FC } from 'react';
-import type { MappedSearchWithdrawals } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { FiatWithdrawStatusChipMapper } from 'src/constants/chips';
+import { FiatWithdrawStatusChipMapper } from '@/constants/chips';
 
-import { TChip } from 'src/components/translated-chip';
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowCurrency } from 'src/components/show-currency';
-import { ShowWithLogo } from 'src/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowCurrency } from '@/components/show-currency';
+import { ShowWithLogo } from '@/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 import type { InputNumberValue } from './types';
 
-import { formatNumberLocale } from 'src/locales';
+import { formatNumberLocale } from '@/locales';
 
 import { setDecimalPrecision, toRawDecimalString, trimTrailingZerosDecimal } from './raw-decimal';
 

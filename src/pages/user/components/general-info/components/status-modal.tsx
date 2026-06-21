@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
+import type { MappedUserStatusInput } from '@/domains/user/mappers/update-status.mapper';
+import type { MappedUser } from '@/domains/user/mappers/user.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useEffect } from 'react';
@@ -17,16 +17,16 @@ import {
   Stack,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useUpdateStatus } from 'src/domains/user/hooks/useUpdateStatus';
-import { useTranslate } from 'src/locales';
+import { useUpdateStatus } from '@/domains/user/hooks/useUpdateStatus';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { TChip } from 'src/components/translated-chip';
-import { UserActivationStatusChipMapper } from 'src/constants/chips';
-import { ACCOUNT_STATUS } from 'src/constants/selects';
+import { TChip } from '@/components/translated-chip';
+import { UserActivationStatusChipMapper } from '@/constants/chips';
+import { ACCOUNT_STATUS } from '@/constants/selects';
 import { getStatusFormSchema, statusDefaultValues } from './schema';
 
 interface StatusModalProps extends DialogProps {

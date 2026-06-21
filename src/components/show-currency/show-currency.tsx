@@ -3,9 +3,9 @@ import type { ShowCurrencyProps } from './types';
 
 import { Stack, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/number';
+import { fThousandSeparator } from '@/utils/number';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 export const ShowCurrency: FC<ShowCurrencyProps> = ({
   value,

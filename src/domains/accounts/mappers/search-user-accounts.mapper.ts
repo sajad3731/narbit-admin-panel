@@ -3,10 +3,10 @@ import type {
   AccountType,
   CurrencyType,
   SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { formatWithPrecision, rialToToman } from 'src/utils/number';
-import { tablePageCorrection } from 'src/utils/table';
+import { formatWithPrecision, rialToToman } from '@/utils/number';
+import { tablePageCorrection } from '@/utils/table';
 
 export interface MappedUserAccountsInput {
   page?: number;

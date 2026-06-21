@@ -1,4 +1,4 @@
-import { useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet } from 'src/api/generated/api';
+import { useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet } from '@/api/generated/api';
 
 import { mapSearchMarketConfigs } from '../mappers/search-market-configs.mapper';
 

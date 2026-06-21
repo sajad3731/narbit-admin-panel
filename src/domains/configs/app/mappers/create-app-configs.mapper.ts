@@ -1,4 +1,4 @@
-import type { CreateAppConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { CreateAppConfigRestInputDTOV1 } from '@/api/generated/api';
 
 // ------------------------------------------------------
 

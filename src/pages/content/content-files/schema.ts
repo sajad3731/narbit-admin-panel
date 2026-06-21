@@ -1,11 +1,11 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
 import {
   CONTENT_FILE_MAX_SIZE_BYTES,
   CONTENT_FILE_ALLOWED_MIME_TYPES,
-} from 'src/domains/content/content-files/constants';
+} from '@/domains/content/content-files/constants';
 
 // ============================= LIST FILTER ============================= //
 

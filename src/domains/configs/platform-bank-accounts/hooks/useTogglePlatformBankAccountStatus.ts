@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch } from 'src/api/generated/api';
+import { togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch } from '@/api/generated/api';
 
 import {
   mapTogglePlatformBankAccountsStatusInput,

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
+import type { MappedInventoryConfig } from '@/domains/inventory/mappers/search-inventory-configs.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
@@ -22,19 +22,19 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
-import { useUpdateInventoryConfig } from 'src/domains/inventory/hooks/useUpdateInventoryConfig';
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
+import { useSearchInventoryConfigs } from '@/domains/inventory/hooks/useSearchInventoryConfigs';
+import { useUpdateInventoryConfig } from '@/domains/inventory/hooks/useUpdateInventoryConfig';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { useRoles } from 'src/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
-import { ENFORCEMENT_MODE } from 'src/constants/selects';
+import { useRoles } from '@/auth/context/use-roles';
+import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
+import { ENFORCEMENT_MODE } from '@/constants/selects';
 
 import {
   configUpdateDefaults,

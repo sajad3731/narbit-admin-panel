@@ -1,13 +1,13 @@
 import type { FC } from 'react';
-import type { MappedSiteContent } from 'src/domains/content/site-content/mappers/search-site-contents.mapper';
+import type { MappedSiteContent } from '@/domains/content/site-content/mappers/search-site-contents.mapper';
 
 import { Trash2, Pencil, RotateCcw } from 'lucide-react';
 
 import { Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { TChip } from 'src/components/translated-chip';
-import { ContentFlagChip } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import { TChip } from '@/components/translated-chip';
+import { ContentFlagChip } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

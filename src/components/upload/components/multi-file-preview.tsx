@@ -7,7 +7,7 @@ import { styled } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import ListItemText from '@mui/material/ListItemText';
 
-import { fData } from 'src/utils/number';
+import { fData } from '@/utils/number';
 
 import { Iconify } from '../../iconify';
 import { uploadClasses } from '../classes';

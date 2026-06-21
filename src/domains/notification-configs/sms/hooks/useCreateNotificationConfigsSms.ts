@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import {
   type SMSConfigOutputDTOV1,
   createSmsConfigApiV1AdminNotificationConfigsSmsPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import { mapCreateNotificationConfigsSmsInput } from '../mappers/create-notification-configs-sms.mapper';
 

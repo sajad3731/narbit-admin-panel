@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { CoinArticleOutputDTOV1 } from 'src/api/generated/api';
+import type { CoinArticleOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost } from 'src/api/generated/api';
+import { restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost } from '@/api/generated/api';
 
 type RestoreVars = { id: string };
 

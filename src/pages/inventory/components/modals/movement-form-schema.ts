@@ -1,8 +1,8 @@
 import * as z from 'zod';
 
-import { CurrencyType } from 'src/api/generated/api';
-import { getSchemaUtils } from 'src/components/hook-form';
-import { type TranslateFn } from 'src/types/schema.types';
+import { CurrencyType } from '@/api/generated/api';
+import { getSchemaUtils } from '@/components/hook-form';
+import { type TranslateFn } from '@/types/schema.types';
 
 export type MovementVariant = 'topup' | 'withdrawal' | 'correction' | 'initial-seed';
 

@@ -17,13 +17,13 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useRecordInitialSeed } from 'src/domains/inventory/hooks/useRecordInitialSeed';
-import { useSearchInventoryMovements } from 'src/domains/inventory/hooks/useSearchInventoryMovements';
-import { useTranslate } from 'src/locales';
+import { useRecordInitialSeed } from '@/domains/inventory/hooks/useRecordInitialSeed';
+import { useSearchInventoryMovements } from '@/domains/inventory/hooks/useSearchInventoryMovements';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form';
+import { Form } from '@/components/hook-form';
 
-import type { CurrencyType } from 'src/api/generated/api';
+import type { CurrencyType } from '@/api/generated/api';
 import { BaseMovementForm } from './base-movement-form';
 import {
   getMovementFormSchema,

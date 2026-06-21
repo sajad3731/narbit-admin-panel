@@ -1,4 +1,4 @@
-import { useSearchSiteContentsApiV1AdminContentSiteGet } from 'src/api/generated/api';
+import { useSearchSiteContentsApiV1AdminContentSiteGet } from '@/api/generated/api';
 
 import {
   mapSearchSiteContentsInput,

@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchOtcTrades,
   MappedSearchOtcTradesInput,
-} from 'src/domains/otc/mappers/search-otc-trades.mapper';
+} from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
@@ -10,24 +10,24 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useUserOtcTrades } from 'src/domains/otc/hooks/useUserOtcTrades';
+import { useTranslate } from '@/locales';
+import { useUserOtcTrades } from '@/domains/otc/hooks/useUserOtcTrades';
 
-import { Form } from 'src/components/hook-form';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { SearchForm } from './search-form';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 export const CryptocurrencyWithdrawal: FC = () => {
   const { t } = useTranslate('common');

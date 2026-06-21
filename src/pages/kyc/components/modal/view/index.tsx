@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
 
 import { X } from 'lucide-react';
 
@@ -16,9 +16,9 @@ import {
   DialogContent,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 interface KycViewModalProps extends DialogProps {
   data: MappedSearchKyc & {

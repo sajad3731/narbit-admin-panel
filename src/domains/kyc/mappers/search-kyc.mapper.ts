@@ -7,11 +7,11 @@ import type {
   AdminFileReferenceOutputDTOV1,
   SearchKYCRequestsSortColumnsType,
   SearchKycRequestsApiV1AdminKycRequestsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/format-name';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
+import { fullNameCreator } from '@/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
 
 const searchMapper: Partial<Record<keyof MappedSearchKyc, SearchKYCRequestsSortColumnsType>> = {
   createdAt: 'created_at',

@@ -1,6 +1,6 @@
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
-import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
@@ -8,25 +8,25 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
+import { useTranslate } from '@/locales';
+import { useSearchWithdrawals } from '@/domains/withdrawal/hooks/useSearchWithdrawals';
 
-import { Form } from 'src/components/hook-form';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { SearchForm } from './search-form';
 import { TomanWithdrawalTableRow } from './toman-withdrawal-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './schema';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 export const TomanWithdrawal: FC = () => {
   const { t } = useTranslate('common');

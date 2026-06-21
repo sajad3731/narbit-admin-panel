@@ -1,4 +1,4 @@
-import { useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet } from 'src/api/generated/api';
+import { useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet } from '@/api/generated/api';
 
 import { mapSearchFiatConfigs } from '../mappers/search-fiat-configs.mapper';
 

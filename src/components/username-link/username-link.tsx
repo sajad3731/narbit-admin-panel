@@ -3,9 +3,9 @@ import type { UsernameLinkProps } from './types';
 
 import { Tooltip, Typography } from '@mui/material';
 
-import { RouterLink } from 'src/routes/components';
-import { paths } from 'src/routes/paths';
-import { fullNameCreator } from 'src/utils/format-name';
+import { RouterLink } from '@/routes/components';
+import { paths } from '@/routes/paths';
+import { fullNameCreator } from '@/utils/format-name';
 
 export const UsernameLink: FC<UsernameLinkProps> = ({
   id,

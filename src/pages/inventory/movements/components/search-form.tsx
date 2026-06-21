@@ -4,12 +4,12 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, Button, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { type MovementsFiltersValues, buildDefaultMovementsFilters } from '../schema';
-import { INVENTORY_MOVEMENT } from 'src/constants/selects';
+import { INVENTORY_MOVEMENT } from '@/constants/selects';
 
 interface MovementsSearchFormProps {
   providerOptions: string[];

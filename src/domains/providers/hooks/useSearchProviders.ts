@@ -1,4 +1,4 @@
-import { useSearchPriceProvidersApiV1AdminPriceProvidersGet } from 'src/api/generated/api';
+import { useSearchPriceProvidersApiV1AdminPriceProvidersGet } from '@/api/generated/api';
 
 import { mapSearchProviders } from '../mappers/search-providers.mapper';
 

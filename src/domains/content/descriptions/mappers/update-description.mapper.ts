@@ -1,4 +1,4 @@
-import type { UpdateCoinDescriptionRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdateCoinDescriptionRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

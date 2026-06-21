@@ -2,9 +2,9 @@ import type {
   InventoryPnlRowOutputDTOV1,
   InventoryPnlReportOutputDTOV1,
   GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { rialToToman } from 'src/utils/number';
+import { rialToToman } from '@/utils/number';
 
 export interface MappedInventoryPnlInput {
   from: string;

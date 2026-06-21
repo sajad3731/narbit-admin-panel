@@ -5,8 +5,8 @@ import dayjs from 'dayjs';
 import { useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from 'src/components/snackbar';
-import { useSettingsContext } from 'src/components/settings';
+import { toast } from '@/components/snackbar';
+import { useSettingsContext } from '@/components/settings';
 
 import { fallbackLng, getCurrentLang } from './locales-config';
 

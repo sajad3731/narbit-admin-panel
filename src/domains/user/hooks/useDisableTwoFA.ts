@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost } from 'src/api/generated/api';
+import { disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import {

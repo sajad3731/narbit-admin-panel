@@ -1,6 +1,6 @@
 import { uuidv4 } from 'minimal-shared/utils';
 
-import { CONFIG } from 'src/global-config';
+import { CONFIG } from '@/global-config';
 
 // ----------------------------------------------------------------------
 

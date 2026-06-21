@@ -4,7 +4,7 @@ import { memo } from 'react';
 
 import SvgIcon from '@mui/material/SvgIcon';
 
-import { CONFIG } from 'src/global-config';
+import { CONFIG } from '@/global-config';
 
 import { BackgroundShape } from './background-shape';
 

@@ -1,4 +1,4 @@
-import type { CurrencyMeta } from 'src/api/generated/api';
+import type { CurrencyMeta } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------
 

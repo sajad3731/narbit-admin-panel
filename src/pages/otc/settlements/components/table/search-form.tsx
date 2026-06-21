@@ -4,11 +4,11 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { TRADE_SIDE, TRADE_STATUS, TRADE_STRATEGY } from 'src/constants/selects';
-import { useTranslate } from 'src/locales';
+import { TRADE_SIDE, TRADE_STATUS, TRADE_STRATEGY } from '@/constants/selects';
+import { useTranslate } from '@/locales';
 
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
-import { Field } from 'src/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
+import { Field } from '@/components/hook-form';
 import { defaultValues, type FormValues } from '../../schema';
 
 export const SettlementsSearchForm: FC = () => {

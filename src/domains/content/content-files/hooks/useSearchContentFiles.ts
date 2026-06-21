@@ -1,4 +1,4 @@
-import { useSearchContentFilesApiV1AdminContentFilesGet } from 'src/api/generated/api';
+import { useSearchContentFilesApiV1AdminContentFilesGet } from '@/api/generated/api';
 
 import {
   mapContentFile,

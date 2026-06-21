@@ -1,4 +1,4 @@
-import { useGetFeatureApiV1AdminFeaturesFeatureUuidGet } from 'src/api/generated/api';
+import { useGetFeatureApiV1AdminFeaturesFeatureUuidGet } from '@/api/generated/api';
 
 import { mapFeature } from '../mappers/feature.mapper';
 

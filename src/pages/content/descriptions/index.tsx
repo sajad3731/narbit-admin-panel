@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedCoinDescription } from 'src/domains/content/descriptions/mappers/search-descriptions.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedCoinDescription } from '@/domains/content/descriptions/mappers/search-descriptions.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -10,26 +10,26 @@ import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useDeleteDescription } from 'src/domains/content/descriptions/hooks/useDeleteDescription';
-import { useDescription } from 'src/domains/content/descriptions/hooks/useDescription';
-import { useRestoreDescription } from 'src/domains/content/descriptions/hooks/useRestoreDescription';
-import { useSearchDescriptions } from 'src/domains/content/descriptions/hooks/useSearchDescriptions';
-import { useTranslate } from 'src/locales';
+import { useDeleteDescription } from '@/domains/content/descriptions/hooks/useDeleteDescription';
+import { useDescription } from '@/domains/content/descriptions/hooks/useDescription';
+import { useRestoreDescription } from '@/domains/content/descriptions/hooks/useRestoreDescription';
+import { useSearchDescriptions } from '@/domains/content/descriptions/hooks/useSearchDescriptions';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { SearchForm } from './components/table/search-form';

@@ -1,7 +1,7 @@
 import type { BoxProps } from '@mui/material/Box';
 import type { Theme, SxProps } from '@mui/material/styles';
 import type { MotionValue, MotionProps } from 'framer-motion';
-import type { PaletteColorKey } from 'src/theme/core';
+import type { PaletteColorKey } from '@/theme/core';
 
 import { Fragment } from 'react';
 import { mergeClasses } from 'minimal-shared/utils';
@@ -11,7 +11,7 @@ import Box from '@mui/material/Box';
 import Portal from '@mui/material/Portal';
 import { styled, useTheme } from '@mui/material/styles';
 
-import { createClasses } from 'src/theme/create-classes';
+import { createClasses } from '@/theme/create-classes';
 
 // ----------------------------------------------------------------------
 

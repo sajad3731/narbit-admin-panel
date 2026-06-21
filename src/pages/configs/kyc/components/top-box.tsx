@@ -4,7 +4,7 @@ import { Info, SquarePen } from 'lucide-react';
 
 import { Paper, Stack, Button, IconButton, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;

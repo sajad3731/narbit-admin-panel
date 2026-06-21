@@ -1,12 +1,12 @@
-import type { MappedSearchBankAccountsInput } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
-import type { MappedSearchMarketConfigsInput } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
-import type { MappedSearchDepositsInput } from 'src/domains/deposits/mappers/search-deposits.mapper';
-import type { MappedSearchFeaturesInput } from 'src/domains/features/mappers/search-features.mapper';
-import type { MappedSearchKycInput } from 'src/domains/kyc/mappers/search-kyc.mapper';
-import type { MappedSearchOtcTradesInput } from 'src/domains/otc/mappers/search-otc-trades.mapper';
-import type { MappedSearchUsersInput } from 'src/domains/user/mappers/search-users.mapper';
-import type { MappedSearchWithdrawalsInput } from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
-import type { SearchConfig } from 'src/utils/search';
+import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappers/search-bank-account.mapper';
+import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
+import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
+import type { MappedSearchKycInput } from '@/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
+import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { SearchConfig } from '@/utils/search';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Regex helpers

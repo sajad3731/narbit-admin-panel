@@ -1,6 +1,6 @@
-import type { CurrencyType, RecordInventoryMovementRestInputDTOV1 } from 'src/api/generated/api';
+import type { CurrencyType, RecordInventoryMovementRestInputDTOV1 } from '@/api/generated/api';
 
-import { tomanToRial, toRialByCurrency } from 'src/utils/number';
+import { tomanToRial, toRialByCurrency } from '@/utils/number';
 
 export interface MappedRecordInventoryMovementInput {
   providerName: string;

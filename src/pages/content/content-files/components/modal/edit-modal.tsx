@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedContentFile } from 'src/domains/content/content-files/mappers/search-content-files.mapper';
+import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
 
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -18,10 +18,10 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useUpdateContentFile } from 'src/domains/content/content-files/hooks/useUpdateContentFile';
+import { useTranslate } from '@/locales';
+import { useUpdateContentFile } from '@/domains/content/content-files/hooks/useUpdateContentFile';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 import { getEditSchema, editDefaultValues, type EditFormValues } from '../../schema';
 

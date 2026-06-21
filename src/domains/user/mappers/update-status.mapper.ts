@@ -1,7 +1,7 @@
 import type {
   UserActivationStatusType,
   BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 export interface MappedUserStatusInput {
   id: string;

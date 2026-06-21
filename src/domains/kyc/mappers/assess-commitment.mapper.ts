@@ -1,4 +1,4 @@
-import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from 'src/api/generated/api';
+import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from '@/api/generated/api';
 
 export interface MappedAssessCommitmentInput {
   id: string;

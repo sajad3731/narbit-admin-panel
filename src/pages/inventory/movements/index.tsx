@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedInventoryMovement } from '@/domains/inventory/mappers/search-inventory-movements.mapper';
 
 import dayjs from 'dayjs';
 import { Download } from 'lucide-react';
@@ -12,26 +12,26 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Paper, TableBody, Typography, Button } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import _axios from 'src/api/client/axios';
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
-import { useSearchInventoryMovements } from 'src/domains/inventory/hooks/useSearchInventoryMovements';
+import _axios from '@/api/client/axios';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
+import { useSearchInventoryConfigs } from '@/domains/inventory/hooks/useSearchInventoryConfigs';
+import { useSearchInventoryMovements } from '@/domains/inventory/hooks/useSearchInventoryMovements';
 
-import { Scrollbar } from 'src/components/scrollbar';
-import { Form } from 'src/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { hasOtcRead } from 'src/auth/roles';
-import { useRoles } from 'src/auth/context/use-roles';
+import { hasOtcRead } from '@/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
 
 import { MovementsTableRow } from './components/table-row';
 import { MovementDetailsModal } from './components/movement-details-modal';

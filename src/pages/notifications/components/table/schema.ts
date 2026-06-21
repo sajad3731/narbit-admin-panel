@@ -1,13 +1,13 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
 import {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   NotificationType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { getSchemaUtils, optionalField } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

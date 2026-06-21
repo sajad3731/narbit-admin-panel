@@ -1,13 +1,13 @@
 import type { FC } from 'react';
-import type { MappedSearchFeatures } from 'src/domains/features/mappers/search-features.mapper';
+import type { MappedSearchFeatures } from '@/domains/features/mappers/search-features.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { useAuthContext } from 'src/auth/context/use-auth-context';
-import { TChip } from 'src/components/translated-chip';
-import { FeatureStatusChipMapper } from 'src/constants/chips';
+import { useAuthContext } from '@/auth/context/use-auth-context';
+import { TChip } from '@/components/translated-chip';
+import { FeatureStatusChipMapper } from '@/constants/chips';
 
 // ---------------------------------------------------------------------- //
 

@@ -15,13 +15,13 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { LoadingSection } from 'src/components/loading-section';
-import { useAppConfigs } from 'src/domains/configs/app/hooks/useAppConfigs';
-import { useCreateAppConfigs } from 'src/domains/configs/app/hooks/useCreateAppConfigs';
+import { LoadingSection } from '@/components/loading-section';
+import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
+import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreateAppConfigModalProps extends DialogProps {

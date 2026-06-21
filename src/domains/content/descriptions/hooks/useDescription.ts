@@ -1,4 +1,4 @@
-import { useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet } from 'src/api/generated/api';
+import { useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet } from '@/api/generated/api';
 
 import { mapCoinDescription } from '../mappers/search-descriptions.mapper';
 

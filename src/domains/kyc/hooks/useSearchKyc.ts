@@ -1,6 +1,6 @@
 import type { MappedSearchKycInput } from '../mappers/search-kyc.mapper';
 
-import { useSearchKycRequestsApiV1AdminKycRequestsGet } from 'src/api/generated/api';
+import { useSearchKycRequestsApiV1AdminKycRequestsGet } from '@/api/generated/api';
 
 import { mapSearchKyc, mapSearchKycInput } from '../mappers/search-kyc.mapper';
 

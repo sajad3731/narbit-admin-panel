@@ -1,5 +1,5 @@
 import type { ColorSystem } from '@mui/material/styles';
-import type { SettingsState } from 'src/components/settings';
+import type { SettingsState } from '@/components/settings';
 import type { ThemeOptions, ThemeColorScheme, ColorSchemeOptionsExtended } from '../types';
 
 import { setFont, hexToRgbChannel, createPaletteChannel } from 'minimal-shared/utils';

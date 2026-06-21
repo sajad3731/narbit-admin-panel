@@ -1,4 +1,4 @@
-import { BankType } from 'src/api/generated/api';
+import { BankType } from '@/api/generated/api';
 
 import type { BankInfo } from './types';
 

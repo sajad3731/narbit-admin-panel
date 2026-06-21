@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { updateUiElementApiV1AdminUiElementsUiElementUuidPut } from 'src/api/generated/api';
+import { updateUiElementApiV1AdminUiElementsUiElementUuidPut } from '@/api/generated/api';
 
 import { mapUpdateElementInput } from '../mappers/update-element.mapper';
 

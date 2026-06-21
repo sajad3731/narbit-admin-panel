@@ -1,10 +1,10 @@
 import type {
   SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
   UserReferralItemOutputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { removePhoneCountryPrefix } from 'src/utils/number';
-import { tablePageCorrection } from 'src/utils/table';
+import { removePhoneCountryPrefix } from '@/utils/number';
+import { tablePageCorrection } from '@/utils/table';
 
 export interface MappedSearchUserReferralsInput {
   page?: number;

@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type ContentFileOutputDTOV1,
   uploadContentFileApiV1AdminContentFilesPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapUploadContentFileInput,

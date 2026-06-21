@@ -16,9 +16,9 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 import { defaultValues, getFormSchema } from '../../schema';
 

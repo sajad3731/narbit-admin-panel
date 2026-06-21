@@ -2,9 +2,9 @@ import type { FC } from 'react';
 
 import { Stack } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { EmptyContent } from 'src/components/empty-content';
+import { EmptyContent } from '@/components/empty-content';
 
 export const ComingSoonTab: FC = () => {
   const { t } = useTranslate('common');

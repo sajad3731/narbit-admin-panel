@@ -1,11 +1,11 @@
 import type { FC } from 'react';
-import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchMarketConfigs } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { ShowWithLogo } from 'src/components/show-with-logo';
-import { TChip } from 'src/components/translated-chip';
-import { MarketStatusChipMapper } from 'src/constants/chips';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
+import { MarketStatusChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

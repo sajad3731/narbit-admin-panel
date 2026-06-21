@@ -1,10 +1,10 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { FiatWithdrawStatusType } from 'src/api/generated/api';
+import { FiatWithdrawStatusType } from '@/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils } from '@/components/hook-form';
 
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

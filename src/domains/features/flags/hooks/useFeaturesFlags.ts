@@ -1,4 +1,4 @@
-import { useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet } from 'src/api/generated/api';
+import { useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet } from '@/api/generated/api';
 
 import { mapFeaturesFlags } from '../mappers/features-flags.mapper';
 

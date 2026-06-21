@@ -1,11 +1,11 @@
-import type { KeycloakUserType } from 'src/types/keycloak.types';
+import type { KeycloakUserType } from '@/types/keycloak.types';
 
 import { useSetState } from 'minimal-shared/hooks';
 import { useMemo, useEffect, useCallback } from 'react';
 
-import keycloak from 'src/lib/keycloak';
+import keycloak from '@/lib/keycloak';
 
-import { jwtDecode } from 'src/auth/utils/utils';
+import { jwtDecode } from '@/auth/utils/utils';
 
 import { AuthContext } from '../context/auth-context';
 

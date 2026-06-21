@@ -1,12 +1,12 @@
 import type { FC } from 'react';
 import type { EmailVerificationProps } from './types';
-import type { VerificationStatusType } from 'src/api/generated/api';
+import type { VerificationStatusType } from '@/api/generated/api';
 
 import { Clock, BadgeCheck, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 import { Stack, Tooltip, useTheme, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 export const EmailVerification: FC<EmailVerificationProps> = ({
   email,

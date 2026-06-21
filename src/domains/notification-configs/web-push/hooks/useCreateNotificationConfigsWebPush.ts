@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { WebPushConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { WebPushConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { createWebPushConfigApiV1AdminNotificationConfigsWebPushPost } from 'src/api/generated/api';
+import { createWebPushConfigApiV1AdminNotificationConfigsWebPushPost } from '@/api/generated/api';
 
 import {
   mapCreateNotificationConfigsWebPushInput,

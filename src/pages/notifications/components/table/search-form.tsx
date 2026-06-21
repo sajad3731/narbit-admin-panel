@@ -5,12 +5,12 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { ACTIVATION_STATUS, NOTIFICATION_TYPE } from 'src/constants/selects';
-import { useTranslate } from 'src/locales';
+import { ACTIVATION_STATUS, NOTIFICATION_TYPE } from '@/constants/selects';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { defaultValues } from './schema';
 

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedInventoryDashboardRow } from 'src/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
 
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -19,27 +19,27 @@ import {
   Typography,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useInventoryDashboard } from 'src/domains/inventory/hooks/useInventoryDashboard';
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
+import { useInventoryDashboard } from '@/domains/inventory/hooks/useInventoryDashboard';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
 
-import { Scrollbar } from 'src/components/scrollbar';
-import { ShowWithLogo } from 'src/components/show-with-logo';
-import { TableSkeleton } from 'src/components/table';
+import { Scrollbar } from '@/components/scrollbar';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { TableSkeleton } from '@/components/table';
 
-import { useRoles } from 'src/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
+import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
 
-import type { CurrencyType } from 'src/api/generated/api';
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
-import { InventoryStateChipMapper } from 'src/constants/chips';
-import type { InventoryState } from 'src/types/inventory-movement.types';
-import { INVENTORY_STATE_PRIORITY } from 'src/types/inventory-movement.types';
-import { signedAmountSxColor } from 'src/utils/amount-color';
-import { fPercent } from 'src/utils/format-number';
+import type { CurrencyType } from '@/api/generated/api';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
+import { InventoryStateChipMapper } from '@/constants/chips';
+import type { InventoryState } from '@/types/inventory-movement.types';
+import { INVENTORY_STATE_PRIORITY } from '@/types/inventory-movement.types';
+import { signedAmountSxColor } from '@/utils/amount-color';
+import { fPercent } from '@/utils/format-number';
 import { DashboardRowActions } from './components/dashboard-actions';
 import { CorrectionModal } from './components/modals/correction-modal';
 import { TopupModal } from './components/modals/topup-modal';

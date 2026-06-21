@@ -2,9 +2,9 @@ import type {
   CurrencyType,
   OTCMarketStatusType,
   UpdateOTCMarketConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { percent, toRialByCurrency } from 'src/utils/number';
+import { percent, toRialByCurrency } from '@/utils/number';
 
 // ================================================================= //
 

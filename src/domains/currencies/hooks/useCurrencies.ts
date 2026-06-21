@@ -1,4 +1,4 @@
-import { useGetCurrenciesApiV1AdminConfigsCurrenciesGet } from 'src/api/generated/api';
+import { useGetCurrenciesApiV1AdminConfigsCurrenciesGet } from '@/api/generated/api';
 import { mapCurrencies } from '../mapper/currencies.mappers';
 
 type OriginalQueryOptions = Parameters<typeof useGetCurrenciesApiV1AdminConfigsCurrenciesGet>;

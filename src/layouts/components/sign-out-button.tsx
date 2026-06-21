@@ -4,13 +4,13 @@ import { useCallback } from 'react';
 
 import Button from '@mui/material/Button';
 
-import { useRouter } from 'src/routes/hooks';
+import { useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { toast } from 'src/components/snackbar';
+import { toast } from '@/components/snackbar';
 
-import { useAuthContext } from 'src/auth/context/use-auth-context';
+import { useAuthContext } from '@/auth/context/use-auth-context';
 
 // ----------------------------------------------------------------------
 

@@ -1,9 +1,9 @@
 import type {
   CoinFaqOutputDTOV1,
   SearchCoinFaqsApiV1AdminContentFaqsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

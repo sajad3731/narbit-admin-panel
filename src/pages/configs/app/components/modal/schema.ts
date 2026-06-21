@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { getSchemaUtils, optionalField } from 'src/components/hook-form';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 

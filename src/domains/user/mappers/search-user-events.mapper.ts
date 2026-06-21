@@ -3,9 +3,9 @@ import type {
   SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,
   EventType,
   EventReasonType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
 export interface MappedSearchUserEventsInput {
   page?: number;

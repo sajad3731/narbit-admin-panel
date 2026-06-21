@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSiteContent } from 'src/domains/content/site-content/mappers/search-site-contents.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedSiteContent } from '@/domains/content/site-content/mappers/search-site-contents.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -10,23 +10,23 @@ import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useDeleteSiteContent } from 'src/domains/content/site-content/hooks/useDeleteSiteContent';
-import { useRestoreSiteContent } from 'src/domains/content/site-content/hooks/useRestoreSiteContent';
-import { useSearchSiteContents } from 'src/domains/content/site-content/hooks/useSearchSiteContents';
-import { useSiteContent } from 'src/domains/content/site-content/hooks/useSiteContent';
-import { useTranslate } from 'src/locales';
+import { useDeleteSiteContent } from '@/domains/content/site-content/hooks/useDeleteSiteContent';
+import { useRestoreSiteContent } from '@/domains/content/site-content/hooks/useRestoreSiteContent';
+import { useSearchSiteContents } from '@/domains/content/site-content/hooks/useSearchSiteContents';
+import { useSiteContent } from '@/domains/content/site-content/hooks/useSiteContent';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { SiteContentModal } from './components/modal/site-content-modal';

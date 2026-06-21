@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { KYCAssessRejectionReasonMeta } from 'src/api/generated/api';
-import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { KYCAssessRejectionReasonMeta } from '@/api/generated/api';
+import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
 
 import { X } from 'lucide-react';
 import { useMemo, type FC } from 'react';
@@ -18,13 +18,13 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
-import { useRejectionReasons } from 'src/domains/kyc/hooks/useKycRejectionReasons';
-import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
+import { useTranslate } from '@/locales';
+import { useAssessCommitment } from '@/domains/kyc/hooks/useAssessCommitment';
+import { useRejectionReasons } from '@/domains/kyc/hooks/useKycRejectionReasons';
+import { useAssessNationalCard } from '@/domains/kyc/hooks/useAssessNationalCard';
 
-import { toast } from 'src/components/snackbar';
-import { Form, Field } from 'src/components/hook-form';
+import { toast } from '@/components/snackbar';
+import { Form, Field } from '@/components/hook-form';
 
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 

@@ -1,4 +1,4 @@
-import { useGetInventoryDigestApiV1AdminOtcInventoryDigestGet } from 'src/api/generated/api';
+import { useGetInventoryDigestApiV1AdminOtcInventoryDigestGet } from '@/api/generated/api';
 
 import {
   mapInventoryDigest,

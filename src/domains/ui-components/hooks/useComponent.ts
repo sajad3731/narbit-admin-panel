@@ -1,4 +1,4 @@
-import { useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet } from 'src/api/generated/api';
+import { useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet } from '@/api/generated/api';
 
 import { mapUiComponent } from '../mappers/component.mapper';
 

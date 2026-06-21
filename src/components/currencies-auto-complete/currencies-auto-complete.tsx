@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 import type { CurrenciesAutoCompleteProps } from './types';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 import { Field } from '../hook-form';
-import { useCurrencies } from 'src/domains/currencies/hooks/useCurrencies';
+import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
 import { ShowWithLogo } from '../show-with-logo';
 
 export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({

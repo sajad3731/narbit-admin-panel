@@ -2,9 +2,9 @@ import type {
   SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,
   UIComponentConfigOutputDTOV1,
   UIComponentType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

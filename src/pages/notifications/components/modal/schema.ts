@@ -1,11 +1,11 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { NotificationType, SMSType } from 'src/api/generated/api';
+import { NotificationType, SMSType } from '@/api/generated/api';
 
-import { isEditorContentEmpty } from 'src/components/editor';
-import { getSchemaUtils } from 'src/components/hook-form';
+import { isEditorContentEmpty } from '@/components/editor';
+import { getSchemaUtils } from '@/components/hook-form';
 
 // -------------------- NOTIFICATION_CONFIG -------------------- //
 

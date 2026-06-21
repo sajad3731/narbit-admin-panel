@@ -3,7 +3,7 @@ import type {
   DeviceType,
   UIElementOutputDTOV1,
   BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 // ================================================================= //
 

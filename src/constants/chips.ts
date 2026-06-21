@@ -12,12 +12,12 @@ import type {
   OTCTradeStatusType,
   TradeSideType,
   UserActivationStatusType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 import type {
   InventoryEnforcementMode,
   InventoryMovementType,
   InventoryState,
-} from 'src/types/inventory-movement.types';
+} from '@/types/inventory-movement.types';
 
 export const TradeStatusChipMapper: Record<
   OTCTradeStatusType,

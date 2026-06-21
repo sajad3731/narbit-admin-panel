@@ -1,9 +1,9 @@
 import type {
   KYCLimitationConfigOutputDTOV1,
   UpdateKYCLimitationConfigRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tomanToRial } from 'src/utils/number';
+import { tomanToRial } from '@/utils/number';
 
 export const mapUpdateKycLimitationConfigsInput = ({
   id,

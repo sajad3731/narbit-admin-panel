@@ -6,8 +6,8 @@ import { varAlpha, mergeClasses } from 'minimal-shared/utils';
 import { styled } from '@mui/material/styles';
 import ButtonBase from '@mui/material/ButtonBase';
 
-import { Iconify } from 'src/components/iconify';
-import { createNavItem, navItemStyles, navSectionClasses } from 'src/components/nav-section';
+import { Iconify } from '@/components/iconify';
+import { createNavItem, navItemStyles, navSectionClasses } from '@/components/nav-section';
 
 // ----------------------------------------------------------------------
 

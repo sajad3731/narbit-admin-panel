@@ -1,4 +1,4 @@
-import { useSearchNotificationConfigsApiV1AdminNotificationConfigsGet } from 'src/api/generated/api';
+import { useSearchNotificationConfigsApiV1AdminNotificationConfigsGet } from '@/api/generated/api';
 
 import { notificationKeys } from '../notification-configs.keys';
 import {

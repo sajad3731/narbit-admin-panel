@@ -1,18 +1,18 @@
 import type { FC } from 'react';
-import type { LabelColor } from 'src/components/label';
-import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
+import type { LabelColor } from '@/components/label';
+import type { MappedInventoryConfig } from '@/domains/inventory/mappers/search-inventory-configs.mapper';
 
 import { Box, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Label } from 'src/components/label';
-import { ShowWithLogo } from 'src/components/show-with-logo';
+import { Label } from '@/components/label';
+import { ShowWithLogo } from '@/components/show-with-logo';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { EnforcementModeChipMapper, TrackMovementsChipMapper } from 'src/constants/chips';
+import { ShowCurrency } from '@/components/show-currency';
+import { EnforcementModeChipMapper, TrackMovementsChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

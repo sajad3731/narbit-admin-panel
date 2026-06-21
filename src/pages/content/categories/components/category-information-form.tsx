@@ -2,10 +2,10 @@ import type { FC } from 'react';
 
 import { Grid, Paper, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
-import { RHFFilePicker } from 'src/components/file-picker';
+import { Field } from '@/components/hook-form';
+import { RHFFilePicker } from '@/components/file-picker';
 
 // ----------------------------------------------------------------------
 

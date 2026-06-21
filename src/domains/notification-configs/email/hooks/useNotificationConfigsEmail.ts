@@ -1,4 +1,4 @@
-import { useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet } from 'src/api/generated/api';
+import { useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsEmail } from '../mappers/notification-configs-email.mapper';

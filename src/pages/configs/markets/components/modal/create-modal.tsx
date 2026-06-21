@@ -16,20 +16,20 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { buildPath } from 'src/utils/params';
+import { buildPath } from '@/utils/params';
 
-import { StrategyType } from 'src/api/generated/api';
-import { useSearchMarketConfigs } from 'src/domains/configs/markets/hooks/useSearchMarketConfigs';
-import { useTranslate } from 'src/locales';
+import { StrategyType } from '@/api/generated/api';
+import { useSearchMarketConfigs } from '@/domains/configs/markets/hooks/useSearchMarketConfigs';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { toast } from 'src/components/snackbar';
+import { toast } from '@/components/snackbar';
 
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import {
   createConfigDefaultValues,
   type CreateConfigFormValues,

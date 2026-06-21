@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchDeposits,
   MappedSearchDepositsInput,
-} from 'src/domains/deposits/mappers/search-deposits.mapper';
+} from '@/domains/deposits/mappers/search-deposits.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC } from 'react';
@@ -10,22 +10,22 @@ import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { useParams } from '@/routes/hooks';
 
-import { useSearchDeposits } from 'src/domains/deposits/hooks/useSearchDeposits';
-import { useTranslate } from 'src/locales';
+import { useSearchDeposits } from '@/domains/deposits/hooks/useSearchDeposits';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
 import { TomanDepositTableRow } from './toman-deposit-table-row';

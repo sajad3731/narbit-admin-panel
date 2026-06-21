@@ -2,9 +2,9 @@ import type { FC, ReactNode } from 'react';
 
 import { Stack } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Label } from 'src/components/label';
+import { Label } from '@/components/label';
 
 type TabLabelWithNewProps = {
   children: ReactNode;

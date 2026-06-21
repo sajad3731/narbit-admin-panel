@@ -1,4 +1,4 @@
-import { useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet } from 'src/api/generated/api';
+import { useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet } from '@/api/generated/api';
 
 export type OriginalQueryOptions = Parameters<
   typeof useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet

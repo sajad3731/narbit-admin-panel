@@ -7,16 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid, Stack, Button } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useParams, useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useParams, useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useArticle } from 'src/domains/content/articles/hooks/useArticle';
-import { useUpdateArticle } from 'src/domains/content/articles/hooks/useUpdateArticle';
+import { useTranslate } from '@/locales';
+import { useArticle } from '@/domains/content/articles/hooks/useArticle';
+import { useUpdateArticle } from '@/domains/content/articles/hooks/useUpdateArticle';
 
-import { Form } from 'src/components/hook-form';
-import { LoadingSection } from 'src/components/loading-section';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form';
+import { LoadingSection } from '@/components/loading-section';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { ArticleInformationForm } from '../components/article-information-form';
 import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';

@@ -5,9 +5,9 @@ import {
   StrategyType,
   OTCMarketStatusType,
   ProvisionStatusType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { optionalField, getSchemaUtils } from 'src/components/hook-form';
+import { optionalField, getSchemaUtils } from '@/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 

@@ -5,8 +5,8 @@ import type {
   PlatformBankAccountConfigOutputDTOV1,
   SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,
   TransferMethodType,
-} from 'src/api/generated/api';
-import { tablePageCorrection } from 'src/utils/table';
+} from '@/api/generated/api';
+import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

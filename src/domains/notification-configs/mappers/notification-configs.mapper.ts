@@ -5,9 +5,9 @@ import type {
   NotificationType,
   SMSType,
   TemplateVariable,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { convertStatusToBoolean } from 'src/utils/table';
+import { convertStatusToBoolean } from '@/utils/table';
 
 export interface Config {
   id: string;

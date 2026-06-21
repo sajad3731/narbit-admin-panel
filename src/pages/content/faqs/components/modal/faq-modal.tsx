@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedCoinFaq } from 'src/domains/content/faqs/mappers/search-faqs.mapper';
+import type { MappedCoinFaq } from '@/domains/content/faqs/mappers/search-faqs.mapper';
 
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -25,13 +25,13 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { CurrencyType } from 'src/api/generated/api';
-import { useCreateFaq } from 'src/domains/content/faqs/hooks/useCreateFaq';
-import { useUpdateFaq } from 'src/domains/content/faqs/hooks/useUpdateFaq';
-import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from '@/locales';
+import { CurrencyType } from '@/api/generated/api';
+import { useCreateFaq } from '@/domains/content/faqs/hooks/useCreateFaq';
+import { useUpdateFaq } from '@/domains/content/faqs/hooks/useUpdateFaq';
+import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 import {
   type FaqScope,

@@ -15,12 +15,12 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { CurrencyType } from 'src/api/generated/api';
-import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from '@/locales';
+import { CurrencyType } from '@/api/generated/api';
+import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
 
-import { Field } from 'src/components/hook-form';
-import { RHFFilePicker } from 'src/components/file-picker';
+import { Field } from '@/components/hook-form';
+import { RHFFilePicker } from '@/components/file-picker';
 
 import { type ArticleScope, type DetailsFormValues } from '../schema';
 

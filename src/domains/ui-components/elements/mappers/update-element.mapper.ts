@@ -2,7 +2,7 @@ import type {
   BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
   ColorType,
   DeviceType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 // ================================================================= //
 

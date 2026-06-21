@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { SMSConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { SMSConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut } from 'src/api/generated/api';
+import { updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {

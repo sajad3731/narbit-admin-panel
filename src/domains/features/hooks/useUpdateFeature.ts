@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateFeatureApiV1AdminFeaturesFeatureUuidPut } from 'src/api/generated/api';
+import { updateFeatureApiV1AdminFeaturesFeatureUuidPut } from '@/api/generated/api';
 
 import {
   mapUpdateFeatureInput,

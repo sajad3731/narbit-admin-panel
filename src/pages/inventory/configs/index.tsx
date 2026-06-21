@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedInventoryConfig } from '@/domains/inventory/mappers/search-inventory-configs.mapper';
 
 import { CirclePlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -16,24 +16,24 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
+import { useSearchInventoryConfigs } from '@/domains/inventory/hooks/useSearchInventoryConfigs';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
 
-import { Scrollbar } from 'src/components/scrollbar';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useRoles } from 'src/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from 'src/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
+import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
 
 import { CreateConfigModal } from './components/create-config-modal';
 import { HistoryDrawer } from './components/history-drawer';

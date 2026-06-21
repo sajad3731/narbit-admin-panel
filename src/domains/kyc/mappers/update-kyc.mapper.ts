@@ -1,4 +1,4 @@
-import type { KYCLevelType } from 'src/api/generated/api';
+import type { KYCLevelType } from '@/api/generated/api';
 
 export interface MappedUserSearchInput {
   id: string;

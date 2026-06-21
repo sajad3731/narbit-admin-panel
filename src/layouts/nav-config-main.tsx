@@ -1,8 +1,8 @@
 import type { NavMainProps } from './dashboard/types';
 
-import { paths } from 'src/routes/paths';
+import { paths } from '@/routes/paths';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 

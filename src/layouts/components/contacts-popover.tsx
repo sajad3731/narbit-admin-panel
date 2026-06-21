@@ -12,12 +12,12 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import ListItemText from '@mui/material/ListItemText';
 
-import { fToNow } from 'src/utils/date';
+import { fToNow } from '@/utils/date';
 
-import { Iconify } from 'src/components/iconify';
-import { Scrollbar } from 'src/components/scrollbar';
-import { CustomPopover } from 'src/components/custom-popover';
-import { varTap, varHover, transitionTap } from 'src/components/animate';
+import { Iconify } from '@/components/iconify';
+import { Scrollbar } from '@/components/scrollbar';
+import { CustomPopover } from '@/components/custom-popover';
+import { varTap, varHover, transitionTap } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

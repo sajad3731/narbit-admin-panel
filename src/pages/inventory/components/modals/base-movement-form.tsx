@@ -5,10 +5,10 @@ import { useWatch } from 'react-hook-form';
 
 import { Alert, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useProviderInventoryBalance } from 'src/domains/inventory/hooks/useProviderInventoryBalance';
+import { useTranslate } from '@/locales';
+import { useProviderInventoryBalance } from '@/domains/inventory/hooks/useProviderInventoryBalance';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { type MovementVariant, type MovementFormValues } from './movement-form-schema';
 

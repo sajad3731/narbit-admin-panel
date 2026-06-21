@@ -1,4 +1,4 @@
-import { useSearchUsersApiV1AdminUsersGet } from 'src/api/generated/api';
+import { useSearchUsersApiV1AdminUsersGet } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import {

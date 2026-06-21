@@ -16,11 +16,11 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { toast } from 'src/components/snackbar';
-import { Form, Field, getSchemaUtils } from 'src/components/hook-form';
-import { useRejectWithdrawal } from 'src/domains/withdrawal/hooks/useRejectWithdrawals';
+import { toast } from '@/components/snackbar';
+import { Form, Field, getSchemaUtils } from '@/components/hook-form';
+import { useRejectWithdrawal } from '@/domains/withdrawal/hooks/useRejectWithdrawals';
 
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;

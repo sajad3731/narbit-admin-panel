@@ -5,8 +5,8 @@ import { mergeClasses } from 'minimal-shared/utils';
 
 import { Box, Button, FormHelperText, CircularProgress } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import UploadIllustration from 'src/assets/illustrations/upload-illustration';
+import { useTranslate } from '@/locales';
+import UploadIllustration from '@/assets/illustrations/upload-illustration';
 
 import { Iconify } from '../../iconify';
 import { uploadClasses } from '../classes';

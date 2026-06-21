@@ -5,12 +5,12 @@ import { CircleUser } from 'lucide-react';
 import { CircularProgress, Divider, Grid, Paper, Stack, Typography } from '@mui/material';
 import { blue } from '@mui/material/colors';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useUserReferrals } from 'src/domains/referral/hooks/useSearchUserReferrals';
-import { useTranslate } from 'src/locales';
+import { useUserReferrals } from '@/domains/referral/hooks/useSearchUserReferrals';
+import { useTranslate } from '@/locales';
 
-import { TablePaginationCustom, useTable } from 'src/components/table';
+import { TablePaginationCustom, useTable } from '@/components/table';
 
 interface InviteItemProps {
   userId?: string;

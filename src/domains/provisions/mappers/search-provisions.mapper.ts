@@ -5,10 +5,10 @@ import type {
   ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
-import { normalizeAndTrimDecimal } from 'src/utils/number';
+import { tablePageCorrection } from '@/utils/table';
+import { normalizeAndTrimDecimal } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 

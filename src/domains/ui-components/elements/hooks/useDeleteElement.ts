@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { deleteUiElementApiV1AdminUiElementsUiElementUuidDelete } from 'src/api/generated/api';
+import { deleteUiElementApiV1AdminUiElementsUiElementUuidDelete } from '@/api/generated/api';
 
 export const useDeleteElement = (onSuccess?: () => void) => {
   const mutation = useMutation({

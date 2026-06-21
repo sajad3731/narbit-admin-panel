@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost } from 'src/api/generated/api';
+import { recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {

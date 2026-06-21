@@ -1,4 +1,4 @@
-import { useGetBankAccountsApiV1AdminConfigsBankAccountsGet } from 'src/api/generated/api';
+import { useGetBankAccountsApiV1AdminConfigsBankAccountsGet } from '@/api/generated/api';
 
 import { mapBankAccountsConfigs } from '../mappers/bank-accounts-configs.mapper';
 

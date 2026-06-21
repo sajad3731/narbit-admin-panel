@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost } from 'src/api/generated/api';
+import { recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {

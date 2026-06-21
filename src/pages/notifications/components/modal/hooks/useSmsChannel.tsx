@@ -4,14 +4,14 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useTranslate } from 'src/locales';
-import { useNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useNotificationConfigsSms';
-import { useCreateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useCreateNotificationConfigsSms';
-import { useUpdateNotificationConfigsSms } from 'src/domains/notification-configs/sms/hooks/useUpdateNotificationConfigsSms';
+import { useTranslate } from '@/locales';
+import { useNotificationConfigsSms } from '@/domains/notification-configs/sms/hooks/useNotificationConfigsSms';
+import { useCreateNotificationConfigsSms } from '@/domains/notification-configs/sms/hooks/useCreateNotificationConfigsSms';
+import { useUpdateNotificationConfigsSms } from '@/domains/notification-configs/sms/hooks/useUpdateNotificationConfigsSms';
 
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { isEditorContentEmpty } from 'src/components/editor';
+import { isEditorContentEmpty } from '@/components/editor';
 
 import { SmsConfigForm } from '../forms/sms-form';
 import { type SmsFormValues, smsDefaultValues, getSmsFormSchema } from '../schema';

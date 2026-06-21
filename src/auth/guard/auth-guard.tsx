@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
-import keycloak from 'src/lib/keycloak';
+import keycloak from '@/lib/keycloak';
 
-import { SplashScreen } from 'src/components/loading-screen';
+import { SplashScreen } from '@/components/loading-screen';
 
 import { useAuthContext } from '../context/use-auth-context';
 

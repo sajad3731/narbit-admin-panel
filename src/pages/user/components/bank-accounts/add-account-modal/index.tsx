@@ -1,4 +1,4 @@
-import type { MappedAddBankAccountInput } from 'src/domains/bank-account/mappers/add-bank-account.mapper';
+import type { MappedAddBankAccountInput } from '@/domains/bank-account/mappers/add-bank-account.mapper';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,13 +23,13 @@ import {
   Typography,
 } from '@mui/material';
 
-import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from 'src/utils/bank';
-import { cleanEmptyParams } from 'src/utils/params';
+import { formatCardNumber, normalizeCardNumber, normalizeShebaNumber } from '@/utils/bank';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useCreateBankAccount } from 'src/domains/bank-account/hooks/useAddBankAccount';
-import { useTranslate } from 'src/locales';
+import { useCreateBankAccount } from '@/domains/bank-account/hooks/useAddBankAccount';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
 import { defaultValues, getValidationSchema } from './schema';
 

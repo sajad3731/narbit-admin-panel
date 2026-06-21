@@ -1,6 +1,6 @@
 import type { MappedSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 
-import { useSearchOtcTradesApiV1AdminOtcTradesGet } from 'src/api/generated/api';
+import { useSearchOtcTradesApiV1AdminOtcTradesGet } from '@/api/generated/api';
 
 import { mapSearchOtcTrades, mapSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 

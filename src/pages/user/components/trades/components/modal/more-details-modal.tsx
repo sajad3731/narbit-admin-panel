@@ -17,11 +17,11 @@ import {
   DialogContent,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useOtcTradeDetail } from 'src/domains/otc/hooks/useOtcTradeDetail';
+import { useTranslate } from '@/locales';
+import { useOtcTradeDetail } from '@/domains/otc/hooks/useOtcTradeDetail';
 
-import { hasOtcWrite } from 'src/auth/roles';
-import { useRoles } from 'src/auth/context/use-roles';
+import { hasOtcWrite } from '@/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
 
 import { ChildLeg } from '../detail/child-leg';
 import { marketLabel } from '../detail/detail-shared';

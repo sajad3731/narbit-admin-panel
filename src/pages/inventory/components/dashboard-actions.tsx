@@ -1,15 +1,15 @@
 import type { FC } from 'react';
-import type { MappedInventoryDashboardRow } from 'src/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
 
 import { MoreVertical } from 'lucide-react';
 import { useState } from 'react';
 
 import { IconButton, Menu, MenuItem } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 interface DashboardRowActionsProps {
   row: MappedInventoryDashboardRow;

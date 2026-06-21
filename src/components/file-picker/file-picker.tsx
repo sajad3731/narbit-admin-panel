@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedContentFile } from 'src/domains/content/content-files/mappers/search-content-files.mapper';
+import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
 
 import { useState } from 'react';
 import { X, Image as ImageIcon } from 'lucide-react';
@@ -20,9 +20,9 @@ import {
   FormHelperText,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useContentFile } from 'src/domains/content/content-files/hooks/useContentFile';
-import { useSearchContentFiles } from 'src/domains/content/content-files/hooks/useSearchContentFiles';
+import { useTranslate } from '@/locales';
+import { useContentFile } from '@/domains/content/content-files/hooks/useContentFile';
+import { useSearchContentFiles } from '@/domains/content/content-files/hooks/useSearchContentFiles';
 
 // ----------------------------------------------------------------------
 

@@ -2,8 +2,8 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { PlatformBankAccountConfigOutputDTOV1 } from 'src/api/generated/api';
-import { createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost } from 'src/api/generated/api';
+import type { PlatformBankAccountConfigOutputDTOV1 } from '@/api/generated/api';
+import { createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost } from '@/api/generated/api';
 
 import {
   mapCreatePlatformBankAccountsInput,

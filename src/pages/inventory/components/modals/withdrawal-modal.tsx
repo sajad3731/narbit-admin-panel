@@ -16,12 +16,12 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useRecordWithdrawal } from 'src/domains/inventory/hooks/useRecordWithdrawal';
-import { useTranslate } from 'src/locales';
+import { useRecordWithdrawal } from '@/domains/inventory/hooks/useRecordWithdrawal';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form';
+import { Form } from '@/components/hook-form';
 
-import type { CurrencyType } from 'src/api/generated/api';
+import type { CurrencyType } from '@/api/generated/api';
 import { BaseMovementForm } from './base-movement-form';
 import {
   getMovementFormSchema,

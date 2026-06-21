@@ -1,5 +1,5 @@
-import { getSchemaUtils } from 'src/components/hook-form';
-import type { TranslateFn } from 'src/types/schema.types';
+import { getSchemaUtils } from '@/components/hook-form';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 

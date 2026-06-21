@@ -28,7 +28,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^src(.+)/,
+        find: /^@\/(.+)/,
         replacement: path.resolve(process.cwd(), 'src/$1'),
       },
     ],

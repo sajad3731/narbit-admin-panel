@@ -6,7 +6,7 @@ import { mergeClasses } from 'minimal-shared/utils';
 import { styled } from '@mui/material/styles';
 import Container from '@mui/material/Container';
 
-import { useSettingsContext } from 'src/components/settings';
+import { useSettingsContext } from '@/components/settings';
 
 import { layoutClasses } from '../core';
 

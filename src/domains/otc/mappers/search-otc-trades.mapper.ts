@@ -7,10 +7,10 @@ import type {
   SearchOtcTradesApiV1AdminOtcTradesGetParams,
   StrategyType,
   TradeSideType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 //-------------------------------------------------------------------------
 

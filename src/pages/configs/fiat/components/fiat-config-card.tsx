@@ -3,10 +3,10 @@ import { useWatch } from 'react-hook-form';
 
 import { InputAdornment, Paper, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
-import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
+import { Field } from '@/components/hook-form';
+import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
 
 // ------------------------------------------------------------ //
 

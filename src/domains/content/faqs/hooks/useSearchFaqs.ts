@@ -1,4 +1,4 @@
-import { useSearchCoinFaqsApiV1AdminContentFaqsGet } from 'src/api/generated/api';
+import { useSearchCoinFaqsApiV1AdminContentFaqsGet } from '@/api/generated/api';
 
 import {
   mapCoinFaq,

@@ -1,4 +1,4 @@
-import { useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet } from 'src/api/generated/api';
+import { useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet } from '@/api/generated/api';
 
 import { mapSearchDeposits } from '../mappers/search-deposits.mapper';
 

@@ -1,12 +1,12 @@
 import type { FC, MouseEventHandler } from 'react';
 import type { CopyableTextProps } from './types';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { toast } from 'src/components/snackbar';
+import { toast } from '@/components/snackbar';
 
 export const CopyableText: FC<CopyableTextProps> = ({
   text,

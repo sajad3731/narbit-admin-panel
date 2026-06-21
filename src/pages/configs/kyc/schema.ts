@@ -3,9 +3,9 @@ import { z } from 'zod';
 import {
   KYCLevelType,
   NarbitDomainLibModelsTypesUserTypesActivationStatusType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils } from '@/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 

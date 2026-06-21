@@ -1,13 +1,13 @@
 import type { FC } from 'react';
-import type { MappedSearchBankAccounts } from 'src/domains/bank-account/mappers/search-bank-account.mapper';
-import type { KeycloakUserType } from 'src/types/keycloak.types';
+import type { MappedSearchBankAccounts } from '@/domains/bank-account/mappers/search-bank-account.mapper';
+import type { KeycloakUserType } from '@/types/keycloak.types';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowWithLogo } from 'src/components/show-with-logo';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowWithLogo } from '@/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 

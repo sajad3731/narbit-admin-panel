@@ -1,4 +1,4 @@
-import { useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet } from 'src/api/generated/api';
+import { useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet } from '@/api/generated/api';
 
 import {
   mapInventoryPnl,

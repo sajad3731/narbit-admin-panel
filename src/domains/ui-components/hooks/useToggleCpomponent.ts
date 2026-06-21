@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch } from 'src/api/generated/api';
+import { toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch } from '@/api/generated/api';
 
 import {
   mapToggleComponentInput,

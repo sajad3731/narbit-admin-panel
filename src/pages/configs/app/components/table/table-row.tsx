@@ -2,9 +2,9 @@ import type { FC } from 'react';
 
 import { Button, Link, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import type { AppConfigOutputDTOV1 } from 'src/api/generated/api';
-import { useTranslate } from 'src/locales';
-import { toJalali } from 'src/utils/date';
+import type { AppConfigOutputDTOV1 } from '@/api/generated/api';
+import { useTranslate } from '@/locales';
+import { toJalali } from '@/utils/date';
 
 // ----------------------------------------------------------------------
 

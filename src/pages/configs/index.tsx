@@ -2,10 +2,10 @@ import { type FC } from 'react';
 
 import { Box, Stack, Tab, Tabs, Typography, useMediaQuery, useTheme } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';

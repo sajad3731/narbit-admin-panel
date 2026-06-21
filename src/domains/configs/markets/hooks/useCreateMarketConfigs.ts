@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 import {
   type OTCMarketConfigOutputDTOV1,
   createOtcMarketConfigApiV1AdminOtcMarketConfigsPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapCreateMarketConfigsInput,

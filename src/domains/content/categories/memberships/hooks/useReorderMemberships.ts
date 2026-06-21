@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { SearchCoinCategoryMembershipOutputDTOV1 } from 'src/api/generated/api';
+import type { SearchCoinCategoryMembershipOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch } from 'src/api/generated/api';
+import { reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch } from '@/api/generated/api';
 
 import {
   mapReorderMembershipsInput,

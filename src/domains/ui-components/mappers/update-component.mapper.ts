@@ -1,4 +1,4 @@
-import type { UpdateUIComponentConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdateUIComponentConfigRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

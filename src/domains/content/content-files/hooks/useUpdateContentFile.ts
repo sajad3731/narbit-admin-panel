@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { ContentFileOutputDTOV1 } from 'src/api/generated/api';
+import type { ContentFileOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateContentFileApiV1AdminContentFilesFileUuidPatch } from 'src/api/generated/api';
+import { updateContentFileApiV1AdminContentFilesFileUuidPatch } from '@/api/generated/api';
 
 import {
   mapUpdateContentFileInput,

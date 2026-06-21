@@ -3,9 +3,9 @@ import type { FC, MouseEventHandler } from 'react';
 
 import { Stack, Typography, useTheme } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Iconify } from 'src/components/iconify';
+import { Iconify } from '@/components/iconify';
 
 interface ImagePlaceholderProps {
   fileUrl?: string | null;

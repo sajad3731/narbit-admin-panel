@@ -1,4 +1,4 @@
-import type { FeatureDisplayType, UserFeatureFlagOutputDTOV1 } from 'src/api/generated/api';
+import type { FeatureDisplayType, UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
 
 export interface MappedFeaturesFlags {
   id: string;

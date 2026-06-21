@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedCoinCategory } from 'src/domains/content/categories/mappers/search-categories.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedCoinCategory } from '@/domains/content/categories/mappers/search-categories.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -10,26 +10,26 @@ import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useCategory } from 'src/domains/content/categories/hooks/useCategory';
-import { useDeleteCategory } from 'src/domains/content/categories/hooks/useDeleteCategory';
-import { useRestoreCategory } from 'src/domains/content/categories/hooks/useRestoreCategory';
-import { useSearchCategories } from 'src/domains/content/categories/hooks/useSearchCategories';
-import { useTranslate } from 'src/locales';
+import { useCategory } from '@/domains/content/categories/hooks/useCategory';
+import { useDeleteCategory } from '@/domains/content/categories/hooks/useDeleteCategory';
+import { useRestoreCategory } from '@/domains/content/categories/hooks/useRestoreCategory';
+import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { SearchForm } from './components/table/search-form';

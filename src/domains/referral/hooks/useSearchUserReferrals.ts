@@ -1,4 +1,4 @@
-import { useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet } from 'src/api/generated/api';
+import { useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet } from '@/api/generated/api';
 
 import {
   mapSearchUserReferrals,

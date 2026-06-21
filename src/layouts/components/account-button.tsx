@@ -5,7 +5,7 @@ import { m } from 'framer-motion';
 import Avatar from '@mui/material/Avatar';
 import IconButton from '@mui/material/IconButton';
 
-import { varTap, varHover, AnimateBorder, transitionTap } from 'src/components/animate';
+import { varTap, varHover, AnimateBorder, transitionTap } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

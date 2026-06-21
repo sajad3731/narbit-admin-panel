@@ -7,11 +7,11 @@ import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 
 import { Divider, Paper, Stack, Typography } from '@mui/material';
 
-import { useSearchProviders } from 'src/domains/providers/hooks/useSearchProviders';
-import { useSearchProvisions } from 'src/domains/provisions/hooks/useSearchProvisions';
-import { useTranslate } from 'src/locales';
+import { useSearchProviders } from '@/domains/providers/hooks/useSearchProviders';
+import { useSearchProvisions } from '@/domains/provisions/hooks/useSearchProvisions';
+import { useTranslate } from '@/locales';
 
-import { LoadingSection } from 'src/components/loading-section';
+import { LoadingSection } from '@/components/loading-section';
 
 import { ProviderItem } from './provider-item';
 

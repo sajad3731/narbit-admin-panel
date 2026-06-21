@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type SiteContentOutputDTOV1,
   createSiteContentApiV1AdminContentSitePost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapCreateSiteContentInput,

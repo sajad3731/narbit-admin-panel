@@ -6,14 +6,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid, Stack, Button } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useCreateCategory } from 'src/domains/content/categories/hooks/useCreateCategory';
+import { useTranslate } from '@/locales';
+import { useCreateCategory } from '@/domains/content/categories/hooks/useCreateCategory';
 
-import { Form } from 'src/components/hook-form';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { CategoryInformationForm } from '../components/category-information-form';
 import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { NarbitDomainLibModelsTypesAuthTypesActivationStatusType } from 'src/api/generated/api';
+import { NarbitDomainLibModelsTypesAuthTypesActivationStatusType } from '@/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils } from '@/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 

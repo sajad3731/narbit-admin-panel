@@ -1,4 +1,4 @@
-import { useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet } from 'src/api/generated/api';
+import { useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet } from '@/api/generated/api';
 
 import {
   mapSearchKycLimitationConfigs,

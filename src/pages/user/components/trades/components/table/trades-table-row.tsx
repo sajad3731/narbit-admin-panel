@@ -1,18 +1,18 @@
 import type { FC } from 'react';
-import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { ChevronLeft } from 'lucide-react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
-import { fThousandSeparator } from 'src/utils/number';
+import { toJalali } from '@/utils/date';
+import { fThousandSeparator } from '@/utils/number';
 
-import { TradeStatusChipMapper } from 'src/constants/chips';
-import { useTranslate } from 'src/locales';
+import { TradeStatusChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 

@@ -2,12 +2,12 @@ import { type FC, useState } from 'react';
 
 import { CircularProgress, Grid, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { BANNER_STATUS } from 'src/constants/selects';
-import { useSearchUiComponents } from 'src/domains/ui-components/hooks/useSearchComponents';
-import { useTranslate } from 'src/locales';
+import { BANNER_STATUS } from '@/constants/selects';
+import { useSearchUiComponents } from '@/domains/ui-components/hooks/useSearchComponents';
+import { useTranslate } from '@/locales';
 
 import { BannerCard } from './components/banner-card';
 

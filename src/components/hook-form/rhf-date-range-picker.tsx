@@ -9,8 +9,8 @@ import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import Box from '@mui/material/Box';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 
-import { fIsAfter } from 'src/utils/date';
-import { useTranslate } from 'src/locales';
+import { fIsAfter } from '@/utils/date';
+import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 

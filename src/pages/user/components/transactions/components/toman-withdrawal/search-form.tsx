@@ -5,12 +5,12 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { WITHDRAW_STATUS } from 'src/constants/selects';
-import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from '@/locales';
+import { WITHDRAW_STATUS } from '@/constants/selects';
+import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 
-import { Field } from 'src/components/hook-form';
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { Field } from '@/components/hook-form';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { RefreshCw } from 'lucide-react';
 
 // ----------------------------------------------------------------------

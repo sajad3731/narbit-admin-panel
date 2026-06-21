@@ -1,15 +1,15 @@
 import type { FC } from 'react';
-import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detail.mapper';
 
 import { Box, Stack, Divider, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
-import { signedAmountSxColor } from 'src/utils/amount-color';
+import { toJalali } from '@/utils/date';
+import { signedAmountSxColor } from '@/utils/amount-color';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { DetailRow } from 'src/components/detail-row';
+import { ShowCurrency } from '@/components/show-currency';
+import { DetailRow } from '@/components/detail-row';
 
 interface SettlementSectionProps {
   trade: MappedOtcTradeDetail;

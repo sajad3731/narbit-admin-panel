@@ -1,1 +1,1 @@
-export { ConfirmModal } from 'src/pages/content/categories/components/modal/confirm-modal';
+export { ConfirmModal } from '@/pages/content/categories/components/modal/confirm-modal';

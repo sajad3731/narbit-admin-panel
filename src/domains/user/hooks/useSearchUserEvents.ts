@@ -1,6 +1,6 @@
 import type { MappedSearchUserEventsInput } from '../mappers/search-user-events.mapper';
 
-import { useSearchUserEventsApiV1AdminUsersUserUuidEventsGet } from 'src/api/generated/api';
+import { useSearchUserEventsApiV1AdminUsersUserUuidEventsGet } from '@/api/generated/api';
 
 import {
   mapSearchUserEvents,

@@ -1,7 +1,7 @@
 import type { MoneyLike } from './types';
 
-import type { CurrencyMeta, CurrencyType } from 'src/api/generated/api';
-import { CONFIG } from 'src/global-config';
+import type { CurrencyMeta, CurrencyType } from '@/api/generated/api';
+import { CONFIG } from '@/global-config';
 import type { NormalizeInput } from './format';
 import { normalizeAndTrimDecimal } from './format';
 import { toTruncatedIntStringOrNull } from './raw-decimal';

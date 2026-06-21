@@ -11,7 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 interface GroupCardProps {
   link?: string | null;

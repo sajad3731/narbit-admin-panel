@@ -4,7 +4,7 @@ import { type FC } from 'react';
 
 import Chip from '@mui/material/Chip';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 export const TranslatedChip: FC<TranslatedChipProps> = (chipProps) => {
   const { t } = useTranslate();

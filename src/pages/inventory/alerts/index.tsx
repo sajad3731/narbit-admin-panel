@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { LabelColor } from 'src/components/label';
+import type { LabelColor } from '@/components/label';
 
 import { useState } from 'react';
 
@@ -21,21 +21,21 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { fToNow, toJalali } from 'src/utils/date';
+import { fToNow, toJalali } from '@/utils/date';
 
-import { useInventoryAlerts } from 'src/domains/inventory/hooks/useInventoryAlerts';
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
+import { useInventoryAlerts } from '@/domains/inventory/hooks/useInventoryAlerts';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
 
-import { Label } from 'src/components/label';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Label } from '@/components/label';
+import { Scrollbar } from '@/components/scrollbar';
 
-import { useRoles } from 'src/auth/context/use-roles';
-import { hasOtcRead } from 'src/auth/roles';
-import { InventoryStateChipMapper } from 'src/constants/chips';
+import { useRoles } from '@/auth/context/use-roles';
+import { hasOtcRead } from '@/auth/roles';
+import { InventoryStateChipMapper } from '@/constants/chips';
 
 const InventoryAlertsPage: FC = () => {
   const { t } = useTranslate('common');

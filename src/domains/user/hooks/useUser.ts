@@ -1,4 +1,4 @@
-import { useGetUserApiV1AdminUsersUserUuidGet } from 'src/api/generated/api';
+import { useGetUserApiV1AdminUsersUserUuidGet } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import { mapUser } from '../mappers/user.mapper';

@@ -4,7 +4,7 @@ import { type FC, useState } from 'react';
 
 import { Tab, Tabs, Paper, useTheme, useMediaQuery } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 import { TomanDeposit } from './components/toman-deposit';
 import { TomanWithdrawal } from './components/toman-withdrawal';

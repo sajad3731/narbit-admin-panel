@@ -5,11 +5,11 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { USER_LEVEL } from 'src/constants/selects';
+import { useTranslate } from '@/locales';
+import { USER_LEVEL } from '@/constants/selects';
 
-import { Field } from 'src/components/hook-form';
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { Field } from '@/components/hook-form';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { RefreshCw } from 'lucide-react';
 
 // ----------------------------------------------------------------------

@@ -2,9 +2,9 @@ import type { UseQueryOptions } from '@tanstack/react-query';
 import type {
   OTCTradeOutputDTOV1,
   GetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryError,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet } from 'src/api/generated/api';
+import { useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet } from '@/api/generated/api';
 
 import { mapOtcTradeDetail, type MappedOtcTradeDetail } from '../mappers/otc-trade-detail.mapper';
 

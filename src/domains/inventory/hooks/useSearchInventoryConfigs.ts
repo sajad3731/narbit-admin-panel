@@ -1,4 +1,4 @@
-import { useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet } from 'src/api/generated/api';
+import { useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet } from '@/api/generated/api';
 
 import {
   mapInventoryConfig,

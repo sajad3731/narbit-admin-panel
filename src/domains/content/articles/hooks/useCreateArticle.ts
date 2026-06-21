@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type CoinArticleOutputDTOV1,
   createCoinArticleApiV1AdminContentArticlesPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapCreateArticleInput,

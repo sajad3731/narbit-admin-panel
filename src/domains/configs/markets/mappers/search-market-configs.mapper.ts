@@ -6,10 +6,10 @@ import type {
   SearchOTCMarketConfigsSortColumnsType,
   SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
   StrategyType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal, percent } from 'src/utils/number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { formatWithPrecision, normalizeAndTrimDecimal, percent } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

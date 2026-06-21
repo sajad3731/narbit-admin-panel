@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { FeatureOutputDTOV1 } from 'src/api/generated/api';
+import type { FeatureOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { createFeatureApiV1AdminFeaturesPost } from 'src/api/generated/api';
+import { createFeatureApiV1AdminFeaturesPost } from '@/api/generated/api';
 
 import {
   mapCreateFeature,

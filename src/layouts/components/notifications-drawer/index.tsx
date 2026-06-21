@@ -9,7 +9,7 @@ import { useBoolean } from 'minimal-shared/hooks';
 import Badge from '@mui/material/Badge';
 import IconButton from '@mui/material/IconButton';
 
-import { varTap, varHover, transitionTap } from 'src/components/animate';
+import { varTap, varHover, transitionTap } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

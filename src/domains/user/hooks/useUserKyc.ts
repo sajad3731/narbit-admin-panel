@@ -1,4 +1,4 @@
-import { useGetUserKycApiV1AdminUsersUserUuidKycGet } from 'src/api/generated/api';
+import { useGetUserKycApiV1AdminUsersUserUuidKycGet } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 

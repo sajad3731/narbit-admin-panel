@@ -3,12 +3,12 @@ import type {
   CurrencyType,
   OTCProviderInventoryMovementOutputDTOV1,
   SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
-import type { InventoryMovementType } from 'src/types/inventory-movement.types';
-import { formatByCurrenciesMeta, rialToToman } from 'src/utils/number';
+import type { InventoryMovementType } from '@/types/inventory-movement.types';
+import { formatByCurrenciesMeta, rialToToman } from '@/utils/number';
 
 export interface MappedSearchInventoryMovementsInput {
   page?: number;

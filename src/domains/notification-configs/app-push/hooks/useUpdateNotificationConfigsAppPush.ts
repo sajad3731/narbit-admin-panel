@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { AppPushConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { AppPushConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut } from 'src/api/generated/api';
+import { updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {

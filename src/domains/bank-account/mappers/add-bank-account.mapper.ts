@@ -1,5 +1,5 @@
-import type { CreateBankAccountRestInputDTOV1 } from 'src/api/generated/api';
-import { toApiShebaNumber } from 'src/utils/bank';
+import type { CreateBankAccountRestInputDTOV1 } from '@/api/generated/api';
+import { toApiShebaNumber } from '@/utils/bank';
 
 export interface MappedAddBankAccountInput {
   userId: string;

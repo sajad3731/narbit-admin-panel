@@ -2,8 +2,8 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { FiatConfigOutputDTOV1 } from 'src/api/generated/api';
-import { createFiatConfigApiV1AdminFiatConfigsPost } from 'src/api/generated/api';
+import type { FiatConfigOutputDTOV1 } from '@/api/generated/api';
+import { createFiatConfigApiV1AdminFiatConfigsPost } from '@/api/generated/api';
 
 import {
   mapCreateFiatConfigsInput,

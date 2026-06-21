@@ -1,4 +1,4 @@
-import type { KYCLevelType } from 'src/api/generated/api';
+import type { KYCLevelType } from '@/api/generated/api';
 import {
   CategoryType,
   DepositType,
@@ -13,11 +13,11 @@ import {
   StrategyType,
   TradeSideType,
   UserActivationStatusType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 import {
   InventoryEnforcementMode,
   InventoryMovementType,
-} from 'src/types/inventory-movement.types';
+} from '@/types/inventory-movement.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.

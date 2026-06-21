@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedContentFile } from 'src/domains/content/content-files/mappers/search-content-files.mapper';
+import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -18,17 +18,17 @@ import {
   Typography,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useDeleteContentFile } from 'src/domains/content/content-files/hooks/useDeleteContentFile';
-import { useRestoreContentFile } from 'src/domains/content/content-files/hooks/useRestoreContentFile';
-import { useSearchContentFiles } from 'src/domains/content/content-files/hooks/useSearchContentFiles';
-import { useTranslate } from 'src/locales';
+import { useDeleteContentFile } from '@/domains/content/content-files/hooks/useDeleteContentFile';
+import { useRestoreContentFile } from '@/domains/content/content-files/hooks/useRestoreContentFile';
+import { useSearchContentFiles } from '@/domains/content/content-files/hooks/useSearchContentFiles';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
-import { TablePaginationCustom, useTable } from 'src/components/table';
+import { Field, Form } from '@/components/hook-form';
+import { TablePaginationCustom, useTable } from '@/components/table';
 
-import { LoadingSection } from 'src/components/loading-section';
+import { LoadingSection } from '@/components/loading-section';
 import { FileCard } from './components/file-card';
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { EditFileModal } from './components/modal/edit-modal';

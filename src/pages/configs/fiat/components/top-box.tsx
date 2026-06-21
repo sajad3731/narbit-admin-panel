@@ -4,8 +4,8 @@ import { SquarePen } from 'lucide-react';
 
 import { Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
-import { Iconify } from 'src/components/iconify';
-import { useTranslate } from 'src/locales';
+import { Iconify } from '@/components/iconify';
+import { useTranslate } from '@/locales';
 
 export interface FiatConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;

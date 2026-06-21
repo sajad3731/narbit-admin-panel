@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchNotificationConfigs,
   MappedSearchNotificationConfigsInput,
-} from 'src/domains/notification-configs/mappers/search-notification-configs.mapper';
+} from '@/domains/notification-configs/mappers/search-notification-configs.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useState } from 'react';
@@ -10,20 +10,20 @@ import { useForm } from 'react-hook-form';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useSearchNotificationConfigs } from 'src/domains/notification-configs/hooks/useSearchNotificationConfigs';
-import { useTranslate } from 'src/locales';
+import { useSearchNotificationConfigs } from '@/domains/notification-configs/hooks/useSearchNotificationConfigs';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { NotificationConfigsModal } from './components/modal';
 import { SearchNotificationConfigsTableRow } from './components/table/notification-configs-table-row';
 import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';

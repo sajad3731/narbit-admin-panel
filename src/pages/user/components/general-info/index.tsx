@@ -1,5 +1,5 @@
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
-import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from 'src/api/generated/api';
+import type { MappedUser } from '@/domains/user/mappers/user.mapper';
+import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from '@/api/generated/api';
 
 import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
@@ -7,15 +7,15 @@ import { varAlpha } from 'minimal-shared/utils';
 
 import { Box, Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
-import { useUserKyc } from 'src/domains/user/hooks/useUserKyc';
-import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import { useUserKyc } from '@/domains/user/hooks/useUserKyc';
+import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from '@/constants/chips';
 
-import { TChip } from 'src/components/translated-chip';
-import { LoadingSection } from 'src/components/loading-section';
-import { EmailVerification } from 'src/components/email-verification';
+import { TChip } from '@/components/translated-chip';
+import { LoadingSection } from '@/components/loading-section';
+import { EmailVerification } from '@/components/email-verification';
 
 import { LevelModal } from './components/level-modal';
 import { StatusModal } from './components/status-modal';

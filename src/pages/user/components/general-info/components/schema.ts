@@ -1,13 +1,13 @@
-import type { TranslateFn } from 'src/types/schema.types';
-import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
-import type { MappedUserStatusInput } from 'src/domains/user/mappers/update-status.mapper';
-import type { MappedDisableTwoFA_Input } from 'src/domains/user/mappers/disable-two-fa.mapper';
+import type { TranslateFn } from '@/types/schema.types';
+import type { MappedUserSearchInput } from '@/domains/kyc/mappers/update-kyc.mapper';
+import type { MappedUserStatusInput } from '@/domains/user/mappers/update-status.mapper';
+import type { MappedDisableTwoFA_Input } from '@/domains/user/mappers/disable-two-fa.mapper';
 
 import z from 'zod';
 
-import { KYCLevelType, UserActivationStatusType } from 'src/api/generated/api';
+import { KYCLevelType, UserActivationStatusType } from '@/api/generated/api';
 
-import { getSchemaUtils } from 'src/components/hook-form';
+import { getSchemaUtils } from '@/components/hook-form';
 
 // =========================== USER LEVEL ===========================//
 

@@ -6,13 +6,13 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Iconify } from 'src/components/iconify';
-import { RHFEnumSwitchWrapper } from 'src/components/rhf-enum-switch-wrapper';
-import { toast } from 'src/components/snackbar';
-import { TChip } from 'src/components/translated-chip';
-import { BooleanChipMapper } from 'src/constants/chips';
+import { Iconify } from '@/components/iconify';
+import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
+import { toast } from '@/components/snackbar';
+import { TChip } from '@/components/translated-chip';
+import { BooleanChipMapper } from '@/constants/chips';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;

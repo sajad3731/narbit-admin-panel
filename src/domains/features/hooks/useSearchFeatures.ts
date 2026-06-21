@@ -1,4 +1,4 @@
-import { useSearchFeaturesApiV1AdminFeaturesGet } from 'src/api/generated/api';
+import { useSearchFeaturesApiV1AdminFeaturesGet } from '@/api/generated/api';
 
 import {
   mapSearchFeatures,

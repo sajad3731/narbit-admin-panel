@@ -1,6 +1,6 @@
-import type { CreateFiatConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { CreateFiatConfigRestInputDTOV1 } from '@/api/generated/api';
 
-import { percent, tomanToRial } from 'src/utils/number';
+import { percent, tomanToRial } from '@/utils/number';
 
 // ------------------------------------------------------
 

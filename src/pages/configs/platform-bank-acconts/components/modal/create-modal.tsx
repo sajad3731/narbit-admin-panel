@@ -1,5 +1,5 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedCreatePlatformBankAccountsInput } from 'src/domains/configs/platform-bank-accounts/mappers/create-platform-bank-accounts.mapper';
+import type { MappedCreatePlatformBankAccountsInput } from '@/domains/configs/platform-bank-accounts/mappers/create-platform-bank-accounts.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BadgeCheck, X } from 'lucide-react';
@@ -18,17 +18,17 @@ import {
   Typography,
 } from '@mui/material';
 
-import { BankType, FiatTransferType, TransferMethodType } from 'src/api/generated/api';
-import { useCreatePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
-import { useTranslate } from 'src/locales';
-import { normalizeShebaNumber, toApiShebaNumber } from 'src/utils/bank';
-import { getShebaBank } from 'src/utils/bank/sheba';
+import { BankType, FiatTransferType, TransferMethodType } from '@/api/generated/api';
+import { useCreatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
+import { useTranslate } from '@/locales';
+import { normalizeShebaNumber, toApiShebaNumber } from '@/utils/bank';
+import { getShebaBank } from '@/utils/bank/sheba';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { LoadingSection } from 'src/components/loading-section';
-import { usePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/usePlatformBankAccounts';
-import { useUpdatePlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/hooks/useUpdatePlatformBankAccounts';
+import { LoadingSection } from '@/components/loading-section';
+import { usePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/usePlatformBankAccounts';
+import { useUpdatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useUpdatePlatformBankAccounts';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreatePlatformBankAccountModalProps extends Omit<DialogProps, 'id'> {

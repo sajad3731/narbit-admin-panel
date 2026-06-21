@@ -7,9 +7,9 @@ import type {
   SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
   SortOrderType,
   TemplateVariable,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { convertStatusToBoolean, sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { convertStatusToBoolean, sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 const orderByMapper: Partial<Record<'createdAt' | 'updatedAt', CommonSortColumnsType>> = {
   createdAt: 'created_at',

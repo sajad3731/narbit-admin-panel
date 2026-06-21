@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   type CoinFaqOutputDTOV1,
   createCoinFaqApiV1AdminContentFaqsPost,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import { mapCreateFaqInput, type MappedCreateFaqInput } from '../mappers/create-faq.mapper';
 

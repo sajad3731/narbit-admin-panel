@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchFeatures,
   MappedSearchFeaturesInput,
-} from 'src/domains/features/mappers/search-features.mapper';
+} from '@/domains/features/mappers/search-features.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CirclePlus } from 'lucide-react';
@@ -11,22 +11,22 @@ import { useForm } from 'react-hook-form';
 
 import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
-import { featuresSearchConfig } from 'src/configs/search-configs';
-import { useTranslate } from 'src/locales';
+import { featuresSearchConfig } from '@/configs/search-configs';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
+import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
 import { CreateFeatureModal } from './components/modal';
 import { FeaturesTableRow } from './components/table/features-table-row';
 import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';

@@ -1,4 +1,4 @@
-import { useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet } from 'src/api/generated/api';
+import { useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet } from '@/api/generated/api';
 import { mapProviderInventoryBalance } from '../mappers/provider-inventory-balance.mapper';
 
 type OriginalQueryOptions = Parameters<

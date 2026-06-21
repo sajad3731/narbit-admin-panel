@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detail.mapper';
 
 import { ChevronDown } from 'lucide-react';
 
@@ -12,18 +12,18 @@ import {
   AccordionSummary,
 } from '@mui/material';
 
-import { signedAmountSxColor } from 'src/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/amount-color';
 
-import { useTranslate } from 'src/locales';
-import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import { SideChipMapper, TradeStatusChipMapper } from '@/constants/chips';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
 
 import { AttemptsSection } from './attempts-section';
 import { SettlementSection } from './settlement-section';
 import { marketLabel } from './detail-shared';
-import { DetailRow } from 'src/components/detail-row';
+import { DetailRow } from '@/components/detail-row';
 
 interface ChildLegProps {
   child: MappedOtcTradeDetail;

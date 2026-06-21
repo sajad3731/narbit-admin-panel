@@ -1,8 +1,8 @@
 import * as z from 'zod';
 
-import { InventoryMovementType } from 'src/types/inventory-movement.types';
-import { getSchemaUtils } from 'src/components/hook-form';
-import type { TranslateFn } from 'src/types/schema.types';
+import { InventoryMovementType } from '@/types/inventory-movement.types';
+import { getSchemaUtils } from '@/components/hook-form';
+import type { TranslateFn } from '@/types/schema.types';
 
 export const movementsFiltersSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);

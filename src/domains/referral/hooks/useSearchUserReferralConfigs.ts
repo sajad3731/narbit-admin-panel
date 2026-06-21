@@ -1,4 +1,4 @@
-import { useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet } from 'src/api/generated/api';
+import { useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet } from '@/api/generated/api';
 
 import { mapSearchUserReferralConfigs } from '../mappers/search-user-referral-configs.mapper';
 

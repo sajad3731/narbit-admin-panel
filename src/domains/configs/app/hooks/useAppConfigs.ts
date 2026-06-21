@@ -1,4 +1,4 @@
-import { useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet } from 'src/api/generated/api';
+import { useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet } from '@/api/generated/api';
 
 import { mapSearchAppConfigs } from '../mappers/search-app-configs.mapper';
 

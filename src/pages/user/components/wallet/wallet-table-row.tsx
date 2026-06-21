@@ -1,12 +1,12 @@
 import type { FC } from 'react';
-import type { MappedUserAccounts } from 'src/domains/accounts/mappers/search-user-accounts.mapper';
+import type { MappedUserAccounts } from '@/domains/accounts/mappers/search-user-accounts.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { ShowWithLogo } from 'src/components/show-with-logo';
+import { ShowCurrency } from '@/components/show-currency';
+import { ShowWithLogo } from '@/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 

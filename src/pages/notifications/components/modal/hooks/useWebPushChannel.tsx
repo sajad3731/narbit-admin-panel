@@ -4,14 +4,14 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useTranslate } from 'src/locales';
-import { useNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useNotificationConfigsWebPush';
-import { useCreateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
-import { useUpdateNotificationConfigsWebPush } from 'src/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
+import { useTranslate } from '@/locales';
+import { useNotificationConfigsWebPush } from '@/domains/notification-configs/web-push/hooks/useNotificationConfigsWebPush';
+import { useCreateNotificationConfigsWebPush } from '@/domains/notification-configs/web-push/hooks/useCreateNotificationConfigsWebPush';
+import { useUpdateNotificationConfigsWebPush } from '@/domains/notification-configs/web-push/hooks/useUpdateNotificationConfigsWebPush';
 
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { isEditorContentEmpty } from 'src/components/editor';
+import { isEditorContentEmpty } from '@/components/editor';
 
 import { WebPushConfigForm } from '../forms/web-push-form';
 import { type WebPushFormValues, webPushDefaultValues, getWebPushFormSchema } from '../schema';

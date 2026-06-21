@@ -1,23 +1,23 @@
-import type { OTCTradeOutputDTOV1 } from 'src/api/generated/api';
+import type { OTCTradeOutputDTOV1 } from '@/api/generated/api';
 import {
   type MappedOtcTradeDetail,
   mapOtcTradeDetail,
-} from 'src/domains/otc/mappers/otc-trade-detail.mapper';
-import type { MappedSearchOtcTradesInput } from 'src/domains/otc/mappers/search-otc-trades.mapper';
+} from '@/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueries } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions } from 'src/api/generated/api';
-import { useSearchOtcTrades } from 'src/domains/otc/hooks/useSearchOtcTrades';
-import { useTranslate } from 'src/locales';
+import { getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions } from '@/api/generated/api';
+import { useSearchOtcTrades } from '@/domains/otc/hooks/useSearchOtcTrades';
+import { useTranslate } from '@/locales';
 
-import { useTable } from 'src/components/table';
+import { useTable } from '@/components/table';
 
 import { useDebounce } from 'minimal-shared/hooks';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 

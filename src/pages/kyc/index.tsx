@@ -1,9 +1,9 @@
-import type { KYCAssessStatusType } from 'src/api/generated/api';
-import type { TableHeadCellProps } from 'src/components/table';
+import type { KYCAssessStatusType } from '@/api/generated/api';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchKyc,
   MappedSearchKycInput,
-} from 'src/domains/kyc/mappers/search-kyc.mapper';
+} from '@/domains/kyc/mappers/search-kyc.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlarmClock, BadgeCheck, BellDot, SquareUser } from 'lucide-react';
@@ -26,22 +26,22 @@ import {
   type TabsOwnProps,
 } from '@mui/material';
 
-import { kycSearchConfig } from 'src/configs/search-configs';
-import { useKycStats } from 'src/domains/kyc/hooks/useKycStats';
-import { useSearchKyc } from 'src/domains/kyc/hooks/useSearchKyc';
-import { useTranslate } from 'src/locales';
+import { kycSearchConfig } from '@/configs/search-configs';
+import { useKycStats } from '@/domains/kyc/hooks/useKycStats';
+import { useSearchKyc } from '@/domains/kyc/hooks/useSearchKyc';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { KycRejectModal } from './components/modal/reject-reason';
 import { KycReviewModal } from './components/modal/review';
 import { KycViewModal } from './components/modal/view';

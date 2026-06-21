@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -8,10 +8,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid, Stack, Button, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useCompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost } from 'src/api/generated/api';
+import { useTranslate } from '@/locales';
+import { useCompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost } from '@/api/generated/api';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 // ----------------------------------------------------------------------
 

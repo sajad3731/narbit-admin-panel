@@ -1,8 +1,8 @@
 import type {
   SearchSiteContentsApiV1AdminContentSiteGetParams,
   SiteContentOutputDTOV1,
-} from 'src/api/generated/api';
-import { tablePageCorrection } from 'src/utils/table';
+} from '@/api/generated/api';
+import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

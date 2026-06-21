@@ -1,4 +1,4 @@
-import { useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet } from 'src/api/generated/api';
+import { useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet } from '@/api/generated/api';
 
 import { mapSiteContent } from '../mappers/search-site-contents.mapper';
 

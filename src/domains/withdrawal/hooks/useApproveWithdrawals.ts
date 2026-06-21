@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { FiatWithdrawOutputDTOV1 } from 'src/api/generated/api';
+import type { FiatWithdrawOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch } from 'src/api/generated/api';
+import { approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch } from '@/api/generated/api';
 
 type OnSuccessCallback = (
   data: FiatWithdrawOutputDTOV1,

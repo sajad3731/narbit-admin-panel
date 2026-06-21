@@ -3,9 +3,9 @@ import type { CurrencyAmount, SettlementsKpi } from '../use-otc-settlements';
 
 import { Grid, Paper, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { ShowCurrency } from 'src/components/show-currency';
+import { ShowCurrency } from '@/components/show-currency';
 
 // ----------------------------------------------------------------------
 

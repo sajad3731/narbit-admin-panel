@@ -10,11 +10,11 @@ import Popover from '@mui/material/Popover';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { varTap, varHover, transitionTap } from 'src/components/animate';
+import { varTap, varHover, transitionTap } from '@/components/animate';
 
-import { useAuthContext } from 'src/auth/context/use-auth-context';
+import { useAuthContext } from '@/auth/context/use-auth-context';
 
 // ----------------------------------------------------------------------
 

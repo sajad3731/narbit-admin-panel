@@ -1,4 +1,4 @@
-import type { ReferralConfigWithCountOutputDTOV1 } from 'src/api/generated/api';
+import type { ReferralConfigWithCountOutputDTOV1 } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 

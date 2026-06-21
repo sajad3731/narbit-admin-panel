@@ -5,13 +5,13 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { DEPOSIT_STATUS, DEPOSIT_TYPE } from 'src/constants/selects';
-import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
-import { useTranslate } from 'src/locales';
+import { DEPOSIT_STATUS, DEPOSIT_TYPE } from '@/constants/selects';
+import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { FutureActionButton } from '../../components/future-action-button';
 import { defaultValues } from '../schema';

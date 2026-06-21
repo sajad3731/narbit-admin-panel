@@ -2,10 +2,10 @@ import { type FC } from 'react';
 
 import { Grid, InputAdornment, Paper } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import type { CurrencyType } from 'src/api/generated/api';
-import { Field } from 'src/components/hook-form';
+import type { CurrencyType } from '@/api/generated/api';
+import { Field } from '@/components/hook-form';
 
 export interface MarketInformationFormProps {
   isEditMode: boolean;

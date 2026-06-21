@@ -4,12 +4,12 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { KYC_ACCESS_STATUS } from 'src/constants/selects';
-import { useTranslate } from 'src/locales';
+import { KYC_ACCESS_STATUS } from '@/constants/selects';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import type { FormValues } from '../schema';
 import { defaultValues } from '../schema';

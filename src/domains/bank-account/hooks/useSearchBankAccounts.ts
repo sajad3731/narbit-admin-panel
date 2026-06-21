@@ -3,7 +3,7 @@ import type {
   MappedSearchBankAccountsInput,
 } from '../mappers/search-bank-account.mapper';
 
-import { useSearchBankAccountsApiV1AdminBankAccountsGet } from 'src/api/generated/api';
+import { useSearchBankAccountsApiV1AdminBankAccountsGet } from '@/api/generated/api';
 
 import {
   mapSearchBankAccounts,

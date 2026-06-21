@@ -5,13 +5,13 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Grid, Button, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { MARKET_CONFIGS_STATUS } from 'src/constants/selects';
+import { useTranslate } from '@/locales';
+import { MARKET_CONFIGS_STATUS } from '@/constants/selects';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { defaultValues, type FormValues } from '../../schema';
-import { CurrenciesAutoComplete } from 'src/components/currencies-auto-complete';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 
 // ----------------------------------------------------------------------
 

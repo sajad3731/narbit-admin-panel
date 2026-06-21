@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { FiatDepositOutputDTOV1 } from 'src/api/generated/api';
+import type { FiatDepositOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch } from 'src/api/generated/api';
+import { rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch } from '@/api/generated/api';
 
 import {
   mapRejectDepositInput,

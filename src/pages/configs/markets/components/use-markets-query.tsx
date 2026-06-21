@@ -1,4 +1,4 @@
-import type { CurrencyType, StrategyType } from 'src/api/generated/api';
+import type { CurrencyType, StrategyType } from '@/api/generated/api';
 
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';

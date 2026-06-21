@@ -7,10 +7,10 @@ import type {
   UserActivationStatusType,
   AdminFileReferenceOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/format-name';
-import { removePhoneCountryPrefix } from 'src/utils/number';
+import { fullNameCreator } from '@/utils/format-name';
+import { removePhoneCountryPrefix } from '@/utils/number';
 
 export interface MappedUser {
   id: string;

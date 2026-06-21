@@ -4,14 +4,14 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useTranslate } from 'src/locales';
-import { useNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useNotificationConfigsAppPush';
-import { useCreateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useCreateNotificationConfigsAppPush';
-import { useUpdateNotificationConfigsAppPush } from 'src/domains/notification-configs/app-push/hooks/useUpdateNotificationConfigsAppPush';
+import { useTranslate } from '@/locales';
+import { useNotificationConfigsAppPush } from '@/domains/notification-configs/app-push/hooks/useNotificationConfigsAppPush';
+import { useCreateNotificationConfigsAppPush } from '@/domains/notification-configs/app-push/hooks/useCreateNotificationConfigsAppPush';
+import { useUpdateNotificationConfigsAppPush } from '@/domains/notification-configs/app-push/hooks/useUpdateNotificationConfigsAppPush';
 
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { isEditorContentEmpty } from 'src/components/editor';
+import { isEditorContentEmpty } from '@/components/editor';
 
 import { AppPushConfigForm } from '../forms/app-push-form';
 import { type AppPushFormValues, appPushDefaultValues, getAppPushFormSchema } from '../schema';

@@ -1,4 +1,4 @@
-import type { CurrencyType, GetCurrenciesConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { CurrencyType, GetCurrenciesConfigOutputDTOV1 } from '@/api/generated/api';
 
 // ======================== Helper Function ======================== //
 

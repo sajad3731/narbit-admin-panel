@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
-import type { MappedUser } from 'src/domains/user/mappers/user.mapper';
-import type { MappedUserSearchInput } from 'src/domains/kyc/mappers/update-kyc.mapper';
+import type { MappedUser } from '@/domains/user/mappers/user.mapper';
+import type { MappedUserSearchInput } from '@/domains/kyc/mappers/update-kyc.mapper';
 
 import { type FC, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -17,11 +17,11 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { USER_LEVEL } from 'src/constants/selects';
-import { useUpdateKyc } from 'src/domains/kyc/hooks/useUpdateKyc';
+import { useTranslate } from '@/locales';
+import { USER_LEVEL } from '@/constants/selects';
+import { useUpdateKyc } from '@/domains/kyc/hooks/useUpdateKyc';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 import { getLevelFormSchema, levelDefaultValues } from './schema';
 

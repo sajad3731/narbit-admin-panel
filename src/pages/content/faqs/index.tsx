@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   FaqScopeType,
   MappedCoinFaq,
-} from 'src/domains/content/faqs/mappers/search-faqs.mapper';
+} from '@/domains/content/faqs/mappers/search-faqs.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -13,23 +13,23 @@ import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useDeleteFaq } from 'src/domains/content/faqs/hooks/useDeleteFaq';
-import { useFaq } from 'src/domains/content/faqs/hooks/useFaq';
-import { useRestoreFaq } from 'src/domains/content/faqs/hooks/useRestoreFaq';
-import { useSearchFaqs } from 'src/domains/content/faqs/hooks/useSearchFaqs';
-import { useTranslate } from 'src/locales';
+import { useDeleteFaq } from '@/domains/content/faqs/hooks/useDeleteFaq';
+import { useFaq } from '@/domains/content/faqs/hooks/useFaq';
+import { useRestoreFaq } from '@/domains/content/faqs/hooks/useRestoreFaq';
+import { useSearchFaqs } from '@/domains/content/faqs/hooks/useSearchFaqs';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { FaqModal } from './components/modal/faq-modal';

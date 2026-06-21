@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
-import { OTCTradeStatusType, StrategyType, TradeSideType } from 'src/api/generated/api';
-import { getSchemaUtils, optionalField } from 'src/components/hook-form';
-import type { TranslateFn } from 'src/types/schema.types';
+import { OTCTradeStatusType, StrategyType, TradeSideType } from '@/api/generated/api';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
+import type { TranslateFn } from '@/types/schema.types';
 
 import * as z from 'zod';
 

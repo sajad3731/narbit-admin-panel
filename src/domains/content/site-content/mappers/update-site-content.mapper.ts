@@ -1,4 +1,4 @@
-import type { UpdateSiteContentRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdateSiteContentRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

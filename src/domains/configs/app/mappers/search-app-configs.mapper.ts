@@ -3,8 +3,8 @@ import type {
   AppConfigOutputDTOV1,
   CommonSortColumnsType,
   SearchAppConfigsApiV1AdminAppConfigsGetParams,
-} from 'src/api/generated/api';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+} from '@/api/generated/api';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

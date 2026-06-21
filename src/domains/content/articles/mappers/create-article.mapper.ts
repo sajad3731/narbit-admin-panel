@@ -1,4 +1,4 @@
-import type { CreateCoinArticleRestInputDTOV1 } from 'src/api/generated/api';
+import type { CreateCoinArticleRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

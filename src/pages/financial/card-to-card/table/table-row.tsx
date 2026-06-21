@@ -1,16 +1,16 @@
 import type { FC } from 'react';
-import type { MappedSearchDeposits } from 'src/domains/deposits/mappers/search-deposits.mapper';
+import type { MappedSearchDeposits } from '@/domains/deposits/mappers/search-deposits.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowCurrency } from 'src/components/show-currency';
-import { ShowWithLogo } from 'src/components/show-with-logo';
-import { TChip } from 'src/components/translated-chip';
-import { UsernameLink } from 'src/components/username-link';
-import { DepositStatusChipMapper } from 'src/constants/chips';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowCurrency } from '@/components/show-currency';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
+import { UsernameLink } from '@/components/username-link';
+import { DepositStatusChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

@@ -4,8 +4,8 @@ import i18n from 'i18next';
 import axios from 'axios';
 import { toast } from 'sonner';
 
-import keycloak from 'src/lib/keycloak';
-import { CONFIG } from 'src/global-config';
+import keycloak from '@/lib/keycloak';
+import { CONFIG } from '@/global-config';
 
 // ----------------------------------------------------------------------
 

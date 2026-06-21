@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost } from 'src/api/generated/api';
+import { createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost } from '@/api/generated/api';
 
 import {
   mapCreateInventoryConfigInput,

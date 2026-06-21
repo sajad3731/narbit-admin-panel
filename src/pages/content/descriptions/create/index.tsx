@@ -6,15 +6,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid, Paper, Stack, Button, MenuItem } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { CurrencyType } from 'src/api/generated/api';
-import { useCreateDescription } from 'src/domains/content/descriptions/hooks/useCreateDescription';
+import { useTranslate } from '@/locales';
+import { CurrencyType } from '@/api/generated/api';
+import { useCreateDescription } from '@/domains/content/descriptions/hooks/useCreateDescription';
 
-import { Form, Field } from 'src/components/hook-form';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form, Field } from '@/components/hook-form';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';
 

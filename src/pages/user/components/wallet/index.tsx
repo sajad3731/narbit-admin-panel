@@ -1,27 +1,27 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedUserAccounts,
   MappedUserAccountsInput,
-} from 'src/domains/accounts/mappers/search-user-accounts.mapper';
+} from '@/domains/accounts/mappers/search-user-accounts.mapper';
 
 import { useMemo, type FC } from 'react';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { fThousandSeparator } from 'src/utils/number';
-import { cleanEmptyParams } from 'src/utils/params';
+import { fThousandSeparator } from '@/utils/number';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useUserAccounts } from 'src/domains/accounts/hooks/useSearchUserAccounts';
-import { useTranslate } from 'src/locales';
+import { useUserAccounts } from '@/domains/accounts/hooks/useSearchUserAccounts';
+import { useTranslate } from '@/locales';
 
-import { Scrollbar } from 'src/components/scrollbar';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { WalletTableRow } from './wallet-table-row';
 

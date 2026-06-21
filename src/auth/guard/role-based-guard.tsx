@@ -5,7 +5,7 @@ import { m } from 'framer-motion';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
-import { varBounce, MotionContainer } from 'src/components/animate';
+import { varBounce, MotionContainer } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

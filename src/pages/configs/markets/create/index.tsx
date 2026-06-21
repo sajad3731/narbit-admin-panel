@@ -1,5 +1,5 @@
-import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
-import type { MappedCreateMarketConfigsInput } from 'src/domains/configs/markets/mappers/create-market-configs.mapper';
+import type { MappedCreateProvisionInput } from '@/domains/provisions/mappers/create-provision.mapper';
+import type { MappedCreateMarketConfigsInput } from '@/domains/configs/markets/mappers/create-market-configs.mapper';
 
 import { useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
@@ -8,18 +8,18 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { Grid } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useRouter } from '@/routes/hooks';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useTranslate } from 'src/locales';
-import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
-import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
-import { useCreateMarketConfigs } from 'src/domains/configs/markets/hooks/useCreateMarketConfigs';
+import { useTranslate } from '@/locales';
+import { useCreateProvision } from '@/domains/provisions/hooks/useCreateProvision';
+import { useUpdateProvision } from '@/domains/provisions/hooks/useUpdateProvision';
+import { useCreateMarketConfigs } from '@/domains/configs/markets/hooks/useCreateMarketConfigs';
 
-import { Form } from 'src/components/hook-form';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { MarketConfigsTopBox } from '../components/top-box';
 import { useMarketsQuery } from '../components/use-markets-query';

@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 
 import { Button } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 interface CsvDownloadButtonProps {
   filename: string;

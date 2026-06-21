@@ -4,10 +4,10 @@ import type {
   KYCLimitationConfigOutputDTOV1,
   SearchKYCLimitationConfigsSortColumnsType,
   SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { rialToToman } from 'src/utils/number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { rialToToman } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

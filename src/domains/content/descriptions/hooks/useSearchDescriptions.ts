@@ -1,4 +1,4 @@
-import { useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet } from 'src/api/generated/api';
+import { useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet } from '@/api/generated/api';
 
 import {
   mapCoinDescription,

@@ -6,9 +6,9 @@ import type {
   SearchFiatConfigsApiV1AdminFiatConfigsGetParams,
   SearchFiatConfigsSortColumnsType,
   TransferMethodType,
-} from 'src/api/generated/api';
-import { percent, rialToToman } from 'src/utils/number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+} from '@/api/generated/api';
+import { percent, rialToToman } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

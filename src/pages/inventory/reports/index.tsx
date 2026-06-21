@@ -20,17 +20,17 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { AccessForbidden } from 'src/pages/error/403';
-import { signedAmountSxColor } from 'src/utils/amount-color';
-import { fThousandSeparator } from 'src/utils/number';
-import { useInventoryDigest } from 'src/domains/inventory/hooks/useInventoryDigest';
-import { useInventoryPnlReport } from 'src/domains/inventory/hooks/useInventoryPnlReport';
+import { useTranslate } from '@/locales';
+import { AccessForbidden } from '@/pages/error/403';
+import { signedAmountSxColor } from '@/utils/amount-color';
+import { fThousandSeparator } from '@/utils/number';
+import { useInventoryDigest } from '@/domains/inventory/hooks/useInventoryDigest';
+import { useInventoryPnlReport } from '@/domains/inventory/hooks/useInventoryPnlReport';
 
-import { Scrollbar } from 'src/components/scrollbar';
+import { Scrollbar } from '@/components/scrollbar';
 
-import { hasOtcRead } from 'src/auth/roles';
-import { useRoles } from 'src/auth/context/use-roles';
+import { hasOtcRead } from '@/auth/roles';
+import { useRoles } from '@/auth/context/use-roles';
 
 import { CsvDownloadButton } from './components/csv-download-button';
 

@@ -6,11 +6,11 @@ import type {
   VerificationStatusType,
   UserActivationStatusType,
   SearchUsersApiV1AdminUsersGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { fullNameCreator } from 'src/utils/format-name';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
-import { addPhoneCountryPrefix, removePhoneCountryPrefix } from 'src/utils/number';
+import { fullNameCreator } from '@/utils/format-name';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
+import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
 
 const orderByMapper: Partial<Record<string, 'created_at'>> = {
   createdAt: 'created_at',

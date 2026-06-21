@@ -2,9 +2,9 @@ import type { MappedUserSearchInput } from '../mappers/update-kyc.mapper';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch } from 'src/api/generated/api';
+import { updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch } from '@/api/generated/api';
 
-import { userKeys } from 'src/domains/user/user.keys';
+import { userKeys } from '@/domains/user/user.keys';
 
 import { mapUserKycInput } from '../mappers/update-kyc.mapper';
 

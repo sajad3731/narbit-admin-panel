@@ -7,7 +7,7 @@ import { merge } from 'es-toolkit';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 
-import { Logo } from 'src/components/logo';
+import { Logo } from '@/components/logo';
 
 import { SimpleCompactContent } from './content';
 import { MainSection, LayoutSection, HeaderSection } from '../core';

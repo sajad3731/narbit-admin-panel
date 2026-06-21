@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   ArticleScopeType,
   MappedCoinArticle,
-} from 'src/domains/content/articles/mappers/search-articles.mapper';
+} from '@/domains/content/articles/mappers/search-articles.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounce } from 'minimal-shared/hooks';
@@ -13,26 +13,26 @@ import { toast } from 'sonner';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useArticle } from 'src/domains/content/articles/hooks/useArticle';
-import { useDeleteArticle } from 'src/domains/content/articles/hooks/useDeleteArticle';
-import { useRestoreArticle } from 'src/domains/content/articles/hooks/useRestoreArticle';
-import { useSearchArticles } from 'src/domains/content/articles/hooks/useSearchArticles';
-import { useTranslate } from 'src/locales';
+import { useArticle } from '@/domains/content/articles/hooks/useArticle';
+import { useDeleteArticle } from '@/domains/content/articles/hooks/useDeleteArticle';
+import { useRestoreArticle } from '@/domains/content/articles/hooks/useRestoreArticle';
+import { useSearchArticles } from '@/domains/content/articles/hooks/useSearchArticles';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 import { ConfirmModal } from './components/modal/confirm-modal';
 import { SearchForm } from './components/table/search-form';
 import { ArticleTableRow } from './components/table/table-row';

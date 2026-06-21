@@ -1,19 +1,19 @@
 import type { FC } from 'react';
-import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
+import type { MappedInventoryMovement } from '@/domains/inventory/mappers/search-inventory-movements.mapper';
 
 import { Box, TableCell, TableRow, Tooltip } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
-import { signedAmountSxColor } from 'src/utils/amount-color';
+import { useTranslate } from '@/locales';
+import { signedAmountSxColor } from '@/utils/amount-color';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowWithLogo } from 'src/components/show-with-logo';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowWithLogo } from '@/components/show-with-logo';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
-import { MovementTypeChipMapper } from 'src/constants/chips';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
+import { MovementTypeChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

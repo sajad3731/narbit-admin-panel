@@ -1,5 +1,5 @@
 import type { IconButtonProps } from '@mui/material/IconButton';
-import type { LangCode } from 'src/locales';
+import type { LangCode } from '@/locales';
 
 import { m } from 'framer-motion';
 import { useCallback } from 'react';
@@ -9,12 +9,12 @@ import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import IconButton from '@mui/material/IconButton';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { FlagIcon } from 'src/components/flag-icon';
-import { useSettingsContext } from 'src/components/settings';
-import { CustomPopover } from 'src/components/custom-popover';
-import { varTap, varHover, transitionTap } from 'src/components/animate';
+import { FlagIcon } from '@/components/flag-icon';
+import { useSettingsContext } from '@/components/settings';
+import { CustomPopover } from '@/components/custom-popover';
+import { varTap, varHover, transitionTap } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

@@ -1,9 +1,9 @@
 // Banner/use-banner-mutations.ts
-import { useCreateElement } from 'src/domains/ui-components/elements/hooks/useCreateElement';
-import { useDeleteElement } from 'src/domains/ui-components/elements/hooks/useDeleteElement';
-import { useMutationQueue } from 'src/domains/ui-components/elements/hooks/useMutationQueue';
-import { useUpdateElement } from 'src/domains/ui-components/elements/hooks/useUpdateElement';
-import { useToggleComponent } from 'src/domains/ui-components/hooks/useToggleCpomponent';
+import { useCreateElement } from '@/domains/ui-components/elements/hooks/useCreateElement';
+import { useDeleteElement } from '@/domains/ui-components/elements/hooks/useDeleteElement';
+import { useMutationQueue } from '@/domains/ui-components/elements/hooks/useMutationQueue';
+import { useUpdateElement } from '@/domains/ui-components/elements/hooks/useUpdateElement';
+import { useToggleComponent } from '@/domains/ui-components/hooks/useToggleCpomponent';
 import type { FormValues } from '../schema';
 
 // only the group-level meta fields, named explicitly instead of cherry-picked inline

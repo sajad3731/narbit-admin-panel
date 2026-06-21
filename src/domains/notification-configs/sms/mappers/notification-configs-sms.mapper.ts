@@ -1,6 +1,6 @@
-import type { SMSType, SMSConfigOutputDTOV1 } from 'src/api/generated/api';
+import type { SMSType, SMSConfigOutputDTOV1 } from '@/api/generated/api';
 
-import { convertStatusToBoolean } from 'src/utils/table';
+import { convertStatusToBoolean } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

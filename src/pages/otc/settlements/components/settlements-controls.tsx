@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { Button, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 

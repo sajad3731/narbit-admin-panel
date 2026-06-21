@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete } from 'src/api/generated/api';
+import { softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete } from '@/api/generated/api';
 
 type DeleteVars = { id: string };
 

@@ -1,6 +1,6 @@
 import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
-import type { MappedSearchKyc } from 'src/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
 
 import { CheckCircle2, X, XCircle } from 'lucide-react';
 
@@ -19,13 +19,13 @@ import {
   useTheme,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useAssessCommitment } from 'src/domains/kyc/hooks/useAssessCommitment';
-import { useAssessNationalCard } from 'src/domains/kyc/hooks/useAssessNationalCard';
-import { useTranslate } from 'src/locales';
+import { useAssessCommitment } from '@/domains/kyc/hooks/useAssessCommitment';
+import { useAssessNationalCard } from '@/domains/kyc/hooks/useAssessNationalCard';
+import { useTranslate } from '@/locales';
 
-import { toast } from 'src/components/snackbar';
+import { toast } from '@/components/snackbar';
 
 interface KycReviewModalProps extends DialogProps {
   data: MappedSearchKyc & {

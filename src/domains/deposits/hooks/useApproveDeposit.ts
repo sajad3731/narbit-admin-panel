@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { FiatDepositOutputDTOV1 } from 'src/api/generated/api';
+import type { FiatDepositOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch } from 'src/api/generated/api';
+import { approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch } from '@/api/generated/api';
 
 type OnSuccessCallback = (
   data: FiatDepositOutputDTOV1,

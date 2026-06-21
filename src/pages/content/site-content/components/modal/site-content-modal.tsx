@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedSiteContent } from 'src/domains/content/site-content/mappers/search-site-contents.mapper';
+import type { MappedSiteContent } from '@/domains/content/site-content/mappers/search-site-contents.mapper';
 
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -19,11 +19,11 @@ import {
   DialogActions,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useCreateSiteContent } from 'src/domains/content/site-content/hooks/useCreateSiteContent';
-import { useUpdateSiteContent } from 'src/domains/content/site-content/hooks/useUpdateSiteContent';
+import { useTranslate } from '@/locales';
+import { useCreateSiteContent } from '@/domains/content/site-content/hooks/useCreateSiteContent';
+import { useUpdateSiteContent } from '@/domains/content/site-content/hooks/useUpdateSiteContent';
 
-import { Form, Field } from 'src/components/hook-form';
+import { Form, Field } from '@/components/hook-form';
 
 import {
   getEditSchema,

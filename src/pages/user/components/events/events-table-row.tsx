@@ -1,11 +1,11 @@
 import type { FC } from 'react';
-import type { MappedSearchUserEvents } from 'src/domains/user/mappers/search-user-events.mapper';
+import type { MappedSearchUserEvents } from '@/domains/user/mappers/search-user-events.mapper';
 
 import { TableRow, TableCell, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 

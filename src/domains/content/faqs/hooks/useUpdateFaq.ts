@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { CoinFaqOutputDTOV1 } from 'src/api/generated/api';
+import type { CoinFaqOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch } from 'src/api/generated/api';
+import { updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch } from '@/api/generated/api';
 
 import { mapUpdateFaqInput, type MappedUpdateFaqInput } from '../mappers/update-faq.mapper';
 

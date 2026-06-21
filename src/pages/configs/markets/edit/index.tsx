@@ -1,5 +1,5 @@
-import type { MappedUpdateMarketConfigsInput } from 'src/domains/configs/markets/mappers/update-market-configs.mapper';
-import type { MappedCreateProvisionInput } from 'src/domains/provisions/mappers/create-provision.mapper';
+import type { MappedUpdateMarketConfigsInput } from '@/domains/configs/markets/mappers/update-market-configs.mapper';
+import type { MappedCreateProvisionInput } from '@/domains/provisions/mappers/create-provision.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,23 +8,23 @@ import { useForm } from 'react-hook-form';
 
 import { Box, Grid } from '@mui/material';
 
-import { useParams, useRouter } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useParams, useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useMarketConfigs } from 'src/domains/configs/markets/hooks/useMarketConfigs';
-import { useUpdateMarketConfigs } from 'src/domains/configs/markets/hooks/useUpdateMarketConfigs';
-import { useCreateProvision } from 'src/domains/provisions/hooks/useCreateProvision';
-import { useUpdateProvision } from 'src/domains/provisions/hooks/useUpdateProvision';
-import { useTranslate } from 'src/locales';
+import { useMarketConfigs } from '@/domains/configs/markets/hooks/useMarketConfigs';
+import { useUpdateMarketConfigs } from '@/domains/configs/markets/hooks/useUpdateMarketConfigs';
+import { useCreateProvision } from '@/domains/provisions/hooks/useCreateProvision';
+import { useUpdateProvision } from '@/domains/provisions/hooks/useUpdateProvision';
+import { useTranslate } from '@/locales';
 
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { Form } from 'src/components/hook-form';
-import { LoadingSection } from 'src/components/loading-section';
-import { toast } from 'src/components/snackbar';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form';
+import { LoadingSection } from '@/components/loading-section';
+import { toast } from '@/components/snackbar';
 
-import type { CurrencyType } from 'src/api/generated/api';
+import type { CurrencyType } from '@/api/generated/api';
 import { MarketInformationForm } from '../components/market-information-form';
 import { MarketProvidersForm } from '../components/market-providers-form';
 import { MarketConfigsTopBox } from '../components/top-box';

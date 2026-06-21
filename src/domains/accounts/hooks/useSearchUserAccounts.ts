@@ -1,10 +1,10 @@
 import type { MappedUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 
-import { formatWithPrecision, rialToToman } from 'src/utils/number';
+import { formatWithPrecision, rialToToman } from '@/utils/number';
 
-import { useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from 'src/api/generated/api';
+import { useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet } from '@/api/generated/api';
 
-import { userKeys } from 'src/domains/user/user.keys';
+import { userKeys } from '@/domains/user/user.keys';
 
 import { mapUserAccounts, mapUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 

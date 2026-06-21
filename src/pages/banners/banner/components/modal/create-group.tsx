@@ -18,10 +18,10 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
-import { Form } from 'src/components/hook-form/form-provider';
+import { Field } from '@/components/hook-form';
+import { Form } from '@/components/hook-form/form-provider';
 import { getGroupSchema, groupDefaultValues, type GroupFormValues } from './schema';
 
 interface CreateGroupModalProps extends Omit<DialogProps, 'onClose' | 'onSubmit'> {

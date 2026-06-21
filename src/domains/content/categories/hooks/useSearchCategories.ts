@@ -1,4 +1,4 @@
-import { useSearchCoinCategoriesApiV1AdminContentCategoriesGet } from 'src/api/generated/api';
+import { useSearchCoinCategoriesApiV1AdminContentCategoriesGet } from '@/api/generated/api';
 
 import {
   mapCoinCategory,

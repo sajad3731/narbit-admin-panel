@@ -7,13 +7,13 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import type { TabsOwnProps } from '@mui/material';
 import { Box, Grid, Tab, Tabs } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form';
-import { LoadingSection } from 'src/components/loading-section';
+import { Form } from '@/components/hook-form';
+import { LoadingSection } from '@/components/loading-section';
 
-import { useSearchFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useSearchFiatConfigs';
-import { useUpdateFiatConfigs } from 'src/domains/configs/fiat-configs/hooks/useUpdateFiatConfigs';
+import { useSearchFiatConfigs } from '@/domains/configs/fiat-configs/hooks/useSearchFiatConfigs';
+import { useUpdateFiatConfigs } from '@/domains/configs/fiat-configs/hooks/useUpdateFiatConfigs';
 import { FiatConfigCard } from './components/fiat-config-card';
 import { FiatConfigsTopBox } from './components/top-box';
 import { defaultValues, getFormSchema } from './schema';

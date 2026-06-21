@@ -5,10 +5,10 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, MenuItem } from '@mui/material';
 
-import { ACCOUNT_STATUS, USER_LEVEL } from 'src/constants/selects';
-import { useTranslate } from 'src/locales';
+import { ACCOUNT_STATUS, USER_LEVEL } from '@/constants/selects';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 // ----------------------------------------------------------------------
 

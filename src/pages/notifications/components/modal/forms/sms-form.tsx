@@ -4,12 +4,12 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { MenuItem, Stack } from '@mui/material';
 
-import { SMSType } from 'src/api/generated/api';
-import { useTranslate } from 'src/locales';
+import { SMSType } from '@/api/generated/api';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 import { useEditorVariables } from './use-editor-variables';
 
 interface SmsConfigFormProps {

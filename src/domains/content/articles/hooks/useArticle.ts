@@ -1,4 +1,4 @@
-import { useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet } from 'src/api/generated/api';
+import { useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet } from '@/api/generated/api';
 
 import { mapCoinArticle } from '../mappers/search-articles.mapper';
 

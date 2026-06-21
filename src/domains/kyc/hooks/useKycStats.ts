@@ -1,4 +1,4 @@
-import { useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet } from 'src/api/generated/api';
+import { useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet } from '@/api/generated/api';
 
 export type OriginalQueryOptions = Parameters<
   typeof useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet

@@ -1,13 +1,13 @@
 import type { FC } from 'react';
-import type { MappedCoinDescription } from 'src/domains/content/descriptions/mappers/search-descriptions.mapper';
+import type { MappedCoinDescription } from '@/domains/content/descriptions/mappers/search-descriptions.mapper';
 
 import { Trash2, Pencil, RotateCcw } from 'lucide-react';
 
 import { Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { TChip } from 'src/components/translated-chip';
-import { ContentFlagChip } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import { TChip } from '@/components/translated-chip';
+import { ContentFlagChip } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 

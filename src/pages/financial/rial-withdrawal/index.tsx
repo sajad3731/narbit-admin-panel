@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchWithdrawals,
   MappedSearchWithdrawalsInput,
-} from 'src/domains/withdrawal/mappers/search-withdrawals.mapper';
+} from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,21 +11,21 @@ import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useSearchWithdrawals } from 'src/domains/withdrawal/hooks/useSearchWithdrawals';
-import { useTranslate } from 'src/locales';
+import { useSearchWithdrawals } from '@/domains/withdrawal/hooks/useSearchWithdrawals';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { withdrawalsSearchConfig } from 'src/configs/search-configs';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { withdrawalsSearchConfig } from '@/configs/search-configs';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';

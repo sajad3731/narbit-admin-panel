@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet } from 'src/api/generated/api';
+import { useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet } from '@/api/generated/api';
 
 type OriginalQueryOptions = Parameters<typeof useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet>;
 

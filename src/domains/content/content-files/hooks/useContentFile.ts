@@ -1,4 +1,4 @@
-import { useGetContentFileApiV1AdminContentFilesFileUuidGet } from 'src/api/generated/api';
+import { useGetContentFileApiV1AdminContentFilesFileUuidGet } from '@/api/generated/api';
 
 import { mapContentFile } from '../mappers/search-content-files.mapper';
 

@@ -25,14 +25,14 @@ import {
   useMediaQuery,
 } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useParams } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useUser } from 'src/domains/user/hooks/useUser';
+import { useTranslate } from '@/locales';
+import { useUser } from '@/domains/user/hooks/useUser';
 
-import { toast } from 'src/components/snackbar';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { toast } from '@/components/snackbar';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { Trades } from './components/trades';
 import { Wallet } from './components/wallet';

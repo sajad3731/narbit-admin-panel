@@ -1,7 +1,7 @@
 import type { SortDirection } from '@mui/material';
-import type { EnhancedSortOrder } from 'src/types/table.types';
+import type { EnhancedSortOrder } from '@/types/table.types';
 
-import { SortOrderType } from 'src/api/generated/api';
+import { SortOrderType } from '@/api/generated/api';
 
 export function sortOrderCorrection(order: null, toLowerCase?: boolean): null;
 

@@ -2,11 +2,11 @@ import type {
   CurrencyMeta,
   OTCProviderInventoryConfigOutputDTOV1,
   SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { tablePageCorrection } from 'src/utils/table';
+import { tablePageCorrection } from '@/utils/table';
 
-import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from 'src/utils/number';
+import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from '@/utils/number';
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedSearchInventoryConfigsInput {

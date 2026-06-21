@@ -1,5 +1,5 @@
 import type { FormValues } from './components/schema';
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 
 import { Download } from 'lucide-react';
 import { type FC } from 'react';
@@ -8,29 +8,29 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useSearchUsers } from 'src/domains/user/hooks/useSearchUsers';
+import { useTranslate } from '@/locales';
+import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 
-import { toast } from 'src/components/snackbar';
-import { Scrollbar } from 'src/components/scrollbar';
-import { Form } from 'src/components/hook-form/form-provider';
+import { toast } from '@/components/snackbar';
+import { Scrollbar } from '@/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
 import { SearchForm } from './components/search-form';
 import { UsersTableRow } from './components/users-table-row';
 import { getFormSchema, defaultValues } from './components/schema';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
-import { usersSearchConfig } from 'src/configs/search-configs';
-import type { MappedSearchUsersInput } from 'src/domains/user/mappers/search-users.mapper';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { usersSearchConfig } from '@/configs/search-configs';
+import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
 
 const Users: FC = () => {
   const { t } = useTranslate('common');

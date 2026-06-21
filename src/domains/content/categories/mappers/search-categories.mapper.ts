@@ -1,8 +1,8 @@
 import type {
   CoinCategoryOutputDTOV1,
   SearchCoinCategoriesApiV1AdminContentCategoriesGetParams,
-} from 'src/api/generated/api';
-import { tablePageCorrection } from 'src/utils/table';
+} from '@/api/generated/api';
+import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

@@ -1,4 +1,4 @@
-import { useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet } from 'src/api/generated/api';
+import { useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet } from '@/api/generated/api';
 
 import { notificationKeys } from '../notification-configs.keys';
 import { mapNotificationConfigs } from '../mappers/notification-configs.mapper';

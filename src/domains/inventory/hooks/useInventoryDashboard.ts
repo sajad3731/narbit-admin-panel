@@ -1,4 +1,4 @@
-import { useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet } from 'src/api/generated/api';
+import { useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet } from '@/api/generated/api';
 
 import { mapInventoryDashboard } from '../mappers/inventory-dashboard.mapper';
 

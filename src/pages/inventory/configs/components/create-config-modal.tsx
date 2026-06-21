@@ -17,12 +17,12 @@ import {
   Stack,
 } from '@mui/material';
 
-import { useCreateInventoryConfig } from 'src/domains/inventory/hooks/useCreateInventoryConfig';
-import { useTranslate } from 'src/locales';
+import { useCreateInventoryConfig } from '@/domains/inventory/hooks/useCreateInventoryConfig';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
-import { ENFORCEMENT_MODE } from 'src/constants/selects';
+import { ENFORCEMENT_MODE } from '@/constants/selects';
 
 import {
   configCreateDefaults,

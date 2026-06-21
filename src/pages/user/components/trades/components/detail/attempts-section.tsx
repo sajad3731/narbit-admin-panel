@@ -1,18 +1,18 @@
 import type { FC } from 'react';
-import type { MappedOtcAttempt } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedOtcAttempt } from '@/domains/otc/mappers/otc-trade-detail.mapper';
 
 import { Table, Stack, TableRow, TableBody, TableCell, TableHead, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { Scrollbar } from 'src/components/scrollbar';
+import { ShowCurrency } from '@/components/show-currency';
+import { Scrollbar } from '@/components/scrollbar';
 
-import { TChip } from 'src/components/translated-chip';
-import { AttemptStatusChipMapper } from 'src/constants/chips';
-import { CopyableText } from 'src/components/copyable-text';
+import { TChip } from '@/components/translated-chip';
+import { AttemptStatusChipMapper } from '@/constants/chips';
+import { CopyableText } from '@/components/copyable-text';
 
 interface AttemptsSectionProps {
   attempts: MappedOtcAttempt[];

@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { SiteContentOutputDTOV1 } from 'src/api/generated/api';
+import type { SiteContentOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch } from 'src/api/generated/api';
+import { updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch } from '@/api/generated/api';
 
 import {
   mapUpdateSiteContentInput,

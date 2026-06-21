@@ -20,17 +20,17 @@ import {
   Tabs,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { useNotificationConfigs } from 'src/domains/notification-configs/hooks/useNotificationConfigs';
-import { useUpdateNotificationConfigs } from 'src/domains/notification-configs/hooks/useUpdateNotificationConfigs';
-import { isNotificationListQuery } from 'src/domains/notification-configs/notification-configs.keys';
-import { useTranslate } from 'src/locales';
+import { useNotificationConfigs } from '@/domains/notification-configs/hooks/useNotificationConfigs';
+import { useUpdateNotificationConfigs } from '@/domains/notification-configs/hooks/useUpdateNotificationConfigs';
+import { isNotificationListQuery } from '@/domains/notification-configs/notification-configs.keys';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { toast } from 'src/components/snackbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { toast } from '@/components/snackbar';
 
-import { LoadingSection } from 'src/components/loading-section';
+import { LoadingSection } from '@/components/loading-section';
 import { TabPanel } from './components/tab-panel';
 import { MainNotificationForm } from './forms/main-form';
 import { useAppPushChannel } from './hooks/useAppPushChannel';

@@ -1,4 +1,4 @@
-import type { UIComponentConfigOutputDTOV1, UIComponentType } from 'src/api/generated/api';
+import type { UIComponentConfigOutputDTOV1, UIComponentType } from '@/api/generated/api';
 
 export interface MappedUiComponent {
   id: string;

@@ -5,8 +5,8 @@ import {
   FiatTransferType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   TransferMethodType,
-} from 'src/api/generated/api';
-import { getSchemaUtils, optionalField } from 'src/components/hook-form';
+} from '@/api/generated/api';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 type TranslateFn = (key: string) => string;
 

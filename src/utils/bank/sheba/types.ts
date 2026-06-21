@@ -1,4 +1,4 @@
-import type { BankType } from 'src/api/generated/api';
+import type { BankType } from '@/api/generated/api';
 
 /** Static information about a recognized Iranian bank. */
 export interface BankInfo {

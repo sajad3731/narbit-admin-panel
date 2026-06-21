@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { MappedInventoryConfig } from 'src/domains/inventory/mappers/search-inventory-configs.mapper';
+import type { MappedInventoryConfig } from '@/domains/inventory/mappers/search-inventory-configs.mapper';
 
 import { X } from 'lucide-react';
 
@@ -13,10 +13,10 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { useTranslate } from 'src/locales';
-import { useSearchInventoryConfigs } from 'src/domains/inventory/hooks/useSearchInventoryConfigs';
+import { useTranslate } from '@/locales';
+import { useSearchInventoryConfigs } from '@/domains/inventory/hooks/useSearchInventoryConfigs';
 
 interface HistoryDrawerProps {
   open: boolean;

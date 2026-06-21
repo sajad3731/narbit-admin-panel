@@ -1,4 +1,4 @@
-import { useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet } from 'src/api/generated/api';
+import { useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet } from '@/api/generated/api';
 
 import { mapCoinCategory } from '../mappers/search-categories.mapper';
 

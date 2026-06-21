@@ -1,20 +1,20 @@
 import type { FC } from 'react';
-import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detail.mapper';
 
 import { Chip, Divider, Link, Stack, Typography } from '@mui/material';
 
-import { toJalali } from 'src/utils/date';
+import { toJalali } from '@/utils/date';
 
-import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
-import { useTranslate } from 'src/locales';
+import { SideChipMapper, TradeStatusChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
 
-import { fPercent } from 'src/utils/format-number';
+import { fPercent } from '@/utils/format-number';
 import { marketLabel } from './detail-shared';
-import { DetailRow } from 'src/components/detail-row';
+import { DetailRow } from '@/components/detail-row';
 
 interface SummarySectionProps {
   trade: MappedOtcTradeDetail;

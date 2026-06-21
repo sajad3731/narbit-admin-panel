@@ -13,17 +13,17 @@ import {
   type DialogProps,
 } from '@mui/material';
 
-import { cleanEmptyParams } from 'src/utils/params';
+import { cleanEmptyParams } from '@/utils/params';
 
-import { FEATURE_BADGE_VARIANT, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
+import { FEATURE_BADGE_VARIANT, FEATURE_DISPLAY_TYPE } from '@/constants/selects';
 
-import { useCreateFeature } from 'src/domains/features/hooks/useCreateFeature';
-import { useFeature } from 'src/domains/features/hooks/useFeature';
-import { useSearchFeatures } from 'src/domains/features/hooks/useSearchFeatures';
-import { useUpdateFeature } from 'src/domains/features/hooks/useUpdateFeature';
-import { useTranslate } from 'src/locales';
+import { useCreateFeature } from '@/domains/features/hooks/useCreateFeature';
+import { useFeature } from '@/domains/features/hooks/useFeature';
+import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
+import { useUpdateFeature } from '@/domains/features/hooks/useUpdateFeature';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
 import { defaultValues, formSchema, type FormSchema } from './schema';
 

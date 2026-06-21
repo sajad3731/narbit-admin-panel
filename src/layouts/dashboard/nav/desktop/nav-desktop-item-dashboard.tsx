@@ -6,11 +6,11 @@ import { varAlpha } from 'minimal-shared/utils';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 
-import { RouterLink } from 'src/routes/components';
+import { RouterLink } from '@/routes/components';
 
-import { CONFIG } from 'src/global-config';
+import { CONFIG } from '@/global-config';
 
-import { varTap, varHover, transitionTap } from 'src/components/animate';
+import { varTap, varHover, transitionTap } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

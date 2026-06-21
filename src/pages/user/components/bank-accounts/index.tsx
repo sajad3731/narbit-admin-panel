@@ -1,8 +1,8 @@
-import type { TableHeadCellProps } from 'src/components/table';
+import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchBankAccounts,
   MappedSearchBankAccountsInput,
-} from 'src/domains/bank-account/mappers/search-bank-account.mapper';
+} from '@/domains/bank-account/mappers/search-bank-account.mapper';
 
 import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -10,29 +10,29 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Table, Paper, TableBody } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
+import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { bankAccountsSearchConfig } from 'src/configs/search-configs';
-import { useSearchBankAccounts } from 'src/domains/bank-account/hooks/useSearchBankAccounts';
+import { useTranslate } from '@/locales';
+import { bankAccountsSearchConfig } from '@/configs/search-configs';
+import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
 
-import { Form } from 'src/components/hook-form';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   useTable,
   TableNoData,
   TableSkeleton,
   TableHeadCustom,
   TablePaginationCustom,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useAuthContext } from 'src/auth/context/use-auth-context';
+import { useAuthContext } from '@/auth/context/use-auth-context';
 
 import { SearchForm } from './table/search-form';
 import { AddBankAccountModal } from './add-account-modal';
 import { BankAccountsTableRow } from './table/bank-accounts-table-row';
 import { getFormSchema, defaultValues, type FormValues } from './table/schema';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 export const BankAccounts: FC = () => {
   const [openModal, setOpenModal] = useState(false);

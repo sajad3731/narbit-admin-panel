@@ -1,4 +1,4 @@
-import type { CreateSiteContentRestInputDTOV1 } from 'src/api/generated/api';
+import type { CreateSiteContentRestInputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 

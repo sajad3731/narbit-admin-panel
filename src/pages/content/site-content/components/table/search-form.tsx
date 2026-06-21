@@ -13,11 +13,11 @@ import {
   MenuItem,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
-import { CONTENT_PUBLISHED_STATUS } from 'src/constants/selects';
+import { CONTENT_PUBLISHED_STATUS } from '@/constants/selects';
 
 import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
 

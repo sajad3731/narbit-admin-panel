@@ -1,4 +1,4 @@
-import type { RejectFiatWithdrawRestInputDTOV1 } from 'src/api/generated/api';
+import type { RejectFiatWithdrawRestInputDTOV1 } from '@/api/generated/api';
 
 export interface MappedRejectWithdrawalInput {
   id: string;

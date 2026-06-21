@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { UpdateFiatConfigRestInputDTOV1 } from 'src/api/generated/api';
+import type { UpdateFiatConfigRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut } from 'src/api/generated/api';
+import { updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut } from '@/api/generated/api';
 
 import {
   mapUpdateFiatConfigsInput,

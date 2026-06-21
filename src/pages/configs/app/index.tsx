@@ -1,5 +1,5 @@
-import type { TableHeadCellProps } from 'src/components/table';
-import type { MappedSearchMarketConfigs } from 'src/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { TableHeadCellProps } from '@/components/table';
+import type { MappedSearchMarketConfigs } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,21 +8,21 @@ import { useForm } from 'react-hook-form';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Form } from 'src/components/hook-form/form-provider';
-import { Scrollbar } from 'src/components/scrollbar';
+import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
   useTable,
-} from 'src/components/table';
+} from '@/components/table';
 
-import { useSearchAppConfigs } from 'src/domains/configs/app/hooks/useSearchAppConfigs';
-import type { MappedSearchAppConfigsInput } from 'src/domains/configs/app/mappers/search-app-configs.mapper';
-import { useTableSearchParams } from 'src/hooks/use-table-search-params';
+import { useSearchAppConfigs } from '@/domains/configs/app/hooks/useSearchAppConfigs';
+import type { MappedSearchAppConfigsInput } from '@/domains/configs/app/mappers/search-app-configs.mapper';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { CreateAppConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { AppConfigsTableRow } from './components/table/table-row';

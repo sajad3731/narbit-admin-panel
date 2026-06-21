@@ -15,13 +15,13 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import type { MappedInventoryMovement } from 'src/domains/inventory/mappers/search-inventory-movements.mapper';
-import { ShowWithLogo } from 'src/components/show-with-logo';
-import { toJalali } from 'src/utils/date';
-import { ShowCurrency } from 'src/components/show-currency';
-import { TChip } from 'src/components/translated-chip';
-import { MovementTypeChipMapper } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import type { MappedInventoryMovement } from '@/domains/inventory/mappers/search-inventory-movements.mapper';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { toJalali } from '@/utils/date';
+import { ShowCurrency } from '@/components/show-currency';
+import { TChip } from '@/components/translated-chip';
+import { MovementTypeChipMapper } from '@/constants/chips';
 
 const Row: FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <Stack

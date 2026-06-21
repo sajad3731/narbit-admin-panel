@@ -7,16 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Box, Grid, Stack, Button } from '@mui/material';
 
-import { paths } from 'src/routes/paths';
-import { useParams, useRouter } from 'src/routes/hooks';
+import { paths } from '@/routes/paths';
+import { useParams, useRouter } from '@/routes/hooks';
 
-import { useTranslate } from 'src/locales';
-import { useCategory } from 'src/domains/content/categories/hooks/useCategory';
-import { useUpdateCategory } from 'src/domains/content/categories/hooks/useUpdateCategory';
+import { useTranslate } from '@/locales';
+import { useCategory } from '@/domains/content/categories/hooks/useCategory';
+import { useUpdateCategory } from '@/domains/content/categories/hooks/useUpdateCategory';
 
-import { Form } from 'src/components/hook-form';
-import { LoadingSection } from 'src/components/loading-section';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form';
+import { LoadingSection } from '@/components/loading-section';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import { MembershipsSection } from '../components/memberships-section';
 import { CategoryInformationForm } from '../components/category-information-form';

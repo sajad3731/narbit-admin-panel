@@ -1,22 +1,22 @@
 import type { FC } from 'react';
-import type { MappedOtcTradeDetail } from 'src/domains/otc/mappers/otc-trade-detail.mapper';
-import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detail.mapper';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { LoaderCircle } from 'lucide-react';
 
 import { Box, Chip, TableCell, TableRow, Typography } from '@mui/material';
 
-import { signedAmountSxColor } from 'src/utils/amount-color';
-import { toJalali } from 'src/utils/date';
+import { signedAmountSxColor } from '@/utils/amount-color';
+import { toJalali } from '@/utils/date';
 
-import { SideChipMapper, TradeStatusChipMapper } from 'src/constants/chips';
+import { SideChipMapper, TradeStatusChipMapper } from '@/constants/chips';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { TChip } from 'src/components/translated-chip';
+import { CopyableText } from '@/components/copyable-text';
+import { TChip } from '@/components/translated-chip';
 
-import { ShowCurrency } from 'src/components/show-currency';
-import { useTranslate } from 'src/locales';
-import { marketLabel } from 'src/pages/user/components/trades/components/detail/detail-shared';
+import { ShowCurrency } from '@/components/show-currency';
+import { useTranslate } from '@/locales';
+import { marketLabel } from '@/pages/user/components/trades/components/detail/detail-shared';
 
 // ----------------------------------------------------------------------
 

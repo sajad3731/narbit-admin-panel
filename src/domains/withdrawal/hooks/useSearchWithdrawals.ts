@@ -1,4 +1,4 @@
-import { useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet } from 'src/api/generated/api';
+import { useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet } from '@/api/generated/api';
 
 import {
   mapSearchWithdrawals,

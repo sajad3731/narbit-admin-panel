@@ -55,6 +55,11 @@ const commonRules = () => ({
  */
 const importRules = () => ({
   ...importPlugin.configs.recommended.rules,
+  // TypeScript owns module resolution: tsc (build + vite-plugin-checker) reports
+  // unresolved imports (TS2307) for the `@/*` path alias more reliably than the
+  // eslint import resolver, which doesn't resolve `paths` aliases here. Consistent
+  // with the other type-aware import rules disabled below.
+  'import/no-unresolved': 0,
   'import/named': 0,
   'import/export': 0,
   'import/default': 0,

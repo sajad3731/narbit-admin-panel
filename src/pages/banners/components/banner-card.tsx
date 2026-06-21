@@ -2,8 +2,8 @@ import type { FC, MouseEventHandler } from 'react';
 
 import { Box, Stack, Typography } from '@mui/material';
 
-import { TChip } from 'src/components/translated-chip';
-import { BooleanChipMapper } from 'src/constants/chips';
+import { TChip } from '@/components/translated-chip';
+import { BooleanChipMapper } from '@/constants/chips';
 
 interface BannerCardProps {
   // count?: string | number | null;

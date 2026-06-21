@@ -1,6 +1,6 @@
 import type { DragEndEvent } from '@dnd-kit/core';
 import type { FC } from 'react';
-import type { MappedCategoryMembership } from 'src/domains/content/categories/memberships/mappers/search-membership.mapper';
+import type { MappedCategoryMembership } from '@/domains/content/categories/memberships/mappers/search-membership.mapper';
 
 import {
   closestCenter,
@@ -38,18 +38,18 @@ import {
   Typography,
 } from '@mui/material';
 
-import { CurrencyType } from 'src/api/generated/api';
-import { useCreateMembership } from 'src/domains/content/categories/memberships/hooks/useCreateMembership';
-import { useDeleteMembership } from 'src/domains/content/categories/memberships/hooks/useDeleteMembership';
-import { useReorderMemberships } from 'src/domains/content/categories/memberships/hooks/useReorderMemberships';
-import { useRestoreMembership } from 'src/domains/content/categories/memberships/hooks/useRestoreMembership';
-import { useSearchMemberships } from 'src/domains/content/categories/memberships/hooks/useSearchMemberships';
-import { useTranslate } from 'src/locales';
+import { CurrencyType } from '@/api/generated/api';
+import { useCreateMembership } from '@/domains/content/categories/memberships/hooks/useCreateMembership';
+import { useDeleteMembership } from '@/domains/content/categories/memberships/hooks/useDeleteMembership';
+import { useReorderMemberships } from '@/domains/content/categories/memberships/hooks/useReorderMemberships';
+import { useRestoreMembership } from '@/domains/content/categories/memberships/hooks/useRestoreMembership';
+import { useSearchMemberships } from '@/domains/content/categories/memberships/hooks/useSearchMemberships';
+import { useTranslate } from '@/locales';
 
-import { Field, Form } from 'src/components/hook-form';
-import { TChip } from 'src/components/translated-chip';
+import { Field, Form } from '@/components/hook-form';
+import { TChip } from '@/components/translated-chip';
 
-import { ContentFlagChip } from 'src/constants/chips';
+import { ContentFlagChip } from '@/constants/chips';
 
 import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
 import { ConfirmModal } from './modal/confirm-modal';

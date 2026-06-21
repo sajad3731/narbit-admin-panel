@@ -8,10 +8,10 @@ import type {
   FiatDepositOutputDTOV1,
   SearchFiatDepositsSortColumnsType,
   SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { rialToToman, addPhoneCountryPrefix } from 'src/utils/number';
-import { sortOrderCorrection, tablePageCorrection } from 'src/utils/table';
+import { rialToToman, addPhoneCountryPrefix } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 

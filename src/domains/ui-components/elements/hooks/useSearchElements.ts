@@ -1,4 +1,4 @@
-import { useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet } from 'src/api/generated/api';
+import { useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGet } from '@/api/generated/api';
 
 import { mapListOfElements } from '../mappers/list-of-elements.mapper';
 

@@ -1,4 +1,4 @@
-import { useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet } from 'src/api/generated/api';
+import { useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet } from '@/api/generated/api';
 
 import {
   mapSearchUiComponents,

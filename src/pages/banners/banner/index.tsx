@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type FC } from 'react';
-import type { ColorType, DeviceType } from 'src/api/generated/api';
+import type { ColorType, DeviceType } from '@/api/generated/api';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,21 +17,21 @@ import {
   Typography,
 } from '@mui/material';
 
-import { useParams } from 'src/routes/hooks';
-import { paths } from 'src/routes/paths';
+import { useParams } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useSearchElements } from 'src/domains/ui-components/elements/hooks/useSearchElements';
+import { useSearchElements } from '@/domains/ui-components/elements/hooks/useSearchElements';
 import {
   BANNER_GROUP_POSITIONS,
   elementsGrouper,
   type MappedSearchUiElements,
-} from 'src/domains/ui-components/elements/mappers/list-of-elements.mapper';
-import { useUiComponent } from 'src/domains/ui-components/hooks/useComponent';
-import { useTranslate } from 'src/locales';
+} from '@/domains/ui-components/elements/mappers/list-of-elements.mapper';
+import { useUiComponent } from '@/domains/ui-components/hooks/useComponent';
+import { useTranslate } from '@/locales';
 
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { Form } from 'src/components/hook-form/form-provider';
-import { LoadingSection } from 'src/components/loading-section';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { Form } from '@/components/hook-form/form-provider';
+import { LoadingSection } from '@/components/loading-section';
 
 import { GroupCard } from './components/box/group-card';
 import { ImageBox } from './components/box/image-box';

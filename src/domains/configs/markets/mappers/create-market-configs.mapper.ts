@@ -3,8 +3,8 @@ import type {
   StrategyType,
   OTCMarketStatusType,
   CreateOTCMarketConfigRestInputDTOV1,
-} from 'src/api/generated/api';
-import { percent, toRialByCurrency } from 'src/utils/number';
+} from '@/api/generated/api';
+import { percent, toRialByCurrency } from '@/utils/number';
 
 // ================================================================= //
 

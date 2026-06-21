@@ -4,14 +4,14 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useTranslate } from 'src/locales';
-import { useNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useNotificationConfigsEmail';
-import { useCreateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useCreateNotificationConfigsEmail';
-import { useUpdateNotificationConfigsEmail } from 'src/domains/notification-configs/email/hooks/useUpdateNotificationConfigsEmail';
+import { useTranslate } from '@/locales';
+import { useNotificationConfigsEmail } from '@/domains/notification-configs/email/hooks/useNotificationConfigsEmail';
+import { useCreateNotificationConfigsEmail } from '@/domains/notification-configs/email/hooks/useCreateNotificationConfigsEmail';
+import { useUpdateNotificationConfigsEmail } from '@/domains/notification-configs/email/hooks/useUpdateNotificationConfigsEmail';
 
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 
-import { isEditorContentEmpty } from 'src/components/editor';
+import { isEditorContentEmpty } from '@/components/editor';
 
 import { EmailConfigForm } from '../forms/email-form';
 import { type EmailFormValues, emailDefaultValues, getEmailFormSchema } from '../schema';

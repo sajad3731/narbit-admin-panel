@@ -1,11 +1,11 @@
 import type { FC, MouseEventHandler } from 'react';
-import type { ColorType, DeviceType } from 'src/api/generated/api';
+import type { ColorType, DeviceType } from '@/api/generated/api';
 
 import { SquarePen } from 'lucide-react';
 
 import { Box, Chip, IconButton, Stack, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
 import { ImagePlaceholder } from './image-placeholder';
 

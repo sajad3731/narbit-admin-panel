@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { MarketProvisionOutputDTOV1 } from 'src/api/generated/api';
+import type { MarketProvisionOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut } from 'src/api/generated/api';
+import { updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPut } from '@/api/generated/api';
 
 import {
   mapUpdateProvision,

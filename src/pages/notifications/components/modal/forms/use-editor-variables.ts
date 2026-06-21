@@ -1,5 +1,5 @@
-import type { EditorVariable } from 'src/components/editor';
-import type { MappedTemplateVariable } from 'src/domains/notification-configs/mappers/notification-configs.mapper';
+import type { EditorVariable } from '@/components/editor';
+import type { MappedTemplateVariable } from '@/domains/notification-configs/mappers/notification-configs.mapper';
 
 import { useMemo } from 'react';
 

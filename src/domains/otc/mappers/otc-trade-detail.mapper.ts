@@ -7,10 +7,10 @@ import type {
   OTCTradeStatusType,
   StrategyType,
   TradeSideType,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { CONFIG } from 'src/global-config';
-import { normalizeAndTrimDecimal, rialToToman } from 'src/utils/number';
+import { CONFIG } from '@/global-config';
+import { normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
 
 // ----------------------------------------------------------------------
 

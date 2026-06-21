@@ -5,7 +5,7 @@ import type {
   ProvisionStatusType,
   MarketProvisionOutputDTOV1,
   UpdateMarketProvisionRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 // ================================================================= //
 

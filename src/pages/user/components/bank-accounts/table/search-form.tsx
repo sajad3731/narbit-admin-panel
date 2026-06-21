@@ -5,12 +5,12 @@ import { useWatch, useFormContext } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { useBankAccountsConfigs } from 'src/domains/bank-account/hooks/useBankAccountsConfigs';
+import { useTranslate } from '@/locales';
+import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 import { PlusCircle } from 'lucide-react';
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
 // ----------------------------------------------------------------------
 

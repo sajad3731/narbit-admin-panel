@@ -1,4 +1,4 @@
-import { useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet } from 'src/api/generated/api';
+import { useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet } from '@/api/generated/api';
 
 import { mapCategoryMembership } from '../mappers/search-membership.mapper';
 

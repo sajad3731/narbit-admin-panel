@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { UserFeatureFlagOutputDTOV1 } from 'src/api/generated/api';
+import type { UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost } from 'src/api/generated/api';
+import { assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost } from '@/api/generated/api';
 
 import {
   mapAssignFeatureFlag,

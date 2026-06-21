@@ -1,4 +1,4 @@
-import type { TranslateFn } from 'src/types/schema.types';
+import type { TranslateFn } from '@/types/schema.types';
 
 import dayjs from 'dayjs';
 import * as z from 'zod';

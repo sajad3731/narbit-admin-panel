@@ -2,9 +2,9 @@ import type {
   InventoryDigestOutputDTOV1,
   InventoryDigestRowOutputDTOV1,
   GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
-import { rialToToman } from 'src/utils/number';
+import { rialToToman } from '@/utils/number';
 
 export interface MappedInventoryDigestInput {
   from: string;

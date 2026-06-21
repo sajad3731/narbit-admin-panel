@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete } from 'src/api/generated/api';
+import { removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete } from '@/api/generated/api';
 
 type OnSuccessCallback = (data: void, variables: string, context: unknown) => any;
 

@@ -12,8 +12,8 @@ import Container from '@mui/material/Container';
 import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 import { useColorScheme, useTheme } from '@mui/material/styles';
 
-import { Logo } from 'src/components/logo';
-import { useSettingsContext } from 'src/components/settings';
+import { Logo } from '@/components/logo';
+import { useSettingsContext } from '@/components/settings';
 
 import { AccountDrawer } from '../components/account-drawer';
 import { MenuButton } from '../components/menu-button';

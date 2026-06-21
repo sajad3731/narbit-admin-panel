@@ -1,14 +1,14 @@
 import type {
   BankAccountOutputDTOV1,
   CreateBankAccountRestInputDTOV1,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 
 import {
   createBankAccountApiV1AdminBankAccountsPost,
   getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey,
-} from 'src/api/generated/api';
+} from '@/api/generated/api';
 
 import {
   mapAddBankAccountInput,

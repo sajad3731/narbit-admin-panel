@@ -1,12 +1,12 @@
 import type { FC } from 'react';
-import type { MappedSearchOtcTrades } from 'src/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { Button, TableRow, TableCell, Typography } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
-import { TradeStatusChipMapper } from 'src/constants/chips';
+import { useTranslate } from '@/locales';
+import { TradeStatusChipMapper } from '@/constants/chips';
 
-import { TChip } from 'src/components/translated-chip';
+import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 

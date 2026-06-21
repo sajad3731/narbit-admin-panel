@@ -1,4 +1,4 @@
-import type { BodyUploadContentFileApiV1AdminContentFilesPost } from 'src/api/generated/api';
+import type { BodyUploadContentFileApiV1AdminContentFilesPost } from '@/api/generated/api';
 
 // ================================================================= //
 

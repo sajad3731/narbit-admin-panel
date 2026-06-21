@@ -2,10 +2,10 @@ import type { ButtonProps } from '@mui/material';
 
 import { Stack, Button } from '@mui/material';
 
-import { useTranslate } from 'src/locales';
+import { useTranslate } from '@/locales';
 
-import { Label } from 'src/components/label';
-import { toast } from 'src/components/snackbar';
+import { Label } from '@/components/label';
+import { toast } from '@/components/snackbar';
 
 // ----------------------------------------------------------------------
 

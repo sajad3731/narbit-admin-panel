@@ -1,9 +1,9 @@
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { ContentFileOutputDTOV1 } from 'src/api/generated/api';
+import type { ContentFileOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreContentFileApiV1AdminContentFilesFileUuidRestorePost } from 'src/api/generated/api';
+import { restoreContentFileApiV1AdminContentFilesFileUuidRestorePost } from '@/api/generated/api';
 
 type RestoreVars = { id: string };
 

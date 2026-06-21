@@ -1,4 +1,4 @@
-import { useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet } from 'src/api/generated/api';
+import { useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsWebPush } from '../mappers/notification-configs-web-push.mapper';

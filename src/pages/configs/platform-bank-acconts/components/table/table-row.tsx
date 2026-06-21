@@ -1,14 +1,14 @@
 import type { FC, MouseEventHandler } from 'react';
-import type { MappedSearchPlatformBankAccounts } from 'src/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
+import type { MappedSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { CopyableText } from 'src/components/copyable-text';
-import { ShowWithLogo } from 'src/components/show-with-logo';
-import { TChip } from 'src/components/translated-chip';
-import { NotificationStatusChipMapper } from 'src/constants/chips';
-import { useTranslate } from 'src/locales';
-import { toJalali } from 'src/utils/date';
+import { CopyableText } from '@/components/copyable-text';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
+import { NotificationStatusChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
+import { toJalali } from '@/utils/date';
 
 // ----------------------------------------------------------------------
 

@@ -5,12 +5,12 @@ import { useFormContext } from 'react-hook-form';
 
 import { Button, Grid } from '@mui/material';
 
-import { useHasActiveFormFilters } from 'src/hooks/use-has-active-form-filters';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from 'src/constants/selects';
-import { useTranslate } from 'src/locales';
+import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from '@/constants/selects';
+import { useTranslate } from '@/locales';
 
-import { Field } from 'src/components/hook-form';
+import { Field } from '@/components/hook-form';
 
 import { defaultValues } from './schema';
 

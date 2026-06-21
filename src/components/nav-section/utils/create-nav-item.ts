@@ -2,7 +2,7 @@ import type { NavItemDataProps, NavItemOptionsProps } from '../types';
 
 import { cloneElement } from 'react';
 
-import { RouterLink } from 'src/routes/components';
+import { RouterLink } from '@/routes/components';
 
 // ----------------------------------------------------------------------
 

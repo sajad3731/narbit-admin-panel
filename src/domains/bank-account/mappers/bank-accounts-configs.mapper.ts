@@ -1,4 +1,4 @@
-import type { BankMeta } from 'src/api/generated/api';
+import type { BankMeta } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------------- //
 

@@ -1,4 +1,4 @@
-import { useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet } from 'src/api/generated/api';
+import { useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet } from '@/api/generated/api';
 
 import { mapCoinFaq } from '../mappers/search-faqs.mapper';
 

@@ -1,4 +1,4 @@
-import { useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet } from 'src/api/generated/api';
+import { useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet } from '@/api/generated/api';
 
 import {
   mapSearchPlatformBankAccounts,
