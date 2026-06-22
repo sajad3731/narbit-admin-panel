@@ -48,6 +48,12 @@ build:beta:
 build:prod:
   <<: *build_template
   environment: production
+  variables:
+    VITE_SERVER_URL: https://example.com
+    VITE_KEYCLOAK_URL: https://example.com
+    VITE_KEYCLOAK_REALM: narbit
+    VITE_KEYCLOAK_CLIENT_ID: admin-panel
+    VITE_REDIRECT_URI: https://example.com
   only:
     - /^.*-prod$/
 
