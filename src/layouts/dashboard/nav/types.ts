@@ -1,5 +1,6 @@
-import type { Theme, SxProps } from '@mui/material/styles';
+import type { Domain } from '@/auth/roles';
 import type { ButtonBaseProps } from '@mui/material/ButtonBase';
+import type { SxProps, Theme } from '@mui/material/styles';
 
 // ----------------------------------------------------------------------
 
@@ -23,9 +24,11 @@ export type NavItemDataProps = {
   title: string;
   icon?: string | React.ReactNode;
   deepMatch?: boolean;
+  /** Domain required to see this item. Filtered out by UseNavData when absent. */
+  domain?: Domain;
   children?: {
     subheader?: string;
-    items: { title: string; path: string }[];
+    items: { title: string; path: string; domain?: Domain }[];
   }[];
 };
 

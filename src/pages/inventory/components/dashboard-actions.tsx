@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { FC } from 'react';
 
 import { MoreVertical } from 'lucide-react';
 import { useState } from 'react';
@@ -11,9 +11,11 @@ import { paths } from '@/routes/paths';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 interface DashboardRowActionsProps {
   row: MappedInventoryDashboardRow;
-  canWrite: boolean;
   onTopup: () => void;
   onWithdrawal: () => void;
   onCorrection: () => void;
@@ -21,7 +23,6 @@ interface DashboardRowActionsProps {
 
 export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
   row,
-  canWrite,
   onTopup,
   onWithdrawal,
   onCorrection,
@@ -51,39 +52,44 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
         <MoreVertical size={16} />
       </IconButton>
       <Menu anchorEl={anchorEl} open={open} onClose={close}>
-        {canWrite && [
+        <Can perm={PERM.recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost}>
           <MenuItem
-            key="topup"
             onClick={() => {
               close();
               onTopup();
             }}
           >
             {t('inventory.topup')}
-          </MenuItem>,
+          </MenuItem>
+        </Can>
+        <Can perm={PERM.recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost}>
           <MenuItem
-            key="withdrawal"
             onClick={() => {
               close();
               onWithdrawal();
             }}
           >
             {t('inventory.withdrawal')}
-          </MenuItem>,
+          </MenuItem>
+        </Can>
+        <Can perm={PERM.recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost}>
           <MenuItem
-            key="correction"
             onClick={() => {
               close();
               onCorrection();
             }}
           >
             {t('inventory.correction')}
-          </MenuItem>,
-        ]}
+          </MenuItem>
+        </Can>
         <MenuItem onClick={goToMovements}>{t('inventory.view-movements')}</MenuItem>
-        {canWrite ? (
+        <Can
+          perm={
+            PERM.updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut
+          }
+        >
           <MenuItem onClick={goToEditConfig}>{t('inventory.edit-config')}</MenuItem>
-        ) : null}
+        </Can>
       </Menu>
     </>
   );

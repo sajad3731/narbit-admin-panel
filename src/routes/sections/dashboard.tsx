@@ -9,10 +9,12 @@ import { lazyWithRetry } from '@/utils/lazy-with-retry';
 
 import { SplashScreen } from '@/components/loading-screen';
 
-import { AuthGuard } from '@/auth/guard';
+import { AuthGuard, RoleGuard } from '@/auth/guard';
 
-import { usePathname } from '../hooks';
-import { paths } from '../paths';
+import { usePathname } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
+
+import { HomeRedirect } from './home-redirect';
 
 // ----------------------------------------------------------------------
 
@@ -72,64 +74,126 @@ export const dashboardRoutes: RouteObject[] = [
   {
     element: <DashboardOutlet />,
     children: [
-      // USERS
-      { path: paths.home, element: <UsersPage /> },
-      { path: paths.users.root, element: <UsersPage /> },
-      { path: paths.users.details, element: <UserPage /> },
-      // KYC
-      { path: paths.kyc.root, element: <KYCPage /> },
-      // FINANCIAL_MANAGEMENT
-      { path: paths.financial.root, element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" /> },
+      // Landing — redirects to the first section the user can reach.
+      { path: paths.home, element: <HomeRedirect /> },
+      // USER domain — users, kyc, feature flags.
       {
-        path: paths.financial.accountToAccount,
-        element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />,
+        element: (
+          <RoleGuard domain="user">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [
+          { path: paths.users.root, element: <UsersPage /> },
+          { path: paths.users.details, element: <UserPage /> },
+          { path: paths.kyc.root, element: <KYCPage /> },
+          { path: paths.configs.features, element: <FeaturesPage /> },
+        ],
       },
-      { path: paths.financial.cardToCard, element: <FinancialPage selectedTab="CARD_TO_CARD" /> },
+      // FIAT domain — deposits/withdrawals + fiat-related configs
       {
-        path: paths.financial.tomanWithdraw,
-        element: <FinancialPage selectedTab="RIAL_WITHDRAWAL" />,
+        element: (
+          <RoleGuard domain="fiat">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [
+          {
+            path: paths.financial.root,
+            element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />,
+          },
+          {
+            path: paths.financial.accountToAccount,
+            element: <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />,
+          },
+          {
+            path: paths.financial.cardToCard,
+            element: <FinancialPage selectedTab="CARD_TO_CARD" />,
+          },
+          {
+            path: paths.financial.tomanWithdraw,
+            element: <FinancialPage selectedTab="RIAL_WITHDRAWAL" />,
+          },
+          {
+            path: paths.financial.cryptoWithdraw,
+            element: <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />,
+          },
+          { path: paths.configs.kycLimitations, element: <ConfigsPage selectedTab="KYC" /> },
+          {
+            path: paths.configs.fiatConfig,
+            element: <ConfigsPage selectedTab="DEPOSIT_WITHDRAW" />,
+          },
+          {
+            path: paths.configs.platformBankAccounts,
+            element: <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />,
+          },
+        ],
       },
+      // OTC domain — inventory, settlements, market configs
       {
-        path: paths.financial.cryptoWithdraw,
-        element: <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />,
+        element: (
+          <RoleGuard domain="otc">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [
+          { path: paths.financial.inventory.root, element: <InventoryDashboardPage /> },
+          { path: paths.financial.inventory.movements, element: <InventoryMovementsPage /> },
+          { path: paths.financial.inventory.configs.root, element: <InventoryConfigsPage /> },
+          { path: paths.financial.inventory.configs.edit, element: <InventoryConfigEditPage /> },
+          { path: paths.financial.inventory.alerts, element: <InventoryAlertsPage /> },
+          { path: paths.financial.inventory.reports, element: <InventoryReportsPage /> },
+          { path: paths.financial.otc.settlements, element: <OtcSettlementsPage /> },
+          { path: paths.configs.markets.root, element: <ConfigsPage selectedTab="MARKETS" /> },
+          { path: paths.configs.markets.create, element: <CreateMarketPage /> },
+          { path: paths.configs.markets.edit, element: <EditMarketPage /> },
+        ],
       },
-      { path: paths.financial.inventory.root, element: <InventoryDashboardPage /> },
-      { path: paths.financial.inventory.movements, element: <InventoryMovementsPage /> },
-      { path: paths.financial.inventory.configs.root, element: <InventoryConfigsPage /> },
-      { path: paths.financial.inventory.configs.edit, element: <InventoryConfigEditPage /> },
-      { path: paths.financial.inventory.alerts, element: <InventoryAlertsPage /> },
-      { path: paths.financial.inventory.reports, element: <InventoryReportsPage /> },
-      { path: paths.financial.otc.settlements, element: <OtcSettlementsPage /> },
-      // CONFIGS
-      { path: paths.configs.root, element: <ConfigsPage selectedTab="APP" /> },
-      { path: paths.configs.notifications, element: <NotificationPage /> },
-      { path: paths.configs.features, element: <FeaturesPage /> },
-      { path: paths.configs.markets.root, element: <ConfigsPage selectedTab="MARKETS" /> },
-      { path: paths.configs.markets.create, element: <CreateMarketPage /> },
-      { path: paths.configs.markets.edit, element: <EditMarketPage /> },
-      { path: paths.configs.appVersions, element: <ConfigsPage selectedTab="APP" /> },
-      { path: paths.configs.kycLimitations, element: <ConfigsPage selectedTab="KYC" /> },
-      { path: paths.configs.fiatConfig, element: <ConfigsPage selectedTab="DEPOSIT_WITHDRAW" /> },
+      // NOTIFICATION domain
       {
-        path: paths.configs.platformBankAccounts,
-        element: <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />,
+        element: (
+          <RoleGuard domain="notification">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [{ path: paths.configs.notifications, element: <NotificationPage /> }],
       },
-      // BANNERS
-      { path: paths.banners.root, element: <BannersPage /> },
-      { path: paths.banners.details, element: <BannerPage /> },
-      // Content
-      { path: paths.content.files.root, element: <ContentFilesPage /> },
-      { path: paths.content.categories.root, element: <CoinCategoriesPage /> },
-      { path: paths.content.categories.create, element: <CreateCoinCategoryPage /> },
-      { path: paths.content.categories.edit, element: <EditCoinCategoryPage /> },
-      { path: paths.content.articles.root, element: <CoinArticlesPage /> },
-      { path: paths.content.articles.create, element: <CreateCoinArticlePage /> },
-      { path: paths.content.articles.edit, element: <EditCoinArticlePage /> },
-      { path: paths.content.faqs.root, element: <CoinFaqsPage /> },
-      { path: paths.content.descriptions.root, element: <CoinDescriptionsPage /> },
-      { path: paths.content.descriptions.create, element: <CreateCoinDescriptionPage /> },
-      { path: paths.content.descriptions.edit, element: <EditCoinDescriptionPage /> },
-      { path: paths.content.site.root, element: <SiteContentPage /> },
+      // ADMIN domain — app configs + banners (ui-component-configs)
+      {
+        element: (
+          <RoleGuard domain="admin">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [
+          { path: paths.configs.root, element: <ConfigsPage selectedTab="APP" /> },
+          { path: paths.configs.appVersions, element: <ConfigsPage selectedTab="APP" /> },
+          { path: paths.banners.root, element: <BannersPage /> },
+          { path: paths.banners.details, element: <BannerPage /> },
+        ],
+      },
+      // CONTENT domain
+      {
+        element: (
+          <RoleGuard domain="content">
+            <Outlet />
+          </RoleGuard>
+        ),
+        children: [
+          { path: paths.content.files.root, element: <ContentFilesPage /> },
+          { path: paths.content.categories.root, element: <CoinCategoriesPage /> },
+          { path: paths.content.categories.create, element: <CreateCoinCategoryPage /> },
+          { path: paths.content.categories.edit, element: <EditCoinCategoryPage /> },
+          { path: paths.content.articles.root, element: <CoinArticlesPage /> },
+          { path: paths.content.articles.create, element: <CreateCoinArticlePage /> },
+          { path: paths.content.articles.edit, element: <EditCoinArticlePage /> },
+          { path: paths.content.faqs.root, element: <CoinFaqsPage /> },
+          { path: paths.content.descriptions.root, element: <CoinDescriptionsPage /> },
+          { path: paths.content.descriptions.create, element: <CreateCoinDescriptionPage /> },
+          { path: paths.content.descriptions.edit, element: <EditCoinDescriptionPage /> },
+          { path: paths.content.site.root, element: <SiteContentPage /> },
+        ],
+      },
     ],
   },
 ];

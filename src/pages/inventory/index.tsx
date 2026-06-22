@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { FC } from 'react';
 
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -23,14 +23,10 @@ import { toJalali } from '@/utils/date';
 
 import { useInventoryDashboard } from '@/domains/inventory/hooks/useInventoryDashboard';
 import { useTranslate } from '@/locales';
-import { AccessForbidden } from '@/pages/error/403';
 
 import { Scrollbar } from '@/components/scrollbar';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TableSkeleton } from '@/components/table';
-
-import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
 
 import type { CurrencyType } from '@/api/generated/api';
 import { ShowCurrency } from '@/components/show-currency';
@@ -76,10 +72,6 @@ const groupByProvider = (rows: MappedInventoryDashboardRow[]) => {
 
 const InventoryDashboardPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-
-  const canRead = hasOtcRead(roles);
-  const canWrite = hasOtcWrite(roles);
 
   const [topupTarget, setTopupTarget] = useState<ActionTarget | null>(null);
   const [withdrawalTarget, setWithdrawalTarget] = useState<ActionTarget | null>(null);
@@ -105,10 +97,6 @@ const InventoryDashboardPage: FC = () => {
     () => Array.from(new Set(rows.map((r) => r.currencyType))),
     [rows]
   );
-
-  if (!canRead) {
-    return <AccessForbidden />;
-  }
 
   return (
     <Paper sx={{ p: 2 }}>
@@ -219,7 +207,6 @@ const InventoryDashboardPage: FC = () => {
                         <TableCell align="center">
                           <DashboardRowActions
                             row={row}
-                            canWrite={canWrite}
                             onTopup={() =>
                               setTopupTarget({
                                 providerName: row.providerName,

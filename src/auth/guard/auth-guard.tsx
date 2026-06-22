@@ -4,7 +4,7 @@ import keycloak from '@/lib/keycloak';
 
 import { SplashScreen } from '@/components/loading-screen';
 
-import { useAuthContext } from '../context/use-auth-context';
+import { useAuthContext } from '@/auth/context/use-auth-context';
 
 type AuthGuardProps = { children: React.ReactNode };
 

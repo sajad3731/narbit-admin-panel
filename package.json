@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "vite",
     "start": "vite preview",
+    "gen:api": "orval --config orval.config.ts && yarn gen:permissions",
+    "gen:permissions": "node scripts/gen-permissions.mjs",
     "build": "tsc && vite build",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\"",
