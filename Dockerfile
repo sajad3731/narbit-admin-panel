@@ -23,6 +23,8 @@ RUN yarn install --frozen-lockfile
 
 # Copy source and build
 COPY . .
+
+ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN yarn build
 
 # ── Stage 2: Production (nginx) ──────────────────────────────────────────────
