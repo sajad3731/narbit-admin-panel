@@ -14,10 +14,7 @@ import {
   TradeSideType,
   UserActivationStatusType,
 } from '@/api/generated/api';
-import {
-  InventoryEnforcementMode,
-  InventoryMovementType,
-} from '@/types/inventory-movement.types';
+import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.

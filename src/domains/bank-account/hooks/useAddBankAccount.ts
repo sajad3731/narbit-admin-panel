@@ -1,7 +1,4 @@
-import type {
-  BankAccountOutputDTOV1,
-  CreateBankAccountRestInputDTOV1,
-} from '@/api/generated/api';
+import type { BankAccountOutputDTOV1, CreateBankAccountRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 
