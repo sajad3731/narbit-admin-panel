@@ -9,8 +9,12 @@ import { CONFIG } from '@/global-config';
 
 // ----------------------------------------------------------------------
 
+// Single source of truth for the API host. `/api/v1` is NOT appended here —
+// it lives in the request paths (generated relative URLs already start with
+// `/api/v1/...`, and manual calls below include it explicitly). VITE_SERVER_URL
+// must therefore be host-only (no /api/v1, no trailing slash).
 const _axios = axios.create({
-  baseURL: `${CONFIG.serverUrl}/api/v1`,
+  baseURL: CONFIG.serverUrl,
   paramsSerializer: {
     indexes: null,
   },

@@ -1,3 +1,34 @@
+# =============================================================================
+# CI/CD CONFIGURATION VARIABLES
+# -----------------------------------------------------------------------------
+# All VITE_* build config is supplied via GitLab CI/CD variables
+# (Settings → CI/CD → Variables), NOT hardcoded in this file. They are baked
+# into the Vite bundle at build time (passed as Docker build-args).
+#
+# Create the following variables. "Scope" = the GitLab variable Environment
+# scope. Environment names used by the jobs below are `beta` and `production`.
+#
+#   Variable                  Scope         Value
+#   ------------------------  ------------  -------------------------------------
+#   VITE_SERVER_URL           beta          https://beta-backoffice.devnar.surf  (host-only!)
+#   VITE_SERVER_URL           production    https://<prod-api-host>              (host-only!)
+#   VITE_REDIRECT_URI         beta          https://beta-admin.devnar.surf
+#   VITE_REDIRECT_URI         production    https://<prod-app-url>
+#   VITE_KEYCLOAK_URL         beta          https://beta-sso.devnar.surf
+#   VITE_KEYCLOAK_URL         production    https://<prod-sso-host>
+#   VITE_KEYCLOAK_REALM       All (unscoped)  narbit
+#   VITE_KEYCLOAK_CLIENT_ID   All (unscoped)  admin-panel
+#
+# RULES (enforce when creating the variables):
+#   • VITE_SERVER_URL  -> HOST ONLY. No `/api/v1`, no trailing slash.
+#                         (`/api/v1` lives in the request paths; the axios
+#                          mutator appends nothing.)
+#   • VITE_REDIRECT_URI -> the REAL deployed app URL for that env. NEVER localhost.
+#
+# Infra variables (already configured, not VITE_*): CI_REGISTRY_USER,
+# CI_REGISTRY_PASSWORD, CI_REGISTRY, ARVAN_API_TOKEN.
+# =============================================================================
+
 stages:
   - build
   - deploy
@@ -10,7 +41,7 @@ variables:
   image: docker.io/docker:27-cli
   variables:
     DOCKER_HOST: unix:///var/run/docker.sock
-    DOCKER_BUILDKIT: "0"
+    DOCKER_BUILDKIT: '0'
   tags:
     - buildlib
   before_script:
@@ -27,21 +58,9 @@ variables:
       -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
 
-build:dev:
-  <<: *build_template
-  environment: dev
-  only:
-    - /^.*-dev$/
-
 build:beta:
   <<: *build_template
   environment: beta
-  variables:
-    VITE_SERVER_URL: http://localhost:8080
-    VITE_KEYCLOAK_URL: https://beta-sso.devnar.surf
-    VITE_KEYCLOAK_REALM: narbit
-    VITE_KEYCLOAK_CLIENT_ID: admin-panel
-    VITE_REDIRECT_URI: https://beta-admin.devnar.surf
   only:
     - /^.*-beta$/
 
@@ -73,16 +92,6 @@ build:prod:
         -H "Content-Type: application/strategic-merge-patch+json" \
         -d "{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"${DEPLOYMENT}\",\"image\":\"${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}\"}]}}}}"
     - echo "Deployed ${CI_COMMIT_TAG} to ${ARVAN_NAMESPACE} (${CI_PROJECT_NAME})"
-
-deploy:dev:
-  <<: *deploy_template
-  variables:
-    ARVAN_NAMESPACE: dev
-  environment: dev
-  needs:
-    - build:dev
-  only:
-    - /^.*-dev$/
 
 deploy:beta:
   <<: *deploy_template

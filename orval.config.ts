@@ -9,7 +9,12 @@ export default defineConfig({
       client: 'react-query',
       httpClient: 'axios',
 
-      baseUrl: `${process.env.VITE_SERVER_URL || 'https://example.com'}`,
+      // Emit RELATIVE URLs (e.g. `/api/v1/admin/...`). The host must NOT be
+      // baked into generated code — axios ignores its `baseURL` for absolute
+      // URLs, which would make VITE_SERVER_URL dead. The runtime axios mutator
+      // (src/api/client/axios.ts) is the single source of truth for the host.
+      // `/api/v1` lives in the OpenAPI paths, so it stays in the emitted URLs.
+      baseUrl: { getBaseUrlFromSpecification: false, baseUrl: '' },
       override: {
         mutator: {
           path: './src/api/client/axios.ts',
