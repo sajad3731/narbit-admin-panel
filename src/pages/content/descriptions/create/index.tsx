@@ -16,7 +16,11 @@ import { useCreateDescription } from '@/domains/content/descriptions/hooks/useCr
 import { Form, Field } from '@/components/hook-form';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
-import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';
+import {
+  getDetailsSchema,
+  detailsDefaultValues,
+  type DetailsFormValues,
+} from '@/pages/content/descriptions/schema';
 
 // ----------------------------------------------------------------------
 

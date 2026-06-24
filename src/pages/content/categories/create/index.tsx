@@ -15,8 +15,12 @@ import { useCreateCategory } from '@/domains/content/categories/hooks/useCreateC
 import { Form } from '@/components/hook-form';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
-import { CategoryInformationForm } from '../components/category-information-form';
-import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';
+import { CategoryInformationForm } from '@/pages/content/categories/components/category-information-form';
+import {
+  getDetailsSchema,
+  detailsDefaultValues,
+  type DetailsFormValues,
+} from '@/pages/content/categories/schema';
 
 // ----------------------------------------------------------------------
 

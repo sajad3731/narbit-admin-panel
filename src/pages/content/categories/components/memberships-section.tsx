@@ -51,8 +51,12 @@ import { TChip } from '@/components/translated-chip';
 
 import { ContentFlagChip } from '@/constants/chips';
 
-import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
-import { ConfirmModal } from './modal/confirm-modal';
+import {
+  getMembershipSchema,
+  membershipDefaultValues,
+  type MembershipFormValues,
+} from '@/pages/content/categories/schema';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -340,38 +344,50 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
         onClose={() => setShowAdd(false)}
         categoryId={categoryId}
       />
-      <ConfirmModal
+      <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={t('content.delete')}
-        description={deleteTarget?.currencyType}
-        confirmColor="error"
-        confirmLabel={t('content.delete')}
-        loading={deleteLoading}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await deleteAsync({ categoryId, membershipId: deleteTarget.id });
-          } catch {
-            // interceptor toasts
-          }
-        }}
+        content={deleteTarget?.currencyType}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={async () => {
+              if (!deleteTarget) return;
+              try {
+                await deleteAsync({ categoryId, membershipId: deleteTarget.id });
+              } catch {
+                // interceptor toasts
+              }
+            }}
+          >
+            {t('content.delete')}
+          </Button>
+        }
         onClose={() => setDeleteTarget(null)}
       />
-      <ConfirmModal
+      <ConfirmDialog
         open={Boolean(restoreTarget)}
         title={t('content.restore')}
-        description={restoreTarget?.currencyType}
-        confirmColor="primary"
-        confirmLabel={t('content.restore')}
-        loading={restoreLoading}
-        onConfirm={async () => {
-          if (!restoreTarget) return;
-          try {
-            await restoreAsync({ categoryId, membershipId: restoreTarget.id });
-          } catch {
-            // interceptor toasts
-          }
-        }}
+        content={restoreTarget?.currencyType}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={async () => {
+              if (!restoreTarget) return;
+              try {
+                await restoreAsync({ categoryId, membershipId: restoreTarget.id });
+              } catch {
+                // interceptor toasts
+              }
+            }}
+          >
+            {t('content.restore')}
+          </Button>
+        }
         onClose={() => setRestoreTarget(null)}
       />
     </Paper>

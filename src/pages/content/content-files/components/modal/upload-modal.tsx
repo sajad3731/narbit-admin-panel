@@ -21,7 +21,11 @@ import { useTranslate } from '@/locales';
 
 import { Field, Form } from '@/components/hook-form';
 
-import { getUploadSchema, uploadDefaultValues, type UploadFormValues } from '../../schema';
+import {
+  getUploadSchema,
+  uploadDefaultValues,
+  type UploadFormValues,
+} from '@/pages/content/content-files/schema';
 
 // ----------------------------------------------------------------------
 

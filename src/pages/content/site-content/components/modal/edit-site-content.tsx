@@ -1,69 +1,68 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedSiteContent } from '@/domains/content/site-content/mappers/search-site-contents.mapper';
+import type { FC } from 'react';
 
-import { toast } from 'sonner';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
 
 import {
-  Grid,
-  Stack,
   Button,
   Dialog,
-  IconButton,
-  DialogTitle,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  Grid,
+  IconButton,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { useCreateSiteContent } from '@/domains/content/site-content/hooks/useCreateSiteContent';
 import { useUpdateSiteContent } from '@/domains/content/site-content/hooks/useUpdateSiteContent';
+import { useTranslate } from '@/locales';
 
-import { Form, Field } from '@/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
+import { useSiteContent } from '@/domains/content/site-content/hooks/useSiteContent';
 import {
+  editDefaultValues,
   getEditSchema,
   getModalSchema,
-  editDefaultValues,
   modalDefaultValues,
   type EditFormValues,
   type ModalFormValues,
-} from '../../schema';
+} from '@/pages/content/site-content/schema';
 
 // ----------------------------------------------------------------------
 
 interface SiteContentModalProps extends Omit<DialogProps, 'id'> {
-  item: MappedSiteContent | null;
+  id?: string | null;
 }
 
-export const SiteContentModal: FC<SiteContentModalProps> = ({ item, ...dialogProps }) => {
+export const SiteContentModal: FC<SiteContentModalProps> = ({ id, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
 
-  const isEditing = Boolean(item);
+  const { data } = useSiteContent(id);
 
   const methods = useForm<ModalFormValues | EditFormValues>({
-    resolver: zodResolver(isEditing ? (getEditSchema(t) as any) : (getModalSchema(t) as any)),
-    defaultValues: isEditing ? editDefaultValues : modalDefaultValues,
+    resolver: zodResolver(id ? (getEditSchema(t) as any) : (getModalSchema(t) as any)),
+    defaultValues: id ? editDefaultValues : modalDefaultValues,
   });
 
   useEffect(() => {
-    if (item) {
-      methods.reset({
-        bodyHtml: item.bodyHtml,
-        isPublished: item.isPublished,
-      });
-    } else {
-      methods.reset(modalDefaultValues);
-    }
-  }, [item, methods]);
+    if (!id || !data) return;
+    methods.reset({
+      bodyHtml: data.bodyHtml,
+      isPublished: data.isPublished,
+      contentKey: data.contentKey,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, id]);
 
   const close = () => {
-    methods.reset(isEditing ? editDefaultValues : modalDefaultValues);
+    methods.reset(id ? editDefaultValues : modalDefaultValues);
     dialogProps.onClose?.({}, 'escapeKeyDown');
   };
 
@@ -78,11 +77,18 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ item, ...dialogPro
 
   const onSubmit = async (values: ModalFormValues | EditFormValues) => {
     try {
-      if (item) {
+      if (id) {
+        // Send only the fields the user actually changed; if nothing changed,
+        // skip the request entirely and just close the modal.
+        const { dirtyFields } = methods.formState;
+        if (!dirtyFields.bodyHtml && !dirtyFields.isPublished) {
+          close();
+          return;
+        }
         await updateAsync({
-          id: item.id,
-          bodyHtml: values.bodyHtml,
-          isPublished: values.isPublished,
+          id,
+          ...(dirtyFields.bodyHtml && { bodyHtml: values.bodyHtml }),
+          ...(dirtyFields.isPublished && { isPublished: values.isPublished }),
         });
       } else {
         const create = values as ModalFormValues;
@@ -100,7 +106,7 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ item, ...dialogPro
   return (
     <Dialog {...dialogProps} fullWidth maxWidth="md">
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        {item ? t('content.edit-site') : t('content.create-site')}
+        {id ? t('content.edit-site') : t('content.create-site')}
         <IconButton size="small" onClick={close} edge="end">
           <X />
         </IconButton>
@@ -119,7 +125,7 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ item, ...dialogPro
               <Field.Text
                 name="contentKey"
                 label={t('content.site.content-key')}
-                disabled={isEditing}
+                disabled={!!id}
                 placeholder="hero_subtitle"
               />
             </Grid>

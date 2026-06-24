@@ -22,7 +22,7 @@ import { useSearchCategories } from '@/domains/content/categories/hooks/useSearc
 import { Field } from '@/components/hook-form';
 import { RHFFilePicker } from '@/components/file-picker';
 
-import { type ArticleScope, type DetailsFormValues } from '../schema';
+import { type ArticleScope, type DetailsFormValues } from '@/pages/content/articles/schema';
 
 // ----------------------------------------------------------------------
 

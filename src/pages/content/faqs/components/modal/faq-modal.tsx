@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedCoinFaq } from '@/domains/content/faqs/mappers/search-faqs.mapper';
 
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -28,6 +27,7 @@ import {
 import { useTranslate } from '@/locales';
 import { CurrencyType } from '@/api/generated/api';
 import { useCreateFaq } from '@/domains/content/faqs/hooks/useCreateFaq';
+import { useFaq } from '@/domains/content/faqs/hooks/useFaq';
 import { useUpdateFaq } from '@/domains/content/faqs/hooks/useUpdateFaq';
 import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
 
@@ -38,17 +38,19 @@ import {
   getModalSchema,
   modalDefaultValues,
   type ModalFormValues,
-} from '../../schema';
+} from '@/pages/content/faqs/schema';
 
 // ----------------------------------------------------------------------
 
 interface FaqModalProps extends Omit<DialogProps, 'id'> {
-  faq: MappedCoinFaq | null;
+  id?: string | null;
 }
 
-export const FaqModal: FC<FaqModalProps> = ({ faq, ...dialogProps }) => {
+export const FaqModal: FC<FaqModalProps> = ({ id, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+
+  const { data: faq } = useFaq(id);
 
   const methods = useForm<ModalFormValues>({
     resolver: zodResolver(getModalSchema(t) as any),

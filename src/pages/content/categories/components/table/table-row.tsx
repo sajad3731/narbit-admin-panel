@@ -1,13 +1,13 @@
-import type { FC } from 'react';
 import type { MappedCoinCategory } from '@/domains/content/categories/mappers/search-categories.mapper';
+import type { FC } from 'react';
 
-import { Trash2, Pencil, RotateCcw } from 'lucide-react';
+import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 
-import { Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
+import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { TChip } from '@/components/translated-chip';
 import { ContentFlagChip } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 
@@ -24,12 +24,15 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
 
   return (
     <TableRow hover sx={{ opacity: row.isDeleted ? 0.6 : 1 }}>
+      {/* ------------ row ------------ */}
       <TableCell>
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
+      {/* ------------ fa name ------------ */}
       <TableCell>
         <Typography variant="body2">{row.nameFa}</Typography>
       </TableCell>
+      {/* ------------ slug ------------ */}
       <TableCell>
         <Typography
           variant="caption"
@@ -40,9 +43,11 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
           {row.slug}
         </Typography>
       </TableCell>
+      {/* ------------ order ------------ */}
       <TableCell>
         <Typography variant="body2">{row.displayOrder}</Typography>
       </TableCell>
+      {/* ------------ status ------------ */}
       <TableCell>
         <Stack direction="row" spacing={0.5}>
           {row.isPublished && <TChip {...ContentFlagChip.published} size="small" />}
@@ -50,6 +55,7 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
           {row.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
         </Stack>
       </TableCell>
+      {/* ------------ actions ------------ */}
       <TableCell align="center">
         <Stack
           direction="row"

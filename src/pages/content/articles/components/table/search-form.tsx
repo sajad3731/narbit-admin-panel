@@ -13,7 +13,7 @@ import { Field } from '@/components/hook-form';
 
 import { CONTENT_PUBLISHED_STATUS } from '@/constants/selects';
 
-import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
+import { filtersDefaultValues, type FiltersFormValues } from '@/pages/content/articles/schema';
 
 // ----------------------------------------------------------------------
 

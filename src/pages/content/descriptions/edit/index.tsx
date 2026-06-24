@@ -18,7 +18,11 @@ import { Form, Field } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
-import { getEditSchema, editDefaultValues, type EditFormValues } from '../schema';
+import {
+  getEditSchema,
+  editDefaultValues,
+  type EditFormValues,
+} from '@/pages/content/descriptions/schema';
 
 // ----------------------------------------------------------------------
 

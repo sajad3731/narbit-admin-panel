@@ -1,26 +1,8 @@
 import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
-import type {
-  ArticleScopeType,
-  MappedCoinArticle,
-} from '@/domains/content/articles/mappers/search-articles.mapper';
+import type { MappedCoinArticle } from '@/domains/content/articles/mappers/search-articles.mapper';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useCallback, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
-
-import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
-
-import { useRouter } from '@/routes/hooks';
-import { paths } from '@/routes/paths';
-
-import { useArticle } from '@/domains/content/articles/hooks/useArticle';
-import { useDeleteArticle } from '@/domains/content/articles/hooks/useDeleteArticle';
-import { useRestoreArticle } from '@/domains/content/articles/hooks/useRestoreArticle';
-import { useSearchArticles } from '@/domains/content/articles/hooks/useSearchArticles';
-import { useTranslate } from '@/locales';
+import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
@@ -29,96 +11,38 @@ import {
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
-  useTable,
 } from '@/components/table';
 
-import { cleanEmptyParams } from '@/utils/params';
-import { ConfirmModal } from './components/modal/confirm-modal';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { SearchForm } from './components/table/search-form';
 import { ArticleTableRow } from './components/table/table-row';
-import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
+import { useArticlesPage } from './use-articles-page';
 
 // ------------------------------------------------------------ //
 
 const CoinArticlesPage: FC = () => {
-  const { t } = useTranslate('common');
-  const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 25 });
-  const { push } = useRouter();
-
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [restoreId, setRestoreId] = useState<string | null>(null);
-
-  const methods = useForm<FiltersFormValues>({
-    resolver: zodResolver(getFiltersSchema(t) as any),
-    defaultValues: filtersDefaultValues,
-  });
-
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const scope = useWatch({ control: methods.control, name: 'scope' });
-  const currencyType = useWatch({ control: methods.control, name: 'currencyType' });
-  const coinCategoryId = useWatch({ control: methods.control, name: 'coinCategoryId' });
-  const isPublished = useWatch({ control: methods.control, name: 'isPublished' });
-  const includeDeleted = useWatch({ control: methods.control, name: 'includeDeleted' });
-  const debouncedSearch = useDebounce(search ?? '', 500);
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      search: debouncedSearch,
-      scope: (scope || undefined) as ArticleScopeType | undefined,
-      currencyType,
-      coinCategoryId,
-      isPublished: isPublished === '' ? undefined : isPublished === 'true',
-      includeDeleted,
-    }),
-    [
-      table.page,
-      table.rowsPerPage,
-      debouncedSearch,
-      scope,
-      currencyType,
-      coinCategoryId,
-      isPublished,
-      includeDeleted,
-    ]
-  );
-
-  const params = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useSearchArticles(params);
-  const rows = data?.rows ?? [];
-
-  const { data: deleteRow } = useArticle(deleteId);
-  const { data: restoreRow } = useArticle(restoreId);
-
-  const { mutateAsync: deleteAsync, isPending: deleteLoading } = useDeleteArticle(() => {
-    toast.success(tMessages('content.deleted'));
-    setDeleteId(null);
-  });
-  const { mutateAsync: restoreAsync, isPending: restoreLoading } = useRestoreArticle(() => {
-    toast.success(tMessages('content.restored'));
-    setRestoreId(null);
-  });
-
-  const handleConfirmDelete = useCallback(async () => {
-    if (!deleteId) return;
-    try {
-      await deleteAsync({ id: deleteId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [deleteId, deleteAsync]);
-
-  const handleConfirmRestore = useCallback(async () => {
-    if (!restoreId) return;
-    try {
-      await restoreAsync({ id: restoreId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [restoreId, restoreAsync]);
+  const {
+    t,
+    methods,
+    table,
+    isFetching,
+    rows,
+    total,
+    openCreate,
+    openEdit,
+    deleteOpen,
+    deleteItem,
+    deleteLoading,
+    handleConfirmDelete,
+    onDelete,
+    closeDelete,
+    restoreOpen,
+    restoreItem,
+    restoreLoading,
+    handleConfirmRestore,
+    onRestore,
+    closeRestore,
+  } = useArticlesPage();
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedCoinArticle>[] = [
     { label: t('row') },
@@ -148,7 +72,7 @@ const CoinArticlesPage: FC = () => {
       </Stack>
       <Paper>
         <Form methods={methods}>
-          <SearchForm onCreate={() => push(paths.content.articles.create)} />
+          <SearchForm onCreate={openCreate} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 720 }}>
@@ -167,9 +91,9 @@ const CoinArticlesPage: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onEdit={() => push(paths.content.articles.edit.replace(':id', row.id))}
-                      onDelete={() => setDeleteId(row.id)}
-                      onRestore={() => setRestoreId(row.id)}
+                      onEdit={() => openEdit(row.id)}
+                      onDelete={() => onDelete(row.id)}
+                      onRestore={() => onRestore(row.id)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -180,31 +104,43 @@ const CoinArticlesPage: FC = () => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={total}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <ConfirmModal
-        open={Boolean(deleteId)}
+      <ConfirmDialog
+        open={deleteOpen}
         title={t('content.delete')}
-        description={deleteRow?.title}
-        confirmLabel={t('content.delete')}
-        confirmColor="error"
-        loading={deleteLoading}
-        onConfirm={handleConfirmDelete}
-        onClose={() => setDeleteId(null)}
+        content={deleteItem?.title}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={handleConfirmDelete}
+          >
+            {t('content.delete')}
+          </Button>
+        }
+        onClose={closeDelete}
       />
-      <ConfirmModal
-        open={Boolean(restoreId)}
+      <ConfirmDialog
+        open={restoreOpen}
         title={t('content.restore')}
-        description={restoreRow?.title}
-        confirmLabel={t('content.restore')}
-        confirmColor="primary"
-        loading={restoreLoading}
-        onConfirm={handleConfirmRestore}
-        onClose={() => setRestoreId(null)}
+        content={restoreItem?.title}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={handleConfirmRestore}
+          >
+            {t('content.restore')}
+          </Button>
+        }
+        onClose={closeRestore}
       />
     </Stack>
   );

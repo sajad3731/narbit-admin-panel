@@ -18,8 +18,12 @@ import { Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
-import { ArticleInformationForm } from '../components/article-information-form';
-import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';
+import { ArticleInformationForm } from '@/pages/content/articles/components/article-information-form';
+import {
+  getDetailsSchema,
+  detailsDefaultValues,
+  type DetailsFormValues,
+} from '@/pages/content/articles/schema';
 
 // ----------------------------------------------------------------------
 
