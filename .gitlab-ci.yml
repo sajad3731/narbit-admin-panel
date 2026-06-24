@@ -11,11 +11,11 @@
 #   Variable                  Scope         Value
 #   ------------------------  ------------  -------------------------------------
 #   VITE_SERVER_URL           beta          https://beta-backoffice.devnar.surf  (host-only!)
-#   VITE_SERVER_URL           production    https://<prod-api-host>              (host-only!)
+#   VITE_SERVER_URL           production    https://example.com   (host-only!)
 #   VITE_REDIRECT_URI         beta          https://beta-admin.devnar.surf
-#   VITE_REDIRECT_URI         production    https://<prod-app-url>
+#   VITE_REDIRECT_URI         production    https://example.com/   (trailing slash must match Keycloak client config)
 #   VITE_KEYCLOAK_URL         beta          https://beta-sso.devnar.surf
-#   VITE_KEYCLOAK_URL         production    https://<prod-sso-host>
+#   VITE_KEYCLOAK_URL         production    https://example.com/
 #   VITE_KEYCLOAK_REALM       All (unscoped)  narbit
 #   VITE_KEYCLOAK_CLIENT_ID   All (unscoped)  admin-panel
 #
