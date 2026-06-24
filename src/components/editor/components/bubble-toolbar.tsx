@@ -6,7 +6,7 @@ import Divider from '@mui/material/Divider';
 import { styled } from '@mui/material/styles';
 
 import { LinkBlock } from './link-block';
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 import { ToolbarItem } from './toolbar-item';
 import { toolbarIcons } from './toolbar-icons';
 import { useToolbarState } from './use-toolbar-state';

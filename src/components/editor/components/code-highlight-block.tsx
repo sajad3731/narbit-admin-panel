@@ -5,7 +5,7 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { useCallback } from 'react';
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react';
 
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 
 // ----------------------------------------------------------------------
 

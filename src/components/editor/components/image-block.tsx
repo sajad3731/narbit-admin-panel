@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/react';
-import type { EditorToolbarItemProps } from '../types';
+import type { EditorToolbarItemProps } from '@/components/editor/types';
 
 import { useState, useCallback } from 'react';
 import { usePopover } from 'minimal-shared/hooks';
@@ -9,7 +9,7 @@ import Popover from '@mui/material/Popover';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 import { ToolbarItem } from './toolbar-item';
 
 // ----------------------------------------------------------------------

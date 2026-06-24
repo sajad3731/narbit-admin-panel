@@ -1,34 +1,34 @@
 import type { EditorProps } from './types';
 
+import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
+import ImageExtension from '@tiptap/extension-image';
+import TextAlignExtension from '@tiptap/extension-text-align';
+import { Placeholder as PlaceholderExtension } from '@tiptap/extensions';
+import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
+import StarterKitExtension from '@tiptap/starter-kit';
 import { debounce } from 'es-toolkit';
 import { common, createLowlight } from 'lowlight';
 import { mergeClasses } from 'minimal-shared/utils';
-import ImageExtension from '@tiptap/extension-image';
-import StarterKitExtension from '@tiptap/starter-kit';
-import TextAlignExtension from '@tiptap/extension-text-align';
-import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
-import { Placeholder as PlaceholderExtension } from '@tiptap/extensions';
-import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
-import { useEditor, EditorContent, ReactNodeViewRenderer } from '@tiptap/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import Box from '@mui/material/Box';
-import Portal from '@mui/material/Portal';
 import Backdrop from '@mui/material/Backdrop';
+import Box from '@mui/material/Box';
 import FormHelperText from '@mui/material/FormHelperText';
+import Portal from '@mui/material/Portal';
 
-import { EditorRoot } from './styles';
 import { editorClasses } from './classes';
-import { Toolbar } from './components/toolbar';
-import { VariableBar } from './components/variable-bar';
 import { BubbleToolbar } from './components/bubble-toolbar';
 import { CodeHighlightBlock } from './components/code-highlight-block';
+import { Toolbar } from './components/toolbar';
+import { VariableBar } from './components/variable-bar';
 import { ClearFormat as ClearFormatExtension } from './extension/clear-format';
 import { TextTransform as TextTransformExtension } from './extension/text-transform';
 import {
   Variable as VariableExtension,
-  serializeVariables,
   deserializeVariables,
+  serializeVariables,
 } from './extension/variable';
+import { EditorRoot } from './styles';
 
 // ----------------------------------------------------------------------
 

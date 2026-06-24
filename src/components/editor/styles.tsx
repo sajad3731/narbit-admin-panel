@@ -11,6 +11,9 @@ const MARGIN = '0.75em';
 export const EditorRoot = styled('div')(({ theme }) => ({
   ...theme.mixins.scrollbarStyles(theme),
   minHeight: 240,
+  // Cap the height so the content area (not the whole editor) scrolls, keeping
+  // the toolbar pinned above it for long content. Reset in fullscreen below.
+  maxHeight: '60vh',
   display: 'flex',
   flexDirection: 'column',
   borderRadius: theme.shape.borderRadius,

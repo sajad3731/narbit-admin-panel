@@ -51,13 +51,21 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ id, ...dialogProps
     defaultValues: id ? editDefaultValues : modalDefaultValues,
   });
 
+  // Keep the form in sync with the current target. Resetting to defaults when
+  // there is no id (create mode) — and while an edit row is still loading —
+  // prevents a previously opened row's data from lingering in the modal.
   useEffect(() => {
-    if (!id || !data) return;
-    methods.reset({
-      bodyHtml: data.bodyHtml,
-      isPublished: data.isPublished,
-      contentKey: data.contentKey,
-    });
+    if (!id) {
+      methods.reset(modalDefaultValues);
+    } else if (data) {
+      methods.reset({
+        bodyHtml: data.bodyHtml,
+        isPublished: data.isPublished,
+        contentKey: data.contentKey,
+      });
+    } else {
+      methods.reset(editDefaultValues);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, id]);
 

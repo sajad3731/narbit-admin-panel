@@ -141,6 +141,12 @@ const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, cate
     defaultValues: membershipDefaultValues,
   });
 
+  // Start fresh on every open so values don't linger after a backdrop/escape close.
+  useEffect(() => {
+    if (open) methods.reset(membershipDefaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const { mutateAsync, isPending } = useCreateMembership(() => {
     toast.success(tMessages('content.created'));
     methods.reset(membershipDefaultValues);

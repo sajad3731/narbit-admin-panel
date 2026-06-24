@@ -1,5 +1,5 @@
 import type { StackProps } from '@mui/material/Stack';
-import type { EditorToolbarProps } from '../types';
+import type { EditorToolbarProps } from '@/components/editor/types';
 
 import { varAlpha } from 'minimal-shared/utils';
 
@@ -8,7 +8,7 @@ import Divider from '@mui/material/Divider';
 import { styled } from '@mui/material/styles';
 
 import { LinkBlock } from './link-block';
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 import { ImageBlock } from './image-block';
 import { ToolbarItem } from './toolbar-item';
 import { HeadingBlock } from './heading-block';
@@ -232,6 +232,11 @@ const ToolbarRoot = styled(Stack)(({ theme }) => ({
   borderTopRightRadius: 'inherit',
   backgroundColor: theme.vars.palette.background.paper,
   borderBottom: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.2)}`,
+  // Keep the toolbar visible while the (potentially long) content scrolls in
+  // its nearest scroll container (e.g. the dialog body or page).
+  position: 'sticky',
+  top: 0,
+  zIndex: 1,
 }));
 
 const ToolbarBlock = styled('div')(({ theme }) => ({

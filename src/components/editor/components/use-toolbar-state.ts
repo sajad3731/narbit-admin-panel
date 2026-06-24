@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import type { TextHeadingLevel } from './heading-block';
-import type { TextTransformValue } from '../extension/text-transform';
+import type { TextTransformValue } from '@/components/editor/extension/text-transform';
 
 import { useEditorState } from '@tiptap/react';
 

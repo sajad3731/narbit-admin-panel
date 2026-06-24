@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 
 // ----------------------------------------------------------------------
 

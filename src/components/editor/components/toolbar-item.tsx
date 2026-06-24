@@ -1,4 +1,4 @@
-import type { EditorToolbarItemProps } from '../types';
+import type { EditorToolbarItemProps } from '@/components/editor/types';
 
 import SvgIcon from '@mui/material/SvgIcon';
 import Tooltip from '@mui/material/Tooltip';

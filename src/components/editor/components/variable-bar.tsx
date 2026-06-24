@@ -1,11 +1,11 @@
 import type { Editor } from '@tiptap/react';
-import type { EditorVariable } from '../types';
+import type { EditorVariable } from '@/components/editor/types';
 
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import { styled } from '@mui/material/styles';
 
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 
 // ----------------------------------------------------------------------
 

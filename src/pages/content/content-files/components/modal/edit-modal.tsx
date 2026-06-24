@@ -49,6 +49,8 @@ export const EditFileModal: FC<EditFileModalProps> = ({ id, ...dialogProps }) =>
   useEffect(() => {
     if (file) {
       methods.reset({ altText: file.altText ?? '' });
+    } else {
+      methods.reset(editDefaultValues);
     }
   }, [file, methods]);
 
