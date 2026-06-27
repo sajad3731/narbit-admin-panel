@@ -29,6 +29,9 @@ import {
 import { useUiComponent } from '@/domains/ui-components/hooks/useComponent';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 import { Form } from '@/components/hook-form/form-provider';
 import { LoadingSection } from '@/components/loading-section';
@@ -189,26 +192,32 @@ const Banner: FC = () => {
                 borderRadius: 1,
               }}
             >
-              <FormControlLabel
-                disabled={componentLoading || isProcessing}
-                sx={{ m: 0.5 }}
-                slotProps={{
-                  typography: {
-                    sx: { color: isComponentActive ? 'success.main' : 'action.disable' },
-                  },
-                }}
-                control={
-                  <Switch
-                    name={t(isComponentActive ? 'active' : 'not-active')}
-                    size="small"
-                    color={isComponentActive ? 'success' : 'default'}
-                    checked={isComponentActive}
-                    onChange={(_, checked) => toggleComponentActive(checked)}
-                    disabled={isProcessing}
-                  />
+              <Can
+                perm={
+                  PERM.toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch
                 }
-                label={t(isComponentActive ? 'active' : 'not-active')}
-              />
+              >
+                <FormControlLabel
+                  disabled={componentLoading || isProcessing}
+                  sx={{ m: 0.5 }}
+                  slotProps={{
+                    typography: {
+                      sx: { color: isComponentActive ? 'success.main' : 'action.disable' },
+                    },
+                  }}
+                  control={
+                    <Switch
+                      name={t(isComponentActive ? 'active' : 'not-active')}
+                      size="small"
+                      color={isComponentActive ? 'success' : 'default'}
+                      checked={isComponentActive}
+                      onChange={(_, checked) => toggleComponentActive(checked)}
+                      disabled={isProcessing}
+                    />
+                  }
+                  label={t(isComponentActive ? 'active' : 'not-active')}
+                />
+              </Can>
             </Stack>
           </Stack>
 

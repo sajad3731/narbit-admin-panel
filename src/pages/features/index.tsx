@@ -28,6 +28,9 @@ import {
 
 import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
 import { CreateFeatureModal } from './components/modal';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { FeaturesTableRow } from './components/table/features-table-row';
 import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';
 import { SearchForm } from './components/table/search-form';
@@ -98,13 +101,15 @@ const Features: FC = () => {
         }}
       >
         <Typography variant="h4">{t('features')}</Typography>
-        <Button
-          variant="outlined"
-          startIcon={<CirclePlus strokeWidth={1} size={16} />}
-          onClick={() => setCreateModalStatus(true)}
-        >
-          {t('create-new-feature')}
-        </Button>
+        <Can perm={PERM.createFeatureApiV1AdminFeaturesPost}>
+          <Button
+            variant="outlined"
+            startIcon={<CirclePlus strokeWidth={1} size={16} />}
+            onClick={() => setCreateModalStatus(true)}
+          >
+            {t('create-new-feature')}
+          </Button>
+        </Can>
       </Stack>
       <Paper className="ss02">
         <Form methods={methods}>

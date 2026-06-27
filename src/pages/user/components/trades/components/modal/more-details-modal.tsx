@@ -20,7 +20,7 @@ import {
 import { useTranslate } from '@/locales';
 import { useOtcTradeDetail } from '@/domains/otc/hooks/useOtcTradeDetail';
 
-import { hasOtcWrite } from '@/auth/roles';
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
 
 import { ChildLeg } from '../detail/child-leg';
@@ -59,8 +59,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
   onOpenTrade,
 }) => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canWrite = hasOtcWrite(roles);
+  const { can } = useRoles();
 
   const [completeFormOpen, setCompleteFormOpen] = useState(false);
 
@@ -77,7 +76,9 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
       )
     : t('details');
 
-  const showCompleteAction = data?.status === 'AWAITING_FULFILLMENT' && canWrite;
+  const showCompleteAction =
+    data?.status === 'AWAITING_FULFILLMENT' &&
+    can(PERM.completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">

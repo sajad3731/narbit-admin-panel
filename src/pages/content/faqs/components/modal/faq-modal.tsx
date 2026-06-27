@@ -33,6 +33,9 @@ import { useSearchCategories } from '@/domains/content/categories/hooks/useSearc
 
 import { Form, Field } from '@/components/hook-form';
 
+import { PERM } from '@/auth/permissions.generated';
+import { useRoles } from '@/auth/context/use-roles';
+
 import {
   type FaqScope,
   getModalSchema,
@@ -59,11 +62,19 @@ export const FaqModal: FC<FaqModalProps> = ({ id, ...dialogProps }) => {
 
   const scope = useWatch({ control: methods.control, name: 'scope' });
 
-  const { data: categoriesData } = useSearchCategories({
-    page: 0,
-    rowsPerPage: 100,
-    includeDeleted: false,
-  });
+  const { can } = useRoles();
+  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+
+  // Only fetch categories when the user can read them — otherwise the backend
+  // returns 403 for a faq-only role.
+  const { data: categoriesData } = useSearchCategories(
+    {
+      page: 0,
+      rowsPerPage: 100,
+      includeDeleted: false,
+    },
+    { query: { enabled: canReadCategories } }
+  );
 
   useEffect(() => {
     if (faq) {

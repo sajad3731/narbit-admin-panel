@@ -8,6 +8,9 @@ import { Button, Grid, MenuItem } from '@mui/material';
 import { useTranslate } from '@/locales';
 import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field } from '@/components/hook-form';
 import { PlusCircle } from 'lucide-react';
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
@@ -74,17 +77,19 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
         </Button>
       </Grid>
       {/* -------- Create -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-        <Button
-          startIcon={<PlusCircle size={16} />}
-          onClick={onCreate}
-          variant="text"
-          size="large"
-          fullWidth
-        >
-          {t('add-account')}
-        </Button>
-      </Grid>
+      <Can perm={PERM.createBankAccountApiV1AdminBankAccountsPost}>
+        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
+          <Button
+            startIcon={<PlusCircle size={16} />}
+            onClick={onCreate}
+            variant="text"
+            size="large"
+            fullWidth
+          >
+            {t('add-account')}
+          </Button>
+        </Grid>
+      </Can>
     </Grid>
   );
 };

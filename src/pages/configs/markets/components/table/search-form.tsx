@@ -10,6 +10,9 @@ import { MARKET_CONFIGS_STATUS } from '@/constants/selects';
 
 import { Field } from '@/components/hook-form';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { defaultValues, type FormValues } from '../../schema';
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 
@@ -73,18 +76,20 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
         </Button>
       </Grid>
       {/* -------- Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Button
-          fullWidth
-          variant="text"
-          size="large"
-          onClick={onCreate}
-          sx={{ mt: 0.5 }}
-          startIcon={<CirclePlus strokeWidth={1} size={16} />}
-        >
-          {t('create-new-market')}
-        </Button>
-      </Grid>
+      <Can perm={PERM.createOtcMarketConfigApiV1AdminOtcMarketConfigsPost}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Button
+            fullWidth
+            variant="text"
+            size="large"
+            onClick={onCreate}
+            sx={{ mt: 0.5 }}
+            startIcon={<CirclePlus strokeWidth={1} size={16} />}
+          >
+            {t('create-new-market')}
+          </Button>
+        </Grid>
+      </Can>
     </Grid>
   );
 };

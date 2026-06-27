@@ -8,6 +8,9 @@ import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Iconify } from '@/components/iconify';
 import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
 import { toast } from '@/components/snackbar';
@@ -87,9 +90,11 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <IconButton onClick={onEdit}>
-            <SquarePen strokeWidth={1} />
-          </IconButton>
+          <Can perm={PERM.updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch}>
+            <IconButton onClick={onEdit}>
+              <SquarePen strokeWidth={1} />
+            </IconButton>
+          </Can>
         );
     }
   };

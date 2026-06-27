@@ -6,11 +6,11 @@ import Typography from '@mui/material/Typography';
 
 import { RouterLink } from '@/routes/components';
 
-import { useTranslate } from '@/locales';
-import { SimpleLayout } from '@/layouts/simple';
 import { ForbiddenIllustration } from '@/assets/illustrations';
+import { SimpleLayout } from '@/layouts/simple';
+import { useTranslate } from '@/locales';
 
-import { varBounce, MotionContainer } from '@/components/animate';
+import { MotionContainer, varBounce } from '@/components/animate';
 
 // ----------------------------------------------------------------------
 

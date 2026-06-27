@@ -14,6 +14,9 @@ import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 // ----------------------------------------------------------------------
 
 type AccountToAccountTableRowProps = {
@@ -37,15 +40,22 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
     switch (row.status) {
       case 'WAITING_FOR_ADMIN_APPROVAL':
         return (
-          <Button
-            size="small"
-            sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-            variant="soft"
-            color="info"
-            onClick={onPaymentConfirmation}
+          <Can
+            anyOf={[
+              PERM.approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch,
+              PERM.rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch,
+            ]}
           >
-            {t('payment-confirmation')}
-          </Button>
+            <Button
+              size="small"
+              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+              variant="soft"
+              color="info"
+              onClick={onPaymentConfirmation}
+            >
+              {t('payment-confirmation')}
+            </Button>
+          </Can>
         );
 
       default:

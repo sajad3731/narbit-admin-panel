@@ -46,6 +46,10 @@ import { useRestoreMembership } from '@/domains/content/categories/memberships/h
 import { useSearchMemberships } from '@/domains/content/categories/memberships/hooks/useSearchMemberships';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+import { useRoles } from '@/auth/context/use-roles';
+
 import { Field, Form } from '@/components/hook-form';
 import { TChip } from '@/components/translated-chip';
 
@@ -112,13 +116,25 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
         #{membership.displayOrder}
       </Typography>
       {membership.isDeleted ? (
-        <IconButton size="small" onClick={onRestore}>
-          <RotateCcw size={16} />
-        </IconButton>
+        <Can
+          perm={
+            PERM.restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+          }
+        >
+          <IconButton size="small" onClick={onRestore}>
+            <RotateCcw size={16} />
+          </IconButton>
+        </Can>
       ) : (
-        <IconButton size="small" color="error" onClick={onDelete}>
-          <Trash2 size={16} />
-        </IconButton>
+        <Can
+          perm={
+            PERM.softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+          }
+        >
+          <IconButton size="small" color="error" onClick={onDelete}>
+            <Trash2 size={16} />
+          </IconButton>
+        </Can>
       )}
     </Stack>
   );
@@ -222,7 +238,16 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
   const [localList, setLocalList] = useState<MappedCategoryMembership[]>([]);
   const [dirty, setDirty] = useState(false);
 
-  const { data: memberships } = useSearchMemberships(categoryId);
+  const { can } = useRoles();
+  const canReadMemberships = can(
+    PERM.searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+  );
+
+  // Only fetch memberships when the user can read them — otherwise the backend
+  // returns 403 for a role that can edit a category but not its memberships.
+  const { data: memberships } = useSearchMemberships(categoryId, {
+    query: { enabled: canReadMemberships },
+  });
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
 
   useEffect(() => {
@@ -285,17 +310,25 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
         <Typography variant="h6">{t('content.category.memberships')}</Typography>
         <Stack direction="row" spacing={1}>
           {dirty && (
-            <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
-              {t('content.category.save-order')}
-            </Button>
+            <Can
+              perm={
+                PERM.reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+              }
+            >
+              <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
+                {t('content.category.save-order')}
+              </Button>
+            </Can>
           )}
-          <Button
-            variant="outlined"
-            startIcon={<CirclePlus size={16} />}
-            onClick={() => setShowAdd(true)}
-          >
-            {t('content.category.add-member')}
-          </Button>
+          <Can perm={PERM.createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost}>
+            <Button
+              variant="outlined"
+              startIcon={<CirclePlus size={16} />}
+              onClick={() => setShowAdd(true)}
+            >
+              {t('content.category.add-member')}
+            </Button>
+          </Can>
         </Stack>
       </Stack>
       {localList.length === 0 ? (

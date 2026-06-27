@@ -18,6 +18,9 @@ import {
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field } from '@/components/hook-form';
 
 interface CreateElementModalProps extends DialogProps {
@@ -95,9 +98,16 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
         <Button onClick={closeForm} variant="outlined" color="inherit">
           {t('cancel')}
         </Button>
-        <Button variant="contained" onClick={submitHandler} disabled={!file || !alt}>
-          {t('confirm')}
-        </Button>
+        <Can
+          anyOf={[
+            PERM.createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost,
+            PERM.updateUiElementApiV1AdminUiElementsUiElementUuidPut,
+          ]}
+        >
+          <Button variant="contained" onClick={submitHandler} disabled={!file || !alt}>
+            {t('confirm')}
+          </Button>
+        </Can>
       </DialogActions>
     </Dialog>
   );

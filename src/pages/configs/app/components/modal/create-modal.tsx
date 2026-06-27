@@ -17,6 +17,9 @@ import {
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
@@ -116,14 +119,22 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>
-            <Button
-              variant="contained"
-              type="submit"
-              disabled={appConfigsLoading}
-              loading={createAppConfigsLoading}
+            <Can
+              perm={
+                id
+                  ? PERM.updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut
+                  : PERM.createAppConfigApiV1AdminAppConfigsPost
+              }
             >
-              {t('confirm')}
-            </Button>
+              <Button
+                variant="contained"
+                type="submit"
+                disabled={appConfigsLoading}
+                loading={createAppConfigsLoading}
+              >
+                {t('confirm')}
+              </Button>
+            </Can>
           </Stack>
         </DialogActions>
       </Form>

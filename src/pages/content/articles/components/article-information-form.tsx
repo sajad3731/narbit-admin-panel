@@ -1,26 +1,29 @@
 import type { FC } from 'react';
 
 import { useEffect } from 'react';
-import { useWatch, useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import {
-  Grid,
-  Paper,
-  Radio,
-  FormLabel,
-  RadioGroup,
-  Typography,
   FormControl,
   FormControlLabel,
+  FormLabel,
+  Grid,
   MenuItem,
+  Paper,
+  Radio,
+  RadioGroup,
+  Typography,
 } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { CurrencyType } from '@/api/generated/api';
 import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
+import { useTranslate } from '@/locales';
 
-import { Field } from '@/components/hook-form';
 import { RHFFilePicker } from '@/components/file-picker';
+import { Field } from '@/components/hook-form';
+
+import { PERM } from '@/auth/permissions.generated';
+import { useRoles } from '@/auth/context/use-roles';
 
 import { type ArticleScope, type DetailsFormValues } from '@/pages/content/articles/schema';
 
@@ -32,14 +35,22 @@ interface Props {
 
 export const ArticleInformationForm: FC<Props> = ({ isEditMode }) => {
   const { t } = useTranslate('common');
+  const { can } = useRoles();
+  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+
   const { control, setValue } = useFormContext<DetailsFormValues>();
   const scope = useWatch({ control, name: 'scope' });
 
-  const { data: categoriesData } = useSearchCategories({
-    page: 0,
-    rowsPerPage: 100,
-    includeDeleted: false,
-  });
+  // Only fetch categories when the user can read them — otherwise the backend
+  // returns 403 for an article-only role.
+  const { data: categoriesData } = useSearchCategories(
+    {
+      page: 0,
+      rowsPerPage: 100,
+      includeDeleted: false,
+    },
+    { query: { enabled: canReadCategories } }
+  );
 
   useEffect(() => {
     if (scope === 'global') {

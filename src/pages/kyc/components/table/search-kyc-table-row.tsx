@@ -15,6 +15,9 @@ import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
 import { KycAccessStatusChipMapper } from '@/constants/chips';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 // ----------------------------------------------------------------------
 
 type SearchKycTableRowProps = {
@@ -145,14 +148,21 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
               </Button>
             )}
             {uuidBtnRender()}
-            <Button
-              size="small"
-              sx={{ padding: '0 8px' }}
-              variant="contained"
-              onClick={onVerificationClicked}
+            <Can
+              anyOf={[
+                PERM.assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch,
+                PERM.assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch,
+              ]}
             >
-              {t('authentication-verification')}
-            </Button>
+              <Button
+                size="small"
+                sx={{ padding: '0 8px' }}
+                variant="contained"
+                onClick={onVerificationClicked}
+              >
+                {t('authentication-verification')}
+              </Button>
+            </Can>
           </Stack>
         </TableCell>
       ) : (

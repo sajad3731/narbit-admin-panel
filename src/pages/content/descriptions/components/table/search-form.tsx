@@ -10,6 +10,9 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { CONTENT_PUBLISHED_STATUS } from '@/constants/selects';
 
 import { filtersDefaultValues, type FiltersFormValues } from '@/pages/content/descriptions/schema';
@@ -89,17 +92,19 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           {t('remove-all-filters')}
         </Button>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Button
-          fullWidth
-          variant="outlined"
-          size="large"
-          startIcon={<CirclePlus size={16} />}
-          onClick={onCreate}
-        >
-          {t('content.create-new')}
-        </Button>
-      </Grid>
+      <Can perm={PERM.createCoinDescriptionApiV1AdminContentDescriptionsPost}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Button
+            fullWidth
+            variant="outlined"
+            size="large"
+            startIcon={<CirclePlus size={16} />}
+            onClick={onCreate}
+          >
+            {t('content.create-new')}
+          </Button>
+        </Grid>
+      </Can>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Switch name="includeDeleted" label={t('content.show-deleted')} />
       </Grid>

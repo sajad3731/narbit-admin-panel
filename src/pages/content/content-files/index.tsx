@@ -11,6 +11,9 @@ import {
   Typography,
 } from '@mui/material';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field, Form } from '@/components/hook-form';
 import { TablePaginationCustom } from '@/components/table';
 
@@ -66,9 +69,11 @@ const ContentFilesPage: FC = () => {
         }}
       >
         <Typography variant="h4">{t('content.files')}</Typography>
-        <Button variant="contained" onClick={openUpload}>
-          {t('content.upload-file')}
-        </Button>
+        <Can perm={PERM.uploadContentFileApiV1AdminContentFilesPost}>
+          <Button variant="contained" onClick={openUpload}>
+            {t('content.upload-file')}
+          </Button>
+        </Can>
       </Stack>
       <Paper sx={{ p: 2 }}>
         <Form methods={methods}>

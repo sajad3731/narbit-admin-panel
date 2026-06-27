@@ -9,6 +9,9 @@ import { TChip } from '@/components/translated-chip';
 import { ContentFlagChip } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 // ----------------------------------------------------------------------
 
 type Props = {
@@ -65,23 +68,29 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
           }}
         >
           {row.isDeleted ? (
-            <Tooltip title={t('content.restore')}>
-              <IconButton size="small" onClick={onRestore}>
-                <RotateCcw size={16} />
-              </IconButton>
-            </Tooltip>
+            <Can perm={PERM.restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost}>
+              <Tooltip title={t('content.restore')}>
+                <IconButton size="small" onClick={onRestore}>
+                  <RotateCcw size={16} />
+                </IconButton>
+              </Tooltip>
+            </Can>
           ) : (
             <>
-              <Tooltip title={t('content.edit-category')}>
-                <IconButton size="small" onClick={onEdit}>
-                  <Pencil size={16} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={t('content.delete')}>
-                <IconButton size="small" color="error" onClick={onDelete}>
-                  <Trash2 size={16} />
-                </IconButton>
-              </Tooltip>
+              <Can perm={PERM.updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch}>
+                <Tooltip title={t('content.edit-category')}>
+                  <IconButton size="small" onClick={onEdit}>
+                    <Pencil size={16} />
+                  </IconButton>
+                </Tooltip>
+              </Can>
+              <Can perm={PERM.softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete}>
+                <Tooltip title={t('content.delete')}>
+                  <IconButton size="small" color="error" onClick={onDelete}>
+                    <Trash2 size={16} />
+                  </IconButton>
+                </Tooltip>
+              </Can>
             </>
           )}
         </Stack>

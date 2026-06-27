@@ -24,6 +24,9 @@ import { useTranslate } from '@/locales';
 import { normalizeShebaNumber, toApiShebaNumber } from '@/utils/bank';
 import { getShebaBank } from '@/utils/bank/sheba';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
@@ -231,14 +234,22 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>
-            <Button
-              variant="contained"
-              type="submit"
-              loading={createLoading || updateLoading}
-              disabled={Boolean(id) && !methods.formState.isDirty}
+            <Can
+              perm={
+                id
+                  ? PERM.updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut
+                  : PERM.createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost
+              }
             >
-              {t('confirm')}
-            </Button>
+              <Button
+                variant="contained"
+                type="submit"
+                loading={createLoading || updateLoading}
+                disabled={Boolean(id) && !methods.formState.isDirty}
+              >
+                {t('confirm')}
+              </Button>
+            </Can>
           </Stack>
         </DialogActions>
       </Form>

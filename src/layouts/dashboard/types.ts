@@ -1,4 +1,5 @@
 import type { Domain } from '@/auth/roles';
+import type { Permission } from '@/auth/permissions.generated';
 import type { ButtonBaseProps } from '@mui/material/ButtonBase';
 import type { SxProps, Theme } from '@mui/material/styles';
 
@@ -26,9 +27,11 @@ export type NavItemDataProps = {
   deepMatch?: boolean;
   /** Domain required to see this item. Filtered out by UseNavData when absent. */
   domain?: Domain;
+  /** Specific endpoint permission required to see this item. Preferred over `domain`. */
+  perm?: Permission;
   children?: {
     subheader?: string;
-    items: { title: string; path: string; domain?: Domain }[];
+    items: { title: string; path: string; domain?: Domain; perm?: Permission }[];
   }[];
 };
 

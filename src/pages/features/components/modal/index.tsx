@@ -23,6 +23,9 @@ import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
 import { useUpdateFeature } from '@/domains/features/hooks/useUpdateFeature';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field, Form } from '@/components/hook-form';
 
 import { defaultValues, formSchema, type FormSchema } from './schema';
@@ -184,13 +187,21 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
             <Button type="button" variant="outlined" onClick={handleCloseDialog}>
               {t('cancel')}
             </Button>
-            <Button
-              type="submit"
-              loading={createFeatureLoading || updateFeatureLoading || featureLoading}
-              variant="contained"
+            <Can
+              perm={
+                featureId
+                  ? PERM.updateFeatureApiV1AdminFeaturesFeatureUuidPut
+                  : PERM.createFeatureApiV1AdminFeaturesPost
+              }
             >
-              {t('confirm')}
-            </Button>
+              <Button
+                type="submit"
+                loading={createFeatureLoading || updateFeatureLoading || featureLoading}
+                variant="contained"
+              >
+                {t('confirm')}
+              </Button>
+            </Can>
           </Stack>
         </DialogActions>
       </Form>

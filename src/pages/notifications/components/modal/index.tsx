@@ -27,6 +27,9 @@ import { useUpdateNotificationConfigs } from '@/domains/notification-configs/hoo
 import { isNotificationListQuery } from '@/domains/notification-configs/notification-configs.keys';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Form } from '@/components/hook-form/form-provider';
 import { toast } from '@/components/snackbar';
 
@@ -295,14 +298,22 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         <Button onClick={closeForm} variant="outlined" color="inherit" disabled={submitLoading}>
           {t('cancel')}
         </Button>
-        <Button
-          onClick={handleSubmit}
-          variant="contained"
-          loading={submitLoading}
-          disabled={notificationConfigLoading}
+        <Can
+          perm={
+            notificationConfigId
+              ? PERM.updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut
+              : PERM.createNotificationConfigApiV1AdminNotificationConfigsPost
+          }
         >
-          {t('confirm')}
-        </Button>
+          <Button
+            onClick={handleSubmit}
+            variant="contained"
+            loading={submitLoading}
+            disabled={notificationConfigLoading}
+          >
+            {t('confirm')}
+          </Button>
+        </Can>
       </DialogActions>
     </Dialog>
   );

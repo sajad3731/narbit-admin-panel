@@ -7,6 +7,9 @@ import { Button, IconButton, Paper, Stack, Typography } from '@mui/material';
 import { Iconify } from '@/components/iconify';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 export interface FiatConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
   onCancel?: MouseEventHandler<HTMLButtonElement>;
@@ -42,9 +45,11 @@ export const FiatConfigsTopBox: FC<FiatConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <IconButton onClick={onEdit}>
-            <SquarePen strokeWidth={1} />
-          </IconButton>
+          <Can perm={PERM.updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut}>
+            <IconButton onClick={onEdit}>
+              <SquarePen strokeWidth={1} />
+            </IconButton>
+          </Can>
         );
     }
   };

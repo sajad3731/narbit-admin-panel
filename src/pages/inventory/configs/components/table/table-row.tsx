@@ -11,6 +11,9 @@ import { useTranslate } from '@/locales';
 import { Label } from '@/components/label';
 import { ShowWithLogo } from '@/components/show-with-logo';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { ShowCurrency } from '@/components/show-currency';
 import { EnforcementModeChipMapper, TrackMovementsChipMapper } from '@/constants/chips';
 
@@ -18,17 +21,11 @@ import { EnforcementModeChipMapper, TrackMovementsChipMapper } from '@/constants
 
 type ConfigsTableRowProps = {
   row: MappedInventoryConfig;
-  canWrite: boolean;
   onEdit: () => void;
   onViewHistory: () => void;
 };
 
-export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
-  row,
-  canWrite,
-  onEdit,
-  onViewHistory,
-}) => {
+export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({ row, onEdit, onViewHistory }) => {
   const { t } = useTranslate('common');
 
   const trackChip = TrackMovementsChipMapper[String(row.trackMovements) as 'true' | 'false'];
@@ -101,14 +98,20 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({
             gap: 0.5,
           }}
         >
-          {canWrite && !row.isArchived ? (
-            <Typography
-              variant="caption"
-              sx={{ cursor: 'pointer', color: 'primary.main' }}
-              onClick={onEdit}
+          {!row.isArchived ? (
+            <Can
+              perm={
+                PERM.updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut
+              }
             >
-              {t('inventory.edit-config')}
-            </Typography>
+              <Typography
+                variant="caption"
+                sx={{ cursor: 'pointer', color: 'primary.main' }}
+                onClick={onEdit}
+              >
+                {t('inventory.edit-config')}
+              </Typography>
+            </Can>
           ) : null}
           <Typography
             variant="caption"
