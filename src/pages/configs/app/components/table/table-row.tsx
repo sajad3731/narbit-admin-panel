@@ -11,20 +11,18 @@ import { toJalali } from '@/utils/date';
 type AppConfigsTableRowProps = {
   rowNumber: number;
   row: AppConfigOutputDTOV1;
-  selected?: boolean;
   onRowAction?: () => void;
 };
 
 export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
   rowNumber,
   row,
-  selected,
   onRowAction,
 }) => {
   const { t } = useTranslate('common');
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow hover tabIndex={-1} onClick={onRowAction}>
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>

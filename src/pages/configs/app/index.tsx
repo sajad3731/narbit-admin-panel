@@ -32,7 +32,20 @@ import { defaultValues, getFormSchema } from './schema';
 
 const AppConfigs: FC = () => {
   // =============== STATES =============== //
-  const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  // Holds the uuid of the row being edited; `null` means we are creating a new
+  // config. Both flows share the same modal and the same create API.
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+
+  const openCreate = () => {
+    setSelectedRow(null);
+    setModalOpen(true);
+  };
+
+  const openEdit = (id: string) => {
+    setSelectedRow(id);
+    setModalOpen(true);
+  };
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -75,7 +88,7 @@ const AppConfigs: FC = () => {
   return (
     <Paper>
       <Form methods={methods}>
-        <SearchForm onCreate={() => setShowCreateModal(true)} />
+        <SearchForm onCreate={openCreate} />
       </Form>
 
       <Scrollbar>
@@ -95,6 +108,7 @@ const AppConfigs: FC = () => {
                     key={row.app_config_uuid}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
+                    onRowAction={() => openEdit(row.app_config_uuid)}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -113,9 +127,10 @@ const AppConfigs: FC = () => {
       />
 
       <CreateAppConfigModal
-        open={showCreateModal}
+        id={selectedRow}
+        open={modalOpen}
         onClose={() => {
-          setShowCreateModal(false);
+          setModalOpen(false);
         }}
       />
     </Paper>

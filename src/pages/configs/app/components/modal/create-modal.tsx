@@ -17,9 +17,6 @@ import {
 
 import { useTranslate } from '@/locales';
 
-import { Can } from '@/auth/guard';
-import { PERM } from '@/auth/permissions.generated';
-
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
@@ -27,8 +24,8 @@ import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
-interface CreateAppConfigModalProps extends DialogProps {
-  id?: string;
+interface CreateAppConfigModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
 }
 
 export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dialogProps }) => {
@@ -48,6 +45,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
   };
 
   const onSubmit = (values: FormValues) => {
+    // Editing reuses the create API. The form is reset() with the loaded data,
+    // so `isDirty` tells us whether the user actually changed anything — skip
+    // the call entirely when editing without changes.
+    if (id && !methods.formState.isDirty) {
+      closeFormHandler();
+      return;
+    }
     createAppConfigs(values);
   };
 
@@ -58,10 +62,10 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
 
   // =============== FILL FORM WITH EXISTED DATA =============== //
   useEffect(() => {
-    if (!appConfigs) return;
+    if (!appConfigs || !id) return;
     methods.reset(appConfigs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appConfigs]);
+  }, [appConfigs, id]);
 
   // =============== RENDERS =============== //
   return (
@@ -74,7 +78,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
           pb: 2,
         }}
       >
-        {t('create-new-version')}
+        {id ? t('edit-version') : t('create-new-version')}
         <IconButton onClick={closeFormHandler} size="small" edge="end">
           <X />
         </IconButton>
@@ -119,22 +123,14 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>
-            <Can
-              perm={
-                id
-                  ? PERM.updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut
-                  : PERM.createAppConfigApiV1AdminAppConfigsPost
-              }
+            <Button
+              variant="contained"
+              type="submit"
+              disabled={appConfigsLoading || (Boolean(id) && !methods.formState.isDirty)}
+              loading={createAppConfigsLoading}
             >
-              <Button
-                variant="contained"
-                type="submit"
-                disabled={appConfigsLoading}
-                loading={createAppConfigsLoading}
-              >
-                {t('confirm')}
-              </Button>
-            </Can>
+              {t('confirm')}
+            </Button>
           </Stack>
         </DialogActions>
       </Form>
