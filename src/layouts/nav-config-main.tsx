@@ -4,8 +4,8 @@ import { paths } from '@/routes/paths';
 
 import { useTranslate } from '@/locales';
 
-import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
+import { PERM } from '@/auth/permissions.generated';
 
 // ----------------------------------------------------------------------
 
@@ -90,43 +90,36 @@ export const UseNavData = () => {
             {
               title: t('header.items.configs.notifications'),
               path: paths.configs.notifications,
-              domain: 'notification',
               perm: PERM.searchNotificationConfigsApiV1AdminNotificationConfigsGet,
             },
             {
               title: t('header.items.configs.features'),
               path: paths.configs.features,
-              domain: 'user',
               perm: PERM.searchFeaturesApiV1AdminFeaturesGet,
             },
             {
               title: t('header.items.configs.app-versions'),
               path: paths.configs.appVersions,
-              domain: 'admin',
               perm: PERM.searchAppConfigsApiV1AdminAppConfigsGet,
             },
             {
               title: t('header.items.configs.markets'),
               path: paths.configs.markets.root,
-              domain: 'otc',
               perm: PERM.searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet,
             },
             {
               title: t('header.items.configs.kyc-limitations'),
               path: paths.configs.kycLimitations,
-              domain: 'fiat',
               perm: PERM.searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet,
             },
             {
               title: t('header.items.configs.platform-bank-accounts'),
               path: paths.configs.platformBankAccounts,
-              domain: 'fiat',
               perm: PERM.searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet,
             },
             {
               title: t('header.items.configs.fiat-config'),
               path: paths.configs.fiatConfig,
-              domain: 'fiat',
               perm: PERM.searchFiatConfigsApiV1AdminFiatConfigsGet,
             },
           ],
@@ -190,8 +183,10 @@ export const UseNavData = () => {
 
   // Prefer the specific endpoint `perm` (matching the route-level PermGuard) and
   // fall back to the coarse `domain` for any item that hasn't been mapped yet.
-  const canSee = (item: { perm?: NavItemDataProps['perm']; domain?: NavItemDataProps['domain'] }) =>
-    item.perm ? can(item.perm) : !item.domain || canReadDomain(item.domain);
+  const canSee = (item: {
+    perm?: NavItemDataProps['perm'];
+    domain?: NavItemDataProps['domain'];
+  }) => (item.perm ? can(item.perm) : !item.domain || canReadDomain(item.domain));
 
   // Drop items the user can't reach: filter sub-items, then drop any top-level
   // entry that has no visible children and isn't itself reachable.

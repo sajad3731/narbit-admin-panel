@@ -1,5 +1,5 @@
-import type { RouteObject } from 'react-router';
 import type { Permission } from '@/auth/permissions.generated';
+import type { RouteObject } from 'react-router';
 
 import { Suspense } from 'react';
 import { Outlet } from 'react-router';
@@ -10,8 +10,8 @@ import { lazyWithRetry } from '@/utils/lazy-with-retry';
 
 import { SplashScreen } from '@/components/loading-screen';
 
-import { PERM } from '@/auth/permissions.generated';
 import { AuthGuard, PermGuard } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 
 import { usePathname } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -244,7 +244,10 @@ export const dashboardRoutes: RouteObject[] = [
       // ADMIN domain — app configs + banners (ui-component-configs)
       {
         path: paths.configs.root,
-        element: guard(PERM.searchAppConfigsApiV1AdminAppConfigsGet, <ConfigsPage selectedTab="APP" />),
+        element: guard(
+          PERM.searchAppConfigsApiV1AdminAppConfigsGet,
+          <ConfigsPage selectedTab="APP" />
+        ),
       },
       {
         path: paths.configs.appVersions,
@@ -255,7 +258,10 @@ export const dashboardRoutes: RouteObject[] = [
       },
       {
         path: paths.banners.root,
-        element: guard(PERM.searchUiComponentConfigsApiV1AdminUiComponentConfigsGet, <BannersPage />),
+        element: guard(
+          PERM.searchUiComponentConfigsApiV1AdminUiComponentConfigsGet,
+          <BannersPage />
+        ),
       },
       {
         path: paths.banners.details,
@@ -272,7 +278,10 @@ export const dashboardRoutes: RouteObject[] = [
       },
       {
         path: paths.content.categories.root,
-        element: guard(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet, <CoinCategoriesPage />),
+        element: guard(
+          PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet,
+          <CoinCategoriesPage />
+        ),
       },
       {
         path: paths.content.categories.create,

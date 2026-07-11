@@ -21,25 +21,52 @@ const HOME_SECTIONS: { perm: Permission; path: string }[] = [
   { perm: PERM.searchKycRequestsApiV1AdminKycRequestsGet, path: paths.kyc.root },
   { perm: PERM.searchFeaturesApiV1AdminFeaturesGet, path: paths.configs.features },
   // FIAT
-  { perm: PERM.searchFiatDepositsApiV1AdminFiatDepositsGet, path: paths.financial.accountToAccount },
-  { perm: PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet, path: paths.financial.tomanWithdraw },
-  { perm: PERM.searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet, path: paths.configs.kycLimitations },
-  { perm: PERM.searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet, path: paths.configs.platformBankAccounts },
+  {
+    perm: PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
+    path: paths.financial.accountToAccount,
+  },
+  {
+    perm: PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet,
+    path: paths.financial.tomanWithdraw,
+  },
+  {
+    perm: PERM.searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet,
+    path: paths.configs.kycLimitations,
+  },
+  {
+    perm: PERM.searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet,
+    path: paths.configs.platformBankAccounts,
+  },
   { perm: PERM.searchFiatConfigsApiV1AdminFiatConfigsGet, path: paths.configs.fiatConfig },
   // OTC
-  { perm: PERM.getInventoryDashboardApiV1AdminOtcInventoryDashboardGet, path: paths.financial.inventory.root },
+  {
+    perm: PERM.getInventoryDashboardApiV1AdminOtcInventoryDashboardGet,
+    path: paths.financial.inventory.root,
+  },
   { perm: PERM.searchOtcTradesApiV1AdminOtcTradesGet, path: paths.financial.otc.settlements },
-  { perm: PERM.searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet, path: paths.configs.markets.root },
+  {
+    perm: PERM.searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet,
+    path: paths.configs.markets.root,
+  },
   // NOTIFICATION
-  { perm: PERM.searchNotificationConfigsApiV1AdminNotificationConfigsGet, path: paths.configs.notifications },
+  {
+    perm: PERM.searchNotificationConfigsApiV1AdminNotificationConfigsGet,
+    path: paths.configs.notifications,
+  },
   // ADMIN
   { perm: PERM.searchAppConfigsApiV1AdminAppConfigsGet, path: paths.configs.root },
   { perm: PERM.searchUiComponentConfigsApiV1AdminUiComponentConfigsGet, path: paths.banners.root },
   // CONTENT
-  { perm: PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet, path: paths.content.categories.root },
+  {
+    perm: PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet,
+    path: paths.content.categories.root,
+  },
   { perm: PERM.searchCoinArticlesApiV1AdminContentArticlesGet, path: paths.content.articles.root },
   { perm: PERM.searchCoinFaqsApiV1AdminContentFaqsGet, path: paths.content.faqs.root },
-  { perm: PERM.searchCoinDescriptionsApiV1AdminContentDescriptionsGet, path: paths.content.descriptions.root },
+  {
+    perm: PERM.searchCoinDescriptionsApiV1AdminContentDescriptionsGet,
+    path: paths.content.descriptions.root,
+  },
   { perm: PERM.searchSiteContentsApiV1AdminContentSiteGet, path: paths.content.site.root },
   { perm: PERM.searchContentFilesApiV1AdminContentFilesGet, path: paths.content.files.root },
 ];

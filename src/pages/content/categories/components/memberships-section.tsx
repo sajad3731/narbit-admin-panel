@@ -320,7 +320,11 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
               </Button>
             </Can>
           )}
-          <Can perm={PERM.createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost}>
+          <Can
+            perm={
+              PERM.createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+            }
+          >
             <Button
               variant="outlined"
               startIcon={<CirclePlus size={16} />}

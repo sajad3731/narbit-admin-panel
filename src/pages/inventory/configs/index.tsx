@@ -114,7 +114,9 @@ const InventoryConfigsPage: FC = () => {
             }
             label={t('inventory.include-archived')}
           />
-          <Can perm={PERM.createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost}>
+          <Can
+            perm={PERM.createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost}
+          >
             <IconButton color="primary" onClick={() => setCreateOpen(true)} aria-label="create">
               <CirclePlus />
             </IconButton>

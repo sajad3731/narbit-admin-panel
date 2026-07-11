@@ -62,7 +62,11 @@ export const DescriptionTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
           }}
         >
           {row.isDeleted ? (
-            <Can perm={PERM.restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost}>
+            <Can
+              perm={
+                PERM.restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidRestorePost
+              }
+            >
               <Tooltip title={t('content.restore')}>
                 <IconButton size="small" onClick={onRestore}>
                   <RotateCcw size={16} />
@@ -71,14 +75,20 @@ export const DescriptionTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
             </Can>
           ) : (
             <>
-              <Can perm={PERM.updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch}>
+              <Can
+                perm={PERM.updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch}
+              >
                 <Tooltip title={t('content.edit-description')}>
                   <IconButton size="small" onClick={onEdit}>
                     <Pencil size={16} />
                   </IconButton>
                 </Tooltip>
               </Can>
-              <Can perm={PERM.softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete}>
+              <Can
+                perm={
+                  PERM.softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidDelete
+                }
+              >
                 <Tooltip title={t('content.delete')}>
                   <IconButton size="small" color="error" onClick={onDelete}>
                     <Trash2 size={16} />
