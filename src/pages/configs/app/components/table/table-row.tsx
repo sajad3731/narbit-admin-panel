@@ -4,6 +4,7 @@ import { Button, Link, Stack, TableCell, TableRow, Tooltip, Typography } from '@
 
 import type { AppConfigOutputDTOV1 } from '@/api/generated/api';
 import { useTranslate } from '@/locales';
+import { blurThenRun } from '@/utils/blur-then-run';
 import { toJalali } from '@/utils/date';
 
 // ----------------------------------------------------------------------
@@ -22,24 +23,27 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
   const { t } = useTranslate('common');
 
   return (
-    <TableRow hover tabIndex={-1} onClick={onRowAction}>
+    <TableRow hover sx={{ cursor: 'pointer' }} tabIndex={-1} onClick={blurThenRun(onRowAction)}>
+
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
       {/* Required Version */}
-      <TableCell align="left">
+      <TableCell align="center">
         <Typography variant="body2">{row.force_update_version}</Typography>
       </TableCell>
       {/* Required Description */}
-      <TableCell align="left">
+      <TableCell align="center">
         <Tooltip title={row.force_update_message}>
           <Typography
             variant="body2"
             noWrap
             sx={{
-              maxWidth: 100,
+              maxWidth: 150,
               textOverflow: 'ellipsis',
+              textAlign: 'center',
+              m: 'auto',
             }}
           >
             {row.force_update_message}
@@ -57,8 +61,10 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
             variant="body2"
             noWrap
             sx={{
-              maxWidth: 100,
+              maxWidth: 150,
               textOverflow: 'ellipsis',
+              textAlign: 'center',
+              m: 'auto',
             }}
           >
             {row.optional_update_message}

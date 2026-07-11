@@ -8,6 +8,7 @@ import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+import { blurThenRun } from '@/utils/blur-then-run';
 
 // ----------------------------------------------------------------------
 
@@ -39,7 +40,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
             fullWidth
             variant="text"
             size="large"
-            onClick={onCreate}
+            onClick={blurThenRun(onCreate)}
             startIcon={<CirclePlus strokeWidth={1} size={16} />}
           >
             {t('create-new-version')}

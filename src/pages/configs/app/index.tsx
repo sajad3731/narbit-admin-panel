@@ -75,14 +75,14 @@ const AppConfigs: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchMarketConfigs>[] = [
     { label: t('row') },
-    { label: t('required-version') },
-    { label: t('required-description') },
-    { label: t('optional-version') },
-    { label: t('optional-description') },
-    { label: t('web-version') },
-    { label: t('by') },
-    { label: t('date') },
-    { label: t('action') },
+    { label: t('required-version'), align: 'center' },
+    { label: t('required-description'), align: 'center' },
+    { label: t('optional-version'), align: 'center' },
+    { label: t('optional-description'), align: 'center' },
+    { label: t('web-version'), align: 'center' },
+    { label: t('by'), align: 'center' },
+    { label: t('date'), align: 'center' },
+    { label: t('action'), align: 'center' },
   ];
 
   return (

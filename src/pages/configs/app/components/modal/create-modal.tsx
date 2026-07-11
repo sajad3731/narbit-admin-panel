@@ -20,6 +20,7 @@ import { useTranslate } from '@/locales';
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
+import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
 import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
@@ -61,11 +62,17 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
     useCreateAppConfigs(closeFormHandler);
 
   // =============== FILL FORM WITH EXISTED DATA =============== //
+  // Keyed on `open` because the modal stays mounted: reopening the same row
+  // doesn't change `id`/`appConfigs`, so without this the form would keep the
+  // empty state left behind by the cancel handler's reset.
   useEffect(() => {
-    if (!appConfigs || !id) return;
-    methods.reset(appConfigs);
+    if (!dialogProps.open) return;
+    // Optional fields come back as `null` from the API, but the inputs are
+    // controlled — coerce nulls to '' so React doesn't warn on null values.
+    const values = id && appConfigs ? nullsToEmptyStrings(appConfigs) : defaultValues;
+    methods.reset(values as FormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appConfigs, id]);
+  }, [dialogProps.open, appConfigs, id]);
 
   // =============== RENDERS =============== //
   return (
