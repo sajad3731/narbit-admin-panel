@@ -17,7 +17,7 @@ ENV VITE_SERVER_URL=$VITE_SERVER_URL \
     VITE_REDIRECT_URI=$VITE_REDIRECT_URI
 
 # Install dependencies with a locked lockfile for reproducible builds
-COPY package.json yarn.lock .yarnrc ./
+COPY package.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
