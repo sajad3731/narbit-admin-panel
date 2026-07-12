@@ -10,7 +10,7 @@ import {
   mapCreateFeatureInput,
   type MappedCreateFeature,
   type MappedCreateFeatureInput,
-} from '../mappers/create-feature.mapper';
+} from '@/domains/features/mappers/create-feature.mapper';
 
 type OnSuccessCallback = (
   data: MappedCreateFeature,

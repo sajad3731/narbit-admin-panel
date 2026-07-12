@@ -23,10 +23,10 @@ import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
 import { useUpdateFeature } from '@/domains/features/hooks/useUpdateFeature';
 import { useTranslate } from '@/locales';
 
+import { Field, Form } from '@/components/hook-form';
+
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
-
-import { Field, Form } from '@/components/hook-form';
 
 import { defaultValues, formSchema, type FormSchema } from './schema';
 

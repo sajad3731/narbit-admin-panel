@@ -266,41 +266,6 @@ export const AssessResultType = {
   REJECTED: 'REJECTED',
 } as const;
 
-/**
- * Feature display state — describes how the feature is rendered to the user.
- */
-export type FeatureDisplayType = typeof FeatureDisplayType[keyof typeof FeatureDisplayType];
-
-
-export const FeatureDisplayType = {
-  VISIBLE: 'VISIBLE',
-  HIDDEN: 'HIDDEN',
-  DISABLED: 'DISABLED',
-} as const;
-
-/**
- * Badge color/intent variant. Frontend maps each token to a theme color.
- */
-export type FeatureBadgeVariantType = typeof FeatureBadgeVariantType[keyof typeof FeatureBadgeVariantType];
-
-
-export const FeatureBadgeVariantType = {
-  DEFAULT: 'DEFAULT',
-  PRIMARY: 'PRIMARY',
-  SECONDARY: 'SECONDARY',
-  SUCCESS: 'SUCCESS',
-  WARNING: 'WARNING',
-  DANGER: 'DANGER',
-  INFO: 'INFO',
-} as const;
-
-export interface AssignFeatureFlagRestInputDTOV1 {
-  user_uuid: string;
-  display_type: FeatureDisplayType;
-  badge_label?: string | null;
-  badge_variant?: FeatureBadgeVariantType | null;
-}
-
 export interface AssignIdentifiedDepositRestInputDTOV1 {
   user_uuid: string;
 }
@@ -388,6 +353,41 @@ export interface BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost {
   file_type?: string;
   entity_type?: string;
   purpose_type?: string;
+}
+
+/**
+ * Feature display state — describes how the feature is rendered to the user.
+ */
+export type FeatureDisplayType = typeof FeatureDisplayType[keyof typeof FeatureDisplayType];
+
+
+export const FeatureDisplayType = {
+  VISIBLE: 'VISIBLE',
+  HIDDEN: 'HIDDEN',
+  DISABLED: 'DISABLED',
+} as const;
+
+/**
+ * Badge color/intent variant. Frontend maps each token to a theme color.
+ */
+export type FeatureBadgeVariantType = typeof FeatureBadgeVariantType[keyof typeof FeatureBadgeVariantType];
+
+
+export const FeatureBadgeVariantType = {
+  DEFAULT: 'DEFAULT',
+  PRIMARY: 'PRIMARY',
+  SECONDARY: 'SECONDARY',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  DANGER: 'DANGER',
+  INFO: 'INFO',
+} as const;
+
+export interface BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost {
+  display_type?: FeatureDisplayType | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
+  file: Blob;
 }
 
 /**
@@ -9953,6 +9953,27 @@ export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail;
 };
 
 /**
@@ -24371,6 +24392,21 @@ export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503
   detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503Detail;
 };
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 /**
  * @summary Get Bank Accounts
  */
@@ -24455,7 +24491,7 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24548,7 +24584,7 @@ export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24641,7 +24677,7 @@ export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24735,7 +24771,7 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24828,7 +24864,7 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24854,6 +24890,7 @@ export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch
     },
       );
     }
+
 
 
 
@@ -24919,6 +24956,7 @@ export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch =
     },
       );
     }
+
 
 
 
@@ -25052,7 +25090,7 @@ export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25145,7 +25183,7 @@ export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<T
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25171,6 +25209,7 @@ export const approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprove
     },
       );
     }
+
 
 
 
@@ -25236,6 +25275,7 @@ export const rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPa
     },
       );
     }
+
 
 
 
@@ -25369,7 +25409,7 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25394,6 +25434,7 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -25526,7 +25567,7 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = A
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25552,6 +25593,7 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
     },
       );
     }
+
 
 
 
@@ -25685,7 +25727,7 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25710,6 +25752,7 @@ export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
     },
       );
     }
+
 
 
 
@@ -25842,7 +25885,7 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25868,6 +25911,7 @@ export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
     },
       );
     }
+
 
 
 
@@ -25933,6 +25977,7 @@ export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAcco
     },
       );
     }
+
 
 
 
@@ -26066,7 +26111,7 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26091,6 +26136,7 @@ export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost =
     },
       );
     }
+
 
 
 
@@ -26223,7 +26269,7 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26249,6 +26295,7 @@ export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
     },
       );
     }
+
 
 
 
@@ -26314,6 +26361,7 @@ export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPat
 
 
 
+
 export const getVerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatchMutationOptions = <TError = VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch400 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch401 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch404 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch422 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch500 | VerifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, TError,{bankAccountUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch>>, TError,{bankAccountUuid: string}, TContext> => {
@@ -26373,6 +26421,7 @@ export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeact
     },
       );
     }
+
 
 
 
@@ -26506,7 +26555,7 @@ export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsG
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26532,6 +26581,7 @@ export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimit
     },
       );
     }
+
 
 
 
@@ -26665,7 +26715,7 @@ export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<T
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26758,7 +26808,7 @@ export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifie
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26781,6 +26831,7 @@ export const triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNow
     },
       );
     }
+
 
 
 
@@ -26849,6 +26900,7 @@ export const assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
 
+
 export const getAssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatchMutationOptions = <TError = AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch400 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch401 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch404 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch422 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch500 | AssignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext> => {
@@ -26911,6 +26963,7 @@ export const ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
     },
       );
     }
+
 
 
 
@@ -26979,6 +27032,7 @@ export const markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdent
 
 
 
+
 export const getMarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatchMutationOptions = <TError = MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch400 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch401 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch404 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch422 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch500 | MarkIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext> => {
@@ -27041,6 +27095,7 @@ export const refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
     },
       );
     }
+
 
 
 
@@ -27174,7 +27229,7 @@ export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<Retur
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27199,6 +27254,7 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -27331,7 +27387,7 @@ export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27357,6 +27413,7 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
     },
       );
     }
+
 
 
 
@@ -27490,7 +27547,7 @@ export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27515,6 +27572,7 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -27647,7 +27705,7 @@ export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27673,6 +27731,7 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
     },
       );
     }
+
 
 
 
@@ -27738,6 +27797,7 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
     },
       );
     }
+
 
 
 
@@ -27878,7 +27938,7 @@ export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfig
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27923,6 +27983,7 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
     },
       );
     }
+
 
 
 
@@ -28016,6 +28077,7 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.file !== undefined &
 
 
 
+
 export const getUpdateUiElementApiV1AdminUiElementsUiElementUuidPutMutationOptions = <TError = UpdateUiElementApiV1AdminUiElementsUiElementUuidPut401 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut422 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut500 | UpdateUiElementApiV1AdminUiElementsUiElementUuidPut503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUiElementApiV1AdminUiElementsUiElementUuidPut>>, TError,{uiElementUuid: string;data?: BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut}, TContext> => {
@@ -28075,6 +28137,7 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
     },
       );
     }
+
 
 
 
@@ -28208,7 +28271,7 @@ export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<type
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28301,7 +28364,7 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28333,6 +28396,7 @@ if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && 
     },
       );
     }
+
 
 
 
@@ -28407,6 +28471,7 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
 
 
 
+
 export const getUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatchMutationOptions = <TError = UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch400 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch401 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch404 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch422 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch500 | UpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch>>, TError,{userUuid: string;data: BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}, TContext> => {
@@ -28474,6 +28539,7 @@ if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== unde
     },
       );
     }
+
 
 
 
@@ -28606,7 +28672,7 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<Retur
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28699,7 +28765,7 @@ export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28793,7 +28859,7 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28819,6 +28885,7 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
     },
       );
     }
+
 
 
 
@@ -28884,6 +28951,7 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
     },
       );
     }
+
 
 
 
@@ -29016,7 +29084,7 @@ export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29039,6 +29107,7 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
     },
       );
     }
+
 
 
 
@@ -29172,7 +29241,7 @@ export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnTyp
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29197,6 +29266,7 @@ export const createFeatureApiV1AdminFeaturesPost = (
     },
       );
     }
+
 
 
 
@@ -29329,7 +29399,7 @@ export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<Re
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29355,6 +29425,7 @@ export const updateFeatureApiV1AdminFeaturesFeatureUuidPut = (
     },
       );
     }
+
 
 
 
@@ -29417,6 +29488,7 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
     },
       );
     }
+
 
 
 
@@ -29549,7 +29621,7 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29563,24 +29635,36 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
  */
 export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
     featureUuid: string,
-    assignFeatureFlagRestInputDTOV1: AssignFeatureFlagRestInputDTOV1,
+    bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type !== null) {
+ formData.append(`display_type`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type);
+ }
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label !== null) {
+ formData.append(`badge_label`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label);
+ }
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant !== null) {
+ formData.append(`badge_variant`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant);
+ }
+formData.append(`file`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.file);
 
-      return axiosInstance<UserFeatureFlagOutputDTOV1>(
+      return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
       {url: `/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: assignFeatureFlagRestInputDTOV1, signal
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
     },
       );
     }
 
 
 
-export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext> => {
+
+export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext> => {
 
 const mutationKey = ['assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost'];
 const {mutation: mutationOptions} = options ?
@@ -29592,7 +29676,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, {featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, {featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost(featureUuid,data,)
@@ -29606,18 +29690,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationResult = NonNullable<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>>
-    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationBody = AssignFeatureFlagRestInputDTOV1
-    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
+    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationBody = BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost
+    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
 
     /**
  * @summary Assign Feature Flag
  */
-export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
+export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>,
         TError,
-        {featureUuid: string;data: AssignFeatureFlagRestInputDTOV1},
+        {featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost},
         TContext
       > => {
       return useMutation(getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions(options), queryClient);
@@ -29637,6 +29721,7 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
     },
       );
     }
+
 
 
 
@@ -29769,7 +29854,7 @@ export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29792,6 +29877,7 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
     },
       );
     }
+
 
 
 
@@ -29932,7 +30018,7 @@ export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30033,7 +30119,7 @@ export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfi
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30127,7 +30213,7 @@ export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30152,6 +30238,7 @@ export const createBankAccountApiV1AdminBankAccountsPost = (
     },
       );
     }
+
 
 
 
@@ -30292,7 +30379,7 @@ export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30386,7 +30473,7 @@ export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30480,7 +30567,7 @@ export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30505,6 +30592,7 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -30637,7 +30725,7 @@ export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30663,6 +30751,7 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
     },
       );
     }
+
 
 
 
@@ -30727,6 +30816,7 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
     },
       );
     }
+
 
 
 
@@ -30859,7 +30949,7 @@ export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUu
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30885,6 +30975,7 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
     },
       );
     }
+
 
 
 
@@ -30949,6 +31040,7 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
     },
       );
     }
+
 
 
 
@@ -31081,7 +31173,7 @@ export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31107,6 +31199,7 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
     },
       );
     }
+
 
 
 
@@ -31171,6 +31264,7 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
     },
       );
     }
+
 
 
 
@@ -31303,7 +31397,7 @@ export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31329,6 +31423,7 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
     },
       );
     }
+
 
 
 
@@ -31393,6 +31488,7 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
     },
       );
     }
+
 
 
 
@@ -31525,7 +31621,7 @@ export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificatio
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31551,6 +31647,7 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
     },
       );
     }
+
 
 
 
@@ -31616,6 +31713,7 @@ export const activateNotificationConfigApiV1AdminNotificationConfigsNotification
 
 
 
+
 export const getActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatchMutationOptions = <TError = ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch401 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch404 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch422 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch500 | ActivateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>, TError,{notificationConfigUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch>>, TError,{notificationConfigUuid: string}, TContext> => {
@@ -31675,6 +31773,7 @@ export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificati
     },
       );
     }
+
 
 
 
@@ -31807,7 +31906,7 @@ export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31832,6 +31931,7 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
     },
       );
     }
+
 
 
 
@@ -31964,7 +32064,7 @@ export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31990,6 +32090,7 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
     },
       );
     }
+
 
 
 
@@ -32052,6 +32153,7 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
     },
       );
     }
+
 
 
 
@@ -32185,7 +32287,7 @@ export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Aw
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32210,6 +32312,7 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
     },
       );
     }
+
 
 
 
@@ -32342,7 +32445,7 @@ export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUui
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32368,6 +32471,7 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
     },
       );
     }
+
 
 
 
@@ -32501,7 +32605,7 @@ export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = A
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32526,6 +32630,7 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -32658,7 +32763,7 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32684,6 +32789,7 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
     },
       );
     }
+
 
 
 
@@ -32817,7 +32923,7 @@ export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32842,6 +32948,7 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
     },
       );
     }
+
 
 
 
@@ -32974,7 +33081,7 @@ export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33000,6 +33107,7 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
     },
       );
     }
+
 
 
 
@@ -33133,7 +33241,7 @@ export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnT
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33226,7 +33334,7 @@ export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33252,6 +33360,7 @@ export const completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = (
     },
       );
     }
+
 
 
 
@@ -33314,6 +33423,7 @@ export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
     },
       );
     }
+
 
 
 
@@ -33447,7 +33557,7 @@ export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInvento
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33472,6 +33582,7 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
     },
       );
     }
+
 
 
 
@@ -33537,6 +33648,7 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
     },
       );
     }
+
 
 
 
@@ -33670,7 +33782,7 @@ export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInven
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33764,7 +33876,7 @@ export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryB
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33789,6 +33901,7 @@ export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
     },
       );
     }
+
 
 
 
@@ -33856,6 +33969,7 @@ export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPo
 
 
 
+
 export const getRecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPostMutationOptions = <TError = RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost401 | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost422 | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost500 | RecordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
@@ -33920,6 +34034,7 @@ export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPo
 
 
 
+
 export const getRecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPostMutationOptions = <TError = RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost401 | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost422 | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost500 | RecordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
@@ -33981,6 +34096,7 @@ export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeed
     },
       );
     }
+
 
 
 
@@ -34113,7 +34229,7 @@ export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34207,7 +34323,7 @@ export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34301,7 +34417,7 @@ export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34395,7 +34511,7 @@ export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34490,7 +34606,7 @@ export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMove
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34584,7 +34700,7 @@ export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34677,7 +34793,7 @@ export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34703,6 +34819,7 @@ export const creditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost 
     },
       );
     }
+
 
 
 
@@ -34768,6 +34885,7 @@ export const debitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost = 
     },
       );
     }
+
 
 
 
@@ -34908,7 +35026,7 @@ export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TD
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34934,6 +35052,7 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
     },
       );
     }
+
 
 
 
@@ -35074,7 +35193,7 @@ export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsBy
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35101,6 +35220,7 @@ export const creditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCr
     },
       );
     }
+
 
 
 
@@ -35167,6 +35287,7 @@ export const debitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDeb
     },
       );
     }
+
 
 
 
@@ -35300,7 +35421,7 @@ export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35393,7 +35514,7 @@ export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuid
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35487,7 +35608,7 @@ export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35580,7 +35701,7 @@ export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<Return
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35623,6 +35744,7 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
     },
       );
     }
+
 
 
 
@@ -35692,6 +35814,7 @@ if(bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined && bod
     },
       );
     }
+
 
 
 
@@ -35825,7 +35948,7 @@ export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35918,7 +36041,7 @@ export function useGetContentFileApiV1AdminContentFilesFileUuidGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35944,6 +36067,7 @@ export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
     },
       );
     }
+
 
 
 
@@ -36009,6 +36133,7 @@ export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
 
 
 
+
 export const getSoftDeleteContentFileApiV1AdminContentFilesFileUuidDeleteMutationOptions = <TError = SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete400 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete401 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete404 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete409 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete422 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete500 | SoftDeleteContentFileApiV1AdminContentFilesFileUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>, TError,{fileUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof softDeleteContentFileApiV1AdminContentFilesFileUuidDelete>>, TError,{fileUuid: string}, TContext> => {
@@ -36068,6 +36193,7 @@ export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
     },
       );
     }
+
 
 
 
@@ -36132,6 +36258,7 @@ export const createCoinCategoryApiV1AdminContentCategoriesPost = (
     },
       );
     }
+
 
 
 
@@ -36265,7 +36392,7 @@ export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Aw
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36358,7 +36485,7 @@ export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36384,6 +36511,7 @@ export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
     },
       );
     }
+
 
 
 
@@ -36446,6 +36574,7 @@ export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete
     },
       );
     }
+
 
 
 
@@ -36578,7 +36707,7 @@ export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36601,6 +36730,7 @@ export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePo
     },
       );
     }
+
 
 
 
@@ -36666,6 +36796,7 @@ export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuid
     },
       );
     }
+
 
 
 
@@ -36798,7 +36929,7 @@ export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCateg
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36822,6 +36953,7 @@ export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategory
     },
       );
     }
+
 
 
 
@@ -36888,6 +37020,7 @@ export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUui
 
 
 
+
 export const getRestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePostMutationOptions = <TError = RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost400 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost401 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost404 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost409 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost422 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost500 | RestoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost>>, TError,{categoryUuid: string;membershipUuid: string}, TContext> => {
@@ -36950,6 +37083,7 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
     },
       );
     }
+
 
 
 
@@ -37082,7 +37216,7 @@ export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembersh
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37108,6 +37242,7 @@ export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
     },
       );
     }
+
 
 
 
@@ -37172,6 +37307,7 @@ export const createCoinArticleApiV1AdminContentArticlesPost = (
     },
       );
     }
+
 
 
 
@@ -37305,7 +37441,7 @@ export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaite
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37398,7 +37534,7 @@ export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37424,6 +37560,7 @@ export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
     },
       );
     }
+
 
 
 
@@ -37489,6 +37626,7 @@ export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
 
 
 
+
 export const getSoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDeleteMutationOptions = <TError = SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete400 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete401 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete404 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete409 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete422 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete500 | SoftDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>, TError,{articleUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete>>, TError,{articleUuid: string}, TContext> => {
@@ -37548,6 +37686,7 @@ export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost =
     },
       );
     }
+
 
 
 
@@ -37612,6 +37751,7 @@ export const createCoinFaqApiV1AdminContentFaqsPost = (
     },
       );
     }
+
 
 
 
@@ -37745,7 +37885,7 @@ export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<Return
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37838,7 +37978,7 @@ export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37864,6 +38004,7 @@ export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
     },
       );
     }
+
 
 
 
@@ -37929,6 +38070,7 @@ export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
 
 
 
+
 export const getSoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDeleteMutationOptions = <TError = SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete400 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete401 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete404 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete409 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete422 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete500 | SoftDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>, TError,{faqUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete>>, TError,{faqUuid: string}, TContext> => {
@@ -37988,6 +38130,7 @@ export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
     },
       );
     }
+
 
 
 
@@ -38052,6 +38195,7 @@ export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
     },
       );
     }
+
 
 
 
@@ -38185,7 +38329,7 @@ export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38278,7 +38422,7 @@ export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUui
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38304,6 +38448,7 @@ export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPa
     },
       );
     }
+
 
 
 
@@ -38366,6 +38511,7 @@ export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUu
     },
       );
     }
+
 
 
 
@@ -38498,7 +38644,7 @@ export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptio
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38521,6 +38667,7 @@ export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidR
     },
       );
     }
+
 
 
 
@@ -38585,6 +38732,7 @@ export const createSiteContentApiV1AdminContentSitePost = (
     },
       );
     }
+
 
 
 
@@ -38718,7 +38866,7 @@ export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<Re
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38811,7 +38959,7 @@ export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38837,6 +38985,7 @@ export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
     },
       );
     }
+
 
 
 
@@ -38899,6 +39048,7 @@ export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
     },
       );
     }
+
 
 
 
@@ -39031,7 +39181,7 @@ export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<TD
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -39054,6 +39204,7 @@ export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost =
     },
       );
     }
+
 
 
 

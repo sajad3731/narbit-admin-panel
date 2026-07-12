@@ -7,7 +7,7 @@ import { Button, Grid } from '@mui/material';
 
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { FEATURE_BADGES_VARIANTS, FEATURE_DISPLAY_TYPE } from '@/constants/selects';
+import { FEATURE_BADGE_VARIANT, FEATURE_DISPLAY_TYPE } from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
@@ -58,7 +58,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
           name="badge_variants"
           label={t('badge-variant')}
           clearable
-          options={FEATURE_BADGES_VARIANTS.map(({ label, value }) => ({
+          options={FEATURE_BADGE_VARIANT.map(({ label, value }) => ({
             value,
             label: t(label),
           }))}

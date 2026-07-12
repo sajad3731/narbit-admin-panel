@@ -6,7 +6,7 @@ import type {
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CirclePlus } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
@@ -27,20 +27,21 @@ import {
 } from '@/components/table';
 
 import { useSearchFeatures } from '@/domains/features/hooks/useSearchFeatures';
-import { CreateFeatureModal } from './components/modal';
-import { Can } from '@/auth/guard';
-import { PERM } from '@/auth/permissions.generated';
-
+import { CreateFeatureModal } from './components/modal/create-feature';
 import { FeaturesTableRow } from './components/table/features-table-row';
 import { defaultValues, type FormValues, getFormSchema } from './components/table/schema';
 import { SearchForm } from './components/table/search-form';
+
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+import { CreateFeatureFlagModal } from './components/modal/create-flag';
+import { useFeatureReducer } from './components/use-feature';
 
 // ─────────────────────────────────────────────────────────────────────────────
 
 const Features: FC = () => {
   // ── State ────────────────────────────────────────────────────────────────
-  const [createModalStatus, setCreateModalStatus] = useState(false);
-  const [selectedModal, setSelectedModal] = useState<MappedSearchFeatures | null>(null);
+  const [modalState, modalStateDispatcher] = useFeatureReducer();
 
   // ── Hooks ────────────────────────────────────────────────────────────────
   const { t } = useTranslate('common');
@@ -73,13 +74,14 @@ const Features: FC = () => {
   // ── Table head ───────────────────────────────────────────────────────────
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchFeatures>[] = [
     { label: t('row') },
-    { label: t('feature-id'), id: 'id' },
-    { label: t('feature-name'), id: 'name' },
-    { label: t('default-status'), id: 'displayType' },
-    { label: t('default-badge-label'), id: 'badge_label' },
-    { label: t('default-badge-variant'), id: 'badge_variant' },
-    { label: t('parent'), id: 'parent' },
+    { label: t('feature-id') },
+    { label: t('feature-name') },
+    { label: t('default-status') },
+    { label: t('default-badge-label') },
+    { label: t('default-badge-variant') },
+    { label: t('parent') },
     { label: t('created-by') },
+    { label: t('action') },
   ];
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -105,7 +107,7 @@ const Features: FC = () => {
           <Button
             variant="outlined"
             startIcon={<CirclePlus strokeWidth={1} size={16} />}
-            onClick={() => setCreateModalStatus(true)}
+            onClick={() => modalStateDispatcher({ type: 'CREATE' })}
           >
             {t('create-new-feature')}
           </Button>
@@ -136,7 +138,8 @@ const Features: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onEditAction={() => setSelectedModal(row)}
+                      onRowClick={() => modalStateDispatcher({ type: 'EDIT', id: row.id })}
+                      onActionBtnClick={() => modalStateDispatcher({ type: 'FLAG', id: row.id })}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -155,12 +158,14 @@ const Features: FC = () => {
         />
       </Paper>
       <CreateFeatureModal
-        open={Boolean(createModalStatus || selectedModal)}
-        onClose={() => {
-          setCreateModalStatus(false);
-          setSelectedModal(null);
-        }}
-        featureId={selectedModal?.id}
+        open={modalState.mode === 'creating' || modalState.mode === 'editing'}
+        onClose={() => modalStateDispatcher({ type: 'RESET' })}
+        featureId={modalState.mode === 'editing' ? modalState.featureId : null}
+      />
+      <CreateFeatureFlagModal
+        open={modalState.mode === 'flagging'}
+        onClose={() => modalStateDispatcher({ type: 'RESET' })}
+        id={modalState.mode === 'flagging' ? modalState.featureId : null}
       />
     </Stack>
   );
