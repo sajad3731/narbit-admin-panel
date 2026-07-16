@@ -99,7 +99,6 @@ export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, index, type, ed
             inactiveEnum="INACTIVE"
             activeLabel={t('active')}
             inactiveLabel={t('not-active')}
-            // disabled={!editMode}
             hideBorder
             readOnly={!editMode}
           />
