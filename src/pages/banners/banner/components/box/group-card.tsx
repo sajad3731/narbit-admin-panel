@@ -35,8 +35,10 @@ export const GroupCard: FC<GroupCardProps> = ({
   const { t } = useTranslate();
 
   const switchBtnOnChange:
-    | ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void)
-    | undefined = (_event, checked) => {
+    ((event: ChangeEvent<HTMLInputElement, Element>, checked: boolean) => void) | undefined = (
+    _event,
+    checked
+  ) => {
     if (onSwitch) onSwitch(checked);
   };
 

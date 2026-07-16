@@ -123,9 +123,7 @@ type ModalState = {
 };
 
 type ModalAction =
-  | { type: 'OPEN'; modal: ModalType }
-  | { type: 'CLOSE'; modal: ModalType }
-  | { type: 'CLOSE_ALL' };
+  { type: 'OPEN'; modal: ModalType } | { type: 'CLOSE'; modal: ModalType } | { type: 'CLOSE_ALL' };
 
 const initialState: ModalState = {
   level: false,

@@ -24,7 +24,6 @@ export const AppConfigsTableRow: FC<AppConfigsTableRowProps> = ({
 
   return (
     <TableRow hover sx={{ cursor: 'pointer' }} tabIndex={-1} onClick={blurThenRun(onRowAction)}>
-
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>

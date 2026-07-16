@@ -98,10 +98,7 @@ const InfoCard: FC<InfoCardProps> = ({ icon, title, text, loading }) => (
 // ------------------------------------------------------------ //
 
 type TABS_TYPE =
-  | 'NEW_REQUEST'
-  | 'NATIONAL_CARD_PENDING'
-  | 'COMMITMENT_CARD_PENDING'
-  | 'ALL_REQUEST';
+  'NEW_REQUEST' | 'NATIONAL_CARD_PENDING' | 'COMMITMENT_CARD_PENDING' | 'ALL_REQUEST';
 
 const API_PARAMS_MAP: Record<
   TABS_TYPE,

@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
+import type { FC } from 'react';
 
 import { Copy } from 'lucide-react';
 
@@ -60,22 +60,11 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
     }
   };
 
-  // const documentsStatusMapper: Record<
-  //   KYCRequestStatusType,
-  //   { color: ChipProps['color']; label: string }
-  // > = {
-  //   APPROVED: { color: 'success', label: t('kyc-document-type.approved') },
-  //   PENDING: { color: 'warning', label: t('kyc-document-type.pending') },
-  //   REJECTED: { color: 'error', label: t('kyc-document-type.rejected') },
-  //   SUBMITTED: { color: 'black', label: t('kyc-document-type.submitted') },
-  //   UNDER_REVIEW: { color: 'info', label: t('kyc-document-type.under-review') },
-  // };
-
   const uuidBtnRender = () => (
     <Tooltip title={t('copy-uuid')}>
       <Button
         size="small"
-        sx={{ padding: 0, fontWeight: 'medium' }}
+        sx={{ padding: 0, fontWeight: 'medium', mx: 'auto' }}
         variant="soft"
         color="info"
         onClick={(e) => {
@@ -123,7 +112,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
             direction="row"
             sx={{
               alignItems: 'center',
-              justifyContent: 'end',
+              justifyContent: 'space-evenly',
               gap: 0.5,
             }}
           >
@@ -180,7 +169,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
             {commitmentStatus ? <TChip {...KycAccessStatusChipMapper[commitmentStatus]} /> : '-'}
           </TableCell>
           {/* عملیات */}
-          <TableCell>{uuidBtnRender()}</TableCell>
+          <TableCell align="center">{uuidBtnRender()}</TableCell>
         </>
       )}
     </TableRow>

@@ -15,12 +15,7 @@ import { PlatformBankAccountConfigs } from './platform-bank-acconts';
 // ------------------------------------------------------------ //
 
 type TABS_TYPE =
-  | 'APP'
-  | 'MARKETS'
-  | 'DEPOSIT_WITHDRAW'
-  | 'KYC'
-  | 'PLATFORM_BANK_ACCOUNT'
-  | 'NETWORKS';
+  'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT' | 'NETWORKS';
 
 interface ConfigsProps {
   selectedTab: TABS_TYPE;
