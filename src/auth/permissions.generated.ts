@@ -7,12 +7,16 @@
 export const PERM = {
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/activate */
   activateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidActivatePatch: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-activate',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/items */
+  addVaultTransferItemsApiV1AdminDeliveryTransfersTransferUuidItemsPost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-items',
   /** GET /api/v1/admin/files/{file_uuid} */
   adminGetFileApiV1AdminFilesFileUuidGet: 'admin:get:api-v1-admin-files-file_uuid',
   /** GET /api/v1/admin/files */
   adminSearchFilesApiV1AdminFilesGet: 'admin:get:api-v1-admin-files',
   /** POST /api/v1/admin/storage/uploads */
   adminUploadStorageOnlyApiV1AdminStorageUploadsPost: 'admin:post:api-v1-admin-storage-uploads',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/approve */
+  approveDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidApprovePost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-approve',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/approve */
   approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch: 'fiat:patch:api-v1-admin-fiat-deposits-fiat_deposit_uuid-approve',
   /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/approve */
@@ -21,10 +25,18 @@ export const PERM = {
   assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch: 'user:patch:api-v1-admin-users-user_uuid-kyc-consent-document',
   /** PATCH /api/v1/admin/users/{user_uuid}/kyc/national-card */
   assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch: 'user:patch:api-v1-admin-users-user_uuid-kyc-national-card',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/assign */
+  assignDeliveryOrderItemPiecesApiV1AdminDeliveryOrdersOrderUuidAssignPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-assign',
   /** POST /api/v1/admin/features/{feature_uuid}/flags */
   assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost: 'user:post:api-v1-admin-features-feature_uuid-flags',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/assign */
   assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-assign',
+  /** POST /api/v1/admin/delivery/pieces/bulk */
+  bulkIntakePiecesApiV1AdminDeliveryPiecesBulkPost: 'delivery:post:api-v1-admin-delivery-pieces-bulk',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/cancel */
+  cancelDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidCancelPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-cancel',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/cancel */
+  cancelVaultTransferApiV1AdminDeliveryTransfersTransferUuidCancelPost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-cancel',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/complete */
   completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-complete',
   /** POST /api/v1/admin/app-configs */
@@ -67,6 +79,10 @@ export const PERM = {
   createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost: 'fiat:post:api-v1-admin-fiat-platform-bank-account-configs',
   /** POST /api/v1/admin/price/providers */
   createPriceProviderApiV1AdminPriceProvidersPost: 'price:post:api-v1-admin-price-providers',
+  /** POST /api/v1/admin/delivery/products */
+  createProductApiV1AdminDeliveryProductsPost: 'delivery:post:api-v1-admin-delivery-products',
+  /** POST /api/v1/admin/delivery/product-categories */
+  createProductCategoryApiV1AdminDeliveryProductCategoriesPost: 'delivery:post:api-v1-admin-delivery-product-categories',
   /** POST /api/v1/admin/content/site */
   createSiteContentApiV1AdminContentSitePost: 'content:post:api-v1-admin-content-site',
   /** POST /api/v1/admin/notification-configs/sms */
@@ -77,6 +93,10 @@ export const PERM = {
   createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost: 'admin:post:api-v1-admin-ui-component-configs-ui_component_config_uuid-elements',
   /** POST /api/v1/admin/ledger/users/{user_uuid}/accounts */
   createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost: 'ledger:post:api-v1-admin-ledger-users-user_uuid-accounts',
+  /** POST /api/v1/admin/delivery/vaults */
+  createVaultApiV1AdminDeliveryVaultsPost: 'delivery:post:api-v1-admin-delivery-vaults',
+  /** POST /api/v1/admin/delivery/transfers */
+  createVaultTransferApiV1AdminDeliveryTransfersPost: 'delivery:post:api-v1-admin-delivery-transfers',
   /** POST /api/v1/admin/notification-configs/web-push */
   createWebPushConfigApiV1AdminNotificationConfigsWebPushPost: 'notification:post:api-v1-admin-notification-configs-web-push',
   /** POST /api/v1/admin/ledger/accounts/{account_uuid}/credit */
@@ -103,6 +123,8 @@ export const PERM = {
   deleteUiElementApiV1AdminUiElementsUiElementUuidDelete: 'admin:delete:api-v1-admin-ui-elements-ui_element_uuid',
   /** POST /api/v1/admin/users/{user_uuid}/two-factor/disable */
   disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost: 'user:post:api-v1-admin-users-user_uuid-two-factor-disable',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/dispatch */
+  dispatchVaultTransferApiV1AdminDeliveryTransfersTransferUuidDispatchPost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-dispatch',
   /** GET /api/v1/admin/otc/provider-inventory-movements.csv */
   exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGet: 'otc:get:api-v1-admin-otc-provider-inventory-movements.csv',
   /** GET /api/v1/admin/ledger/accounts/{account_uuid} */
@@ -131,6 +153,12 @@ export const PERM = {
   getContentFileApiV1AdminContentFilesFileUuidGet: 'content:get:api-v1-admin-content-files-file_uuid',
   /** GET /api/v1/admin/configs/currencies */
   getCurrenciesApiV1AdminConfigsCurrenciesGet: 'otc:get:api-v1-admin-configs-currencies',
+  /** GET /api/v1/admin/delivery/config */
+  getDeliveryConfigApiV1AdminDeliveryConfigGet: 'delivery:get:api-v1-admin-delivery-config',
+  /** GET /api/v1/admin/delivery/orders/{order_uuid} */
+  getDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidGet: 'delivery:get:api-v1-admin-delivery-orders-order_uuid',
+  /** GET /api/v1/admin/delivery/orders/summary */
+  getDeliveryOrdersSummaryApiV1AdminDeliveryOrdersSummaryGet: 'delivery:get:api-v1-admin-delivery-orders-summary',
   /** GET /api/v1/admin/notification-configs/email/{email_config_uuid} */
   getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet: 'notification:get:api-v1-admin-notification-configs-email-email_config_uuid',
   /** GET /api/v1/admin/features/{feature_uuid} */
@@ -177,6 +205,8 @@ export const PERM = {
   getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet: 'otc:get:api-v1-admin-otc-trades-otc_trade_uuid',
   /** GET /api/v1/admin/fiat/payment-service-configs/{payment_service_config_uuid} */
   getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGet: 'fiat:get:api-v1-admin-fiat-payment-service-configs-payment_service_config_uuid',
+  /** GET /api/v1/admin/delivery/pieces/by-serial/{serial} */
+  getPieceBySerialApiV1AdminDeliveryPiecesBySerialSerialGet: 'delivery:get:api-v1-admin-delivery-pieces-by-serial-serial',
   /** GET /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid} */
   getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGet: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
   /** GET /api/v1/admin/price/providers/{price_provider_uuid} */
@@ -197,14 +227,30 @@ export const PERM = {
   getUserKycApiV1AdminUsersUserUuidKycGet: 'user:get:api-v1-admin-users-user_uuid-kyc',
   /** GET /api/v1/admin/users/{user_uuid}/restrictions */
   getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet: 'user:get:api-v1-admin-users-user_uuid-restrictions',
+  /** GET /api/v1/admin/delivery/vaults/{vault_uuid} */
+  getVaultApiV1AdminDeliveryVaultsVaultUuidGet: 'delivery:get:api-v1-admin-delivery-vaults-vault_uuid',
+  /** GET /api/v1/admin/delivery/vaults/summary */
+  getVaultsSummaryApiV1AdminDeliveryVaultsSummaryGet: 'delivery:get:api-v1-admin-delivery-vaults-summary',
+  /** GET /api/v1/admin/delivery/transfers/{transfer_uuid} */
+  getVaultTransferApiV1AdminDeliveryTransfersTransferUuidGet: 'delivery:get:api-v1-admin-delivery-transfers-transfer_uuid',
   /** GET /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGet: 'notification:get:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/handover */
+  handoverDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidHandoverPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-handover',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/ignore */
   ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidIgnorePatch: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-ignore',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/incomplete */
   incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-incomplete',
+  /** POST /api/v1/admin/delivery/pieces */
+  intakePieceApiV1AdminDeliveryPiecesPost: 'delivery:post:api-v1-admin-delivery-pieces',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/otp */
+  issueDeliveryOrderOtpApiV1AdminDeliveryOrdersOrderUuidOtpPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-otp',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/otp */
+  issueVaultTransferOtpApiV1AdminDeliveryTransfersTransferUuidOtpPost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-otp',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/mark-duplicate */
   markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidMarkDuplicatePatch: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-mark-duplicate',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/receive */
+  receiveVaultTransferApiV1AdminDeliveryTransfersTransferUuidReceivePost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-receive',
   /** POST /api/v1/admin/otc/provider-inventory-movements/correction */
   recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost: 'otc:post:api-v1-admin-otc-provider-inventory-movements-correction',
   /** POST /api/v1/admin/otc/provider-inventory-movements/initial-seed */
@@ -215,6 +261,8 @@ export const PERM = {
   recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost: 'otc:post:api-v1-admin-otc-provider-inventory-movements-withdrawal',
   /** POST /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/refund */
   refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidRefundPost: 'fiat:post:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-refund',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/reject */
+  rejectDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidRejectPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-reject',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/reject */
   rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch: 'fiat:patch:api-v1-admin-fiat-deposits-fiat_deposit_uuid-reject',
   /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/reject */
@@ -223,8 +271,12 @@ export const PERM = {
   removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDelete: 'user:delete:api-v1-admin-features-feature_uuid-flags',
   /** DELETE /api/v1/admin/feature-flags/{user_feature_flag_uuid} */
   removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete: 'user:delete:api-v1-admin-feature-flags-user_feature_flag_uuid',
+  /** DELETE /api/v1/admin/delivery/transfers/{transfer_uuid}/items/{item_uuid} */
+  removeVaultTransferItemApiV1AdminDeliveryTransfersTransferUuidItemsItemUuidDelete: 'delivery:delete:api-v1-admin-delivery-transfers-transfer_uuid-items-item_uuid',
   /** PATCH /api/v1/admin/content/categories/{category_uuid}/memberships/reorder */
   reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch: 'content:patch:api-v1-admin-content-categories-category_uuid-memberships-reorder',
+  /** PUT /api/v1/admin/delivery/config */
+  replaceDeliveryConfigApiV1AdminDeliveryConfigPut: 'delivery:put:api-v1-admin-delivery-config',
   /** POST /api/v1/admin/content/articles/{article_uuid}/restore */
   restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost: 'content:post:api-v1-admin-content-articles-article_uuid-restore',
   /** POST /api/v1/admin/content/categories/{category_uuid}/restore */
@@ -241,6 +293,8 @@ export const PERM = {
   restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost: 'content:post:api-v1-admin-content-site-site_content_uuid-restore',
   /** GET /api/v1/admin/app-configs */
   searchAppConfigsApiV1AdminAppConfigsGet: 'admin:get:api-v1-admin-app-configs',
+  /** GET /api/v1/admin/delivery/orders/{order_uuid}/items/{item_uuid}/assignable-pieces */
+  searchAssignablePiecesApiV1AdminDeliveryOrdersOrderUuidItemsItemUuidAssignablePiecesGet: 'delivery:get:api-v1-admin-delivery-orders-order_uuid-items-item_uuid-assignable-pieces',
   /** GET /api/v1/admin/bank-accounts */
   searchBankAccountsApiV1AdminBankAccountsGet: 'user:get:api-v1-admin-bank-accounts',
   /** GET /api/v1/admin/content/articles */
@@ -255,6 +309,8 @@ export const PERM = {
   searchCoinFaqsApiV1AdminContentFaqsGet: 'content:get:api-v1-admin-content-faqs',
   /** GET /api/v1/admin/content/files */
   searchContentFilesApiV1AdminContentFilesGet: 'content:get:api-v1-admin-content-files',
+  /** GET /api/v1/admin/delivery/orders */
+  searchDeliveryOrdersApiV1AdminDeliveryOrdersGet: 'delivery:get:api-v1-admin-delivery-orders',
   /** GET /api/v1/admin/features */
   searchFeaturesApiV1AdminFeaturesGet: 'user:get:api-v1-admin-features',
   /** GET /api/v1/admin/fiat/configs */
@@ -265,6 +321,8 @@ export const PERM = {
   searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet: 'fiat:get:api-v1-admin-fiat-withdrawals',
   /** GET /api/v1/admin/fiat/identified-deposits */
   searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet: 'fiat:get:api-v1-admin-fiat-identified-deposits',
+  /** GET /api/v1/admin/delivery/pieces */
+  searchIntakePiecesApiV1AdminDeliveryPiecesGet: 'delivery:get:api-v1-admin-delivery-pieces',
   /** GET /api/v1/admin/ledger/journal-entries */
   searchJournalEntriesApiV1AdminLedgerJournalEntriesGet: 'ledger:get:api-v1-admin-ledger-journal-entries',
   /** GET /api/v1/admin/fiat/kyc-limitation-configs */
@@ -291,12 +349,18 @@ export const PERM = {
   searchOtcTradesApiV1AdminOtcTradesGet: 'otc:get:api-v1-admin-otc-trades',
   /** GET /api/v1/admin/fiat/payment-service-configs */
   searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet: 'fiat:get:api-v1-admin-fiat-payment-service-configs',
+  /** GET /api/v1/admin/delivery/physical-pieces */
+  searchPhysicalPiecesApiV1AdminDeliveryPhysicalPiecesGet: 'delivery:get:api-v1-admin-delivery-physical-pieces',
   /** GET /api/v1/admin/ledger/platform-accounts */
   searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet: 'ledger:get:api-v1-admin-ledger-platform-accounts',
   /** GET /api/v1/admin/fiat/platform-bank-account-configs */
   searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs',
   /** GET /api/v1/admin/price/providers */
   searchPriceProvidersApiV1AdminPriceProvidersGet: 'price:get:api-v1-admin-price-providers',
+  /** GET /api/v1/admin/delivery/product-categories */
+  searchProductCategoriesApiV1AdminDeliveryProductCategoriesGet: 'delivery:get:api-v1-admin-delivery-product-categories',
+  /** GET /api/v1/admin/delivery/products */
+  searchProductsApiV1AdminDeliveryProductsGet: 'delivery:get:api-v1-admin-delivery-products',
   /** GET /api/v1/admin/content/site */
   searchSiteContentsApiV1AdminContentSiteGet: 'content:get:api-v1-admin-content-site',
   /** GET /api/v1/admin/ui-component-configs */
@@ -313,6 +377,14 @@ export const PERM = {
   searchUserReferralsApiV1AdminUsersUserUuidReferralsGet: 'user:get:api-v1-admin-users-user_uuid-referrals',
   /** GET /api/v1/admin/users */
   searchUsersApiV1AdminUsersGet: 'user:get:api-v1-admin-users',
+  /** GET /api/v1/admin/delivery/vaults/{vault_uuid}/inventory */
+  searchVaultInventoryApiV1AdminDeliveryVaultsVaultUuidInventoryGet: 'delivery:get:api-v1-admin-delivery-vaults-vault_uuid-inventory',
+  /** GET /api/v1/admin/delivery/vaults/{vault_uuid}/operations */
+  searchVaultOperationsApiV1AdminDeliveryVaultsVaultUuidOperationsGet: 'delivery:get:api-v1-admin-delivery-vaults-vault_uuid-operations',
+  /** GET /api/v1/admin/delivery/vaults */
+  searchVaultsApiV1AdminDeliveryVaultsGet: 'delivery:get:api-v1-admin-delivery-vaults',
+  /** GET /api/v1/admin/delivery/transfers */
+  searchVaultTransfersApiV1AdminDeliveryTransfersGet: 'delivery:get:api-v1-admin-delivery-transfers',
   /** DELETE /api/v1/admin/content/articles/{article_uuid} */
   softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete: 'content:delete:api-v1-admin-content-articles-article_uuid',
   /** DELETE /api/v1/admin/content/categories/{category_uuid} */
@@ -333,6 +405,8 @@ export const PERM = {
   toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch: 'admin:patch:api-v1-admin-ui-component-configs-ui_component_config_uuid-toggle',
   /** POST /api/v1/admin/fiat/identified-deposits/sync-now */
   triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNowPost: 'fiat:post:api-v1-admin-fiat-identified-deposits-sync-now',
+  /** POST /api/v1/admin/delivery/orders/{order_uuid}/items/{item_uuid}/unassign */
+  unassignDeliveryOrderItemPiecesApiV1AdminDeliveryOrdersOrderUuidItemsItemUuidUnassignPost: 'delivery:post:api-v1-admin-delivery-orders-order_uuid-items-item_uuid-unassign',
   /** PUT /api/v1/admin/app-configs/{app_config_uuid} */
   updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut: 'admin:put:api-v1-admin-app-configs-app_config_uuid',
   /** PUT /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
@@ -375,6 +449,10 @@ export const PERM = {
   updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut: 'fiat:put:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
   /** PUT /api/v1/admin/price/providers/{price_provider_uuid} */
   updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut: 'price:put:api-v1-admin-price-providers-price_provider_uuid',
+  /** PATCH /api/v1/admin/delivery/products/{physical_product_uuid} */
+  updateProductApiV1AdminDeliveryProductsPhysicalProductUuidPatch: 'delivery:patch:api-v1-admin-delivery-products-physical_product_uuid',
+  /** PATCH /api/v1/admin/delivery/product-categories/{category_uuid} */
+  updateProductCategoryApiV1AdminDeliveryProductCategoriesCategoryUuidPatch: 'delivery:patch:api-v1-admin-delivery-product-categories-category_uuid',
   /** PATCH /api/v1/admin/content/site/{site_content_uuid} */
   updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch: 'content:patch:api-v1-admin-content-site-site_content_uuid',
   /** PUT /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
@@ -387,10 +465,16 @@ export const PERM = {
   updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch: 'user:patch:api-v1-admin-users-user_uuid-kyc-level',
   /** PATCH /api/v1/admin/users/{user_uuid}/status */
   updateUserStatusApiV1AdminUsersUserUuidStatusPatch: 'user:patch:api-v1-admin-users-user_uuid-status',
+  /** PATCH /api/v1/admin/delivery/vaults/{vault_uuid} */
+  updateVaultApiV1AdminDeliveryVaultsVaultUuidPatch: 'delivery:patch:api-v1-admin-delivery-vaults-vault_uuid',
   /** PUT /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidPut: 'notification:put:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
+  /** POST /api/v1/admin/delivery/catalog/images */
+  uploadCatalogImageApiV1AdminDeliveryCatalogImagesPost: 'delivery:post:api-v1-admin-delivery-catalog-images',
   /** POST /api/v1/admin/content/files */
   uploadContentFileApiV1AdminContentFilesPost: 'content:post:api-v1-admin-content-files',
+  /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/invoice */
+  uploadVaultTransferInvoiceApiV1AdminDeliveryTransfersTransferUuidInvoicePost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-invoice',
   /** PATCH /api/v1/admin/fiat/bank-accounts/{bank_account_uuid}/verify */
   verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPatch: 'fiat:patch:api-v1-admin-fiat-bank-accounts-bank_account_uuid-verify',
 } as const;
