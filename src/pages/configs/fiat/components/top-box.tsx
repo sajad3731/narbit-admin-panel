@@ -86,6 +86,7 @@ export const FiatConfigsTopBox: FC<FiatConfigsTopBoxProps> = ({
           direction="row"
           sx={{
             gap: 1,
+            minHeight: 40,
             alignItems: 'center',
             justifyContent: 'center',
           }}

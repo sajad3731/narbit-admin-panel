@@ -1,5 +1,5 @@
-import { useEffect, useMemo, type FC } from 'react';
 import type { ColorType, DeviceType } from '@/api/generated/api';
+import { useEffect, useMemo, type FC } from 'react';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';

@@ -483,7 +483,8 @@
     "KYC_ASSESSMENT_RETRY_ENQUEUED": "تلاش مجدد برای ارزیابی KYC در صف قرار گرفت",
     "LEDGER_SETTLEMENT_MISMATCH": "عدم تطابق در تسویه دفترکل",
     "LEDGER_DAILY_SNAPSHOT_FAILED": "ثبت اسنپ‌شات روزانه دفترکل ناموفق بود",
-    "SCHEDULER_JOB_FAILED": "اجرای کار زمان‌بندی‌شده ناموفق بود"
+    "SCHEDULER_JOB_FAILED": "اجرای کار زمان‌بندی‌شده ناموفق بود",
+    "CURRENT_PHONE_NUMBER_VERIFY_REQUEST": "درخواست تأیید شماره تلفن فعلی"
   },
   "feature-display-types": {
     "VISIBLE": "نمایش",
