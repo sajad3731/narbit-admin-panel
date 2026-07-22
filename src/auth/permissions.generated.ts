@@ -31,6 +31,8 @@ export const PERM = {
   assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost: 'user:post:api-v1-admin-features-feature_uuid-flags',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/assign */
   assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidAssignPatch: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-assign',
+  /** POST /api/v1/admin/delivery/pieces/assign-vault */
+  bulkAssignInitiatePiecesToVaultApiV1AdminDeliveryPiecesAssignVaultPost: 'delivery:post:api-v1-admin-delivery-pieces-assign-vault',
   /** POST /api/v1/admin/delivery/pieces/bulk */
   bulkIntakePiecesApiV1AdminDeliveryPiecesBulkPost: 'delivery:post:api-v1-admin-delivery-pieces-bulk',
   /** POST /api/v1/admin/delivery/orders/{order_uuid}/cancel */
@@ -157,6 +159,8 @@ export const PERM = {
   getDeliveryConfigApiV1AdminDeliveryConfigGet: 'delivery:get:api-v1-admin-delivery-config',
   /** GET /api/v1/admin/delivery/orders/{order_uuid} */
   getDeliveryOrderApiV1AdminDeliveryOrdersOrderUuidGet: 'delivery:get:api-v1-admin-delivery-orders-order_uuid',
+  /** GET /api/v1/admin/delivery/orders/{order_uuid}/payment-summary */
+  getDeliveryOrderPaymentSummaryApiV1AdminDeliveryOrdersOrderUuidPaymentSummaryGet: 'delivery:get:api-v1-admin-delivery-orders-order_uuid-payment-summary',
   /** GET /api/v1/admin/delivery/orders/summary */
   getDeliveryOrdersSummaryApiV1AdminDeliveryOrdersSummaryGet: 'delivery:get:api-v1-admin-delivery-orders-summary',
   /** GET /api/v1/admin/notification-configs/email/{email_config_uuid} */
@@ -473,6 +477,8 @@ export const PERM = {
   uploadCatalogImageApiV1AdminDeliveryCatalogImagesPost: 'delivery:post:api-v1-admin-delivery-catalog-images',
   /** POST /api/v1/admin/content/files */
   uploadContentFileApiV1AdminContentFilesPost: 'content:post:api-v1-admin-content-files',
+  /** POST /api/v1/admin/delivery/pieces/intake-sheet */
+  uploadPieceIntakeSheetApiV1AdminDeliveryPiecesIntakeSheetPost: 'delivery:post:api-v1-admin-delivery-pieces-intake-sheet',
   /** POST /api/v1/admin/delivery/transfers/{transfer_uuid}/invoice */
   uploadVaultTransferInvoiceApiV1AdminDeliveryTransfersTransferUuidInvoicePost: 'delivery:post:api-v1-admin-delivery-transfers-transfer_uuid-invoice',
   /** PATCH /api/v1/admin/fiat/bank-accounts/{bank_account_uuid}/verify */
