@@ -2,8 +2,8 @@ import type { EditorProps } from './types';
 
 import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
 import ImageExtension from '@tiptap/extension-image';
-import TextAlignExtension from '@tiptap/extension-text-align';
 import { Placeholder as PlaceholderExtension } from '@tiptap/extensions';
+import { Markdown as MarkdownExtension } from '@tiptap/markdown';
 import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
 import StarterKitExtension from '@tiptap/starter-kit';
 import { debounce } from 'es-toolkit';
@@ -22,13 +22,9 @@ import { CodeHighlightBlock } from './components/code-highlight-block';
 import { Toolbar } from './components/toolbar';
 import { VariableBar } from './components/variable-bar';
 import { ClearFormat as ClearFormatExtension } from './extension/clear-format';
-import { TextTransform as TextTransformExtension } from './extension/text-transform';
-import {
-  Variable as VariableExtension,
-  deserializeVariables,
-  serializeVariables,
-} from './extension/variable';
+import { Variable as VariableExtension } from './extension/variable';
 import { EditorRoot } from './styles';
+import { htmlToPlainText, isHtmlContent } from './utils';
 
 // ----------------------------------------------------------------------
 
@@ -62,11 +58,13 @@ export function Editor({
   const variablesEnabled = variables != null;
   const hasVariableChips = !!variables?.length;
 
-  // When variables are enabled, `{TOKEN}` strings round-trip through chip nodes:
-  // tokens are wrapped into nodes on the way in, and unwrapped back to `{TOKEN}` on the way out.
+  // Values stored before the switch to markdown are HTML templates. They can't
+  // round-trip through a markdown editor — the tags would either show up
+  // literally or be dropped — so they are flattened to plain text and the author
+  // restyles them with markdown from there.
   const inputContent = useMemo(
-    () => (variablesEnabled ? deserializeVariables(initialContent) : initialContent),
-    [variablesEnabled, initialContent]
+    () => (isHtmlContent(initialContent) ? htmlToPlainText(initialContent) : initialContent),
+    [initialContent]
   );
 
   // The last value the editor itself emitted. Used to tell the user's own edits
@@ -77,26 +75,28 @@ export function Editor({
 
   const debouncedOnChange = useMemo(
     () =>
-      debounce((html: string) => {
-        const value = variablesEnabled ? serializeVariables(html) : html;
-        lastSyncedRef.current = value;
-        onChange?.(value);
+      debounce((markdown: string) => {
+        lastSyncedRef.current = markdown;
+        onChange?.(markdown);
       }, 200),
-    [onChange, variablesEnabled]
+    [onChange]
   );
 
   const editor = useEditor({
     editable,
     immediatelyRender,
     content: inputContent,
+    contentType: 'markdown',
     shouldRerenderOnTransaction: !!rerenderKey,
     onUpdate: (ctx) => {
-      const html = ctx.editor.getHTML();
-      debouncedOnChange(html);
+      debouncedOnChange(ctx.editor.getMarkdown());
     },
     extensions: [
       StarterKitExtension.configure({
         codeBlock: false,
+        // Markdown has no underline syntax — keeping the mark would mean either
+        // losing it on save or smuggling an `<u>` tag into the message.
+        underline: false,
         code: { HTMLAttributes: { class: editorClasses.content.codeInline } },
         heading: { HTMLAttributes: { class: editorClasses.content.heading } },
         horizontalRule: { HTMLAttributes: { class: editorClasses.content.hr } },
@@ -109,7 +109,6 @@ export function Editor({
           HTMLAttributes: { class: editorClasses.content.link },
         },
       }),
-      TextAlignExtension.configure({ types: ['heading', 'paragraph'] }),
       ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
       PlaceholderExtension.configure({
         placeholder,
@@ -118,8 +117,8 @@ export function Editor({
       CodeBlockLowlightExtension.extend({
         addNodeView: () => ReactNodeViewRenderer(CodeHighlightBlock),
       }).configure({ lowlight }),
+      MarkdownExtension,
       // Custom extensions
-      TextTransformExtension,
       ClearFormatExtension,
       ...(variablesEnabled ? [VariableExtension] : []),
     ],
@@ -144,21 +143,19 @@ export function Editor({
   );
 
   // Keep the document in sync with the `value` prop on external changes only.
-  // An empty document serializes to `<p></p>`, so normalize it to '' before
-  // comparing. If the incoming value already matches what the editor last
-  // emitted, it's the user's own edit coming back — skip it to avoid resetting
-  // the caret. Otherwise it's an external change (load / config switch / reset)
-  // and we re-seed without emitting an update (so it doesn't mark the form dirty).
+  // Trailing whitespace differs between what the serializer emits and what comes
+  // back from the backend, so compare trimmed. If the incoming value already
+  // matches what the editor last emitted, it's the user's own edit coming back —
+  // skip it to avoid resetting the caret. Otherwise it's an external change
+  // (load / config switch / reset) and we re-seed without emitting an update (so
+  // it doesn't mark the form dirty).
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
 
-    const normalize = (html: string) => (html === '<p></p>' ? '' : html);
-    const incoming = normalize(initialContent);
-
-    if (incoming === normalize(lastSyncedRef.current)) return;
+    if (initialContent.trim() === lastSyncedRef.current.trim()) return;
 
     lastSyncedRef.current = initialContent;
-    editor.commands.setContent(inputContent, { emitUpdate: false });
+    editor.commands.setContent(inputContent, { contentType: 'markdown', emitUpdate: false });
   }, [editor, initialContent, inputContent]);
 
   useEffect(() => {
