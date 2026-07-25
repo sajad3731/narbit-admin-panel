@@ -97,6 +97,26 @@ export interface AccountOutputDTOV1 {
 }
 
 /**
+ * How the user discovered Narbit.
+ */
+export type AcquisitionChannelType = typeof AcquisitionChannelType[keyof typeof AcquisitionChannelType];
+
+
+export const AcquisitionChannelType = {
+  WEBSITE: 'WEBSITE',
+  SOCIAL_MEDIA: 'SOCIAL_MEDIA',
+  REFERRAL: 'REFERRAL',
+  OTHER: 'OTHER',
+} as const;
+
+/**
+ * REST request body for the activate endpoint (§A3 POST /activate).
+ */
+export interface ActivateLegalIdentityRestInputDTOV1 {
+  phone_number: string;
+}
+
+/**
  * File purpose type enumeration.
  */
 export type FilePurposeType = typeof FilePurposeType[keyof typeof FilePurposeType];
@@ -111,6 +131,7 @@ export const FilePurposeType = {
   VERIFICATION: 'VERIFICATION',
   IDENTITY: 'IDENTITY',
   RECEIPT: 'RECEIPT',
+  B2B_LEGAL: 'B2B_LEGAL',
 } as const;
 
 /**
@@ -447,6 +468,7 @@ export const KYCLevelType = {
   BASIC: 'BASIC',
   ONE: 'ONE',
   TWO: 'TWO',
+  LEGAL: 'LEGAL',
 } as const;
 
 export interface BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch {
@@ -478,6 +500,10 @@ export interface BodyUploadContentFileApiV1AdminContentFilesPost {
   alt_text?: string | null;
 }
 
+export interface BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost {
+  file: Blob;
+}
+
 /**
  * High-level grouping users / admins use to filter their notification feed.
  */
@@ -492,6 +518,13 @@ export const CategoryType = {
   NEWS: 'NEWS',
   OPS: 'OPS',
 } as const;
+
+/**
+ * REST request body for the check-phone endpoint (§A2).
+ */
+export interface CheckPhoneRestInputDTOV1 {
+  phone_number: string;
+}
 
 export interface CoinArticleOutputDTOV1 {
   coin_article_uuid: string;
@@ -1285,6 +1318,72 @@ export interface KYCAssessRejectionReasonMeta {
 export interface GetKycRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
 
 /**
+ * Legal document types for KYB verification.
+ */
+export type LegalDocumentType = typeof LegalDocumentType[keyof typeof LegalDocumentType];
+
+
+export const LegalDocumentType = {
+  INCORPORATION_NOTICE: 'INCORPORATION_NOTICE',
+  BOARD_CHANGES_NOTICE: 'BOARD_CHANGES_NOTICE',
+  ARTICLES_OF_ASSOCIATION: 'ARTICLES_OF_ASSOCIATION',
+  BOARD_MEMBERS_ID_COPY: 'BOARD_MEMBERS_ID_COPY',
+  CEO_NATIONAL_CARD: 'CEO_NATIONAL_CARD',
+  CEO_BIRTH_CERTIFICATE: 'CEO_BIRTH_CERTIFICATE',
+  ACCOUNT_REGISTRATION_REQUEST_FORM: 'ACCOUNT_REGISTRATION_REQUEST_FORM',
+  SIGNATORIES_SIGNATURE_CERTIFICATE: 'SIGNATORIES_SIGNATURE_CERTIFICATE',
+  REPRESENTATIVE_INTRODUCTION_LETTER: 'REPRESENTATIVE_INTRODUCTION_LETTER',
+} as const;
+
+/**
+ * A single legal document in the documents dialog (§A3).
+ */
+export interface LegalDocumentOutputDTOV1 {
+  document_type: LegalDocumentType;
+  file_uuid?: string | null;
+  file_name?: string | null;
+  readonly url: string | null;
+}
+
+/**
+ * All legal documents for a legal identity (§A3).
+ */
+export interface GetLegalDocumentsOutputDTOV1 {
+  items: LegalDocumentOutputDTOV1[];
+  total_count: number;
+}
+
+/**
+ * Legal identity status type for KYB workflow.
+ */
+export type LegalIdentityStatusType = typeof LegalIdentityStatusType[keyof typeof LegalIdentityStatusType];
+
+
+export const LegalIdentityStatusType = {
+  WAITING_FOR_ADMIN_CALL: 'WAITING_FOR_ADMIN_CALL',
+  PROOF_UPLOAD_REQUIRED: 'PROOF_UPLOAD_REQUIRED',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  ACTIVE: 'ACTIVE',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED',
+} as const;
+
+/**
+ * Legal identity detail for the request dialog (§A2).
+ */
+export interface GetLegalIdentityDetailOutputDTOV1 {
+  legal_identity_uuid: string;
+  name: string;
+  status_type: LegalIdentityStatusType;
+  registered_full_name: string;
+  registered_phone_number: string | null;
+  acquisition_channel_type: AcquisitionChannelType | null;
+  created_at: string;
+  total_count_uploaded_document: number;
+  total_document_needed?: number | null;
+}
+
+/**
  * KYC request status type enumeration (queue implementation).
  */
 export type KYCRequestStatusType = typeof KYCRequestStatusType[keyof typeof KYCRequestStatusType];
@@ -1669,6 +1768,45 @@ export interface KYCRequestsStatsOutputDTOV1 {
   request_status_type_approved: number;
 }
 
+/**
+ * Legal entity (company) type.
+ */
+export type LegalEntityType = typeof LegalEntityType[keyof typeof LegalEntityType];
+
+
+export const LegalEntityType = {
+  PRIVATE_JOINT_STOCK: 'PRIVATE_JOINT_STOCK',
+  PUBLIC_JOINT_STOCK: 'PUBLIC_JOINT_STOCK',
+  LIMITED_LIABILITY: 'LIMITED_LIABILITY',
+  GENERAL_PARTNERSHIP: 'GENERAL_PARTNERSHIP',
+  PROPORTIONAL_PARTNERSHIP: 'PROPORTIONAL_PARTNERSHIP',
+  COOPERATIVE: 'COOPERATIVE',
+} as const;
+
+/**
+ * A single row in the admin legal-identity requests table (§A1).
+ */
+export interface LegalIdentityRequestOutputDTOV1 {
+  legal_identity_uuid: string;
+  name: string;
+  representative_name: string;
+  contact_phone_number: string | null;
+  created_at: string;
+  status_type: LegalIdentityStatusType;
+}
+
+/**
+ * Official status from the company registrar.
+ */
+export type LegalRegistryActivityStatusType = typeof LegalRegistryActivityStatusType[keyof typeof LegalRegistryActivityStatusType];
+
+
+export const LegalRegistryActivityStatusType = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DISSOLVED: 'DISSOLVED',
+} as const;
+
 export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
   executed_price: number | string;
@@ -1701,6 +1839,34 @@ export interface MarketProvisionOutputDTOV1 {
   updated_by_admin: string | null;
   readonly base_currency_meta: CurrencyMeta | null;
   readonly quote_currency_meta: CurrencyMeta | null;
+}
+
+/**
+ * Registry fields returned from Jibit national-id lookup (§A2).
+ */
+export interface NationalIdLookupOutputDTOV1 {
+  name?: string | null;
+  registration_number?: string | null;
+  economic_code?: string | null;
+  address?: string | null;
+  province?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  registration_date?: string | null;
+  legal_type?: LegalEntityType | null;
+  share_code?: string | null;
+  registry_activity_status_type?: LegalRegistryActivityStatusType | null;
+  activity_status_code?: string | null;
+  registered_capital?: string | null;
+  activity_subject?: string | null;
+  signature_authority_description?: string | null;
+}
+
+/**
+ * REST request body for the national-id-lookup endpoint (§A2).
+ */
+export interface NationalIdLookupRestInputDTOV1 {
+  national_id: string;
 }
 
 export interface SMSConfigDTOV1 {
@@ -2124,6 +2290,13 @@ export interface RejectFiatWithdrawRestInputDTOV1 {
   admin_note?: string | null;
 }
 
+/**
+ * REST request body for the reject endpoint (§A2 POST /reject).
+ */
+export interface RejectLegalIdentityRestInputDTOV1 {
+  rejection_reason: string;
+}
+
 export interface ReorderItemRestInputDTOV1 {
   membership_uuid: string;
   display_order: number;
@@ -2310,6 +2483,22 @@ export type SearchKYCRequestsSortColumnsType = typeof SearchKYCRequestsSortColum
 
 export const SearchKYCRequestsSortColumnsType = {
   created_at: 'created_at',
+} as const;
+
+/**
+ * Paginated list of legal-identity requests (§A1).
+ */
+export interface SearchLegalIdentityRequestsOutputDTOV1 {
+  items: LegalIdentityRequestOutputDTOV1[];
+  total_count: number;
+}
+
+export type SearchLegalIdentityRequestsSortColumnsType = typeof SearchLegalIdentityRequestsSortColumnsType[keyof typeof SearchLegalIdentityRequestsSortColumnsType];
+
+
+export const SearchLegalIdentityRequestsSortColumnsType = {
+  created_at: 'created_at',
+  status_type: 'status_type',
 } as const;
 
 export interface SearchMarketProvisionsOutputDTOV1 {
@@ -2697,6 +2886,30 @@ export interface UpdateKYCLimitationConfigRestInputDTOV1 {
   crypto_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
 }
 
+/**
+ * REST request body for the PATCH endpoint — a subset of registry fields (§A2 PATCH).
+ *
+ * Only fields explicitly sent in the request body are updated; omitted fields are left unchanged.
+ */
+export interface UpdateLegalIdentityRegistryRestInputDTOV1 {
+  national_id?: string | null;
+  name?: string | null;
+  registration_number?: string | null;
+  economic_code?: string | null;
+  address?: string | null;
+  province?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  registration_date?: string | null;
+  legal_type?: LegalEntityType | null;
+  share_code?: string | null;
+  registry_activity_status_type?: LegalRegistryActivityStatusType | null;
+  activity_status_code?: string | null;
+  registered_capital?: number | string | null;
+  activity_subject?: string | null;
+  signature_authority_description?: string | null;
+}
+
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
   base_currency_type: CurrencyType;
@@ -2798,6 +3011,13 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+/**
+ * Response after uploading a legal document file (§A3 POST).
+ */
+export interface UploadLegalDocumentOutputDTOV1 {
+  file_uuid: string;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -10776,6 +10996,1013 @@ export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet503Detail;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams = {
+/**
+ * Filter by status type; omit for all.
+ */
+status_types?: LegalIdentityStatusType[] | null;
+/**
+ * Free-text search on company name, representative name, or phone number.
+ */
+search?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: SearchLegalIdentityRequestsSortColumnsType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401Detail;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401Detail;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404Detail;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404Detail;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404Detail;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409Detail;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404Detail;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404Detail;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404Detail;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409Detail;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503Detail;
 };
 
 export type SearchNotificationsApiV1AdminNotificationsGetParams = {
@@ -30387,6 +31614,767 @@ export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awai
 
 
 
+
+/**
+ * @summary Search Legal Identity Requests
+ */
+export const searchLegalIdentityRequestsApiV1AdminKybRequestsGet = (
+    params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchLegalIdentityRequestsOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryKey = (params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams,) => {
+    return [
+    `/api/v1/admin/kyb/requests`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>> = ({ signal }) => searchLegalIdentityRequestsApiV1AdminKybRequestsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>>
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503
+
+
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params: undefined |  SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Legal Identity Requests
+ */
+
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Legal Identity Detail
+ */
+export const getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetLegalIdentityDetailOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryKey = (legalIdentityUuid: string,) => {
+    return [
+    `/api/v1/admin/kyb/requests/${legalIdentityUuid}`
+    ] as const;
+    }
+
+
+export const getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryKey(legalIdentityUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>> = ({ signal }) => getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet(legalIdentityUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: legalIdentityUuid !== null && legalIdentityUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>>
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503
+
+
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Legal Identity Detail
+ */
+
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryOptions(legalIdentityUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Persist admin-confirmed registry fields onto LegalIdentityEntity (§A2 PATCH).
+ *
+ * Only fields explicitly sent in the request body are updated; omitted fields
+ * are left unchanged.  This is the only write path — Jibit data never auto-persists.
+ * @summary Update Legal Identity Registry
+ */
+export const updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch = (
+    legalIdentityUuid: string,
+    updateLegalIdentityRegistryRestInputDTOV1: UpdateLegalIdentityRegistryRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateLegalIdentityRegistryRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationOptions = <TError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>>
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationBody = UpdateLegalIdentityRegistryRestInputDTOV1
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503
+
+    /**
+ * @summary Update Legal Identity Registry
+ */
+export const useUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch = <TError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>,
+        TError,
+        {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Get all legal documents for a legal identity (§A3).
+ * @summary Get Legal Documents
+ */
+export const getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetLegalDocumentsOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryKey = (legalIdentityUuid: string,) => {
+    return [
+    `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents`
+    ] as const;
+    }
+
+
+export const getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryOptions = <TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryKey(legalIdentityUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>> = ({ signal }) => getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet(legalIdentityUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: legalIdentityUuid !== null && legalIdentityUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>>
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503
+
+
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Legal Documents
+ */
+
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryOptions(legalIdentityUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Upload a legal document file (§A3 POST).
+ *
+ * If a document row exists for the given identity + type, updates its file_uuid.
+ * Otherwise creates a new row. Admin uploads approved documents directly.
+ * @summary Upload Legal Document
+ */
+export const uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost = (
+    legalIdentityUuid: string,
+    documentType: LegalDocumentType,
+    bodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`file`, bodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost.file);
+
+      return axiosInstance<UploadLegalDocumentOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents/${documentType}/file`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationOptions = <TError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext> => {
+
+const mutationKey = ['uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}> = (props) => {
+          const {legalIdentityUuid,documentType,data} = props ?? {};
+
+          return  uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost(legalIdentityUuid,documentType,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationResult = NonNullable<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>>
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationBody = BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503
+
+    /**
+ * @summary Upload Legal Document
+ */
+export const useUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost = <TError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>,
+        TError,
+        {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost},
+        TContext
+      > => {
+      return useMutation(getUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Check Legal Identity Phone
+ */
+export const checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost = (
+    legalIdentityUuid: string,
+    checkPhoneRestInputDTOV1: CheckPhoneRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/check-phone`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: checkPhoneRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationOptions = <TError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationResult = NonNullable<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>>
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationBody = CheckPhoneRestInputDTOV1
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503
+
+    /**
+ * @summary Check Legal Identity Phone
+ */
+export const useCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost = <TError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>,
+        TError,
+        {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary National Id Lookup
+ */
+export const nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost = (
+    legalIdentityUuid: string,
+    nationalIdLookupRestInputDTOV1: NationalIdLookupRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<NationalIdLookupOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/national-id-lookup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: nationalIdLookupRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationOptions = <TError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationResult = NonNullable<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>>
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationBody = NationalIdLookupRestInputDTOV1
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503
+
+    /**
+ * @summary National Id Lookup
+ */
+export const useNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost = <TError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>,
+        TError,
+        {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * Transition legal identity status to PROOF_UPLOAD_REQUIRED (§A2 PATCH /call).
+ *
+ * Called after admin has reviewed the request and confirmed phone check.
+ * @summary Update Legal Identity Status To Proof Upload Required
+ */
+export const updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/call`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationOptions = <TError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext> => {
+
+const mutationKey = ['updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, {legalIdentityUuid: string}> = (props) => {
+          const {legalIdentityUuid} = props ?? {};
+
+          return  updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch(legalIdentityUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>>
+
+    export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503
+
+    /**
+ * @summary Update Legal Identity Status To Proof Upload Required
+ */
+export const useUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch = <TError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>,
+        TError,
+        {legalIdentityUuid: string},
+        TContext
+      > => {
+      return useMutation(getUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Reject legal identity by setting status to REJECTED (§A2 POST /reject).
+ *
+ * Allowed from any pre-ACTIVE state. Stores the rejection reason.
+ * @summary Reject Legal Identity
+ */
+export const rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch = (
+    legalIdentityUuid: string,
+    rejectLegalIdentityRestInputDTOV1: RejectLegalIdentityRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectLegalIdentityRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationOptions = <TError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationResult = NonNullable<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>>
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationBody = RejectLegalIdentityRestInputDTOV1
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503
+
+    /**
+ * @summary Reject Legal Identity
+ */
+export const useRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch = <TError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>,
+        TError,
+        {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Activate a legal identity (§A3 POST /activate).
+ *
+ * Guard: all document types must have a corresponding uploaded document.
+ * On success: assigns legal identity to user, sets status ACTIVE, sets KYC level LEGAL.
+ * @summary Activate Legal Identity
+ */
+export const activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost = (
+    legalIdentityUuid: string,
+    activateLegalIdentityRestInputDTOV1: ActivateLegalIdentityRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/activate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: activateLegalIdentityRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationOptions = <TError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationResult = NonNullable<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>>
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationBody = ActivateLegalIdentityRestInputDTOV1
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503
+
+    /**
+ * @summary Activate Legal Identity
+ */
+export const useActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost = <TError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>,
+        TError,
+        {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Search Notifications

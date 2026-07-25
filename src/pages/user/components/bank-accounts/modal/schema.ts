@@ -2,28 +2,27 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { optionalField, getSchemaUtils } from '@/components/hook-form';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 export const getValidationSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z
     .object({
-      userId: z.string(),
-      cardNumber: optionalField(schemaUtils.cardNumber()).nullish(),
-      sheba: optionalField(schemaUtils.sheba()).nullish(),
+      card_number: optionalField(schemaUtils.cardNumber()).nullish(),
+      sheba_number: optionalField(schemaUtils.sheba()).nullish(),
     })
     .superRefine((data, ctx) => {
-      if (!data.cardNumber && !data.sheba) {
+      if (!data.card_number && !data.sheba_number) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t('card-or-sheba-required'),
-          path: ['cardNumber'],
+          path: ['card_number'],
         });
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t('card-or-sheba-required'),
-          path: ['sheba'],
+          path: ['sheba_number'],
         });
       }
     });
@@ -32,7 +31,6 @@ export const getValidationSchema = (t: TranslateFn) => {
 export type FormValues = z.infer<ReturnType<typeof getValidationSchema>>;
 
 export const defaultValues: FormValues = {
-  userId: '',
-  cardNumber: '',
-  sheba: '',
+  card_number: '',
+  sheba_number: '',
 };

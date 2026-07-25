@@ -10,6 +10,11 @@ export const optionalField = <T extends z.ZodTypeAny>(schema: T) =>
     .union([z.literal(''), z.null(), z.undefined(), schema])
     .transform((val) => (val === '' || val === undefined ? null : val));
 
+export const optionalFieldNonNullable = <T extends z.ZodTypeAny>(schema: T) =>
+  z
+    .union([z.literal(''), z.undefined(), schema])
+    .transform((val) => (val === '' || val === undefined ? undefined : val));
+
 // ----------------------------------------------------------------------
 
 type SchemaErrorMessages = {

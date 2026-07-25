@@ -8,6 +8,8 @@
   "no": "خیر",
   "new-account": "حساب جدید",
   "new-bank-account": "حساب بانکی جدید",
+  "edit-bank-account": "ویرایش حساب بانکی",
+  "bank-account-load-error": "خطا در بارگذاری اطلاعات حساب بانکی",
   "platform-bank-accounts": "حساب‌های بانکی پلتفرم",
   "fiat-transfer-types": {
     "DEPOSIT": "واریز",

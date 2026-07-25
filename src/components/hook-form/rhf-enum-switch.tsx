@@ -1,14 +1,14 @@
+import type { FC } from 'react';
 import type {
   BoxProps,
-  FormControlLabelProps,
-  FormHelperTextProps,
   SwitchProps,
+  FormHelperTextProps,
+  FormControlLabelProps,
 } from '@mui/material';
-import type { FC } from 'react';
 
 import { Controller, useFormContext } from 'react-hook-form';
 
-import { Box, FormControlLabel, Switch } from '@mui/material';
+import { Box, Switch, FormControlLabel } from '@mui/material';
 
 import { HelperText } from './help-text';
 

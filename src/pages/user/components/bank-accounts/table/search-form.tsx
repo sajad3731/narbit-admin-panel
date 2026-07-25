@@ -8,12 +8,12 @@ import { Button, Grid, MenuItem } from '@mui/material';
 import { useTranslate } from '@/locales';
 import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 
-import { Can } from '@/auth/guard';
-import { PERM } from '@/auth/permissions.generated';
-
 import { Field } from '@/components/hook-form';
 import { PlusCircle } from 'lucide-react';
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
+
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 
 // ----------------------------------------------------------------------
 

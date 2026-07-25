@@ -7,6 +7,7 @@ import {
   TransferMethodType,
 } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
+import { getShebaBank } from '@/utils/bank/sheba';
 
 type TranslateFn = (key: string) => string;
 
@@ -15,7 +16,12 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     // ── Visible inputs ──────────────────────────────────────────────────────
-    sheba_number: schemaUtils.sheba(),
+    // `bank_type` is derived from the sheba prefix and has no input of its own,
+    // so an unrecognized prefix has to fail here — on a field the user can see —
+    // instead of leaving `bank_type` empty and blocking submit with no message.
+    sheba_number: schemaUtils
+      .sheba()
+      .refine((value) => Boolean(getShebaBank(value)), { error: t('sheba-bank-not-recognized') }),
     card_number: optionalField(schemaUtils.cardNumber()),
     account_number: schemaUtils.string(),
     fiat_transfer_type: schemaUtils.enum(FiatTransferType),

@@ -10,7 +10,7 @@ import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
 import MarketsConfigs from './markets';
-import { PlatformBankAccountConfigs } from './platform-bank-acconts';
+import { PlatformBankAccountConfigs } from './platform-bank-accounts';
 
 // ------------------------------------------------------------ //
 

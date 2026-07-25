@@ -25,10 +25,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
   const { t: m_t } = useTranslate('messages');
   const { control, getValues, setValue } = useFormContext<DetailsConfigFormValues>();
 
-  const item = useWatch({ control, name: `provisions.${index}` });
-
-  const isActive = item?.status === 'ACTIVE';
-  const name = item?.name;
+  const name = useWatch({ control, name: `provisions.${index}` }).name;
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: itemId,
@@ -91,7 +88,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
             pl: 1,
           }}
         >
-          {name}
+          {name || ''}
         </Typography>
 
         {mode === 'EDIT' && (
