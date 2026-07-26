@@ -1,4 +1,4 @@
-import type { ChipProps, SwitchProps, FormControlLabelProps } from '@mui/material';
+import type { ChipProps, FormControlLabelProps, SwitchProps } from '@mui/material';
 
 export interface RHFEnumSwitchWrapperProps<T extends string = string> {
   name: string;

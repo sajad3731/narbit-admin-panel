@@ -13,13 +13,18 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   IconButton,
   MenuItem,
   Stack,
   Typography,
 } from '@mui/material';
 
-import { FiatTransferType, TransferMethodType } from '@/api/generated/api';
+import {
+  FiatTransferType,
+  TransferMethodType,
+  type NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+} from '@/api/generated/api';
 import { useCreatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
 import { useTranslate } from '@/locales';
 import { normalizeShebaNumber, toApiShebaNumber } from '@/utils/bank';
@@ -32,6 +37,7 @@ import { PERM } from '@/auth/permissions.generated';
 
 import { LoadingSection } from '@/components/loading-section';
 import { usePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/usePlatformBankAccounts';
+import { useTogglePlatformBankAccountStatus } from '@/domains/configs/platform-bank-accounts/hooks/useTogglePlatformBankAccountStatus';
 import { useUpdatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useUpdatePlatformBankAccounts';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
@@ -68,13 +74,10 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
       ? shebaBank.name || shebaBank.persianName
       : shebaBank.persianName
     : null;
-
-  // Keep the (hidden) bank_type in sync with the identified bank. The create API
-  // requires it but it has no manual input. Only write when the prefix actually
-  // resolves: falling back to UNKNOWN would submit a bogus bank on create and
-  // overwrite the stored value when editing. An unresolved prefix is reported on
-  // the sheba field instead (see schema.ts).
+  // const isActive = useWatch({ control: methods.control, name: 'status_type' });
   const shebaBankType = shebaBank?.bankType;
+
+  // =============== SET SHEBA NUMBER =============== //
   useEffect(() => {
     if (!shebaBankType) return;
     methods.setValue('bank_type', shebaBankType);
@@ -109,13 +112,12 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
 
   // =============== API CALLS =============== //
   const { data, isLoading, isError } = usePlatformBankAccounts(id);
-  // `mutate`, not `mutateAsync`: nothing here consumes the promise, and an
-  // unawaited `mutateAsync` rejects unhandled on every failed save. Errors are
-  // already surfaced by the axios interceptor's toast.
   const { mutate: createBankAccount, isPending: createLoading } =
     useCreatePlatformBankAccounts(closeFormHandler);
   const { mutate: updateBankAccount, isPending: updateLoading } =
     useUpdatePlatformBankAccounts(closeFormHandler);
+  const { mutate: updateAccountStatus, isPending: updateAccountStatusLoading } =
+    useTogglePlatformBankAccountStatus();
 
   // =============== PUT OLD DATA INTO THE FORM =============== //
   // Keyed on `open` because the modal stays mounted: dismissing it with the
@@ -152,12 +154,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }}>
           <LoadingSection show={isLoading} />
-          {/*
-            Without the loaded record the form sits on its (invalid) defaults,
-            and two of the required fields are not rendered in edit mode — so a
-            submit would fail with nothing to show for it. Say what happened
-            instead; the Confirm button stays disabled below.
-          */}
+
           {Boolean(id) && isError ? (
             <Alert severity="error" sx={{ my: 3 }}>
               {t('bank-account-load-error')}
@@ -188,9 +185,59 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
                     color: 'text.secondary',
                   }}
                 >
+                  {t('status')}
+                </Typography>
+                {/* ================== STATUS TYPE ================== */}
+                <Field.EnumSwitch
+                  name="status_type"
+                  activeEnum="ACTIVE"
+                  inactiveEnum="INACTIVE"
+                  disabled={updateAccountStatusLoading}
+                  onBeforeChange={(nextValue) => {
+                    // On create there is no record yet — the value is sent with
+                    // the create request, so just let the form field change.
+                    if (!id) return;
+                    updateAccountStatus(
+                      {
+                        id,
+                        status_type:
+                          nextValue as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+                      },
+                      {
+                        // The switch flips optimistically; put it back if the
+                        // status never actually changed on the server.
+                        onError: () =>
+                          methods.setValue(
+                            'status_type',
+                            nextValue === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+                          ),
+                      }
+                    );
+                  }}
+                />
+              </Stack>
+              <Divider />
+              <Stack
+                direction="row"
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  border: 0.5,
+                  borderColor: 'divider',
+                  borderRadius: 1,
+                  px: 2,
+                  py: 1,
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {t('is-automated')}
                 </Typography>
-                {/* ================== STATUS ================== */}
+                {/* ================== IS AUTOMATED ================== */}
                 <Field.Switch name="is_automated" label="" />
               </Stack>
               {/*
