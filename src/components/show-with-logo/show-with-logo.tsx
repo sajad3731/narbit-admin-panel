@@ -1,8 +1,9 @@
 import type { FC } from 'react';
 import type { ShowWithLogoProps } from './types';
 
-import { useState, useEffect } from 'react';
-import { Box, Stack, Tooltip, Typography, CircularProgress } from '@mui/material';
+import { useTranslate } from '@/locales';
+import { Box, CircularProgress, Stack, Tooltip, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
 
 export const ShowWithLogo: FC<ShowWithLogoProps> = ({
   url,
@@ -12,6 +13,10 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
   maxSize,
   typographyProps,
 }) => {
+  const { t } = useTranslate('common');
+
+  const isRial = code === 'IRR';
+
   // استیت برای بررسی لود شدن تصویر
   const [isImgLoaded, setIsImgLoaded] = useState(false);
 
@@ -94,14 +99,14 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
             : []),
         ]}
       >
-        {name || '-'}
+        {isRial ? t('toman') : name || '-'}
       </Typography>
     );
 
   const renderCode = () =>
     code && (
       <Typography variant="body2" noWrap {...typographyProps}>
-        {code}
+        {isRial ? 'MTN' : code}
       </Typography>
     );
 
