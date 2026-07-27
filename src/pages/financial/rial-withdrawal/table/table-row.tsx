@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { FC } from 'react';
 
 import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
@@ -96,7 +96,12 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <ShowCurrency value={row.amount} />
+        <ShowCurrency
+          value={row.amount}
+          stackProps={{
+            sx: { justifyContent: 'start' },
+          }}
+        />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">

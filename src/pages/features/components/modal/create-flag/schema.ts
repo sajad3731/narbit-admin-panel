@@ -13,7 +13,7 @@ export const formSchema = (t: TranslateFn) => {
     display_type: schemaUtils.enum(FeatureDisplayType),
     badge_label: schemaUtils.string().nullable().optional(),
     badge_variant: optionalField(schemaUtils.enum(FeatureBadgeVariantType)).optional(),
-    file: z.instanceof(File),
+    file: z.instanceof(File, { error: t('field-required') }),
   });
 };
 

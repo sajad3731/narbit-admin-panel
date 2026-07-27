@@ -60,12 +60,6 @@ export const UseNavData = () => {
               perm: PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet,
             },
             {
-              title: t('header.items.financial-management.asset-management'),
-              path: paths.financial.root,
-              domain: 'fiat',
-              perm: PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
-            },
-            {
               title: t('header.items.financial-management.inventory'),
               path: paths.financial.inventory.root,
               domain: 'otc',
