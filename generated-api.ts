@@ -953,6 +953,17 @@ export interface CreatePaymentServiceConfigRestInputDTOV1 {
 }
 
 /**
+ * Provider that produced a fiat-side event or identified deposit.
+ */
+export type FiatProviderType = typeof FiatProviderType[keyof typeof FiatProviderType];
+
+
+export const FiatProviderType = {
+  JIBIT: 'JIBIT',
+  PAYSTAR: 'PAYSTAR',
+} as const;
+
+/**
  * Direction of fiat movement for platform bank configuration.
  */
 export type FiatTransferType = typeof FiatTransferType[keyof typeof FiatTransferType];
@@ -969,6 +980,7 @@ export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
   card_number?: string | null;
   sheba_number: string;
   bank_type: BankType;
+  provider_type?: FiatProviderType;
   is_automated?: boolean;
   status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
@@ -2219,6 +2231,7 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   card_number: string | null;
   sheba_number: string;
   bank_type: BankType;
+  provider_type: FiatProviderType;
   is_automated: boolean;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
@@ -2973,6 +2986,7 @@ export interface UpdatePlatformBankAccountConfigRestInputDTOV1 {
   card_number?: string | null;
   sheba_number: string;
   is_automated: boolean;
+  provider_type: FiatProviderType;
 }
 
 export interface UpdatePriceProviderRestInputDTOV1 {
@@ -4644,6 +4658,7 @@ bank_type?: BankType | null;
 status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 fiat_transfer_type?: FiatTransferType | null;
 transfer_method_type?: TransferMethodType | null;
+provider_type?: FiatProviderType | null;
 include_archived?: boolean;
 };
 

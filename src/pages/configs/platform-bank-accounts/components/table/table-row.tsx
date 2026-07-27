@@ -1,5 +1,5 @@
-import type { FC, MouseEventHandler } from 'react';
 import type { MappedSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/mappers/search-platform-bank-accounts.mapper';
+import type { FC, MouseEventHandler } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
@@ -63,6 +63,12 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
       <TableCell align="center">
         <Typography variant="body2" noWrap>
           {t(`transfer-method-types.${row.transfer_method_type}`)}
+        </Typography>
+      </TableCell>
+      {/* fiat provider type */}
+      <TableCell align="center">
+        <Typography variant="body2" noWrap>
+          {t(`fiat-provider-types.${row.provider_type}`)}
         </Typography>
       </TableCell>
       {/* status */}

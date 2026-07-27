@@ -59,6 +59,7 @@ export const PlatformBankAccountConfigs: FC = () => {
     { label: t('card-number') },
     { label: t('transfer-type') },
     { label: t('transfer-method') },
+    { label: t('fiat-provider-type') },
     { label: t('status') },
     { label: t('automated') },
     { label: t('by') },

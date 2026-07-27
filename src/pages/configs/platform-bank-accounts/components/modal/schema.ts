@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   BankType,
+  FiatProviderType,
   FiatTransferType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   TransferMethodType,
@@ -29,6 +30,7 @@ export const getFormSchema = (t: TranslateFn) => {
     is_automated: schemaUtils.boolean().default(false),
     // ── Derived from the sheba inquiry endpoint (no visible input) ───────────
     bank_type: schemaUtils.enum(BankType),
+    provider_type: optionalField(schemaUtils.enum(FiatProviderType)).optional(),
     account_name: schemaUtils.string(),
     status_type: optionalField(
       schemaUtils.enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
@@ -45,7 +47,8 @@ export const defaultValues: FormValues = {
   fiat_transfer_type: '' as FiatTransferType,
   transfer_method_type: '' as TransferMethodType,
   is_automated: false,
-  bank_type: undefined as any,
+  bank_type: '' as BankType,
+  provider_type: '' as FiatProviderType,
   account_name: '',
   status_type: 'ACTIVE',
 };

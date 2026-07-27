@@ -4,7 +4,7 @@ import type { DialogProps } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BadgeCheck, X } from 'lucide-react';
 import { useEffect, type FC } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
   Alert,
@@ -20,10 +20,9 @@ import {
   Typography,
 } from '@mui/material';
 
-import {
-  FiatTransferType,
-  TransferMethodType,
-  type NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+import type {
+  FiatProviderType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 } from '@/api/generated/api';
 import { useCreatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
 import { useTranslate } from '@/locales';
@@ -36,6 +35,7 @@ import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
 import { LoadingSection } from '@/components/loading-section';
+import { FIAT_PROVIDER_TYPE, FIAT_TRANSFER_TYPE, TRANSFER_METHOD_TYPE } from '@/constants/selects';
 import { usePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/usePlatformBankAccounts';
 import { useTogglePlatformBankAccountStatus } from '@/domains/configs/platform-bank-accounts/hooks/useTogglePlatformBankAccountStatus';
 import { useUpdatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useUpdatePlatformBankAccounts';
@@ -76,6 +76,9 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
     : null;
   // const isActive = useWatch({ control: methods.control, name: 'status_type' });
   const shebaBankType = shebaBank?.bankType;
+  const providerTypeValue = useWatch({ control: methods.control, name: 'provider_type' });
+  const transferTypeValue = useWatch({ control: methods.control, name: 'fiat_transfer_type' });
+  const transferMethodValue = useWatch({ control: methods.control, name: 'transfer_method_type' });
 
   // =============== SET SHEBA NUMBER =============== //
   useEffect(() => {
@@ -98,6 +101,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
         account_name: values.account_name,
         account_number: values.account_number,
         card_number: values.card_number,
+        provider_type: (values.provider_type as FiatProviderType) || undefined,
         is_automated: values.is_automated,
         sheba_number: toApiShebaNumber(values.sheba_number),
       });
@@ -276,23 +280,42 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
               </Stack>
               <Field.CardNumber name="card_number" label={t('card-number')} />
               <Field.Text name="account_number" label={t('account-number')} required />
-
+              <Field.Select name="provider_type" label={t('fiat-provider-type')} clearable>
+                <MenuItem value="" sx={{ display: 'none' }} />
+                {FIAT_PROVIDER_TYPE.map(({ label, value }, index) => (
+                  <MenuItem
+                    disabled={providerTypeValue === value}
+                    tabIndex={index}
+                    key={`transfer type select - ${value + index}`}
+                    value={value}
+                  >
+                    {t(label)}
+                  </MenuItem>
+                ))}
+              </Field.Select>
               {!id && (
                 <>
                   <Field.Select name="fiat_transfer_type" label={t('transfer-type')} required>
-                    <MenuItem value="" sx={{ display: 'none' }} />
-                    {Object.values(FiatTransferType).map((value) => (
-                      <MenuItem key={value} value={value}>
-                        {t(`fiat-transfer-types.${value}`)}
+                    {FIAT_TRANSFER_TYPE.map(({ label, value }, index) => (
+                      <MenuItem
+                        disabled={transferTypeValue === value}
+                        tabIndex={index}
+                        key={`transfer type select - ${value + index}`}
+                        value={value}
+                      >
+                        {t(label)}
                       </MenuItem>
                     ))}
                   </Field.Select>
-
                   <Field.Select name="transfer_method_type" label={t('transfer-method')} required>
-                    <MenuItem value="" sx={{ display: 'none' }} />
-                    {Object.values(TransferMethodType).map((value) => (
-                      <MenuItem key={value} value={value}>
-                        {t(`transfer-method-types.${value}`)}
+                    {TRANSFER_METHOD_TYPE.map(({ label, value }, index) => (
+                      <MenuItem
+                        disabled={transferMethodValue === value}
+                        tabIndex={index}
+                        key={`transfer method select - ${value + index}`}
+                        value={value}
+                      >
+                        {t(label)}
                       </MenuItem>
                     ))}
                   </Field.Select>

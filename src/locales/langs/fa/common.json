@@ -371,6 +371,7 @@
   "fee-percent": "درصد کارمزد",
   "minimum-fee": "حداقل کارمزد",
   "maximum-fee": "حداکثر کارمزد",
+  "fiat-provider-type": "سرویس دهنده",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -889,5 +890,6 @@
     "WARNING": "هشدار",
     "DANGER": "خطر",
     "INFO": "اطلاعات"
-  }
+  },
+  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" }
 }
