@@ -9,6 +9,7 @@ export type UseToolbarStateReturn = {
   isBold: boolean;
   isCode: boolean;
   isLink: boolean;
+  isTable: boolean;
   isItalic: boolean;
   isStrike: boolean;
   isCodeBlock: boolean;
@@ -30,6 +31,7 @@ export function useToolbarState(editor: Editor): UseToolbarStateReturn {
         isBold: ctx.editor.isActive('bold'),
         isCode: ctx.editor.isActive('code'),
         isLink: ctx.editor.isActive('link'),
+        isTable: ctx.editor.isActive('table'),
         isItalic: ctx.editor.isActive('italic'),
         isStrike: ctx.editor.isActive('strike'),
         isCodeBlock: ctx.editor.isActive('codeBlock'),

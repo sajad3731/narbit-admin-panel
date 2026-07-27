@@ -10,6 +10,7 @@ import { styled } from '@mui/material/styles';
 import { LinkBlock } from './link-block';
 import { editorClasses } from '@/components/editor/classes';
 import { ImageBlock } from './image-block';
+import { TableBlock } from './table-block';
 import { ToolbarItem } from './toolbar-item';
 import { HeadingBlock } from './heading-block';
 import { toolbarIcons } from './toolbar-icons';
@@ -129,6 +130,7 @@ export function Toolbar({
           unlinkIcon={toolbarIcons.unlink}
         />
         <ImageBlock editor={editor} icon={toolbarIcons.image} />
+        <TableBlock editor={editor} active={toolbarState.isTable} icon={toolbarIcons.table} />
       </ToolbarBlock>
 
       {/* Hard break - Clear format */}

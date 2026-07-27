@@ -3,6 +3,7 @@ import type { EditorProps } from './types';
 import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
 import ImageExtension from '@tiptap/extension-image';
 import { Placeholder as PlaceholderExtension } from '@tiptap/extensions';
+import { TableKit as TableKitExtension } from '@tiptap/extension-table';
 import { Markdown as MarkdownExtension } from '@tiptap/markdown';
 import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
 import StarterKitExtension from '@tiptap/starter-kit';
@@ -22,6 +23,7 @@ import { CodeHighlightBlock } from './components/code-highlight-block';
 import { Toolbar } from './components/toolbar';
 import { VariableBar } from './components/variable-bar';
 import { ClearFormat as ClearFormatExtension } from './extension/clear-format';
+import { Table as TableExtension } from './extension/table';
 import { Variable as VariableExtension } from './extension/variable';
 import { EditorRoot } from './styles';
 import { htmlToPlainText, isHtmlContent } from './utils';
@@ -110,6 +112,20 @@ export function Editor({
         },
       }),
       ImageExtension.configure({ HTMLAttributes: { class: editorClasses.content.image } }),
+      // GFM pipe tables. The extension ships its own markdown tokenizer +
+      // serializer, so tables round-trip through `getMarkdown()` unchanged.
+      TableKitExtension.configure({
+        // Replaced by our pipe-escaping subclass below.
+        table: false,
+        tableRow: { HTMLAttributes: { class: editorClasses.content.tableRow } },
+        tableCell: { HTMLAttributes: { class: editorClasses.content.tableCell } },
+        tableHeader: { HTMLAttributes: { class: editorClasses.content.tableHeader } },
+      }),
+      TableExtension.configure({
+        resizable: editable,
+        renderWrapper: true,
+        HTMLAttributes: { class: editorClasses.content.table },
+      }),
       PlaceholderExtension.configure({
         placeholder,
         emptyEditorClass: editorClasses.content.placeholder,
