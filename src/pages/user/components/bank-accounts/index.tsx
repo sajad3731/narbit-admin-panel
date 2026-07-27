@@ -4,35 +4,35 @@ import type {
   MappedSearchBankAccountsInput,
 } from '@/domains/bank-account/mappers/search-bank-account.mapper';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Table, Paper, TableBody } from '@mui/material';
+import { Paper, Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from '@/locales';
 import { bankAccountsSearchConfig } from '@/configs/search-configs';
 import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
+import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from '@/components/table';
 
 import { useAuthContext } from '@/auth/context/use-auth-context';
 
-import { SearchForm } from './table/search-form';
-import { AddBankAccountModal } from './add-account-modal';
-import { BankAccountsTableRow } from './table/bank-accounts-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './table/schema';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { AddBankAccountModal } from './modal';
+import { BankAccountsTableRow } from './table/bank-accounts-table-row';
+import { defaultValues, type FormValues, getFormSchema } from './table/schema';
+import { SearchForm } from './table/search-form';
 
 export const BankAccounts: FC = () => {
   const [openModal, setOpenModal] = useState(false);

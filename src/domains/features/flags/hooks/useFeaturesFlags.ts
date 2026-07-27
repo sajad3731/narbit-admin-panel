@@ -1,6 +1,6 @@
 import { useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet } from '@/api/generated/api';
 
-import { mapFeaturesFlags } from '../mappers/features-flags.mapper';
+import { mapFeaturesFlags } from '@/domains/features/flags/mappers/features-flags.mapper';
 
 type OriginalQueryOptions = Parameters<
   typeof useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet

@@ -9,6 +9,9 @@ import { useTranslate } from '@/locales';
 import { TChip } from '@/components/translated-chip';
 import { ContentFlagChip } from '@/constants/chips';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 // ----------------------------------------------------------------------
 
 type Props = {
@@ -73,23 +76,29 @@ export const FaqTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, onRes
           }}
         >
           {row.isDeleted ? (
-            <Tooltip title={t('content.restore')}>
-              <IconButton size="small" onClick={onRestore}>
-                <RotateCcw size={16} />
-              </IconButton>
-            </Tooltip>
+            <Can perm={PERM.restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost}>
+              <Tooltip title={t('content.restore')}>
+                <IconButton size="small" onClick={onRestore}>
+                  <RotateCcw size={16} />
+                </IconButton>
+              </Tooltip>
+            </Can>
           ) : (
             <>
-              <Tooltip title={t('content.edit-faq')}>
-                <IconButton size="small" onClick={onEdit}>
-                  <Pencil size={16} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={t('content.delete')}>
-                <IconButton size="small" color="error" onClick={onDelete}>
-                  <Trash2 size={16} />
-                </IconButton>
-              </Tooltip>
+              <Can perm={PERM.updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch}>
+                <Tooltip title={t('content.edit-faq')}>
+                  <IconButton size="small" onClick={onEdit}>
+                    <Pencil size={16} />
+                  </IconButton>
+                </Tooltip>
+              </Can>
+              <Can perm={PERM.softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete}>
+                <Tooltip title={t('content.delete')}>
+                  <IconButton size="small" color="error" onClick={onDelete}>
+                    <Trash2 size={16} />
+                  </IconButton>
+                </Tooltip>
+              </Can>
             </>
           )}
         </Stack>

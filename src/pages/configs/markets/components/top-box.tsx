@@ -8,11 +8,12 @@ import { Box, Button, IconButton, Paper, Stack, Typography } from '@mui/material
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Iconify } from '@/components/iconify';
 import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
 import { toast } from '@/components/snackbar';
-import { TChip } from '@/components/translated-chip';
-import { BooleanChipMapper } from '@/constants/chips';
 
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
@@ -38,9 +39,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
 
   const { control } = useFormContext<DetailsConfigFormValues>();
 
-  const statusValue = useWatch({ control, name: 'status' });
   const provisions = useWatch({ control, name: 'provisions' });
-  const isActive = statusValue === 'ACTIVE';
 
   const hasActiveProvision = Boolean(provisions?.some((item) => item?.status === 'ACTIVE'));
 
@@ -87,9 +86,11 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <IconButton onClick={onEdit}>
-            <SquarePen strokeWidth={1} />
-          </IconButton>
+          <Can perm={PERM.updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch}>
+            <IconButton onClick={onEdit}>
+              <SquarePen strokeWidth={1} />
+            </IconButton>
+          </Can>
         );
     }
   };
@@ -121,24 +122,23 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
           >
             {`${baseCurrency}${' '}/${' '}${quoteCurrency}`}
           </Typography>
-          {!mode ? (
-            <TChip {...BooleanChipMapper[`${isActive}`]} />
-          ) : (
-            <RHFEnumSwitchWrapper
-              name="status"
-              activeEnum="ACTIVE"
-              inactiveEnum="INACTIVATED_BY_ADMIN"
-              activeLabel={t('active')}
-              inactiveLabel={t('not-active')}
-              onBeforeChange={(nextValue) => {
-                if (nextValue === 'ACTIVE' && !hasActiveProvision) {
-                  toast.error(m_t('configs.market.activation-requires-active-provision'));
-                  return false;
-                }
-                return undefined;
-              }}
-            />
-          )}
+          <RHFEnumSwitchWrapper
+            name="status"
+            activeEnum="ACTIVE"
+            inactiveEnum="INACTIVATED_BY_ADMIN"
+            activeLabel={t('active')}
+            inactiveLabel={t('not-active')}
+            readOnly={!mode}
+            inactiveColor="error"
+            onBeforeChange={(nextValue) => {
+              if (nextValue === 'ACTIVE' && !hasActiveProvision) {
+                toast.error(m_t('configs.market.activation-requires-active-provision'));
+                return false;
+              }
+              return undefined;
+            }}
+            hideBorder
+          />
         </Stack>
         <Stack
           direction="row"

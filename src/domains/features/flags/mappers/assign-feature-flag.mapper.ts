@@ -1,39 +1,31 @@
-import type { FeatureDisplayType, UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
+import type {
+  BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost,
+  UserFeatureFlagOutputDTOV1,
+} from '@/api/generated/api';
 
 // ================================================================= //
 
-export interface MappedAssignFeatureFlagInput {
+export interface MappedAssignFeatureFlagInput extends BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost {
   id: string;
-  displayType: FeatureDisplayType;
-  userId: string;
 }
 
-export const mapAssignFeatureFlagInput = (input: MappedAssignFeatureFlagInput) => ({
-  featureUuid: input.id,
-  data: {
-    user_uuid: input.userId,
-    display_type: input.displayType,
-  },
-});
+export const mapAssignFeatureFlagInput = (
+  input: MappedAssignFeatureFlagInput
+): MappedAssignFeatureFlagInput => input;
 
 // ================================================================= //
 
-export interface MappedAssignFeatureFlag {
+export interface MappedAssignFeatureFlag extends Omit<
+  UserFeatureFlagOutputDTOV1,
+  'user_feature_flag_uuid'
+> {
   id: string;
-  userId: string;
-  featureId: string;
-  displayType: FeatureDisplayType;
-  createdAt: string;
-  updatedAt: string;
 }
 
-export const mapAssignFeatureFlag = (
-  featuresFlag: UserFeatureFlagOutputDTOV1
-): MappedAssignFeatureFlag => ({
-  id: featuresFlag.user_feature_flag_uuid,
-  userId: featuresFlag.user_uuid,
-  featureId: featuresFlag.feature_uuid,
-  displayType: featuresFlag.display_type,
-  createdAt: featuresFlag.created_at,
-  updatedAt: featuresFlag.updated_at,
+export const mapAssignFeatureFlag = ({
+  user_feature_flag_uuid,
+  ...rest
+}: UserFeatureFlagOutputDTOV1): MappedAssignFeatureFlag => ({
+  id: user_feature_flag_uuid,
+  ...rest,
 });

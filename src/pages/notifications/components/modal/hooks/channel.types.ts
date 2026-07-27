@@ -11,10 +11,7 @@ import type { UseFormReturn } from 'react-hook-form';
 export type ChannelConfigIdField = 'smsId' | 'emailId' | 'appPushId' | 'webPushId';
 
 export type ChannelConfigUuidKey =
-  | 'sms_config_uuid'
-  | 'email_config_uuid'
-  | 'app_push_config_uuid'
-  | 'web_push_config_uuid';
+  'sms_config_uuid' | 'email_config_uuid' | 'app_push_config_uuid' | 'web_push_config_uuid';
 
 export type NotificationChannel = {
   /** Tab identifier, e.g. `EMAIL`. */

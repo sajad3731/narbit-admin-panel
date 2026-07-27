@@ -22,6 +22,15 @@ export type RHFAutocompleteProps = AutocompleteBaseProps & {
   placeholder?: string;
   helperText?: React.ReactNode;
   clearable?: boolean;
+  /**
+   * Extra content shown at the end of the input, before the built-in popup and
+   * clear icons (e.g. a validity mark on a server-checked value).
+   *
+   * This is a prop rather than something callers pass through
+   * `slotProps.textField`, because that path would replace the Autocomplete's
+   * own `input` slot — ref, adornments and all — instead of adding to it.
+   */
+  endAdornment?: React.ReactNode;
   // ✅ اضافه شدن این پراپ برای استخراج فقط یک کلید خاص (مثل code یا id)
   valueKey?: string;
   slotProps?: AutocompleteBaseProps['slotProps'] & {
@@ -37,6 +46,7 @@ export function RHFAutocomplete({
   placeholder,
   clearable,
   disableClearable,
+  endAdornment,
   valueKey,
   ...other
 }: RHFAutocompleteProps) {
@@ -96,6 +106,19 @@ export function RHFAutocomplete({
                 slotProps={{
                   ...params.slotProps,
                   ...textField?.slotProps,
+                  input: {
+                    ...params.slotProps.input,
+                    ...textField?.slotProps?.input,
+                    // Prepend, so the popup/clear icons survive.
+                    ...(endAdornment && {
+                      endAdornment: (
+                        <>
+                          {endAdornment}
+                          {params.slotProps.input.endAdornment}
+                        </>
+                      ),
+                    }),
+                  },
                   htmlInput: {
                     ...params.slotProps.htmlInput,
                     ...textField?.slotProps?.htmlInput,

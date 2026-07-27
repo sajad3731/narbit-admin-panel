@@ -20,12 +20,13 @@ import { useTranslate } from '@/locales';
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
+import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
 import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
-interface CreateAppConfigModalProps extends DialogProps {
-  id?: string;
+interface CreateAppConfigModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
 }
 
 export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dialogProps }) => {
@@ -45,6 +46,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
   };
 
   const onSubmit = (values: FormValues) => {
+    // Editing reuses the create API. The form is reset() with the loaded data,
+    // so `isDirty` tells us whether the user actually changed anything — skip
+    // the call entirely when editing without changes.
+    if (id && !methods.formState.isDirty) {
+      closeFormHandler();
+      return;
+    }
     createAppConfigs(values);
   };
 
@@ -54,11 +62,17 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
     useCreateAppConfigs(closeFormHandler);
 
   // =============== FILL FORM WITH EXISTED DATA =============== //
+  // Keyed on `open` because the modal stays mounted: reopening the same row
+  // doesn't change `id`/`appConfigs`, so without this the form would keep the
+  // empty state left behind by the cancel handler's reset.
   useEffect(() => {
-    if (!appConfigs) return;
-    methods.reset(appConfigs);
+    if (!dialogProps.open) return;
+    // Optional fields come back as `null` from the API, but the inputs are
+    // controlled — coerce nulls to '' so React doesn't warn on null values.
+    const values = id && appConfigs ? nullsToEmptyStrings(appConfigs) : defaultValues;
+    methods.reset(values as FormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appConfigs]);
+  }, [dialogProps.open, appConfigs, id]);
 
   // =============== RENDERS =============== //
   return (
@@ -71,7 +85,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
           pb: 2,
         }}
       >
-        {t('create-new-version')}
+        {id ? t('edit-version') : t('create-new-version')}
         <IconButton onClick={closeFormHandler} size="small" edge="end">
           <X />
         </IconButton>
@@ -119,7 +133,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Button
               variant="contained"
               type="submit"
-              disabled={appConfigsLoading}
+              disabled={appConfigsLoading || (Boolean(id) && !methods.formState.isDirty)}
               loading={createAppConfigsLoading}
             >
               {t('confirm')}

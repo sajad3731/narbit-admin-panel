@@ -1,4 +1,4 @@
-import type { SwitchProps, FormControlLabelProps } from '@mui/material';
+import type { ChipProps, FormControlLabelProps, SwitchProps } from '@mui/material';
 
 export interface RHFEnumSwitchWrapperProps<T extends string = string> {
   name: string;
@@ -8,6 +8,21 @@ export interface RHFEnumSwitchWrapperProps<T extends string = string> {
 
   activeLabel?: React.ReactNode;
   inactiveLabel?: React.ReactNode;
+
+  /**
+   * لیبل کناری فیلد (سمت trailing) مثل «وضعیت». اگر پاس داده شود چیدمان به صورت
+   * space-between رندر می‌شود.
+   */
+  label?: React.ReactNode;
+
+  /**
+   * فقط‌خواندنی؛ به جای سوییچ یک چیپ لیبل‌دار (بدون دکمه‌ی سوییچ) نمایش می‌دهد.
+   * جایگزین الگوی `!mode ? <TChip/> : <RHFEnumSwitchWrapper/>`.
+   */
+  readOnly?: boolean;
+
+  /** حذف border دور کامپوننت. به‌صورت پیش‌فرض border نمایش داده می‌شود. */
+  hideBorder?: boolean;
 
   /** اگر پاس ندی، از isSubmitting فرم استفاده می‌کنه */
   disabled?: boolean;
@@ -33,4 +48,7 @@ export interface RHFEnumSwitchWrapperProps<T extends string = string> {
 
   /** slotProps controlLabel */
   controlLabelSlotProps?: FormControlLabelProps['slotProps'];
+
+  /** props اضافی برای چیپ حالت readOnly */
+  chipProps?: Omit<ChipProps, 'label' | 'color'>;
 }

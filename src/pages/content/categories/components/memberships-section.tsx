@@ -46,13 +46,21 @@ import { useRestoreMembership } from '@/domains/content/categories/memberships/h
 import { useSearchMemberships } from '@/domains/content/categories/memberships/hooks/useSearchMemberships';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+import { useRoles } from '@/auth/context/use-roles';
+
 import { Field, Form } from '@/components/hook-form';
 import { TChip } from '@/components/translated-chip';
 
 import { ContentFlagChip } from '@/constants/chips';
 
-import { getMembershipSchema, membershipDefaultValues, type MembershipFormValues } from '../schema';
-import { ConfirmModal } from './modal/confirm-modal';
+import {
+  getMembershipSchema,
+  membershipDefaultValues,
+  type MembershipFormValues,
+} from '@/pages/content/categories/schema';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -108,13 +116,25 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
         #{membership.displayOrder}
       </Typography>
       {membership.isDeleted ? (
-        <IconButton size="small" onClick={onRestore}>
-          <RotateCcw size={16} />
-        </IconButton>
+        <Can
+          perm={
+            PERM.restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
+          }
+        >
+          <IconButton size="small" onClick={onRestore}>
+            <RotateCcw size={16} />
+          </IconButton>
+        </Can>
       ) : (
-        <IconButton size="small" color="error" onClick={onDelete}>
-          <Trash2 size={16} />
-        </IconButton>
+        <Can
+          perm={
+            PERM.softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
+          }
+        >
+          <IconButton size="small" color="error" onClick={onDelete}>
+            <Trash2 size={16} />
+          </IconButton>
+        </Can>
       )}
     </Stack>
   );
@@ -136,6 +156,12 @@ const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, cate
     resolver: zodResolver(getMembershipSchema(t) as any),
     defaultValues: membershipDefaultValues,
   });
+
+  // Start fresh on every open so values don't linger after a backdrop/escape close.
+  useEffect(() => {
+    if (open) methods.reset(membershipDefaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const { mutateAsync, isPending } = useCreateMembership(() => {
     toast.success(tMessages('content.created'));
@@ -212,7 +238,16 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
   const [localList, setLocalList] = useState<MappedCategoryMembership[]>([]);
   const [dirty, setDirty] = useState(false);
 
-  const { data: memberships } = useSearchMemberships(categoryId);
+  const { can } = useRoles();
+  const canReadMemberships = can(
+    PERM.searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
+  );
+
+  // Only fetch memberships when the user can read them — otherwise the backend
+  // returns 403 for a role that can edit a category but not its memberships.
+  const { data: memberships } = useSearchMemberships(categoryId, {
+    query: { enabled: canReadMemberships },
+  });
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
 
   useEffect(() => {
@@ -275,17 +310,29 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
         <Typography variant="h6">{t('content.category.memberships')}</Typography>
         <Stack direction="row" spacing={1}>
           {dirty && (
-            <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
-              {t('content.category.save-order')}
-            </Button>
+            <Can
+              perm={
+                PERM.reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
+              }
+            >
+              <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
+                {t('content.category.save-order')}
+              </Button>
+            </Can>
           )}
-          <Button
-            variant="outlined"
-            startIcon={<CirclePlus size={16} />}
-            onClick={() => setShowAdd(true)}
+          <Can
+            perm={
+              PERM.createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
+            }
           >
-            {t('content.category.add-member')}
-          </Button>
+            <Button
+              variant="outlined"
+              startIcon={<CirclePlus size={16} />}
+              onClick={() => setShowAdd(true)}
+            >
+              {t('content.category.add-member')}
+            </Button>
+          </Can>
         </Stack>
       </Stack>
       {localList.length === 0 ? (
@@ -340,38 +387,50 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
         onClose={() => setShowAdd(false)}
         categoryId={categoryId}
       />
-      <ConfirmModal
+      <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={t('content.delete')}
-        description={deleteTarget?.currencyType}
-        confirmColor="error"
-        confirmLabel={t('content.delete')}
-        loading={deleteLoading}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await deleteAsync({ categoryId, membershipId: deleteTarget.id });
-          } catch {
-            // interceptor toasts
-          }
-        }}
+        content={deleteTarget?.currencyType}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={async () => {
+              if (!deleteTarget) return;
+              try {
+                await deleteAsync({ categoryId, membershipId: deleteTarget.id });
+              } catch {
+                // interceptor toasts
+              }
+            }}
+          >
+            {t('content.delete')}
+          </Button>
+        }
         onClose={() => setDeleteTarget(null)}
       />
-      <ConfirmModal
+      <ConfirmDialog
         open={Boolean(restoreTarget)}
         title={t('content.restore')}
-        description={restoreTarget?.currencyType}
-        confirmColor="primary"
-        confirmLabel={t('content.restore')}
-        loading={restoreLoading}
-        onConfirm={async () => {
-          if (!restoreTarget) return;
-          try {
-            await restoreAsync({ categoryId, membershipId: restoreTarget.id });
-          } catch {
-            // interceptor toasts
-          }
-        }}
+        content={restoreTarget?.currencyType}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={async () => {
+              if (!restoreTarget) return;
+              try {
+                await restoreAsync({ categoryId, membershipId: restoreTarget.id });
+              } catch {
+                // interceptor toasts
+              }
+            }}
+          >
+            {t('content.restore')}
+          </Button>
+        }
         onClose={() => setRestoreTarget(null)}
       />
     </Paper>

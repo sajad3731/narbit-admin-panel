@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { FC } from 'react';
 
 import { Button, Stack, TableCell, TableRow, Typography } from '@mui/material';
 
@@ -13,6 +13,9 @@ import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
+
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 
 // ----------------------------------------------------------------------
 
@@ -35,15 +38,22 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
     switch (row.status) {
       case 'WAITING_FOR_ADMIN_APPROVAL':
         return (
-          <Button
-            size="small"
-            sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
-            variant="soft"
-            color="info"
-            onClick={onPaymentConfirmation}
+          <Can
+            anyOf={[
+              PERM.approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch,
+              PERM.rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch,
+            ]}
           >
-            {t('payment-confirmation')}
-          </Button>
+            <Button
+              size="small"
+              sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+              variant="soft"
+              color="info"
+              onClick={onPaymentConfirmation}
+            >
+              {t('payment-confirmation')}
+            </Button>
+          </Can>
         );
 
       default:
@@ -86,7 +96,12 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
       </TableCell>
       {/* deposit-amount */}
       <TableCell align="left">
-        <ShowCurrency value={row.amount} />
+        <ShowCurrency
+          value={row.amount}
+          stackProps={{
+            sx: { justifyContent: 'start' },
+          }}
+        />
       </TableCell>
       {/* deposit-type */}
       <TableCell align="left">

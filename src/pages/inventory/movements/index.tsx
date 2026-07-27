@@ -171,7 +171,7 @@ const InventoryMovementsPage: FC = () => {
         date_from: toIso(fromDate as string) ?? undefined,
         date_to: toIso(toDate as string) ?? undefined,
       });
-      const res = await _axios.get('/admin/otc/provider-inventory-movements.csv', {
+      const res = await _axios.get('/api/v1/admin/otc/provider-inventory-movements.csv', {
         params: csvParams,
         responseType: 'blob',
       });

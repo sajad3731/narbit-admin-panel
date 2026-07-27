@@ -1,11 +1,13 @@
-import type { FC } from 'react';
 import type { MappedSearchFeatures } from '@/domains/features/mappers/search-features.mapper';
+import type { FC } from 'react';
 
-import { TableCell, TableRow, Typography } from '@mui/material';
+import { Button, TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
 import { useAuthContext } from '@/auth/context/use-auth-context';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { TChip } from '@/components/translated-chip';
 import { FeatureStatusChipMapper } from '@/constants/chips';
 
@@ -14,10 +16,16 @@ import { FeatureStatusChipMapper } from '@/constants/chips';
 type FeaturesTableRowProps = {
   rowNumber: number;
   row: MappedSearchFeatures;
-  onEditAction?: () => void;
+  onRowClick?: () => void;
+  onActionBtnClick?: () => void;
 };
 
-export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, onEditAction }) => {
+export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
+  rowNumber,
+  row,
+  onRowClick,
+  onActionBtnClick,
+}) => {
   const { t } = useTranslate('common');
 
   const { user: admin } = useAuthContext();
@@ -25,11 +33,13 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, on
   return (
     <TableRow
       hover
-      onClick={() => {
+      onClick={(e) => {
+        // e.preventDefault();
+        // e.stopPropagation();
         // Drop focus from the focusable SimpleBar scroll wrapper before the dialog
         // opens, so MUI doesn't apply aria-hidden to an element that still holds focus.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        onEditAction?.();
+        onRowClick?.();
       }}
       sx={{ cursor: 'pointer' }}
     >
@@ -80,6 +90,23 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({ rowNumber, row, on
         <Typography variant="body2" dir="ltr">
           {row.createdByAdmin ? admin?.name : t('user')}
         </Typography>
+      </TableCell>
+      {/* عملیات */}
+      <TableCell align="left">
+        <Can perm={PERM.assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}>
+          <Button
+            size="small"
+            variant="soft"
+            color="info"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onActionBtnClick?.();
+            }}
+          >
+            {t('flagging')}
+          </Button>
+        </Can>
       </TableCell>
     </TableRow>
   );

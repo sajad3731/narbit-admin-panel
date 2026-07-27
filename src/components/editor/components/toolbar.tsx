@@ -1,5 +1,5 @@
 import type { StackProps } from '@mui/material/Stack';
-import type { EditorToolbarProps } from '../types';
+import type { EditorToolbarProps } from '@/components/editor/types';
 
 import { varAlpha } from 'minimal-shared/utils';
 
@@ -8,8 +8,9 @@ import Divider from '@mui/material/Divider';
 import { styled } from '@mui/material/styles';
 
 import { LinkBlock } from './link-block';
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 import { ImageBlock } from './image-block';
+import { TableBlock } from './table-block';
 import { ToolbarItem } from './toolbar-item';
 import { HeadingBlock } from './heading-block';
 import { toolbarIcons } from './toolbar-icons';
@@ -55,13 +56,6 @@ export function Toolbar({
           icon={toolbarIcons.italic}
         />
         <ToolbarItem
-          aria-label="Underline (⌘U)"
-          active={toolbarState.isUnderline}
-          className={editorClasses.toolbar.underline}
-          onClick={() => chainCommands().toggleUnderline().run()}
-          icon={toolbarIcons.underline}
-        />
-        <ToolbarItem
           aria-label="Strike (⌘S)"
           active={toolbarState.isStrike}
           className={editorClasses.toolbar.strike}
@@ -85,38 +79,6 @@ export function Toolbar({
           className={editorClasses.toolbar.orderedList}
           onClick={() => chainCommands().toggleOrderedList().run()}
           icon={toolbarIcons.orderedList}
-        />
-      </ToolbarBlock>
-
-      {/* Text alignment */}
-      <ToolbarBlock>
-        <ToolbarItem
-          aria-label="Align left (⌘⇧L)"
-          active={toolbarState.isAlign('left')}
-          className={editorClasses.toolbar.alignLeft}
-          onClick={() => chainCommands().toggleTextAlign('left').run()}
-          icon={toolbarIcons.alignLeft}
-        />
-        <ToolbarItem
-          aria-label="Align center (⌘⇧E)"
-          active={toolbarState.isAlign('center')}
-          className={editorClasses.toolbar.alignCenter}
-          onClick={() => chainCommands().toggleTextAlign('center').run()}
-          icon={toolbarIcons.alignCenter}
-        />
-        <ToolbarItem
-          aria-label="Align right (⌘⇧R)"
-          active={toolbarState.isAlign('right')}
-          className={editorClasses.toolbar.alignRight}
-          onClick={() => chainCommands().toggleTextAlign('right').run()}
-          icon={toolbarIcons.alignRight}
-        />
-        <ToolbarItem
-          aria-label="Align justify (⌘⇧J)"
-          active={toolbarState.isAlign('justify')}
-          className={editorClasses.toolbar.alignJustify}
-          onClick={() => chainCommands().toggleTextAlign('justify').run()}
-          icon={toolbarIcons.alignJustify}
         />
       </ToolbarBlock>
 
@@ -168,6 +130,7 @@ export function Toolbar({
           unlinkIcon={toolbarIcons.unlink}
         />
         <ImageBlock editor={editor} icon={toolbarIcons.image} />
+        <TableBlock editor={editor} active={toolbarState.isTable} icon={toolbarIcons.table} />
       </ToolbarBlock>
 
       {/* Hard break - Clear format */}
@@ -232,6 +195,11 @@ const ToolbarRoot = styled(Stack)(({ theme }) => ({
   borderTopRightRadius: 'inherit',
   backgroundColor: theme.vars.palette.background.paper,
   borderBottom: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.2)}`,
+  // Keep the toolbar visible while the (potentially long) content scrolls in
+  // its nearest scroll container (e.g. the dialog body or page).
+  position: 'sticky',
+  top: 0,
+  zIndex: 1,
 }));
 
 const ToolbarBlock = styled('div')(({ theme }) => ({

@@ -1,14 +1,14 @@
 import type {
   MappedSearchBankAccounts,
   MappedSearchBankAccountsInput,
-} from '../mappers/search-bank-account.mapper';
+} from '@/domains/bank-account/mappers/search-bank-account.mapper';
 
 import { useSearchBankAccountsApiV1AdminBankAccountsGet } from '@/api/generated/api';
 
 import {
   mapSearchBankAccounts,
   mapSearchBankAccountsInput,
-} from '../mappers/search-bank-account.mapper';
+} from '@/domains/bank-account/mappers/search-bank-account.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchBankAccountsApiV1AdminBankAccountsGet>;
 

@@ -1,11 +1,4 @@
 import type { FC } from 'react';
-import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
-
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useCallback, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
 import {
   Box,
@@ -18,91 +11,47 @@ import {
   Typography,
 } from '@mui/material';
 
-import { cleanEmptyParams } from '@/utils/params';
-
-import { useDeleteContentFile } from '@/domains/content/content-files/hooks/useDeleteContentFile';
-import { useRestoreContentFile } from '@/domains/content/content-files/hooks/useRestoreContentFile';
-import { useSearchContentFiles } from '@/domains/content/content-files/hooks/useSearchContentFiles';
-import { useTranslate } from '@/locales';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 
 import { Field, Form } from '@/components/hook-form';
-import { TablePaginationCustom, useTable } from '@/components/table';
+import { TablePaginationCustom } from '@/components/table';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { LoadingSection } from '@/components/loading-section';
 import { FileCard } from './components/file-card';
-import { ConfirmModal } from './components/modal/confirm-modal';
 import { EditFileModal } from './components/modal/edit-modal';
 import { UploadFileModal } from './components/modal/upload-modal';
-import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
+import { useContentFilesPage } from './use-content-files-page';
 
 // ------------------------------------------------------------ //
 
 const ContentFilesPage: FC = () => {
-  // =============== STATES =============== //
-  const [showUpload, setShowUpload] = useState<boolean>(false);
-  const [editFile, setEditFile] = useState<MappedContentFile | null>(null);
-  const [deleteFile, setDeleteFile] = useState<MappedContentFile | null>(null);
-  const [restoreFile, setRestoreFile] = useState<MappedContentFile | null>(null);
-
-  // =============== HOOKS =============== //
-  const { t } = useTranslate('common');
-  const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 25 });
-
-  // =============== FORM =============== //
-  const methods = useForm<FiltersFormValues>({
-    resolver: zodResolver(getFiltersSchema(t) as any),
-    defaultValues: filtersDefaultValues,
-  });
-
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const includeDeleted = useWatch({ control: methods.control, name: 'includeDeleted' });
-  const debouncedSearch = useDebounce(search ?? '', 500);
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      mimeType: debouncedSearch,
-      includeDeleted,
-    }),
-    [table.page, table.rowsPerPage, debouncedSearch, includeDeleted]
-  );
-
-  const params = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useSearchContentFiles(params);
-
-  const rows = data?.rows ?? [];
-
-  // =============== MUTATIONS =============== //
-  const { mutateAsync: deleteFileAsync, isPending: deleteLoading } = useDeleteContentFile(() => {
-    toast.success(tMessages('content.deleted'));
-    setDeleteFile(null);
-  });
-
-  const { mutateAsync: restoreFileAsync, isPending: restoreLoading } = useRestoreContentFile(() => {
-    toast.success(tMessages('content.restored'));
-    setRestoreFile(null);
-  });
-
-  const handleConfirmDelete = useCallback(async () => {
-    if (!deleteFile) return;
-    try {
-      await deleteFileAsync({ id: deleteFile.id });
-    } catch {
-      // interceptor toasts
-    }
-  }, [deleteFile, deleteFileAsync]);
-
-  const handleConfirmRestore = useCallback(async () => {
-    if (!restoreFile) return;
-    try {
-      await restoreFileAsync({ id: restoreFile.id });
-    } catch {
-      // interceptor toasts
-    }
-  }, [restoreFile, restoreFileAsync]);
+  const {
+    t,
+    methods,
+    table,
+    isFetching,
+    rows,
+    total,
+    includeDeleted,
+    showUpload,
+    openUpload,
+    closeUpload,
+    editId,
+    onEdit,
+    closeEdit,
+    deleteFile,
+    deleteLoading,
+    handleConfirmDelete,
+    onDelete,
+    closeDelete,
+    restoreFile,
+    restoreLoading,
+    handleConfirmRestore,
+    onRestore,
+    closeRestore,
+  } = useContentFilesPage();
 
   return (
     <Stack
@@ -120,9 +69,11 @@ const ContentFilesPage: FC = () => {
         }}
       >
         <Typography variant="h4">{t('content.files')}</Typography>
-        <Button variant="contained" onClick={() => setShowUpload(true)}>
-          {t('content.upload-file')}
-        </Button>
+        <Can perm={PERM.uploadContentFileApiV1AdminContentFilesPost}>
+          <Button variant="contained" onClick={openUpload}>
+            {t('content.upload-file')}
+          </Button>
+        </Can>
       </Stack>
       <Paper sx={{ p: 2 }}>
         <Form methods={methods}>
@@ -171,9 +122,9 @@ const ContentFilesPage: FC = () => {
               <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={file.id}>
                 <FileCard
                   file={file}
-                  onEdit={() => setEditFile(file)}
-                  onDelete={() => setDeleteFile(file)}
-                  onRestore={() => setRestoreFile(file)}
+                  onEdit={() => onEdit(file.id)}
+                  onDelete={() => onDelete(file)}
+                  onRestore={() => onRestore(file)}
                 />
               </Grid>
             ))}
@@ -181,33 +132,45 @@ const ContentFilesPage: FC = () => {
         )}
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={total}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <UploadFileModal open={showUpload} onClose={() => setShowUpload(false)} />
-      <EditFileModal file={editFile} open={Boolean(editFile)} onClose={() => setEditFile(null)} />
-      <ConfirmModal
+      <UploadFileModal open={showUpload} onClose={closeUpload} />
+      <EditFileModal id={editId} open={Boolean(editId)} onClose={closeEdit} />
+      <ConfirmDialog
         open={Boolean(deleteFile)}
         title={t('content.delete')}
-        description={deleteFile?.fileName}
-        confirmLabel={t('content.delete')}
-        confirmColor="error"
-        loading={deleteLoading}
-        onConfirm={handleConfirmDelete}
-        onClose={() => setDeleteFile(null)}
+        content={deleteFile?.fileName}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={handleConfirmDelete}
+          >
+            {t('content.delete')}
+          </Button>
+        }
+        onClose={closeDelete}
       />
-      <ConfirmModal
+      <ConfirmDialog
         open={Boolean(restoreFile)}
         title={t('content.restore')}
-        description={restoreFile?.fileName}
-        confirmLabel={t('content.restore')}
-        confirmColor="primary"
-        loading={restoreLoading}
-        onConfirm={handleConfirmRestore}
-        onClose={() => setRestoreFile(null)}
+        content={restoreFile?.fileName}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={handleConfirmRestore}
+          >
+            {t('content.restore')}
+          </Button>
+        }
+        onClose={closeRestore}
       />
     </Stack>
   );

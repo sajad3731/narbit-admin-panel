@@ -24,6 +24,9 @@ import { useTranslate } from '@/locales';
 import { useDeposit } from '@/domains/deposits/hooks/useDeposit';
 import { useApproveDeposit } from '@/domains/deposits/hooks/useApproveDeposit';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { toast } from '@/components/snackbar';
 import { VerticalItem } from '@/components/vertical-item';
 import { LoadingSection } from '@/components/loading-section';
@@ -133,35 +136,39 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             width: '100%',
           }}
         >
-          <Grid size={{ xs: 6 }}>
-            <Button
-              variant="soft"
-              color="error"
-              fullWidth
-              startIcon={<XCircle color={theme.palette.error.main} />}
-              onClick={onReject}
-              size="large"
-              disabled={isFetching}
-            >
-              {t('reject')}
-            </Button>
-          </Grid>
-          <Grid size={{ xs: 6 }}>
-            <Button
-              variant="soft"
-              color="success"
-              fullWidth
-              startIcon={
-                !isPending ? <CheckCircle2 color={theme.palette.success.main} /> : undefined
-              }
-              onClick={onSubmit}
-              loading={isPending}
-              size="large"
-              disabled={isFetching}
-            >
-              {t('confirm')}
-            </Button>
-          </Grid>
+          <Can perm={PERM.rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch}>
+            <Grid size={{ xs: 6 }}>
+              <Button
+                variant="soft"
+                color="error"
+                fullWidth
+                startIcon={<XCircle color={theme.palette.error.main} />}
+                onClick={onReject}
+                size="large"
+                disabled={isFetching}
+              >
+                {t('reject')}
+              </Button>
+            </Grid>
+          </Can>
+          <Can perm={PERM.approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch}>
+            <Grid size={{ xs: 6 }}>
+              <Button
+                variant="soft"
+                color="success"
+                fullWidth
+                startIcon={
+                  !isPending ? <CheckCircle2 color={theme.palette.success.main} /> : undefined
+                }
+                onClick={onSubmit}
+                loading={isPending}
+                size="large"
+                disabled={isFetching}
+              >
+                {t('confirm')}
+              </Button>
+            </Grid>
+          </Can>
         </Grid>
       </DialogActions>
     </Dialog>

@@ -26,9 +26,7 @@ export const Can: React.FC<CanProps> = ({ perm, anyOf, allOf, fallback = null, c
   const { can, canAny, canAll } = useRoles();
 
   const allowed =
-    (perm ? can(perm) : true) &&
-    (anyOf ? canAny(anyOf) : true) &&
-    (allOf ? canAll(allOf) : true);
+    (perm ? can(perm) : true) && (anyOf ? canAny(anyOf) : true) && (allOf ? canAll(allOf) : true);
 
   return <>{allowed ? children : fallback}</>;
 };

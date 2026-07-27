@@ -6,6 +6,10 @@ import { Button, Grid } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+import { blurThenRun } from '@/utils/blur-then-run';
+
 // ----------------------------------------------------------------------
 
 interface SearchFormProps {
@@ -30,17 +34,19 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       {/* -------- Base currency -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 9 }} />
       {/* -------- Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Button
-          fullWidth
-          variant="text"
-          size="large"
-          onClick={onCreate}
-          startIcon={<CirclePlus strokeWidth={1} size={16} />}
-        >
-          {t('create-new-version')}
-        </Button>
-      </Grid>
+      <Can perm={PERM.createAppConfigApiV1AdminAppConfigsPost}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Button
+            fullWidth
+            variant="text"
+            size="large"
+            onClick={blurThenRun(onCreate)}
+            startIcon={<CirclePlus strokeWidth={1} size={16} />}
+          >
+            {t('create-new-version')}
+          </Button>
+        </Grid>
+      </Can>
     </Grid>
   );
 };

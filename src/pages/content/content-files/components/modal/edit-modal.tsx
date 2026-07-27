@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 import type { DialogProps } from '@mui/material';
-import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
 
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -19,21 +18,28 @@ import {
 } from '@mui/material';
 
 import { useTranslate } from '@/locales';
+import { useContentFile } from '@/domains/content/content-files/hooks/useContentFile';
 import { useUpdateContentFile } from '@/domains/content/content-files/hooks/useUpdateContentFile';
 
 import { Form, Field } from '@/components/hook-form';
 
-import { getEditSchema, editDefaultValues, type EditFormValues } from '../../schema';
+import {
+  getEditSchema,
+  editDefaultValues,
+  type EditFormValues,
+} from '@/pages/content/content-files/schema';
 
 // ----------------------------------------------------------------------
 
 interface EditFileModalProps extends Omit<DialogProps, 'id'> {
-  file: MappedContentFile | null;
+  id?: string | null;
 }
 
-export const EditFileModal: FC<EditFileModalProps> = ({ file, ...dialogProps }) => {
+export const EditFileModal: FC<EditFileModalProps> = ({ id, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+
+  const { data: file } = useContentFile(id);
 
   const methods = useForm<EditFormValues>({
     resolver: zodResolver(getEditSchema(t) as any),
@@ -43,6 +49,8 @@ export const EditFileModal: FC<EditFileModalProps> = ({ file, ...dialogProps }) 
   useEffect(() => {
     if (file) {
       methods.reset({ altText: file.altText ?? '' });
+    } else {
+      methods.reset(editDefaultValues);
     }
   }, [file, methods]);
 

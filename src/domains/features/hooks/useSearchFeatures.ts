@@ -4,7 +4,7 @@ import {
   mapSearchFeatures,
   mapSearchFeaturesInput,
   type MappedSearchFeaturesInput,
-} from '../mappers/search-features.mapper';
+} from '@/domains/features/mappers/search-features.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useSearchFeaturesApiV1AdminFeaturesGet>;
 

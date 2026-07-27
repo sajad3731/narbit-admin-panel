@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 
-import { editorClasses } from '../classes';
+import { editorClasses } from '@/components/editor/classes';
 
 // ----------------------------------------------------------------------
 
@@ -8,11 +8,11 @@ import { editorClasses } from '../classes';
  * Inline, atomic node that represents a `{TOKEN}` placeholder.
  *
  * In the document it lives as a real node (a non-editable "chip"), so it can't
- * be half-deleted and is visually distinct. On the wire it serializes back to a
- * bare `{TOKEN}` string via `serializeVariables`, and a saved template is
- * re-hydrated into chips via `deserializeVariables`. Both transforms key off our
- * own `data-type="variable"` markup / the exact `{...}` token, so they are
- * deterministic — not heuristics over the user's prose.
+ * be half-deleted and is visually distinct. On the wire it is plain `{TOKEN}`
+ * text: the markdown spec below renders the chip back to `{TOKEN}`, and a custom
+ * tokenizer turns `{TOKEN}` in a saved template back into a chip. Both key off
+ * the exact `{...}` token, so they are deterministic — not heuristics over the
+ * user's prose.
  */
 
 export interface VariableAttributes {
@@ -41,6 +41,11 @@ export const Variable = Node.create({
   atom: true,
   selectable: true,
   draggable: false,
+  // The markdown serializer doesn't wrap marks around custom inline nodes, so a
+  // bolded chip would lose its emphasis on save. Disallowing marks on the node
+  // keeps the document honest: the chip simply can't be styled, instead of
+  // looking styled in the editor and arriving plain.
+  marks: '',
 
   addAttributes() {
     return {
@@ -72,6 +77,28 @@ export const Variable = Node.create({
     return `{${(node.attrs as VariableAttributes).id}}`;
   },
 
+  // `{TOKEN}` is not markdown syntax, so the node brings its own tokenizer:
+  // marked emits a `variable` token for it, which parses into this node, and the
+  // node renders back to the bare token. Registered only when the extension is
+  // loaded (i.e. when the field declares variables) — elsewhere `{X}` stays text.
+  markdownTokenName: DATA_TYPE,
+
+  markdownTokenizer: {
+    name: DATA_TYPE,
+    level: 'inline',
+    start: '{',
+    tokenize: (src: string) => {
+      const match = /^\{\s*([A-Za-z0-9_]+)\s*\}/.exec(src);
+      if (!match) return undefined;
+
+      return { type: DATA_TYPE, raw: match[0], id: match[1] };
+    },
+  },
+
+  parseMarkdown: (token, helpers) => helpers.createNode(DATA_TYPE, { id: token.id ?? '' }),
+
+  renderMarkdown: (node) => `{${(node.attrs as VariableAttributes | undefined)?.id ?? ''}}`,
+
   addCommands() {
     return {
       insertVariable:
@@ -86,27 +113,3 @@ export const Variable = Node.create({
     };
   },
 });
-
-// ----------------------------------------------------------------------
-
-/**
- * `<span data-type="variable" data-id="X">{X}</span>` → `{X}`
- * Run on the editor's HTML output before sending it to the backend.
- */
-export function serializeVariables(html: string): string {
-  return html.replace(/<span\b[^>]*\bdata-type="variable"[^>]*>.*?<\/span>/g, (match) => {
-    const id = match.match(/\bdata-id="([^"]+)"/)?.[1];
-    return id ? `{${id}}` : match;
-  });
-}
-
-/**
- * `{X}` → `<span data-type="variable" data-id="X"></span>`
- * Run on the saved HTML before loading it into the editor so tokens render as chips.
- */
-export function deserializeVariables(html: string): string {
-  return html.replace(
-    VARIABLE_TOKEN_REGEX,
-    (_match, id: string) => `<span data-type="${DATA_TYPE}" data-id="${id}"></span>`
-  );
-}

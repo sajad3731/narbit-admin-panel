@@ -5,6 +5,8 @@ import {
   FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
+  FiatProviderType,
+  FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
   NotificationType,
@@ -12,12 +14,10 @@ import {
   OTCTradeStatusType,
   StrategyType,
   TradeSideType,
+  TransferMethodType,
   UserActivationStatusType,
 } from '@/api/generated/api';
-import {
-  InventoryEnforcementMode,
-  InventoryMovementType,
-} from '@/types/inventory-movement.types';
+import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -106,6 +106,12 @@ export const FEATURE_BADGES_VARIANTS = enumToOptions(
   FeatureBadgeVariantType,
   'feature-badge-variants'
 );
+
+export const FIAT_PROVIDER_TYPE = enumToOptions(FiatProviderType, 'fiat-provider-types');
+
+export const FIAT_TRANSFER_TYPE = enumToOptions(FiatTransferType, 'fiat-transfer-types');
+
+export const TRANSFER_METHOD_TYPE = enumToOptions(TransferMethodType, 'transfer-method-types');
 
 export const CONTENT_PUBLISHED_STATUS: {
   value: 'true' | 'false';

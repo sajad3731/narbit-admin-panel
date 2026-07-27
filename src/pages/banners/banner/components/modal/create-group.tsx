@@ -20,6 +20,9 @@ import {
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field } from '@/components/hook-form';
 import { Form } from '@/components/hook-form/form-provider';
 import { getGroupSchema, groupDefaultValues, type GroupFormValues } from './schema';
@@ -110,9 +113,17 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
           <Button onClick={handleClose} variant="outlined" color="inherit">
             {t('cancel')}
           </Button>
-          <Button variant="contained" onClick={submit} disabled={!isValid}>
-            {t('confirm')}
-          </Button>
+          <Can
+            perm={
+              initialValues
+                ? PERM.updateUiElementApiV1AdminUiElementsUiElementUuidPut
+                : PERM.createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost
+            }
+          >
+            <Button variant="contained" onClick={submit} disabled={!isValid}>
+              {t('confirm')}
+            </Button>
+          </Can>
         </DialogActions>
       </Form>
     </Dialog>

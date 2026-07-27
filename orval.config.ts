@@ -2,14 +2,13 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   backofficeApi: {
-    input: 'https://example.com/openapi.json',
+    input: 'https://beta-backoffice.devnar.surf/openapi.json',
     output: {
       mode: 'single',
       target: './generated-api.ts',
       client: 'react-query',
       httpClient: 'axios',
-
-      baseUrl: `${process.env.VITE_SERVER_URL || 'https://example.com'}`,
+      baseUrl: { getBaseUrlFromSpecification: false, baseUrl: '' },
       override: {
         mutator: {
           path: './src/api/client/axios.ts',

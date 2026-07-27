@@ -11,6 +11,9 @@ const MARGIN = '0.75em';
 export const EditorRoot = styled('div')(({ theme }) => ({
   ...theme.mixins.scrollbarStyles(theme),
   minHeight: 240,
+  // Cap the height so the content area (not the whole editor) scrolls, keeping
+  // the toolbar pinned above it for long content. Reset in fullscreen below.
+  maxHeight: '60vh',
   display: 'flex',
   flexDirection: 'column',
   borderRadius: theme.shape.borderRadius,
@@ -120,6 +123,54 @@ export const EditorRoot = styled('div')(({ theme }) => ({
         '&.ProseMirror-selectednode': {
           outline: `2px solid ${theme.vars.palette.primary.main}`,
         },
+      },
+      /**
+       * Table
+       */
+      '& .tableWrapper': {
+        overflowX: 'auto',
+        margin: '1.25em 0',
+        ...theme.mixins.scrollbarStyles(theme),
+      },
+      [`& .${editorClasses.content.table}`]: {
+        width: '100%',
+        margin: 0,
+        tableLayout: 'fixed',
+        borderCollapse: 'collapse',
+        overflow: 'hidden',
+        // The resize handle is absolutely positioned against the cell.
+        '& td, & th': { position: 'relative' },
+        // Column-resize affordances (only rendered when `resizable` is on).
+        '& .column-resize-handle': {
+          top: 0,
+          bottom: -2,
+          width: 4,
+          right: -2,
+          zIndex: 2,
+          position: 'absolute',
+          pointerEvents: 'none',
+          backgroundColor: theme.vars.palette.primary.main,
+        },
+        '& .selectedCell::after': {
+          content: '""',
+          inset: 0,
+          zIndex: 1,
+          position: 'absolute',
+          pointerEvents: 'none',
+          backgroundColor: varAlpha(theme.vars.palette.primary.mainChannel, 0.12),
+        },
+      },
+      [`& .${editorClasses.content.tableCell}, & .${editorClasses.content.tableHeader}`]: {
+        minWidth: 80,
+        verticalAlign: 'top',
+        padding: theme.spacing(0.75, 1),
+        border: `solid 1px ${varAlpha(theme.vars.palette.grey['500Channel'], 0.24)}`,
+        '& > p': { ...theme.typography.body2, margin: 0 },
+      },
+      [`& .${editorClasses.content.tableHeader}`]: {
+        textAlign: 'left',
+        fontWeight: theme.typography.fontWeightSemiBold,
+        backgroundColor: varAlpha(theme.vars.palette.grey['500Channel'], 0.12),
       },
       /**
        * Lists

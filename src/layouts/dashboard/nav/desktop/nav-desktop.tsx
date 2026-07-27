@@ -7,15 +7,7 @@ import { NavList } from './nav-desktop-list';
 
 export function NavDesktop({ data, sx, ...other }: NavMainProps) {
   return (
-    <Nav
-      sx={[
-        () => ({
-          /* Put styles */
-        }),
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...other}
-    >
+    <Nav sx={[() => ({/* Put styles */}), ...(Array.isArray(sx) ? sx : [sx])]} {...other}>
       <NavUl
         sx={{
           gap: 5,

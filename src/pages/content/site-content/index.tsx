@@ -1,22 +1,8 @@
-import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
 import type { MappedSiteContent } from '@/domains/content/site-content/mappers/search-site-contents.mapper';
+import type { FC } from 'react';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useCallback, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
-
-import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
-
-import { cleanEmptyParams } from '@/utils/params';
-
-import { useDeleteSiteContent } from '@/domains/content/site-content/hooks/useDeleteSiteContent';
-import { useRestoreSiteContent } from '@/domains/content/site-content/hooks/useRestoreSiteContent';
-import { useSearchSiteContents } from '@/domains/content/site-content/hooks/useSearchSiteContents';
-import { useSiteContent } from '@/domains/content/site-content/hooks/useSiteContent';
-import { useTranslate } from '@/locales';
+import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
@@ -25,83 +11,42 @@ import {
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
-  useTable,
 } from '@/components/table';
 
-import { ConfirmModal } from './components/modal/confirm-modal';
-import { SiteContentModal } from './components/modal/site-content-modal';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { SiteContentModal } from './components/modal/edit-site-content';
 import { SearchForm } from './components/table/search-form';
 import { SiteContentTableRow } from './components/table/table-row';
-import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
+import { useSiteContentPage } from './use-site-content-page';
 
 // ------------------------------------------------------------ //
 
 const SiteContentPage: FC = () => {
-  const { t } = useTranslate('common');
-  const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 25 });
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [restoreId, setRestoreId] = useState<string | null>(null);
-
-  const methods = useForm<FiltersFormValues>({
-    resolver: zodResolver(getFiltersSchema(t) as any),
-    defaultValues: filtersDefaultValues,
-  });
-
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const isPublished = useWatch({ control: methods.control, name: 'isPublished' });
-  const includeDeleted = useWatch({ control: methods.control, name: 'includeDeleted' });
-  const debouncedSearch = useDebounce(search ?? '', 500);
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      search: debouncedSearch,
-      isPublished: isPublished === '' ? undefined : isPublished === 'true',
-      includeDeleted,
-    }),
-    [table.page, table.rowsPerPage, debouncedSearch, isPublished, includeDeleted]
-  );
-
-  const params = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useSearchSiteContents(params);
-  const rows = data?.rows ?? [];
-
-  const { data: editItem } = useSiteContent(editId);
-  const { data: deleteItem } = useSiteContent(deleteId);
-  const { data: restoreItem } = useSiteContent(restoreId);
-
-  const { mutateAsync: deleteAsync, isPending: deleteLoading } = useDeleteSiteContent(() => {
-    toast.success(tMessages('content.deleted'));
-    setDeleteId(null);
-  });
-  const { mutateAsync: restoreAsync, isPending: restoreLoading } = useRestoreSiteContent(() => {
-    toast.success(tMessages('content.restored'));
-    setRestoreId(null);
-  });
-
-  const handleConfirmDelete = useCallback(async () => {
-    if (!deleteId) return;
-    try {
-      await deleteAsync({ id: deleteId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [deleteId, deleteAsync]);
-
-  const handleConfirmRestore = useCallback(async () => {
-    if (!restoreId) return;
-    try {
-      await restoreAsync({ id: restoreId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [restoreId, restoreAsync]);
+  const {
+    t,
+    methods,
+    table,
+    isFetching,
+    rows,
+    total,
+    modalOpen,
+    editId,
+    openCreate,
+    openEdit,
+    closeModal,
+    deleteOpen,
+    deleteItem,
+    deleteLoading,
+    handleConfirmDelete,
+    onDelete,
+    closeDelete,
+    restoreOpen,
+    restoreItem,
+    restoreLoading,
+    handleConfirmRestore,
+    onRestore,
+    closeRestore,
+  } = useSiteContentPage();
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSiteContent>[] = [
     { label: t('row') },
@@ -129,12 +74,7 @@ const SiteContentPage: FC = () => {
       </Stack>
       <Paper>
         <Form methods={methods}>
-          <SearchForm
-            onCreate={() => {
-              setEditId(null);
-              setModalOpen(true);
-            }}
-          />
+          <SearchForm onCreate={openCreate} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 720 }}>
@@ -153,12 +93,9 @@ const SiteContentPage: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onEdit={() => {
-                        setEditId(row.id);
-                        setModalOpen(true);
-                      }}
-                      onDelete={() => setDeleteId(row.id)}
-                      onRestore={() => setRestoreId(row.id)}
+                      onEdit={() => openEdit(row.id)}
+                      onDelete={() => onDelete(row.id)}
+                      onRestore={() => onRestore(row.id)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -169,39 +106,44 @@ const SiteContentPage: FC = () => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={total}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <SiteContentModal
-        item={editItem ?? null}
-        open={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setEditId(null);
-        }}
-      />
-      <ConfirmModal
-        open={Boolean(deleteId)}
+      <SiteContentModal id={editId} open={modalOpen} onClose={closeModal} />
+      <ConfirmDialog
+        open={deleteOpen}
         title={t('content.delete')}
-        description={deleteItem?.contentKey}
-        confirmLabel={t('content.delete')}
-        confirmColor="error"
-        loading={deleteLoading}
-        onConfirm={handleConfirmDelete}
-        onClose={() => setDeleteId(null)}
+        content={deleteItem?.contentKey}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={handleConfirmDelete}
+          >
+            {t('content.delete')}
+          </Button>
+        }
+        onClose={closeDelete}
       />
-      <ConfirmModal
-        open={Boolean(restoreId)}
+      <ConfirmDialog
+        open={restoreOpen}
         title={t('content.restore')}
-        description={restoreItem?.contentKey}
-        confirmLabel={t('content.restore')}
-        confirmColor="primary"
-        loading={restoreLoading}
-        onConfirm={handleConfirmRestore}
-        onClose={() => setRestoreId(null)}
+        content={restoreItem?.contentKey}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={handleConfirmRestore}
+          >
+            {t('content.restore')}
+          </Button>
+        }
+        onClose={closeRestore}
       />
     </Stack>
   );

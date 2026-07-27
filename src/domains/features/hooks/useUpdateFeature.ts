@@ -7,7 +7,7 @@ import { updateFeatureApiV1AdminFeaturesFeatureUuidPut } from '@/api/generated/a
 import {
   mapUpdateFeatureInput,
   type MappedUpdateFeatureInput,
-} from '../mappers/update-feature.mapper';
+} from '@/domains/features/mappers/update-feature.mapper';
 
 type OnSuccessCallback = (
   data: void,

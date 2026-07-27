@@ -18,9 +18,13 @@ import { Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
-import { MembershipsSection } from '../components/memberships-section';
-import { CategoryInformationForm } from '../components/category-information-form';
-import { getDetailsSchema, detailsDefaultValues, type DetailsFormValues } from '../schema';
+import { MembershipsSection } from '@/pages/content/categories/components/memberships-section';
+import { CategoryInformationForm } from '@/pages/content/categories/components/category-information-form';
+import {
+  getDetailsSchema,
+  detailsDefaultValues,
+  type DetailsFormValues,
+} from '@/pages/content/categories/schema';
 
 // ----------------------------------------------------------------------
 

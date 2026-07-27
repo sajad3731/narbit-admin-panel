@@ -3,6 +3,7 @@ import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -21,7 +22,11 @@ import { useTranslate } from '@/locales';
 
 import { Field, Form } from '@/components/hook-form';
 
-import { getUploadSchema, uploadDefaultValues, type UploadFormValues } from '../../schema';
+import {
+  getUploadSchema,
+  uploadDefaultValues,
+  type UploadFormValues,
+} from '@/pages/content/content-files/schema';
 
 // ----------------------------------------------------------------------
 
@@ -37,6 +42,12 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({ ...dialogProps }) =>
   });
 
   const fileValue = methods.watch('file');
+
+  // Start fresh on every open so values don't linger after a backdrop/escape close.
+  useEffect(() => {
+    if (dialogProps.open) methods.reset(uploadDefaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialogProps.open]);
 
   const { mutateAsync, isPending } = useUploadContentFile(() => {
     toast.success(tMessages('content.uploaded'));

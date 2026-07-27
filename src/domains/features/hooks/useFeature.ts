@@ -1,6 +1,6 @@
 import { useGetFeatureApiV1AdminFeaturesFeatureUuidGet } from '@/api/generated/api';
 
-import { mapFeature } from '../mappers/feature.mapper';
+import { mapFeature } from '@/domains/features/mappers/feature.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useGetFeatureApiV1AdminFeaturesFeatureUuidGet>;
 

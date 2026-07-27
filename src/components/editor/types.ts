@@ -1,7 +1,7 @@
 import type { BoxProps } from '@mui/material/Box';
-import type { Theme, SxProps } from '@mui/material/styles';
-import type { Editor, UseEditorOptions } from '@tiptap/react';
 import type { ButtonBaseProps } from '@mui/material/ButtonBase';
+import type { SxProps, Theme } from '@mui/material/styles';
+import type { Editor, UseEditorOptions } from '@tiptap/react';
 
 // ----------------------------------------------------------------------
 

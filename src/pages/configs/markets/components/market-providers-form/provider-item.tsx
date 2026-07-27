@@ -13,8 +13,6 @@ import { useTranslate } from '@/locales';
 import { Field } from '@/components/hook-form';
 import { RHFEnumSwitchWrapper } from '@/components/rhf-enum-switch-wrapper';
 import { toast } from '@/components/snackbar';
-import { TChip } from '@/components/translated-chip';
-import { BooleanChipMapper } from '@/constants/chips';
 
 type ProviderItemProps = {
   mode?: 'EDIT' | null;
@@ -27,10 +25,7 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
   const { t: m_t } = useTranslate('messages');
   const { control, getValues, setValue } = useFormContext<DetailsConfigFormValues>();
 
-  const item = useWatch({ control, name: `provisions.${index}` });
-
-  const isActive = item?.status === 'ACTIVE';
-  const name = item?.name;
+  const name = useWatch({ control, name: `provisions.${index}` }).name;
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: itemId,
@@ -68,40 +63,32 @@ export const ProviderItem: FC<ProviderItemProps> = ({ index, mode, itemId }) => 
           gap: 1,
         }}
       >
-        {mode === 'EDIT' ? (
-          <RHFEnumSwitchWrapper
-            name={`provisions.${index}.status`}
-            activeEnum="ACTIVE"
-            inactiveEnum="INACTIVE"
-            activeLabel={t('active')}
-            inactiveLabel={t('not-active')}
-            onBeforeChange={(nextValue) => {
-              // When deactivating the last active provision, an ACTIVE market can no
-              // longer satisfy the "at least one active provision" invariant, so flip
-              // the market to inactive and let the user know.
-              if (nextValue !== 'INACTIVE') return;
-
-              const provisions = getValues('provisions');
-              const anotherActive = provisions?.some(
-                (provision, i) => i !== index && provision?.status === 'ACTIVE'
-              );
-
-              if (!anotherActive && getValues('status') === 'ACTIVE') {
-                setValue('status', 'INACTIVATED_BY_ADMIN', { shouldDirty: true });
-                toast.info(m_t('configs.market.deactivated-due-to-no-active-provision'));
-              }
-            }}
-          />
-        ) : (
-          <TChip {...BooleanChipMapper[`${isActive}`]} />
-        )}
-
+        <RHFEnumSwitchWrapper
+          name={`provisions.${index}.status`}
+          activeEnum="ACTIVE"
+          inactiveEnum="INACTIVE"
+          activeLabel={t('active')}
+          inactiveLabel={t('not-active')}
+          onBeforeChange={(nextValue) => {
+            if (nextValue !== 'INACTIVE') return;
+            const provisions = getValues('provisions');
+            const anotherActive = provisions?.some(
+              (provision, i) => i !== index && provision?.status === 'ACTIVE'
+            );
+            if (!anotherActive && getValues('status') === 'ACTIVE') {
+              setValue('status', 'INACTIVATED_BY_ADMIN', { shouldDirty: true });
+              toast.info(m_t('configs.market.deactivated-due-to-no-active-provision'));
+            }
+          }}
+          readOnly={mode !== 'EDIT'}
+          hideBorder
+        />
         <Typography
           sx={{
             pl: 1,
           }}
         >
-          {name}
+          {name || ''}
         </Typography>
 
         {mode === 'EDIT' && (

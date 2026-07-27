@@ -11,9 +11,13 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+import { useRoles } from '@/auth/context/use-roles';
+
 import { CONTENT_PUBLISHED_STATUS } from '@/constants/selects';
 
-import { filtersDefaultValues, type FiltersFormValues } from '../../schema';
+import { filtersDefaultValues, type FiltersFormValues } from '@/pages/content/faqs/schema';
 
 // ----------------------------------------------------------------------
 
@@ -22,16 +26,24 @@ type Props = { onCreate?: () => void };
 export const SearchForm: FC<Props> = ({ onCreate }) => {
   const { t } = useTranslate('common');
 
+  const { can } = useRoles();
+  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+
   const { control, reset, setValue } = useFormContext<FiltersFormValues>();
   const search = useWatch({ control, name: 'search' });
   const scope = useWatch({ control, name: 'scope' });
   const isPublished = useWatch({ control, name: 'isPublished' });
 
-  const { data: categoriesData } = useSearchCategories({
-    page: 0,
-    rowsPerPage: 100,
-    includeDeleted: false,
-  });
+  // Only fetch categories when the user can read them — otherwise the backend
+  // returns 403 for a faq-only role.
+  const { data: categoriesData } = useSearchCategories(
+    {
+      page: 0,
+      rowsPerPage: 100,
+      includeDeleted: false,
+    },
+    { query: { enabled: canReadCategories } }
+  );
 
   return (
     <Grid
@@ -118,17 +130,19 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           {t('remove-all-filters')}
         </Button>
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Button
-          fullWidth
-          variant="outlined"
-          size="large"
-          startIcon={<CirclePlus size={16} />}
-          onClick={onCreate}
-        >
-          {t('content.create-new')}
-        </Button>
-      </Grid>
+      <Can perm={PERM.createCoinFaqApiV1AdminContentFaqsPost}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Button
+            fullWidth
+            variant="outlined"
+            size="large"
+            startIcon={<CirclePlus size={16} />}
+            onClick={onCreate}
+          >
+            {t('content.create-new')}
+          </Button>
+        </Grid>
+      </Can>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Switch name="includeDeleted" label={t('content.show-deleted')} />
       </Grid>

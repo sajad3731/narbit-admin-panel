@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedUserAccounts } from '@/domains/accounts/mappers/search-user-accounts.mapper';
+import type { FC } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 

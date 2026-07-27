@@ -6,6 +6,9 @@ import { Paper, Stack, Button, IconButton, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 export interface MarketConfigsTopBoxProps {
   mode?: 'CREATE' | 'EDIT' | null;
   onCancel?: MouseEventHandler<HTMLButtonElement>;
@@ -41,9 +44,15 @@ export const KycLimitationConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <IconButton onClick={onEdit}>
-            <SquarePen strokeWidth={1} />
-          </IconButton>
+          <Can
+            perm={
+              PERM.updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
+            }
+          >
+            <IconButton onClick={onEdit}>
+              <SquarePen strokeWidth={1} />
+            </IconButton>
+          </Can>
         );
     }
   };

@@ -17,6 +17,9 @@ import { TChip } from '@/components/translated-chip';
 import { LoadingSection } from '@/components/loading-section';
 import { EmailVerification } from '@/components/email-verification';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { LevelModal } from './components/level-modal';
 import { StatusModal } from './components/status-modal';
 import { DisableTwoFAModal } from './components/disable-twoFA-modal';
@@ -120,9 +123,7 @@ type ModalState = {
 };
 
 type ModalAction =
-  | { type: 'OPEN'; modal: ModalType }
-  | { type: 'CLOSE'; modal: ModalType }
-  | { type: 'CLOSE_ALL' };
+  { type: 'OPEN'; modal: ModalType } | { type: 'CLOSE'; modal: ModalType } | { type: 'CLOSE_ALL' };
 
 const initialState: ModalState = {
   level: false,
@@ -267,13 +268,15 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
             {t(`kyc-level.${user?.level}`)}
           </Typography>
         </Stack>
-        <Button
-          variant="soft"
-          color="info"
-          onClick={() => setModals({ modal: 'level', type: 'OPEN' })}
-        >
-          {t('change-level')}
-        </Button>
+        <Can perm={PERM.updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}>
+          <Button
+            variant="soft"
+            color="info"
+            onClick={() => setModals({ modal: 'level', type: 'OPEN' })}
+          >
+            {t('change-level')}
+          </Button>
+        </Can>
       </Stack>
       <Stack
         direction="row"
@@ -291,13 +294,15 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           <Typography variant="caption">{t('status')}</Typography>
           {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
         </Stack>
-        <Button
-          variant="soft"
-          color="info"
-          onClick={() => setModals({ modal: 'status', type: 'OPEN' })}
-        >
-          {t('change-status')}
-        </Button>
+        <Can perm={PERM.updateUserStatusApiV1AdminUsersUserUuidStatusPatch}>
+          <Button
+            variant="soft"
+            color="info"
+            onClick={() => setModals({ modal: 'status', type: 'OPEN' })}
+          >
+            {t('change-status')}
+          </Button>
+        </Can>
       </Stack>
       <Stack
         direction="row"
@@ -323,13 +328,15 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           </Typography>
         </Stack>
         {user?.twoFactor === 'ACTIVE' && (
-          <Button
-            variant="soft"
-            color="error"
-            onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
-          >
-            {t('deactivation')}
-          </Button>
+          <Can perm={PERM.disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}>
+            <Button
+              variant="soft"
+              color="error"
+              onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
+            >
+              {t('deactivation')}
+            </Button>
+          </Can>
         )}
       </Stack>
       <Stack

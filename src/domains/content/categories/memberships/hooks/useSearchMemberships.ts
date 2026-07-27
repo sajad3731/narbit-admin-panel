@@ -17,7 +17,7 @@ export const useSearchMemberships = (
         queryKey: ['content-categories', 'memberships', categoryId],
         ...options?.query,
         select: ({ items }) => items?.map(mapCategoryMembership) ?? [],
-        enabled: Boolean(categoryId),
+        enabled: Boolean(categoryId) && (options?.query?.enabled ?? true),
       },
     }
   );

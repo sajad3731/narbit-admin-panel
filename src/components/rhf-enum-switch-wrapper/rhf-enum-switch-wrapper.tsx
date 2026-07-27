@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 import type { RHFEnumSwitchWrapperProps } from './types';
 
-import { useFormState, useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
-import { Stack } from '@mui/material';
+import { Chip, Stack, Typography } from '@mui/material';
 
 import { RHFEnumSwitch } from '../hook-form/rhf-enum-switch';
 
@@ -13,6 +13,9 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
   inactiveEnum,
   activeLabel,
   inactiveLabel,
+  label,
+  readOnly = false,
+  hideBorder = false,
   disabled,
   onBeforeChange,
   activeColor = 'success',
@@ -23,6 +26,7 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
   inactiveTextColor = 'action.disabled',
   switchProps,
   controlLabelSlotProps,
+  chipProps,
 }) => {
   const { watch } = useFormContext();
   const { isSubmitting } = useFormState();
@@ -34,7 +38,15 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
 
   const isActive = currentValue === activeEnum;
 
-  return (
+  const control = readOnly ? (
+    <Chip
+      size="small"
+      variant="soft"
+      color={isActive ? activeColor : inactiveColor}
+      label={isActive ? activeLabel : inactiveLabel}
+      {...chipProps}
+    />
+  ) : (
     <Stack
       sx={{
         alignItems: 'center',
@@ -67,6 +79,29 @@ export const RHFEnumSwitchWrapper: FC<RHFEnumSwitchWrapperProps> = ({
           },
         }}
       />
+    </Stack>
+  );
+
+  return (
+    <Stack
+      direction="row"
+      sx={{
+        minHeight: 40,
+        alignItems: 'center',
+        justifyContent: label ? 'space-between' : 'center',
+        gap: 1.5,
+        px: 1.5,
+        borderRadius: 1,
+        ...(!hideBorder && { border: 0.5, borderColor: 'divider' }),
+      }}
+    >
+      {control}
+
+      {label ? (
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {label}
+        </Typography>
+      ) : null}
     </Stack>
   );
 };

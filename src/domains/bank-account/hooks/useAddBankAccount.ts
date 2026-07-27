@@ -1,7 +1,4 @@
-import type {
-  BankAccountOutputDTOV1,
-  CreateBankAccountRestInputDTOV1,
-} from '@/api/generated/api';
+import type { BankAccountOutputDTOV1, CreateBankAccountRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 
@@ -10,19 +7,16 @@ import {
   getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey,
 } from '@/api/generated/api';
 
-import {
-  mapAddBankAccountInput,
-  type MappedAddBankAccountInput,
-} from '../mappers/add-bank-account.mapper';
+import { mapAddBankAccountInput } from '@/domains/bank-account/mappers/add-bank-account.mapper';
 
 type OnSuccessCallback = (
   data: BankAccountOutputDTOV1,
-  variables: MappedAddBankAccountInput,
+  variables: CreateBankAccountRestInputDTOV1,
   context: unknown
 ) => void;
 
 type UseCreateBankAccountOptions = Omit<
-  UseMutationOptions<BankAccountOutputDTOV1, any, MappedAddBankAccountInput, unknown>,
+  UseMutationOptions<BankAccountOutputDTOV1, any, CreateBankAccountRestInputDTOV1, unknown>,
   'mutationFn'
 >;
 
@@ -33,9 +27,9 @@ export const useCreateBankAccount = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation<BankAccountOutputDTOV1, any, MappedAddBankAccountInput, unknown>({
+  return useMutation<BankAccountOutputDTOV1, any, CreateBankAccountRestInputDTOV1, unknown>({
     mutationKey: ['createBankAccountApiV1AdminBankAccountsPost'],
-    mutationFn: (rawData: MappedAddBankAccountInput) => {
+    mutationFn: (rawData: CreateBankAccountRestInputDTOV1) => {
       const mappedData: CreateBankAccountRestInputDTOV1 = mapAddBankAccountInput(rawData);
       return createBankAccountApiV1AdminBankAccountsPost(mappedData, signal);
     },

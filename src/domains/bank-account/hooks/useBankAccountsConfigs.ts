@@ -1,6 +1,6 @@
 import { useGetBankAccountsApiV1AdminConfigsBankAccountsGet } from '@/api/generated/api';
 
-import { mapBankAccountsConfigs } from '../mappers/bank-accounts-configs.mapper';
+import { mapBankAccountsConfigs } from '@/domains/bank-account/mappers/bank-accounts-configs.mapper';
 
 export type OriginalQueryOptions = Parameters<
   typeof useGetBankAccountsApiV1AdminConfigsBankAccountsGet

@@ -1,19 +1,16 @@
-import type { FeatureDisplayType, UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
+import type { UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
 
-export interface MappedFeaturesFlags {
+export interface MappedFeaturesFlags extends Omit<
+  UserFeatureFlagOutputDTOV1,
+  'user_feature_flag_uuid'
+> {
   id: string;
-  userId: string;
-  featureId: string;
-  displayType: FeatureDisplayType;
-  createdAt: string;
-  updatedAt: string;
 }
 
-export const mapFeaturesFlags = (flag: UserFeatureFlagOutputDTOV1): MappedFeaturesFlags => ({
-  id: flag.user_feature_flag_uuid,
-  userId: flag.user_uuid,
-  featureId: flag.feature_uuid,
-  displayType: flag.display_type,
-  createdAt: flag.created_at,
-  updatedAt: flag.updated_at,
+export const mapFeaturesFlags = ({
+  user_feature_flag_uuid,
+  ...flag
+}: UserFeatureFlagOutputDTOV1): MappedFeaturesFlags => ({
+  id: user_feature_flag_uuid,
+  ...flag,
 });

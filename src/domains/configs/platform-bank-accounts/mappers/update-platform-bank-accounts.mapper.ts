@@ -8,4 +8,4 @@ export interface MappedUpdatePlatformBankAccountsInput extends UpdatePlatformBan
 
 export const mapUpdatePlatformBankAccountsInput = (
   input: MappedUpdatePlatformBankAccountsInput
-): UpdatePlatformBankAccountConfigRestInputDTOV1 & { id: string } => ({ ...input, id: input.id });
+): UpdatePlatformBankAccountConfigRestInputDTOV1 & { id: string } => input;

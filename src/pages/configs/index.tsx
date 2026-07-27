@@ -10,17 +10,12 @@ import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
 import MarketsConfigs from './markets';
-import { PlatformBankAccountConfigs } from './platform-bank-acconts';
+import { PlatformBankAccountConfigs } from './platform-bank-accounts';
 
 // ------------------------------------------------------------ //
 
 type TABS_TYPE =
-  | 'APP'
-  | 'MARKETS'
-  | 'DEPOSIT_WITHDRAW'
-  | 'KYC'
-  | 'PLATFORM_BANK_ACCOUNT'
-  | 'NETWORKS';
+  'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT' | 'NETWORKS';
 
 interface ConfigsProps {
   selectedTab: TABS_TYPE;

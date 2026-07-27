@@ -1,25 +1,8 @@
 import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
-import type {
-  FaqScopeType,
-  MappedCoinFaq,
-} from '@/domains/content/faqs/mappers/search-faqs.mapper';
+import type { MappedCoinFaq } from '@/domains/content/faqs/mappers/search-faqs.mapper';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounce } from 'minimal-shared/hooks';
-import { useCallback, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
-
-import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
-
-import { cleanEmptyParams } from '@/utils/params';
-
-import { useDeleteFaq } from '@/domains/content/faqs/hooks/useDeleteFaq';
-import { useFaq } from '@/domains/content/faqs/hooks/useFaq';
-import { useRestoreFaq } from '@/domains/content/faqs/hooks/useRestoreFaq';
-import { useSearchFaqs } from '@/domains/content/faqs/hooks/useSearchFaqs';
-import { useTranslate } from '@/locales';
+import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
@@ -28,98 +11,42 @@ import {
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
-  useTable,
 } from '@/components/table';
 
-import { ConfirmModal } from './components/modal/confirm-modal';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FaqModal } from './components/modal/faq-modal';
 import { SearchForm } from './components/table/search-form';
 import { FaqTableRow } from './components/table/table-row';
-import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
+import { useFaqsPage } from './use-faqs-page';
 
 // ------------------------------------------------------------ //
 
 const CoinFaqsPage: FC = () => {
-  const { t } = useTranslate('common');
-  const { t: tMessages } = useTranslate('messages');
-  const table = useTable({ defaultRowsPerPage: 25 });
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editId, setEditId] = useState<string | null>(null);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [restoreId, setRestoreId] = useState<string | null>(null);
-
-  const methods = useForm<FiltersFormValues>({
-    resolver: zodResolver(getFiltersSchema(t) as any),
-    defaultValues: filtersDefaultValues,
-  });
-
-  const search = useWatch({ control: methods.control, name: 'search' });
-  const scope = useWatch({ control: methods.control, name: 'scope' });
-  const currencyType = useWatch({ control: methods.control, name: 'currencyType' });
-  const coinCategoryId = useWatch({ control: methods.control, name: 'coinCategoryId' });
-  const isPublished = useWatch({ control: methods.control, name: 'isPublished' });
-  const includeDeleted = useWatch({ control: methods.control, name: 'includeDeleted' });
-  const debouncedSearch = useDebounce(search ?? '', 500);
-
-  const rawParams = useMemo(
-    () => ({
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      search: debouncedSearch,
-      scope: (scope || undefined) as FaqScopeType | undefined,
-      currencyType,
-      coinCategoryId,
-      isPublished: isPublished === '' ? undefined : isPublished === 'true',
-      includeDeleted,
-    }),
-    [
-      table.page,
-      table.rowsPerPage,
-      debouncedSearch,
-      scope,
-      currencyType,
-      coinCategoryId,
-      isPublished,
-      includeDeleted,
-    ]
-  );
-
-  const params = useMemo(() => cleanEmptyParams(rawParams), [rawParams]);
-
-  const { data, isFetching } = useSearchFaqs(params);
-  const rows = data?.rows ?? [];
-
-  const { data: editFaq } = useFaq(editId);
-  const { data: deleteFaq } = useFaq(deleteId);
-  const { data: restoreFaq } = useFaq(restoreId);
-
-  const { mutateAsync: deleteAsync, isPending: deleteLoading } = useDeleteFaq(() => {
-    toast.success(tMessages('content.deleted'));
-    setDeleteId(null);
-  });
-  const { mutateAsync: restoreAsync, isPending: restoreLoading } = useRestoreFaq(() => {
-    toast.success(tMessages('content.restored'));
-    setRestoreId(null);
-  });
-
-  const handleConfirmDelete = useCallback(async () => {
-    if (!deleteId) return;
-    try {
-      await deleteAsync({ id: deleteId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [deleteId, deleteAsync]);
-
-  const handleConfirmRestore = useCallback(async () => {
-    if (!restoreId) return;
-    try {
-      await restoreAsync({ id: restoreId });
-    } catch {
-      // interceptor toasts
-    }
-  }, [restoreId, restoreAsync]);
+  const {
+    t,
+    methods,
+    table,
+    isFetching,
+    rows,
+    total,
+    editId,
+    modalOpen,
+    openCreate,
+    openEdit,
+    closeModal,
+    deleteOpen,
+    deleteItem,
+    deleteLoading,
+    handleConfirmDelete,
+    onDelete,
+    closeDelete,
+    restoreOpen,
+    restoreItem,
+    restoreLoading,
+    handleConfirmRestore,
+    onRestore,
+    closeRestore,
+  } = useFaqsPage();
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedCoinFaq>[] = [
     { label: t('row') },
@@ -149,12 +76,7 @@ const CoinFaqsPage: FC = () => {
       </Stack>
       <Paper>
         <Form methods={methods}>
-          <SearchForm
-            onCreate={() => {
-              setEditId(null);
-              setModalOpen(true);
-            }}
-          />
+          <SearchForm onCreate={openCreate} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 720 }}>
@@ -173,12 +95,9 @@ const CoinFaqsPage: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onEdit={() => {
-                        setEditId(row.id);
-                        setModalOpen(true);
-                      }}
-                      onDelete={() => setDeleteId(row.id)}
-                      onRestore={() => setRestoreId(row.id)}
+                      onEdit={() => openEdit(row.id)}
+                      onDelete={() => onDelete(row.id)}
+                      onRestore={() => onRestore(row.id)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -189,39 +108,44 @@ const CoinFaqsPage: FC = () => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={total}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Paper>
-      <FaqModal
-        faq={editFaq ?? null}
-        open={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setEditId(null);
-        }}
-      />
-      <ConfirmModal
-        open={Boolean(deleteId)}
+      <FaqModal id={editId} open={modalOpen} onClose={closeModal} />
+      <ConfirmDialog
+        open={deleteOpen}
         title={t('content.delete')}
-        description={deleteFaq?.question}
-        confirmLabel={t('content.delete')}
-        confirmColor="error"
-        loading={deleteLoading}
-        onConfirm={handleConfirmDelete}
-        onClose={() => setDeleteId(null)}
+        content={deleteItem?.question}
+        action={
+          <Button
+            variant="contained"
+            color="error"
+            loading={deleteLoading}
+            onClick={handleConfirmDelete}
+          >
+            {t('content.delete')}
+          </Button>
+        }
+        onClose={closeDelete}
       />
-      <ConfirmModal
-        open={Boolean(restoreId)}
+      <ConfirmDialog
+        open={restoreOpen}
         title={t('content.restore')}
-        description={restoreFaq?.question}
-        confirmLabel={t('content.restore')}
-        confirmColor="primary"
-        loading={restoreLoading}
-        onConfirm={handleConfirmRestore}
-        onClose={() => setRestoreId(null)}
+        content={restoreItem?.question}
+        action={
+          <Button
+            variant="contained"
+            color="primary"
+            loading={restoreLoading}
+            onClick={handleConfirmRestore}
+          >
+            {t('content.restore')}
+          </Button>
+        }
+        onClose={closeRestore}
       />
     </Stack>
   );

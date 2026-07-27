@@ -97,6 +97,26 @@ export interface AccountOutputDTOV1 {
 }
 
 /**
+ * How the user discovered Narbit.
+ */
+export type AcquisitionChannelType = typeof AcquisitionChannelType[keyof typeof AcquisitionChannelType];
+
+
+export const AcquisitionChannelType = {
+  WEBSITE: 'WEBSITE',
+  SOCIAL_MEDIA: 'SOCIAL_MEDIA',
+  REFERRAL: 'REFERRAL',
+  OTHER: 'OTHER',
+} as const;
+
+/**
+ * REST request body for the activate endpoint (§A3 POST /activate).
+ */
+export interface ActivateLegalIdentityRestInputDTOV1 {
+  phone_number: string;
+}
+
+/**
  * File purpose type enumeration.
  */
 export type FilePurposeType = typeof FilePurposeType[keyof typeof FilePurposeType];
@@ -107,6 +127,11 @@ export const FilePurposeType = {
   NATIONAL_CARD_IMAGE: 'NATIONAL_CARD_IMAGE',
   AVATAR: 'AVATAR',
   UI_COMPONENT: 'UI_COMPONENT',
+  PROFILE: 'PROFILE',
+  VERIFICATION: 'VERIFICATION',
+  IDENTITY: 'IDENTITY',
+  RECEIPT: 'RECEIPT',
+  B2B_LEGAL: 'B2B_LEGAL',
 } as const;
 
 /**
@@ -262,41 +287,6 @@ export const AssessResultType = {
   REJECTED: 'REJECTED',
 } as const;
 
-/**
- * Feature display state — describes how the feature is rendered to the user.
- */
-export type FeatureDisplayType = typeof FeatureDisplayType[keyof typeof FeatureDisplayType];
-
-
-export const FeatureDisplayType = {
-  VISIBLE: 'VISIBLE',
-  HIDDEN: 'HIDDEN',
-  DISABLED: 'DISABLED',
-} as const;
-
-/**
- * Badge color/intent variant. Frontend maps each token to a theme color.
- */
-export type FeatureBadgeVariantType = typeof FeatureBadgeVariantType[keyof typeof FeatureBadgeVariantType];
-
-
-export const FeatureBadgeVariantType = {
-  DEFAULT: 'DEFAULT',
-  PRIMARY: 'PRIMARY',
-  SECONDARY: 'SECONDARY',
-  SUCCESS: 'SUCCESS',
-  WARNING: 'WARNING',
-  DANGER: 'DANGER',
-  INFO: 'INFO',
-} as const;
-
-export interface AssignFeatureFlagRestInputDTOV1 {
-  user_uuid: string;
-  display_type: FeatureDisplayType;
-  badge_label?: string | null;
-  badge_variant?: FeatureBadgeVariantType | null;
-}
-
 export interface AssignIdentifiedDepositRestInputDTOV1 {
   user_uuid: string;
 }
@@ -387,6 +377,41 @@ export interface BodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost {
 }
 
 /**
+ * Feature display state — describes how the feature is rendered to the user.
+ */
+export type FeatureDisplayType = typeof FeatureDisplayType[keyof typeof FeatureDisplayType];
+
+
+export const FeatureDisplayType = {
+  VISIBLE: 'VISIBLE',
+  HIDDEN: 'HIDDEN',
+  DISABLED: 'DISABLED',
+} as const;
+
+/**
+ * Badge color/intent variant. Frontend maps each token to a theme color.
+ */
+export type FeatureBadgeVariantType = typeof FeatureBadgeVariantType[keyof typeof FeatureBadgeVariantType];
+
+
+export const FeatureBadgeVariantType = {
+  DEFAULT: 'DEFAULT',
+  PRIMARY: 'PRIMARY',
+  SECONDARY: 'SECONDARY',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  DANGER: 'DANGER',
+  INFO: 'INFO',
+} as const;
+
+export interface BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost {
+  display_type?: FeatureDisplayType | null;
+  badge_label?: string | null;
+  badge_variant?: FeatureBadgeVariantType | null;
+  file: Blob;
+}
+
+/**
  * Target device for a UI element.
  */
 export type DeviceType = typeof DeviceType[keyof typeof DeviceType];
@@ -443,6 +468,7 @@ export const KYCLevelType = {
   BASIC: 'BASIC',
   ONE: 'ONE',
   TWO: 'TWO',
+  LEGAL: 'LEGAL',
 } as const;
 
 export interface BodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch {
@@ -474,6 +500,10 @@ export interface BodyUploadContentFileApiV1AdminContentFilesPost {
   alt_text?: string | null;
 }
 
+export interface BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost {
+  file: Blob;
+}
+
 /**
  * High-level grouping users / admins use to filter their notification feed.
  */
@@ -488,6 +518,13 @@ export const CategoryType = {
   NEWS: 'NEWS',
   OPS: 'OPS',
 } as const;
+
+/**
+ * REST request body for the check-phone endpoint (§A2).
+ */
+export interface CheckPhoneRestInputDTOV1 {
+  phone_number: string;
+}
 
 export interface CoinArticleOutputDTOV1 {
   coin_article_uuid: string;
@@ -774,6 +811,7 @@ export const NotificationType = {
   VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
   CHANGE_PASSWORD_REQUESTED: 'CHANGE_PASSWORD_REQUESTED',
   CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
+  CURRENT_PHONE_NUMBER_VERIFY_REQUEST: 'CURRENT_PHONE_NUMBER_VERIFY_REQUEST',
   TWO_FA_ENABLED: 'TWO_FA_ENABLED',
   TWO_FA_DISABLED: 'TWO_FA_DISABLED',
   SESSION_INVALIDATED: 'SESSION_INVALIDATED',
@@ -810,6 +848,7 @@ export const NotificationType = {
   FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
   FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
   FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
+  FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
   OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
   OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
@@ -914,6 +953,17 @@ export interface CreatePaymentServiceConfigRestInputDTOV1 {
 }
 
 /**
+ * Provider that produced a fiat-side event or identified deposit.
+ */
+export type FiatProviderType = typeof FiatProviderType[keyof typeof FiatProviderType];
+
+
+export const FiatProviderType = {
+  JIBIT: 'JIBIT',
+  PAYSTAR: 'PAYSTAR',
+} as const;
+
+/**
  * Direction of fiat movement for platform bank configuration.
  */
 export type FiatTransferType = typeof FiatTransferType[keyof typeof FiatTransferType];
@@ -930,6 +980,7 @@ export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
   card_number?: string | null;
   sheba_number: string;
   bank_type: BankType;
+  provider_type?: FiatProviderType;
   is_automated?: boolean;
   status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
@@ -1280,6 +1331,72 @@ export interface KYCAssessRejectionReasonMeta {
 export interface GetKycRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
 
 /**
+ * Legal document types for KYB verification.
+ */
+export type LegalDocumentType = typeof LegalDocumentType[keyof typeof LegalDocumentType];
+
+
+export const LegalDocumentType = {
+  INCORPORATION_NOTICE: 'INCORPORATION_NOTICE',
+  BOARD_CHANGES_NOTICE: 'BOARD_CHANGES_NOTICE',
+  ARTICLES_OF_ASSOCIATION: 'ARTICLES_OF_ASSOCIATION',
+  BOARD_MEMBERS_ID_COPY: 'BOARD_MEMBERS_ID_COPY',
+  CEO_NATIONAL_CARD: 'CEO_NATIONAL_CARD',
+  CEO_BIRTH_CERTIFICATE: 'CEO_BIRTH_CERTIFICATE',
+  ACCOUNT_REGISTRATION_REQUEST_FORM: 'ACCOUNT_REGISTRATION_REQUEST_FORM',
+  SIGNATORIES_SIGNATURE_CERTIFICATE: 'SIGNATORIES_SIGNATURE_CERTIFICATE',
+  REPRESENTATIVE_INTRODUCTION_LETTER: 'REPRESENTATIVE_INTRODUCTION_LETTER',
+} as const;
+
+/**
+ * A single legal document in the documents dialog (§A3).
+ */
+export interface LegalDocumentOutputDTOV1 {
+  document_type: LegalDocumentType;
+  file_uuid?: string | null;
+  file_name?: string | null;
+  readonly url: string | null;
+}
+
+/**
+ * All legal documents for a legal identity (§A3).
+ */
+export interface GetLegalDocumentsOutputDTOV1 {
+  items: LegalDocumentOutputDTOV1[];
+  total_count: number;
+}
+
+/**
+ * Legal identity status type for KYB workflow.
+ */
+export type LegalIdentityStatusType = typeof LegalIdentityStatusType[keyof typeof LegalIdentityStatusType];
+
+
+export const LegalIdentityStatusType = {
+  WAITING_FOR_ADMIN_CALL: 'WAITING_FOR_ADMIN_CALL',
+  PROOF_UPLOAD_REQUIRED: 'PROOF_UPLOAD_REQUIRED',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  ACTIVE: 'ACTIVE',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED',
+} as const;
+
+/**
+ * Legal identity detail for the request dialog (§A2).
+ */
+export interface GetLegalIdentityDetailOutputDTOV1 {
+  legal_identity_uuid: string;
+  name: string;
+  status_type: LegalIdentityStatusType;
+  registered_full_name: string;
+  registered_phone_number: string | null;
+  acquisition_channel_type: AcquisitionChannelType | null;
+  created_at: string;
+  total_count_uploaded_document: number;
+  total_document_needed?: number | null;
+}
+
+/**
  * KYC request status type enumeration (queue implementation).
  */
 export type KYCRequestStatusType = typeof KYCRequestStatusType[keyof typeof KYCRequestStatusType];
@@ -1515,6 +1632,9 @@ export const JournalEntryItemType = {
   OTC_INPUT: 'OTC_INPUT',
   OTC_OUTPUT: 'OTC_OUTPUT',
   OTC_FEE: 'OTC_FEE',
+  OTC_CROSS_LEG: 'OTC_CROSS_LEG',
+  OTC_TRIANGLE_LEG1: 'OTC_TRIANGLE_LEG1',
+  OTC_TRIANGLE_LEG2: 'OTC_TRIANGLE_LEG2',
   FIAT_WITHDRAW: 'FIAT_WITHDRAW',
   FIAT_WITHDRAW_FEE: 'FIAT_WITHDRAW_FEE',
   NETWORK_FEE: 'NETWORK_FEE',
@@ -1661,6 +1781,45 @@ export interface KYCRequestsStatsOutputDTOV1 {
   request_status_type_approved: number;
 }
 
+/**
+ * Legal entity (company) type.
+ */
+export type LegalEntityType = typeof LegalEntityType[keyof typeof LegalEntityType];
+
+
+export const LegalEntityType = {
+  PRIVATE_JOINT_STOCK: 'PRIVATE_JOINT_STOCK',
+  PUBLIC_JOINT_STOCK: 'PUBLIC_JOINT_STOCK',
+  LIMITED_LIABILITY: 'LIMITED_LIABILITY',
+  GENERAL_PARTNERSHIP: 'GENERAL_PARTNERSHIP',
+  PROPORTIONAL_PARTNERSHIP: 'PROPORTIONAL_PARTNERSHIP',
+  COOPERATIVE: 'COOPERATIVE',
+} as const;
+
+/**
+ * A single row in the admin legal-identity requests table (§A1).
+ */
+export interface LegalIdentityRequestOutputDTOV1 {
+  legal_identity_uuid: string;
+  name: string;
+  representative_name: string;
+  contact_phone_number: string | null;
+  created_at: string;
+  status_type: LegalIdentityStatusType;
+}
+
+/**
+ * Official status from the company registrar.
+ */
+export type LegalRegistryActivityStatusType = typeof LegalRegistryActivityStatusType[keyof typeof LegalRegistryActivityStatusType];
+
+
+export const LegalRegistryActivityStatusType = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DISSOLVED: 'DISSOLVED',
+} as const;
+
 export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
   executed_price: number | string;
@@ -1693,6 +1852,34 @@ export interface MarketProvisionOutputDTOV1 {
   updated_by_admin: string | null;
   readonly base_currency_meta: CurrencyMeta | null;
   readonly quote_currency_meta: CurrencyMeta | null;
+}
+
+/**
+ * Registry fields returned from Jibit national-id lookup (§A2).
+ */
+export interface NationalIdLookupOutputDTOV1 {
+  name?: string | null;
+  registration_number?: string | null;
+  economic_code?: string | null;
+  address?: string | null;
+  province?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  registration_date?: string | null;
+  legal_type?: LegalEntityType | null;
+  share_code?: string | null;
+  registry_activity_status_type?: LegalRegistryActivityStatusType | null;
+  activity_status_code?: string | null;
+  registered_capital?: string | null;
+  activity_subject?: string | null;
+  signature_authority_description?: string | null;
+}
+
+/**
+ * REST request body for the national-id-lookup endpoint (§A2).
+ */
+export interface NationalIdLookupRestInputDTOV1 {
+  national_id: string;
 }
 
 export interface SMSConfigDTOV1 {
@@ -2044,6 +2231,7 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   card_number: string | null;
   sheba_number: string;
   bank_type: BankType;
+  provider_type: FiatProviderType;
   is_automated: boolean;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
@@ -2114,6 +2302,13 @@ export interface RejectFiatDepositRestInputDTOV1 {
 export interface RejectFiatWithdrawRestInputDTOV1 {
   description: string;
   admin_note?: string | null;
+}
+
+/**
+ * REST request body for the reject endpoint (§A2 POST /reject).
+ */
+export interface RejectLegalIdentityRestInputDTOV1 {
+  rejection_reason: string;
 }
 
 export interface ReorderItemRestInputDTOV1 {
@@ -2302,6 +2497,22 @@ export type SearchKYCRequestsSortColumnsType = typeof SearchKYCRequestsSortColum
 
 export const SearchKYCRequestsSortColumnsType = {
   created_at: 'created_at',
+} as const;
+
+/**
+ * Paginated list of legal-identity requests (§A1).
+ */
+export interface SearchLegalIdentityRequestsOutputDTOV1 {
+  items: LegalIdentityRequestOutputDTOV1[];
+  total_count: number;
+}
+
+export type SearchLegalIdentityRequestsSortColumnsType = typeof SearchLegalIdentityRequestsSortColumnsType[keyof typeof SearchLegalIdentityRequestsSortColumnsType];
+
+
+export const SearchLegalIdentityRequestsSortColumnsType = {
+  created_at: 'created_at',
+  status_type: 'status_type',
 } as const;
 
 export interface SearchMarketProvisionsOutputDTOV1 {
@@ -2689,6 +2900,30 @@ export interface UpdateKYCLimitationConfigRestInputDTOV1 {
   crypto_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
 }
 
+/**
+ * REST request body for the PATCH endpoint — a subset of registry fields (§A2 PATCH).
+ *
+ * Only fields explicitly sent in the request body are updated; omitted fields are left unchanged.
+ */
+export interface UpdateLegalIdentityRegistryRestInputDTOV1 {
+  national_id?: string | null;
+  name?: string | null;
+  registration_number?: string | null;
+  economic_code?: string | null;
+  address?: string | null;
+  province?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  registration_date?: string | null;
+  legal_type?: LegalEntityType | null;
+  share_code?: string | null;
+  registry_activity_status_type?: LegalRegistryActivityStatusType | null;
+  activity_status_code?: string | null;
+  registered_capital?: number | string | null;
+  activity_subject?: string | null;
+  signature_authority_description?: string | null;
+}
+
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
   base_currency_type: CurrencyType;
@@ -2751,6 +2986,7 @@ export interface UpdatePlatformBankAccountConfigRestInputDTOV1 {
   card_number?: string | null;
   sheba_number: string;
   is_automated: boolean;
+  provider_type: FiatProviderType;
 }
 
 export interface UpdatePriceProviderRestInputDTOV1 {
@@ -2790,6 +3026,13 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+/**
+ * Response after uploading a legal document file (§A3 POST).
+ */
+export interface UploadLegalDocumentOutputDTOV1 {
+  file_uuid: string;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -4415,6 +4658,7 @@ bank_type?: BankType | null;
 status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 fiat_transfer_type?: FiatTransferType | null;
 transfer_method_type?: TransferMethodType | null;
+provider_type?: FiatProviderType | null;
 include_archived?: boolean;
 };
 
@@ -9950,6 +10194,27 @@ export type GetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet503 = {
 /**
  * Detailed error information
  */
+export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401Detail = {
   /** Error code identifier */
   code: string;
@@ -10747,6 +11012,1013 @@ export type SearchUserEventsApiV1AdminUsersUserUuidEventsGet503 = {
   error?: string;
   /** Detailed error information */
   detail?: SearchUserEventsApiV1AdminUsersUserUuidEventsGet503Detail;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams = {
+/**
+ * Filter by status type; omit for all.
+ */
+status_types?: LegalIdentityStatusType[] | null;
+/**
+ * Free-text search on company name, representative name, or phone number.
+ */
+search?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: SearchLegalIdentityRequestsSortColumnsType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401Detail;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401Detail;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404Detail;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404Detail;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404Detail;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409Detail;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404Detail;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404Detail;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404Detail;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409Detail;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503Detail;
 };
 
 export type SearchNotificationsApiV1AdminNotificationsGetParams = {
@@ -24363,6 +25635,21 @@ export type RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503
   detail?: RestoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost503Detail;
 };
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 /**
  * @summary Get Bank Accounts
  */
@@ -24373,7 +25660,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 
       return axiosInstance<GetBankAccountsConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
+      {url: `/api/v1/admin/configs/bank-accounts`, method: 'GET', signal
     },
       );
     }
@@ -24383,7 +25670,7 @@ export const getBankAccountsApiV1AdminConfigsBankAccountsGet = (
 
 export const getGetBankAccountsApiV1AdminConfigsBankAccountsGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/configs/bank-accounts`
+    `/api/v1/admin/configs/bank-accounts`
     ] as const;
     }
 
@@ -24447,7 +25734,7 @@ export function useGetBankAccountsApiV1AdminConfigsBankAccountsGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24466,7 +25753,7 @@ export const getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet = (
 
 
       return axiosInstance<GetKycRejectionTypesConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
+      {url: `/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
     },
       );
     }
@@ -24476,7 +25763,7 @@ export const getKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet = (
 
 export const getGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/configs/kyc-rejection-types`
+    `/api/v1/admin/configs/kyc-rejection-types`
     ] as const;
     }
 
@@ -24540,7 +25827,7 @@ export function useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24559,7 +25846,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 
       return axiosInstance<GetCurrenciesConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/configs/currencies`, method: 'GET', signal
+      {url: `/api/v1/admin/configs/currencies`, method: 'GET', signal
     },
       );
     }
@@ -24569,7 +25856,7 @@ export const getCurrenciesApiV1AdminConfigsCurrenciesGet = (
 
 export const getGetCurrenciesApiV1AdminConfigsCurrenciesGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/configs/currencies`
+    `/api/v1/admin/configs/currencies`
     ] as const;
     }
 
@@ -24633,7 +25920,7 @@ export function useGetCurrenciesApiV1AdminConfigsCurrenciesGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24652,7 +25939,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 
       return axiosInstance<SearchFiatDepositsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/deposits`, method: 'GET',
+      {url: `/api/v1/admin/fiat/deposits`, method: 'GET',
         params, signal
     },
       );
@@ -24663,7 +25950,7 @@ export const searchFiatDepositsApiV1AdminFiatDepositsGet = (
 
 export const getSearchFiatDepositsApiV1AdminFiatDepositsGetQueryKey = (params?: SearchFiatDepositsApiV1AdminFiatDepositsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/deposits`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -24727,7 +26014,7 @@ export function useSearchFiatDepositsApiV1AdminFiatDepositsGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24746,7 +26033,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/deposits/${fiatDepositUuid}`, method: 'GET', signal
     },
       );
     }
@@ -24756,7 +26043,7 @@ export const getFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet = (
 
 export const getGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGetQueryKey = (fiatDepositUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
+    `/api/v1/admin/fiat/deposits/${fiatDepositUuid}`
     ] as const;
     }
 
@@ -24820,7 +26107,7 @@ export function useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -24840,12 +26127,13 @@ export const approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/deposits/${fiatDepositUuid}/approve`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: approveFiatDepositRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -24905,12 +26193,13 @@ export const rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch =
 
 
       return axiosInstance<FiatDepositOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/deposits/${fiatDepositUuid}/reject`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: rejectFiatDepositRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -24969,7 +26258,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 
       return axiosInstance<SearchFiatWithdrawalsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/withdrawals`, method: 'GET',
+      {url: `/api/v1/admin/fiat/withdrawals`, method: 'GET',
         params, signal
     },
       );
@@ -24980,7 +26269,7 @@ export const searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet = (
 
 export const getSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetQueryKey = (params?: SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/withdrawals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25044,7 +26333,7 @@ export function useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25063,7 +26352,7 @@ export const getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet = (
 
 
       return axiosInstance<FiatWithdrawOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25073,7 +26362,7 @@ export const getFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet = (
 
 export const getGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGetQueryKey = (fiatWithdrawUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`
+    `/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}`
     ] as const;
     }
 
@@ -25137,7 +26426,7 @@ export function useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet<T
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25157,12 +26446,13 @@ export const approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprove
 
 
       return axiosInstance<FiatWithdrawOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/approve`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/approve`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: approveFiatWithdrawRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25222,12 +26512,13 @@ export const rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPa
 
 
       return axiosInstance<FiatWithdrawOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/reject`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/reject`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: rejectFiatWithdrawRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25286,7 +26577,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 
       return axiosInstance<SearchFiatConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/configs`, method: 'GET',
+      {url: `/api/v1/admin/fiat/configs`, method: 'GET',
         params, signal
     },
       );
@@ -25297,7 +26588,7 @@ export const searchFiatConfigsApiV1AdminFiatConfigsGet = (
 
 export const getSearchFiatConfigsApiV1AdminFiatConfigsGetQueryKey = (params?: SearchFiatConfigsApiV1AdminFiatConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25361,7 +26652,7 @@ export function useSearchFiatConfigsApiV1AdminFiatConfigsGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25380,12 +26671,13 @@ export const createFiatConfigApiV1AdminFiatConfigsPost = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/configs`, method: 'POST',
+      {url: `/api/v1/admin/fiat/configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFiatConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25444,7 +26736,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25454,7 +26746,7 @@ export const getFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet = (
 
 export const getGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGetQueryKey = (fiatConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/configs/${fiatConfigUuid}`
+    `/api/v1/admin/fiat/configs/${fiatConfigUuid}`
     ] as const;
     }
 
@@ -25518,7 +26810,7 @@ export function useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet<TData = A
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25538,12 +26830,13 @@ export const updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut = (
 
 
       return axiosInstance<FiatConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/fiat/configs/${fiatConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFiatConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25602,7 +26895,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 
       return axiosInstance<SearchPlatformBankAccountConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs`, method: 'GET',
         params, signal
     },
       );
@@ -25613,7 +26906,7 @@ export const searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountCo
 
 export const getSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetQueryKey = (params?: SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/platform-bank-account-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -25677,7 +26970,7 @@ export function useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAcc
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25696,12 +26989,13 @@ export const createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPlatformBankAccountConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25760,7 +27054,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -25770,7 +27064,7 @@ export const getPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfig
 
 export const getGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidGetQueryKey = (platformBankAccountConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
+    `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`
     ] as const;
     }
 
@@ -25834,7 +27128,7 @@ export function useGetPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccount
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -25854,12 +27148,13 @@ export const updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountCon
 
 
       return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePlatformBankAccountConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25919,12 +27214,13 @@ export const togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAcco
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/status`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: togglePlatformBankAccountConfigStatusRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -25983,7 +27279,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 
       return axiosInstance<SearchPaymentServiceConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
+      {url: `/api/v1/admin/fiat/payment-service-configs`, method: 'GET',
         params, signal
     },
       );
@@ -25994,7 +27290,7 @@ export const searchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGet =
 
 export const getSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetQueryKey = (params?: SearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/payment-service-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26058,7 +27354,7 @@ export function useSearchPaymentServiceConfigsApiV1AdminFiatPaymentServiceConfig
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26077,12 +27373,13 @@ export const createPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPost =
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
+      {url: `/api/v1/admin/fiat/payment-service-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPaymentServiceConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -26141,7 +27438,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -26151,7 +27448,7 @@ export const getPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentSe
 
 export const getGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymentServiceConfigUuidGetQueryKey = (paymentServiceConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
+    `/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`
     ] as const;
     }
 
@@ -26215,7 +27512,7 @@ export function useGetPaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPay
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26235,12 +27532,13 @@ export const updatePaymentServiceConfigApiV1AdminFiatPaymentServiceConfigsPaymen
 
 
       return axiosInstance<PaymentServiceConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/payment-service-configs/${paymentServiceConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePaymentServiceConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -26299,10 +27597,11 @@ export const verifyBankAccountApiV1AdminFiatBankAccountsBankAccountUuidVerifyPat
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
+      {url: `/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/verify`, method: 'PATCH', signal
     },
       );
     }
+
 
 
 
@@ -26361,10 +27660,11 @@ export const deactivateBankAccountApiV1AdminFiatBankAccountsBankAccountUuidDeact
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
+      {url: `/api/v1/admin/fiat/bank-accounts/${bankAccountUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
+
 
 
 
@@ -26423,7 +27723,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 
       return axiosInstance<SearchKYCLimitationConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
+      {url: `/api/v1/admin/fiat/kyc-limitation-configs`, method: 'GET',
         params, signal
     },
       );
@@ -26434,7 +27734,7 @@ export const searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet = (
 
 export const getSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetQueryKey = (params?: SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/kyc-limitation-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26498,7 +27798,7 @@ export function useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsG
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26518,12 +27818,13 @@ export const updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimit
 
 
       return axiosInstance<KYCLimitationConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/fiat/kyc-limitation-configs/${kycLimitationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateKYCLimitationConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -26582,7 +27883,7 @@ export const searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet = (
 
 
       return axiosInstance<SearchIdentifiedDepositsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits`, method: 'GET',
+      {url: `/api/v1/admin/fiat/identified-deposits`, method: 'GET',
         params, signal
     },
       );
@@ -26593,7 +27894,7 @@ export const searchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet = (
 
 export const getSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetQueryKey = (params?: SearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/identified-deposits`, ...(params ? [params] : [])
+    `/api/v1/admin/fiat/identified-deposits`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -26657,7 +27958,7 @@ export function useSearchIdentifiedDepositsApiV1AdminFiatIdentifiedDepositsGet<T
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26676,7 +27977,7 @@ export const getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepos
 
 
       return axiosInstance<IdentifiedDepositOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`, method: 'GET', signal
     },
       );
     }
@@ -26686,7 +27987,7 @@ export const getIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepos
 
 export const getGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDepositUuidGetQueryKey = (identifiedDepositUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`
+    `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}`
     ] as const;
     }
 
@@ -26750,7 +28051,7 @@ export function useGetIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifie
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -26769,10 +28070,11 @@ export const triggerIdentifiedDepositSyncApiV1AdminFiatIdentifiedDepositsSyncNow
 
 
       return axiosInstance<TriggerSyncOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
+      {url: `/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -26832,12 +28134,13 @@ export const assignIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/assign`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/assign`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assignIdentifiedDepositRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -26897,12 +28200,13 @@ export const ignoreIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/ignore`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/ignore`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: ignoreIdentifiedDepositRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -26962,12 +28266,13 @@ export const markIdentifiedDepositDuplicateApiV1AdminFiatIdentifiedDepositsIdent
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/mark-duplicate`, method: 'PATCH',
+      {url: `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/mark-duplicate`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: markDuplicateRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27027,12 +28332,13 @@ export const refundIdentifiedDepositApiV1AdminFiatIdentifiedDepositsIdentifiedDe
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/refund`, method: 'POST',
+      {url: `/api/v1/admin/fiat/identified-deposits/${identifiedDepositUuid}/refund`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: refundIdentifiedDepositRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27091,7 +28397,7 @@ export const searchAppConfigsApiV1AdminAppConfigsGet = (
 
 
       return axiosInstance<SearchAppConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/app-configs`, method: 'GET',
+      {url: `/api/v1/admin/app-configs`, method: 'GET',
         params, signal
     },
       );
@@ -27102,7 +28408,7 @@ export const searchAppConfigsApiV1AdminAppConfigsGet = (
 
 export const getSearchAppConfigsApiV1AdminAppConfigsGetQueryKey = (params?: SearchAppConfigsApiV1AdminAppConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/app-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/app-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27166,7 +28472,7 @@ export function useSearchAppConfigsApiV1AdminAppConfigsGet<TData = Awaited<Retur
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27185,12 +28491,13 @@ export const createAppConfigApiV1AdminAppConfigsPost = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/app-configs`, method: 'POST',
+      {url: `/api/v1/admin/app-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27249,7 +28556,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/app-configs/${appConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -27259,7 +28566,7 @@ export const getAppConfigApiV1AdminAppConfigsAppConfigUuidGet = (
 
 export const getGetAppConfigApiV1AdminAppConfigsAppConfigUuidGetQueryKey = (appConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/app-configs/${appConfigUuid}`
+    `/api/v1/admin/app-configs/${appConfigUuid}`
     ] as const;
     }
 
@@ -27323,7 +28630,7 @@ export function useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27343,12 +28650,13 @@ export const updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut = (
 
 
       return axiosInstance<AppConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27407,7 +28715,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 
       return axiosInstance<SearchUIComponentConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs`, method: 'GET',
+      {url: `/api/v1/admin/ui-component-configs`, method: 'GET',
         params, signal
     },
       );
@@ -27418,7 +28726,7 @@ export const searchUiComponentConfigsApiV1AdminUiComponentConfigsGet = (
 
 export const getSearchUiComponentConfigsApiV1AdminUiComponentConfigsGetQueryKey = (params?: SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/ui-component-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27482,7 +28790,7 @@ export function useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27501,12 +28809,13 @@ export const createUiComponentConfigApiV1AdminUiComponentConfigsPost = (
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs`, method: 'POST',
+      {url: `/api/v1/admin/ui-component-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createUIComponentConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27565,7 +28874,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -27575,7 +28884,7 @@ export const getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUu
 
 export const getGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGetQueryKey = (uiComponentConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
+    `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`
     ] as const;
     }
 
@@ -27639,7 +28948,7 @@ export function useGetUiComponentConfigApiV1AdminUiComponentConfigsUiComponentCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27659,12 +28968,13 @@ export const updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<UIComponentConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateUIComponentConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27724,12 +29034,13 @@ export const toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfi
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
+      {url: `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/toggle`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: toggleUIComponentConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -27789,7 +29100,7 @@ export const searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEl
 
 
       return axiosInstance<SearchUIElementsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
+      {url: `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'GET',
         params, signal
     },
       );
@@ -27801,7 +29112,7 @@ export const searchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidEl
 export const getSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetQueryKey = (uiComponentConfigUuid: string,
     params?: SearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
+    `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -27870,7 +29181,7 @@ export function useSearchUiElementsApiV1AdminUiComponentConfigsUiComponentConfig
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -27909,12 +29220,13 @@ if(bodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsP
  }
 
       return axiosInstance<UIElementOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
+      {url: `/api/v1/admin/ui-component-configs/${uiComponentConfigUuid}/elements`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -27999,12 +29311,13 @@ if(bodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut?.file !== undefined &
  }
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'PUT',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -28063,10 +29376,11 @@ export const deleteUiElementApiV1AdminUiElementsUiElementUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/ui-elements/${uiElementUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -28125,7 +29439,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 
       return axiosInstance<SearchUserOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users`, method: 'GET',
+      {url: `/api/v1/admin/users`, method: 'GET',
         params, signal
     },
       );
@@ -28136,7 +29450,7 @@ export const searchUsersApiV1AdminUsersGet = (
 
 export const getSearchUsersApiV1AdminUsersGetQueryKey = (params?: SearchUsersApiV1AdminUsersGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/users`, ...(params ? [params] : [])
+    `/api/v1/admin/users`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -28200,7 +29514,7 @@ export function useSearchUsersApiV1AdminUsersGet<TData = Awaited<ReturnType<type
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28219,7 +29533,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 
       return axiosInstance<GetUserOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/users/${userUuid}`, method: 'GET', signal
     },
       );
     }
@@ -28229,7 +29543,7 @@ export const getUserApiV1AdminUsersUserUuidGet = (
 
 export const getGetUserApiV1AdminUsersUserUuidGetQueryKey = (userUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}`
+    `/api/v1/admin/users/${userUuid}`
     ] as const;
     }
 
@@ -28293,7 +29607,7 @@ export function useGetUserApiV1AdminUsersUserUuidGet<TData = Awaited<ReturnType<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28319,12 +29633,13 @@ if(bodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch.file !== undefined && 
  }
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
+      {url: `/api/v1/admin/users/${userUuid}/status`, method: 'PATCH',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -28390,12 +29705,13 @@ if(bodyUpdateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch.file !== undefined
  }
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
+      {url: `/api/v1/admin/users/${userUuid}/kyc-level`, method: 'PATCH',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -28460,12 +29776,13 @@ if(bodyDisableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost.file !== unde
  }
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
+      {url: `/api/v1/admin/users/${userUuid}/two-factor/disable`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -28524,7 +29841,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 
       return axiosInstance<GetUserKYCOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
+      {url: `/api/v1/admin/users/${userUuid}/kyc`, method: 'GET', signal
     },
       );
     }
@@ -28534,7 +29851,7 @@ export const getUserKycApiV1AdminUsersUserUuidKycGet = (
 
 export const getGetUserKycApiV1AdminUsersUserUuidKycGetQueryKey = (userUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/kyc`
+    `/api/v1/admin/users/${userUuid}/kyc`
     ] as const;
     }
 
@@ -28598,7 +29915,7 @@ export function useGetUserKycApiV1AdminUsersUserUuidKycGet<TData = Awaited<Retur
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28617,7 +29934,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 
       return axiosInstance<KYCRequestsStatsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
+      {url: `/api/v1/admin/kyc/requests/stats`, method: 'GET', signal
     },
       );
     }
@@ -28627,7 +29944,7 @@ export const getKycRequestsStatsApiV1AdminKycRequestsStatsGet = (
 
 export const getGetKycRequestsStatsApiV1AdminKycRequestsStatsGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/kyc/requests/stats`
+    `/api/v1/admin/kyc/requests/stats`
     ] as const;
     }
 
@@ -28691,7 +30008,7 @@ export function useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28710,7 +30027,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 
       return axiosInstance<SearchKYCRequestsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/kyc/requests`, method: 'GET',
+      {url: `/api/v1/admin/kyc/requests`, method: 'GET',
         params, signal
     },
       );
@@ -28721,7 +30038,7 @@ export const searchKycRequestsApiV1AdminKycRequestsGet = (
 
 export const getSearchKycRequestsApiV1AdminKycRequestsGetQueryKey = (params?: SearchKycRequestsApiV1AdminKycRequestsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
+    `/api/v1/admin/kyc/requests`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -28785,7 +30102,7 @@ export function useSearchKycRequestsApiV1AdminKycRequestsGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -28805,12 +30122,13 @@ export const assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
+      {url: `/api/v1/admin/users/${userUuid}/kyc/national-card`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assessNationalCardRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -28870,12 +30188,13 @@ export const assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
+      {url: `/api/v1/admin/users/${userUuid}/kyc/consent-document`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: assessConsentDocumentRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -28934,7 +30253,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 
       return axiosInstance<RestrictionOutputDTOV1[]>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
+      {url: `/api/v1/admin/users/${userUuid}/restrictions`, method: 'GET', signal
     },
       );
     }
@@ -28944,7 +30263,7 @@ export const getUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet = (
 
 export const getGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGetQueryKey = (userUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/restrictions`
+    `/api/v1/admin/users/${userUuid}/restrictions`
     ] as const;
     }
 
@@ -29008,7 +30327,7 @@ export function useGetUserRestrictionsApiV1AdminUsersUserUuidRestrictionsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29027,10 +30346,11 @@ export const deactivateRestrictionApiV1AdminRestrictionsRestrictionUuidDeactivat
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
+      {url: `/api/v1/admin/restrictions/${restrictionUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
+
 
 
 
@@ -29089,7 +30409,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 
       return axiosInstance<SearchFeaturesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/features`, method: 'GET',
+      {url: `/api/v1/admin/features`, method: 'GET',
         params, signal
     },
       );
@@ -29100,7 +30420,7 @@ export const searchFeaturesApiV1AdminFeaturesGet = (
 
 export const getSearchFeaturesApiV1AdminFeaturesGetQueryKey = (params?: SearchFeaturesApiV1AdminFeaturesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/features`, ...(params ? [params] : [])
+    `/api/v1/admin/features`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29164,7 +30484,7 @@ export function useSearchFeaturesApiV1AdminFeaturesGet<TData = Awaited<ReturnTyp
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29183,12 +30503,13 @@ export const createFeatureApiV1AdminFeaturesPost = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/features`, method: 'POST',
+      {url: `/api/v1/admin/features`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createFeatureRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -29247,7 +30568,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 
       return axiosInstance<FeatureOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/features/${featureUuid}`, method: 'GET', signal
     },
       );
     }
@@ -29257,7 +30578,7 @@ export const getFeatureApiV1AdminFeaturesFeatureUuidGet = (
 
 export const getGetFeatureApiV1AdminFeaturesFeatureUuidGetQueryKey = (featureUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/features/${featureUuid}`
+    `/api/v1/admin/features/${featureUuid}`
     ] as const;
     }
 
@@ -29321,7 +30642,7 @@ export function useGetFeatureApiV1AdminFeaturesFeatureUuidGet<TData = Awaited<Re
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29341,12 +30662,13 @@ export const updateFeatureApiV1AdminFeaturesFeatureUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/features/${featureUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateFeatureRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -29405,10 +30727,11 @@ export const deleteFeatureApiV1AdminFeaturesFeatureUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/features/${featureUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -29467,7 +30790,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
+      {url: `/api/v1/admin/features/${featureUuid}/flags`, method: 'GET', signal
     },
       );
     }
@@ -29477,7 +30800,7 @@ export const getFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet = (
 
 export const getGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGetQueryKey = (featureUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/features/${featureUuid}/flags`
+    `/api/v1/admin/features/${featureUuid}/flags`
     ] as const;
     }
 
@@ -29541,7 +30864,7 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29555,24 +30878,36 @@ export function useGetFeatureFlagsByFeatureApiV1AdminFeaturesFeatureUuidFlagsGet
  */
 export const assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = (
     featureUuid: string,
-    assignFeatureFlagRestInputDTOV1: AssignFeatureFlagRestInputDTOV1,
+    bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type !== null) {
+ formData.append(`display_type`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.display_type);
+ }
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label !== null) {
+ formData.append(`badge_label`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_label);
+ }
+if(bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant !== undefined && bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant !== null) {
+ formData.append(`badge_variant`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.badge_variant);
+ }
+formData.append(`file`, bodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost.file);
 
-      return axiosInstance<UserFeatureFlagOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: assignFeatureFlagRestInputDTOV1, signal
+      return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
+      {url: `/api/v1/admin/features/${featureUuid}/flags`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
     },
       );
     }
 
 
 
-export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext> => {
+
+export const getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext> => {
 
 const mutationKey = ['assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost'];
 const {mutation: mutationOptions} = options ?
@@ -29584,7 +30919,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, {featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, {featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost(featureUuid,data,)
@@ -29598,18 +30933,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationResult = NonNullable<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>>
-    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationBody = AssignFeatureFlagRestInputDTOV1
-    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
+    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationBody = BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost
+    export type AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503
 
     /**
  * @summary Assign Feature Flag
  */
-export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: AssignFeatureFlagRestInputDTOV1}, TContext>, }
+export const useAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost = <TError = AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost400 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost401 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost404 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost422 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost500 | AssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>, TError,{featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost>>,
         TError,
-        {featureUuid: string;data: AssignFeatureFlagRestInputDTOV1},
+        {featureUuid: string;data: BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost},
         TContext
       > => {
       return useMutation(getAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPostMutationOptions(options), queryClient);
@@ -29625,10 +30960,11 @@ export const removeAllFeatureFlagsForFeatureApiV1AdminFeaturesFeatureUuidFlagsDe
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
+      {url: `/api/v1/admin/features/${featureUuid}/flags`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -29687,7 +31023,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 
       return axiosInstance<UserFeatureFlagOutputDTOV1[]>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
+      {url: `/api/v1/admin/users/${userUuid}/feature-flags`, method: 'GET', signal
     },
       );
     }
@@ -29697,7 +31033,7 @@ export const getUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet = (
 
 export const getGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGetQueryKey = (userUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/feature-flags`
+    `/api/v1/admin/users/${userUuid}/feature-flags`
     ] as const;
     }
 
@@ -29761,7 +31097,7 @@ export function useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29780,10 +31116,11 @@ export const removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete = 
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/feature-flags/${userFeatureFlagUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -29843,7 +31180,7 @@ export const searchUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 
 
       return axiosInstance<SearchUserReferralsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
+      {url: `/api/v1/admin/users/${userUuid}/referrals`, method: 'GET',
         params, signal
     },
       );
@@ -29855,7 +31192,7 @@ export const searchUserReferralsApiV1AdminUsersUserUuidReferralsGet = (
 export const getSearchUserReferralsApiV1AdminUsersUserUuidReferralsGetQueryKey = (userUuid: string,
     params?: SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
+    `/api/v1/admin/users/${userUuid}/referrals`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -29924,7 +31261,7 @@ export function useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -29944,7 +31281,7 @@ export const searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet 
 
 
       return axiosInstance<SearchUserReferralConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET',
+      {url: `/api/v1/admin/users/${userUuid}/referral-configs`, method: 'GET',
         params, signal
     },
       );
@@ -29956,7 +31293,7 @@ export const searchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGet 
 export const getSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetQueryKey = (userUuid: string,
     params?: SearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/referral-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/users/${userUuid}/referral-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30025,7 +31362,7 @@ export function useSearchUserReferralConfigsApiV1AdminUsersUserUuidReferralConfi
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30044,7 +31381,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 
       return axiosInstance<SearchBankAccountsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/bank-accounts`, method: 'GET',
+      {url: `/api/v1/admin/bank-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -30055,7 +31392,7 @@ export const searchBankAccountsApiV1AdminBankAccountsGet = (
 
 export const getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey = (params?: SearchBankAccountsApiV1AdminBankAccountsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
+    `/api/v1/admin/bank-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30119,7 +31456,7 @@ export function useSearchBankAccountsApiV1AdminBankAccountsGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30138,12 +31475,13 @@ export const createBankAccountApiV1AdminBankAccountsPost = (
 
 
       return axiosInstance<BankAccountOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/bank-accounts`, method: 'POST',
+      {url: `/api/v1/admin/bank-accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createBankAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30203,7 +31541,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 
 
       return axiosInstance<SearchUserEventsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/users/${userUuid}/events`, method: 'GET',
+      {url: `/api/v1/admin/users/${userUuid}/events`, method: 'GET',
         params, signal
     },
       );
@@ -30215,7 +31553,7 @@ export const searchUserEventsApiV1AdminUsersUserUuidEventsGet = (
 export const getSearchUserEventsApiV1AdminUsersUserUuidEventsGetQueryKey = (userUuid: string,
     params?: SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
+    `/api/v1/admin/users/${userUuid}/events`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30284,7 +31622,7 @@ export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30292,6 +31630,767 @@ export function useSearchUserEventsApiV1AdminUsersUserUuidEventsGet<TData = Awai
 
 
 
+
+/**
+ * @summary Search Legal Identity Requests
+ */
+export const searchLegalIdentityRequestsApiV1AdminKybRequestsGet = (
+    params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchLegalIdentityRequestsOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryKey = (params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams,) => {
+    return [
+    `/api/v1/admin/kyb/requests`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryOptions = <TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>> = ({ signal }) => searchLegalIdentityRequestsApiV1AdminKybRequestsGet(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryResult = NonNullable<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>>
+export type SearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503
+
+
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params: undefined |  SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>,
+          TError,
+          Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Legal Identity Requests
+ */
+
+export function useSearchLegalIdentityRequestsApiV1AdminKybRequestsGet<TData = Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError = SearchLegalIdentityRequestsApiV1AdminKybRequestsGet401 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet422 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet500 | SearchLegalIdentityRequestsApiV1AdminKybRequestsGet503>(
+ params?: SearchLegalIdentityRequestsApiV1AdminKybRequestsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchLegalIdentityRequestsApiV1AdminKybRequestsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchLegalIdentityRequestsApiV1AdminKybRequestsGetQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Legal Identity Detail
+ */
+export const getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetLegalIdentityDetailOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryKey = (legalIdentityUuid: string,) => {
+    return [
+    `/api/v1/admin/kyb/requests/${legalIdentityUuid}`
+    ] as const;
+    }
+
+
+export const getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryOptions = <TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryKey(legalIdentityUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>> = ({ signal }) => getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet(legalIdentityUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: legalIdentityUuid !== null && legalIdentityUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>>
+export type GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503
+
+
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Legal Identity Detail
+ */
+
+export function useGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet<TData = Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError = GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet401 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet422 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet500 | GetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLegalIdentityDetailApiV1AdminKybRequestsLegalIdentityUuidGetQueryOptions(legalIdentityUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Persist admin-confirmed registry fields onto LegalIdentityEntity (§A2 PATCH).
+ *
+ * Only fields explicitly sent in the request body are updated; omitted fields
+ * are left unchanged.  This is the only write path — Jibit data never auto-persists.
+ * @summary Update Legal Identity Registry
+ */
+export const updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch = (
+    legalIdentityUuid: string,
+    updateLegalIdentityRegistryRestInputDTOV1: UpdateLegalIdentityRegistryRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateLegalIdentityRegistryRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationOptions = <TError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>>
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationBody = UpdateLegalIdentityRegistryRestInputDTOV1
+    export type UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503
+
+    /**
+ * @summary Update Legal Identity Registry
+ */
+export const useUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch = <TError = UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch401 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch404 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch422 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch500 | UpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatch>>,
+        TError,
+        {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getUpdateLegalIdentityRegistryApiV1AdminKybRequestsLegalIdentityUuidPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Get all legal documents for a legal identity (§A3).
+ * @summary Get Legal Documents
+ */
+export const getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetLegalDocumentsOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryKey = (legalIdentityUuid: string,) => {
+    return [
+    `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents`
+    ] as const;
+    }
+
+
+export const getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryOptions = <TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryKey(legalIdentityUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>> = ({ signal }) => getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet(legalIdentityUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: legalIdentityUuid !== null && legalIdentityUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>>
+export type GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503
+
+
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>,
+          TError,
+          Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Legal Documents
+ */
+
+export function useGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet<TData = Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError = GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet401 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet404 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet422 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet500 | GetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet503>(
+ legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLegalDocumentsApiV1AdminKybRequestsLegalIdentityUuidDocumentsGetQueryOptions(legalIdentityUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Upload a legal document file (§A3 POST).
+ *
+ * If a document row exists for the given identity + type, updates its file_uuid.
+ * Otherwise creates a new row. Admin uploads approved documents directly.
+ * @summary Upload Legal Document
+ */
+export const uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost = (
+    legalIdentityUuid: string,
+    documentType: LegalDocumentType,
+    bodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`file`, bodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost.file);
+
+      return axiosInstance<UploadLegalDocumentOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/documents/${documentType}/file`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationOptions = <TError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext> => {
+
+const mutationKey = ['uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}> = (props) => {
+          const {legalIdentityUuid,documentType,data} = props ?? {};
+
+          return  uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost(legalIdentityUuid,documentType,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationResult = NonNullable<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>>
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationBody = BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost
+    export type UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503
+
+    /**
+ * @summary Upload Legal Document
+ */
+export const useUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost = <TError = UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost401 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost404 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost422 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost500 | UploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost>>,
+        TError,
+        {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePost},
+        TContext
+      > => {
+      return useMutation(getUploadLegalDocumentApiV1AdminKybRequestsLegalIdentityUuidDocumentsDocumentTypeFilePostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Check Legal Identity Phone
+ */
+export const checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost = (
+    legalIdentityUuid: string,
+    checkPhoneRestInputDTOV1: CheckPhoneRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/check-phone`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: checkPhoneRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationOptions = <TError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationResult = NonNullable<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>>
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationBody = CheckPhoneRestInputDTOV1
+    export type CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503
+
+    /**
+ * @summary Check Legal Identity Phone
+ */
+export const useCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost = <TError = CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost401 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost409 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost422 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost500 | CheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePost>>,
+        TError,
+        {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCheckLegalIdentityPhoneApiV1AdminKybRequestsLegalIdentityUuidCheckPhonePostMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary National Id Lookup
+ */
+export const nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost = (
+    legalIdentityUuid: string,
+    nationalIdLookupRestInputDTOV1: NationalIdLookupRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<NationalIdLookupOutputDTOV1>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/national-id-lookup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: nationalIdLookupRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationOptions = <TError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationResult = NonNullable<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>>
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationBody = NationalIdLookupRestInputDTOV1
+    export type NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503
+
+    /**
+ * @summary National Id Lookup
+ */
+export const useNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost = <TError = NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost401 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost404 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost422 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost500 | NationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof nationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPost>>,
+        TError,
+        {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getNationalIdLookupApiV1AdminKybRequestsLegalIdentityUuidNationalIdLookupPostMutationOptions(options), queryClient);
+    }
+
+/**
+ * Transition legal identity status to PROOF_UPLOAD_REQUIRED (§A2 PATCH /call).
+ *
+ * Called after admin has reviewed the request and confirmed phone check.
+ * @summary Update Legal Identity Status To Proof Upload Required
+ */
+export const updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/call`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationOptions = <TError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext> => {
+
+const mutationKey = ['updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, {legalIdentityUuid: string}> = (props) => {
+          const {legalIdentityUuid} = props ?? {};
+
+          return  updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch(legalIdentityUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationResult = NonNullable<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>>
+
+    export type UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503
+
+    /**
+ * @summary Update Legal Identity Status To Proof Upload Required
+ */
+export const useUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch = <TError = UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch401 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch404 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch422 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch500 | UpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>, TError,{legalIdentityUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatch>>,
+        TError,
+        {legalIdentityUuid: string},
+        TContext
+      > => {
+      return useMutation(getUpdateLegalIdentityStatusToProofUploadRequiredApiV1AdminKybRequestsLegalIdentityUuidCallPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Reject legal identity by setting status to REJECTED (§A2 POST /reject).
+ *
+ * Allowed from any pre-ACTIVE state. Stores the rejection reason.
+ * @summary Reject Legal Identity
+ */
+export const rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch = (
+    legalIdentityUuid: string,
+    rejectLegalIdentityRestInputDTOV1: RejectLegalIdentityRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectLegalIdentityRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationOptions = <TError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationResult = NonNullable<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>>
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationBody = RejectLegalIdentityRestInputDTOV1
+    export type RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503
+
+    /**
+ * @summary Reject Legal Identity
+ */
+export const useRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch = <TError = RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch401 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch404 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch422 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch500 | RejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatch>>,
+        TError,
+        {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getRejectLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidRejectPatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * Activate a legal identity (§A3 POST /activate).
+ *
+ * Guard: all document types must have a corresponding uploaded document.
+ * On success: assigns legal identity to user, sets status ACTIVE, sets KYC level LEGAL.
+ * @summary Activate Legal Identity
+ */
+export const activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost = (
+    legalIdentityUuid: string,
+    activateLegalIdentityRestInputDTOV1: ActivateLegalIdentityRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/activate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: activateLegalIdentityRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationOptions = <TError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}> = (props) => {
+          const {legalIdentityUuid,data} = props ?? {};
+
+          return  activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost(legalIdentityUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationResult = NonNullable<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>>
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationBody = ActivateLegalIdentityRestInputDTOV1
+    export type ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503
+
+    /**
+ * @summary Activate Legal Identity
+ */
+export const useActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost = <TError = ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost401 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost404 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost409 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost422 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost500 | ActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof activateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePost>>,
+        TError,
+        {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getActivateLegalIdentityApiV1AdminKybRequestsLegalIdentityUuidActivatePostMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Search Notifications
@@ -30303,7 +32402,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 
       return axiosInstance<SearchNotificationsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notifications`, method: 'GET',
+      {url: `/api/v1/admin/notifications`, method: 'GET',
         params, signal
     },
       );
@@ -30314,7 +32413,7 @@ export const searchNotificationsApiV1AdminNotificationsGet = (
 
 export const getSearchNotificationsApiV1AdminNotificationsGetQueryKey = (params?: SearchNotificationsApiV1AdminNotificationsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/notifications`, ...(params ? [params] : [])
+    `/api/v1/admin/notifications`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30378,7 +32477,7 @@ export function useSearchNotificationsApiV1AdminNotificationsGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30397,7 +32496,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 
       return axiosInstance<SearchNotificationConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs`, method: 'GET',
+      {url: `/api/v1/admin/notification-configs`, method: 'GET',
         params, signal
     },
       );
@@ -30408,7 +32507,7 @@ export const searchNotificationConfigsApiV1AdminNotificationConfigsGet = (
 
 export const getSearchNotificationConfigsApiV1AdminNotificationConfigsGetQueryKey = (params?: SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/notification-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -30472,7 +32571,7 @@ export function useSearchNotificationConfigsApiV1AdminNotificationConfigsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30491,12 +32590,13 @@ export const createNotificationConfigApiV1AdminNotificationConfigsPost = (
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs`, method: 'POST',
+      {url: `/api/v1/admin/notification-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createNotificationConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30555,7 +32655,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30565,7 +32665,7 @@ export const getSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet = (
 
 export const getGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGetQueryKey = (smsConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
+    `/api/v1/admin/notification-configs/sms/${smsConfigUuid}`
     ] as const;
     }
 
@@ -30629,7 +32729,7 @@ export function useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30649,12 +32749,13 @@ export const updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/notification-configs/sms/${smsConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateSMSConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30713,12 +32814,13 @@ export const createSmsConfigApiV1AdminNotificationConfigsSmsPost = (
 
 
       return axiosInstance<SMSConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/sms`, method: 'POST',
+      {url: `/api/v1/admin/notification-configs/sms`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSMSConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30777,7 +32879,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -30787,7 +32889,7 @@ export const getEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet 
 
 export const getGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGetQueryKey = (emailConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs/email/${emailConfigUuid}`
+    `/api/v1/admin/notification-configs/email/${emailConfigUuid}`
     ] as const;
     }
 
@@ -30851,7 +32953,7 @@ export function useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUu
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -30871,12 +32973,13 @@ export const updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidP
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/notification-configs/email/${emailConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateEmailConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30935,12 +33038,13 @@ export const createEmailConfigApiV1AdminNotificationConfigsEmailPost = (
 
 
       return axiosInstance<EmailConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/email`, method: 'POST',
+      {url: `/api/v1/admin/notification-configs/email`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createEmailConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -30999,7 +33103,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31009,7 +33113,7 @@ export const getWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUu
 
 export const getGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfigUuidGetQueryKey = (webPushConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
+    `/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`
     ] as const;
     }
 
@@ -31073,7 +33177,7 @@ export function useGetWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31093,12 +33197,13 @@ export const updateWebPushConfigApiV1AdminNotificationConfigsWebPushWebPushConfi
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/notification-configs/web-push/${webPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateWebPushConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31157,12 +33262,13 @@ export const createWebPushConfigApiV1AdminNotificationConfigsWebPushPost = (
 
 
       return axiosInstance<WebPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/web-push`, method: 'POST',
+      {url: `/api/v1/admin/notification-configs/web-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createWebPushConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31221,7 +33327,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31231,7 +33337,7 @@ export const getAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUu
 
 export const getGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGetQueryKey = (appPushConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
+    `/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`
     ] as const;
     }
 
@@ -31295,7 +33401,7 @@ export function useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushCo
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31315,12 +33421,13 @@ export const updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfi
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/notification-configs/app-push/${appPushConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateAppPushConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31379,12 +33486,13 @@ export const createAppPushConfigApiV1AdminNotificationConfigsAppPushPost = (
 
 
       return axiosInstance<AppPushConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/app-push`, method: 'POST',
+      {url: `/api/v1/admin/notification-configs/app-push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAppPushConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31443,7 +33551,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31453,7 +33561,7 @@ export const getNotificationConfigApiV1AdminNotificationConfigsNotificationConfi
 
 export const getGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGetQueryKey = (notificationConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/notification-configs/${notificationConfigUuid}`
+    `/api/v1/admin/notification-configs/${notificationConfigUuid}`
     ] as const;
     }
 
@@ -31517,7 +33625,7 @@ export function useGetNotificationConfigApiV1AdminNotificationConfigsNotificatio
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31537,12 +33645,13 @@ export const updateNotificationConfigApiV1AdminNotificationConfigsNotificationCo
 
 
       return axiosInstance<NotificationConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/notification-configs/${notificationConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateNotificationConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31601,10 +33710,11 @@ export const activateNotificationConfigApiV1AdminNotificationConfigsNotification
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
+      {url: `/api/v1/admin/notification-configs/${notificationConfigUuid}/activate`, method: 'PATCH', signal
     },
       );
     }
+
 
 
 
@@ -31663,10 +33773,11 @@ export const deactivateNotificationConfigApiV1AdminNotificationConfigsNotificati
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
+      {url: `/api/v1/admin/notification-configs/${notificationConfigUuid}/deactivate`, method: 'PATCH', signal
     },
       );
     }
+
 
 
 
@@ -31725,7 +33836,7 @@ export const searchPriceProvidersApiV1AdminPriceProvidersGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1[]>(
-      {url: `https://example.com/api/v1/admin/price/providers`, method: 'GET', signal
+      {url: `/api/v1/admin/price/providers`, method: 'GET', signal
     },
       );
     }
@@ -31735,7 +33846,7 @@ export const searchPriceProvidersApiV1AdminPriceProvidersGet = (
 
 export const getSearchPriceProvidersApiV1AdminPriceProvidersGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/price/providers`
+    `/api/v1/admin/price/providers`
     ] as const;
     }
 
@@ -31799,7 +33910,7 @@ export function useSearchPriceProvidersApiV1AdminPriceProvidersGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31818,12 +33929,13 @@ export const createPriceProviderApiV1AdminPriceProvidersPost = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/providers`, method: 'POST',
+      {url: `/api/v1/admin/price/providers`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPriceProviderRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -31882,7 +33994,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 
       return axiosInstance<PriceProviderOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'GET', signal
     },
       );
     }
@@ -31892,7 +34004,7 @@ export const getPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet = (
 
 export const getGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGetQueryKey = (priceProviderUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/price/providers/${priceProviderUuid}`
+    `/api/v1/admin/price/providers/${priceProviderUuid}`
     ] as const;
     }
 
@@ -31956,7 +34068,7 @@ export function useGetPriceProviderApiV1AdminPriceProvidersPriceProviderUuidGet<
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -31976,12 +34088,13 @@ export const updatePriceProviderApiV1AdminPriceProvidersPriceProviderUuidPut = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updatePriceProviderRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32040,10 +34153,11 @@ export const deletePriceProviderApiV1AdminPriceProvidersPriceProviderUuidDelete 
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/price/providers/${priceProviderUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -32102,7 +34216,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 
       return axiosInstance<SearchMarketProvisionsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/provisions`, method: 'GET',
+      {url: `/api/v1/admin/price/provisions`, method: 'GET',
         params, signal
     },
       );
@@ -32113,7 +34227,7 @@ export const searchMarketProvisionsApiV1AdminPriceProvisionsGet = (
 
 export const getSearchMarketProvisionsApiV1AdminPriceProvisionsGetQueryKey = (params?: SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/price/provisions`, ...(params ? [params] : [])
+    `/api/v1/admin/price/provisions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32177,7 +34291,7 @@ export function useSearchMarketProvisionsApiV1AdminPriceProvisionsGet<TData = Aw
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32196,12 +34310,13 @@ export const createMarketProvisionApiV1AdminPriceProvisionsPost = (
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/provisions`, method: 'POST',
+      {url: `/api/v1/admin/price/provisions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createMarketProvisionRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32260,7 +34375,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32270,7 +34385,7 @@ export const getMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGet =
 
 export const getGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidGetQueryKey = (marketProvisionUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/price/provisions/${marketProvisionUuid}`
+    `/api/v1/admin/price/provisions/${marketProvisionUuid}`
     ] as const;
     }
 
@@ -32334,7 +34449,7 @@ export function useGetMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUui
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32354,12 +34469,13 @@ export const updateMarketProvisionApiV1AdminPriceProvisionsMarketProvisionUuidPu
 
 
       return axiosInstance<MarketProvisionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/price/provisions/${marketProvisionUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateMarketProvisionRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32418,7 +34534,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 
       return axiosInstance<SearchOTCMarketConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/market-configs`, method: 'GET',
+      {url: `/api/v1/admin/otc/market-configs`, method: 'GET',
         params, signal
     },
       );
@@ -32429,7 +34545,7 @@ export const searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet = (
 
 export const getSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetQueryKey = (params?: SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/market-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32493,7 +34609,7 @@ export function useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet<TData = A
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32512,12 +34628,13 @@ export const createOtcMarketConfigApiV1AdminOtcMarketConfigsPost = (
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/market-configs`, method: 'POST',
+      {url: `/api/v1/admin/otc/market-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCMarketConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32576,7 +34693,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32586,7 +34703,7 @@ export const getOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet 
 
 export const getGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGetQueryKey = (otcMarketConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
+    `/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`
     ] as const;
     }
 
@@ -32650,7 +34767,7 @@ export function useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUu
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32670,12 +34787,13 @@ export const updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidP
 
 
       return axiosInstance<OTCMarketConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/otc/market-configs/${otcMarketConfigUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCMarketConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32734,7 +34852,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 
       return axiosInstance<SearchOTCFeeConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/fee-configs`, method: 'GET',
+      {url: `/api/v1/admin/otc/fee-configs`, method: 'GET',
         params, signal
     },
       );
@@ -32745,7 +34863,7 @@ export const searchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet = (
 
 export const getSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetQueryKey = (params?: SearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/fee-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -32809,7 +34927,7 @@ export function useSearchOtcFeeConfigsApiV1AdminOtcFeeConfigsGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32828,12 +34946,13 @@ export const createOtcFeeConfigApiV1AdminOtcFeeConfigsPost = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/fee-configs`, method: 'POST',
+      {url: `/api/v1/admin/otc/fee-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCFeeConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -32892,7 +35011,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'GET', signal
     },
       );
     }
@@ -32902,7 +35021,7 @@ export const getOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet = (
 
 export const getGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGetQueryKey = (otcFeeConfigUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
+    `/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`
     ] as const;
     }
 
@@ -32966,7 +35085,7 @@ export function useGetOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -32986,12 +35105,13 @@ export const updateOtcFeeConfigApiV1AdminOtcFeeConfigsOtcFeeConfigUuidPut = (
 
 
       return axiosInstance<OTCFeeConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/otc/fee-configs/${otcFeeConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCFeeConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33050,7 +35170,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 
       return axiosInstance<SearchOTCTradesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/trades`, method: 'GET',
+      {url: `/api/v1/admin/otc/trades`, method: 'GET',
         params, signal
     },
       );
@@ -33061,7 +35181,7 @@ export const searchOtcTradesApiV1AdminOtcTradesGet = (
 
 export const getSearchOtcTradesApiV1AdminOtcTradesGetQueryKey = (params?: SearchOtcTradesApiV1AdminOtcTradesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/trades`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/trades`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33125,7 +35245,7 @@ export function useSearchOtcTradesApiV1AdminOtcTradesGet<TData = Awaited<ReturnT
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33144,7 +35264,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/otc/trades/${otcTradeUuid}`, method: 'GET', signal
     },
       );
     }
@@ -33154,7 +35274,7 @@ export const getOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet = (
 
 export const getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryKey = (otcTradeUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/otc/trades/${otcTradeUuid}`
+    `/api/v1/admin/otc/trades/${otcTradeUuid}`
     ] as const;
     }
 
@@ -33218,7 +35338,7 @@ export function useGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGet<TData = Awaited
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33238,12 +35358,13 @@ export const completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
+      {url: `/api/v1/admin/otc/trades/${otcTradeUuid}/complete`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: manualCompleteTradeRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33302,10 +35423,11 @@ export const incompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidIncompletePost = (
 
 
       return axiosInstance<OTCTradeOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
+      {url: `/api/v1/admin/otc/trades/${otcTradeUuid}/incomplete`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -33364,7 +35486,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 
       return axiosInstance<SearchOTCProviderInventoryConfigsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
+      {url: `/api/v1/admin/otc/provider-inventory-configs`, method: 'GET',
         params, signal
     },
       );
@@ -33375,7 +35497,7 @@ export const searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConf
 
 export const getSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetQueryKey = (params?: SearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/provider-inventory-configs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33439,7 +35561,7 @@ export function useSearchOtcProviderInventoryConfigsApiV1AdminOtcProviderInvento
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33458,12 +35580,13 @@ export const createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
+      {url: `/api/v1/admin/otc/provider-inventory-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createOTCProviderInventoryConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33523,12 +35646,13 @@ export const updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfi
 
 
       return axiosInstance<OTCProviderInventoryConfigOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
+      {url: `/api/v1/admin/otc/provider-inventory-configs/${otcProviderInventoryConfigUuid}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: updateOTCProviderInventoryConfigRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33587,7 +35711,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 
       return axiosInstance<SearchOTCProviderInventoryMovementsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
+      {url: `/api/v1/admin/otc/provider-inventory-movements`, method: 'GET',
         params, signal
     },
       );
@@ -33598,7 +35722,7 @@ export const searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMo
 
 export const getSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetQueryKey = (params?: SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/provider-inventory-movements`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33662,7 +35786,7 @@ export function useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInven
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33681,7 +35805,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 
       return axiosInstance<unknown>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
+      {url: `/api/v1/admin/otc/provider-inventory-balance`, method: 'GET',
         params, signal
     },
       );
@@ -33692,7 +35816,7 @@ export const getOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalance
 
 export const getGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetQueryKey = (params?: GetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/provider-inventory-balance`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -33756,7 +35880,7 @@ export function useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryB
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -33775,12 +35899,13 @@ export const recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost = (
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
+      {url: `/api/v1/admin/otc/provider-inventory-movements/topup`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33839,12 +35964,13 @@ export const recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
+      {url: `/api/v1/admin/otc/provider-inventory-movements/withdrawal`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33903,12 +36029,13 @@ export const recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPo
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
+      {url: `/api/v1/admin/otc/provider-inventory-movements/correction`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -33967,12 +36094,13 @@ export const recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeed
 
 
       return axiosInstance<OTCProviderInventoryMovementOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
+      {url: `/api/v1/admin/otc/provider-inventory-movements/initial-seed`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: recordInventoryMovementRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -34031,7 +36159,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 
       return axiosInstance<InventoryDashboardOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
+      {url: `/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
     },
       );
     }
@@ -34041,7 +36169,7 @@ export const getInventoryDashboardApiV1AdminOtcInventoryDashboardGet = (
 
 export const getGetInventoryDashboardApiV1AdminOtcInventoryDashboardGetQueryKey = () => {
     return [
-    `https://example.com/api/v1/admin/otc/inventory-dashboard`
+    `/api/v1/admin/otc/inventory-dashboard`
     ] as const;
     }
 
@@ -34105,7 +36233,7 @@ export function useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34124,7 +36252,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 
       return axiosInstance<unknown>(
-      {url: `https://example.com/api/v1/admin/otc/inventory-alerts`, method: 'GET',
+      {url: `/api/v1/admin/otc/inventory-alerts`, method: 'GET',
         params, signal
     },
       );
@@ -34135,7 +36263,7 @@ export const getInventoryAlertsApiV1AdminOtcInventoryAlertsGet = (
 
 export const getGetInventoryAlertsApiV1AdminOtcInventoryAlertsGetQueryKey = (params?: GetInventoryAlertsApiV1AdminOtcInventoryAlertsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/inventory-alerts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34199,7 +36327,7 @@ export function useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34218,7 +36346,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 
       return axiosInstance<InventoryDigestOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/inventory-digest`, method: 'GET',
+      {url: `/api/v1/admin/otc/inventory-digest`, method: 'GET',
         params, signal
     },
       );
@@ -34229,7 +36357,7 @@ export const getInventoryDigestApiV1AdminOtcInventoryDigestGet = (
 
 export const getGetInventoryDigestApiV1AdminOtcInventoryDigestGetQueryKey = (params?: GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/inventory-digest`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34293,7 +36421,7 @@ export function useGetInventoryDigestApiV1AdminOtcInventoryDigestGet<TData = Awa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34312,7 +36440,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 
       return axiosInstance<InventoryPnlReportOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
+      {url: `/api/v1/admin/otc/inventory-pnl-report`, method: 'GET',
         params, signal
     },
       );
@@ -34323,7 +36451,7 @@ export const getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet = (
 
 export const getGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetQueryKey = (params?: GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/inventory-pnl-report`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34387,7 +36515,7 @@ export function useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet<TData
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34407,7 +36535,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 
       return axiosInstance<unknown>(
-      {url: `https://example.com/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
+      {url: `/api/v1/admin/otc/provider-inventory-movements.csv`, method: 'GET',
         params, signal
     },
       );
@@ -34418,7 +36546,7 @@ export const exportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsC
 
 export const getExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetQueryKey = (params?: ExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMovementsCsvGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
+    `/api/v1/admin/otc/provider-inventory-movements.csv`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34482,7 +36610,7 @@ export function useExportInventoryMovementsCsvApiV1AdminOtcProviderInventoryMove
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34501,7 +36629,7 @@ export const searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 
       return axiosInstance<SearchPlatformAccountsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/platform-accounts`, method: 'GET',
+      {url: `/api/v1/admin/ledger/platform-accounts`, method: 'GET',
         params, signal
     },
       );
@@ -34512,7 +36640,7 @@ export const searchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet = (
 
 export const getSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetQueryKey = (params?: SearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
+    `/api/v1/admin/ledger/platform-accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34576,7 +36704,7 @@ export function useSearchPlatformAccountsApiV1AdminLedgerPlatformAccountsGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34595,7 +36723,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/ledger/accounts/${accountUuid}`, method: 'GET', signal
     },
       );
     }
@@ -34605,7 +36733,7 @@ export const getAccountApiV1AdminLedgerAccountsAccountUuidGet = (
 
 export const getGetAccountApiV1AdminLedgerAccountsAccountUuidGetQueryKey = (accountUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/accounts/${accountUuid}`
+    `/api/v1/admin/ledger/accounts/${accountUuid}`
     ] as const;
     }
 
@@ -34669,7 +36797,7 @@ export function useGetAccountApiV1AdminLedgerAccountsAccountUuidGet<TData = Awai
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34689,12 +36817,13 @@ export const creditPlatformAccountApiV1AdminLedgerAccountsAccountUuidCreditPost 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `/api/v1/admin/ledger/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -34754,12 +36883,13 @@ export const debitPlatformAccountApiV1AdminLedgerAccountsAccountUuidDebitPost = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `/api/v1/admin/ledger/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -34819,7 +36949,7 @@ export const searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 
 
       return axiosInstance<SearchUserAccountsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
+      {url: `/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'GET',
         params, signal
     },
       );
@@ -34831,7 +36961,7 @@ export const searchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet = (
 export const getSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetQueryKey = (userUuid: string,
     params?: SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
+    `/api/v1/admin/ledger/users/${userUuid}/accounts`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -34900,7 +37030,7 @@ export function useSearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGet<TD
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -34920,12 +37050,13 @@ export const createUserAccountApiV1AdminLedgerUsersUserUuidAccountsPost = (
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
+      {url: `/api/v1/admin/ledger/users/${userUuid}/accounts`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -34985,7 +37116,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 
 
       return axiosInstance<AccountOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
+      {url: `/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, method: 'GET',
         params, signal
     },
       );
@@ -34997,7 +37128,7 @@ export const getOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurren
 export const getGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetQueryKey = (userUuid: string,
     params?: GetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsByCurrencyAndTypeGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
+    `/api/v1/admin/ledger/users/${userUuid}/accounts/by-currency-and-type`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35066,7 +37197,7 @@ export function useGetOrCreateUserAccountApiV1AdminLedgerUsersUserUuidAccountsBy
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35087,12 +37218,13 @@ export const creditUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidCr
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
+      {url: `/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/credit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: creditAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -35153,12 +37285,13 @@ export const debitUserAccountApiV1AdminLedgerUsersUserUuidAccountsAccountUuidDeb
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
+      {url: `/api/v1/admin/ledger/users/${userUuid}/accounts/${accountUuid}/debit`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: debitAccountRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -35217,7 +37350,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 
       return axiosInstance<SearchJournalEntriesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/journal-entries`, method: 'GET',
+      {url: `/api/v1/admin/ledger/journal-entries`, method: 'GET',
         params, signal
     },
       );
@@ -35228,7 +37361,7 @@ export const searchJournalEntriesApiV1AdminLedgerJournalEntriesGet = (
 
 export const getSearchJournalEntriesApiV1AdminLedgerJournalEntriesGetQueryKey = (params?: SearchJournalEntriesApiV1AdminLedgerJournalEntriesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
+    `/api/v1/admin/ledger/journal-entries`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35292,7 +37425,7 @@ export function useSearchJournalEntriesApiV1AdminLedgerJournalEntriesGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35311,7 +37444,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 
       return axiosInstance<JournalEntryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35321,7 +37454,7 @@ export const getJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGet = 
 
 export const getGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuidGetQueryKey = (journalEntryUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
+    `/api/v1/admin/ledger/journal-entries/${journalEntryUuid}`
     ] as const;
     }
 
@@ -35385,7 +37518,7 @@ export function useGetJournalEntryApiV1AdminLedgerJournalEntriesJournalEntryUuid
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35404,7 +37537,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 
       return axiosInstance<AdminSearchFilesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/files`, method: 'GET',
+      {url: `/api/v1/admin/files`, method: 'GET',
         params, signal
     },
       );
@@ -35415,7 +37548,7 @@ export const adminSearchFilesApiV1AdminFilesGet = (
 
 export const getAdminSearchFilesApiV1AdminFilesGetQueryKey = (params?: AdminSearchFilesApiV1AdminFilesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/files`, ...(params ? [params] : [])
+    `/api/v1/admin/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35479,7 +37612,7 @@ export function useAdminSearchFilesApiV1AdminFilesGet<TData = Awaited<ReturnType
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35498,7 +37631,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 
       return axiosInstance<AdminFileViewOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35508,7 +37641,7 @@ export const adminGetFileApiV1AdminFilesFileUuidGet = (
 
 export const getAdminGetFileApiV1AdminFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/files/${fileUuid}`
+    `/api/v1/admin/files/${fileUuid}`
     ] as const;
     }
 
@@ -35572,7 +37705,7 @@ export function useAdminGetFileApiV1AdminFilesFileUuidGet<TData = Awaited<Return
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35609,12 +37742,13 @@ if(bodyAdminUploadStorageOnlyApiV1AdminStorageUploadsPost.purpose_type !== undef
  }
 
       return axiosInstance<CreateFileOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/storage/uploads`, method: 'POST',
+      {url: `/api/v1/admin/storage/uploads`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -35678,12 +37812,13 @@ if(bodyUploadContentFileApiV1AdminContentFilesPost.alt_text !== undefined && bod
  }
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/files`, method: 'POST',
+      {url: `/api/v1/admin/content/files`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
     },
       );
     }
+
 
 
 
@@ -35742,7 +37877,7 @@ export const searchContentFilesApiV1AdminContentFilesGet = (
 
 
       return axiosInstance<SearchContentFilesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/files`, method: 'GET',
+      {url: `/api/v1/admin/content/files`, method: 'GET',
         params, signal
     },
       );
@@ -35753,7 +37888,7 @@ export const searchContentFilesApiV1AdminContentFilesGet = (
 
 export const getSearchContentFilesApiV1AdminContentFilesGetQueryKey = (params?: SearchContentFilesApiV1AdminContentFilesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/files`, ...(params ? [params] : [])
+    `/api/v1/admin/content/files`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -35817,7 +37952,7 @@ export function useSearchContentFilesApiV1AdminContentFilesGet<TData = Awaited<R
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35836,7 +37971,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/files/${fileUuid}`, method: 'GET', signal
     },
       );
     }
@@ -35846,7 +37981,7 @@ export const getContentFileApiV1AdminContentFilesFileUuidGet = (
 
 export const getGetContentFileApiV1AdminContentFilesFileUuidGetQueryKey = (fileUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/files/${fileUuid}`
+    `/api/v1/admin/content/files/${fileUuid}`
     ] as const;
     }
 
@@ -35910,7 +38045,7 @@ export function useGetContentFileApiV1AdminContentFilesFileUuidGet<TData = Await
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -35930,12 +38065,13 @@ export const updateContentFileApiV1AdminContentFilesFileUuidPatch = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/files/${fileUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateContentFileRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -35994,10 +38130,11 @@ export const softDeleteContentFileApiV1AdminContentFilesFileUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/files/${fileUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -36056,10 +38193,11 @@ export const restoreContentFileApiV1AdminContentFilesFileUuidRestorePost = (
 
 
       return axiosInstance<ContentFileOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/files/${fileUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -36118,12 +38256,13 @@ export const createCoinCategoryApiV1AdminContentCategoriesPost = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories`, method: 'POST',
+      {url: `/api/v1/admin/content/categories`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -36182,7 +38321,7 @@ export const searchCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 
       return axiosInstance<SearchCoinCategoriesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories`, method: 'GET',
+      {url: `/api/v1/admin/content/categories`, method: 'GET',
         params, signal
     },
       );
@@ -36193,7 +38332,7 @@ export const searchCoinCategoriesApiV1AdminContentCategoriesGet = (
 
 export const getSearchCoinCategoriesApiV1AdminContentCategoriesGetQueryKey = (params?: SearchCoinCategoriesApiV1AdminContentCategoriesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/categories`, ...(params ? [params] : [])
+    `/api/v1/admin/content/categories`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -36257,7 +38396,7 @@ export function useSearchCoinCategoriesApiV1AdminContentCategoriesGet<TData = Aw
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36276,7 +38415,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}`, method: 'GET', signal
     },
       );
     }
@@ -36286,7 +38425,7 @@ export const getCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet = (
 
 export const getGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGetQueryKey = (categoryUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/categories/${categoryUuid}`
+    `/api/v1/admin/content/categories/${categoryUuid}`
     ] as const;
     }
 
@@ -36350,7 +38489,7 @@ export function useGetCoinCategoryApiV1AdminContentCategoriesCategoryUuidGet<TDa
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36370,12 +38509,13 @@ export const updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/categories/${categoryUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -36434,10 +38574,11 @@ export const softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -36496,7 +38637,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/categories/by-slug/${slug}`, method: 'GET', signal
     },
       );
     }
@@ -36506,7 +38647,7 @@ export const getCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet = (
 
 export const getGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGetQueryKey = (slug: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/categories/by-slug/${slug}`
+    `/api/v1/admin/content/categories/by-slug/${slug}`
     ] as const;
     }
 
@@ -36570,7 +38711,7 @@ export function useGetCoinCategoryBySlugApiV1AdminContentCategoriesBySlugSlugGet
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36589,10 +38730,11 @@ export const restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePo
 
 
       return axiosInstance<CoinCategoryOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -36652,12 +38794,13 @@ export const createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinCategoryMembershipRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -36716,7 +38859,7 @@ export const searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUui
 
 
       return axiosInstance<SearchCoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/memberships`, method: 'GET', signal
     },
       );
     }
@@ -36726,7 +38869,7 @@ export const searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUui
 
 export const getSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGetQueryKey = (categoryUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships`
+    `/api/v1/admin/content/categories/${categoryUuid}/memberships`
     ] as const;
     }
 
@@ -36790,7 +38933,7 @@ export function useSearchCoinCategoryMembershipsApiV1AdminContentCategoriesCateg
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -36810,10 +38953,11 @@ export const softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategory
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -36873,10 +39017,11 @@ export const restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUui
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/memberships/${membershipUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -36936,12 +39081,13 @@ export const reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUu
 
 
       return axiosInstance<SearchCoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
+      {url: `/api/v1/admin/content/categories/${categoryUuid}/memberships/reorder`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: reorderCoinCategoryMembershipsRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37000,7 +39146,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/memberships/${membershipUuid}`, method: 'GET', signal
     },
       );
     }
@@ -37010,7 +39156,7 @@ export const getCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuid
 
 export const getGetCoinCategoryMembershipApiV1AdminContentMembershipsMembershipUuidGetQueryKey = (membershipUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/memberships/${membershipUuid}`
+    `/api/v1/admin/content/memberships/${membershipUuid}`
     ] as const;
     }
 
@@ -37074,7 +39220,7 @@ export function useGetCoinCategoryMembershipApiV1AdminContentMembershipsMembersh
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37094,12 +39240,13 @@ export const updateCoinCategoryMembershipApiV1AdminContentMembershipsMembershipU
 
 
       return axiosInstance<CoinCategoryMembershipOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/memberships/${membershipUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinCategoryMembershipRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37158,12 +39305,13 @@ export const createCoinArticleApiV1AdminContentArticlesPost = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/articles`, method: 'POST',
+      {url: `/api/v1/admin/content/articles`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinArticleRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37222,7 +39370,7 @@ export const searchCoinArticlesApiV1AdminContentArticlesGet = (
 
 
       return axiosInstance<SearchCoinArticlesOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/articles`, method: 'GET',
+      {url: `/api/v1/admin/content/articles`, method: 'GET',
         params, signal
     },
       );
@@ -37233,7 +39381,7 @@ export const searchCoinArticlesApiV1AdminContentArticlesGet = (
 
 export const getSearchCoinArticlesApiV1AdminContentArticlesGetQueryKey = (params?: SearchCoinArticlesApiV1AdminContentArticlesGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/articles`, ...(params ? [params] : [])
+    `/api/v1/admin/content/articles`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -37297,7 +39445,7 @@ export function useSearchCoinArticlesApiV1AdminContentArticlesGet<TData = Awaite
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37316,7 +39464,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/articles/${articleUuid}`, method: 'GET', signal
     },
       );
     }
@@ -37326,7 +39474,7 @@ export const getCoinArticleApiV1AdminContentArticlesArticleUuidGet = (
 
 export const getGetCoinArticleApiV1AdminContentArticlesArticleUuidGetQueryKey = (articleUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/articles/${articleUuid}`
+    `/api/v1/admin/content/articles/${articleUuid}`
     ] as const;
     }
 
@@ -37390,7 +39538,7 @@ export function useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37410,12 +39558,13 @@ export const updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch = (
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/articles/${articleUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinArticleRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37474,10 +39623,11 @@ export const softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/articles/${articleUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -37536,10 +39686,11 @@ export const restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost =
 
 
       return axiosInstance<CoinArticleOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/articles/${articleUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -37598,12 +39749,13 @@ export const createCoinFaqApiV1AdminContentFaqsPost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/faqs`, method: 'POST',
+      {url: `/api/v1/admin/content/faqs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinFaqRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37662,7 +39814,7 @@ export const searchCoinFaqsApiV1AdminContentFaqsGet = (
 
 
       return axiosInstance<SearchCoinFaqsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/faqs`, method: 'GET',
+      {url: `/api/v1/admin/content/faqs`, method: 'GET',
         params, signal
     },
       );
@@ -37673,7 +39825,7 @@ export const searchCoinFaqsApiV1AdminContentFaqsGet = (
 
 export const getSearchCoinFaqsApiV1AdminContentFaqsGetQueryKey = (params?: SearchCoinFaqsApiV1AdminContentFaqsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/faqs`, ...(params ? [params] : [])
+    `/api/v1/admin/content/faqs`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -37737,7 +39889,7 @@ export function useSearchCoinFaqsApiV1AdminContentFaqsGet<TData = Awaited<Return
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37756,7 +39908,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/faqs/${faqUuid}`, method: 'GET', signal
     },
       );
     }
@@ -37766,7 +39918,7 @@ export const getCoinFaqApiV1AdminContentFaqsFaqUuidGet = (
 
 export const getGetCoinFaqApiV1AdminContentFaqsFaqUuidGetQueryKey = (faqUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/faqs/${faqUuid}`
+    `/api/v1/admin/content/faqs/${faqUuid}`
     ] as const;
     }
 
@@ -37830,7 +39982,7 @@ export function useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet<TData = Awaited<Ret
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -37850,12 +40002,13 @@ export const updateCoinFaqApiV1AdminContentFaqsFaqUuidPatch = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/faqs/${faqUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinFaqRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -37914,10 +40067,11 @@ export const softDeleteCoinFaqApiV1AdminContentFaqsFaqUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/faqs/${faqUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -37976,10 +40130,11 @@ export const restoreCoinFaqApiV1AdminContentFaqsFaqUuidRestorePost = (
 
 
       return axiosInstance<CoinFaqOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/faqs/${faqUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -38038,12 +40193,13 @@ export const createCoinDescriptionApiV1AdminContentDescriptionsPost = (
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions`, method: 'POST',
+      {url: `/api/v1/admin/content/descriptions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createCoinDescriptionRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -38102,7 +40258,7 @@ export const searchCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 
       return axiosInstance<SearchCoinDescriptionsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions`, method: 'GET',
+      {url: `/api/v1/admin/content/descriptions`, method: 'GET',
         params, signal
     },
       );
@@ -38113,7 +40269,7 @@ export const searchCoinDescriptionsApiV1AdminContentDescriptionsGet = (
 
 export const getSearchCoinDescriptionsApiV1AdminContentDescriptionsGetQueryKey = (params?: SearchCoinDescriptionsApiV1AdminContentDescriptionsGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
+    `/api/v1/admin/content/descriptions`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -38177,7 +40333,7 @@ export function useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet<TData 
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38196,7 +40352,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'GET', signal
     },
       );
     }
@@ -38206,7 +40362,7 @@ export const getCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet =
 
 export const getGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGetQueryKey = (descriptionUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/descriptions/${descriptionUuid}`
+    `/api/v1/admin/content/descriptions/${descriptionUuid}`
     ] as const;
     }
 
@@ -38270,7 +40426,7 @@ export function useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUui
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38290,12 +40446,13 @@ export const updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPa
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateCoinDescriptionRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -38354,10 +40511,11 @@ export const softDeleteCoinDescriptionApiV1AdminContentDescriptionsDescriptionUu
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/descriptions/${descriptionUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -38416,7 +40574,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/descriptions/by-currency/${currencyType}`, method: 'GET', signal
     },
       );
     }
@@ -38426,7 +40584,7 @@ export const getActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCu
 
 export const getGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptionsByCurrencyCurrencyTypeGetQueryKey = (currencyType: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/descriptions/by-currency/${currencyType}`
+    `/api/v1/admin/content/descriptions/by-currency/${currencyType}`
     ] as const;
     }
 
@@ -38490,7 +40648,7 @@ export function useGetActiveCoinDescriptionByCurrencyApiV1AdminContentDescriptio
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38509,10 +40667,11 @@ export const restoreCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidR
 
 
       return axiosInstance<CoinDescriptionOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/descriptions/${descriptionUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 
@@ -38571,12 +40730,13 @@ export const createSiteContentApiV1AdminContentSitePost = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site`, method: 'POST',
+      {url: `/api/v1/admin/content/site`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createSiteContentRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -38635,7 +40795,7 @@ export const searchSiteContentsApiV1AdminContentSiteGet = (
 
 
       return axiosInstance<SearchSiteContentsOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site`, method: 'GET',
+      {url: `/api/v1/admin/content/site`, method: 'GET',
         params, signal
     },
       );
@@ -38646,7 +40806,7 @@ export const searchSiteContentsApiV1AdminContentSiteGet = (
 
 export const getSearchSiteContentsApiV1AdminContentSiteGetQueryKey = (params?: SearchSiteContentsApiV1AdminContentSiteGetParams,) => {
     return [
-    `https://example.com/api/v1/admin/content/site`, ...(params ? [params] : [])
+    `/api/v1/admin/content/site`, ...(params ? [params] : [])
     ] as const;
     }
 
@@ -38710,7 +40870,7 @@ export function useSearchSiteContentsApiV1AdminContentSiteGet<TData = Awaited<Re
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38729,7 +40889,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/site/${siteContentUuid}`, method: 'GET', signal
     },
       );
     }
@@ -38739,7 +40899,7 @@ export const getSiteContentApiV1AdminContentSiteSiteContentUuidGet = (
 
 export const getGetSiteContentApiV1AdminContentSiteSiteContentUuidGetQueryKey = (siteContentUuid: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/site/${siteContentUuid}`
+    `/api/v1/admin/content/site/${siteContentUuid}`
     ] as const;
     }
 
@@ -38803,7 +40963,7 @@ export function useGetSiteContentApiV1AdminContentSiteSiteContentUuidGet<TData =
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -38823,12 +40983,13 @@ export const updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
+      {url: `/api/v1/admin/content/site/${siteContentUuid}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateSiteContentRestInputDTOV1, signal
     },
       );
     }
+
 
 
 
@@ -38887,10 +41048,11 @@ export const softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete = (
 
 
       return axiosInstance<void>(
-      {url: `https://example.com/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
+      {url: `/api/v1/admin/content/site/${siteContentUuid}`, method: 'DELETE', signal
     },
       );
     }
+
 
 
 
@@ -38949,7 +41111,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
+      {url: `/api/v1/admin/content/site/by-key/${contentKey}`, method: 'GET', signal
     },
       );
     }
@@ -38959,7 +41121,7 @@ export const getSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet = (
 
 export const getGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGetQueryKey = (contentKey: string,) => {
     return [
-    `https://example.com/api/v1/admin/content/site/by-key/${contentKey}`
+    `/api/v1/admin/content/site/by-key/${contentKey}`
     ] as const;
     }
 
@@ -39023,7 +41185,7 @@ export function useGetSiteContentByKeyApiV1AdminContentSiteByKeyContentKeyGet<TD
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return { ...query, queryKey: queryOptions.queryKey };
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
 
@@ -39042,10 +41204,11 @@ export const restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost =
 
 
       return axiosInstance<SiteContentOutputDTOV1>(
-      {url: `https://example.com/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
+      {url: `/api/v1/admin/content/site/${siteContentUuid}/restore`, method: 'POST', signal
     },
       );
     }
+
 
 
 

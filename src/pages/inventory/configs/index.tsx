@@ -32,8 +32,10 @@ import {
   useTable,
 } from '@/components/table';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
+import { hasOtcRead } from '@/auth/roles';
 
 import { CreateConfigModal } from './components/create-config-modal';
 import { HistoryDrawer } from './components/history-drawer';
@@ -43,7 +45,6 @@ const InventoryConfigsPage: FC = () => {
   const { t } = useTranslate('common');
   const { roles } = useRoles();
   const canRead = hasOtcRead(roles);
-  const canWrite = hasOtcWrite(roles);
   const table = useTable({ defaultRowsPerPage: 25 });
   const { push } = useRouter();
 
@@ -113,11 +114,13 @@ const InventoryConfigsPage: FC = () => {
             }
             label={t('inventory.include-archived')}
           />
-          {canWrite ? (
+          <Can
+            perm={PERM.createOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsPost}
+          >
             <IconButton color="primary" onClick={() => setCreateOpen(true)} aria-label="create">
               <CirclePlus />
             </IconButton>
-          ) : null}
+          </Can>
         </Stack>
       </Stack>
       <Scrollbar>
@@ -132,7 +135,6 @@ const InventoryConfigsPage: FC = () => {
                   <ConfigsTableRow
                     key={row.id}
                     row={row}
-                    canWrite={canWrite}
                     onEdit={() =>
                       push(paths.financial.inventory.configs.edit.replace(':uuid', row.id))
                     }
