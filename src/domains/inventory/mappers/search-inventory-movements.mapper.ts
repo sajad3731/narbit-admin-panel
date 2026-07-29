@@ -2,7 +2,7 @@ import type {
   CurrencyMeta,
   CurrencyType,
   OTCProviderInventoryMovementOutputDTOV1,
-  SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams,
+  OtcSearchOtcProviderInventoryMovementsParams,
 } from '@/api/generated/api';
 
 import { tablePageCorrection } from '@/utils/table';
@@ -23,7 +23,7 @@ export interface MappedSearchInventoryMovementsInput {
 
 export const mapSearchInventoryMovementsInput = (
   input: MappedSearchInventoryMovementsInput
-): SearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGetParams => ({
+): OtcSearchOtcProviderInventoryMovementsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   provider_name: input.providerName ?? null,

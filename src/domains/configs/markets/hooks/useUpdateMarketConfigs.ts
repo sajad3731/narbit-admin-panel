@@ -3,7 +3,7 @@ import type { OTCMarketConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch } from '@/api/generated/api';
+import { otcUpdateOtcMarketConfig } from '@/api/generated/api';
 
 import {
   mapUpdateMarketConfigsInput,
@@ -27,14 +27,10 @@ export const useUpdateMarketConfigs = (
   options?: UseUpdateMarketConfigsOptions
 ) =>
   useMutation<OTCMarketConfigOutputDTOV1, any, MappedUpdateMarketConfigsInput, unknown>({
-    mutationKey: ['updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch'],
+    mutationKey: ['otcUpdateOtcMarketConfig'],
     mutationFn: (rawData: MappedUpdateMarketConfigsInput) => {
       const { id, ...data } = mapUpdateMarketConfigsInput(rawData);
-      return updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch(
-        id,
-        data,
-        signal
-      );
+      return otcUpdateOtcMarketConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // ['markets'] / ['provisions'] invalidation is handled by the create/edit

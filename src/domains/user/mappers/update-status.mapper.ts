@@ -1,7 +1,4 @@
-import type {
-  UserActivationStatusType,
-  BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch,
-} from '@/api/generated/api';
+import type { UserActivationStatusType, BodyUserUpdateUserStatus } from '@/api/generated/api';
 
 export interface MappedUserStatusInput {
   id: string;
@@ -12,7 +9,7 @@ export interface MappedUserStatusInput {
 
 export const mapUserStatusInput: (
   input: MappedUserStatusInput
-) => BodyUpdateUserStatusApiV1AdminUsersUserUuidStatusPatch & { userUuid: string } = (input) => ({
+) => BodyUserUpdateUserStatus & { userUuid: string } = (input) => ({
   userUuid: input.id,
   status_type: input.status,
   description: input.desc,

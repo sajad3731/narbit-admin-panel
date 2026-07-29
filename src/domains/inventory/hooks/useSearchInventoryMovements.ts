@@ -1,4 +1,4 @@
-import { useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet } from '@/api/generated/api';
+import { useOtcSearchOtcProviderInventoryMovements } from '@/api/generated/api';
 
 import {
   mapInventoryMovement,
@@ -6,15 +6,13 @@ import {
   type MappedSearchInventoryMovementsInput,
 } from '../mappers/search-inventory-movements.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet
->;
+type OriginalQueryOptions = Parameters<typeof useOtcSearchOtcProviderInventoryMovements>;
 
 export const useSearchInventoryMovements = (
   params?: MappedSearchInventoryMovementsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet(
+  useOtcSearchOtcProviderInventoryMovements(
     params ? mapSearchInventoryMovementsInput(params) : undefined,
     {
       query: {

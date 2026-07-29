@@ -3,7 +3,7 @@ import type {
   FeatureBadgeVariantType,
   FeatureDTO,
   FeatureDisplayType,
-  SearchFeaturesApiV1AdminFeaturesGetParams,
+  UserSearchFeaturesParams,
   SearchFeaturesSortColumnsType,
 } from '@/api/generated/api';
 
@@ -34,7 +34,7 @@ export interface MappedSearchFeaturesInput {
 
 export const mapSearchFeaturesInput = (
   input: MappedSearchFeaturesInput
-): SearchFeaturesApiV1AdminFeaturesGetParams => ({
+): UserSearchFeaturesParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? searchFeaturesSortMapper[input.orderBy] : undefined,

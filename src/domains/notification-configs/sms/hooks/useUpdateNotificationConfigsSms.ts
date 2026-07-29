@@ -3,7 +3,7 @@ import type { SMSConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut } from '@/api/generated/api';
+import { notificationUpdateSmsConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {
@@ -30,10 +30,10 @@ export const useUpdateNotificationConfigsSms = (
   const queryClient = useQueryClient();
 
   return useMutation<SMSConfigOutputDTOV1, any, MappedUpdateNotificationConfigsSmsInput, unknown>({
-    mutationKey: ['updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut'],
+    mutationKey: ['notificationUpdateSmsConfig'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsSmsInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsSmsInput(rawData);
-      return updateSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidPut(id, data, signal);
+      return notificationUpdateSmsConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh only this channel's detail; the list is invalidated once by the

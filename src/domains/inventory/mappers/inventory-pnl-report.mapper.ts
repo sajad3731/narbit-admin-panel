@@ -1,7 +1,7 @@
 import type {
   InventoryPnlRowOutputDTOV1,
   InventoryPnlReportOutputDTOV1,
-  GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams,
+  OtcGetInventoryPnlReportParams,
 } from '@/api/generated/api';
 
 import { rialToToman } from '@/utils/number';
@@ -13,7 +13,7 @@ export interface MappedInventoryPnlInput {
 
 export const mapInventoryPnlInput = (
   input: MappedInventoryPnlInput
-): GetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGetParams => ({
+): OtcGetInventoryPnlReportParams => ({
   period_from: input.from,
   period_to: input.to,
 });

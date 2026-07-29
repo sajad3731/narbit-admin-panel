@@ -40,12 +40,7 @@ export const AccountToAccountTableRow: FC<AccountToAccountTableRowProps> = ({
     switch (row.status) {
       case 'WAITING_FOR_ADMIN_APPROVAL':
         return (
-          <Can
-            anyOf={[
-              PERM.approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch,
-              PERM.rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch,
-            ]}
-          >
+          <Can anyOf={[PERM.fiatApproveFiatDeposit, PERM.fiatRejectFiatDeposit]}>
             <Button
               size="small"
               sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}

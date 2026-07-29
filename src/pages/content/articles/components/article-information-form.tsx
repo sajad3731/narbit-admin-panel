@@ -36,7 +36,7 @@ interface Props {
 export const ArticleInformationForm: FC<Props> = ({ isEditMode }) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
-  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+  const canReadCategories = can(PERM.contentSearchCoinCategories);
 
   const { control, setValue } = useFormContext<DetailsFormValues>();
   const scope = useWatch({ control, name: 'scope' });

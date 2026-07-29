@@ -1,4 +1,4 @@
-import { useSearchFiatDepositsApiV1AdminFiatDepositsGet } from '@/api/generated/api';
+import { useFiatSearchFiatDeposits } from '@/api/generated/api';
 
 import {
   mapSearchDeposits,
@@ -6,22 +6,19 @@ import {
   type MappedSearchDepositsInput,
 } from '../mappers/search-deposits.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchFiatDepositsApiV1AdminFiatDepositsGet>;
+type OriginalQueryOptions = Parameters<typeof useFiatSearchFiatDeposits>;
 
 export const useSearchDeposits = (
   params?: MappedSearchDepositsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchFiatDepositsApiV1AdminFiatDepositsGet(
-    params ? mapSearchDepositsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['deposits', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchDeposits) ?? [],
-        }),
-      },
-    }
-  );
+  useFiatSearchFiatDeposits(params ? mapSearchDepositsInput(params) : undefined, {
+    query: {
+      queryKey: ['deposits', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchDeposits) ?? [],
+      }),
+    },
+  });

@@ -3,7 +3,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { AppConfigOutputDTOV1 } from '@/api/generated/api';
-import { createAppConfigApiV1AdminAppConfigsPost } from '@/api/generated/api';
+import { adminCreateAppConfig } from '@/api/generated/api';
 
 import {
   mapCreateAppConfigsInput,
@@ -28,9 +28,9 @@ export const useCreateAppConfigs = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<AppConfigOutputDTOV1, any, MappedCreateAppConfigsInput, unknown>({
-    mutationKey: ['createAppConfigApiV1AdminAppConfigsPost'],
+    mutationKey: ['adminCreateAppConfig'],
     mutationFn: (rawData: MappedCreateAppConfigsInput) =>
-      createAppConfigApiV1AdminAppConfigsPost(mapCreateAppConfigsInput(rawData), signal),
+      adminCreateAppConfig(mapCreateAppConfigsInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['app-configs'] });

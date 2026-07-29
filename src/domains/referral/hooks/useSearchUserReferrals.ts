@@ -1,4 +1,4 @@
-import { useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet } from '@/api/generated/api';
+import { useUserSearchUserReferrals } from '@/api/generated/api';
 
 import {
   mapSearchUserReferrals,
@@ -6,26 +6,20 @@ import {
   type MappedSearchUserReferralsInput,
 } from '../mappers/search-user-referrals.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet
->;
+export type OriginalQueryOptions = Parameters<typeof useUserSearchUserReferrals>;
 
 export const useUserReferrals = (
   id?: OriginalQueryOptions[0],
   params?: MappedSearchUserReferralsInput,
   options?: OriginalQueryOptions[2]
 ) =>
-  useSearchUserReferralsApiV1AdminUsersUserUuidReferralsGet(
-    id || '',
-    params ? mapSearchUserReferralsInput(params) : undefined,
-    {
-      query: {
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchUserReferrals) ?? [],
-        }),
-        enabled: !!id,
-      },
-    }
-  );
+  useUserSearchUserReferrals(id || '', params ? mapSearchUserReferralsInput(params) : undefined, {
+    query: {
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchUserReferrals) ?? [],
+      }),
+      enabled: !!id,
+    },
+  });

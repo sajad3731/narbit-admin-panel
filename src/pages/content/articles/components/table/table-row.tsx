@@ -66,7 +66,7 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
           }}
         >
           {row.isDeleted ? (
-            <Can perm={PERM.restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost}>
+            <Can perm={PERM.contentRestoreCoinArticle}>
               <Tooltip title={t('content.restore')}>
                 <IconButton size="small" onClick={onRestore}>
                   <RotateCcw size={16} />
@@ -75,14 +75,14 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
             </Can>
           ) : (
             <>
-              <Can perm={PERM.updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch}>
+              <Can perm={PERM.contentUpdateCoinArticle}>
                 <Tooltip title={t('content.edit-article')}>
                   <IconButton size="small" onClick={onEdit}>
                     <Pencil size={16} />
                   </IconButton>
                 </Tooltip>
               </Can>
-              <Can perm={PERM.softDeleteCoinArticleApiV1AdminContentArticlesArticleUuidDelete}>
+              <Can perm={PERM.contentSoftDeleteCoinArticle}>
                 <Tooltip title={t('content.delete')}>
                   <IconButton size="small" color="error" onClick={onDelete}>
                     <Trash2 size={16} />

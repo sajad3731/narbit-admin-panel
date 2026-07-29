@@ -3,7 +3,7 @@ import type {
   CurrencyType,
   FiatConfigOutputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  SearchFiatConfigsApiV1AdminFiatConfigsGetParams,
+  FiatSearchFiatConfigsParams,
   SearchFiatConfigsSortColumnsType,
   TransferMethodType,
 } from '@/api/generated/api';
@@ -26,7 +26,7 @@ export interface MappedSearchFiatConfigsInput {
 
 export const mapSearchFiatConfigsInput = (
   input: MappedSearchFiatConfigsInput
-): SearchFiatConfigsApiV1AdminFiatConfigsGetParams => ({
+): FiatSearchFiatConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,

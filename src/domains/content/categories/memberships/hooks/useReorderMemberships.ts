@@ -3,7 +3,7 @@ import type { SearchCoinCategoryMembershipOutputDTOV1 } from '@/api/generated/ap
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch } from '@/api/generated/api';
+import { contentReorderCoinCategoryMemberships } from '@/api/generated/api';
 
 import {
   mapReorderMembershipsInput,
@@ -29,11 +29,9 @@ export const useReorderMemberships = (
   const queryClient = useQueryClient();
 
   return useMutation<SearchCoinCategoryMembershipOutputDTOV1, any, ReorderVars, unknown>({
-    mutationKey: [
-      'reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch',
-    ],
+    mutationKey: ['contentReorderCoinCategoryMemberships'],
     mutationFn: ({ categoryId, items }) =>
-      reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch(
+      contentReorderCoinCategoryMemberships(
         categoryId,
         mapReorderMembershipsInput({ items }),
         signal

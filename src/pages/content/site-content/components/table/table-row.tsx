@@ -50,7 +50,7 @@ export const SiteContentTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
           }}
         >
           {row.isDeleted ? (
-            <Can perm={PERM.restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost}>
+            <Can perm={PERM.contentRestoreSiteContent}>
               <Tooltip title={t('content.restore')}>
                 <IconButton size="small" onClick={onRestore}>
                   <RotateCcw size={16} />
@@ -59,14 +59,14 @@ export const SiteContentTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelet
             </Can>
           ) : (
             <>
-              <Can perm={PERM.updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch}>
+              <Can perm={PERM.contentUpdateSiteContent}>
                 <Tooltip title={t('content.edit-site')}>
                   <IconButton size="small" onClick={onEdit}>
                     <Pencil size={16} />
                   </IconButton>
                 </Tooltip>
               </Can>
-              <Can perm={PERM.softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete}>
+              <Can perm={PERM.contentSoftDeleteSiteContent}>
                 <Tooltip title={t('content.delete')}>
                   <IconButton size="small" color="error" onClick={onDelete}>
                     <Trash2 size={16} />

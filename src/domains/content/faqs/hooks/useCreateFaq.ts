@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type CoinFaqOutputDTOV1,
-  createCoinFaqApiV1AdminContentFaqsPost,
-} from '@/api/generated/api';
+import { type CoinFaqOutputDTOV1, contentCreateCoinFaq } from '@/api/generated/api';
 
 import { mapCreateFaqInput, type MappedCreateFaqInput } from '../mappers/create-faq.mapper';
 
@@ -28,9 +25,9 @@ export const useCreateFaq = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinFaqOutputDTOV1, any, MappedCreateFaqInput, unknown>({
-    mutationKey: ['createCoinFaqApiV1AdminContentFaqsPost'],
+    mutationKey: ['contentCreateCoinFaq'],
     mutationFn: (rawData: MappedCreateFaqInput) =>
-      createCoinFaqApiV1AdminContentFaqsPost(mapCreateFaqInput(rawData), signal),
+      contentCreateCoinFaq(mapCreateFaqInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-faqs'] });

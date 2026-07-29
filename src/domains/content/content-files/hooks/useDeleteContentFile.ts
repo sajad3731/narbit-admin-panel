@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { softDeleteContentFileApiV1AdminContentFilesFileUuidDelete } from '@/api/generated/api';
+import { contentSoftDeleteContentFile } from '@/api/generated/api';
 
 type DeleteVars = { id: string };
 
@@ -19,9 +19,8 @@ export const useDeleteContentFile = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, DeleteVars, unknown>({
-    mutationKey: ['softDeleteContentFileApiV1AdminContentFilesFileUuidDelete'],
-    mutationFn: ({ id }) =>
-      softDeleteContentFileApiV1AdminContentFilesFileUuidDelete(id, signal).then(() => undefined),
+    mutationKey: ['contentSoftDeleteContentFile'],
+    mutationFn: ({ id }) => contentSoftDeleteContentFile(id, signal).then(() => undefined),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-files'] });

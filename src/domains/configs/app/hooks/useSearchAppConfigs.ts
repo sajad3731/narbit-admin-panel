@@ -1,4 +1,4 @@
-import { useSearchAppConfigsApiV1AdminAppConfigsGet } from '@/api/generated/api';
+import { useAdminSearchAppConfigs } from '@/api/generated/api';
 
 import {
   mapSearchAppConfigs,
@@ -6,22 +6,19 @@ import {
   type MappedSearchAppConfigsInput,
 } from '../mappers/search-app-configs.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchAppConfigsApiV1AdminAppConfigsGet>;
+type OriginalQueryOptions = Parameters<typeof useAdminSearchAppConfigs>;
 
 export const useSearchAppConfigs = (
   params?: MappedSearchAppConfigsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchAppConfigsApiV1AdminAppConfigsGet(
-    params ? mapSearchAppConfigsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['app-configs', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchAppConfigs) ?? [],
-        }),
-      },
-    }
-  );
+  useAdminSearchAppConfigs(params ? mapSearchAppConfigsInput(params) : undefined, {
+    query: {
+      queryKey: ['app-configs', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchAppConfigs) ?? [],
+      }),
+    },
+  });

@@ -1,13 +1,11 @@
-import { useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet } from '@/api/generated/api';
+import { useUserGetUserFeatureFlags } from '@/api/generated/api';
 
 import { mapFeaturesFlags } from '@/domains/features/flags/mappers/features-flags.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet
->;
+type OriginalQueryOptions = Parameters<typeof useUserGetUserFeatureFlags>;
 
 export const useUserFeatureFlags = (userId?: string, options?: OriginalQueryOptions[1]) =>
-  useGetUserFeatureFlagsApiV1AdminUsersUserUuidFeatureFlagsGet(userId ?? '', {
+  useUserGetUserFeatureFlags(userId ?? '', {
     query: {
       ...options?.query,
       select: (data) => data.map(mapFeaturesFlags),

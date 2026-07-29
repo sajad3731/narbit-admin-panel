@@ -1,4 +1,4 @@
-import { useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet } from '@/api/generated/api';
+import { useAdminSearchUiComponentConfigs } from '@/api/generated/api';
 
 import {
   mapSearchUiComponents,
@@ -6,23 +6,18 @@ import {
   type MappedSearchUiComponentsInput,
 } from '../mappers/search-components.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet
->;
+type OriginalQueryOptions = Parameters<typeof useAdminSearchUiComponentConfigs>;
 
 export const useSearchUiComponents = (
   params?: MappedSearchUiComponentsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchUiComponentConfigsApiV1AdminUiComponentConfigsGet(
-    params ? mapSearchUiComponentsInput(params) : undefined,
-    {
-      query: {
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchUiComponents) ?? [],
-        }),
-      },
-    }
-  );
+  useAdminSearchUiComponentConfigs(params ? mapSearchUiComponentsInput(params) : undefined, {
+    query: {
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchUiComponents) ?? [],
+      }),
+    },
+  });

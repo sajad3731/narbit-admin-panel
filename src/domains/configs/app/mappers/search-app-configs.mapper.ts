@@ -2,7 +2,7 @@ import type { SortDirection } from '@mui/material/TableCell';
 import type {
   AppConfigOutputDTOV1,
   CommonSortColumnsType,
-  SearchAppConfigsApiV1AdminAppConfigsGetParams,
+  AdminSearchAppConfigsParams,
 } from '@/api/generated/api';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -26,7 +26,7 @@ export interface MappedSearchAppConfigsInput {
 
 export const mapSearchAppConfigsInput = (
   input: MappedSearchAppConfigsInput
-): SearchAppConfigsApiV1AdminAppConfigsGetParams => ({
+): AdminSearchAppConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,

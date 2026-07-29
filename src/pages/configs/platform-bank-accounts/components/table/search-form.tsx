@@ -38,7 +38,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       >
         {t('platform-bank-accounts')}
       </Typography>
-      <Can perm={PERM.createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost}>
+      <Can perm={PERM.fiatCreatePlatformBankAccountConfig}>
         <Button
           variant="outlined"
           size="large"

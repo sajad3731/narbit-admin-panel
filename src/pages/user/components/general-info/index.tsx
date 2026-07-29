@@ -268,7 +268,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
             {t(`kyc-level.${user?.level}`)}
           </Typography>
         </Stack>
-        <Can perm={PERM.updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch}>
+        <Can perm={PERM.userUpdateUserKycLevel}>
           <Button
             variant="soft"
             color="info"
@@ -294,7 +294,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           <Typography variant="caption">{t('status')}</Typography>
           {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
         </Stack>
-        <Can perm={PERM.updateUserStatusApiV1AdminUsersUserUuidStatusPatch}>
+        <Can perm={PERM.userUpdateUserStatus}>
           <Button
             variant="soft"
             color="info"
@@ -328,7 +328,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           </Typography>
         </Stack>
         {user?.twoFactor === 'ACTIVE' && (
-          <Can perm={PERM.disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost}>
+          <Can perm={PERM.userDisableTwoFactor}>
             <Button
               variant="soft"
               color="error"

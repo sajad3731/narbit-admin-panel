@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type CoinCategoryOutputDTOV1,
-  createCoinCategoryApiV1AdminContentCategoriesPost,
-} from '@/api/generated/api';
+import { type CoinCategoryOutputDTOV1, contentCreateCoinCategory } from '@/api/generated/api';
 
 import {
   mapCreateCategoryInput,
@@ -31,9 +28,9 @@ export const useCreateCategory = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinCategoryOutputDTOV1, any, MappedCreateCategoryInput, unknown>({
-    mutationKey: ['createCoinCategoryApiV1AdminContentCategoriesPost'],
+    mutationKey: ['contentCreateCoinCategory'],
     mutationFn: (rawData: MappedCreateCategoryInput) =>
-      createCoinCategoryApiV1AdminContentCategoriesPost(mapCreateCategoryInput(rawData), signal),
+      contentCreateCoinCategory(mapCreateCategoryInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-categories'] });

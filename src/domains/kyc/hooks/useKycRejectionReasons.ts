@@ -1,11 +1,9 @@
-import { useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet } from '@/api/generated/api';
+import { useApiRouterTypeUSERGetKycRejectionTypes } from '@/api/generated/api';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet
->;
+export type OriginalQueryOptions = Parameters<typeof useApiRouterTypeUSERGetKycRejectionTypes>;
 
 export const useRejectionReasons = (options?: OriginalQueryOptions[0]) =>
-  useGetKycRejectionTypesApiV1AdminConfigsKycRejectionTypesGet({
+  useApiRouterTypeUSERGetKycRejectionTypes({
     query: {
       ...options?.query,
       select: (data) => data,

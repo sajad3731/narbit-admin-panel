@@ -7,7 +7,7 @@ import type {
   FiatWithdrawStatusType,
   FiatWithdrawOutputDTOV1,
   SearchFiatWithdrawalsSortColumnsType,
-  SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams,
+  FiatSearchFiatWithdrawalsParams,
 } from '@/api/generated/api';
 
 import { rialToToman, addPhoneCountryPrefix } from '@/utils/number';
@@ -44,7 +44,7 @@ export interface MappedSearchWithdrawalsInput {
 
 export const mapSearchWithdrawalsInput = (
   input: MappedSearchWithdrawalsInput
-): SearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGetParams => ({
+): FiatSearchFiatWithdrawalsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,

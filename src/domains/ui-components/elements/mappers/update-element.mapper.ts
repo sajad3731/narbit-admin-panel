@@ -1,8 +1,4 @@
-import type {
-  BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut,
-  ColorType,
-  DeviceType,
-} from '@/api/generated/api';
+import type { BodyAdminUpdateUiElement, ColorType, DeviceType } from '@/api/generated/api';
 
 // ================================================================= //
 
@@ -20,7 +16,7 @@ export interface MappedUpdateElementInput {
 
 export const mapUpdateElementInput = (
   input: MappedUpdateElementInput
-): BodyUpdateUiElementApiV1AdminUiElementsUiElementUuidPut & {
+): BodyAdminUpdateUiElement & {
   id: string;
 } => ({
   id: input.id,

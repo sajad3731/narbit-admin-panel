@@ -11,7 +11,7 @@ import { useRoles } from '@/auth/context/use-roles';
 // matches button visibility. Pass `anyOf`/`allOf` for routes that read several
 // endpoints.
 //
-//   { element: <PermGuard perm={PERM.searchUsers…}><Outlet /></PermGuard> }
+//   { element: <PermGuard perm={PERM.userSearchUsers}><Outlet /></PermGuard> }
 
 type PermGuardProps = {
   /** Single permission that must be held. */

@@ -1,16 +1,14 @@
-import { useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet } from '@/api/generated/api';
+import { useContentGetCoinDescription } from '@/api/generated/api';
 
 import { mapCoinDescription } from '../mappers/search-descriptions.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useContentGetCoinDescription>;
 
 export const useDescription = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidGet(id || '', {
+  useContentGetCoinDescription(id || '', {
     query: {
       queryKey: ['content-descriptions', 'description', id],
       ...options?.query,

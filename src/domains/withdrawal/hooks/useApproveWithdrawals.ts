@@ -3,7 +3,7 @@ import type { FiatWithdrawOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch } from '@/api/generated/api';
+import { fiatApproveFiatWithdraw } from '@/api/generated/api';
 
 type OnSuccessCallback = (
   data: FiatWithdrawOutputDTOV1,
@@ -24,9 +24,8 @@ export const useApproveWithdrawal = (
   const queryClient = useQueryClient();
 
   return useMutation<FiatWithdrawOutputDTOV1, any, string, unknown>({
-    mutationKey: ['approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch'],
-    mutationFn: (id) =>
-      approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch(id, {}, signal),
+    mutationKey: ['fiatApproveFiatWithdraw'],
+    mutationFn: (id) => fiatApproveFiatWithdraw(id, {}, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries

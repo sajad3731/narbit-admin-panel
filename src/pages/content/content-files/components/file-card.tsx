@@ -105,7 +105,7 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
           }}
         >
           {file.isDeleted ? (
-            <Can perm={PERM.restoreContentFileApiV1AdminContentFilesFileUuidRestorePost}>
+            <Can perm={PERM.contentRestoreContentFile}>
               <Tooltip title={t('content.restore')}>
                 <IconButton size="small" onClick={onRestore}>
                   <RotateCcw size={16} />
@@ -114,14 +114,14 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
             </Can>
           ) : (
             <>
-              <Can perm={PERM.updateContentFileApiV1AdminContentFilesFileUuidPatch}>
+              <Can perm={PERM.contentUpdateContentFile}>
                 <Tooltip title={t('content.edit-file')}>
                   <IconButton size="small" onClick={onEdit}>
                     <Pencil size={16} />
                   </IconButton>
                 </Tooltip>
               </Can>
-              <Can perm={PERM.softDeleteContentFileApiV1AdminContentFilesFileUuidDelete}>
+              <Can perm={PERM.contentSoftDeleteContentFile}>
                 <Tooltip title={t('content.delete')}>
                   <IconButton size="small" color="error" onClick={onDelete}>
                     <Trash2 size={16} />

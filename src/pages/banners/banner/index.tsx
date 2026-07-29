@@ -192,11 +192,7 @@ const Banner: FC = () => {
                 borderRadius: 1,
               }}
             >
-              <Can
-                perm={
-                  PERM.toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch
-                }
-              >
+              <Can perm={PERM.adminToggleUiComponentConfig}>
                 <FormControlLabel
                   disabled={componentLoading || isProcessing}
                   sx={{ m: 0.5 }}

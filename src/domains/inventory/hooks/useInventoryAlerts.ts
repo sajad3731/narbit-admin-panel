@@ -1,8 +1,8 @@
 import * as z from 'zod';
 
-import { useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet } from '@/api/generated/api';
+import { useOtcGetInventoryAlerts } from '@/api/generated/api';
 
-type OriginalQueryOptions = Parameters<typeof useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet>;
+type OriginalQueryOptions = Parameters<typeof useOtcGetInventoryAlerts>;
 
 const AlertSchema = z.object({
   provider_name: z.string(),
@@ -75,7 +75,7 @@ export const useInventoryAlerts = (
   { limit = 100 }: UseInventoryAlertsInput = {},
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetInventoryAlertsApiV1AdminOtcInventoryAlertsGet(
+  useOtcGetInventoryAlerts(
     { limit },
     {
       query: {

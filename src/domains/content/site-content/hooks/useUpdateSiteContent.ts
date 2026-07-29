@@ -3,7 +3,7 @@ import type { SiteContentOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch } from '@/api/generated/api';
+import { contentUpdateSiteContent } from '@/api/generated/api';
 
 import {
   mapUpdateSiteContentInput,
@@ -29,10 +29,10 @@ export const useUpdateSiteContent = (
   const queryClient = useQueryClient();
 
   return useMutation<SiteContentOutputDTOV1, any, MappedUpdateSiteContentInput, unknown>({
-    mutationKey: ['updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch'],
+    mutationKey: ['contentUpdateSiteContent'],
     mutationFn: (rawData: MappedUpdateSiteContentInput) => {
       const { id, ...data } = mapUpdateSiteContentInput(rawData);
-      return updateSiteContentApiV1AdminContentSiteSiteContentUuidPatch(id, data, signal);
+      return contentUpdateSiteContent(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

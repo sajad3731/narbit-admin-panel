@@ -2,7 +2,7 @@ import type { MappedUserSearchInput } from '../mappers/update-kyc.mapper';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch } from '@/api/generated/api';
+import { userUpdateUserKycLevel } from '@/api/generated/api';
 
 import { userKeys } from '@/domains/user/user.keys';
 
@@ -13,7 +13,7 @@ export const useUpdateKyc = (onSuccess?: () => void) => {
   return useMutation({
     mutationFn: (rawData: MappedUserSearchInput) => {
       const { userUuid, ...data } = mapUserKycInput(rawData);
-      return updateUserKycLevelApiV1AdminUsersUserUuidKycLevelPatch(userUuid, data);
+      return userUpdateUserKycLevel(userUuid, data);
     },
     onSuccess: (_data, variables) => {
       // Level shows on the detail page and in the user list; the documents live

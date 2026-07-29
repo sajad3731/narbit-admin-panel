@@ -1,5 +1,5 @@
 import type {
-  SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams,
+  UserSearchUserReferralsParams,
   UserReferralItemOutputDTOV1,
 } from '@/api/generated/api';
 
@@ -13,7 +13,7 @@ export interface MappedSearchUserReferralsInput {
 
 export const mapSearchUserReferralsInput = (
   input: MappedSearchUserReferralsInput
-): SearchUserReferralsApiV1AdminUsersUserUuidReferralsGetParams => ({
+): UserSearchUserReferralsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
 });

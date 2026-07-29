@@ -1,7 +1,4 @@
-import type {
-  ContentFileOutputDTOV1,
-  SearchContentFilesApiV1AdminContentFilesGetParams,
-} from '@/api/generated/api';
+import type { ContentFileOutputDTOV1, ContentSearchContentFilesParams } from '@/api/generated/api';
 
 import { tablePageCorrection } from '@/utils/table';
 
@@ -16,7 +13,7 @@ export interface MappedSearchContentFilesInput {
 
 export const mapSearchContentFilesInput = (
   input: MappedSearchContentFilesInput
-): SearchContentFilesApiV1AdminContentFilesGetParams => ({
+): ContentSearchContentFilesParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   mime_type: input.mimeType ?? undefined,

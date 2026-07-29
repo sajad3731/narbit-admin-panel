@@ -1,16 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { updateUiElementApiV1AdminUiElementsUiElementUuidPut } from '@/api/generated/api';
+import { adminUpdateUiElement } from '@/api/generated/api';
 
 import { mapUpdateElementInput } from '../mappers/update-element.mapper';
 
 export const useUpdateElement = (onSuccess?: () => void) => {
   const mutation = useMutation({
-    mutationKey: ['updateUiElementApiV1AdminUiElementsUiElementUuidPut'],
+    mutationKey: ['adminUpdateUiElement'],
     mutationFn: async ({ rawData, signal }: { rawData: any; signal?: AbortSignal }) => {
       const { id, ...data } = mapUpdateElementInput(rawData);
 
-      return updateUiElementApiV1AdminUiElementsUiElementUuidPut(id, data, signal);
+      return adminUpdateUiElement(id, data, signal);
     },
     onSuccess: () => {
       onSuccess?.();

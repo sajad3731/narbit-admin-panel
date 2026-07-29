@@ -2,7 +2,7 @@ import type {
   ColorType,
   DeviceType,
   UIElementOutputDTOV1,
-  BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost,
+  BodyAdminCreateUiElement,
 } from '@/api/generated/api';
 
 // ================================================================= //
@@ -21,7 +21,7 @@ export interface MappedCreateElementInput {
 
 export const mapCreateElementInput = (
   input: MappedCreateElementInput
-): BodyCreateUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost & {
+): BodyAdminCreateUiElement & {
   id: string;
 } => ({
   id: input.id,

@@ -3,7 +3,7 @@ import type {
   KYCLevelType,
   KYCLimitationConfigOutputDTOV1,
   SearchKYCLimitationConfigsSortColumnsType,
-  SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams,
+  FiatSearchKycLimitationConfigsParams,
 } from '@/api/generated/api';
 
 import { rialToToman } from '@/utils/number';
@@ -22,7 +22,7 @@ export interface MappedSearchKycLimitationConfigsInput {
 
 export const mapSearchKycLimitationConfigsInput = (
   input: MappedSearchKycLimitationConfigsInput
-): SearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGetParams => ({
+): FiatSearchKycLimitationConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy,

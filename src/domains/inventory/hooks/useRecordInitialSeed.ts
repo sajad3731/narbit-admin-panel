@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost } from '@/api/generated/api';
+import { otcRecordInitialSeed } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {
@@ -14,9 +14,7 @@ export const useRecordInitialSeed = () => {
   return useMutation({
     mutationKey: ['recordInventoryInitialSeed'],
     mutationFn: (input: MappedRecordInventoryMovementInput) =>
-      recordInitialSeedApiV1AdminOtcProviderInventoryMovementsInitialSeedPost(
-        mapRecordInventoryMovementInput(input)
-      ),
+      otcRecordInitialSeed(mapRecordInventoryMovementInput(input)),
     onSuccess: () => invalidateAfterMovement(queryClient),
   });
 };

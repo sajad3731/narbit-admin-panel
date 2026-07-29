@@ -1,4 +1,4 @@
-import { useSearchMarketProvisionsApiV1AdminPriceProvisionsGet } from '@/api/generated/api';
+import { usePriceSearchMarketProvisions } from '@/api/generated/api';
 
 import {
   mapSearchProvisions,
@@ -6,9 +6,7 @@ import {
   type MappedSearchProvisionsInput,
 } from '../mappers/search-provisions.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchMarketProvisionsApiV1AdminPriceProvisionsGet
->;
+type OriginalQueryOptions = Parameters<typeof usePriceSearchMarketProvisions>;
 
 export const useSearchProvisions = (
   params?: MappedSearchProvisionsInput,
@@ -16,7 +14,7 @@ export const useSearchProvisions = (
 ) => {
   const mappedParams = params ? mapSearchProvisionsInput(params) : undefined;
 
-  return useSearchMarketProvisionsApiV1AdminPriceProvisionsGet(mappedParams, {
+  return usePriceSearchMarketProvisions(mappedParams, {
     query: {
       // Include the params in the key so different currency pairs do not share a
       // single cache entry (which served stale data across pages). The ['provisions']

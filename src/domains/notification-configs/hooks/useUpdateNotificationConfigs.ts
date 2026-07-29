@@ -3,7 +3,7 @@ import type { NotificationConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut } from '@/api/generated/api';
+import { notificationUpdateNotificationConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../notification-configs.keys';
 import {
@@ -40,14 +40,10 @@ export const useUpdateNotificationConfigs = (
     MappedUpdateNotificationConfigsInput,
     unknown
   >({
-    mutationKey: ['updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut'],
+    mutationKey: ['notificationUpdateNotificationConfig'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsInput) => {
       const { notificationConfigUuid, ...data } = mapUpdateNotificationConfigsInput(rawData);
-      return updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut(
-        notificationConfigUuid,
-        data,
-        signal
-      );
+      return notificationUpdateNotificationConfig(notificationConfigUuid, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh only this config's detail; the list is invalidated once by the

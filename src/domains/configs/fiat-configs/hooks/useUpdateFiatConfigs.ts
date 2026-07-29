@@ -3,7 +3,7 @@ import type { UpdateFiatConfigRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut } from '@/api/generated/api';
+import { fiatUpdateFiatConfig } from '@/api/generated/api';
 
 import {
   mapUpdateFiatConfigsInput,
@@ -28,10 +28,10 @@ export const useUpdateFiatConfigs = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<UpdateFiatConfigRestInputDTOV1, any, MappedUpdateFiatConfigsInput, unknown>({
-    mutationKey: ['updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut'],
+    mutationKey: ['fiatUpdateFiatConfig'],
     mutationFn: (rawData: MappedUpdateFiatConfigsInput) => {
       const { id, ...data } = mapUpdateFiatConfigsInput(rawData);
-      return updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut(id, data, signal);
+      return fiatUpdateFiatConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

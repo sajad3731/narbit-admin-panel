@@ -1,12 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { deleteUiElementApiV1AdminUiElementsUiElementUuidDelete } from '@/api/generated/api';
+import { adminDeleteUiElement } from '@/api/generated/api';
 
 export const useDeleteElement = (onSuccess?: () => void) => {
   const mutation = useMutation({
-    mutationKey: ['deleteUiElementApiV1AdminUiElementsUiElementUuidDelete'],
+    mutationKey: ['adminDeleteUiElement'],
     mutationFn: async ({ id, signal }: { id: string; signal?: AbortSignal }) =>
-      deleteUiElementApiV1AdminUiElementsUiElementUuidDelete(id, signal),
+      adminDeleteUiElement(id, signal),
     onSuccess: () => {
       onSuccess?.();
     },

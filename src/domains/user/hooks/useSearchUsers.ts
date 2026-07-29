@@ -1,4 +1,4 @@
-import { useSearchUsersApiV1AdminUsersGet } from '@/api/generated/api';
+import { useUserSearchUsers } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import {
@@ -7,13 +7,13 @@ import {
   type MappedSearchUsersInput,
 } from '../mappers/search-users.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchUsersApiV1AdminUsersGet>;
+type OriginalQueryOptions = Parameters<typeof useUserSearchUsers>;
 
 export const useSearchUsers = (
   params?: MappedSearchUsersInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchUsersApiV1AdminUsersGet(params ? mapSearchUsersInput(params) : undefined, {
+  useUserSearchUsers(params ? mapSearchUsersInput(params) : undefined, {
     query: {
       queryKey: userKeys.list(params),
       ...options?.query,

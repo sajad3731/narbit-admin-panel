@@ -338,8 +338,8 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
             <Can
               perm={
                 id
-                  ? PERM.updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut
-                  : PERM.createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost
+                  ? PERM.fiatUpdatePlatformBankAccountConfig
+                  : PERM.fiatCreatePlatformBankAccountConfig
               }
             >
               <Button

@@ -7,7 +7,7 @@ import type {
   FiatDepositStatusType,
   FiatDepositOutputDTOV1,
   SearchFiatDepositsSortColumnsType,
-  SearchFiatDepositsApiV1AdminFiatDepositsGetParams,
+  FiatSearchFiatDepositsParams,
 } from '@/api/generated/api';
 
 import { rialToToman, addPhoneCountryPrefix } from '@/utils/number';
@@ -44,7 +44,7 @@ export interface MappedSearchDepositsInput {
 
 export const mapSearchDepositsInput = (
   input: MappedSearchDepositsInput
-): SearchFiatDepositsApiV1AdminFiatDepositsGetParams => ({
+): FiatSearchFiatDepositsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,

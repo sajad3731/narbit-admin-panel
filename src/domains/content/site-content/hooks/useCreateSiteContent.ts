@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type SiteContentOutputDTOV1,
-  createSiteContentApiV1AdminContentSitePost,
-} from '@/api/generated/api';
+import { type SiteContentOutputDTOV1, contentCreateSiteContent } from '@/api/generated/api';
 
 import {
   mapCreateSiteContentInput,
@@ -31,9 +28,9 @@ export const useCreateSiteContent = (
   const queryClient = useQueryClient();
 
   return useMutation<SiteContentOutputDTOV1, any, MappedCreateSiteContentInput, unknown>({
-    mutationKey: ['createSiteContentApiV1AdminContentSitePost'],
+    mutationKey: ['contentCreateSiteContent'],
     mutationFn: (rawData: MappedCreateSiteContentInput) =>
-      createSiteContentApiV1AdminContentSitePost(mapCreateSiteContentInput(rawData), signal),
+      contentCreateSiteContent(mapCreateSiteContentInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-site'] });

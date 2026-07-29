@@ -98,12 +98,7 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
         <Button onClick={closeForm} variant="outlined" color="inherit">
           {t('cancel')}
         </Button>
-        <Can
-          anyOf={[
-            PERM.createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost,
-            PERM.updateUiElementApiV1AdminUiElementsUiElementUuidPut,
-          ]}
-        >
+        <Can anyOf={[PERM.adminCreateUiElement, PERM.adminUpdateUiElement]}>
           <Button variant="contained" onClick={submitHandler} disabled={!file || !alt}>
             {t('confirm')}
           </Button>

@@ -4,7 +4,7 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   NotificationConfigOutputDTOV1,
   NotificationType,
-  SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams,
+  NotificationSearchNotificationConfigsParams,
   SortOrderType,
   TemplateVariable,
 } from '@/api/generated/api';
@@ -27,7 +27,7 @@ export interface MappedSearchNotificationConfigsInput {
 
 export const mapSearchNotificationConfigsInput = (
   input: MappedSearchNotificationConfigsInput
-): SearchNotificationConfigsApiV1AdminNotificationConfigsGetParams => ({
+): NotificationSearchNotificationConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   notification_type: input.type,

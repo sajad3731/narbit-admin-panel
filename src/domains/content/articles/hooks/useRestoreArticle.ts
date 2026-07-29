@@ -3,7 +3,7 @@ import type { CoinArticleOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost } from '@/api/generated/api';
+import { contentRestoreCoinArticle } from '@/api/generated/api';
 
 type RestoreVars = { id: string };
 
@@ -20,9 +20,8 @@ export const useRestoreArticle = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinArticleOutputDTOV1, any, RestoreVars, unknown>({
-    mutationKey: ['restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost'],
-    mutationFn: ({ id }) =>
-      restoreCoinArticleApiV1AdminContentArticlesArticleUuidRestorePost(id, signal),
+    mutationKey: ['contentRestoreCoinArticle'],
+    mutationFn: ({ id }) => contentRestoreCoinArticle(id, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-articles'] });

@@ -38,12 +38,7 @@ export const RialWithdrawalTableRow: FC<RialWithdrawalTableRowProps> = ({
     switch (row.status) {
       case 'WAITING_FOR_ADMIN_APPROVAL':
         return (
-          <Can
-            anyOf={[
-              PERM.approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch,
-              PERM.rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch,
-            ]}
-          >
+          <Can anyOf={[PERM.fiatApproveFiatWithdraw, PERM.fiatRejectFiatWithdraw]}>
             <Button
               size="small"
               sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}

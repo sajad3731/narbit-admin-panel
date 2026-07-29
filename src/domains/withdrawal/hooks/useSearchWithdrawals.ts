@@ -1,4 +1,4 @@
-import { useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet } from '@/api/generated/api';
+import { useFiatSearchFiatWithdrawals } from '@/api/generated/api';
 
 import {
   mapSearchWithdrawals,
@@ -6,22 +6,19 @@ import {
   type MappedSearchWithdrawalsInput,
 } from '../mappers/search-withdrawals.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet>;
+type OriginalQueryOptions = Parameters<typeof useFiatSearchFiatWithdrawals>;
 
 export const useSearchWithdrawals = (
   params?: MappedSearchWithdrawalsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet(
-    params ? mapSearchWithdrawalsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['withdrawals', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchWithdrawals) ?? [],
-        }),
-      },
-    }
-  );
+  useFiatSearchFiatWithdrawals(params ? mapSearchWithdrawalsInput(params) : undefined, {
+    query: {
+      queryKey: ['withdrawals', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchWithdrawals) ?? [],
+      }),
+    },
+  });

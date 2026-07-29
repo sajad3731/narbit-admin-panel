@@ -5,7 +5,7 @@ import type {
   UserSummaryOutputDTOV1,
   VerificationStatusType,
   UserActivationStatusType,
-  SearchUsersApiV1AdminUsersGetParams,
+  UserSearchUsersParams,
 } from '@/api/generated/api';
 
 import { fullNameCreator } from '@/utils/format-name';
@@ -33,9 +33,7 @@ export interface MappedSearchUsersInput {
   to?: string | null;
 }
 
-export const mapSearchUsersInput = (
-  input: MappedSearchUsersInput
-): SearchUsersApiV1AdminUsersGetParams => ({
+export const mapSearchUsersInput = (input: MappedSearchUsersInput): UserSearchUsersParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,

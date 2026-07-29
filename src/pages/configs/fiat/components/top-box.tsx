@@ -45,7 +45,7 @@ export const FiatConfigsTopBox: FC<FiatConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <Can perm={PERM.updateFiatConfigApiV1AdminFiatConfigsFiatConfigUuidPut}>
+          <Can perm={PERM.fiatUpdateFiatConfig}>
             <IconButton onClick={onEdit}>
               <SquarePen strokeWidth={1} />
             </IconButton>

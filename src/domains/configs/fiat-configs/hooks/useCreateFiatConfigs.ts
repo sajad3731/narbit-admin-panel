@@ -3,7 +3,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { FiatConfigOutputDTOV1 } from '@/api/generated/api';
-import { createFiatConfigApiV1AdminFiatConfigsPost } from '@/api/generated/api';
+import { fiatCreateFiatConfig } from '@/api/generated/api';
 
 import {
   mapCreateFiatConfigsInput,
@@ -28,9 +28,9 @@ export const useCreateFiatConfigs = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<FiatConfigOutputDTOV1, any, MappedCreateFiatConfigsInput, unknown>({
-    mutationKey: ['createFiatConfigApiV1AdminFiatConfigsPost'],
+    mutationKey: ['fiatCreateFiatConfig'],
     mutationFn: (rawData: MappedCreateFiatConfigsInput) =>
-      createFiatConfigApiV1AdminFiatConfigsPost(mapCreateFiatConfigsInput(rawData), signal),
+      fiatCreateFiatConfig(mapCreateFiatConfigsInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['fiat-configs'] });

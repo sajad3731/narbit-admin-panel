@@ -1,20 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost } from '@/api/generated/api';
+import { adminCreateUiElement } from '@/api/generated/api';
 
 import { mapCreateElementInput } from '../mappers/create-element.mapper';
 
 export const useCreateElement = (onSuccess?: () => void) => {
   const mutation = useMutation({
-    mutationKey: ['createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost'],
+    mutationKey: ['adminCreateUiElement'],
     mutationFn: async ({ rawData, signal }: { rawData: any; signal?: AbortSignal }) => {
       const { id, ...data } = mapCreateElementInput(rawData);
 
-      return createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost(
-        id,
-        data,
-        signal
-      );
+      return adminCreateUiElement(id, data, signal);
     },
     onSuccess: () => {
       onSuccess?.();

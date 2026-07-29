@@ -102,7 +102,7 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
               {t('remove-all-filters')}
             </Button>
           </Grid>
-          <Can perm={PERM.createCoinCategoryApiV1AdminContentCategoriesPost}>
+          <Can perm={PERM.contentCreateCoinCategory}>
             <Grid size={6}>
               <Button
                 fullWidth

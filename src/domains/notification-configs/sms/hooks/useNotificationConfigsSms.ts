@@ -1,14 +1,12 @@
-import { useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet } from '@/api/generated/api';
+import { useNotificationGetSmsConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsSms } from '../mappers/notification-configs-sms.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useNotificationGetSmsConfig>;
 
 export const useNotificationConfigsSms = (id?: string | null, options?: OriginalQueryOptions[1]) =>
-  useGetSmsConfigApiV1AdminNotificationConfigsSmsSmsConfigUuidGet(id ?? '', {
+  useNotificationGetSmsConfig(id ?? '', {
     query: {
       queryKey: notificationKeys.channel('sms', id),
       ...options?.query,

@@ -116,21 +116,13 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
         #{membership.displayOrder}
       </Typography>
       {membership.isDeleted ? (
-        <Can
-          perm={
-            PERM.restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost
-          }
-        >
+        <Can perm={PERM.contentRestoreCoinCategoryMembership}>
           <IconButton size="small" onClick={onRestore}>
             <RotateCcw size={16} />
           </IconButton>
         </Can>
       ) : (
-        <Can
-          perm={
-            PERM.softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete
-          }
-        >
+        <Can perm={PERM.contentSoftDeleteCoinCategoryMembership}>
           <IconButton size="small" color="error" onClick={onDelete}>
             <Trash2 size={16} />
           </IconButton>
@@ -239,9 +231,7 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
   const [dirty, setDirty] = useState(false);
 
   const { can } = useRoles();
-  const canReadMemberships = can(
-    PERM.searchCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsGet
-  );
+  const canReadMemberships = can(PERM.contentSearchCoinCategoryMemberships);
 
   // Only fetch memberships when the user can read them — otherwise the backend
   // returns 403 for a role that can edit a category but not its memberships.
@@ -310,21 +300,13 @@ export const MembershipsSection: FC<MembershipsSectionProps> = ({ categoryId }) 
         <Typography variant="h6">{t('content.category.memberships')}</Typography>
         <Stack direction="row" spacing={1}>
           {dirty && (
-            <Can
-              perm={
-                PERM.reorderCoinCategoryMembershipsApiV1AdminContentCategoriesCategoryUuidMembershipsReorderPatch
-              }
-            >
+            <Can perm={PERM.contentReorderCoinCategoryMemberships}>
               <Button variant="contained" onClick={handleSaveOrder} loading={reorderLoading}>
                 {t('content.category.save-order')}
               </Button>
             </Can>
           )}
-          <Can
-            perm={
-              PERM.createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost
-            }
-          >
+          <Can perm={PERM.contentCreateCoinCategoryMembership}>
             <Button
               variant="outlined"
               startIcon={<CirclePlus size={16} />}

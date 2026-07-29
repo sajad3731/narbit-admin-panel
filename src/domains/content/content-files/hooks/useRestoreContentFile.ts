@@ -3,7 +3,7 @@ import type { ContentFileOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreContentFileApiV1AdminContentFilesFileUuidRestorePost } from '@/api/generated/api';
+import { contentRestoreContentFile } from '@/api/generated/api';
 
 type RestoreVars = { id: string };
 
@@ -20,8 +20,8 @@ export const useRestoreContentFile = (
   const queryClient = useQueryClient();
 
   return useMutation<ContentFileOutputDTOV1, any, RestoreVars, unknown>({
-    mutationKey: ['restoreContentFileApiV1AdminContentFilesFileUuidRestorePost'],
-    mutationFn: ({ id }) => restoreContentFileApiV1AdminContentFilesFileUuidRestorePost(id, signal),
+    mutationKey: ['contentRestoreContentFile'],
+    mutationFn: ({ id }) => contentRestoreContentFile(id, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-files'] });

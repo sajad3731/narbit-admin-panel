@@ -1,4 +1,4 @@
-import { useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet } from '@/api/generated/api';
+import { useFiatSearchKycLimitationConfigs } from '@/api/generated/api';
 
 import {
   mapSearchKycLimitationConfigs,
@@ -6,15 +6,13 @@ import {
   type MappedSearchKycLimitationConfigsInput,
 } from '../mappers/search-kyc-limitation-configs.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet
->;
+type OriginalQueryOptions = Parameters<typeof useFiatSearchKycLimitationConfigs>;
 
 export const useSearchKycLimitationConfigs = (
   params?: MappedSearchKycLimitationConfigsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet(
+  useFiatSearchKycLimitationConfigs(
     params ? mapSearchKycLimitationConfigsInput(params) : undefined,
     {
       query: {

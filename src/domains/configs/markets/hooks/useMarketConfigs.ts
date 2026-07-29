@@ -1,16 +1,14 @@
-import { useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet } from '@/api/generated/api';
+import { useOtcGetOtcMarketConfig } from '@/api/generated/api';
 
 import { mapSearchMarketConfigs } from '../mappers/search-market-configs.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useOtcGetOtcMarketConfig>;
 
 export const useMarketConfigs = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidGet(id || '', {
+  useOtcGetOtcMarketConfig(id || '', {
     query: {
       queryKey: ['markets', 'market', id],
       ...options?.query,

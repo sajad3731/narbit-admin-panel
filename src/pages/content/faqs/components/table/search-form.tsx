@@ -27,7 +27,7 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
   const { t } = useTranslate('common');
 
   const { can } = useRoles();
-  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+  const canReadCategories = can(PERM.contentSearchCoinCategories);
 
   const { control, reset, setValue } = useFormContext<FiltersFormValues>();
   const search = useWatch({ control, name: 'search' });
@@ -130,7 +130,7 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
           {t('remove-all-filters')}
         </Button>
       </Grid>
-      <Can perm={PERM.createCoinFaqApiV1AdminContentFaqsPost}>
+      <Can perm={PERM.contentCreateCoinFaq}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Button
             fullWidth

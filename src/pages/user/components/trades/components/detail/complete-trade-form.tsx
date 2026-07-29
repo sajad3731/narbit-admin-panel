@@ -9,7 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Grid, Stack, Button, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
-import { useCompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost } from '@/api/generated/api';
+import { useOtcCompleteOtcTrade } from '@/api/generated/api';
 
 import { Form, Field } from '@/components/hook-form';
 
@@ -52,8 +52,7 @@ interface CompleteTradeFormProps {
 
 export const CompleteTradeForm: FC<CompleteTradeFormProps> = ({ otcTradeUuid, onCompleted }) => {
   const { t } = useTranslate('common');
-  const { mutateAsync, isPending } =
-    useCompleteOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost();
+  const { mutateAsync, isPending } = useOtcCompleteOtcTrade();
 
   const methods = useForm<CompleteFormValues>({
     resolver: zodResolver(getCompleteSchema(t)),

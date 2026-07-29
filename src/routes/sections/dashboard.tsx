@@ -90,75 +90,66 @@ export const dashboardRoutes: RouteObject[] = [
       // USER domain — users, kyc, feature flags.
       {
         path: paths.users.root,
-        element: guard(PERM.searchUsersApiV1AdminUsersGet, <UsersPage />),
+        element: guard(PERM.userSearchUsers, <UsersPage />),
       },
       {
         path: paths.users.details,
-        element: guard(PERM.getUserApiV1AdminUsersUserUuidGet, <UserPage />),
+        element: guard(PERM.userGetUser, <UserPage />),
       },
       {
         path: paths.kyc.root,
-        element: guard(PERM.searchKycRequestsApiV1AdminKycRequestsGet, <KYCPage />),
+        element: guard(PERM.userSearchKycRequests, <KYCPage />),
       },
       {
         path: paths.configs.features,
-        element: guard(PERM.searchFeaturesApiV1AdminFeaturesGet, <FeaturesPage />),
+        element: guard(PERM.userSearchFeatures, <FeaturesPage />),
       },
 
       // FIAT domain — deposits/withdrawals + fiat-related configs
       {
         path: paths.financial.root,
         element: guard(
-          PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
+          PERM.fiatSearchFiatDeposits,
           <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />
         ),
       },
       {
         path: paths.financial.accountToAccount,
         element: guard(
-          PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
+          PERM.fiatSearchFiatDeposits,
           <FinancialPage selectedTab="ACCOUNT_TO_ACCOUNT" />
         ),
       },
       {
         path: paths.financial.cardToCard,
-        element: guard(
-          PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
-          <FinancialPage selectedTab="CARD_TO_CARD" />
-        ),
+        element: guard(PERM.fiatSearchFiatDeposits, <FinancialPage selectedTab="CARD_TO_CARD" />),
       },
       {
         path: paths.financial.tomanWithdraw,
         element: guard(
-          PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet,
+          PERM.fiatSearchFiatWithdrawals,
           <FinancialPage selectedTab="RIAL_WITHDRAWAL" />
         ),
       },
       {
         path: paths.financial.cryptoWithdraw,
         element: guard(
-          PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet,
+          PERM.fiatSearchFiatWithdrawals,
           <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />
         ),
       },
       {
         path: paths.configs.kycLimitations,
-        element: guard(
-          PERM.searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet,
-          <ConfigsPage selectedTab="KYC" />
-        ),
+        element: guard(PERM.fiatSearchKycLimitationConfigs, <ConfigsPage selectedTab="KYC" />),
       },
       {
         path: paths.configs.fiatConfig,
-        element: guard(
-          PERM.searchFiatConfigsApiV1AdminFiatConfigsGet,
-          <ConfigsPage selectedTab="DEPOSIT_WITHDRAW" />
-        ),
+        element: guard(PERM.fiatSearchFiatConfigs, <ConfigsPage selectedTab="DEPOSIT_WITHDRAW" />),
       },
       {
         path: paths.configs.platformBankAccounts,
         element: guard(
-          PERM.searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet,
+          PERM.fiatSearchPlatformBankAccountConfigs,
           <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />
         ),
       },
@@ -166,183 +157,117 @@ export const dashboardRoutes: RouteObject[] = [
       // OTC domain — inventory, settlements, market configs
       {
         path: paths.financial.inventory.root,
-        element: guard(
-          PERM.getInventoryDashboardApiV1AdminOtcInventoryDashboardGet,
-          <InventoryDashboardPage />
-        ),
+        element: guard(PERM.otcGetInventoryDashboard, <InventoryDashboardPage />),
       },
       {
         path: paths.financial.inventory.movements,
-        element: guard(
-          PERM.searchOtcProviderInventoryMovementsApiV1AdminOtcProviderInventoryMovementsGet,
-          <InventoryMovementsPage />
-        ),
+        element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryMovementsPage />),
       },
       {
         path: paths.financial.inventory.configs.root,
-        element: guard(
-          PERM.searchOtcProviderInventoryConfigsApiV1AdminOtcProviderInventoryConfigsGet,
-          <InventoryConfigsPage />
-        ),
+        element: guard(PERM.otcSearchOtcProviderInventoryConfigs, <InventoryConfigsPage />),
       },
       {
         path: paths.financial.inventory.configs.edit,
-        element: guard(
-          PERM.updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut,
-          <InventoryConfigEditPage />
-        ),
+        element: guard(PERM.otcUpdateOtcProviderInventoryConfig, <InventoryConfigEditPage />),
       },
       {
         path: paths.financial.inventory.alerts,
-        element: guard(
-          PERM.getInventoryAlertsApiV1AdminOtcInventoryAlertsGet,
-          <InventoryAlertsPage />
-        ),
+        element: guard(PERM.otcGetInventoryAlerts, <InventoryAlertsPage />),
       },
       {
         path: paths.financial.inventory.reports,
-        element: guard(
-          PERM.getInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet,
-          <InventoryReportsPage />
-        ),
+        element: guard(PERM.otcGetInventoryPnlReport, <InventoryReportsPage />),
       },
       {
         path: paths.financial.otc.settlements,
-        element: guard(PERM.searchOtcTradesApiV1AdminOtcTradesGet, <OtcSettlementsPage />),
+        element: guard(PERM.otcSearchOtcTrades, <OtcSettlementsPage />),
       },
       {
         path: paths.configs.markets.root,
-        element: guard(
-          PERM.searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet,
-          <ConfigsPage selectedTab="MARKETS" />
-        ),
+        element: guard(PERM.otcSearchOtcMarketConfigs, <ConfigsPage selectedTab="MARKETS" />),
       },
       {
         path: paths.configs.markets.create,
-        element: guard(
-          PERM.createOtcMarketConfigApiV1AdminOtcMarketConfigsPost,
-          <CreateMarketPage />
-        ),
+        element: guard(PERM.otcCreateOtcMarketConfig, <CreateMarketPage />),
       },
       {
         path: paths.configs.markets.edit,
-        element: guard(
-          PERM.updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch,
-          <EditMarketPage />
-        ),
+        element: guard(PERM.otcUpdateOtcMarketConfig, <EditMarketPage />),
       },
 
       // NOTIFICATION domain
       {
         path: paths.configs.notifications,
-        element: guard(
-          PERM.searchNotificationConfigsApiV1AdminNotificationConfigsGet,
-          <NotificationPage />
-        ),
+        element: guard(PERM.notificationSearchNotificationConfigs, <NotificationPage />),
       },
 
       // ADMIN domain — app configs + banners (ui-component-configs)
       {
         path: paths.configs.root,
-        element: guard(
-          PERM.searchAppConfigsApiV1AdminAppConfigsGet,
-          <ConfigsPage selectedTab="APP" />
-        ),
+        element: guard(PERM.adminSearchAppConfigs, <ConfigsPage selectedTab="APP" />),
       },
       {
         path: paths.configs.appVersions,
-        element: guard(
-          PERM.searchAppConfigsApiV1AdminAppConfigsGet,
-          <ConfigsPage selectedTab="APP" />
-        ),
+        element: guard(PERM.adminSearchAppConfigs, <ConfigsPage selectedTab="APP" />),
       },
       {
         path: paths.banners.root,
-        element: guard(
-          PERM.searchUiComponentConfigsApiV1AdminUiComponentConfigsGet,
-          <BannersPage />
-        ),
+        element: guard(PERM.adminSearchUiComponentConfigs, <BannersPage />),
       },
       {
         path: paths.banners.details,
-        element: guard(
-          PERM.getUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidGet,
-          <BannerPage />
-        ),
+        element: guard(PERM.adminGetUiComponentConfig, <BannerPage />),
       },
 
       // CONTENT domain
       {
         path: paths.content.files.root,
-        element: guard(PERM.searchContentFilesApiV1AdminContentFilesGet, <ContentFilesPage />),
+        element: guard(PERM.contentSearchContentFiles, <ContentFilesPage />),
       },
       {
         path: paths.content.categories.root,
-        element: guard(
-          PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet,
-          <CoinCategoriesPage />
-        ),
+        element: guard(PERM.contentSearchCoinCategories, <CoinCategoriesPage />),
       },
       {
         path: paths.content.categories.create,
-        element: guard(
-          PERM.createCoinCategoryApiV1AdminContentCategoriesPost,
-          <CreateCoinCategoryPage />
-        ),
+        element: guard(PERM.contentCreateCoinCategory, <CreateCoinCategoryPage />),
       },
       {
         path: paths.content.categories.edit,
-        element: guard(
-          PERM.updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch,
-          <EditCoinCategoryPage />
-        ),
+        element: guard(PERM.contentUpdateCoinCategory, <EditCoinCategoryPage />),
       },
       {
         path: paths.content.articles.root,
-        element: guard(PERM.searchCoinArticlesApiV1AdminContentArticlesGet, <CoinArticlesPage />),
+        element: guard(PERM.contentSearchCoinArticles, <CoinArticlesPage />),
       },
       {
         path: paths.content.articles.create,
-        element: guard(
-          PERM.createCoinArticleApiV1AdminContentArticlesPost,
-          <CreateCoinArticlePage />
-        ),
+        element: guard(PERM.contentCreateCoinArticle, <CreateCoinArticlePage />),
       },
       {
         path: paths.content.articles.edit,
-        element: guard(
-          PERM.updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch,
-          <EditCoinArticlePage />
-        ),
+        element: guard(PERM.contentUpdateCoinArticle, <EditCoinArticlePage />),
       },
       {
         path: paths.content.faqs.root,
-        element: guard(PERM.searchCoinFaqsApiV1AdminContentFaqsGet, <CoinFaqsPage />),
+        element: guard(PERM.contentSearchCoinFaqs, <CoinFaqsPage />),
       },
       {
         path: paths.content.descriptions.root,
-        element: guard(
-          PERM.searchCoinDescriptionsApiV1AdminContentDescriptionsGet,
-          <CoinDescriptionsPage />
-        ),
+        element: guard(PERM.contentSearchCoinDescriptions, <CoinDescriptionsPage />),
       },
       {
         path: paths.content.descriptions.create,
-        element: guard(
-          PERM.createCoinDescriptionApiV1AdminContentDescriptionsPost,
-          <CreateCoinDescriptionPage />
-        ),
+        element: guard(PERM.contentCreateCoinDescription, <CreateCoinDescriptionPage />),
       },
       {
         path: paths.content.descriptions.edit,
-        element: guard(
-          PERM.updateCoinDescriptionApiV1AdminContentDescriptionsDescriptionUuidPatch,
-          <EditCoinDescriptionPage />
-        ),
+        element: guard(PERM.contentUpdateCoinDescription, <EditCoinDescriptionPage />),
       },
       {
         path: paths.content.site.root,
-        element: guard(PERM.searchSiteContentsApiV1AdminContentSiteGet, <SiteContentPage />),
+        element: guard(PERM.contentSearchSiteContents, <SiteContentPage />),
       },
     ],
   },

@@ -3,7 +3,7 @@ import type { AppPushConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { createAppPushConfigApiV1AdminNotificationConfigsAppPushPost } from '@/api/generated/api';
+import { notificationCreateAppPushConfig } from '@/api/generated/api';
 
 import {
   mapCreateNotificationConfigsAppPushInput,
@@ -34,10 +34,10 @@ export const useCreateNotificationConfigsAppPush = (
   // Creates a brand-new channel config: there is no cached detail to refresh,
   // and the list is invalidated once by the modal after the save settles.
   useMutation<AppPushConfigOutputDTOV1, any, MappedCreateNotificationConfigsAppPushInput, unknown>({
-    mutationKey: ['createAppPushConfigApiV1AdminNotificationConfigsAppPushPost'],
+    mutationKey: ['notificationCreateAppPushConfig'],
     mutationFn: (rawData: MappedCreateNotificationConfigsAppPushInput) => {
       const data = mapCreateNotificationConfigsAppPushInput(rawData);
-      return createAppPushConfigApiV1AdminNotificationConfigsAppPushPost(data, signal);
+      return notificationCreateAppPushConfig(data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

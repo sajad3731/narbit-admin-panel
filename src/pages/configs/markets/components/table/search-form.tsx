@@ -76,7 +76,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
         </Button>
       </Grid>
       {/* -------- Modal -------- */}
-      <Can perm={PERM.createOtcMarketConfigApiV1AdminOtcMarketConfigsPost}>
+      <Can perm={PERM.otcCreateOtcMarketConfig}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Button
             fullWidth

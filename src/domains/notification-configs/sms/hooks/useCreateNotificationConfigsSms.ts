@@ -3,10 +3,7 @@ import type { MappedCreateNotificationConfigsSmsInput } from '../mappers/create-
 
 import { useMutation } from '@tanstack/react-query';
 
-import {
-  type SMSConfigOutputDTOV1,
-  createSmsConfigApiV1AdminNotificationConfigsSmsPost,
-} from '@/api/generated/api';
+import { type SMSConfigOutputDTOV1, notificationCreateSmsConfig } from '@/api/generated/api';
 
 import { mapCreateNotificationConfigsSmsInput } from '../mappers/create-notification-configs-sms.mapper';
 
@@ -27,10 +24,10 @@ export function useCreateNotificationConfigsSms(options?: UseCreateNotificationC
   // Creates a brand-new channel config: there is no cached detail to refresh,
   // and the list is invalidated once by the modal after the save settles.
   return useMutation<SMSConfigOutputDTOV1, any, MappedCreateNotificationConfigsSmsInput, unknown>({
-    mutationKey: ['createSmsConfigApiV1AdminNotificationConfigsSmsPost'],
+    mutationKey: ['notificationCreateSmsConfig'],
     mutationFn: (rawData) => {
       const data = mapCreateNotificationConfigsSmsInput(rawData);
-      return createSmsConfigApiV1AdminNotificationConfigsSmsPost(data);
+      return notificationCreateSmsConfig(data);
     },
     onSuccess: (data, variables, context) => {
       options?.onSuccess?.(data, variables, context);

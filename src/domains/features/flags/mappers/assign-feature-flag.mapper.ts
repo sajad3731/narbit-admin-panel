@@ -1,11 +1,8 @@
-import type {
-  BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost,
-  UserFeatureFlagOutputDTOV1,
-} from '@/api/generated/api';
+import type { BodyUserAssignFeatureFlag, UserFeatureFlagOutputDTOV1 } from '@/api/generated/api';
 
 // ================================================================= //
 
-export interface MappedAssignFeatureFlagInput extends BodyAssignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost {
+export interface MappedAssignFeatureFlagInput extends BodyUserAssignFeatureFlag {
   id: string;
 }
 

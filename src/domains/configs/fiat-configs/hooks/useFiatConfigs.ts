@@ -1,16 +1,14 @@
-import { useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet } from '@/api/generated/api';
+import { useFiatGetFiatConfig } from '@/api/generated/api';
 
 import { mapSearchFiatConfigs } from '../mappers/search-fiat-configs.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useFiatGetFiatConfig>;
 
 export const useFiatConfigs = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetFiatConfigApiV1AdminFiatConfigsFiatConfigUuidGet(id || '', {
+  useFiatGetFiatConfig(id || '', {
     query: {
       queryKey: ['fiat-configs', 'fiat-config', id],
       ...options?.query,

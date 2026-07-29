@@ -69,7 +69,7 @@ const ContentFilesPage: FC = () => {
         }}
       >
         <Typography variant="h4">{t('content.files')}</Typography>
-        <Can perm={PERM.uploadContentFileApiV1AdminContentFilesPost}>
+        <Can perm={PERM.contentUploadContentFile}>
           <Button variant="contained" onClick={openUpload}>
             {t('content.upload-file')}
           </Button>

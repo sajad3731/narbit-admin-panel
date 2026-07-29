@@ -1,11 +1,11 @@
-import { useGetFeatureApiV1AdminFeaturesFeatureUuidGet } from '@/api/generated/api';
+import { useUserGetFeature } from '@/api/generated/api';
 
 import { mapFeature } from '@/domains/features/mappers/feature.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useGetFeatureApiV1AdminFeaturesFeatureUuidGet>;
+type OriginalQueryOptions = Parameters<typeof useUserGetFeature>;
 
 export const useFeature = (id?: string | null, options?: OriginalQueryOptions[1]) =>
-  useGetFeatureApiV1AdminFeaturesFeatureUuidGet(id ?? '', {
+  useUserGetFeature(id ?? '', {
     query: {
       ...options?.query,
       queryKey: ['features', 'feature', id],

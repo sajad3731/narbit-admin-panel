@@ -1,4 +1,4 @@
-import { useSearchFiatConfigsApiV1AdminFiatConfigsGet } from '@/api/generated/api';
+import { useFiatSearchFiatConfigs } from '@/api/generated/api';
 
 import {
   mapSearchFiatConfigs,
@@ -6,22 +6,19 @@ import {
   type MappedSearchFiatConfigsInput,
 } from '../mappers/search-fiat-configs.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchFiatConfigsApiV1AdminFiatConfigsGet>;
+type OriginalQueryOptions = Parameters<typeof useFiatSearchFiatConfigs>;
 
 export const useSearchFiatConfigs = (
   params?: MappedSearchFiatConfigsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchFiatConfigsApiV1AdminFiatConfigsGet(
-    params ? mapSearchFiatConfigsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['fiat-configs', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchFiatConfigs) ?? [],
-        }),
-      },
-    }
-  );
+  useFiatSearchFiatConfigs(params ? mapSearchFiatConfigsInput(params) : undefined, {
+    query: {
+      queryKey: ['fiat-configs', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchFiatConfigs) ?? [],
+      }),
+    },
+  });

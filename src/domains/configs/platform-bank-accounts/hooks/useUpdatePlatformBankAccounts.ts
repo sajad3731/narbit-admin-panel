@@ -3,7 +3,7 @@ import type { PlatformBankAccountConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut } from '@/api/generated/api';
+import { fiatUpdatePlatformBankAccountConfig } from '@/api/generated/api';
 
 import {
   mapUpdatePlatformBankAccountsInput,
@@ -38,16 +38,10 @@ export const useUpdatePlatformBankAccounts = (
     MappedUpdatePlatformBankAccountsInput,
     unknown
   >({
-    mutationKey: [
-      'updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut',
-    ],
+    mutationKey: ['fiatUpdatePlatformBankAccountConfig'],
     mutationFn: (rawData: MappedUpdatePlatformBankAccountsInput) => {
       const { id, ...data } = mapUpdatePlatformBankAccountsInput(rawData);
-      return updatePlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidPut(
-        id,
-        data,
-        signal
-      );
+      return fiatUpdatePlatformBankAccountConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
