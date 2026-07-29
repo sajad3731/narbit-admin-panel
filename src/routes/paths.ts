@@ -1,6 +1,6 @@
 const ROOTS = {
   USERS: '/users',
-  KYC: '/authentication',
+  VERIFICATION: '/verification',
   FINANCIAL: '/financial',
   CONTENT: '/content',
   CONFIGS: '/configs',
@@ -17,8 +17,10 @@ export const paths = {
     details: `${ROOTS.USERS}/:id`,
   },
   // KYC
-  kyc: {
-    root: `${ROOTS.KYC}`,
+  verification: {
+    root: `${ROOTS.VERIFICATION}`,
+    kyc: `${ROOTS.VERIFICATION}/kyc`,
+    kyb: `${ROOTS.VERIFICATION}/kyb`,
   },
   // FINANCIAL
   financial: {

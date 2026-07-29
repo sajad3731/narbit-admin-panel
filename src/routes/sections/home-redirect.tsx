@@ -6,8 +6,8 @@ import { paths } from '@/routes/paths';
 
 import { AccessForbidden } from '@/pages/error/403';
 
-import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
+import { PERM } from '@/auth/permissions.generated';
 
 // ----------------------------------------------------------------------
 // Landing route (`/`). Sends the user to the first section they can reach so a
@@ -18,8 +18,10 @@ import { useRoles } from '@/auth/context/use-roles';
 const HOME_SECTIONS: { perm: Permission; path: string }[] = [
   // USER
   { perm: PERM.userSearchUsers, path: paths.users.root },
-  { perm: PERM.userSearchKycRequests, path: paths.kyc.root },
   { perm: PERM.userSearchFeatures, path: paths.configs.features },
+  // VERIFICATION
+  { perm: PERM.userSearchKycRequests, path: paths.verification.kyc },
+  { perm: PERM.userSearchLegalIdentityRequests, path: paths.verification.kyb },
   // FIAT
   {
     perm: PERM.fiatSearchFiatDeposits,
