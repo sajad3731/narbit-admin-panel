@@ -1,16 +1,14 @@
-import { useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet } from '@/api/generated/api';
+import { useFiatGetFiatWithdraw } from '@/api/generated/api';
 
 import { mapSearchWithdrawals } from '../mappers/search-withdrawals.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useFiatGetFiatWithdraw>;
 
 export const useWithdrawal = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidGet(id || '', {
+  useFiatGetFiatWithdraw(id || '', {
     query: {
       queryKey: ['withdrawals', 'withdraw', id],
       ...options?.query,

@@ -1,5 +1,5 @@
 import type {
-  SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams,
+  AdminSearchUiComponentConfigsParams,
   UIComponentConfigOutputDTOV1,
   UIComponentType,
 } from '@/api/generated/api';
@@ -19,7 +19,7 @@ export interface MappedSearchUiComponentsInput {
 
 export const mapSearchUiComponentsInput = (
   input: MappedSearchUiComponentsInput
-): SearchUiComponentConfigsApiV1AdminUiComponentConfigsGetParams => ({
+): AdminSearchUiComponentConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   ui_component_type: input.uiComponentType,

@@ -3,7 +3,7 @@ import type { CoinCategoryOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch } from '@/api/generated/api';
+import { contentUpdateCoinCategory } from '@/api/generated/api';
 
 import {
   mapUpdateCategoryInput,
@@ -29,10 +29,10 @@ export const useUpdateCategory = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinCategoryOutputDTOV1, any, MappedUpdateCategoryInput, unknown>({
-    mutationKey: ['updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch'],
+    mutationKey: ['contentUpdateCoinCategory'],
     mutationFn: (rawData: MappedUpdateCategoryInput) => {
       const { id, ...data } = mapUpdateCategoryInput(rawData);
-      return updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch(id, data, signal);
+      return contentUpdateCoinCategory(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

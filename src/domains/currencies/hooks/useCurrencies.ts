@@ -1,10 +1,10 @@
-import { useGetCurrenciesApiV1AdminConfigsCurrenciesGet } from '@/api/generated/api';
+import { useApiRouterTypeOTCGetCurrencies } from '@/api/generated/api';
 import { mapCurrencies } from '../mapper/currencies.mappers';
 
-type OriginalQueryOptions = Parameters<typeof useGetCurrenciesApiV1AdminConfigsCurrenciesGet>;
+type OriginalQueryOptions = Parameters<typeof useApiRouterTypeOTCGetCurrencies>;
 
 export const useCurrencies = (options?: OriginalQueryOptions[0]) =>
-  useGetCurrenciesApiV1AdminConfigsCurrenciesGet({
+  useApiRouterTypeOTCGetCurrencies({
     query: {
       ...options?.query,
       select: (data) => mapCurrencies(data),

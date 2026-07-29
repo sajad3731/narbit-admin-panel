@@ -1,4 +1,4 @@
-import { useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet } from '@/api/generated/api';
+import { useFiatSearchPlatformBankAccountConfigs } from '@/api/generated/api';
 
 import {
   mapSearchPlatformBankAccounts,
@@ -6,15 +6,13 @@ import {
   type MappedSearchPlatformBankAccountsInput,
 } from '../mappers/search-platform-bank-accounts.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet
->;
+type OriginalQueryOptions = Parameters<typeof useFiatSearchPlatformBankAccountConfigs>;
 
 export const useSearchPlatformBankAccounts = (
   params?: MappedSearchPlatformBankAccountsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet(
+  useFiatSearchPlatformBankAccountConfigs(
     params ? mapSearchPlatformBankAccountsInput(params) : undefined,
     {
       query: {

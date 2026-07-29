@@ -1,17 +1,15 @@
-import { useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet } from '@/api/generated/api';
+import { useNotificationGetEmailConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsEmail } from '../mappers/notification-configs-email.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useNotificationGetEmailConfig>;
 
 export const useNotificationConfigsEmail = (
   id?: string | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidGet(id ?? '', {
+  useNotificationGetEmailConfig(id ?? '', {
     query: {
       queryKey: notificationKeys.channel('email', id),
       ...options?.query,

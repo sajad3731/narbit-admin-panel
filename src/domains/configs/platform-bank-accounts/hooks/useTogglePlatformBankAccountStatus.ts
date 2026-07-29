@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch } from '@/api/generated/api';
+import { fiatTogglePlatformBankAccountConfigStatus } from '@/api/generated/api';
 
 import {
   mapTogglePlatformBankAccountsStatusInput,
@@ -27,16 +27,10 @@ export const useTogglePlatformBankAccountStatus = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<void, any, MappedTogglePlatformBankAccountsStatusInput, unknown>({
-    mutationKey: [
-      'togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch',
-    ],
+    mutationKey: ['fiatTogglePlatformBankAccountConfigStatus'],
     mutationFn: (rawData: MappedTogglePlatformBankAccountsStatusInput) => {
       const { id, ...data } = mapTogglePlatformBankAccountsStatusInput(rawData);
-      return togglePlatformBankAccountConfigStatusApiV1AdminFiatPlatformBankAccountConfigsPlatformBankAccountConfigUuidStatusPatch(
-        id,
-        data,
-        signal
-      );
+      return fiatTogglePlatformBankAccountConfigStatus(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete } from '@/api/generated/api';
+import { userRemoveFeatureFlag } from '@/api/generated/api';
 
 type OnSuccessCallback = (data: void, variables: string, context: unknown) => any;
 
@@ -19,9 +19,8 @@ export const useRemoveFeatureFlag = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, string, unknown>({
-    mutationKey: ['removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete'],
-    mutationFn: (id: string) =>
-      removeFeatureFlagApiV1AdminFeatureFlagsUserFeatureFlagUuidDelete(id, signal),
+    mutationKey: ['userRemoveFeatureFlag'],
+    mutationFn: (id: string) => userRemoveFeatureFlag(id, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // The feature list/detail queries use orval's default (URL) query keys,

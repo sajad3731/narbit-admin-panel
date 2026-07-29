@@ -4,7 +4,7 @@ import type {
   StrategyType,
   ProvisionStatusType,
   MarketProvisionOutputDTOV1,
-  SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams,
+  PriceSearchMarketProvisionsParams,
 } from '@/api/generated/api';
 
 import { tablePageCorrection } from '@/utils/table';
@@ -25,7 +25,7 @@ export interface MappedSearchProvisionsInput {
 
 export const mapSearchProvisionsInput = (
   input: MappedSearchProvisionsInput
-): SearchMarketProvisionsApiV1AdminPriceProvisionsGetParams => ({
+): PriceSearchMarketProvisionsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   base_currency_type: input.baseCurrency,

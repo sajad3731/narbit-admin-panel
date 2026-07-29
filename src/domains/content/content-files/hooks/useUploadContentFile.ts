@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type ContentFileOutputDTOV1,
-  uploadContentFileApiV1AdminContentFilesPost,
-} from '@/api/generated/api';
+import { type ContentFileOutputDTOV1, contentUploadContentFile } from '@/api/generated/api';
 
 import {
   mapUploadContentFileInput,
@@ -31,9 +28,9 @@ export const useUploadContentFile = (
   const queryClient = useQueryClient();
 
   return useMutation<ContentFileOutputDTOV1, any, MappedUploadContentFileInput, unknown>({
-    mutationKey: ['uploadContentFileApiV1AdminContentFilesPost'],
+    mutationKey: ['contentUploadContentFile'],
     mutationFn: (rawData: MappedUploadContentFileInput) =>
-      uploadContentFileApiV1AdminContentFilesPost(mapUploadContentFileInput(rawData), signal),
+      contentUploadContentFile(mapUploadContentFileInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-files'] });

@@ -1,4 +1,4 @@
-import type { BodyUploadContentFileApiV1AdminContentFilesPost } from '@/api/generated/api';
+import type { BodyContentUploadContentFile } from '@/api/generated/api';
 
 // ================================================================= //
 
@@ -9,7 +9,7 @@ export interface MappedUploadContentFileInput {
 
 export const mapUploadContentFileInput = (
   input: MappedUploadContentFileInput
-): BodyUploadContentFileApiV1AdminContentFilesPost => ({
+): BodyContentUploadContentFile => ({
   file: input.file,
   alt_text: input.altText ?? undefined,
 });

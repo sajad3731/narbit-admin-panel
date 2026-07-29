@@ -3,7 +3,7 @@ import type { SiteContentOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost } from '@/api/generated/api';
+import { contentRestoreSiteContent } from '@/api/generated/api';
 
 type RestoreVars = { id: string };
 
@@ -20,9 +20,8 @@ export const useRestoreSiteContent = (
   const queryClient = useQueryClient();
 
   return useMutation<SiteContentOutputDTOV1, any, RestoreVars, unknown>({
-    mutationKey: ['restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost'],
-    mutationFn: ({ id }) =>
-      restoreSiteContentApiV1AdminContentSiteSiteContentUuidRestorePost(id, signal),
+    mutationKey: ['contentRestoreSiteContent'],
+    mutationFn: ({ id }) => contentRestoreSiteContent(id, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-site'] });

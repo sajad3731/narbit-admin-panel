@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete } from '@/api/generated/api';
+import { contentSoftDeleteCoinCategoryMembership } from '@/api/generated/api';
 
 type DeleteVars = { categoryId: string; membershipId: string };
 
@@ -19,15 +19,11 @@ export const useDeleteMembership = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, DeleteVars, unknown>({
-    mutationKey: [
-      'softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete',
-    ],
+    mutationKey: ['contentSoftDeleteCoinCategoryMembership'],
     mutationFn: ({ categoryId, membershipId }) =>
-      softDeleteCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidDelete(
-        categoryId,
-        membershipId,
-        signal
-      ).then(() => undefined),
+      contentSoftDeleteCoinCategoryMembership(categoryId, membershipId, signal).then(
+        () => undefined
+      ),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-categories'] });

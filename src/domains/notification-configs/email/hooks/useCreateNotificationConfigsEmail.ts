@@ -3,7 +3,7 @@ import type { EmailConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { createEmailConfigApiV1AdminNotificationConfigsEmailPost } from '@/api/generated/api';
+import { notificationCreateEmailConfig } from '@/api/generated/api';
 
 import {
   mapCreateNotificationConfigsEmailInput,
@@ -32,10 +32,10 @@ export const useCreateNotificationConfigsEmail = (
   options?: UseCreateNotificationConfigsOptions
 ) =>
   useMutation<EmailConfigOutputDTOV1, any, MappedCreateNotificationConfigsEmailInput, unknown>({
-    mutationKey: ['createEmailConfigApiV1AdminNotificationConfigsEmailPost'],
+    mutationKey: ['notificationCreateEmailConfig'],
     mutationFn: (rawData: MappedCreateNotificationConfigsEmailInput) => {
       const data = mapCreateNotificationConfigsEmailInput(rawData);
-      return createEmailConfigApiV1AdminNotificationConfigsEmailPost(data, signal);
+      return notificationCreateEmailConfig(data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

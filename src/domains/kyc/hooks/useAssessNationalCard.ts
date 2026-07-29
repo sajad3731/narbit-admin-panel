@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch } from '@/api/generated/api';
+import { userAssessNationalCard } from '@/api/generated/api';
 
 import { userKeys } from '@/domains/user/user.keys';
 
@@ -30,10 +30,10 @@ export const useAssessNationalCard = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, MappedAssessNationalCardInput, unknown>({
-    mutationKey: ['assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch'],
+    mutationKey: ['userAssessNationalCard'],
     mutationFn: (rawData: MappedAssessNationalCardInput) => {
       const { userUuid, data } = mapAssessNationalCardInput(rawData);
-      return assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch(userUuid, data, signal);
+      return userAssessNationalCard(userUuid, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh the KYC-requests table + stats on this page, and any cached

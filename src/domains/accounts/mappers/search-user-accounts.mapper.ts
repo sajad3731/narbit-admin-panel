@@ -2,7 +2,7 @@ import type {
   AccountOutputDTOV1,
   AccountType,
   CurrencyType,
-  SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams,
+  LedgerSearchUserAccountsParams,
 } from '@/api/generated/api';
 
 import { formatWithPrecision, rialToToman } from '@/utils/number';
@@ -17,7 +17,7 @@ export interface MappedUserAccountsInput {
 
 export const mapUserAccountsInput = (
   input: MappedUserAccountsInput
-): SearchUserAccountsApiV1AdminLedgerUsersUserUuidAccountsGetParams => ({
+): LedgerSearchUserAccountsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   account_type: input.accountType,

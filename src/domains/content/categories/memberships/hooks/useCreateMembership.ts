@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
   type CoinCategoryMembershipOutputDTOV1,
-  createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost,
+  contentCreateCoinCategoryMembership,
 } from '@/api/generated/api';
 
 import {
@@ -31,15 +31,9 @@ export const useCreateMembership = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinCategoryMembershipOutputDTOV1, any, CreateVars, unknown>({
-    mutationKey: [
-      'createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost',
-    ],
+    mutationKey: ['contentCreateCoinCategoryMembership'],
     mutationFn: ({ categoryId, ...rest }) =>
-      createCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsPost(
-        categoryId,
-        mapCreateMembershipInput(rest),
-        signal
-      ),
+      contentCreateCoinCategoryMembership(categoryId, mapCreateMembershipInput(rest), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-categories'] });

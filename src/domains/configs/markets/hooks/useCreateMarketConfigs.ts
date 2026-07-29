@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation } from '@tanstack/react-query';
 
-import {
-  type OTCMarketConfigOutputDTOV1,
-  createOtcMarketConfigApiV1AdminOtcMarketConfigsPost,
-} from '@/api/generated/api';
+import { type OTCMarketConfigOutputDTOV1, otcCreateOtcMarketConfig } from '@/api/generated/api';
 
 import {
   mapCreateMarketConfigsInput,
@@ -29,12 +26,9 @@ export const useCreateMarketConfigs = (
   options?: UseCreateMarketConfigsOptions
 ) =>
   useMutation<OTCMarketConfigOutputDTOV1, any, MappedCreateMarketConfigsInput, unknown>({
-    mutationKey: ['createOtcMarketConfigApiV1AdminOtcMarketConfigsPost'],
+    mutationKey: ['otcCreateOtcMarketConfig'],
     mutationFn: (rawData: MappedCreateMarketConfigsInput) =>
-      createOtcMarketConfigApiV1AdminOtcMarketConfigsPost(
-        mapCreateMarketConfigsInput(rawData),
-        signal
-      ),
+      otcCreateOtcMarketConfig(mapCreateMarketConfigsInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       // ['markets'] / ['provisions'] invalidation is handled by the create/edit
       // market pages (src/pages/configs/markets), which run the market and

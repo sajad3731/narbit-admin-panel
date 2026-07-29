@@ -1,17 +1,15 @@
-import { useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet } from '@/api/generated/api';
+import { useNotificationGetAppPushConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import { mapNotificationConfigsAppPush } from '../mappers/notification-configs-app-push.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useNotificationGetAppPushConfig>;
 
 export const useNotificationConfigsAppPush = (
   id?: string | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidGet(id ?? '', {
+  useNotificationGetAppPushConfig(id ?? '', {
     query: {
       queryKey: notificationKeys.channel('appPush', id),
       ...options?.query,

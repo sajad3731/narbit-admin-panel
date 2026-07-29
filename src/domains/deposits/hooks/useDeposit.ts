@@ -1,16 +1,14 @@
-import { useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet } from '@/api/generated/api';
+import { useFiatGetFiatDeposit } from '@/api/generated/api';
 
 import { mapSearchDeposits } from '../mappers/search-deposits.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useFiatGetFiatDeposit>;
 
 export const useDeposit = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetFiatDepositApiV1AdminFiatDepositsFiatDepositUuidGet(id || '', {
+  useFiatGetFiatDeposit(id || '', {
     query: {
       queryKey: ['deposits', 'deposit', id],
       ...options?.query,

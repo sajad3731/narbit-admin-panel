@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut } from '@/api/generated/api';
+import { fiatUpdateKycLimitationConfig } from '@/api/generated/api';
 
 import {
   mapUpdateKycLimitationConfigs,
@@ -27,18 +27,11 @@ export const useUpdateKycLimitationConfigs = (
   const queryClient = useQueryClient();
 
   return useMutation<Output, any, Input, unknown>({
-    mutationKey: [
-      'updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut',
-    ],
+    mutationKey: ['fiatUpdateKycLimitationConfig'],
     mutationFn: async (rawData: Input) => {
       const { id, ...data } = mapUpdateKycLimitationConfigsInput(rawData);
 
-      const res =
-        await updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut(
-          id,
-          data,
-          signal
-        );
+      const res = await fiatUpdateKycLimitationConfig(id, data, signal);
 
       return mapUpdateKycLimitationConfigs(res);
     },

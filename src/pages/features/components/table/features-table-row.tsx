@@ -93,7 +93,7 @@ export const FeaturesTableRow: FC<FeaturesTableRowProps> = ({
       </TableCell>
       {/* عملیات */}
       <TableCell align="left">
-        <Can perm={PERM.assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost}>
+        <Can perm={PERM.userAssignFeatureFlag}>
           <Button
             size="small"
             variant="soft"

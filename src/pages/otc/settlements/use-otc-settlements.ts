@@ -10,7 +10,7 @@ import { useQueries } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions } from '@/api/generated/api';
+import { getOtcGetOtcTradeQueryOptions } from '@/api/generated/api';
 import { useSearchOtcTrades } from '@/domains/otc/hooks/useSearchOtcTrades';
 import { useTranslate } from '@/locales';
 
@@ -98,7 +98,7 @@ export const useOtcSettlements = () => {
 
   const detailQueries = useQueries({
     queries: rows.map((row) =>
-      getGetOtcTradeApiV1AdminOtcTradesOtcTradeUuidGetQueryOptions<MappedOtcTradeDetail>(row.id, {
+      getOtcGetOtcTradeQueryOptions<MappedOtcTradeDetail>(row.id, {
         query: {
           // Same key as useOtcTradeDetail so opening a row's trade modal reuses
           // the detail already fetched here instead of refetching.

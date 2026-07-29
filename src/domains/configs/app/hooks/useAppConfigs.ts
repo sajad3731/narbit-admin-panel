@@ -1,16 +1,14 @@
-import { useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet } from '@/api/generated/api';
+import { useAdminGetAppConfig } from '@/api/generated/api';
 
 import { mapSearchAppConfigs } from '../mappers/search-app-configs.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useAdminGetAppConfig>;
 
 export const useAppConfigs = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetAppConfigApiV1AdminAppConfigsAppConfigUuidGet(id || '', {
+  useAdminGetAppConfig(id || '', {
     query: {
       queryKey: ['app-configs', 'app-config', id],
       ...options?.query,

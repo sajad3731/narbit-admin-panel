@@ -1,4 +1,4 @@
-import { useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet } from '@/api/generated/api';
+import { useOtcSearchOtcMarketConfigs } from '@/api/generated/api';
 
 import {
   mapSearchMarketConfigs,
@@ -6,24 +6,19 @@ import {
   type MappedSearchMarketConfigsInput,
 } from '../mappers/search-market-configs.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet
->;
+type OriginalQueryOptions = Parameters<typeof useOtcSearchOtcMarketConfigs>;
 
 export const useSearchMarketConfigs = (
   params?: MappedSearchMarketConfigsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet(
-    params ? mapSearchMarketConfigsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['markets', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapSearchMarketConfigs) ?? [],
-        }),
-      },
-    }
-  );
+  useOtcSearchOtcMarketConfigs(params ? mapSearchMarketConfigsInput(params) : undefined, {
+    query: {
+      queryKey: ['markets', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapSearchMarketConfigs) ?? [],
+      }),
+    },
+  });

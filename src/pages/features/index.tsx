@@ -103,7 +103,7 @@ const Features: FC = () => {
         }}
       >
         <Typography variant="h4">{t('features')}</Typography>
-        <Can perm={PERM.createFeatureApiV1AdminFeaturesPost}>
+        <Can perm={PERM.userCreateFeature}>
           <Button
             variant="outlined"
             startIcon={<CirclePlus strokeWidth={1} size={16} />}

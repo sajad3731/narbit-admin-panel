@@ -3,7 +3,7 @@ import type { FiatDepositOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch } from '@/api/generated/api';
+import { fiatApproveFiatDeposit } from '@/api/generated/api';
 
 type OnSuccessCallback = (
   data: FiatDepositOutputDTOV1,
@@ -24,9 +24,8 @@ export const useApproveDeposit = (
   const queryClient = useQueryClient();
 
   return useMutation<FiatDepositOutputDTOV1, any, string, unknown>({
-    mutationKey: ['approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch'],
-    mutationFn: (id) =>
-      approveFiatDepositApiV1AdminFiatDepositsFiatDepositUuidApprovePatch(id, {}, signal),
+    mutationKey: ['fiatApproveFiatDeposit'],
+    mutationFn: (id) => fiatApproveFiatDeposit(id, {}, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries

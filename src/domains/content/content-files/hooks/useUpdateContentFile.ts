@@ -3,7 +3,7 @@ import type { ContentFileOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateContentFileApiV1AdminContentFilesFileUuidPatch } from '@/api/generated/api';
+import { contentUpdateContentFile } from '@/api/generated/api';
 
 import {
   mapUpdateContentFileInput,
@@ -29,10 +29,10 @@ export const useUpdateContentFile = (
   const queryClient = useQueryClient();
 
   return useMutation<ContentFileOutputDTOV1, any, MappedUpdateContentFileInput, unknown>({
-    mutationKey: ['updateContentFileApiV1AdminContentFilesFileUuidPatch'],
+    mutationKey: ['contentUpdateContentFile'],
     mutationFn: (rawData: MappedUpdateContentFileInput) => {
       const { id, ...data } = mapUpdateContentFileInput(rawData);
-      return updateContentFileApiV1AdminContentFilesFileUuidPatch(id, data, signal);
+      return contentUpdateContentFile(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

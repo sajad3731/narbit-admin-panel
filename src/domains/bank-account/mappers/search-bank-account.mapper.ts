@@ -1,7 +1,7 @@
 import type {
   BankMeta,
   BankAccountOutputDTOV1,
-  SearchBankAccountsApiV1AdminBankAccountsGetParams,
+  UserSearchBankAccountsParams,
   BankType,
 } from '@/api/generated/api';
 
@@ -23,7 +23,7 @@ export interface MappedSearchBankAccountsInput {
 
 export const mapSearchBankAccountsInput = (
   input: MappedSearchBankAccountsInput
-): SearchBankAccountsApiV1AdminBankAccountsGetParams => ({
+): UserSearchBankAccountsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   bank_type: input.bank,

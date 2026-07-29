@@ -1,6 +1,6 @@
 import type {
   UserEventOutputDTOV1,
-  SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams,
+  UserSearchUserEventsParams,
   EventType,
   EventReasonType,
 } from '@/api/generated/api';
@@ -18,7 +18,7 @@ export interface MappedSearchUserEventsInput {
 
 export const mapSearchUserEventsInput = (
   input: MappedSearchUserEventsInput
-): SearchUserEventsApiV1AdminUsersUserUuidEventsGetParams => ({
+): UserSearchUserEventsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   event_type: input.eventType,

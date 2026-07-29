@@ -52,7 +52,7 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
         <MoreVertical size={16} />
       </IconButton>
       <Menu anchorEl={anchorEl} open={open} onClose={close}>
-        <Can perm={PERM.recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost}>
+        <Can perm={PERM.otcRecordTopup}>
           <MenuItem
             onClick={() => {
               close();
@@ -62,7 +62,7 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
             {t('inventory.topup')}
           </MenuItem>
         </Can>
-        <Can perm={PERM.recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost}>
+        <Can perm={PERM.otcRecordWithdrawal}>
           <MenuItem
             onClick={() => {
               close();
@@ -72,7 +72,7 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
             {t('inventory.withdrawal')}
           </MenuItem>
         </Can>
-        <Can perm={PERM.recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost}>
+        <Can perm={PERM.otcRecordCorrection}>
           <MenuItem
             onClick={() => {
               close();
@@ -83,11 +83,7 @@ export const DashboardRowActions: FC<DashboardRowActionsProps> = ({
           </MenuItem>
         </Can>
         <MenuItem onClick={goToMovements}>{t('inventory.view-movements')}</MenuItem>
-        <Can
-          perm={
-            PERM.updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut
-          }
-        >
+        <Can perm={PERM.otcUpdateOtcProviderInventoryConfig}>
           <MenuItem onClick={goToEditConfig}>{t('inventory.edit-config')}</MenuItem>
         </Can>
       </Menu>

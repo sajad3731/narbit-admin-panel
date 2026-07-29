@@ -106,7 +106,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             width: '100%',
           }}
         >
-          <Can perm={PERM.rejectFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidRejectPatch}>
+          <Can perm={PERM.fiatRejectFiatWithdraw}>
             <Grid size={{ xs: 6 }}>
               <Button
                 variant="soft"
@@ -121,7 +121,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
               </Button>
             </Grid>
           </Can>
-          <Can perm={PERM.approveFiatWithdrawApiV1AdminFiatWithdrawalsFiatWithdrawUuidApprovePatch}>
+          <Can perm={PERM.fiatApproveFiatWithdraw}>
             <Grid size={{ xs: 6 }}>
               <Button
                 variant="soft"

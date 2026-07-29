@@ -1,13 +1,11 @@
-import { useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet } from '@/api/generated/api';
+import { useOtcGetInventoryDashboard } from '@/api/generated/api';
 
 import { mapInventoryDashboard } from '../mappers/inventory-dashboard.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet
->;
+type OriginalQueryOptions = Parameters<typeof useOtcGetInventoryDashboard>;
 
 export const useInventoryDashboard = (options?: OriginalQueryOptions[0]) =>
-  useGetInventoryDashboardApiV1AdminOtcInventoryDashboardGet({
+  useOtcGetInventoryDashboard({
     query: {
       queryKey: ['inventory-dashboard'],
       ...options?.query,

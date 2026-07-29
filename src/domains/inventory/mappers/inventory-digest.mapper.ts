@@ -1,7 +1,7 @@
 import type {
   InventoryDigestOutputDTOV1,
   InventoryDigestRowOutputDTOV1,
-  GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams,
+  OtcGetInventoryDigestParams,
 } from '@/api/generated/api';
 
 import { rialToToman } from '@/utils/number';
@@ -13,7 +13,7 @@ export interface MappedInventoryDigestInput {
 
 export const mapInventoryDigestInput = (
   input: MappedInventoryDigestInput
-): GetInventoryDigestApiV1AdminOtcInventoryDigestGetParams => ({
+): OtcGetInventoryDigestParams => ({
   period_from: input.from,
   period_to: input.to,
 });

@@ -17,58 +17,58 @@ import { useRoles } from '@/auth/context/use-roles';
 
 const HOME_SECTIONS: { perm: Permission; path: string }[] = [
   // USER
-  { perm: PERM.searchUsersApiV1AdminUsersGet, path: paths.users.root },
-  { perm: PERM.searchKycRequestsApiV1AdminKycRequestsGet, path: paths.kyc.root },
-  { perm: PERM.searchFeaturesApiV1AdminFeaturesGet, path: paths.configs.features },
+  { perm: PERM.userSearchUsers, path: paths.users.root },
+  { perm: PERM.userSearchKycRequests, path: paths.kyc.root },
+  { perm: PERM.userSearchFeatures, path: paths.configs.features },
   // FIAT
   {
-    perm: PERM.searchFiatDepositsApiV1AdminFiatDepositsGet,
+    perm: PERM.fiatSearchFiatDeposits,
     path: paths.financial.accountToAccount,
   },
   {
-    perm: PERM.searchFiatWithdrawalsApiV1AdminFiatWithdrawalsGet,
+    perm: PERM.fiatSearchFiatWithdrawals,
     path: paths.financial.tomanWithdraw,
   },
   {
-    perm: PERM.searchKycLimitationConfigsApiV1AdminFiatKycLimitationConfigsGet,
+    perm: PERM.fiatSearchKycLimitationConfigs,
     path: paths.configs.kycLimitations,
   },
   {
-    perm: PERM.searchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGet,
+    perm: PERM.fiatSearchPlatformBankAccountConfigs,
     path: paths.configs.platformBankAccounts,
   },
-  { perm: PERM.searchFiatConfigsApiV1AdminFiatConfigsGet, path: paths.configs.fiatConfig },
+  { perm: PERM.fiatSearchFiatConfigs, path: paths.configs.fiatConfig },
   // OTC
   {
-    perm: PERM.getInventoryDashboardApiV1AdminOtcInventoryDashboardGet,
+    perm: PERM.otcGetInventoryDashboard,
     path: paths.financial.inventory.root,
   },
-  { perm: PERM.searchOtcTradesApiV1AdminOtcTradesGet, path: paths.financial.otc.settlements },
+  { perm: PERM.otcSearchOtcTrades, path: paths.financial.otc.settlements },
   {
-    perm: PERM.searchOtcMarketConfigsApiV1AdminOtcMarketConfigsGet,
+    perm: PERM.otcSearchOtcMarketConfigs,
     path: paths.configs.markets.root,
   },
   // NOTIFICATION
   {
-    perm: PERM.searchNotificationConfigsApiV1AdminNotificationConfigsGet,
+    perm: PERM.notificationSearchNotificationConfigs,
     path: paths.configs.notifications,
   },
   // ADMIN
-  { perm: PERM.searchAppConfigsApiV1AdminAppConfigsGet, path: paths.configs.root },
-  { perm: PERM.searchUiComponentConfigsApiV1AdminUiComponentConfigsGet, path: paths.banners.root },
+  { perm: PERM.adminSearchAppConfigs, path: paths.configs.root },
+  { perm: PERM.adminSearchUiComponentConfigs, path: paths.banners.root },
   // CONTENT
   {
-    perm: PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet,
+    perm: PERM.contentSearchCoinCategories,
     path: paths.content.categories.root,
   },
-  { perm: PERM.searchCoinArticlesApiV1AdminContentArticlesGet, path: paths.content.articles.root },
-  { perm: PERM.searchCoinFaqsApiV1AdminContentFaqsGet, path: paths.content.faqs.root },
+  { perm: PERM.contentSearchCoinArticles, path: paths.content.articles.root },
+  { perm: PERM.contentSearchCoinFaqs, path: paths.content.faqs.root },
   {
-    perm: PERM.searchCoinDescriptionsApiV1AdminContentDescriptionsGet,
+    perm: PERM.contentSearchCoinDescriptions,
     path: paths.content.descriptions.root,
   },
-  { perm: PERM.searchSiteContentsApiV1AdminContentSiteGet, path: paths.content.site.root },
-  { perm: PERM.searchContentFilesApiV1AdminContentFilesGet, path: paths.content.files.root },
+  { perm: PERM.contentSearchSiteContents, path: paths.content.site.root },
+  { perm: PERM.contentSearchContentFiles, path: paths.content.files.root },
 ];
 
 export const HomeRedirect = () => {

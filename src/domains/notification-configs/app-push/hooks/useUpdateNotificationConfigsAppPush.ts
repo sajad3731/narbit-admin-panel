@@ -3,7 +3,7 @@ import type { AppPushConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut } from '@/api/generated/api';
+import { notificationUpdateAppPushConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {
@@ -40,14 +40,10 @@ export const useUpdateNotificationConfigsAppPush = (
     MappedUpdateNotificationConfigsAppPushInput,
     unknown
   >({
-    mutationKey: ['updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut'],
+    mutationKey: ['notificationUpdateAppPushConfig'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsAppPushInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsAppPushInput(rawData);
-      return updateAppPushConfigApiV1AdminNotificationConfigsAppPushAppPushConfigUuidPut(
-        id,
-        data,
-        signal
-      );
+      return notificationUpdateAppPushConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh only this channel's detail; the list is invalidated once by the

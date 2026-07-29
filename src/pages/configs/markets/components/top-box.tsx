@@ -86,7 +86,7 @@ export const MarketConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <Can perm={PERM.updateOtcMarketConfigApiV1AdminOtcMarketConfigsOtcMarketConfigUuidPatch}>
+          <Can perm={PERM.otcUpdateOtcMarketConfig}>
             <IconButton onClick={onEdit}>
               <SquarePen strokeWidth={1} />
             </IconButton>

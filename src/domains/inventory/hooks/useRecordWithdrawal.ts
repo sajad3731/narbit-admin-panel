@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost } from '@/api/generated/api';
+import { otcRecordWithdrawal } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {
@@ -14,9 +14,7 @@ export const useRecordWithdrawal = () => {
   return useMutation({
     mutationKey: ['recordInventoryWithdrawal'],
     mutationFn: (input: MappedRecordInventoryMovementInput) =>
-      recordWithdrawalApiV1AdminOtcProviderInventoryMovementsWithdrawalPost(
-        mapRecordInventoryMovementInput(input)
-      ),
+      otcRecordWithdrawal(mapRecordInventoryMovementInput(input)),
     onSuccess: () => invalidateAfterMovement(queryClient),
   });
 };

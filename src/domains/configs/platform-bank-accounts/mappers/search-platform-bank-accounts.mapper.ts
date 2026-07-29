@@ -3,7 +3,7 @@ import type {
   FiatTransferType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   PlatformBankAccountConfigOutputDTOV1,
-  SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams,
+  FiatSearchPlatformBankAccountConfigsParams,
   TransferMethodType,
 } from '@/api/generated/api';
 import { tablePageCorrection } from '@/utils/table';
@@ -22,7 +22,7 @@ export interface MappedSearchPlatformBankAccountsInput {
 
 export const mapSearchPlatformBankAccountsInput = (
   input: MappedSearchPlatformBankAccountsInput
-): SearchPlatformBankAccountConfigsApiV1AdminFiatPlatformBankAccountConfigsGetParams => ({
+): FiatSearchPlatformBankAccountConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   bank_type: input.bankType,

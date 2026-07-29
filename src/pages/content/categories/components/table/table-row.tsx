@@ -68,7 +68,7 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
           }}
         >
           {row.isDeleted ? (
-            <Can perm={PERM.restoreCoinCategoryApiV1AdminContentCategoriesCategoryUuidRestorePost}>
+            <Can perm={PERM.contentRestoreCoinCategory}>
               <Tooltip title={t('content.restore')}>
                 <IconButton size="small" onClick={onRestore}>
                   <RotateCcw size={16} />
@@ -77,14 +77,14 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
             </Can>
           ) : (
             <>
-              <Can perm={PERM.updateCoinCategoryApiV1AdminContentCategoriesCategoryUuidPatch}>
+              <Can perm={PERM.contentUpdateCoinCategory}>
                 <Tooltip title={t('content.edit-category')}>
                   <IconButton size="small" onClick={onEdit}>
                     <Pencil size={16} />
                   </IconButton>
                 </Tooltip>
               </Can>
-              <Can perm={PERM.softDeleteCoinCategoryApiV1AdminContentCategoriesCategoryUuidDelete}>
+              <Can perm={PERM.contentSoftDeleteCoinCategory}>
                 <Tooltip title={t('content.delete')}>
                   <IconButton size="small" color="error" onClick={onDelete}>
                     <Trash2 size={16} />

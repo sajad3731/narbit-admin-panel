@@ -3,7 +3,7 @@ import type { CoinArticleOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch } from '@/api/generated/api';
+import { contentUpdateCoinArticle } from '@/api/generated/api';
 
 import {
   mapUpdateArticleInput,
@@ -29,10 +29,10 @@ export const useUpdateArticle = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinArticleOutputDTOV1, any, MappedUpdateArticleInput, unknown>({
-    mutationKey: ['updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch'],
+    mutationKey: ['contentUpdateCoinArticle'],
     mutationFn: (rawData: MappedUpdateArticleInput) => {
       const { id, ...data } = mapUpdateArticleInput(rawData);
-      return updateCoinArticleApiV1AdminContentArticlesArticleUuidPatch(id, data, signal);
+      return contentUpdateCoinArticle(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

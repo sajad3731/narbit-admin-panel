@@ -4,7 +4,7 @@ import type {
   OTCMarketConfigOutputDTOV1,
   OTCMarketStatusType,
   SearchOTCMarketConfigsSortColumnsType,
-  SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams,
+  OtcSearchOtcMarketConfigsParams,
   StrategyType,
 } from '@/api/generated/api';
 
@@ -36,7 +36,7 @@ export interface MappedSearchMarketConfigsInput {
 
 export const mapSearchMarketConfigsInput = (
   input: MappedSearchMarketConfigsInput
-): SearchOtcMarketConfigsApiV1AdminOtcMarketConfigsGetParams => ({
+): OtcSearchOtcMarketConfigsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? searchMarketConfigsSortMapper[input.orderBy] : undefined,

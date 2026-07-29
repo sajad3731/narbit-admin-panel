@@ -1,14 +1,12 @@
-import { useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet } from '@/api/generated/api';
+import { useNotificationGetNotificationConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../notification-configs.keys';
 import { mapNotificationConfigs } from '../mappers/notification-configs.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet
->;
+type OriginalQueryOptions = Parameters<typeof useNotificationGetNotificationConfig>;
 
 export const useNotificationConfigs = (id?: string | null, options?: OriginalQueryOptions[1]) =>
-  useGetNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidGet(id ?? '', {
+  useNotificationGetNotificationConfig(id ?? '', {
     query: {
       queryKey: notificationKeys.config(id),
       ...options?.query,

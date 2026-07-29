@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost } from '@/api/generated/api';
+import { otcRecordTopup } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {
@@ -14,9 +14,7 @@ export const useRecordTopup = () => {
   return useMutation({
     mutationKey: ['recordInventoryTopup'],
     mutationFn: (input: MappedRecordInventoryMovementInput) =>
-      recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost(
-        mapRecordInventoryMovementInput(input)
-      ),
+      otcRecordTopup(mapRecordInventoryMovementInput(input)),
     onSuccess: () => invalidateAfterMovement(queryClient),
   });
 };

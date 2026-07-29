@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut } from '@/api/generated/api';
+import { otcUpdateOtcProviderInventoryConfig } from '@/api/generated/api';
 
 import {
   mapUpdateInventoryConfigInput,
@@ -18,10 +18,7 @@ export const useUpdateInventoryConfig = () => {
   return useMutation({
     mutationKey: ['updateOtcProviderInventoryConfig'],
     mutationFn: ({ uuid, input }: UseUpdateInventoryConfigVariables) =>
-      updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut(
-        uuid,
-        mapUpdateInventoryConfigInput(input)
-      ),
+      otcUpdateOtcProviderInventoryConfig(uuid, mapUpdateInventoryConfigInput(input)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-configs'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-dashboard'] });

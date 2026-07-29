@@ -301,8 +301,8 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         <Can
           perm={
             notificationConfigId
-              ? PERM.updateNotificationConfigApiV1AdminNotificationConfigsNotificationConfigUuidPut
-              : PERM.createNotificationConfigApiV1AdminNotificationConfigsPost
+              ? PERM.notificationUpdateNotificationConfig
+              : PERM.notificationCreateNotificationConfig
           }
         >
           <Button

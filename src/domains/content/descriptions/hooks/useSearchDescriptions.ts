@@ -1,4 +1,4 @@
-import { useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet } from '@/api/generated/api';
+import { useContentSearchCoinDescriptions } from '@/api/generated/api';
 
 import {
   mapCoinDescription,
@@ -6,24 +6,19 @@ import {
   type MappedSearchDescriptionsInput,
 } from '../mappers/search-descriptions.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet
->;
+type OriginalQueryOptions = Parameters<typeof useContentSearchCoinDescriptions>;
 
 export const useSearchDescriptions = (
   params?: MappedSearchDescriptionsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchCoinDescriptionsApiV1AdminContentDescriptionsGet(
-    params ? mapSearchDescriptionsInput(params) : undefined,
-    {
-      query: {
-        queryKey: ['content-descriptions', params],
-        ...options?.query,
-        select: ({ items, ...data }) => ({
-          ...data,
-          rows: items?.map(mapCoinDescription) ?? [],
-        }),
-      },
-    }
-  );
+  useContentSearchCoinDescriptions(params ? mapSearchDescriptionsInput(params) : undefined, {
+    query: {
+      queryKey: ['content-descriptions', params],
+      ...options?.query,
+      select: ({ items, ...data }) => ({
+        ...data,
+        rows: items?.map(mapCoinDescription) ?? [],
+      }),
+    },
+  });

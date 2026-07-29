@@ -1,16 +1,14 @@
-import { useGetContentFileApiV1AdminContentFilesFileUuidGet } from '@/api/generated/api';
+import { useContentGetContentFile } from '@/api/generated/api';
 
 import { mapContentFile } from '../mappers/search-content-files.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetContentFileApiV1AdminContentFilesFileUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useContentGetContentFile>;
 
 export const useContentFile = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetContentFileApiV1AdminContentFilesFileUuidGet(id || '', {
+  useContentGetContentFile(id || '', {
     query: {
       queryKey: ['content-files', 'file', id],
       ...options?.query,

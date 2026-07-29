@@ -1,9 +1,9 @@
-import { useGetUserKycApiV1AdminUsersUserUuidKycGet } from '@/api/generated/api';
+import { useUserGetUserKyc } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 
 export const useUserKyc = (userUuid?: string | null) =>
-  useGetUserKycApiV1AdminUsersUserUuidKycGet(userUuid ?? '', {
+  useUserGetUserKyc(userUuid ?? '', {
     query: {
       enabled: Boolean(userUuid),
       queryKey: userKeys.kyc(userUuid),

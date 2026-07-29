@@ -6,7 +6,7 @@ import type {
   KYCRequestOutputDTOV1,
   AdminFileReferenceOutputDTOV1,
   SearchKYCRequestsSortColumnsType,
-  SearchKycRequestsApiV1AdminKycRequestsGetParams,
+  UserSearchKycRequestsParams,
 } from '@/api/generated/api';
 
 import { fullNameCreator } from '@/utils/format-name';
@@ -31,9 +31,7 @@ export interface MappedSearchKycInput {
   requestStatus?: KYCRequestStatusType | null;
 }
 
-export const mapSearchKycInput = (
-  input: MappedSearchKycInput
-): SearchKycRequestsApiV1AdminKycRequestsGetParams => ({
+export const mapSearchKycInput = (input: MappedSearchKycInput): UserSearchKycRequestsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? searchMapper[input.orderBy] : undefined,

@@ -1,9 +1,7 @@
-import { useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet } from '@/api/generated/api';
+import { useOtcGetOtcProviderInventoryBalance } from '@/api/generated/api';
 import { mapProviderInventoryBalance } from '../mappers/provider-inventory-balance.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet
->;
+type OriginalQueryOptions = Parameters<typeof useOtcGetOtcProviderInventoryBalance>;
 
 export interface UseProviderInventoryBalanceInput {
   providerName: string | null | undefined;
@@ -14,7 +12,7 @@ export const useProviderInventoryBalance = (
   { providerName, currencyType }: UseProviderInventoryBalanceInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetOtcProviderInventoryBalanceApiV1AdminOtcProviderInventoryBalanceGet(
+  useOtcGetOtcProviderInventoryBalance(
     {
       provider_name: providerName ?? '',
       currency_type: currencyType ?? '',

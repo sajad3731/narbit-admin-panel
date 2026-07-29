@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch } from '@/api/generated/api';
+import { userAssessConsentDocument } from '@/api/generated/api';
 
 import { userKeys } from '@/domains/user/user.keys';
 
@@ -30,14 +30,10 @@ export const useAssessCommitment = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, MappedAssessCommitmentInput, unknown>({
-    mutationKey: ['assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch'],
+    mutationKey: ['userAssessConsentDocument'],
     mutationFn: (rawData: MappedAssessCommitmentInput) => {
       const { userUuid, data } = mapAssessCommitmentInput(rawData);
-      return assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch(
-        userUuid,
-        data,
-        signal
-      );
+      return userAssessConsentDocument(userUuid, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh the KYC-requests table + stats on this page, and any cached

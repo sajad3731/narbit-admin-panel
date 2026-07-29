@@ -1,11 +1,11 @@
-import { useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet } from '@/api/generated/api';
+import { useContentGetCoinFaq } from '@/api/generated/api';
 
 import { mapCoinFaq } from '../mappers/search-faqs.mapper';
 
-export type OriginalQueryOptions = Parameters<typeof useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet>;
+export type OriginalQueryOptions = Parameters<typeof useContentGetCoinFaq>;
 
 export const useFaq = (id?: OriginalQueryOptions[0] | null, options?: OriginalQueryOptions[1]) =>
-  useGetCoinFaqApiV1AdminContentFaqsFaqUuidGet(id || '', {
+  useContentGetCoinFaq(id || '', {
     query: {
       queryKey: ['content-faqs', 'faq', id],
       ...options?.query,

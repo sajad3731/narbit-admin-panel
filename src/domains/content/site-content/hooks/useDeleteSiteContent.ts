@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete } from '@/api/generated/api';
+import { contentSoftDeleteSiteContent } from '@/api/generated/api';
 
 type DeleteVars = { id: string };
 
@@ -19,11 +19,8 @@ export const useDeleteSiteContent = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, DeleteVars, unknown>({
-    mutationKey: ['softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete'],
-    mutationFn: ({ id }) =>
-      softDeleteSiteContentApiV1AdminContentSiteSiteContentUuidDelete(id, signal).then(
-        () => undefined
-      ),
+    mutationKey: ['contentSoftDeleteSiteContent'],
+    mutationFn: ({ id }) => contentSoftDeleteSiteContent(id, signal).then(() => undefined),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-site'] });

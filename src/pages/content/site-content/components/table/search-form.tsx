@@ -102,7 +102,7 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
               {t('remove-all-filters')}
             </Button>
           </Grid>
-          <Can perm={PERM.createSiteContentApiV1AdminContentSitePost}>
+          <Can perm={PERM.contentCreateSiteContent}>
             <Grid size={6}>
               <Button
                 fullWidth

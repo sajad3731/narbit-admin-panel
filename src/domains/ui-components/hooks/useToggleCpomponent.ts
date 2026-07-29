@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch } from '@/api/generated/api';
+import { adminToggleUiComponentConfig } from '@/api/generated/api';
 
 import {
   mapToggleComponentInput,
@@ -28,16 +28,10 @@ export const useToggleComponent = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, MappedToggleComponentInput, unknown>({
-    mutationKey: [
-      'toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch',
-    ],
+    mutationKey: ['adminToggleUiComponentConfig'],
     mutationFn: (rawData: MappedToggleComponentInput) => {
       const { id, ...data } = mapToggleComponentInput(rawData);
-      return toggleUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidTogglePatch(
-        id,
-        data,
-        signal
-      );
+      return adminToggleUiComponentConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

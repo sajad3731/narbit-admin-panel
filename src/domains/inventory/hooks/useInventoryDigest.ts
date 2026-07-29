@@ -1,4 +1,4 @@
-import { useGetInventoryDigestApiV1AdminOtcInventoryDigestGet } from '@/api/generated/api';
+import { useOtcGetInventoryDigest } from '@/api/generated/api';
 
 import {
   mapInventoryDigest,
@@ -6,13 +6,13 @@ import {
   type MappedInventoryDigestInput,
 } from '../mappers/inventory-digest.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useGetInventoryDigestApiV1AdminOtcInventoryDigestGet>;
+type OriginalQueryOptions = Parameters<typeof useOtcGetInventoryDigest>;
 
 export const useInventoryDigest = (
   params: MappedInventoryDigestInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetInventoryDigestApiV1AdminOtcInventoryDigestGet(mapInventoryDigestInput(params), {
+  useOtcGetInventoryDigest(mapInventoryDigestInput(params), {
     query: {
       queryKey: ['inventory-digest', params],
       ...options?.query,

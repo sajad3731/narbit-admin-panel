@@ -3,7 +3,7 @@ import type { FiatDepositOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch } from '@/api/generated/api';
+import { fiatRejectFiatDeposit } from '@/api/generated/api';
 
 import {
   mapRejectDepositInput,
@@ -29,10 +29,10 @@ export const useRejectDeposit = (
   const queryClient = useQueryClient();
 
   return useMutation<FiatDepositOutputDTOV1, any, MappedRejectDepositInput, unknown>({
-    mutationKey: ['rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch'],
+    mutationKey: ['fiatRejectFiatDeposit'],
     mutationFn: (rawData) => {
       const { id, ...rest } = mapRejectDepositInput(rawData);
-      return rejectFiatDepositApiV1AdminFiatDepositsFiatDepositUuidRejectPatch(id, rest, signal);
+      return fiatRejectFiatDeposit(id, rest, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

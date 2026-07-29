@@ -1,10 +1,10 @@
 import type { MappedSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 
-import { useSearchOtcTradesApiV1AdminOtcTradesGet } from '@/api/generated/api';
+import { useOtcSearchOtcTrades } from '@/api/generated/api';
 
 import { mapSearchOtcTrades, mapSearchOtcTradesInput } from '../mappers/search-otc-trades.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchOtcTradesApiV1AdminOtcTradesGet>;
+type OriginalQueryOptions = Parameters<typeof useOtcSearchOtcTrades>;
 
 /**
  * Search wrapper for the global OTC settlements page. Parallel to
@@ -15,7 +15,7 @@ export const useSearchOtcTrades = (
   params?: MappedSearchOtcTradesInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchOtcTradesApiV1AdminOtcTradesGet(params ? mapSearchOtcTradesInput(params) : undefined, {
+  useOtcSearchOtcTrades(params ? mapSearchOtcTradesInput(params) : undefined, {
     query: {
       queryKey: ['otc-trades', params],
       ...options?.query,

@@ -3,7 +3,7 @@ import type { FeatureOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { createFeatureApiV1AdminFeaturesPost } from '@/api/generated/api';
+import { userCreateFeature } from '@/api/generated/api';
 
 import {
   mapCreateFeature,
@@ -31,9 +31,9 @@ export const useCreateFeature = (
   const queryClient = useQueryClient();
 
   return useMutation<FeatureOutputDTOV1, any, MappedCreateFeatureInput, unknown>({
-    mutationKey: ['createFeatureApiV1AdminFeaturesPost'],
+    mutationKey: ['userCreateFeature'],
     mutationFn: (rawData: MappedCreateFeatureInput) =>
-      createFeatureApiV1AdminFeaturesPost(mapCreateFeatureInput(rawData), signal),
+      userCreateFeature(mapCreateFeatureInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(mapCreateFeature(data), variables, context);
       queryClient.invalidateQueries({ queryKey: ['features'] });

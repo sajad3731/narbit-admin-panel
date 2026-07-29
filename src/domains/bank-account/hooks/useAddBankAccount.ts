@@ -2,10 +2,7 @@ import type { BankAccountOutputDTOV1, CreateBankAccountRestInputDTOV1 } from '@/
 
 import { useMutation, useQueryClient, type UseMutationOptions } from '@tanstack/react-query';
 
-import {
-  createBankAccountApiV1AdminBankAccountsPost,
-  getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey,
-} from '@/api/generated/api';
+import { userCreateBankAccount, getUserSearchBankAccountsQueryKey } from '@/api/generated/api';
 
 import { mapAddBankAccountInput } from '@/domains/bank-account/mappers/add-bank-account.mapper';
 
@@ -28,10 +25,10 @@ export const useCreateBankAccount = (
   const queryClient = useQueryClient();
 
   return useMutation<BankAccountOutputDTOV1, any, CreateBankAccountRestInputDTOV1, unknown>({
-    mutationKey: ['createBankAccountApiV1AdminBankAccountsPost'],
+    mutationKey: ['userCreateBankAccount'],
     mutationFn: (rawData: CreateBankAccountRestInputDTOV1) => {
       const mappedData: CreateBankAccountRestInputDTOV1 = mapAddBankAccountInput(rawData);
-      return createBankAccountApiV1AdminBankAccountsPost(mappedData, signal);
+      return userCreateBankAccount(mappedData, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
@@ -39,7 +36,7 @@ export const useCreateBankAccount = (
       // endpoint key (not a user key), so a params-less prefix matches every
       // page/filter variation for the account that was just added.
       queryClient.invalidateQueries({
-        queryKey: getSearchBankAccountsApiV1AdminBankAccountsGetQueryKey(),
+        queryKey: getUserSearchBankAccountsQueryKey(),
       });
     },
     ...options,

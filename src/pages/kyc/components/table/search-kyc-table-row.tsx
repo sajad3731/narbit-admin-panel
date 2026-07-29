@@ -137,12 +137,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
               </Button>
             )}
             {uuidBtnRender()}
-            <Can
-              anyOf={[
-                PERM.assessNationalCardApiV1AdminUsersUserUuidKycNationalCardPatch,
-                PERM.assessConsentDocumentApiV1AdminUsersUserUuidKycConsentDocumentPatch,
-              ]}
-            >
+            <Can anyOf={[PERM.userAssessNationalCard, PERM.userAssessConsentDocument]}>
               <Button
                 size="small"
                 sx={{ padding: '0 8px' }}

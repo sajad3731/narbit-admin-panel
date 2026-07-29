@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateFeatureApiV1AdminFeaturesFeatureUuidPut } from '@/api/generated/api';
+import { userUpdateFeature } from '@/api/generated/api';
 
 import {
   mapUpdateFeatureInput,
@@ -28,10 +28,10 @@ export const useUpdateFeature = (
   const queryClient = useQueryClient();
 
   return useMutation<void, any, MappedUpdateFeatureInput, unknown>({
-    mutationKey: ['updateFeatureApiV1AdminFeaturesFeatureUuidPut'],
+    mutationKey: ['userUpdateFeature'],
     mutationFn: (rawData: MappedUpdateFeatureInput) => {
       const { id, ...data } = mapUpdateFeatureInput(rawData);
-      return updateFeatureApiV1AdminFeaturesFeatureUuidPut(id, data, signal);
+      return userUpdateFeature(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

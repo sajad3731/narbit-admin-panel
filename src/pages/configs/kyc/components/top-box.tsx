@@ -44,11 +44,7 @@ export const KycLimitationConfigsTopBox: FC<MarketConfigsTopBoxProps> = ({
         );
       default:
         return (
-          <Can
-            perm={
-              PERM.updateKycLimitationConfigApiV1AdminFiatKycLimitationConfigsKycLimitationConfigUuidPut
-            }
-          >
+          <Can perm={PERM.fiatUpdateKycLimitationConfig}>
             <IconButton onClick={onEdit}>
               <SquarePen strokeWidth={1} />
             </IconButton>

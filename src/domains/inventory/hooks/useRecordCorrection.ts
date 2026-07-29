@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost } from '@/api/generated/api';
+import { otcRecordCorrection } from '@/api/generated/api';
 
 import { invalidateAfterMovement } from './internal-invalidations';
 import {
@@ -14,9 +14,7 @@ export const useRecordCorrection = () => {
   return useMutation({
     mutationKey: ['recordInventoryCorrection'],
     mutationFn: (input: MappedRecordInventoryMovementInput) =>
-      recordCorrectionApiV1AdminOtcProviderInventoryMovementsCorrectionPost(
-        mapRecordInventoryMovementInput(input)
-      ),
+      otcRecordCorrection(mapRecordInventoryMovementInput(input)),
     onSuccess: () => invalidateAfterMovement(queryClient),
   });
 };

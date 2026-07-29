@@ -3,7 +3,7 @@ import type { EmailConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut } from '@/api/generated/api';
+import { notificationUpdateEmailConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
 import {
@@ -40,14 +40,10 @@ export const useUpdateNotificationConfigsEmail = (
     MappedUpdateNotificationConfigsEmailInput,
     unknown
   >({
-    mutationKey: ['updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut'],
+    mutationKey: ['notificationUpdateEmailConfig'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsEmailInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsEmailInput(rawData);
-      return updateEmailConfigApiV1AdminNotificationConfigsEmailEmailConfigUuidPut(
-        id,
-        data,
-        signal
-      );
+      return notificationUpdateEmailConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh only this channel's detail; the list is invalidated once by the

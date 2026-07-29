@@ -34,7 +34,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
       {/* -------- Base currency -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 9 }} />
       {/* -------- Modal -------- */}
-      <Can perm={PERM.createAppConfigApiV1AdminAppConfigsPost}>
+      <Can perm={PERM.adminCreateAppConfig}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <Button
             fullWidth

@@ -1,4 +1,4 @@
-import { useSearchCoinFaqsApiV1AdminContentFaqsGet } from '@/api/generated/api';
+import { useContentSearchCoinFaqs } from '@/api/generated/api';
 
 import {
   mapCoinFaq,
@@ -6,10 +6,10 @@ import {
   type MappedSearchFaqsInput,
 } from '../mappers/search-faqs.mapper';
 
-type OriginalQueryOptions = Parameters<typeof useSearchCoinFaqsApiV1AdminContentFaqsGet>;
+type OriginalQueryOptions = Parameters<typeof useContentSearchCoinFaqs>;
 
 export const useSearchFaqs = (params?: MappedSearchFaqsInput, options?: OriginalQueryOptions[1]) =>
-  useSearchCoinFaqsApiV1AdminContentFaqsGet(params ? mapSearchFaqsInput(params) : undefined, {
+  useContentSearchCoinFaqs(params ? mapSearchFaqsInput(params) : undefined, {
     query: {
       queryKey: ['content-faqs', params],
       ...options?.query,

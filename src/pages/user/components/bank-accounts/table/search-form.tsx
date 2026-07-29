@@ -77,7 +77,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onCreate }) => {
         </Button>
       </Grid>
       {/* -------- Create -------- */}
-      <Can perm={PERM.createBankAccountApiV1AdminBankAccountsPost}>
+      <Can perm={PERM.userCreateBankAccount}>
         <Grid size={{ xs: 12, sm: 4, md: 3 }}>
           <Button
             startIcon={<PlusCircle size={16} />}

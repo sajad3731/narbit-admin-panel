@@ -2,10 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-  type CoinDescriptionOutputDTOV1,
-  createCoinDescriptionApiV1AdminContentDescriptionsPost,
-} from '@/api/generated/api';
+import { type CoinDescriptionOutputDTOV1, contentCreateCoinDescription } from '@/api/generated/api';
 
 import {
   mapCreateDescriptionInput,
@@ -31,12 +28,9 @@ export const useCreateDescription = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinDescriptionOutputDTOV1, any, MappedCreateDescriptionInput, unknown>({
-    mutationKey: ['createCoinDescriptionApiV1AdminContentDescriptionsPost'],
+    mutationKey: ['contentCreateCoinDescription'],
     mutationFn: (rawData: MappedCreateDescriptionInput) =>
-      createCoinDescriptionApiV1AdminContentDescriptionsPost(
-        mapCreateDescriptionInput(rawData),
-        signal
-      ),
+      contentCreateCoinDescription(mapCreateDescriptionInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-descriptions'] });

@@ -1,4 +1,4 @@
-import { useSearchNotificationConfigsApiV1AdminNotificationConfigsGet } from '@/api/generated/api';
+import { useNotificationSearchNotificationConfigs } from '@/api/generated/api';
 
 import { notificationKeys } from '../notification-configs.keys';
 import {
@@ -7,15 +7,13 @@ import {
   type MappedSearchNotificationConfigsInput,
 } from '../mappers/search-notification-configs.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useSearchNotificationConfigsApiV1AdminNotificationConfigsGet
->;
+type OriginalQueryOptions = Parameters<typeof useNotificationSearchNotificationConfigs>;
 
 export const useSearchNotificationConfigs = (
   params?: MappedSearchNotificationConfigsInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useSearchNotificationConfigsApiV1AdminNotificationConfigsGet(
+  useNotificationSearchNotificationConfigs(
     params ? mapSearchNotificationConfigsInput(params) : undefined,
     {
       query: {

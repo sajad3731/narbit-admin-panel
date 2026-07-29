@@ -3,7 +3,7 @@ import type { UIComponentConfigOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut } from '@/api/generated/api';
+import { adminUpdateUiComponentConfig } from '@/api/generated/api';
 
 import {
   mapUpdateComponentInput,
@@ -29,14 +29,10 @@ export const useUpdateComponent = (
   const queryClient = useQueryClient();
 
   return useMutation<UIComponentConfigOutputDTOV1, any, MappedUpdateComponentInput, unknown>({
-    mutationKey: ['updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut'],
+    mutationKey: ['adminUpdateUiComponentConfig'],
     mutationFn: (rawData: MappedUpdateComponentInput) => {
       const { id, ...data } = mapUpdateComponentInput(rawData);
-      return updateUiComponentConfigApiV1AdminUiComponentConfigsUiComponentConfigUuidPut(
-        id,
-        data,
-        signal
-      );
+      return adminUpdateUiComponentConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

@@ -4,7 +4,7 @@ import type {
   CurrencyType,
   OTCTradeOutputDTOV1,
   OTCTradeStatusType,
-  SearchOtcTradesApiV1AdminOtcTradesGetParams,
+  OtcSearchOtcTradesParams,
   StrategyType,
   TradeSideType,
 } from '@/api/generated/api';
@@ -36,7 +36,7 @@ export interface MappedSearchOtcTradesInput {
 
 export const mapSearchOtcTradesInput = (
   input: MappedSearchOtcTradesInput
-): SearchOtcTradesApiV1AdminOtcTradesGetParams => ({
+): OtcSearchOtcTradesParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? orderByMapper[input.orderBy] : undefined,

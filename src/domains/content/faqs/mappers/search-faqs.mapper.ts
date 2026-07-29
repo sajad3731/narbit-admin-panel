@@ -1,7 +1,4 @@
-import type {
-  CoinFaqOutputDTOV1,
-  SearchCoinFaqsApiV1AdminContentFaqsGetParams,
-} from '@/api/generated/api';
+import type { CoinFaqOutputDTOV1, ContentSearchCoinFaqsParams } from '@/api/generated/api';
 
 import { tablePageCorrection } from '@/utils/table';
 
@@ -20,9 +17,7 @@ export interface MappedSearchFaqsInput {
   includeDeleted?: boolean;
 }
 
-export const mapSearchFaqsInput = (
-  input: MappedSearchFaqsInput
-): SearchCoinFaqsApiV1AdminContentFaqsGetParams => ({
+export const mapSearchFaqsInput = (input: MappedSearchFaqsInput): ContentSearchCoinFaqsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   q: input.search ?? undefined,

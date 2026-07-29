@@ -19,12 +19,12 @@
  *
  * Keep this in sync with backend scripts/sync-roles.py (slugify_path / derive_tag).
  */
-import { writeFileSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Must match Orval's `input` in orval.config.ts.
-const DEFAULT_INPUT = 'https://example.com/openapi.json';
+const DEFAULT_INPUT = 'https://beta-backoffice.devnar.surf/openapi.json';
 
 const INCLUDED_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete']);
 const EXCLUDED_TAGS = new Set(['default']);
@@ -62,9 +62,7 @@ function camelCase(s) {
     .trim()
     .split(/\s+/)
     .map((w, i) =>
-      i === 0
-        ? w.charAt(0).toLowerCase() + w.slice(1)
-        : w.charAt(0).toUpperCase() + w.slice(1)
+      i === 0 ? w.charAt(0).toLowerCase() + w.slice(1) : w.charAt(0).toUpperCase() + w.slice(1)
     )
     .join('');
 }

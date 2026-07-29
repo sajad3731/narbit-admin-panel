@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost } from '@/api/generated/api';
+import { userDisableTwoFactor } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import {
@@ -14,7 +14,7 @@ export const useDisableTwoFA = (onSuccess?: () => void) => {
   return useMutation({
     mutationFn: (rawData: MappedDisableTwoFA_Input) => {
       const mappedData = mapDisableTwoFA_Input(rawData);
-      return disableTwoFactorApiV1AdminUsersUserUuidTwoFactorDisablePost(rawData.id, mappedData);
+      return userDisableTwoFactor(rawData.id, mappedData);
     },
     onSuccess: (_data, variables, _context) => {
       // 2FA state is only shown on the user's detail page, not the list.

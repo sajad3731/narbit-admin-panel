@@ -3,7 +3,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { PlatformBankAccountConfigOutputDTOV1 } from '@/api/generated/api';
-import { createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost } from '@/api/generated/api';
+import { fiatCreatePlatformBankAccountConfig } from '@/api/generated/api';
 
 import {
   mapCreatePlatformBankAccountsInput,
@@ -38,12 +38,9 @@ export const useCreatePlatformBankAccounts = (
     MappedCreatePlatformBankAccountsInput,
     unknown
   >({
-    mutationKey: ['createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost'],
+    mutationKey: ['fiatCreatePlatformBankAccountConfig'],
     mutationFn: (rawData: MappedCreatePlatformBankAccountsInput) =>
-      createPlatformBankAccountConfigApiV1AdminFiatPlatformBankAccountConfigsPost(
-        mapCreatePlatformBankAccountsInput(rawData),
-        signal
-      ),
+      fiatCreatePlatformBankAccountConfig(mapCreatePlatformBankAccountsInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['platform-bank-accounts'] });

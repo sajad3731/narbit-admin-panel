@@ -63,7 +63,7 @@ export const FaqModal: FC<FaqModalProps> = ({ id, ...dialogProps }) => {
   const scope = useWatch({ control: methods.control, name: 'scope' });
 
   const { can } = useRoles();
-  const canReadCategories = can(PERM.searchCoinCategoriesApiV1AdminContentCategoriesGet);
+  const canReadCategories = can(PERM.contentSearchCoinCategories);
 
   // Only fetch categories when the user can read them — otherwise the backend
   // returns 403 for a faq-only role.

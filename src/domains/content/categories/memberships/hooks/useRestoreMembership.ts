@@ -3,7 +3,7 @@ import type { CoinCategoryMembershipOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost } from '@/api/generated/api';
+import { contentRestoreCoinCategoryMembership } from '@/api/generated/api';
 
 type RestoreVars = { categoryId: string; membershipId: string };
 
@@ -24,15 +24,9 @@ export const useRestoreMembership = (
   const queryClient = useQueryClient();
 
   return useMutation<CoinCategoryMembershipOutputDTOV1, any, RestoreVars, unknown>({
-    mutationKey: [
-      'restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost',
-    ],
+    mutationKey: ['contentRestoreCoinCategoryMembership'],
     mutationFn: ({ categoryId, membershipId }) =>
-      restoreCoinCategoryMembershipApiV1AdminContentCategoriesCategoryUuidMembershipsMembershipUuidRestorePost(
-        categoryId,
-        membershipId,
-        signal
-      ),
+      contentRestoreCoinCategoryMembership(categoryId, membershipId, signal),
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       queryClient.invalidateQueries({ queryKey: ['content-categories'] });

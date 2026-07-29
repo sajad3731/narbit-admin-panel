@@ -6,7 +6,7 @@ import { useRoles } from '@/auth/context/use-roles';
 // Element-level guard. Renders children only if the user holds the required
 // endpoint permission(s). Use `PERM.*` from the generated map:
 //
-//   <Can perm={PERM.recordTopupApiV1AdminOtcProviderInventoryMovementsTopupPost}>
+//   <Can perm={PERM.otcRecordTopup}>
 //     <TopupButton />
 //   </Can>
 

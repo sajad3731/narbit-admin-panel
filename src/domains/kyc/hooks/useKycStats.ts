@@ -1,11 +1,9 @@
-import { useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet } from '@/api/generated/api';
+import { useUserGetKycRequestsStats } from '@/api/generated/api';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet
->;
+export type OriginalQueryOptions = Parameters<typeof useUserGetKycRequestsStats>;
 
 export const useKycStats = (options?: OriginalQueryOptions[0]) =>
-  useGetKycRequestsStatsApiV1AdminKycRequestsStatsGet({
+  useUserGetKycRequestsStats({
     query: {
       queryKey: ['kyc', 'stats'],
       ...options?.query,

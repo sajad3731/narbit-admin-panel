@@ -187,13 +187,7 @@ export const CreateFeatureModal: FC<CreateFeatureModalProps> = ({ featureId, ...
             <Button type="button" variant="outlined" onClick={handleCloseDialog}>
               {t('cancel')}
             </Button>
-            <Can
-              perm={
-                featureId
-                  ? PERM.updateFeatureApiV1AdminFeaturesFeatureUuidPut
-                  : PERM.createFeatureApiV1AdminFeaturesPost
-              }
-            >
+            <Can perm={featureId ? PERM.userUpdateFeature : PERM.userCreateFeature}>
               <Button
                 type="submit"
                 loading={createFeatureLoading || updateFeatureLoading || featureLoading}

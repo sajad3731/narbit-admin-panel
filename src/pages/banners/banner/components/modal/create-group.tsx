@@ -113,13 +113,7 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
           <Button onClick={handleClose} variant="outlined" color="inherit">
             {t('cancel')}
           </Button>
-          <Can
-            perm={
-              initialValues
-                ? PERM.updateUiElementApiV1AdminUiElementsUiElementUuidPut
-                : PERM.createUiElementApiV1AdminUiComponentConfigsUiComponentConfigUuidElementsPost
-            }
-          >
+          <Can perm={initialValues ? PERM.adminUpdateUiElement : PERM.adminCreateUiElement}>
             <Button variant="contained" onClick={submit} disabled={!isValid}>
               {t('confirm')}
             </Button>

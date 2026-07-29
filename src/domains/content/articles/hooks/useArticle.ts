@@ -1,16 +1,14 @@
-import { useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet } from '@/api/generated/api';
+import { useContentGetCoinArticle } from '@/api/generated/api';
 
 import { mapCoinArticle } from '../mappers/search-articles.mapper';
 
-export type OriginalQueryOptions = Parameters<
-  typeof useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet
->;
+export type OriginalQueryOptions = Parameters<typeof useContentGetCoinArticle>;
 
 export const useArticle = (
   id?: OriginalQueryOptions[0] | null,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetCoinArticleApiV1AdminContentArticlesArticleUuidGet(id || '', {
+  useContentGetCoinArticle(id || '', {
     query: {
       queryKey: ['content-articles', 'article', id],
       ...options?.query,

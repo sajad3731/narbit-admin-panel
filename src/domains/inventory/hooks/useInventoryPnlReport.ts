@@ -1,4 +1,4 @@
-import { useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet } from '@/api/generated/api';
+import { useOtcGetInventoryPnlReport } from '@/api/generated/api';
 
 import {
   mapInventoryPnl,
@@ -6,15 +6,13 @@ import {
   type MappedInventoryPnlInput,
 } from '../mappers/inventory-pnl-report.mapper';
 
-type OriginalQueryOptions = Parameters<
-  typeof useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet
->;
+type OriginalQueryOptions = Parameters<typeof useOtcGetInventoryPnlReport>;
 
 export const useInventoryPnlReport = (
   params: MappedInventoryPnlInput,
   options?: OriginalQueryOptions[1]
 ) =>
-  useGetInventoryPnlReportApiV1AdminOtcInventoryPnlReportGet(mapInventoryPnlInput(params), {
+  useOtcGetInventoryPnlReport(mapInventoryPnlInput(params), {
     query: {
       queryKey: ['inventory-pnl-report', params],
       ...options?.query,

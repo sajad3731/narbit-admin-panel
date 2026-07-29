@@ -3,7 +3,7 @@ import type { UpdateAppConfigRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut } from '@/api/generated/api';
+import { adminUpdateAppConfig } from '@/api/generated/api';
 
 import {
   mapUpdateAppConfigsInput,
@@ -28,10 +28,10 @@ export const useUpdateAppConfigs = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<UpdateAppConfigRestInputDTOV1, any, MappedUpdateAppConfigsInput, unknown>({
-    mutationKey: ['updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut'],
+    mutationKey: ['adminUpdateAppConfig'],
     mutationFn: (rawData: MappedUpdateAppConfigsInput) => {
       const { id, ...data } = mapUpdateAppConfigsInput(rawData);
-      return updateAppConfigApiV1AdminAppConfigsAppConfigUuidPut(id, data, signal);
+      return adminUpdateAppConfig(id, data, signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

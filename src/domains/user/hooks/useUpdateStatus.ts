@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { updateUserStatusApiV1AdminUsersUserUuidStatusPatch } from '@/api/generated/api';
+import { userUpdateUserStatus } from '@/api/generated/api';
 
 import { userKeys } from '../user.keys';
 import { mapUserStatusInput, type MappedUserStatusInput } from '../mappers/update-status.mapper';
@@ -11,7 +11,7 @@ export const useUpdateStatus = (onSuccess?: () => void) => {
   return useMutation({
     mutationFn: (rawData: MappedUserStatusInput) => {
       const { userUuid, ...mappedData } = mapUserStatusInput(rawData);
-      return updateUserStatusApiV1AdminUsersUserUuidStatusPatch(userUuid, mappedData);
+      return userUpdateUserStatus(userUuid, mappedData);
     },
     onSuccess: (_data, variables, _context) => {
       // Status shows in both the user's detail and the searchable list.

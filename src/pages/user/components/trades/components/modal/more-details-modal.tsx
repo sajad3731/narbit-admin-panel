@@ -77,8 +77,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
     : t('details');
 
   const showCompleteAction =
-    data?.status === 'AWAITING_FULFILLMENT' &&
-    can(PERM.completeOtcTradeApiV1AdminOtcTradesOtcTradeUuidCompletePost);
+    data?.status === 'AWAITING_FULFILLMENT' && can(PERM.otcCompleteOtcTrade);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">

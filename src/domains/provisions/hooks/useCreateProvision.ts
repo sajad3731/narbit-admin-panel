@@ -3,7 +3,7 @@ import type { MarketProvisionOutputDTOV1 } from '@/api/generated/api';
 
 import { useMutation } from '@tanstack/react-query';
 
-import { createMarketProvisionApiV1AdminPriceProvisionsPost } from '@/api/generated/api';
+import { priceCreateMarketProvision } from '@/api/generated/api';
 
 import {
   mapCreateProvision,
@@ -29,9 +29,9 @@ export const useCreateProvision = (
   options?: UseCreateProvisionOptions
 ) =>
   useMutation<MarketProvisionOutputDTOV1, any, MappedCreateProvisionInput, unknown>({
-    mutationKey: ['createMarketProvisionApiV1AdminPriceProvisionsPost'],
+    mutationKey: ['priceCreateMarketProvision'],
     mutationFn: (rawData: MappedCreateProvisionInput) =>
-      createMarketProvisionApiV1AdminPriceProvisionsPost(mapCreateProvisionInput(rawData), signal),
+      priceCreateMarketProvision(mapCreateProvisionInput(rawData), signal),
     onSuccess: (data, variables, context) => {
       // ['provisions'] invalidation is handled by the create/edit market pages
       // (src/pages/configs/markets), which invalidate once when leaving the page.

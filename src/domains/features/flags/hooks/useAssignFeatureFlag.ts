@@ -3,7 +3,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost } from '@/api/generated/api';
+import { userAssignFeatureFlag } from '@/api/generated/api';
 
 import {
   mapAssignFeatureFlag,
@@ -32,10 +32,10 @@ export const useAssignFeatureFlag = (
 
   return useMutation<Array<UserFeatureFlagOutputDTOV1>, any, MappedAssignFeatureFlagInput, unknown>(
     {
-      mutationKey: ['assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost'],
+      mutationKey: ['userAssignFeatureFlag'],
       mutationFn: (rawData: MappedAssignFeatureFlagInput) => {
         const { id, ...data } = mapAssignFeatureFlagInput(rawData);
-        return assignFeatureFlagApiV1AdminFeaturesFeatureUuidFlagsPost(id, data, signal);
+        return userAssignFeatureFlag(id, data, signal);
       },
       onSuccess: (data, variables, context) => {
         onSuccess?.(data.map(mapAssignFeatureFlag), variables, context);

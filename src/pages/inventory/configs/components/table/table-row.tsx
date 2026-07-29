@@ -99,11 +99,7 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({ row, onEdit, onViewH
           }}
         >
           {!row.isArchived ? (
-            <Can
-              perm={
-                PERM.updateOtcProviderInventoryConfigApiV1AdminOtcProviderInventoryConfigsOtcProviderInventoryConfigUuidPut
-              }
-            >
+            <Can perm={PERM.otcUpdateOtcProviderInventoryConfig}>
               <Typography
                 variant="caption"
                 sx={{ cursor: 'pointer', color: 'primary.main' }}
