@@ -1,7 +1,7 @@
-import type { TranslateFn } from '@/types/schema.types';
-import type { MappedUserSearchInput } from '@/domains/kyc/mappers/update-kyc.mapper';
-import type { MappedUserStatusInput } from '@/domains/user/mappers/update-status.mapper';
 import type { MappedDisableTwoFA_Input } from '@/domains/user/mappers/disable-two-fa.mapper';
+import type { MappedUserStatusInput } from '@/domains/user/mappers/update-status.mapper';
+import type { MappedUserSearchInput } from '@/domains/verification/kyc/mappers/update-kyc.mapper';
+import type { TranslateFn } from '@/types/schema.types';
 
 import z from 'zod';
 

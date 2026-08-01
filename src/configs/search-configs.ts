@@ -2,9 +2,9 @@ import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappe
 import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
 import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
-import type { MappedSearchKycInput } from '@/domains/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
+import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 import type { SearchConfig } from '@/utils/search';
 

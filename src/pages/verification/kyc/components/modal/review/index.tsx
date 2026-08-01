@@ -1,6 +1,6 @@
+import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
-import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
 
 import { CheckCircle2, X, XCircle } from 'lucide-react';
 
@@ -21,8 +21,8 @@ import {
 
 import { toJalali } from '@/utils/date';
 
-import { useAssessCommitment } from '@/domains/kyc/hooks/useAssessCommitment';
-import { useAssessNationalCard } from '@/domains/kyc/hooks/useAssessNationalCard';
+import { useAssessCommitment } from '@/domains/verification/kyc/hooks/useAssessCommitment';
+import { useAssessNationalCard } from '@/domains/verification/kyc/hooks/useAssessNationalCard';
 import { useTranslate } from '@/locales';
 
 import { toast } from '@/components/snackbar';

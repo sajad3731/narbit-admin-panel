@@ -3,7 +3,7 @@ import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchKyc,
   MappedSearchKycInput,
-} from '@/domains/kyc/mappers/search-kyc.mapper';
+} from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlarmClock, BadgeCheck, BellDot, SquareUser } from 'lucide-react';
@@ -27,8 +27,8 @@ import {
 } from '@mui/material';
 
 import { kycSearchConfig } from '@/configs/search-configs';
-import { useKycStats } from '@/domains/kyc/hooks/useKycStats';
-import { useSearchKyc } from '@/domains/kyc/hooks/useSearchKyc';
+import { useKycStats } from '@/domains/verification/kyc/hooks/useKycStats';
+import { useSearchKyc } from '@/domains/verification/kyc/hooks/useSearchKyc';
 import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form/form-provider';

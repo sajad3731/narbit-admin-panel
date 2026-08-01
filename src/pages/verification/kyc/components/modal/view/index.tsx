@@ -1,19 +1,19 @@
-import type { FC } from 'react';
+import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { DialogProps } from '@mui/material';
-import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
+import type { FC } from 'react';
 
 import { X } from 'lucide-react';
 
 import {
   Box,
-  Stack,
   Dialog,
-  Divider,
-  useTheme,
-  IconButton,
-  Typography,
-  DialogTitle,
   DialogContent,
+  DialogTitle,
+  Divider,
+  IconButton,
+  Stack,
+  Typography,
+  useTheme,
 } from '@mui/material';
 
 import { toJalali } from '@/utils/date';

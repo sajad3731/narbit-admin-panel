@@ -1,4 +1,4 @@
-import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 
 import { useReducer } from 'react';
 

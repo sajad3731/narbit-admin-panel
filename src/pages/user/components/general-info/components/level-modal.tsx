@@ -1,27 +1,27 @@
-import type { DialogProps } from '@mui/material';
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
-import type { MappedUserSearchInput } from '@/domains/kyc/mappers/update-kyc.mapper';
+import type { MappedUserSearchInput } from '@/domains/verification/kyc/mappers/update-kyc.mapper';
+import type { DialogProps } from '@mui/material';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  DialogTitle,
+  Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
+  DialogTitle,
   MenuItem,
+  Stack,
 } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { USER_LEVEL } from '@/constants/selects';
-import { useUpdateKyc } from '@/domains/kyc/hooks/useUpdateKyc';
+import { useUpdateKyc } from '@/domains/verification/kyc/hooks/useUpdateKyc';
+import { useTranslate } from '@/locales';
 
-import { Form, Field } from '@/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
 import { getLevelFormSchema, levelDefaultValues } from './schema';
 

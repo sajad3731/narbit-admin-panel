@@ -1,30 +1,30 @@
-import type { DialogProps } from '@mui/material';
 import type { KYCAssessRejectionReasonMeta } from '@/api/generated/api';
-import type { MappedSearchKyc } from '@/domains/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
+import type { DialogProps } from '@mui/material';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useMemo, type FC } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
-  Stack,
-  Dialog,
   Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
+  Dialog,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   MenuItem,
+  Stack,
 } from '@mui/material';
 
+import { useAssessCommitment } from '@/domains/verification/kyc/hooks/useAssessCommitment';
+import { useAssessNationalCard } from '@/domains/verification/kyc/hooks/useAssessNationalCard';
+import { useRejectionReasons } from '@/domains/verification/kyc/hooks/useKycRejectionReasons';
 import { useTranslate } from '@/locales';
-import { useAssessCommitment } from '@/domains/kyc/hooks/useAssessCommitment';
-import { useRejectionReasons } from '@/domains/kyc/hooks/useKycRejectionReasons';
-import { useAssessNationalCard } from '@/domains/kyc/hooks/useAssessNationalCard';
 
+import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
-import { Form, Field } from '@/components/hook-form';
 
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
