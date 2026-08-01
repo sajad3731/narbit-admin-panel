@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { useDebounce } from 'minimal-shared/hooks';
 import { useWatch, type Control, type FieldValues, type Path } from 'react-hook-form';
 
 import type { DetectSearchResult, SearchConfig } from '@/utils/search';
@@ -35,6 +34,65 @@ export interface UseTableSearchParamsOptions<
   filterFields?: Path<TFormValues>[];
   table: UseTableReturn;
   debounceMs?: number;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Reads a (possibly dotted) form path out of a values object. */
+function readPath(values: unknown, path: string): string {
+  const raw = path
+    .split('.')
+    .reduce<any>((acc, key) => (acc == null ? acc : acc[key]), values as any);
+
+  return typeof raw === 'string' ? raw : '';
+}
+
+/**
+ * Debounced search value that does NOT re-render on every keystroke.
+ *
+ * `useWatch` would re-render the whole table page per character — and with it
+ * the RHF context provider, so every `Field.*` (date pickers included) and
+ * every table row re-renders too. Subscribing outside of render means the page
+ * only re-renders when the debounced value actually changes, i.e. exactly when
+ * a new query is about to fire.
+ */
+function useDebouncedFieldValue<TFormValues extends FieldValues>(
+  control: Control<TFormValues>,
+  name: Path<TFormValues> | undefined,
+  debounceMs: number
+): string {
+  const [value, setValue] = useState(() =>
+    name ? readPath(control._formValues, name) : ''
+  );
+
+  useEffect(() => {
+    if (!name) {
+      setValue('');
+      return undefined;
+    }
+
+    let timer: ReturnType<typeof setTimeout>;
+
+    // Sync immediately with whatever the field holds right now — the field may
+    // have been reset/hydrated between renders of this effect.
+    setValue(readPath(control._formValues, name));
+
+    const unsubscribe = control._subscribe({
+      name,
+      formState: { values: true },
+      callback: ({ values }) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => setValue(readPath(values, name)), debounceMs);
+      },
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [control, name, debounceMs]);
+
+  return value;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -81,15 +139,7 @@ export function useTableSearchParams<
   table,
   debounceMs = 600,
 }: UseTableSearchParamsOptions<TParams, TFormValues, TSearchKey>): TParams {
-  // useWatch must be called unconditionally (Rules of Hooks).
-  // When searchField is absent we pass '' as the path — the form has no such
-  // field so useWatch returns undefined, and we short-circuit to '' below.
-  const rawSearch = useWatch({
-    control,
-    name: (searchField ?? '') as Path<TFormValues>,
-  });
-
-  const debouncedSearch = useDebounce((searchField ? (rawSearch as string) : '') ?? '', debounceMs);
+  const debouncedSearch = useDebouncedFieldValue(control, searchField, debounceMs);
 
   const detectedSearch = useSearchDetector<TSearchKey>(debouncedSearch, searchConfig);
 
