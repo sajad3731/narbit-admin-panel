@@ -1,6 +1,6 @@
+import type { MappedCategoryMembership } from '@/domains/content/categories/memberships/mappers/search-membership.mapper';
 import type { DragEndEvent } from '@dnd-kit/core';
 import type { FC } from 'react';
-import type { MappedCategoryMembership } from '@/domains/content/categories/memberships/mappers/search-membership.mapper';
 
 import {
   closestCenter,
@@ -46,21 +46,21 @@ import { useRestoreMembership } from '@/domains/content/categories/memberships/h
 import { useSearchMemberships } from '@/domains/content/categories/memberships/hooks/useSearchMemberships';
 import { useTranslate } from '@/locales';
 
+import { useRoles } from '@/auth/context/use-roles';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
-import { useRoles } from '@/auth/context/use-roles';
 
 import { Field, Form } from '@/components/hook-form';
 import { TChip } from '@/components/translated-chip';
 
-import { ContentFlagChip } from '@/constants/chips';
+import { ContentFlagChipMapper } from '@/constants/chips';
 
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import {
   getMembershipSchema,
   membershipDefaultValues,
   type MembershipFormValues,
 } from '@/pages/content/categories/schema';
-import { ConfirmDialog } from '@/components/confirm-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -106,7 +106,7 @@ const SortableMembershipRow: FC<SortableMembershipRowProps> = ({
       <Typography variant="body2" sx={{ flex: 1 }}>
         {membership.currencyType}
       </Typography>
-      {membership.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
+      {membership.isDeleted && <TChip {...ContentFlagChipMapper.deleted} size="small" />}
       <Typography
         variant="caption"
         sx={{

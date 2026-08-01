@@ -1,13 +1,13 @@
-import type { FC } from 'react';
 import type { MappedContentFile } from '@/domains/content/content-files/mappers/search-content-files.mapper';
+import type { FC } from 'react';
 
-import { Pencil, Trash2, RotateCcw } from 'lucide-react';
+import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 
-import { Box, Card, Stack, Tooltip, IconButton, Typography, CardContent } from '@mui/material';
+import { Box, Card, CardContent, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { TChip } from '@/components/translated-chip';
-import { ContentFlagChip } from '@/constants/chips';
+import { ContentFlagChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -65,7 +65,7 @@ export const FileCard: FC<FileCardProps> = ({ file, onEdit, onDelete, onRestore 
         )}
         {file.isDeleted && (
           <TChip
-            {...ContentFlagChip.deleted}
+            {...ContentFlagChipMapper.deleted}
             size="small"
             sx={{ position: 'absolute', top: 8, left: 8 }}
           />

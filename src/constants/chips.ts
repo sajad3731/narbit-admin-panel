@@ -1,4 +1,3 @@
-import type { ChipProps } from '@mui/material/Chip';
 import type {
   FeatureBadgeVariantType,
   FeatureDisplayType,
@@ -6,6 +5,7 @@ import type {
   FiatWithdrawStatusType,
   KYCAssessStatusType,
   KYCRequestStatusType,
+  LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
@@ -18,11 +18,11 @@ import type {
   InventoryMovementType,
   InventoryState,
 } from '@/types/inventory-movement.types';
+import type { ChipProps } from '@mui/material/Chip';
 
-export const TradeStatusChipMapper: Record<
-  OTCTradeStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+type TChipType = Pick<ChipProps, 'color' | 'label'>;
+
+export const TradeStatusChipMapper: Record<OTCTradeStatusType, TChipType> = {
   INITIAL: { label: 'trade-status.INITIAL', color: 'info' },
   PENDING: { label: 'trade-status.PENDING', color: 'warning' },
   SENT: { label: 'trade-status.SENT', color: 'success' },
@@ -34,34 +34,25 @@ export const TradeStatusChipMapper: Record<
 
 export const NotificationStatusChipMapper: Record<
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  Pick<ChipProps, 'color' | 'label'>
+  TChipType
 > = {
   ACTIVE: { label: 'active', color: 'success' },
   INACTIVE: { label: 'not-active', color: 'error' },
 };
 
-export const UserActivationStatusChipMapper: Record<
-  UserActivationStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const UserActivationStatusChipMapper: Record<UserActivationStatusType, TChipType> = {
   ACTIVE: { label: 'user-status.ACTIVE', color: 'success' },
   INACTIVE: { label: 'user-status.INACTIVE', color: 'warning' },
   BLOCKED: { label: 'user-status.BLOCKED', color: 'error' },
 };
 
-export const KycAccessStatusChipMapper: Record<
-  KYCAssessStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const KycAccessStatusChipMapper: Record<KYCAssessStatusType, TChipType> = {
   APPROVED: { label: 'kyc-assess-type.APPROVED', color: 'success' },
   PENDING: { label: 'kyc-assess-type.PENDING', color: 'warning' },
   REJECTED: { label: 'kyc-assess-type.REJECTED', color: 'error' },
 };
 
-export const FiatWithdrawStatusChipMapper: Record<
-  FiatWithdrawStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const FiatWithdrawStatusChipMapper: Record<FiatWithdrawStatusType, TChipType> = {
   INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'default' },
   PENDING: { label: 'withdraw-statuses.PENDING', color: 'warning' },
   SENT: { label: 'withdraw-statuses.SENT', color: 'black' },
@@ -76,10 +67,7 @@ export const FiatWithdrawStatusChipMapper: Record<
   ADMIN_REJECTED: { label: 'withdraw-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
-export const DepositStatusChipMapper: Record<
-  FiatDepositStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const DepositStatusChipMapper: Record<FiatDepositStatusType, TChipType> = {
   PENDING: { label: 'deposit-statuses.PENDING', color: 'warning' },
   SUCCESSFUL: { label: 'deposit-statuses.SUCCESSFUL', color: 'success' },
   FAILED: { label: 'deposit-statuses.FAILED', color: 'error' },
@@ -91,15 +79,12 @@ export const DepositStatusChipMapper: Record<
   ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
-export const BooleanChipMapper: Record<string, Pick<ChipProps, 'color' | 'label'>> = {
+export const BooleanChipMapper: Record<string, TChipType> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'error' },
 };
 
-export const KycStatusChipMapper: Record<
-  KYCRequestStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const KycStatusChipMapper: Record<KYCRequestStatusType, TChipType> = {
   INITIATED: { label: 'kyc-statuses.INITIATED', color: 'default' },
   PROCESSED: { label: 'kyc-statuses.PROCESSED', color: 'info' },
   ENQUEUED: { label: 'kyc-statuses.ENQUEUED', color: 'primary' },
@@ -109,28 +94,19 @@ export const KycStatusChipMapper: Record<
   APPROVED: { label: 'kyc-statuses.APPROVED', color: 'success' },
 };
 
-export const MarketStatusChipMapper: Record<
-  OTCMarketStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const MarketStatusChipMapper: Record<OTCMarketStatusType, TChipType> = {
   ACTIVE: { label: 'market-status.ACTIVE', color: 'success' },
   INACTIVATED_BY_ADMIN: { label: 'market-status.INACTIVATED_BY_ADMIN', color: 'error' },
   INACTIVATED_BY_PLATFORM: { label: 'market-status.INACTIVATED_BY_PLATFORM', color: 'warning' },
 };
 
-export const FeatureStatusChipMapper: Record<
-  FeatureDisplayType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const FeatureStatusChipMapper: Record<FeatureDisplayType, TChipType> = {
   DISABLED: { label: 'feature-display-types.DISABLED', color: 'error' },
   HIDDEN: { label: 'feature-display-types.HIDDEN', color: 'default' },
   VISIBLE: { label: 'feature-display-types.VISIBLE', color: 'success' },
 };
 
-export const MovementTypeChipMapper: Record<
-  InventoryMovementType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const MovementTypeChipMapper: Record<InventoryMovementType, TChipType> = {
   TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'info' },
   REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'success' },
   REBALANCE_WITHDRAWAL: {
@@ -141,10 +117,7 @@ export const MovementTypeChipMapper: Record<
   CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'default' },
 };
 
-export const InventoryStateChipMapper: Record<
-  Partial<InventoryState>,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const InventoryStateChipMapper: Record<Partial<InventoryState>, TChipType> = {
   OK: { label: 'inventory.states.OK', color: 'default' },
   WARN: { label: 'inventory.states.WARN', color: 'warning' },
   ALERT: { label: 'inventory.states.ALERT', color: 'error' },
@@ -152,31 +125,22 @@ export const InventoryStateChipMapper: Record<
   UNTRACKED: { label: 'inventory.states.OK', color: 'default' },
 };
 
-export const EnforcementModeChipMapper: Record<
-  InventoryEnforcementMode,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const EnforcementModeChipMapper: Record<InventoryEnforcementMode, TChipType> = {
   ALERT_ONLY: { label: 'inventory.enforcement-modes.ALERT_ONLY', color: 'default' },
   BLOCK_ON_EMPTY: { label: 'inventory.enforcement-modes.BLOCK_ON_EMPTY', color: 'error' },
 };
 
-export const TrackMovementsChipMapper: Record<
-  'true' | 'false',
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const TrackMovementsChipMapper: Record<'true' | 'false', TChipType> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'default' },
 };
 
-export const SideChipMapper: Record<TradeSideType, Pick<ChipProps, 'color' | 'label'>> = {
+export const SideChipMapper: Record<TradeSideType, TChipType> = {
   BUY: { label: 'trade-sides.BUY', color: 'success' },
   SELL: { label: 'trade-sides.SELL', color: 'error' },
 };
 
-export const AttemptStatusChipMapper: Record<
-  OTCOrderAttemptStatusType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const AttemptStatusChipMapper: Record<OTCOrderAttemptStatusType, TChipType> = {
   INITIAL: { label: 'attempt-status.INITIAL', color: 'info' },
   PENDING: { label: 'attempt-status.PENDING', color: 'warning' },
   SENT: { label: 'attempt-status.SENT', color: 'warning' },
@@ -187,16 +151,13 @@ export const AttemptStatusChipMapper: Record<
 };
 
 // Independent content flags (rendered conditionally, not an enum lookup).
-export const ContentFlagChip = {
+export const ContentFlagChipMapper = {
   published: { label: 'content.is-published', color: 'success' },
   featured: { label: 'content.is-featured', color: 'warning' },
   deleted: { label: 'content.deleted', color: 'error' },
-} satisfies Record<string, Pick<ChipProps, 'color' | 'label'>>;
+} satisfies Record<string, TChipType>;
 
-export const FeatureBadgeVariants: Record<
-  FeatureBadgeVariantType,
-  Pick<ChipProps, 'color' | 'label'>
-> = {
+export const FeatureBadgeVariantsChipMapper: Record<FeatureBadgeVariantType, TChipType> = {
   DEFAULT: { label: 'feature-badge-variants.DEFAULT', color: 'default' },
   PRIMARY: { label: 'feature-badge-variants.PRIMARY', color: 'primary' },
   SECONDARY: { label: 'feature-badge-variants.SECONDARY', color: 'secondary' },
@@ -204,4 +165,19 @@ export const FeatureBadgeVariants: Record<
   WARNING: { label: 'feature-badge-variants.WARNING', color: 'warning' },
   DANGER: { label: 'feature-badge-variants.DANGER', color: 'error' },
   INFO: { label: 'feature-badge-variants.INFO', color: 'info' },
+};
+
+export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChipType> = {
+  WAITING_FOR_ADMIN_CALL: {
+    label: 'legal-identity-statuses.WAITING_FOR_ADMIN_CALL',
+    color: 'warning',
+  },
+  PROOF_UPLOAD_REQUIRED: {
+    label: 'legal-identity-statuses.PROOF_UPLOAD_REQUIRED',
+    color: 'default',
+  },
+  UNDER_REVIEW: { label: 'legal-identity-statuses.UNDER_REVIEW', color: 'info' },
+  ACTIVE: { label: 'legal-identity-statuses.ACTIVE', color: 'success' },
+  REJECTED: { label: 'legal-identity-statuses.REJECTED', color: 'error' },
+  SUSPENDED: { label: 'legal-identity-statuses.SUSPENDED', color: 'secondary' },
 };
