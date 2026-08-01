@@ -9,6 +9,7 @@ import {
   FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  LegalIdentityStatusType,
   NotificationType,
   OTCMarketStatusType,
   OTCTradeStatusType,
@@ -120,3 +121,9 @@ export const CONTENT_PUBLISHED_STATUS: {
   { value: 'true', label: 'content.published' },
   { value: 'false', label: 'content.draft' },
 ];
+
+// LegalIdentityStatusChipMapper;
+export const LEGAL_IDENTITY_STATUS = enumToOptions(
+  LegalIdentityStatusType,
+  'legal-identity-statuses'
+);

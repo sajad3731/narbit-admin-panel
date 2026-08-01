@@ -194,3 +194,8 @@ export const tradesSearchConfig: SearchConfig<keyof MappedSearchOtcTradesInput> 
 export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketConfigsInput> = {
   fields: [],
 };
+
+// ── TRADES ────────────────────────────────────────────────────────────────────
+export const searchConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
+};

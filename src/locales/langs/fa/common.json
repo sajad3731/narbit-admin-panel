@@ -11,7 +11,6 @@
   "edit-bank-account": "ویرایش حساب بانکی",
   "bank-account-load-error": "خطا در بارگذاری اطلاعات حساب بانکی",
   "platform-bank-accounts": "حساب‌های بانکی پلتفرم",
-
   "search": "جستجو",
   "latest": "آخرین‌ها",
   "account-status": "وضعیت حساب",
@@ -372,6 +371,10 @@
   "minimum-fee": "حداقل کارمزد",
   "maximum-fee": "حداکثر کارمزد",
   "fiat-provider-type": "سرویس دهنده",
+  "organizational-accounts": "حساب‌های سازمانی",
+  "company-name": "نام شرکت",
+  "representative-name": "نام نماینده",
+  "contact-number": "شماره تماس",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -891,5 +894,13 @@
     "DANGER": "خطر",
     "INFO": "اطلاعات"
   },
-  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" }
+  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" },
+  "legal-identity-statuses": {
+    "WAITING_FOR_ADMIN_CALL": "در انتظار تماس",
+    "PROOF_UPLOAD_REQUIRED": "آپلود مدارک",
+    "UNDER_REVIEW": "در دست بررسی",
+    "ACTIVE": "فعال",
+    "REJECTED": "رد شده",
+    "SUSPENDED": "معلق"
+  }
 }
