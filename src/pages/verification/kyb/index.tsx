@@ -25,16 +25,26 @@ import type {
   MappedSearchKybInput,
 } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { KybDocumentsModal } from './components/modal/documents';
+import { KybRejectModal } from './components/modal/reject-reason';
+import { KybRequestModal } from './components/modal/request';
 import type { FormValues } from './components/schema';
 import { defaultValues, getFormSchema } from './components/schema';
 import { SearchForm } from './components/table/search-form';
 import { SearchKybTableRow } from './components/table/search-kyb-table-row';
+import { useModalManager } from './components/use-modal-manager';
 
 // ------------------------------------------------------------ //
 
 const KYB: FC = () => {
   // =============== STATES =============== //
-  // const { state: modalState, open: openModal, closeAll: closeAllModals } = useModalManager();
+  const {
+    state: modalState,
+    open: openModal,
+    openReject,
+    closeReject,
+    closeAll: closeAllModals,
+  } = useModalManager();
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -80,59 +90,84 @@ const KYB: FC = () => {
   ];
 
   return (
-    <Stack
-      direction="column"
-      sx={{
-        width: '100%',
-        rowGap: 3,
-        my: 3,
-      }}
-    >
-      <Typography variant="h4">{t('organizational-accounts')}</Typography>
+    <>
+      <Stack
+        direction="column"
+        sx={{
+          width: '100%',
+          rowGap: 3,
+          my: 3,
+        }}
+      >
+        <Typography variant="h4">{t('organizational-accounts')}</Typography>
 
-      <Paper>
-        <Form methods={methods}>
-          <SearchForm />
-        </Form>
+        <Paper>
+          <Form methods={methods}>
+            <SearchForm />
+          </Form>
 
-        <Scrollbar>
-          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
-            <TableHeadCustom
-              order={table.order}
-              orderBy={table.orderBy}
-              headCells={TABLE_HEAD}
-              rowCount={rows.length}
-              numSelected={table.selected.length}
-              onSort={table.onSort}
-            />
-            <TableBody>
-              {isLoading ? (
-                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
-              ) : (
-                <>
-                  {rows.map((row, index) => (
-                    <SearchKybTableRow
-                      key={row.id}
-                      row={row}
-                      rowNumber={table.page * table.rowsPerPage + index + 1}
-                    />
-                  ))}
-                  <TableNoData notFound={!rows.length} />
-                </>
-              )}
-            </TableBody>
-          </Table>
-        </Scrollbar>
+          <Scrollbar>
+            <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
+              <TableHeadCustom
+                order={table.order}
+                orderBy={table.orderBy}
+                headCells={TABLE_HEAD}
+                rowCount={rows.length}
+                numSelected={table.selected.length}
+                onSort={table.onSort}
+              />
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+                ) : (
+                  <>
+                    {rows.map((row, index) => (
+                      <SearchKybTableRow
+                        key={row.id}
+                        row={row}
+                        rowNumber={table.page * table.rowsPerPage + index + 1}
+                        onRowAction={() => openModal('request', row)}
+                      />
+                    ))}
+                    <TableNoData notFound={!rows.length} />
+                  </>
+                )}
+              </TableBody>
+            </Table>
+          </Scrollbar>
 
-        <TablePaginationCustom
-          page={table.page}
-          count={data?.total_count || 0}
-          rowsPerPage={table.rowsPerPage}
-          onPageChange={table.onChangePage}
-          onRowsPerPageChange={table.onChangeRowsPerPage}
-        />
-      </Paper>
-    </Stack>
+          <TablePaginationCustom
+            page={table.page}
+            count={data?.total_count || 0}
+            rowsPerPage={table.rowsPerPage}
+            onPageChange={table.onChangePage}
+            onRowsPerPageChange={table.onChangeRowsPerPage}
+          />
+        </Paper>
+      </Stack>
+
+      {/* مدال‌ها — مرحله جاری از وضعیت درخواست خوانده می‌شود، نه از state */}
+      <KybRequestModal
+        open={modalState.view === 'request'}
+        row={modalState.row}
+        onClose={closeAllModals}
+        onReject={openReject}
+        onOpenDocuments={() => openModal('documents')}
+      />
+      <KybDocumentsModal
+        open={modalState.view === 'documents'}
+        row={modalState.row}
+        onClose={closeAllModals}
+        onBack={() => openModal('request')}
+      />
+      <KybRejectModal
+        open={modalState.rejecting}
+        row={modalState.row}
+        onClose={closeReject}
+        onBack={closeReject}
+        onRejected={closeAllModals}
+      />
+    </>
   );
 };
 

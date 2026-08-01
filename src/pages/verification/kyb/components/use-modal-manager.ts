@@ -1,54 +1,54 @@
-import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyb } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
 
 import { useReducer } from 'react';
 
-export type ModalType =
-  | 'nationalCardReview'
-  | 'nationalCardReject'
-  | 'commitmentReview'
-  | 'commitmentReject'
-  | 'nationalCardView'
-  | 'commitmentView';
+/**
+ * The KYB flow is one dialog at a time plus a stacked confirmation:
+ *
+ *   - `view`      → the dialog in front: the request itself or its documents.
+ *   - `rejecting` → the rejection-reason dialog, which **stacks on top** of the
+ *                   request dialog instead of replacing it, so closing it drops
+ *                   the admin back exactly where they were.
+ *   - `row`       → the table row the flow was opened from. The step itself is
+ *                   never stored: it is derived from the request's status, so a
+ *                   reopened request always resumes where the backend says.
+ */
+export type ModalView = 'request' | 'documents';
 
 type ModalState = {
-  [K in ModalType]: boolean;
-} & { row: MappedSearchKyc | null };
+  view: ModalView | null;
+  rejecting: boolean;
+  row: MappedSearchKyb | null;
+};
 
 type ModalAction =
-  | { type: 'OPEN'; modal: ModalType; row?: MappedSearchKyc | null }
-  | { type: 'CLOSE'; modal: ModalType }
+  | { type: 'OPEN'; view: ModalView; row?: MappedSearchKyb | null }
+  | { type: 'OPEN_REJECT' }
+  | { type: 'CLOSE_REJECT' }
   | { type: 'CLOSE_ALL' };
 
-const modalKeys: ModalType[] = [
-  'nationalCardReview',
-  'nationalCardReject',
-  'commitmentReview',
-  'commitmentReject',
-  'nationalCardView',
-  'commitmentView',
-];
-
 const initialState: ModalState = {
-  ...Object.fromEntries(modalKeys.map((k) => [k, false])),
+  view: null,
+  rejecting: false,
   row: null,
-} as ModalState;
+};
 
 function modalReducer(state: ModalState, action: ModalAction): ModalState {
   switch (action.type) {
     case 'OPEN':
-      // همه مدال‌ها رو ببند، فقط مدال درخواستی رو باز کن
       return {
-        ...Object.fromEntries(modalKeys.map((k) => [k, false])),
-        [action.modal]: true,
+        ...state,
+        view: action.view,
         row: action.row !== undefined ? action.row : state.row,
-      } as ModalState;
+      };
 
-    case 'CLOSE':
-      // فقط مدال مشخص شده رو ببند، row رو حفظ کن
-      return { ...state, [action.modal]: false };
+    case 'OPEN_REJECT':
+      return { ...state, rejecting: true };
+
+    case 'CLOSE_REJECT':
+      return { ...state, rejecting: false };
 
     case 'CLOSE_ALL':
-      // همه چیز رو ریست کن
       return initialState;
 
     default:
@@ -59,17 +59,15 @@ function modalReducer(state: ModalState, action: ModalAction): ModalState {
 export function useModalManager() {
   const [state, dispatch] = useReducer(modalReducer, initialState);
 
-  const open = (modal: ModalType, row?: MappedSearchKyc | null) => {
-    dispatch({ type: 'OPEN', modal, row });
+  const open = (view: ModalView, row?: MappedSearchKyb | null) => {
+    dispatch({ type: 'OPEN', view, row });
   };
 
-  const close = (modal: ModalType) => {
-    dispatch({ type: 'CLOSE', modal });
-  };
+  const openReject = () => dispatch({ type: 'OPEN_REJECT' });
 
-  const closeAll = () => {
-    dispatch({ type: 'CLOSE_ALL' });
-  };
+  const closeReject = () => dispatch({ type: 'CLOSE_REJECT' });
 
-  return { state, open, close, closeAll };
+  const closeAll = () => dispatch({ type: 'CLOSE_ALL' });
+
+  return { state, open, openReject, closeReject, closeAll };
 }

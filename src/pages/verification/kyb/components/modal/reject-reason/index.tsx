@@ -1,11 +1,11 @@
-import type { KYCAssessRejectionReasonMeta } from '@/api/generated/api';
-import type { MappedSearchKyc } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
+import type { MappedSearchKyb } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
 import type { DialogProps } from '@mui/material';
+import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useMemo, type FC } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 import {
   Button,
@@ -14,13 +14,10 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  MenuItem,
   Stack,
 } from '@mui/material';
 
-import { useAssessCommitment } from '@/domains/verification/kyc/hooks/useAssessCommitment';
-import { useAssessNationalCard } from '@/domains/verification/kyc/hooks/useAssessNationalCard';
-import { useRejectionReasons } from '@/domains/verification/kyc/hooks/useKycRejectionReasons';
+import { useRejectLegalIdentity } from '@/domains/verification/kyb/hooks/useRejectLegalIdentity';
 import { useTranslate } from '@/locales';
 
 import { Field, Form } from '@/components/hook-form';
@@ -28,22 +25,21 @@ import { toast } from '@/components/snackbar';
 
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
-interface KycRejectModalProps extends DialogProps {
-  // onConfirm: () => void;
-  onReject: () => void;
-  reviewType: 'nationalCard' | 'commitment';
-  data: MappedSearchKyc & {
-    label?: string | null;
-  };
+// ----------------------------------------------------------------------
+
+interface KybRejectModalProps extends DialogProps {
+  row: MappedSearchKyb | null;
+  /** Dismisses this dialog and leaves the request dialog underneath untouched. */
+  onBack: () => void;
+  /** The request was rejected — the whole flow is over. */
+  onRejected: () => void;
 }
 
-export const KycRejectModal: FC<KycRejectModalProps> = ({
-  // onConfirm,
-  onReject,
-  reviewType,
-  data,
-  ...props
-}) => {
+/**
+ * Stacked on top of the request dialog, reachable from every step before the
+ * request settles. The reason is free text and is stored on the request.
+ */
+export const KybRejectModal: FC<KybRejectModalProps> = ({ row, onBack, onRejected, ...props }) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
 
@@ -52,132 +48,69 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
     defaultValues,
   });
 
-  const reasonValue = useWatch({ control: methods.control, name: 'reason' });
+  useEffect(() => {
+    if (props.open) methods.reset(defaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.open]);
 
-  const modalCloseHandler = (e?: any) => {
-    if (!props.onClose) return;
-    props.onClose(e || {}, 'escapeKeyDown');
-    methods.reset();
-  };
+  // =============== API CALL =============== //
+  const { mutateAsync: rejectLegalIdentity, isPending } = useRejectLegalIdentity();
 
-  // ==================== API CALL ==================== //
-  const { mutateAsync: assessNationalCard, isPending: assessNationalCardLoading } =
-    useAssessNationalCard();
-  const { mutateAsync: assessCommitment, isPending: assessCommitmentLoading } =
-    useAssessCommitment();
-  const { data: rejectionReasons, isPending: rejectionReasonsLoading } = useRejectionReasons();
-
-  const onSubmit = async (values: FormValues) => {
-    if (!data?.id) return;
+  const onSubmit = async ({ rejection_reason }: FormValues) => {
+    if (!row?.id) return;
 
     try {
-      if (reviewType === 'nationalCard') {
-        // Reject national card
-        await assessNationalCard({
-          id: data.id,
-          assessType: 'REJECTED',
-          ...values,
-        });
-        toast.success(m('kyc.national-card-rejected'));
-      } else {
-        // The national card must be approved before the commitment can be reviewed
-        if (data?.nationalCardStatus !== 'APPROVED') {
-          toast.error(m('kyc.national-card-must-be-approved-first'));
-          return;
-        }
-        // Reject commitment
-        await assessCommitment({
-          id: data.id,
-          assessType: 'REJECTED',
-          ...values,
-        });
-        toast.success(m('kyc.commitment-rejected'));
-      }
-      modalCloseHandler();
-      // onConfirm();
+      await rejectLegalIdentity({ id: row.id, rejection_reason });
+      toast.success(m('kyb.request-rejected'));
+      onRejected();
     } catch (error) {
       // The API error toast is shown globally by the axios interceptor.
       console.error(error);
     }
   };
 
-  const reasonList = useMemo(() => {
-    const result: KYCAssessRejectionReasonMeta[] = [];
-    for (const key in rejectionReasons) {
-      const item = rejectionReasons[key];
-      result.push(item);
-    }
-    return result;
-  }, [rejectionReasons]);
-
   return (
-    <Dialog {...props}>
+    <Dialog fullWidth maxWidth="xs" {...props} className="ss02">
       <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {data.label}
+        {t('kyb.reject-request')}
         <IconButton
           aria-label="close"
-          onClick={modalCloseHandler}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (tm) => tm.palette.grey[500],
-          }}
+          onClick={onBack}
+          sx={{ position: 'absolute', right: 8, top: 8, color: (tm) => tm.palette.grey[500] }}
         >
           <X />
         </IconButton>
       </DialogTitle>
+
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
-          <Field.Select
-            fullWidth
-            name="reason"
-            label={t('select-reason')}
-            sx={{ mb: 3 }}
-            disabled={rejectionReasonsLoading}
-          >
-            <MenuItem value="" sx={{ display: 'none' }} />
-            {reasonList.map(({ code, persian_label }, index) => (
-              <MenuItem
-                tabIndex={index}
-                disabled={code === reasonValue}
-                key={`kyc_national_card_status_${code}`}
-                value={code}
-              >
-                {t(persian_label)}
-              </MenuItem>
-            ))}
-            {/* return  */}
-          </Field.Select>
           <Field.Text
             fullWidth
-            name="description"
-            label={t('additional-information')}
-            rows={3}
+            name="rejection_reason"
+            label={t('kyb.rejection-reason')}
+            placeholder={t('kyb.rejection-reason-placeholder')}
+            rows={4}
             multiline
           />
         </DialogContent>
+
         <DialogActions>
           <Stack
             direction="row"
             spacing={1.5}
-            sx={{
-              alignItems: 'center',
-              justifyContent: 'end',
-              width: '100%',
-            }}
+            sx={{ alignItems: 'center', justifyContent: 'end', width: '100%' }}
           >
-            <Button type="button" variant="outlined" onClick={onReject}>
+            <Button type="button" variant="outlined" onClick={onBack}>
               {t('back')}
             </Button>
             <Button
               type="submit"
               color="error"
               variant="contained"
-              loading={assessNationalCardLoading || assessCommitmentLoading}
+              loading={isPending}
               sx={{ minWidth: 'fit-content' }}
             >
-              {t('authentication-rejection')}
+              {t('kyb.reject-request')}
             </Button>
           </Stack>
         </DialogActions>

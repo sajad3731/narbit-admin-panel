@@ -65,6 +65,15 @@
     "commitment-approved": "تعهدنامه با موفقیت تایید شد",
     "commitment-rejected": "تعهدنامه با موفقیت رد شد"
   },
+  "kyb": {
+    "call-registered": "تماس ثبت شد و درخواست به مرحله آپلود مدارک منتقل شد",
+    "request-rejected": "درخواست با موفقیت لغو شد",
+    "registry-saved": "اطلاعات سازمان ذخیره شد",
+    "document-uploaded": "مدرک با موفقیت آپلود شد",
+    "documents-saved": "مدارک ثبت شد و درخواست در دست بررسی قرار گرفت",
+    "phone-found": "حساب کاربری با این شماره همراه پیدا شد",
+    "account-activated": "حساب سازمانی با موفقیت فعال شد"
+  },
   "notifications": {
     "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
     "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت"

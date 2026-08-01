@@ -36,5 +36,8 @@
   "invalid-card-number": "شماره کارت نامعتبر است",
   "sheba-24-digits": "شماره شبا باید ۲۴ رقم داشته باشد",
   "sheba-bank-not-recognized": "بانک این شماره شبا شناسایی نشد",
-  "card-or-sheba-required": "وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است"
+  "card-or-sheba-required": "وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است",
+  "national-id-required": "شناسه ملی سازمان الزامی است",
+  "national-id-11-digits": "شناسه ملی سازمان باید ۱۱ رقم باشد",
+  "rejection-reason-required": "نوشتن دلیل لغو الزامی است"
 }

@@ -902,5 +902,63 @@
     "ACTIVE": "فعال",
     "REJECTED": "رد شده",
     "SUSPENDED": "معلق"
+  },
+  "legal-document-types": {
+    "INCORPORATION_NOTICE": "آگهی تأسیس شرکت",
+    "BOARD_CHANGES_NOTICE": "آخرین آگهی تغییرات هیأت مدیره",
+    "ARTICLES_OF_ASSOCIATION": "اساس‌نامه شرکت",
+    "BOARD_MEMBERS_ID_COPY": "کپی مدارک هویتی اعضای هیأت مدیره",
+    "CEO_NATIONAL_CARD": "کارت ملی مدیرعامل",
+    "CEO_BIRTH_CERTIFICATE": "شناسنامه مدیرعامل",
+    "ACCOUNT_REGISTRATION_REQUEST_FORM": "فرم درخواست افتتاح حساب",
+    "SIGNATORIES_SIGNATURE_CERTIFICATE": "گواهی امضای صاحبان امضا",
+    "REPRESENTATIVE_INTRODUCTION_LETTER": "معرفی‌نامه رسمی نماینده در سربرگ شرکت"
+  },
+  "legal-entity-types": {
+    "PRIVATE_JOINT_STOCK": "سهامی خاص",
+    "PUBLIC_JOINT_STOCK": "سهامی عام",
+    "LIMITED_LIABILITY": "با مسئولیت محدود",
+    "GENERAL_PARTNERSHIP": "تضامنی",
+    "PROPORTIONAL_PARTNERSHIP": "نسبی",
+    "COOPERATIVE": "تعاونی"
+  },
+  "legal-registry-activity-statuses": {
+    "ACTIVE": "فعال",
+    "SUSPENDED": "معلق",
+    "DISSOLVED": "منحل شده"
+  },
+  "kyb": {
+    "request-title": "درخواست حساب سازمانی",
+    "documents-title": "مدارک حساب سازمانی",
+    "called": "تماس گرفته شد",
+    "reject-request": "لغو درخواست",
+    "rejection-reason": "دلیل لغو درخواست",
+    "rejection-reason-placeholder": "دلیل لغو این درخواست را بنویسید",
+    "national-id": "شناسه ملی سازمان",
+    "start-document-upload": "شروع آپلود مدارک",
+    "upload-documents": "آپلود مدارک",
+    "required-documents": "مدارک مورد نیاز",
+    "documents-completed": "تکمیل شده",
+    "documents": "مدارک",
+    "company-info": "اطلاعات شرکت",
+    "registration-number": "شماره ثبت شرکت",
+    "company-address": "آدرس شرکت",
+    "economic-code": "کد اقتصادی",
+    "province-and-city": "استان و شهر",
+    "legal-type": "نوع سهامی شرکت",
+    "activity-status": "وضعیت فعالیت شرکت",
+    "activity-status-code": "کد وضعیت فعالیت",
+    "activity-subject": "موضوع فعالیت شرکت",
+    "registered-capital": "سرمایه ثبت شده",
+    "signature-authority": "شرح حق امضاء شرکت",
+    "share-code": "کد سهامی شرکت",
+    "upload": "آپلود",
+    "uploaded-file": "فایل بارگذاری‌شده",
+    "save": "ذخیره",
+    "activate-account": "فعال‌سازی حساب",
+    "login-phone": "شماره همراه ورود",
+    "org-email": "ایمیل سازمان",
+    "phone-not-found": "حساب وارد شده در سیستم موجود نمی‌باشد",
+    "rial": "ریال"
   }
 }

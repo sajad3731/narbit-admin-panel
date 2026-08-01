@@ -2,22 +2,20 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { KYCAssessRejectionReasonType } from '@/api/generated/api';
-
-import { getSchemaUtils } from '@/components/hook-form';
-
-export const getFormSchema = (t: TranslateFn) => {
-  const schemaUtils = getSchemaUtils(t);
-
-  return z.object({
-    reason: schemaUtils.enum(KYCAssessRejectionReasonType).optional().nullable(),
-    description: z.string().optional(),
+/**
+ * KYB rejections are free text — unlike KYC there is no reason enum, the
+ * endpoint takes a single `rejection_reason` string.
+ */
+export const getFormSchema = (t: TranslateFn) =>
+  z.object({
+    rejection_reason: z
+      .string()
+      .trim()
+      .min(1, { error: t('rejection-reason-required') }),
   });
-};
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  reason: '' as any,
-  description: '',
+  rejection_reason: '',
 };

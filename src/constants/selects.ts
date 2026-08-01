@@ -9,6 +9,7 @@ import {
   FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  LegalDocumentType,
   LegalIdentityStatusType,
   NotificationType,
   OTCMarketStatusType,
@@ -127,3 +128,11 @@ export const LEGAL_IDENTITY_STATUS = enumToOptions(
   LegalIdentityStatusType,
   'legal-identity-statuses'
 );
+
+/**
+ * Every document a legal identity has to provide, in the order the KYB
+ * documents dialog lists them. Driving the dialog off the enum (rather than a
+ * hand-written array) means a new document type shows up as a new upload row on
+ * its own — only the `legal-document-types.*` label has to be added.
+ */
+export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
