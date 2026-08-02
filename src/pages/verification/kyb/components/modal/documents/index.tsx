@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 
 import { useLegalDocuments } from '@/domains/verification/kyb/hooks/useLegalDocuments';
-import { useMockMoveToUnderReview } from '@/domains/verification/kyb/hooks/useMockMoveToUnderReview';
+import { useMoveToUnderReview } from '@/domains/verification/kyb/hooks/useMoveToUnderReview';
 import { useUploadLegalDocument } from '@/domains/verification/kyb/hooks/useUploadLegalDocument';
 import { useTranslate } from '@/locales';
 
@@ -53,7 +53,7 @@ export const KybDocumentsModal: FC<KybDocumentsModalProps> = ({ row, onBack, ...
   // =============== API CALL =============== //
   const { data, isLoading } = useLegalDocuments(legalIdentityId);
   const { mutateAsync: uploadDocument } = useUploadLegalDocument();
-  const { mutateAsync: moveToUnderReview, isPending: saveLoading } = useMockMoveToUnderReview();
+  const { mutateAsync: moveToUnderReview, isPending: saveLoading } = useMoveToUnderReview();
 
   const documents = data?.items ?? [];
 

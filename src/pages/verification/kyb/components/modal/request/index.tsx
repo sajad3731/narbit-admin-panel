@@ -327,9 +327,9 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
         </DialogContent>
 
         <DialogActions>
-          <Grid container spacing={2}>
+          <Grid container spacing={2} sx={{ width: '100%', justifyContent: 'end' }}>
             {!isSettled ? (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Grid size={{ xs: 12, sm: 'auto' }}>
                 <Button
                   sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                   variant="outlined"
@@ -345,10 +345,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
               <></>
             )}
 
-            {/* RTL: the first child sits on the right, so the order here is the
-                mirror of the design — «بازگشت» first, the step's action last. */}
-
-            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+            <Grid size={{ xs: 12, sm: 'auto' }}>
               <Button
                 sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                 variant="outlined"
@@ -359,7 +356,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
             </Grid>
 
             {isUnderReview && (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Grid size={{ xs: 12, sm: 'auto' }}>
                 <Button
                   sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                   variant="outlined"
@@ -371,7 +368,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
             )}
 
             {isWaitingForCall && (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Grid size={{ xs: 12, sm: 'auto' }}>
                 <Button
                   sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                   variant="contained"
@@ -384,7 +381,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
             )}
 
             {isProofUploadRequired && (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Grid size={{ xs: 12, sm: 'auto' }}>
                 <Button
                   sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                   variant="contained"
@@ -398,7 +395,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
             )}
 
             {isUnderReview && (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Grid size={{ xs: 12, sm: 'auto' }}>
                 <Button
                   sx={{ width: { xs: '100%', sm: 'fit-content' } }}
                   variant="contained"
