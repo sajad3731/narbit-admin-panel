@@ -89,7 +89,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
   const {
     mutateAsync: lookupNationalId,
     isPending: lookupLoading,
-    data: registry,
+    data: lookupResult,
     reset: resetLookup,
   } = useNationalIdLookup();
   const { mutateAsync: updateRegistry, isPending: saveRegistryLoading } = useUpdateLegalRegistry();
@@ -101,17 +101,12 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
   } = useCheckLegalIdentityPhone();
   const { mutateAsync: activate, isPending: activateLoading } = useActivateLegalIdentity();
 
-  // TODO(kyb): the detail endpoint does not return the saved national id, and
-  // there is no endpoint that reads back the registry we PATCHed — so a request
-  // reopened at PROOF_UPLOAD_REQUIRED/UNDER_REVIEW cannot restore this panel on
-  // its own. One of these two has to land on the backend:
-  //   1. `national_id` is added to GetLegalIdentityDetailOutputDTOV1 — then this
-  //      cast disappears and the auto-lookup below keeps working as written, or
-  //   2. a GET registry endpoint is exposed — then drop the auto-lookup and read
-  //      the saved values straight from it (no third-party call on resume).
-  // Until then the admin re-runs the lookup by hand (see `canLookup`).
-  const savedNationalId =
-    (detail as { national_id?: string | null } | undefined)?.national_id ?? null;
+  const savedNationalId = detail?.national_id ?? null;
+
+  // The detail carries the registry we saved, so a resumed request renders the
+  // company panel straight from our own DB — Jibit is only called on the first
+  // pass through step 2, where `lookupResult` is the only source there is.
+  const registry = lookupResult ?? (savedNationalId ? detail : undefined);
 
   // Start every visit clean — a dialog reopened on another row must not show the
   // previous row's lookup.
@@ -132,17 +127,16 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loginPhone]);
 
-  // Resume: re-fetch the registry for the national id already on the request.
+  // Resume: show the national id the request was saved with. Guarded on an empty
+  // field so a correction the admin is in the middle of typing is never clobbered
+  // when the detail refetches.
   useEffect(() => {
-    if (!props.open || !legalIdentityId || !savedNationalId) return;
-    if (registry || lookupLoading) return;
+    if (!props.open || !savedNationalId) return;
+    if (methods.getValues('national_id')) return;
 
     methods.setValue('national_id', savedNationalId);
-    lookupNationalId({ id: legalIdentityId, national_id: savedNationalId }).catch(() => {
-      // The API error toast is shown globally by the axios interceptor.
-    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.open, legalIdentityId, savedNationalId]);
+  }, [props.open, savedNationalId]);
 
   const modalCloseHandler = (e?: any) => {
     props.onClose?.(e ?? {}, 'escapeKeyDown');
@@ -180,15 +174,22 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
     }
   };
 
-  /** Persists the looked-up registry, then hands over to the documents dialog. */
+  /** Persists a fresh lookup, then hands over to the documents dialog. */
   const handleStartDocumentUpload = async () => {
     if (!legalIdentityId || !registry) return;
+
+    // Nothing was looked up this time round — the panel is showing what the
+    // detail already holds, so there is nothing new to write.
+    if (!lookupResult) {
+      onOpenDocuments();
+      return;
+    }
 
     try {
       await updateRegistry({
         id: legalIdentityId,
         national_id: methods.getValues('national_id'),
-        ...registry,
+        ...lookupResult,
       });
       toast.success(m('kyb.registry-saved'));
       onOpenDocuments();

@@ -15,8 +15,9 @@ import { fThousandSeparator } from '@/utils/number';
 
 interface CompanyInfoProps {
   /**
-   * Registry data as it came back from the national-id lookup — the same shape
-   * the update endpoint takes, so what is shown is exactly what gets saved.
+   * Registry data, from either source: a fresh national-id lookup on the first
+   * pass, or the request detail once it has been saved. The detail is a superset
+   * of the lookup output, so both render through this one shape.
    */
   registry: NationalIdLookupOutputDTOV1;
 }
