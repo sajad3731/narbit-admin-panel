@@ -126,9 +126,9 @@ export const FilePurposeType = {
   CONSENT_DOCUMENT: 'CONSENT_DOCUMENT',
   NATIONAL_CARD_IMAGE: 'NATIONAL_CARD_IMAGE',
   AVATAR: 'AVATAR',
+  VERIFICATION: 'VERIFICATION',
   UI_COMPONENT: 'UI_COMPONENT',
   PROFILE: 'PROFILE',
-  VERIFICATION: 'VERIFICATION',
   IDENTITY: 'IDENTITY',
   RECEIPT: 'RECEIPT',
   B2B_LEGAL: 'B2B_LEGAL',
@@ -758,6 +758,55 @@ export interface CreateFileOutputDTOV1 {
 }
 
 /**
+ * REST body for admin-triggered internal transfer (no created_by_admin).
+ */
+export interface CreateInternalTransferRestInputDTOV1 {
+  sender_user_uuid: string;
+  receiver_user_uuid: string;
+  sender_account_uuid: string;
+  receiver_account_uuid: string;
+  currency_type: CurrencyType;
+  amount: number | string;
+  description?: string | null;
+}
+
+/**
+ * Trade side type enumeration.
+ */
+export type TradeSideType = typeof TradeSideType[keyof typeof TradeSideType];
+
+
+export const TradeSideType = {
+  BUY: 'BUY',
+  SELL: 'SELL',
+} as const;
+
+/**
+ * Manual trade status type enumeration.
+ */
+export type ManualTradeStatusType = typeof ManualTradeStatusType[keyof typeof ManualTradeStatusType];
+
+
+export const ManualTradeStatusType = {
+  SUCCESSFUL: 'SUCCESSFUL',
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export interface CreateManualTradeRestInputDTOV1 {
+  phone_number: string;
+  side_type: TradeSideType;
+  status_type: ManualTradeStatusType;
+  base_amount: number | string;
+  base_currency_type: CurrencyType;
+  quote_amount: number | string;
+  quote_currency_type: CurrencyType;
+  unit_price: number | string;
+  value_in_irr?: number | string | null;
+}
+
+/**
  * Strategy type enumeration (OTC/price).
  */
 export type StrategyType = typeof StrategyType[keyof typeof StrategyType];
@@ -1136,9 +1185,12 @@ export const EventType = {
   INACTIVATE: 'INACTIVATE',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
-  KYC_LEVEL_DOWNGRADED: 'KYC_LEVEL_DOWNGRADED',
+  KYC_VIDEO_CHALLENGE_ISSUED: 'KYC_VIDEO_CHALLENGE_ISSUED',
+  KYC_VIDEO_SUBMITTED: 'KYC_VIDEO_SUBMITTED',
+  KYC_VIDEO_REJECTED: 'KYC_VIDEO_REJECTED',
   CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
   CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+  KYC_LEVEL_DOWNGRADED: 'KYC_LEVEL_DOWNGRADED',
   ENABLE_TWO_FACTOR: 'ENABLE_TWO_FACTOR',
   DISABLE_TWO_FACTOR: 'DISABLE_TWO_FACTOR',
   INQUIRY_BANK_INFO: 'INQUIRY_BANK_INFO',
@@ -1531,6 +1583,74 @@ export interface IgnoreIdentifiedDepositRestInputDTOV1 {
 }
 
 /**
+ * Minimal account projection for internal transfer responses.
+ */
+export interface InternalTransferAccountSummaryDTO {
+  account_uuid: string;
+  account_type: string;
+  currency_type: CurrencyType;
+}
+
+/**
+ * Currency display metadata from CurrencyType.meta.
+ */
+export interface InternalTransferCurrencyMetaDTO {
+  code: string;
+  english_name: string;
+  persian_name: string;
+  logo_path: string;
+  precision: number;
+}
+
+/**
+ * Minimal user projection for internal transfer responses (mirrors fiat UserDTOV1).
+ */
+export interface InternalTransferUserSummaryDTO {
+  user_uuid: string;
+  phone_number: string;
+  national_code: string | null;
+  first_name: string | null;
+  last_name: string | null;
+}
+
+/**
+ * Enriched internal transfer representation for Get and Search responses.
+ */
+export interface InternalTransferDetailOutputDTO {
+  internal_transfer_uuid: string;
+  sender: InternalTransferUserSummaryDTO;
+  receiver: InternalTransferUserSummaryDTO;
+  sender_account: InternalTransferAccountSummaryDTO;
+  receiver_account: InternalTransferAccountSummaryDTO;
+  currency: InternalTransferCurrencyMetaDTO;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  description: string | null;
+  status_type: string;
+  created_by_admin: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Output of LedgerLogic.internal_transfer.
+ */
+export interface InternalTransferOutputDTO {
+  internal_transfer_uuid: string;
+  sender_user_uuid: string;
+  receiver_user_uuid: string;
+  sender_account_uuid: string;
+  receiver_account_uuid: string;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  description: string | null;
+  status_type: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
  * One row per (provider, currency) on the inventory health dashboard.
  */
 export interface InventoryDashboardRowOutputDTOV1 {
@@ -1644,6 +1764,7 @@ export const JournalEntryItemType = {
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
+  INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
 } as const;
 
 /**
@@ -1660,6 +1781,7 @@ export const JournalEntryItemReferenceType = {
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
+  INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
 } as const;
 
 export interface JournalEntryItemOutputDTOV1 {
@@ -1704,6 +1826,7 @@ export const JournalEntryReferenceType = {
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
+  INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
 } as const;
 
 export interface JournalEntryOutputDTOV1 {
@@ -1825,6 +1948,30 @@ export interface ManualCompleteTradeRestInputDTOV1 {
   executed_price: number | string;
   provider_fee_amount: number | string;
 }
+
+export interface ManualTradeOutputDTOV1 {
+  manual_trade_uuid: string;
+  user_phone: string;
+  created_at: string;
+  status_type: ManualTradeStatusType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  unit_price: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  base_amount: string;
+  base_currency_meta: CurrencyMeta;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  quote_amount: string;
+  quote_currency_meta: CurrencyMeta;
+  value_in_irr: string | null;
+}
+
+export type ManualTradeSortFieldType = typeof ManualTradeSortFieldType[keyof typeof ManualTradeSortFieldType];
+
+
+export const ManualTradeSortFieldType = {
+  created_at: 'created_at',
+  status_type: 'status_type',
+} as const;
 
 export interface MarkDuplicateRestInputDTOV1 {
   original_identified_deposit_uuid: string;
@@ -2123,17 +2270,6 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   created_at: string;
   readonly currency_meta: CurrencyMeta | null;
 }
-
-/**
- * Trade side type enumeration.
- */
-export type TradeSideType = typeof TradeSideType[keyof typeof TradeSideType];
-
-
-export const TradeSideType = {
-  BUY: 'BUY',
-  SELL: 'SELL',
-} as const;
 
 /**
  * OTC trade status type enumeration.
@@ -2461,6 +2597,19 @@ export interface SearchIdentifiedDepositsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchInternalTransfersOutputDTO {
+  items: InternalTransferDetailOutputDTO[];
+  total: number;
+}
+
+export type SearchInternalTransfersSortColumnsType = typeof SearchInternalTransfersSortColumnsType[keyof typeof SearchInternalTransfersSortColumnsType];
+
+
+export const SearchInternalTransfersSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
   total: number;
@@ -2514,6 +2663,11 @@ export const SearchLegalIdentityRequestsSortColumnsType = {
   created_at: 'created_at',
   status_type: 'status_type',
 } as const;
+
+export interface SearchManualTradesOutputDTOV1 {
+  items: ManualTradeOutputDTOV1[];
+  total_count: number;
+}
 
 export interface SearchMarketProvisionsOutputDTOV1 {
   items: MarketProvisionOutputDTOV1[];
@@ -2924,6 +3078,16 @@ export interface UpdateLegalIdentityRegistryRestInputDTOV1 {
   signature_authority_description?: string | null;
 }
 
+export interface UpdateManualTradeRestInputDTOV1 {
+  status_type?: ManualTradeStatusType | null;
+  base_amount?: number | string | null;
+  base_currency_type?: CurrencyType | null;
+  quote_amount?: number | string | null;
+  quote_currency_type?: CurrencyType | null;
+  unit_price?: number | string | null;
+  value_in_irr?: number | string | null;
+}
+
 export interface UpdateMarketProvisionRestInputDTOV1 {
   price_provider_uuid: string;
   base_currency_type: CurrencyType;
@@ -3154,6 +3318,27 @@ export type FiatSearchFiatDeposits404 = {
   detail?: FiatSearchFiatDeposits404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchFiatDeposits409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchFiatDeposits409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchFiatDeposits409Detail;
+};
+
 export type FiatSearchFiatDeposits422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3276,6 +3461,27 @@ export type FiatGetFiatDeposit404 = {
   detail?: FiatGetFiatDeposit404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatGetFiatDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetFiatDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetFiatDeposit409Detail;
+};
+
 export type FiatGetFiatDeposit422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3396,6 +3602,27 @@ export type FiatApproveFiatDeposit404 = {
   detail?: FiatApproveFiatDeposit404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatApproveFiatDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatApproveFiatDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatApproveFiatDeposit409Detail;
+};
+
 export type FiatApproveFiatDeposit422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3514,6 +3741,27 @@ export type FiatRejectFiatDeposit404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatRejectFiatDeposit404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRejectFiatDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRejectFiatDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRejectFiatDeposit409Detail;
 };
 
 export type FiatRejectFiatDeposit422DetailItem = {
@@ -3668,6 +3916,27 @@ export type FiatSearchFiatWithdrawals404 = {
   detail?: FiatSearchFiatWithdrawals404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchFiatWithdrawals409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchFiatWithdrawals409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchFiatWithdrawals409Detail;
+};
+
 export type FiatSearchFiatWithdrawals422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3790,6 +4059,27 @@ export type FiatGetFiatWithdraw404 = {
   detail?: FiatGetFiatWithdraw404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatGetFiatWithdraw409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetFiatWithdraw409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetFiatWithdraw409Detail;
+};
+
 export type FiatGetFiatWithdraw422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -3910,6 +4200,27 @@ export type FiatApproveFiatWithdraw404 = {
   detail?: FiatApproveFiatWithdraw404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatApproveFiatWithdraw409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatApproveFiatWithdraw409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatApproveFiatWithdraw409Detail;
+};
+
 export type FiatApproveFiatWithdraw422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4028,6 +4339,27 @@ export type FiatRejectFiatWithdraw404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatRejectFiatWithdraw404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRejectFiatWithdraw409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRejectFiatWithdraw409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRejectFiatWithdraw409Detail;
 };
 
 export type FiatRejectFiatWithdraw422DetailItem = {
@@ -4171,6 +4503,27 @@ export type FiatSearchFiatConfigs404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatSearchFiatConfigs404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatSearchFiatConfigs409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchFiatConfigs409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchFiatConfigs409Detail;
 };
 
 export type FiatSearchFiatConfigs422DetailItem = {
@@ -4440,6 +4793,27 @@ export type FiatGetFiatConfig404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatGetFiatConfig404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetFiatConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetFiatConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetFiatConfig409Detail;
 };
 
 export type FiatGetFiatConfig422DetailItem = {
@@ -4729,6 +5103,27 @@ export type FiatSearchPlatformBankAccountConfigs404 = {
   detail?: FiatSearchPlatformBankAccountConfigs404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchPlatformBankAccountConfigs409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchPlatformBankAccountConfigs409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchPlatformBankAccountConfigs409Detail;
+};
+
 export type FiatSearchPlatformBankAccountConfigs422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -4851,6 +5246,27 @@ export type FiatCreatePlatformBankAccountConfig404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatCreatePlatformBankAccountConfig404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreatePlatformBankAccountConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreatePlatformBankAccountConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreatePlatformBankAccountConfig409Detail;
 };
 
 export type FiatCreatePlatformBankAccountConfig422DetailItem = {
@@ -4977,6 +5393,27 @@ export type FiatGetPlatformBankAccountConfig404 = {
   detail?: FiatGetPlatformBankAccountConfig404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankAccountConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankAccountConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankAccountConfig409Detail;
+};
+
 export type FiatGetPlatformBankAccountConfig422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -5101,6 +5538,27 @@ export type FiatUpdatePlatformBankAccountConfig404 = {
   detail?: FiatUpdatePlatformBankAccountConfig404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatUpdatePlatformBankAccountConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatUpdatePlatformBankAccountConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatUpdatePlatformBankAccountConfig409Detail;
+};
+
 export type FiatUpdatePlatformBankAccountConfig422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -5223,6 +5681,27 @@ export type FiatTogglePlatformBankAccountConfigStatus404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatTogglePlatformBankAccountConfigStatus404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatTogglePlatformBankAccountConfigStatus409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatTogglePlatformBankAccountConfigStatus409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatTogglePlatformBankAccountConfigStatus409Detail;
 };
 
 export type FiatTogglePlatformBankAccountConfigStatus422DetailItem = {
@@ -5364,6 +5843,27 @@ export type FiatSearchPaymentServiceConfigs404 = {
   detail?: FiatSearchPaymentServiceConfigs404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchPaymentServiceConfigs409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchPaymentServiceConfigs409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchPaymentServiceConfigs409Detail;
+};
+
 export type FiatSearchPaymentServiceConfigs422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -5486,6 +5986,27 @@ export type FiatCreatePaymentServiceConfig404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatCreatePaymentServiceConfig404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreatePaymentServiceConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreatePaymentServiceConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreatePaymentServiceConfig409Detail;
 };
 
 export type FiatCreatePaymentServiceConfig422DetailItem = {
@@ -5612,6 +6133,27 @@ export type FiatGetPaymentServiceConfig404 = {
   detail?: FiatGetPaymentServiceConfig404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatGetPaymentServiceConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPaymentServiceConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPaymentServiceConfig409Detail;
+};
+
 export type FiatGetPaymentServiceConfig422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -5734,6 +6276,27 @@ export type FiatUpdatePaymentServiceConfig404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatUpdatePaymentServiceConfig404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatUpdatePaymentServiceConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatUpdatePaymentServiceConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatUpdatePaymentServiceConfig409Detail;
 };
 
 export type FiatUpdatePaymentServiceConfig422DetailItem = {
@@ -5860,6 +6423,27 @@ export type FiatVerifyBankAccount404 = {
   detail?: FiatVerifyBankAccount404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatVerifyBankAccount409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatVerifyBankAccount409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatVerifyBankAccount409Detail;
+};
+
 export type FiatVerifyBankAccount422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -5982,6 +6566,27 @@ export type FiatDeactivateBankAccount404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatDeactivateBankAccount404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatDeactivateBankAccount409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatDeactivateBankAccount409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatDeactivateBankAccount409Detail;
 };
 
 export type FiatDeactivateBankAccount422DetailItem = {
@@ -6124,6 +6729,27 @@ export type FiatSearchKycLimitationConfigs404 = {
   detail?: FiatSearchKycLimitationConfigs404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchKycLimitationConfigs409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchKycLimitationConfigs409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchKycLimitationConfigs409Detail;
+};
+
 export type FiatSearchKycLimitationConfigs422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -6246,6 +6872,27 @@ export type FiatUpdateKycLimitationConfig404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatUpdateKycLimitationConfig404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatUpdateKycLimitationConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatUpdateKycLimitationConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatUpdateKycLimitationConfig409Detail;
 };
 
 export type FiatUpdateKycLimitationConfig422DetailItem = {
@@ -6392,6 +7039,27 @@ export type FiatSearchIdentifiedDeposits404 = {
   detail?: FiatSearchIdentifiedDeposits404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatSearchIdentifiedDeposits409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatSearchIdentifiedDeposits409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatSearchIdentifiedDeposits409Detail;
+};
+
 export type FiatSearchIdentifiedDeposits422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -6514,6 +7182,27 @@ export type FiatGetIdentifiedDeposit404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatGetIdentifiedDeposit404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetIdentifiedDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetIdentifiedDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetIdentifiedDeposit409Detail;
 };
 
 export type FiatGetIdentifiedDeposit422DetailItem = {
@@ -6640,6 +7329,27 @@ export type FiatTriggerIdentifiedDepositSync404 = {
   detail?: FiatTriggerIdentifiedDepositSync404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatTriggerIdentifiedDepositSync409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatTriggerIdentifiedDepositSync409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatTriggerIdentifiedDepositSync409Detail;
+};
+
 export type FiatTriggerIdentifiedDepositSync422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -6762,6 +7472,27 @@ export type FiatAssignIdentifiedDeposit404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatAssignIdentifiedDeposit404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatAssignIdentifiedDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatAssignIdentifiedDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatAssignIdentifiedDeposit409Detail;
 };
 
 export type FiatAssignIdentifiedDeposit422DetailItem = {
@@ -6888,6 +7619,27 @@ export type FiatIgnoreIdentifiedDeposit404 = {
   detail?: FiatIgnoreIdentifiedDeposit404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatIgnoreIdentifiedDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatIgnoreIdentifiedDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatIgnoreIdentifiedDeposit409Detail;
+};
+
 export type FiatIgnoreIdentifiedDeposit422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -7012,6 +7764,27 @@ export type FiatMarkIdentifiedDepositDuplicate404 = {
   detail?: FiatMarkIdentifiedDepositDuplicate404Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type FiatMarkIdentifiedDepositDuplicate409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatMarkIdentifiedDepositDuplicate409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatMarkIdentifiedDepositDuplicate409Detail;
+};
+
 export type FiatMarkIdentifiedDepositDuplicate422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -7134,6 +7907,27 @@ export type FiatRefundIdentifiedDeposit404 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatRefundIdentifiedDeposit404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefundIdentifiedDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefundIdentifiedDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefundIdentifiedDeposit409Detail;
 };
 
 export type FiatRefundIdentifiedDeposit422DetailItem = {
@@ -11800,6 +12594,105 @@ export type UserUpdateLegalIdentityStatusToProofUploadRequired503 = {
   error?: string;
   /** Detailed error information */
   detail?: UserUpdateLegalIdentityStatusToProofUploadRequired503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserUpdateLegalIdentityStatusToUnderReview401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToUnderReview401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserUpdateLegalIdentityStatusToUnderReview404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToUnderReview404Detail;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UserUpdateLegalIdentityStatusToUnderReview422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UserUpdateLegalIdentityStatusToUnderReview500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToUnderReview500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserUpdateLegalIdentityStatusToUnderReview503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToUnderReview503Detail;
 };
 
 /**
@@ -18498,6 +19391,344 @@ export type LedgerGetJournalEntry503 = {
   error?: string;
   /** Detailed error information */
   detail?: LedgerGetJournalEntry503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer409Detail;
+};
+
+export type LedgerCreateInternalTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type LedgerCreateInternalTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: LedgerCreateInternalTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerCreateInternalTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerCreateInternalTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateInternalTransfer503Detail;
+};
+
+export type LedgerSearchInternalTransfersParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+sender_user_uuid?: string | null;
+receiver_user_uuid?: string | null;
+currency_type?: CurrencyType | null;
+status_type?: string | null;
+created_at_from?: string | null;
+created_at_to?: string | null;
+sort_column?: SearchInternalTransfersSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerSearchInternalTransfers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerSearchInternalTransfers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchInternalTransfers401Detail;
+};
+
+export type LedgerSearchInternalTransfers422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type LedgerSearchInternalTransfers422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: LedgerSearchInternalTransfers422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerSearchInternalTransfers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerSearchInternalTransfers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchInternalTransfers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerSearchInternalTransfers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerSearchInternalTransfers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchInternalTransfers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetInternalTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetInternalTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetInternalTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetInternalTransfer404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetInternalTransfer404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetInternalTransfer404Detail;
+};
+
+export type LedgerGetInternalTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type LedgerGetInternalTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: LedgerGetInternalTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetInternalTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetInternalTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetInternalTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetInternalTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetInternalTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetInternalTransfer503Detail;
 };
 
 export type AdminAdminSearchFilesParams = {
@@ -25635,6 +26866,419 @@ export type ContentRestoreSiteContent503 = {
   detail?: ContentRestoreSiteContent503Detail;
 };
 
+export type ReportSearchManualTradesParams = {
+/**
+ * Filter by user phone number (ILIKE).
+ */
+search?: string | null;
+/**
+ * Filter by manual trade status.
+ */
+status_type?: ManualTradeStatusType | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: ManualTradeSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchManualTrades401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchManualTrades401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchManualTrades401Detail;
+};
+
+export type ReportSearchManualTrades422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportSearchManualTrades422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportSearchManualTrades422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchManualTrades500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchManualTrades500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchManualTrades500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchManualTrades503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchManualTrades503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchManualTrades503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportCreateManualTrade401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportCreateManualTrade401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportCreateManualTrade401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportCreateManualTrade409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportCreateManualTrade409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportCreateManualTrade409Detail;
+};
+
+export type ReportCreateManualTrade422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportCreateManualTrade422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportCreateManualTrade422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportCreateManualTrade500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportCreateManualTrade500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportCreateManualTrade500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportCreateManualTrade503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportCreateManualTrade503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportCreateManualTrade503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportGetManualTrade401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportGetManualTrade401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportGetManualTrade401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportGetManualTrade404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportGetManualTrade404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportGetManualTrade404Detail;
+};
+
+export type ReportGetManualTrade422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportGetManualTrade422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportGetManualTrade422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportGetManualTrade500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportGetManualTrade500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportGetManualTrade500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportGetManualTrade503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportGetManualTrade503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportGetManualTrade503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportUpdateManualTrade401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportUpdateManualTrade401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportUpdateManualTrade401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportUpdateManualTrade404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportUpdateManualTrade404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportUpdateManualTrade404Detail;
+};
+
+export type ReportUpdateManualTrade422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportUpdateManualTrade422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportUpdateManualTrade422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportUpdateManualTrade500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportUpdateManualTrade500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportUpdateManualTrade500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportUpdateManualTrade503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportUpdateManualTrade503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportUpdateManualTrade503Detail;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -25955,7 +27599,7 @@ export const getFiatSearchFiatDepositsQueryKey = (params?: FiatSearchFiatDeposit
     }
 
 
-export const getFiatSearchFiatDepositsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(params?: FiatSearchFiatDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>>, }
+export const getFiatSearchFiatDepositsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(params?: FiatSearchFiatDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -25974,10 +27618,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchFiatDepositsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>>
-export type FiatSearchFiatDepositsQueryError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503
+export type FiatSearchFiatDepositsQueryError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503
 
 
-export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
+export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
  params: undefined |  FiatSearchFiatDepositsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatDeposits>>,
@@ -25987,7 +27631,7 @@ export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiat
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
+export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
  params?: FiatSearchFiatDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatDeposits>>,
@@ -25997,7 +27641,7 @@ export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiat
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
+export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
  params?: FiatSearchFiatDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26005,7 +27649,7 @@ export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiat
  * @summary Search Fiat Deposits
  */
 
-export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
+export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError = FiatSearchFiatDeposits400 | FiatSearchFiatDeposits401 | FiatSearchFiatDeposits404 | FiatSearchFiatDeposits409 | FiatSearchFiatDeposits422 | FiatSearchFiatDeposits500 | FiatSearchFiatDeposits503>(
  params?: FiatSearchFiatDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26048,7 +27692,7 @@ export const getFiatGetFiatDepositQueryKey = (fiatDepositUuid: string,) => {
     }
 
 
-export const getFiatGetFiatDepositQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>>, }
+export const getFiatGetFiatDepositQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26067,10 +27711,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetFiatDepositQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetFiatDeposit>>>
-export type FiatGetFiatDepositQueryError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503
+export type FiatGetFiatDepositQueryError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503
 
 
-export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
+export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
  fiatDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatDeposit>>,
@@ -26080,7 +27724,7 @@ export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetF
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
+export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
  fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatDeposit>>,
@@ -26090,7 +27734,7 @@ export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetF
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
+export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
  fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26098,7 +27742,7 @@ export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetF
  * @summary Get Fiat Deposit
  */
 
-export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
+export function useFiatGetFiatDeposit<TData = Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError = FiatGetFiatDeposit400 | FiatGetFiatDeposit401 | FiatGetFiatDeposit404 | FiatGetFiatDeposit409 | FiatGetFiatDeposit422 | FiatGetFiatDeposit500 | FiatGetFiatDeposit503>(
  fiatDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26137,7 +27781,7 @@ export const fiatApproveFiatDeposit = (
 
 
 
-export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
+export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext> => {
 
@@ -26166,12 +27810,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatApproveFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>>
     export type FiatApproveFiatDepositMutationBody = ApproveFiatDepositRestInputDTOV1
-    export type FiatApproveFiatDepositMutationError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503
+    export type FiatApproveFiatDepositMutationError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503
 
     /**
  * @summary Approve Fiat Deposit
  */
-export const useFiatApproveFiatDeposit = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
+export const useFiatApproveFiatDeposit = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatDeposit>>,
@@ -26203,7 +27847,7 @@ export const fiatRejectFiatDeposit = (
 
 
 
-export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
+export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext> => {
 
@@ -26232,12 +27876,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatRejectFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>>
     export type FiatRejectFiatDepositMutationBody = RejectFiatDepositRestInputDTOV1
-    export type FiatRejectFiatDepositMutationError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503
+    export type FiatRejectFiatDepositMutationError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503
 
     /**
  * @summary Reject Fiat Deposit
  */
-export const useFiatRejectFiatDeposit = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
+export const useFiatRejectFiatDeposit = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatDeposit>>,
@@ -26274,7 +27918,7 @@ export const getFiatSearchFiatWithdrawalsQueryKey = (params?: FiatSearchFiatWith
     }
 
 
-export const getFiatSearchFiatWithdrawalsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(params?: FiatSearchFiatWithdrawalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>>, }
+export const getFiatSearchFiatWithdrawalsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(params?: FiatSearchFiatWithdrawalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26293,10 +27937,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchFiatWithdrawalsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>>
-export type FiatSearchFiatWithdrawalsQueryError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503
+export type FiatSearchFiatWithdrawalsQueryError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503
 
 
-export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
+export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
  params: undefined |  FiatSearchFiatWithdrawalsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>,
@@ -26306,7 +27950,7 @@ export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof f
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
+export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
  params?: FiatSearchFiatWithdrawalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>,
@@ -26316,7 +27960,7 @@ export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof f
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
+export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
  params?: FiatSearchFiatWithdrawalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26324,7 +27968,7 @@ export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof f
  * @summary Search Fiat Withdrawals
  */
 
-export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
+export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError = FiatSearchFiatWithdrawals400 | FiatSearchFiatWithdrawals401 | FiatSearchFiatWithdrawals404 | FiatSearchFiatWithdrawals409 | FiatSearchFiatWithdrawals422 | FiatSearchFiatWithdrawals500 | FiatSearchFiatWithdrawals503>(
  params?: FiatSearchFiatWithdrawalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatWithdrawals>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26367,7 +28011,7 @@ export const getFiatGetFiatWithdrawQueryKey = (fiatWithdrawUuid: string,) => {
     }
 
 
-export const getFiatGetFiatWithdrawQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>>, }
+export const getFiatGetFiatWithdrawQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26386,10 +28030,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetFiatWithdrawQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>>
-export type FiatGetFiatWithdrawQueryError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503
+export type FiatGetFiatWithdrawQueryError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503
 
 
-export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
+export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
  fiatWithdrawUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatWithdraw>>,
@@ -26399,7 +28043,7 @@ export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGet
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
+export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
  fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatWithdraw>>,
@@ -26409,7 +28053,7 @@ export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGet
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
+export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
  fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26417,7 +28061,7 @@ export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGet
  * @summary Get Fiat Withdraw
  */
 
-export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
+export function useFiatGetFiatWithdraw<TData = Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError = FiatGetFiatWithdraw400 | FiatGetFiatWithdraw401 | FiatGetFiatWithdraw404 | FiatGetFiatWithdraw409 | FiatGetFiatWithdraw422 | FiatGetFiatWithdraw500 | FiatGetFiatWithdraw503>(
  fiatWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatWithdraw>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26456,7 +28100,7 @@ export const fiatApproveFiatWithdraw = (
 
 
 
-export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
+export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext> => {
 
@@ -26485,12 +28129,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatApproveFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>>
     export type FiatApproveFiatWithdrawMutationBody = ApproveFiatWithdrawRestInputDTOV1
-    export type FiatApproveFiatWithdrawMutationError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503
+    export type FiatApproveFiatWithdrawMutationError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503
 
     /**
  * @summary Approve Fiat Withdraw
  */
-export const useFiatApproveFiatWithdraw = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
+export const useFiatApproveFiatWithdraw = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>,
@@ -26522,7 +28166,7 @@ export const fiatRejectFiatWithdraw = (
 
 
 
-export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
+export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext> => {
 
@@ -26551,12 +28195,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatRejectFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>>
     export type FiatRejectFiatWithdrawMutationBody = RejectFiatWithdrawRestInputDTOV1
-    export type FiatRejectFiatWithdrawMutationError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503
+    export type FiatRejectFiatWithdrawMutationError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503
 
     /**
  * @summary Reject Fiat Withdraw
  */
-export const useFiatRejectFiatWithdraw = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
+export const useFiatRejectFiatWithdraw = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>,
@@ -26593,7 +28237,7 @@ export const getFiatSearchFiatConfigsQueryKey = (params?: FiatSearchFiatConfigsP
     }
 
 
-export const getFiatSearchFiatConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(params?: FiatSearchFiatConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>>, }
+export const getFiatSearchFiatConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(params?: FiatSearchFiatConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26612,10 +28256,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchFiatConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>>
-export type FiatSearchFiatConfigsQueryError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503
+export type FiatSearchFiatConfigsQueryError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503
 
 
-export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
+export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
  params: undefined |  FiatSearchFiatConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatConfigs>>,
@@ -26625,7 +28269,7 @@ export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatS
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
+export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
  params?: FiatSearchFiatConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchFiatConfigs>>,
@@ -26635,7 +28279,7 @@ export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatS
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
+export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
  params?: FiatSearchFiatConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26643,7 +28287,7 @@ export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatS
  * @summary Search Fiat Configs
  */
 
-export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
+export function useFiatSearchFiatConfigs<TData = Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError = FiatSearchFiatConfigs400 | FiatSearchFiatConfigs401 | FiatSearchFiatConfigs404 | FiatSearchFiatConfigs409 | FiatSearchFiatConfigs422 | FiatSearchFiatConfigs500 | FiatSearchFiatConfigs503>(
  params?: FiatSearchFiatConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchFiatConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26751,7 +28395,7 @@ export const getFiatGetFiatConfigQueryKey = (fiatConfigUuid: string,) => {
     }
 
 
-export const getFiatGetFiatConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>>, }
+export const getFiatGetFiatConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26770,10 +28414,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetFiatConfigQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetFiatConfig>>>
-export type FiatGetFiatConfigQueryError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503
+export type FiatGetFiatConfigQueryError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503
 
 
-export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
+export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
  fiatConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatConfig>>,
@@ -26783,7 +28427,7 @@ export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFi
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
+export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
  fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetFiatConfig>>,
@@ -26793,7 +28437,7 @@ export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFi
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
+export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
  fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26801,7 +28445,7 @@ export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFi
  * @summary Get Fiat Config
  */
 
-export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
+export function useFiatGetFiatConfig<TData = Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError = FiatGetFiatConfig400 | FiatGetFiatConfig401 | FiatGetFiatConfig404 | FiatGetFiatConfig409 | FiatGetFiatConfig422 | FiatGetFiatConfig500 | FiatGetFiatConfig503>(
  fiatConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetFiatConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26911,7 +28555,7 @@ export const getFiatSearchPlatformBankAccountConfigsQueryKey = (params?: FiatSea
     }
 
 
-export const getFiatSearchPlatformBankAccountConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(params?: FiatSearchPlatformBankAccountConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>>, }
+export const getFiatSearchPlatformBankAccountConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(params?: FiatSearchPlatformBankAccountConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -26930,10 +28574,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchPlatformBankAccountConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>>
-export type FiatSearchPlatformBankAccountConfigsQueryError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503
+export type FiatSearchPlatformBankAccountConfigsQueryError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503
 
 
-export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
+export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
  params: undefined |  FiatSearchPlatformBankAccountConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>,
@@ -26943,7 +28587,7 @@ export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
+export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
  params?: FiatSearchPlatformBankAccountConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>,
@@ -26953,7 +28597,7 @@ export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
+export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
  params?: FiatSearchPlatformBankAccountConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -26961,7 +28605,7 @@ export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnTy
  * @summary Search Platform Bank Account Configs
  */
 
-export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
+export function useFiatSearchPlatformBankAccountConfigs<TData = Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError = FiatSearchPlatformBankAccountConfigs400 | FiatSearchPlatformBankAccountConfigs401 | FiatSearchPlatformBankAccountConfigs404 | FiatSearchPlatformBankAccountConfigs409 | FiatSearchPlatformBankAccountConfigs422 | FiatSearchPlatformBankAccountConfigs500 | FiatSearchPlatformBankAccountConfigs503>(
  params?: FiatSearchPlatformBankAccountConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPlatformBankAccountConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -26999,7 +28643,7 @@ export const fiatCreatePlatformBankAccountConfig = (
 
 
 
-export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
+export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
 
@@ -27028,12 +28672,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatCreatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>>
     export type FiatCreatePlatformBankAccountConfigMutationBody = CreatePlatformBankAccountConfigRestInputDTOV1
-    export type FiatCreatePlatformBankAccountConfigMutationError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503
+    export type FiatCreatePlatformBankAccountConfigMutationError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503
 
     /**
  * @summary Create Platform Bank Account Config
  */
-export const useFiatCreatePlatformBankAccountConfig = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
+export const useFiatCreatePlatformBankAccountConfig = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>,
@@ -27069,7 +28713,7 @@ export const getFiatGetPlatformBankAccountConfigQueryKey = (platformBankAccountC
     }
 
 
-export const getFiatGetPlatformBankAccountConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>>, }
+export const getFiatGetPlatformBankAccountConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -27088,10 +28732,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetPlatformBankAccountConfigQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>>
-export type FiatGetPlatformBankAccountConfigQueryError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503
+export type FiatGetPlatformBankAccountConfigQueryError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503
 
 
-export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
+export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
  platformBankAccountConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>,
@@ -27101,7 +28745,7 @@ export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
+export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
  platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>,
@@ -27111,7 +28755,7 @@ export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
+export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
  platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -27119,7 +28763,7 @@ export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<t
  * @summary Get Platform Bank Account Config
  */
 
-export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
+export function useFiatGetPlatformBankAccountConfig<TData = Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError = FiatGetPlatformBankAccountConfig400 | FiatGetPlatformBankAccountConfig401 | FiatGetPlatformBankAccountConfig404 | FiatGetPlatformBankAccountConfig409 | FiatGetPlatformBankAccountConfig422 | FiatGetPlatformBankAccountConfig500 | FiatGetPlatformBankAccountConfig503>(
  platformBankAccountConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankAccountConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -27158,7 +28802,7 @@ export const fiatUpdatePlatformBankAccountConfig = (
 
 
 
-export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
+export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
 
@@ -27187,12 +28831,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatUpdatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>>
     export type FiatUpdatePlatformBankAccountConfigMutationBody = UpdatePlatformBankAccountConfigRestInputDTOV1
-    export type FiatUpdatePlatformBankAccountConfigMutationError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503
+    export type FiatUpdatePlatformBankAccountConfigMutationError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503
 
     /**
  * @summary Update Platform Bank Account Config
  */
-export const useFiatUpdatePlatformBankAccountConfig = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
+export const useFiatUpdatePlatformBankAccountConfig = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>,
@@ -27224,7 +28868,7 @@ export const fiatTogglePlatformBankAccountConfigStatus = (
 
 
 
-export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
+export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext> => {
 
@@ -27253,12 +28897,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatTogglePlatformBankAccountConfigStatusMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>>
     export type FiatTogglePlatformBankAccountConfigStatusMutationBody = TogglePlatformBankAccountConfigStatusRestInputDTOV1
-    export type FiatTogglePlatformBankAccountConfigStatusMutationError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503
+    export type FiatTogglePlatformBankAccountConfigStatusMutationError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503
 
     /**
  * @summary Toggle Platform Bank Account Config Status
  */
-export const useFiatTogglePlatformBankAccountConfigStatus = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
+export const useFiatTogglePlatformBankAccountConfigStatus = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>,
@@ -27295,7 +28939,7 @@ export const getFiatSearchPaymentServiceConfigsQueryKey = (params?: FiatSearchPa
     }
 
 
-export const getFiatSearchPaymentServiceConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(params?: FiatSearchPaymentServiceConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>>, }
+export const getFiatSearchPaymentServiceConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(params?: FiatSearchPaymentServiceConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -27314,10 +28958,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchPaymentServiceConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>>
-export type FiatSearchPaymentServiceConfigsQueryError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503
+export type FiatSearchPaymentServiceConfigsQueryError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503
 
 
-export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
+export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
  params: undefined |  FiatSearchPaymentServiceConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>,
@@ -27327,7 +28971,7 @@ export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
+export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
  params?: FiatSearchPaymentServiceConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>,
@@ -27337,7 +28981,7 @@ export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
+export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
  params?: FiatSearchPaymentServiceConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -27345,7 +28989,7 @@ export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<ty
  * @summary Search Payment Service Configs
  */
 
-export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
+export function useFiatSearchPaymentServiceConfigs<TData = Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError = FiatSearchPaymentServiceConfigs400 | FiatSearchPaymentServiceConfigs401 | FiatSearchPaymentServiceConfigs404 | FiatSearchPaymentServiceConfigs409 | FiatSearchPaymentServiceConfigs422 | FiatSearchPaymentServiceConfigs500 | FiatSearchPaymentServiceConfigs503>(
  params?: FiatSearchPaymentServiceConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchPaymentServiceConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -27383,7 +29027,7 @@ export const fiatCreatePaymentServiceConfig = (
 
 
 
-export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
+export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext> => {
 
@@ -27412,12 +29056,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatCreatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>>
     export type FiatCreatePaymentServiceConfigMutationBody = CreatePaymentServiceConfigRestInputDTOV1
-    export type FiatCreatePaymentServiceConfigMutationError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503
+    export type FiatCreatePaymentServiceConfigMutationError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503
 
     /**
  * @summary Create Payment Service Config
  */
-export const useFiatCreatePaymentServiceConfig = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
+export const useFiatCreatePaymentServiceConfig = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>,
@@ -27453,7 +29097,7 @@ export const getFiatGetPaymentServiceConfigQueryKey = (paymentServiceConfigUuid:
     }
 
 
-export const getFiatGetPaymentServiceConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>>, }
+export const getFiatGetPaymentServiceConfigQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -27472,10 +29116,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetPaymentServiceConfigQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>>
-export type FiatGetPaymentServiceConfigQueryError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503
+export type FiatGetPaymentServiceConfigQueryError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503
 
 
-export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
+export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
  paymentServiceConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>,
@@ -27485,7 +29129,7 @@ export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
+export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
  paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>,
@@ -27495,7 +29139,7 @@ export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
+export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
  paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -27503,7 +29147,7 @@ export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof
  * @summary Get Payment Service Config
  */
 
-export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
+export function useFiatGetPaymentServiceConfig<TData = Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError = FiatGetPaymentServiceConfig400 | FiatGetPaymentServiceConfig401 | FiatGetPaymentServiceConfig404 | FiatGetPaymentServiceConfig409 | FiatGetPaymentServiceConfig422 | FiatGetPaymentServiceConfig500 | FiatGetPaymentServiceConfig503>(
  paymentServiceConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPaymentServiceConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -27542,7 +29186,7 @@ export const fiatUpdatePaymentServiceConfig = (
 
 
 
-export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
+export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext> => {
 
@@ -27571,12 +29215,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatUpdatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>>
     export type FiatUpdatePaymentServiceConfigMutationBody = UpdatePaymentServiceConfigRestInputDTOV1
-    export type FiatUpdatePaymentServiceConfigMutationError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503
+    export type FiatUpdatePaymentServiceConfigMutationError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503
 
     /**
  * @summary Update Payment Service Config
  */
-export const useFiatUpdatePaymentServiceConfig = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
+export const useFiatUpdatePaymentServiceConfig = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>,
@@ -27605,7 +29249,7 @@ export const fiatVerifyBankAccount = (
 
 
 
-export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
+export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
 
@@ -27634,12 +29278,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatVerifyBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatVerifyBankAccount>>>
 
-    export type FiatVerifyBankAccountMutationError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503
+    export type FiatVerifyBankAccountMutationError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503
 
     /**
  * @summary Verify Bank Account
  */
-export const useFiatVerifyBankAccount = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
+export const useFiatVerifyBankAccount = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatVerifyBankAccount>>,
@@ -27668,7 +29312,7 @@ export const fiatDeactivateBankAccount = (
 
 
 
-export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
+export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
 
@@ -27697,12 +29341,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatDeactivateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>>
 
-    export type FiatDeactivateBankAccountMutationError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503
+    export type FiatDeactivateBankAccountMutationError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503
 
     /**
  * @summary Deactivate Bank Account
  */
-export const useFiatDeactivateBankAccount = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
+export const useFiatDeactivateBankAccount = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatDeactivateBankAccount>>,
@@ -27739,7 +29383,7 @@ export const getFiatSearchKycLimitationConfigsQueryKey = (params?: FiatSearchKyc
     }
 
 
-export const getFiatSearchKycLimitationConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(params?: FiatSearchKycLimitationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>>, }
+export const getFiatSearchKycLimitationConfigsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(params?: FiatSearchKycLimitationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -27758,10 +29402,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchKycLimitationConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>>
-export type FiatSearchKycLimitationConfigsQueryError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503
+export type FiatSearchKycLimitationConfigsQueryError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503
 
 
-export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
+export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
  params: undefined |  FiatSearchKycLimitationConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>,
@@ -27771,7 +29415,7 @@ export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
+export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
  params?: FiatSearchKycLimitationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>,
@@ -27781,7 +29425,7 @@ export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
+export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
  params?: FiatSearchKycLimitationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -27789,7 +29433,7 @@ export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typ
  * @summary Search Kyc Limitation Configs
  */
 
-export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
+export function useFiatSearchKycLimitationConfigs<TData = Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError = FiatSearchKycLimitationConfigs400 | FiatSearchKycLimitationConfigs401 | FiatSearchKycLimitationConfigs404 | FiatSearchKycLimitationConfigs409 | FiatSearchKycLimitationConfigs422 | FiatSearchKycLimitationConfigs500 | FiatSearchKycLimitationConfigs503>(
  params?: FiatSearchKycLimitationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchKycLimitationConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -27828,7 +29472,7 @@ export const fiatUpdateKycLimitationConfig = (
 
 
 
-export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
+export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext> => {
 
@@ -27857,12 +29501,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatUpdateKycLimitationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>>
     export type FiatUpdateKycLimitationConfigMutationBody = UpdateKYCLimitationConfigRestInputDTOV1
-    export type FiatUpdateKycLimitationConfigMutationError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503
+    export type FiatUpdateKycLimitationConfigMutationError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503
 
     /**
  * @summary Update Kyc Limitation Config
  */
-export const useFiatUpdateKycLimitationConfig = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
+export const useFiatUpdateKycLimitationConfig = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>,
@@ -27899,7 +29543,7 @@ export const getFiatSearchIdentifiedDepositsQueryKey = (params?: FiatSearchIdent
     }
 
 
-export const getFiatSearchIdentifiedDepositsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(params?: FiatSearchIdentifiedDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>>, }
+export const getFiatSearchIdentifiedDepositsQueryOptions = <TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(params?: FiatSearchIdentifiedDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -27918,10 +29562,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatSearchIdentifiedDepositsQueryResult = NonNullable<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>>
-export type FiatSearchIdentifiedDepositsQueryError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503
+export type FiatSearchIdentifiedDepositsQueryError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503
 
 
-export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
+export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
  params: undefined |  FiatSearchIdentifiedDepositsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>,
@@ -27931,7 +29575,7 @@ export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
+export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
  params?: FiatSearchIdentifiedDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>,
@@ -27941,7 +29585,7 @@ export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
+export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
  params?: FiatSearchIdentifiedDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -27949,7 +29593,7 @@ export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeo
  * @summary Search Identified Deposits
  */
 
-export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
+export function useFiatSearchIdentifiedDeposits<TData = Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError = FiatSearchIdentifiedDeposits400 | FiatSearchIdentifiedDeposits401 | FiatSearchIdentifiedDeposits404 | FiatSearchIdentifiedDeposits409 | FiatSearchIdentifiedDeposits422 | FiatSearchIdentifiedDeposits500 | FiatSearchIdentifiedDeposits503>(
  params?: FiatSearchIdentifiedDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatSearchIdentifiedDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -27992,7 +29636,7 @@ export const getFiatGetIdentifiedDepositQueryKey = (identifiedDepositUuid: strin
     }
 
 
-export const getFiatGetIdentifiedDepositQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>>, }
+export const getFiatGetIdentifiedDepositQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -28011,10 +29655,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type FiatGetIdentifiedDepositQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>>
-export type FiatGetIdentifiedDepositQueryError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503
+export type FiatGetIdentifiedDepositQueryError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503
 
 
-export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
+export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
  identifiedDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>,
@@ -28024,7 +29668,7 @@ export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fi
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
+export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
  identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>,
@@ -28034,7 +29678,7 @@ export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fi
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
+export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
  identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -28042,7 +29686,7 @@ export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fi
  * @summary Get Identified Deposit
  */
 
-export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
+export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError = FiatGetIdentifiedDeposit400 | FiatGetIdentifiedDeposit401 | FiatGetIdentifiedDeposit404 | FiatGetIdentifiedDeposit409 | FiatGetIdentifiedDeposit422 | FiatGetIdentifiedDeposit500 | FiatGetIdentifiedDeposit503>(
  identifiedDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetIdentifiedDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -28078,7 +29722,7 @@ export const fiatTriggerIdentifiedDepositSync = (
 
 
 
-export const getFiatTriggerIdentifiedDepositSyncMutationOptions = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
+export const getFiatTriggerIdentifiedDepositSyncMutationOptions = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext> => {
 
@@ -28107,12 +29751,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatTriggerIdentifiedDepositSyncMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>>
 
-    export type FiatTriggerIdentifiedDepositSyncMutationError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503
+    export type FiatTriggerIdentifiedDepositSyncMutationError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503
 
     /**
  * @summary Trigger Identified Deposit Sync
  */
-export const useFiatTriggerIdentifiedDepositSync = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
+export const useFiatTriggerIdentifiedDepositSync = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>,
@@ -28144,7 +29788,7 @@ export const fiatAssignIdentifiedDeposit = (
 
 
 
-export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
+export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext> => {
 
@@ -28173,12 +29817,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatAssignIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>>
     export type FiatAssignIdentifiedDepositMutationBody = AssignIdentifiedDepositRestInputDTOV1
-    export type FiatAssignIdentifiedDepositMutationError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503
+    export type FiatAssignIdentifiedDepositMutationError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503
 
     /**
  * @summary Assign Identified Deposit
  */
-export const useFiatAssignIdentifiedDeposit = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
+export const useFiatAssignIdentifiedDeposit = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>,
@@ -28210,7 +29854,7 @@ export const fiatIgnoreIdentifiedDeposit = (
 
 
 
-export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
+export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext> => {
 
@@ -28239,12 +29883,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatIgnoreIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>>
     export type FiatIgnoreIdentifiedDepositMutationBody = IgnoreIdentifiedDepositRestInputDTOV1
-    export type FiatIgnoreIdentifiedDepositMutationError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503
+    export type FiatIgnoreIdentifiedDepositMutationError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503
 
     /**
  * @summary Ignore Identified Deposit
  */
-export const useFiatIgnoreIdentifiedDeposit = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
+export const useFiatIgnoreIdentifiedDeposit = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>,
@@ -28276,7 +29920,7 @@ export const fiatMarkIdentifiedDepositDuplicate = (
 
 
 
-export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
+export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext> => {
 
@@ -28305,12 +29949,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatMarkIdentifiedDepositDuplicateMutationResult = NonNullable<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>>
     export type FiatMarkIdentifiedDepositDuplicateMutationBody = MarkDuplicateRestInputDTOV1
-    export type FiatMarkIdentifiedDepositDuplicateMutationError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503
+    export type FiatMarkIdentifiedDepositDuplicateMutationError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503
 
     /**
  * @summary Mark Identified Deposit Duplicate
  */
-export const useFiatMarkIdentifiedDepositDuplicate = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
+export const useFiatMarkIdentifiedDepositDuplicate = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>,
@@ -28342,7 +29986,7 @@ export const fiatRefundIdentifiedDeposit = (
 
 
 
-export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
+export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext> => {
 
@@ -28371,12 +30015,12 @@ const {mutation: mutationOptions} = options ?
 
     export type FiatRefundIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>>
     export type FiatRefundIdentifiedDepositMutationBody = RefundIdentifiedDepositRestInputDTOV1
-    export type FiatRefundIdentifiedDepositMutationError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503
+    export type FiatRefundIdentifiedDepositMutationError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503
 
     /**
  * @summary Refund Identified Deposit
  */
-export const useFiatRefundIdentifiedDeposit = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
+export const useFiatRefundIdentifiedDeposit = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>,
@@ -32251,6 +33895,69 @@ export const useUserUpdateLegalIdentityStatusToProofUploadRequired = <TError = U
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Update Legal Identity Status To Under Review
+ */
+export const userUpdateLegalIdentityStatusToUnderReview = (
+    legalIdentityUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/kyb/requests/${legalIdentityUuid}/review`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext> => {
+
+const mutationKey = ['userUpdateLegalIdentityStatusToUnderReview'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, {legalIdentityUuid: string}> = (props) => {
+          const {legalIdentityUuid} = props ?? {};
+
+          return  userUpdateLegalIdentityStatusToUnderReview(legalIdentityUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserUpdateLegalIdentityStatusToUnderReviewMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>>
+
+    export type UserUpdateLegalIdentityStatusToUnderReviewMutationError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503
+
+    /**
+ * @summary Update Legal Identity Status To Under Review
+ */
+export const useUserUpdateLegalIdentityStatusToUnderReview = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>,
+        TError,
+        {legalIdentityUuid: string},
+        TContext
+      > => {
+      return useMutation(getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions(options), queryClient);
     }
 
 /**
@@ -37528,6 +39235,258 @@ export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledge
 
 
 /**
+ * @summary Create Internal Transfer
+ */
+export const ledgerCreateInternalTransfer = (
+    createInternalTransferRestInputDTOV1: CreateInternalTransferRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<InternalTransferOutputDTO>(
+      {url: `/api/v1/admin/ledger/internal-transfers`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createInternalTransferRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getLedgerCreateInternalTransferMutationOptions = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['ledgerCreateInternalTransfer'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, {data: CreateInternalTransferRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  ledgerCreateInternalTransfer(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LedgerCreateInternalTransferMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>>
+    export type LedgerCreateInternalTransferMutationBody = CreateInternalTransferRestInputDTOV1
+    export type LedgerCreateInternalTransferMutationError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503
+
+    /**
+ * @summary Create Internal Transfer
+ */
+export const useLedgerCreateInternalTransfer = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>,
+        TError,
+        {data: CreateInternalTransferRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getLedgerCreateInternalTransferMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Internal Transfers
+ */
+export const ledgerSearchInternalTransfers = (
+    params?: LedgerSearchInternalTransfersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchInternalTransfersOutputDTO>(
+      {url: `/api/v1/admin/ledger/internal-transfers`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getLedgerSearchInternalTransfersQueryKey = (params?: LedgerSearchInternalTransfersParams,) => {
+    return [
+    `/api/v1/admin/ledger/internal-transfers`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getLedgerSearchInternalTransfersQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLedgerSearchInternalTransfersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>> = ({ signal }) => ledgerSearchInternalTransfers(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LedgerSearchInternalTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>>
+export type LedgerSearchInternalTransfersQueryError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503
+
+
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+ params: undefined |  LedgerSearchInternalTransfersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+ params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+ params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Internal Transfers
+ */
+
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+ params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLedgerSearchInternalTransfersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Internal Transfer
+ */
+export const ledgerGetInternalTransfer = (
+    internalTransferUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<InternalTransferDetailOutputDTO>(
+      {url: `/api/v1/admin/ledger/internal-transfers/${internalTransferUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getLedgerGetInternalTransferQueryKey = (internalTransferUuid: string,) => {
+    return [
+    `/api/v1/admin/ledger/internal-transfers/${internalTransferUuid}`
+    ] as const;
+    }
+
+
+export const getLedgerGetInternalTransferQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLedgerGetInternalTransferQueryKey(internalTransferUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>> = ({ signal }) => ledgerGetInternalTransfer(internalTransferUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: internalTransferUuid !== null && internalTransferUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LedgerGetInternalTransferQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>>
+export type LedgerGetInternalTransferQueryError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503
+
+
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+ internalTransferUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetInternalTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetInternalTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+ internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetInternalTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetInternalTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+ internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Internal Transfer
+ */
+
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+ internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLedgerGetInternalTransferQueryOptions(internalTransferUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Admin Search Files
  */
 export const adminAdminSearchFiles = (
@@ -41255,4 +43214,322 @@ export const useContentRestoreSiteContent = <TError = ContentRestoreSiteContent4
         TContext
       > => {
       return useMutation(getContentRestoreSiteContentMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Manual Trades
+ */
+export const reportSearchManualTrades = (
+    params?: ReportSearchManualTradesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchManualTradesOutputDTOV1>(
+      {url: `/api/v1/admin/report/manual-trades`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getReportSearchManualTradesQueryKey = (params?: ReportSearchManualTradesParams,) => {
+    return [
+    `/api/v1/admin/report/manual-trades`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReportSearchManualTradesQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReportSearchManualTradesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reportSearchManualTrades>>> = ({ signal }) => reportSearchManualTrades(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportSearchManualTradesQueryResult = NonNullable<Awaited<ReturnType<typeof reportSearchManualTrades>>>
+export type ReportSearchManualTradesQueryError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503
+
+
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+ params: undefined |  ReportSearchManualTradesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchManualTrades>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchManualTrades>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+ params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchManualTrades>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchManualTrades>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+ params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Manual Trades
+ */
+
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+ params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReportSearchManualTradesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Manual Trade
+ */
+export const reportCreateManualTrade = (
+    createManualTradeRestInputDTOV1: CreateManualTradeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/report/manual-trades`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createManualTradeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['reportCreateManualTrade'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCreateManualTrade>>, {data: CreateManualTradeRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reportCreateManualTrade(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportCreateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportCreateManualTrade>>>
+    export type ReportCreateManualTradeMutationBody = CreateManualTradeRestInputDTOV1
+    export type ReportCreateManualTradeMutationError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503
+
+    /**
+ * @summary Create Manual Trade
+ */
+export const useReportCreateManualTrade = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportCreateManualTrade>>,
+        TError,
+        {data: CreateManualTradeRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getReportCreateManualTradeMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Manual Trade
+ */
+export const reportGetManualTrade = (
+    manualTradeUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ManualTradeOutputDTOV1>(
+      {url: `/api/v1/admin/report/manual-trades/${manualTradeUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getReportGetManualTradeQueryKey = (manualTradeUuid: string,) => {
+    return [
+    `/api/v1/admin/report/manual-trades/${manualTradeUuid}`
+    ] as const;
+    }
+
+
+export const getReportGetManualTradeQueryOptions = <TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReportGetManualTradeQueryKey(manualTradeUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reportGetManualTrade>>> = ({ signal }) => reportGetManualTrade(manualTradeUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: manualTradeUuid !== null && manualTradeUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportGetManualTradeQueryResult = NonNullable<Awaited<ReturnType<typeof reportGetManualTrade>>>
+export type ReportGetManualTradeQueryError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503
+
+
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+ manualTradeUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportGetManualTrade>>,
+          TError,
+          Awaited<ReturnType<typeof reportGetManualTrade>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+ manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportGetManualTrade>>,
+          TError,
+          Awaited<ReturnType<typeof reportGetManualTrade>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+ manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Manual Trade
+ */
+
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+ manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReportGetManualTradeQueryOptions(manualTradeUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Manual Trade
+ */
+export const reportUpdateManualTrade = (
+    manualTradeUuid: string,
+    updateManualTradeRestInputDTOV1: UpdateManualTradeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/report/manual-trades/${manualTradeUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateManualTradeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['reportUpdateManualTrade'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportUpdateManualTrade>>, {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}> = (props) => {
+          const {manualTradeUuid,data} = props ?? {};
+
+          return  reportUpdateManualTrade(manualTradeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportUpdateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportUpdateManualTrade>>>
+    export type ReportUpdateManualTradeMutationBody = UpdateManualTradeRestInputDTOV1
+    export type ReportUpdateManualTradeMutationError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503
+
+    /**
+ * @summary Update Manual Trade
+ */
+export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportUpdateManualTrade>>,
+        TError,
+        {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getReportUpdateManualTradeMutationOptions(options), queryClient);
     }
