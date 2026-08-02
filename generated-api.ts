@@ -114,6 +114,7 @@ export const AcquisitionChannelType = {
  */
 export interface ActivateLegalIdentityRestInputDTOV1 {
   phone_number: string;
+  email?: string | null;
 }
 
 /**
@@ -1434,6 +1435,33 @@ export const LegalIdentityStatusType = {
 } as const;
 
 /**
+ * Legal entity (company) type.
+ */
+export type LegalEntityType = typeof LegalEntityType[keyof typeof LegalEntityType];
+
+
+export const LegalEntityType = {
+  PRIVATE_JOINT_STOCK: 'PRIVATE_JOINT_STOCK',
+  PUBLIC_JOINT_STOCK: 'PUBLIC_JOINT_STOCK',
+  LIMITED_LIABILITY: 'LIMITED_LIABILITY',
+  GENERAL_PARTNERSHIP: 'GENERAL_PARTNERSHIP',
+  PROPORTIONAL_PARTNERSHIP: 'PROPORTIONAL_PARTNERSHIP',
+  COOPERATIVE: 'COOPERATIVE',
+} as const;
+
+/**
+ * Official status from the company registrar.
+ */
+export type LegalRegistryActivityStatusType = typeof LegalRegistryActivityStatusType[keyof typeof LegalRegistryActivityStatusType];
+
+
+export const LegalRegistryActivityStatusType = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DISSOLVED: 'DISSOLVED',
+} as const;
+
+/**
  * Legal identity detail for the request dialog (§A2).
  */
 export interface GetLegalIdentityDetailOutputDTOV1 {
@@ -1446,6 +1474,21 @@ export interface GetLegalIdentityDetailOutputDTOV1 {
   created_at: string;
   total_count_uploaded_document: number;
   total_document_needed?: number | null;
+  national_id?: string | null;
+  registration_number?: string | null;
+  economic_code?: string | null;
+  address?: string | null;
+  province?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  registration_date?: string | null;
+  legal_type?: LegalEntityType | null;
+  share_code?: string | null;
+  registry_activity_status_type?: LegalRegistryActivityStatusType | null;
+  activity_status_code?: string | null;
+  registered_capital?: string | null;
+  activity_subject?: string | null;
+  signature_authority_description?: string | null;
 }
 
 /**
@@ -1905,21 +1948,6 @@ export interface KYCRequestsStatsOutputDTOV1 {
 }
 
 /**
- * Legal entity (company) type.
- */
-export type LegalEntityType = typeof LegalEntityType[keyof typeof LegalEntityType];
-
-
-export const LegalEntityType = {
-  PRIVATE_JOINT_STOCK: 'PRIVATE_JOINT_STOCK',
-  PUBLIC_JOINT_STOCK: 'PUBLIC_JOINT_STOCK',
-  LIMITED_LIABILITY: 'LIMITED_LIABILITY',
-  GENERAL_PARTNERSHIP: 'GENERAL_PARTNERSHIP',
-  PROPORTIONAL_PARTNERSHIP: 'PROPORTIONAL_PARTNERSHIP',
-  COOPERATIVE: 'COOPERATIVE',
-} as const;
-
-/**
  * A single row in the admin legal-identity requests table (§A1).
  */
 export interface LegalIdentityRequestOutputDTOV1 {
@@ -1930,18 +1958,6 @@ export interface LegalIdentityRequestOutputDTOV1 {
   created_at: string;
   status_type: LegalIdentityStatusType;
 }
-
-/**
- * Official status from the company registrar.
- */
-export type LegalRegistryActivityStatusType = typeof LegalRegistryActivityStatusType[keyof typeof LegalRegistryActivityStatusType];
-
-
-export const LegalRegistryActivityStatusType = {
-  ACTIVE: 'ACTIVE',
-  SUSPENDED: 'SUSPENDED',
-  DISSOLVED: 'DISSOLVED',
-} as const;
 
 export interface ManualCompleteTradeRestInputDTOV1 {
   output_amount: number | string;
