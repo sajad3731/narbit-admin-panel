@@ -18,6 +18,7 @@ export const editorClasses = {
     image: createClasses('editor__toolbar__image'),
     italic: createClasses('editor__toolbar__italic'),
     strike: createClasses('editor__toolbar__strike'),
+    underline: createClasses('editor__toolbar__underline'),
     unlink: createClasses('editor__toolbar__unlink'),
     hardBreak: createClasses('editor__toolbar__hardbreak'),
     codeBlock: createClasses('editor__toolbar__code__block'),
