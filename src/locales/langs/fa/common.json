@@ -904,15 +904,13 @@
     "SUSPENDED": "معلق"
   },
   "legal-document-types": {
-    "INCORPORATION_NOTICE": "آگهی تأسیس شرکت",
-    "BOARD_CHANGES_NOTICE": "آخرین آگهی تغییرات هیأت مدیره",
-    "ARTICLES_OF_ASSOCIATION": "اساس‌نامه شرکت",
-    "BOARD_MEMBERS_ID_COPY": "کپی مدارک هویتی اعضای هیأت مدیره",
-    "CEO_NATIONAL_CARD": "کارت ملی مدیرعامل",
-    "CEO_BIRTH_CERTIFICATE": "شناسنامه مدیرعامل",
-    "ACCOUNT_REGISTRATION_REQUEST_FORM": "فرم درخواست افتتاح حساب",
-    "SIGNATORIES_SIGNATURE_CERTIFICATE": "گواهی امضای صاحبان امضا",
-    "REPRESENTATIVE_INTRODUCTION_LETTER": "معرفی‌نامه رسمی نماینده در سربرگ شرکت"
+    "LATEST_COMPANY_CHANGES_NOTICE": "آخرین آگهی تغییرات شرکت",
+    "COMPANY_INCORPORATION_NOTICE": "آگهی ثبت شرکت",
+    "ARTICLES_OF_ASSOCIATION": "اساسنامه",
+    "BOARD_MEMBERS_ID_DOCUMENTS": "مدارک شناسایی اعضای هیئت مدیره",
+    "CEO_ID_DOCUMENTS": "مدارک شناسایی مدیرعامل",
+    "COMPANY_REPRESENTATIVE_NATIONAL_CARD": "کارت ملی نماینده شرکت",
+    "REPRESENTATIVE_AUTHORIZATION_LETTER_AND_COMPANY_BANK_ACCOUNT": "نامه مجوز نمایندگی و حساب بانکی شرکت"
   },
   "legal-entity-types": {
     "PRIVATE_JOINT_STOCK": "سهامی خاص",
