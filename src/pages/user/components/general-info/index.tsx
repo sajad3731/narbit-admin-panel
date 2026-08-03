@@ -1,11 +1,10 @@
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
 import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from '@/api/generated/api';
 
-import { Image } from 'lucide-react';
 import { type FC, useReducer } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
-import { Box, Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
@@ -14,6 +13,7 @@ import { useUserKyc } from '@/domains/user/hooks/useUserKyc';
 import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from '@/constants/chips';
 
 import { TChip } from '@/components/translated-chip';
+import { ImageViewer } from '@/components/image-viewer';
 import { LoadingSection } from '@/components/loading-section';
 import { EmailVerification } from '@/components/email-verification';
 
@@ -68,47 +68,15 @@ const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReas
       <Paper
         sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
       >
-        <Stack
-          direction="column"
+        <ImageViewer
+          src={src}
+          title={title}
+          height={186}
           sx={{
-            rowGap: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: 186,
-            overflow: 'hidden',
-            borderRadius: 1,
             border: '1px solid',
             borderColor: 'divider',
-            bgcolor: 'background.default',
           }}
-        >
-          {src ? (
-            <Box
-              component="img"
-              src={src}
-              sx={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                objectPosition: 'center',
-                display: 'block',
-              }}
-            />
-          ) : (
-            <>
-              <Image style={{ opacity: '0.5' }} />
-              <Typography
-                variant="caption"
-                sx={{
-                  fontWeight: 'bold',
-                  opacity: '0.5',
-                }}
-              >
-                {t('placeholders.no-image')}
-              </Typography>
-            </>
-          )}
-        </Stack>
+        />
       </Paper>
     </>
   );

@@ -5,7 +5,6 @@ import type { FC } from 'react';
 import { X } from 'lucide-react';
 
 import {
-  Box,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -19,6 +18,8 @@ import {
 import { toJalali } from '@/utils/date';
 
 import { useTranslate } from '@/locales';
+
+import { ImageViewer } from '@/components/image-viewer';
 
 interface KycViewModalProps extends DialogProps {
   data: MappedSearchKyc & {
@@ -123,24 +124,7 @@ export const KycViewModal: FC<KycViewModalProps> = ({ data, ...props }) => {
           }}
         >
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box
-            sx={{
-              borderRadius: 1,
-              overflow: 'hidden',
-              height: 258,
-            }}
-          >
-            {imageUrl && (
-              <img
-                src={imageUrl}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '8px',
-                }}
-              />
-            )}
-          </Box>
+          <ImageViewer src={imageUrl} title={imageLabel ?? undefined} />
         </Stack>
       </DialogContent>
     </Dialog>

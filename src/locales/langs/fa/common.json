@@ -397,6 +397,12 @@
     "no-image": "بدون تصویر",
     "no-data": "درحال حاضر داده‌ای برای نمایش وجود ندارد"
   },
+  "image-viewer": {
+    "zoom-in": "بزرگ‌نمایی",
+    "zoom-out": "کوچک‌نمایی",
+    "rotate": "چرخش",
+    "close": "بستن"
+  },
   "email-verification": {
     "approved": "دریافت شده",
     "pending": "در حال پردازش",

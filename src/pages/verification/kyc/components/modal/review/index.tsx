@@ -5,7 +5,6 @@ import type { FC } from 'react';
 import { CheckCircle2, X, XCircle } from 'lucide-react';
 
 import {
-  Box,
   Button,
   Dialog,
   DialogActions,
@@ -26,6 +25,7 @@ import { useAssessNationalCard } from '@/domains/verification/kyc/hooks/useAsses
 import { useTranslate } from '@/locales';
 
 import { toast } from '@/components/snackbar';
+import { ImageViewer } from '@/components/image-viewer';
 
 interface KycReviewModalProps extends DialogProps {
   data: MappedSearchKyc & {
@@ -171,26 +171,7 @@ export const KycReviewModal: FC<KycReviewModalProps> = ({
           }}
         >
           <Typography variant="subtitle1">{imageLabel}</Typography>
-          <Box
-            sx={{
-              borderRadius: 1,
-              overflow: 'hidden',
-              height: 258,
-              width: { xs: '100%' },
-            }}
-          >
-            {imageUrl && (
-              <img
-                src={imageUrl}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: '8px',
-                  objectFit: 'fill',
-                }}
-              />
-            )}
-          </Box>
+          <ImageViewer src={imageUrl} title={imageLabel ?? undefined} />
         </Stack>
       </DialogContent>
       <DialogActions>

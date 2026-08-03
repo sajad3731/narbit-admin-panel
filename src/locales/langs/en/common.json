@@ -249,6 +249,13 @@
     "no-image": "No image",
     "no-data": "No data available to display"
   },
+  "download": "Download",
+  "image-viewer": {
+    "zoom-in": "Zoom in",
+    "zoom-out": "Zoom out",
+    "rotate": "Rotate",
+    "close": "Close"
+  },
   "event-type": {
     "ACTIVATE": "Activate account",
     "INACTIVATE": "Deactivate account",

@@ -29,6 +29,7 @@ import { PERM } from '@/auth/permissions.generated';
 
 import { toast } from '@/components/snackbar';
 import { VerticalItem } from '@/components/vertical-item';
+import { ImageViewer } from '@/components/image-viewer';
 import { LoadingSection } from '@/components/loading-section';
 
 interface ApproveModalProps extends Omit<DialogProps, 'id'> {
@@ -105,28 +106,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             }}
           >
             <Typography variant="subtitle1">{t('deposit-slip-image')}</Typography>
-            <Stack
-              sx={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 1,
-                overflow: 'hidden',
-                height: 258,
-                objectFit: 'cover',
-                objectPosition: 'center',
-              }}
-            >
-              {depositData?.receiptFileUrl && (
-                <img
-                  src={depositData.receiptFileUrl}
-                  alt=""
-                  style={{
-                    height: 258,
-                    borderRadius: '8px',
-                  }}
-                />
-              )}
-            </Stack>
+            <ImageViewer src={depositData?.receiptFileUrl} title={t('deposit-slip-image')} />
           </Stack>
         </Stack>
       </DialogContent>
