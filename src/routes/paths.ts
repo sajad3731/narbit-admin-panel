@@ -16,7 +16,7 @@ export const paths = {
     root: `${ROOTS.USERS}`,
     details: `${ROOTS.USERS}/:id`,
   },
-  // KYC
+  // VERIFICATION
   verification: {
     root: `${ROOTS.VERIFICATION}`,
     kyc: `${ROOTS.VERIFICATION}/kyc`,
