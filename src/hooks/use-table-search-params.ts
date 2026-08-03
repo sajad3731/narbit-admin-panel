@@ -61,9 +61,7 @@ function useDebouncedFieldValue<TFormValues extends FieldValues>(
   name: Path<TFormValues> | undefined,
   debounceMs: number
 ): string {
-  const [value, setValue] = useState(() =>
-    name ? readPath(control._formValues, name) : ''
-  );
+  const [value, setValue] = useState(() => (name ? readPath(control._formValues, name) : ''));
 
   useEffect(() => {
     if (!name) {
