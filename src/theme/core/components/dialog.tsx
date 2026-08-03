@@ -1,4 +1,4 @@
-import type { Theme, Components } from '@mui/material/styles';
+import type { Components, Theme } from '@mui/material/styles';
 
 // ----------------------------------------------------------------------
 
@@ -9,6 +9,12 @@ const MuiDialog: Components<Theme>['MuiDialog'] = {
       paper: {
         sx: {
           width: { xs: '90%', sm: 480 },
+        },
+      },
+      backdrop: {
+        sx: {
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
         },
       },
     },
