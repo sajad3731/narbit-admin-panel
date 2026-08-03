@@ -168,7 +168,8 @@
   "asset-value-in-usdt": "ارزش دارایی به تتر",
   "additional-information": "توضیحات تکمیلی",
   "remove-all-filters": "حذف فیلترها",
-  "notification-type": "تایپ نوتیف",
+  "notification-type": "تایپ اعلان",
+  "notification-type-en": "تایپ اعلان به انگلیسی",
   "category": "دسته بندی",
   "display-in-panel": "نمایش در پنل",
   "sms": "پیامک",
@@ -551,7 +552,8 @@
     "LEDGER_SETTLEMENT_MISMATCH": "عدم تطابق در تسویه دفترکل",
     "LEDGER_DAILY_SNAPSHOT_FAILED": "ثبت اسنپ‌شات روزانه دفترکل ناموفق بود",
     "SCHEDULER_JOB_FAILED": "اجرای کار زمان‌بندی‌شده ناموفق بود",
-    "CURRENT_PHONE_NUMBER_VERIFY_REQUEST": "درخواست تأیید شماره تلفن فعلی"
+    "CURRENT_PHONE_NUMBER_VERIFY_REQUEST": "درخواست تأیید شماره تلفن فعلی",
+    "FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST": "درخواست تأیید برداشت آنی فیات"
   },
   "feature-display-types": {
     "VISIBLE": "نمایش",

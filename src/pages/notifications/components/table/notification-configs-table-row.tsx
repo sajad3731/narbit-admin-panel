@@ -1,5 +1,5 @@
-import type { FC } from 'react';
 import type { MappedSearchNotificationConfigs } from '@/domains/notification-configs/mappers/search-notification-configs.mapper';
+import type { FC } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
@@ -44,6 +44,12 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       <TableCell align="left">
         <Typography variant="body2" noWrap>
           {row.title}
+        </Typography>
+      </TableCell>
+      {/* نوع اعلان به انگلیسی */}
+      <TableCell align="left">
+        <Typography variant="body2" noWrap>
+          {row.type}
         </Typography>
       </TableCell>
       {/* دسته‌بندی */}
