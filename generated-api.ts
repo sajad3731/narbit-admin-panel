@@ -1555,6 +1555,7 @@ export interface GetUserOutputDTOV1 {
   user_uuid: string;
   phone_number: string;
   national_code: string | null;
+  legal_identity_uuid: string | null;
   email: string | null;
   first_name: string | null;
   last_name: string | null;
