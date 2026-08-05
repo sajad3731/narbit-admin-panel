@@ -2,7 +2,7 @@ import { Stack, Typography } from '@mui/material';
 import type { FC } from 'react';
 import type { DetailRowProps } from './types';
 
-export const DetailRow: FC<DetailRowProps> = ({ label, value }) => (
+export const DetailRow: FC<DetailRowProps> = ({ label, value, typographyProps }) => (
   <Stack
     direction="row"
     sx={{
@@ -10,11 +10,13 @@ export const DetailRow: FC<DetailRowProps> = ({ label, value }) => (
       justifyContent: 'space-between',
       gap: 2,
     }}
+    className="ss02"
   >
     <Typography
       variant="caption"
       sx={{
         color: 'text.secondary',
+        ...typographyProps?.sx,
       }}
     >
       {label}
@@ -28,7 +30,7 @@ export const DetailRow: FC<DetailRowProps> = ({ label, value }) => (
       }}
     >
       {typeof value === 'string' || typeof value === 'number' ? (
-        <Typography variant="caption" dir="ltr">
+        <Typography variant="caption" dir="ltr" {...typographyProps}>
           {value}
         </Typography>
       ) : (
