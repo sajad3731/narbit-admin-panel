@@ -26887,9 +26887,9 @@ export type ReportSearchManualTradesParams = {
  */
 search?: string | null;
 /**
- * Filter by manual trade status.
+ * Filter by manual trade status; omit for all.
  */
-status_type?: ManualTradeStatusType | null;
+status_types?: ManualTradeStatusType[] | null;
 /**
  * Lower bound (inclusive) of the created-at range.
  */
