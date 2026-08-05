@@ -6,7 +6,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack } from
 
 import { useTranslate } from '@/locales';
 
-import { DetailRow } from '@/components/detail-row';
+import { VerticalItem } from '@/components/vertical-item';
 import type { MappedKybDetail } from '@/domains/verification/kyb/mappers/kyb-detail.mapper';
 import { CompanyInfo } from '@/pages/verification/kyb/components/modal/request/company-info';
 
@@ -19,16 +19,11 @@ export const LegalInfo: FC<StatusModalProps> = ({ legalInfo, isLoading, ...dialo
   const { t } = useTranslate('common');
 
   return (
-    <Dialog
-      {...dialogProps}
-      // slotProps={{
-      //   paper: { sx: { minWidth: { sm: 480 } } },
-      // }}
-    >
+    <Dialog {...dialogProps}>
       <DialogTitle>{t('organization-information')}</DialogTitle>
       <DialogContent sx={{ paddingTop: '10px !important' }}>
         <Stack direction="column" spacing={2}>
-          <DetailRow value={legalInfo?.national_id} label={t('organization-information')} />
+          <VerticalItem title={t('kyb.national-id')} text={legalInfo?.national_id} />
           <CompanyInfo registry={legalInfo} isLoading={isLoading} />
         </Stack>
       </DialogContent>

@@ -10,6 +10,7 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
       alignItems: { xs: 'center', sm: 'start' },
       rowGap: 0.5,
     }}
+    className="ss02"
   >
     <Typography
       variant="caption"

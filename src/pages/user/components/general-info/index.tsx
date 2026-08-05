@@ -1,37 +1,30 @@
-import type { MappedUser } from '@/domains/user/mappers/user.mapper';
-
 import { type FC } from 'react';
 
-import { Button, Divider, Grid, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { Grid, Paper } from '@mui/material';
 
-import { toJalali } from '@/utils/date';
-
-import { UserActivationStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
-import { EmailVerification } from '@/components/email-verification';
 import { LoadingSection } from '@/components/loading-section';
-import { TChip } from '@/components/translated-chip';
 
-import { Can } from '@/auth/guard';
-import { PERM } from '@/auth/permissions.generated';
-
+import { useGeneralInfoContext } from './components/context';
 import { ImageBox } from './components/image-box';
-import { DisableTwoFAModal } from './components/modals/disable-twoFA-modal';
-import { LegalInfo } from './components/modals/legal-info-modal';
-import { LevelModal } from './components/modals/level-modal';
-import { StatusModal } from './components/modals/status-modal';
-import { useManageGeneralInfoStates } from './use-general-info-states';
+import { UserInfoCard } from './components/info-card';
+import { DisableTwoFAModal } from './components/modals/2FA';
+import { LegalInfo } from './components/modals/legal-info';
+import { StatusModal } from './components/modals/status';
+import { LevelModal } from './components/modals/verification-level';
+import { UserStatusCard } from './components/status-card';
 
 // ----------------------------------------------------------------------------
 
-interface GeneralInfoProps {
-  user?: MappedUser;
-  isLoading?: boolean;
-}
+// * NOTE: THIS COMPONENT WRAPPED BY CONTEXT INSIDE IT'S PARENT
 
-export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
+interface GeneralInfoProps {}
+
+export const GeneralInfo: FC<GeneralInfoProps> = () => {
   const {
+    user,
+    userLoading,
     modals,
     setModals,
     showKycSection,
@@ -39,291 +32,9 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
     userKycDataLoading,
     legalInfo,
     legalInfoLoading,
-  } = useManageGeneralInfoStates({ user });
+  } = useGeneralInfoContext();
 
   const { t } = useTranslate();
-
-  const userInfoRender = () => (
-    <Stack direction="column" divider={<Divider />} spacing={1.1}>
-      {user?.level === 'LEGAL' && (
-        <Stack
-          direction="row"
-          sx={{
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Stack
-            direction="column"
-            sx={{
-              rowGap: 0.5,
-            }}
-          >
-            <Typography variant="caption">{t('user-level')}</Typography>
-            <Typography
-              variant="body1"
-              sx={{
-                fontWeight: 'bold',
-              }}
-            >
-              {t(`kyc-level.${user?.level}`)}
-            </Typography>
-          </Stack>
-          <Can perm={PERM.userUpdateUserKycLevel}>
-            <Button
-              variant="soft"
-              color="info"
-              onClick={() => setModals({ modal: 'legalInfo', type: 'OPEN' })}
-            >
-              {t('organization-information')}
-            </Button>
-          </Can>
-        </Stack>
-      )}
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('full-name')}</Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-          }}
-        >
-          {user?.fullName}
-        </Typography>
-      </Stack>
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('phone-number')}</Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-            direction: 'rtl',
-            textAlign: 'left',
-          }}
-        >
-          {user?.phone}
-        </Typography>
-      </Stack>
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('national-code')}</Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-          }}
-        >
-          {user?.nationalCode || '-'}
-        </Typography>
-      </Stack>
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('birth-date')}</Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-          }}
-        >
-          {toJalali(user?.birthdate)}
-        </Typography>
-      </Stack>
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('email')}</Typography>
-        {user && (
-          <EmailVerification
-            {...user}
-            typographyProps={{
-              variant: 'body1',
-              sx: { fontWeight: 'bold' },
-            }}
-          />
-        )}
-      </Stack>
-    </Stack>
-  );
-
-  const userStatusRender = () => (
-    <Stack direction="column" divider={<Divider />} spacing={1.1}>
-      <Stack
-        direction="row"
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Stack
-          direction="column"
-          sx={{
-            rowGap: 0.5,
-          }}
-        >
-          <Typography variant="caption">{t('user-level')}</Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 'bold',
-            }}
-          >
-            {t(`kyc-level.${user?.level}`)}
-          </Typography>
-        </Stack>
-        <Can perm={PERM.userUpdateUserKycLevel}>
-          <Button
-            variant="soft"
-            color="info"
-            onClick={() => setModals({ modal: 'level', type: 'OPEN' })}
-          >
-            {t('change-level')}
-          </Button>
-        </Can>
-      </Stack>
-      <Stack
-        direction="row"
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Stack
-          direction="column"
-          sx={{
-            rowGap: 0.5,
-          }}
-        >
-          <Typography variant="caption">{t('status')}</Typography>
-          {user?.status && <TChip {...UserActivationStatusChipMapper[user?.status]} />}
-        </Stack>
-        <Can perm={PERM.userUpdateUserStatus}>
-          <Button
-            variant="soft"
-            color="info"
-            onClick={() => setModals({ modal: 'status', type: 'OPEN' })}
-          >
-            {t('change-status')}
-          </Button>
-        </Can>
-      </Stack>
-      <Stack
-        direction="row"
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Stack
-          direction="column"
-          sx={{
-            rowGap: 0.5,
-          }}
-        >
-          <Typography variant="caption">{t('2fa')}</Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 'bold',
-            }}
-          >
-            {t(`user-status.${user?.twoFactor}`)}
-          </Typography>
-        </Stack>
-        {user?.twoFactor === 'ACTIVE' && (
-          <Can perm={PERM.userDisableTwoFactor}>
-            <Button
-              variant="soft"
-              color="error"
-              onClick={() => setModals({ modal: 'twoFA', type: 'OPEN' })}
-            >
-              {t('deactivation')}
-            </Button>
-          </Can>
-        )}
-      </Stack>
-      <Stack
-        direction="column"
-        sx={{
-          rowGap: 0.5,
-        }}
-      >
-        <Typography variant="caption">{t('30day-trading-volume')}</Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-          }}
-        >
-          {t('unknown')}
-        </Typography>
-      </Stack>
-      <Stack
-        direction="row"
-        sx={{
-          gap: 1.6,
-        }}
-      >
-        <Stack
-          direction="column"
-          sx={{
-            rowGap: 0.5,
-          }}
-        >
-          <Typography variant="caption">{t('postal-code')}</Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 'bold',
-            }}
-          >
-            {user?.postalCode || '-'}
-          </Typography>
-        </Stack>
-        <Stack
-          direction="column"
-          sx={{
-            rowGap: 0.5,
-          }}
-        >
-          <Typography variant="caption">{t('address')}</Typography>
-          <Tooltip title={user?.address || '-'}>
-            <Typography
-              variant="body1"
-              noWrap
-              sx={{
-                fontWeight: 'bold',
-                maxWidth: { xs: 200, sm: 400, md: 600 },
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {user?.address || '-'}
-            </Typography>
-          </Tooltip>
-        </Stack>
-      </Stack>
-    </Stack>
-  );
 
   return (
     <>
@@ -334,12 +45,16 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
           position: 'relative',
         }}
       >
-        <LoadingSection show={isLoading} />
+        <LoadingSection show={userLoading} />
         <Grid size={{ xs: 12, lg: 4 }}>
-          <Paper sx={{ p: 3 }}>{userInfoRender()}</Paper>
+          <Paper sx={{ p: 3 }}>
+            <UserInfoCard />
+          </Paper>
         </Grid>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Paper sx={{ p: 3 }}>{userStatusRender()}</Paper>
+          <Paper sx={{ p: 3 }}>
+            <UserStatusCard />
+          </Paper>
         </Grid>
         {showKycSection ? (
           <Grid size={12}>
@@ -393,7 +108,7 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
       />
       <LegalInfo
         open={modals.legalInfo}
-        onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
+        onClose={() => setModals({ modal: 'legalInfo', type: 'CLOSE' })}
         legalInfo={legalInfo}
         isLoading={legalInfoLoading}
       />

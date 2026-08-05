@@ -1,46 +1,47 @@
 import type { TabsOwnProps } from '@mui/material';
 
-import { type FC, useState } from 'react';
 import {
+  ArrowRightLeft,
   Copy,
-  Users,
+  CreditCard,
   IdCard,
   Repeat,
-  CreditCard,
-  ArrowRightLeft,
   SquareActivity,
+  Users,
   Wallet as WalletIcon,
 } from 'lucide-react';
+import { type FC, useState } from 'react';
 
 import {
   Box,
-  Tab,
   Chip,
-  Tabs,
   Paper,
   Stack,
+  Tab,
+  Tabs,
   Tooltip,
-  useTheme,
   Typography,
   useMediaQuery,
+  useTheme,
 } from '@mui/material';
 
-import { paths } from '@/routes/paths';
 import { useParams } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useTranslate } from '@/locales';
 import { useUser } from '@/domains/user/hooks/useUser';
+import { useTranslate } from '@/locales';
 
-import { toast } from '@/components/snackbar';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { toast } from '@/components/snackbar';
 
-import { Trades } from './components/trades';
-import { Wallet } from './components/wallet';
-import { Events } from './components/events';
-import { Referral } from './components/referral';
-import { GeneralInfo } from './components/general-info';
-import { Transactions } from './components/transactions';
 import { BankAccounts } from './components/bank-accounts';
+import { Events } from './components/events';
+import { GeneralInfo } from './components/general-info';
+import { GeneralInfoContextProvider } from './components/general-info/components/context';
+import { Referral } from './components/referral';
+import { Trades } from './components/trades';
+import { Transactions } from './components/transactions';
+import { Wallet } from './components/wallet';
 
 const User: FC = () => {
   const [value, setValue] = useState(0);
@@ -76,7 +77,11 @@ const User: FC = () => {
   const tabs = [
     {
       label: t('general-information'),
-      content: <GeneralInfo user={user} isLoading={isFetching} />,
+      content: (
+        <GeneralInfoContextProvider>
+          <GeneralInfo />
+        </GeneralInfoContextProvider>
+      ),
       icon: <IdCard />,
     },
     { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
