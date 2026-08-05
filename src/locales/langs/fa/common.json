@@ -376,6 +376,7 @@
   "company-name": "نام شرکت",
   "representative-name": "نام نماینده",
   "contact-number": "شماره تماس",
+  "organization-information": "اطلاعات سازمان",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",

@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type { FormValues } from './components/schema';
+import type { FormValues } from './components/table/schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Download } from 'lucide-react';
@@ -28,9 +28,9 @@ import {
 import { usersSearchConfig } from '@/configs/search-configs';
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import { defaultValues, getFormSchema } from './components/schema';
-import { SearchForm } from './components/search-form';
-import { UsersTableRow } from './components/users-table-row';
+import { defaultValues, getFormSchema } from './components/table/schema';
+import { SearchForm } from './components/table/search-form';
+import { UsersTableRow } from './components/table/users-table-row';
 
 const Users: FC = () => {
   const { t } = useTranslate('common');

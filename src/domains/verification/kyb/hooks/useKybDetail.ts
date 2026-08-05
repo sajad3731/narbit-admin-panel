@@ -9,7 +9,10 @@ type OriginalQueryOptions = Parameters<typeof useUserGetLegalIdentityDetail>;
  * Thin wrapper around the generated detail hook — accepts a nullable uuid and
  * gates the request on it.
  */
-export const useKybDetail = (legalIdentityUuid: string | null, options?: OriginalQueryOptions[1]) =>
+export const useKybDetail = (
+  legalIdentityUuid?: string | null,
+  options?: OriginalQueryOptions[1]
+) =>
   useUserGetLegalIdentityDetail(legalIdentityUuid ?? '', {
     query: {
       enabled: !!legalIdentityUuid,

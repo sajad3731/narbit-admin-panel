@@ -1,116 +1,27 @@
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
-import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from '@/api/generated/api';
 
-import { type FC, useReducer } from 'react';
-import { varAlpha } from 'minimal-shared/utils';
+import { type FC } from 'react';
 
-import { Grid, Chip, Paper, Stack, Button, Divider, Tooltip, Typography } from '@mui/material';
+import { Button, Divider, Grid, Paper, Stack, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
+import { UserActivationStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
-import { useUserKyc } from '@/domains/user/hooks/useUserKyc';
-import { KycAccessStatusChipMapper, UserActivationStatusChipMapper } from '@/constants/chips';
 
-import { TChip } from '@/components/translated-chip';
-import { ImageViewer } from '@/components/image-viewer';
-import { LoadingSection } from '@/components/loading-section';
 import { EmailVerification } from '@/components/email-verification';
+import { LoadingSection } from '@/components/loading-section';
+import { TChip } from '@/components/translated-chip';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
-import { LevelModal } from './components/level-modal';
-import { StatusModal } from './components/status-modal';
-import { DisableTwoFAModal } from './components/disable-twoFA-modal';
-
-// ----------------------------------------------------------------------------
-
-interface ImageBoxProps {
-  title: string;
-  src?: string;
-  verificationState?: KYCAssessStatusType | null;
-  rejectReason?: KYCAssessRejectionReasonType | null;
-}
-
-const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReason }) => {
-  const { t } = useTranslate();
-
-  return (
-    <>
-      <Stack
-        direction="row"
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 1,
-        }}
-      >
-        <Typography
-          variant="body1"
-          sx={{
-            fontWeight: 'bold',
-          }}
-        >
-          {title}
-        </Typography>
-        {verificationState ? (
-          verificationState === 'REJECTED' ? (
-            <Chip
-              color="error"
-              label={`${t('kyc-assess-type.REJECTED')}: ${rejectReason ? t(`assess-rejection.${rejectReason}`) : '-'}`}
-            />
-          ) : (
-            <TChip {...KycAccessStatusChipMapper[verificationState]} />
-          )
-        ) : null}
-      </Stack>
-      <Paper
-        sx={{ backgroundColor: ({ palette }) => varAlpha(palette.background.neutralChannel, 0.4) }}
-      >
-        <ImageViewer
-          src={src}
-          title={title}
-          height={186}
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        />
-      </Paper>
-    </>
-  );
-};
-
-// ----------------------------------------------------------------------------
-
-type ModalType = 'level' | 'twoFA' | 'status';
-
-type ModalState = {
-  [K in ModalType]: boolean;
-};
-
-type ModalAction =
-  { type: 'OPEN'; modal: ModalType } | { type: 'CLOSE'; modal: ModalType } | { type: 'CLOSE_ALL' };
-
-const initialState: ModalState = {
-  level: false,
-  twoFA: false,
-  status: false,
-};
-
-function modalReducer(state: ModalState, action: ModalAction): ModalState {
-  switch (action.type) {
-    case 'OPEN':
-      return { ...state, [action.modal]: true };
-    case 'CLOSE':
-      return { ...state, [action.modal]: false };
-    case 'CLOSE_ALL':
-      return initialState;
-    default:
-      return state;
-  }
-}
+import { ImageBox } from './components/image-box';
+import { DisableTwoFAModal } from './components/modals/disable-twoFA-modal';
+import { LegalInfo } from './components/modals/legal-info-modal';
+import { LevelModal } from './components/modals/level-modal';
+import { StatusModal } from './components/modals/status-modal';
+import { useManageGeneralInfoStates } from './use-general-info-states';
 
 // ----------------------------------------------------------------------------
 
@@ -120,11 +31,55 @@ interface GeneralInfoProps {
 }
 
 export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
-  const [modals, setModals] = useReducer(modalReducer, initialState);
+  const {
+    modals,
+    setModals,
+    showKycSection,
+    userKycData,
+    userKycDataLoading,
+    legalInfo,
+    legalInfoLoading,
+  } = useManageGeneralInfoStates({ user });
+
   const { t } = useTranslate();
 
   const userInfoRender = () => (
     <Stack direction="column" divider={<Divider />} spacing={1.1}>
+      {user?.level === 'LEGAL' && (
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Stack
+            direction="column"
+            sx={{
+              rowGap: 0.5,
+            }}
+          >
+            <Typography variant="caption">{t('user-level')}</Typography>
+            <Typography
+              variant="body1"
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
+              {t(`kyc-level.${user?.level}`)}
+            </Typography>
+          </Stack>
+          <Can perm={PERM.userUpdateUserKycLevel}>
+            <Button
+              variant="soft"
+              color="info"
+              onClick={() => setModals({ modal: 'legalInfo', type: 'OPEN' })}
+            >
+              {t('organization-information')}
+            </Button>
+          </Can>
+        </Stack>
+      )}
       <Stack
         direction="column"
         sx={{
@@ -370,13 +325,6 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
     </Stack>
   );
 
-  const { data: userKycData, isFetching: userKycDataLoading } = useUserKyc(user?.id);
-
-  const showKycSection =
-    userKycDataLoading ||
-    userKycData?.national_card_file?.url ||
-    userKycData?.consent_document_file?.url;
-
   return (
     <>
       <Grid
@@ -442,6 +390,12 @@ export const GeneralInfo: FC<GeneralInfoProps> = ({ user, isLoading }) => {
         open={Boolean(user?.id && modals.twoFA && user?.twoFactor === 'ACTIVE')}
         onClose={() => setModals({ modal: 'twoFA', type: 'CLOSE' })}
         userId={user!.id}
+      />
+      <LegalInfo
+        open={modals.legalInfo}
+        onClose={() => setModals({ modal: 'level', type: 'CLOSE' })}
+        legalInfo={legalInfo}
+        isLoading={legalInfoLoading}
       />
     </>
   );

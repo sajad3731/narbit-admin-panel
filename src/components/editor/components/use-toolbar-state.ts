@@ -22,7 +22,7 @@ export type UseToolbarStateReturn = {
   canRedo: boolean;
 };
 
-export function useToolbarState(editor: Editor): UseToolbarStateReturn {
+export const useToolbarState = (editor: Editor): UseToolbarStateReturn => {
   const toolbarState = useEditorState({
     editor,
     selector: (ctx) => {
@@ -51,4 +51,4 @@ export function useToolbarState(editor: Editor): UseToolbarStateReturn {
   });
 
   return toolbarState;
-}
+};

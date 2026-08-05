@@ -316,11 +316,11 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
                     },
                   }}
                 />
-                {/* TODO(kyb): no endpoint accepts the organisation email yet —
-                    neither the activate body nor the registry PATCH has a field
-                    for it, so this is collected but never sent. Wire it up when
-                    the backend adds it. */}
-                <Field.Text name="org_email" label={t('kyb.org-email')} />
+                <Field.Text
+                  name="org_email"
+                  label={t('kyb.org-email')}
+                  disabled={checkPhoneLoading || activateLoading}
+                />
               </>
             )}
 
