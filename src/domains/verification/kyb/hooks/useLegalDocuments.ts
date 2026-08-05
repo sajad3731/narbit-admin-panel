@@ -9,7 +9,7 @@ type OriginalQueryOptions = Parameters<typeof useUserGetLegalDocuments>;
  * so the response passes through unmapped.
  */
 export const useLegalDocuments = (
-  legalIdentityUuid: string | null,
+  legalIdentityUuid?: string | null,
   options?: OriginalQueryOptions[1]
 ) =>
   useUserGetLegalDocuments(legalIdentityUuid ?? '', {

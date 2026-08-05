@@ -1,6 +1,7 @@
 import { useUser } from '@/domains/user/hooks/useUser';
 import { useUserKyc } from '@/domains/user/hooks/useUserKyc';
 import { useKybDetail } from '@/domains/verification/kyb/hooks/useKybDetail';
+import { useLegalDocuments } from '@/domains/verification/kyb/hooks/useLegalDocuments';
 import { useParams } from '@/routes/hooks';
 import { useReducer } from 'react';
 import { generalInfoModalsReducer, generalInfoReducerInitialData } from './reducer';
@@ -16,7 +17,12 @@ export const useManageGeneralInfoStates = () => {
 
   const { data: legalInfo, isLoading: legalInfoLoading } = useKybDetail(user?.legal_identity_uuid);
 
+  const { data: legalDocuments, isLoading: legalDocumentsLoading } = useLegalDocuments(
+    user?.legal_identity_uuid
+  );
+
   const showKycSection =
+    !user?.legal_identity_uuid ||
     userKycDataLoading ||
     userKycData?.national_card_file?.url ||
     userKycData?.consent_document_file?.url;
@@ -31,5 +37,7 @@ export const useManageGeneralInfoStates = () => {
     legalInfoLoading,
     user,
     userLoading,
+    legalDocuments,
+    legalDocumentsLoading,
   };
 };

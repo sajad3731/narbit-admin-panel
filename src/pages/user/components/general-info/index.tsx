@@ -2,18 +2,16 @@ import { type FC } from 'react';
 
 import { Grid, Paper } from '@mui/material';
 
-import { useTranslate } from '@/locales';
-
 import { LoadingSection } from '@/components/loading-section';
 
 import { useGeneralInfoContext } from './components/context';
-import { ImageBox } from './components/image-box';
 import { UserInfoCard } from './components/info-card';
 import { DisableTwoFAModal } from './components/modals/2FA';
 import { LegalInfo } from './components/modals/legal-info';
 import { StatusModal } from './components/modals/status';
 import { LevelModal } from './components/modals/verification-level';
 import { UserStatusCard } from './components/status-card';
+import { VerificationImages } from './components/verification-images';
 
 // ----------------------------------------------------------------------------
 
@@ -22,19 +20,8 @@ import { UserStatusCard } from './components/status-card';
 interface GeneralInfoProps {}
 
 export const GeneralInfo: FC<GeneralInfoProps> = () => {
-  const {
-    user,
-    userLoading,
-    modals,
-    setModals,
-    showKycSection,
-    userKycData,
-    userKycDataLoading,
-    legalInfo,
-    legalInfoLoading,
-  } = useGeneralInfoContext();
-
-  const { t } = useTranslate();
+  const { user, userLoading, modals, setModals, legalInfo, legalInfoLoading } =
+    useGeneralInfoContext();
 
   return (
     <>
@@ -56,38 +43,9 @@ export const GeneralInfo: FC<GeneralInfoProps> = () => {
             <UserStatusCard />
           </Paper>
         </Grid>
-        {showKycSection ? (
-          <Grid size={12}>
-            <Paper sx={{ p: 3, position: 'relative' }}>
-              <LoadingSection
-                show={userKycDataLoading}
-                stackProps={{
-                  sx: {
-                    minHeight: 300,
-                  },
-                }}
-              />
-              <Grid container spacing={5}>
-                <Grid size={{ xs: 12, lg: 6 }}>
-                  <ImageBox
-                    title={t('national-card-image')}
-                    src={userKycData?.national_card_file?.url}
-                    verificationState={userKycData?.national_card_assess_type}
-                    rejectReason={userKycData?.national_card_rejection_reason_type}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, lg: 6 }}>
-                  <ImageBox
-                    title={t('commitment-image')}
-                    src={userKycData?.consent_document_file?.url}
-                    verificationState={userKycData?.consent_document_assess_type}
-                    rejectReason={userKycData?.consent_document_rejection_reason_type}
-                  />
-                </Grid>
-              </Grid>
-            </Paper>
-          </Grid>
-        ) : null}
+        <Grid size={12}>
+          <VerificationImages />
+        </Grid>
       </Grid>
       <StatusModal
         open={Boolean(user?.id && modals.status)}
