@@ -23,6 +23,10 @@ build
 *.zip
 .idea/
 
+# email template preview tooling (docs/email/render_reference.py)
+docs/email/.venv/
+docs/email/preview-*.html
+
 
 # environment variables
 .env

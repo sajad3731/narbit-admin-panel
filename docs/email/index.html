@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Narbit email templates — preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --bd:#d8d8de; --mut:#71717a; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 24px 60px; background:#ececed;
+         font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; color:#18181b; }
+  h1 { font-size:17px; margin:0 0 4px; }
+  .sub { color:var(--mut); margin:0 0 18px; }
+  .bar { position:sticky; top:0; z-index:5; background:#ececed; padding:10px 0 14px;
+         border-bottom:1px solid var(--bd); margin-bottom:18px; }
+  button { font:inherit; padding:6px 13px; margin-inline-end:6px; border:1px solid var(--bd);
+           background:#fff; border-radius:7px; cursor:pointer; }
+  button[aria-pressed="true"] { background:#18181b; color:#fafafa; border-color:#18181b; }
+  .grid { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  figure { margin:0; background:#fff; border:1px solid var(--bd); border-radius:10px; overflow:hidden; }
+  figcaption { padding:8px 11px; border-bottom:1px solid var(--bd); background:#f7f7f8;
+               font-weight:600; display:flex; justify-content:space-between; gap:10px; }
+  figcaption a { color:var(--mut); font-weight:400; text-decoration:none; }
+  figcaption a:hover { color:#18181b; text-decoration:underline; }
+  .probe figcaption { background:#fff4f4; }
+  iframe { display:block; border:0; background:#fff; }
+</style>
+
+<h1>Narbit transactional emails — all 15 templates</h1>
+<p class="sub">Rendered through the real pipeline (spec §5.1). Switch width to check the 620px breakpoint.
+   Every image is a local placeholder path until the assets are hosted (§8 item 1).</p>
+
+<div class="bar">
+  <button data-w="375"  aria-pressed="true">mobile 375</button>
+  <button data-w="600"  aria-pressed="false">card 600</button>
+  <button data-w="720"  aria-pressed="false">desktop 720</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  const TEMPLATES = [
+    ["deposit-success",   "1 · واریز موفق"],
+    ["deposit-failed",    "2 · خطا در واریز"],
+    ["withdraw-success",  "3 · برداشت موفق"],
+    ["withdraw-failed",   "4 · خطا در برداشت"],
+    ["login-success",     "5 · ورود موفق"],
+    ["login-failed",      "6 · ورود ناموفق"],
+    ["kyc-approved",      "7 · تایید احراز هویت"],
+    ["kyc-rejected",      "8 · رد احراز هویت"],
+    ["2fa-enabled",       "9 · ورود دو عاملی"],
+    ["password-changed", "10 · رمز عبور تغییر کرد"],
+    ["trade-success",    "11 · معامله موفق"],
+    ["email-verified",   "12 · تایید ایمیل"],
+    ["bank-added",       "13 · حساب بانکی جدید"],
+    ["bank-removed",     "14 · حذف حساب بانکی"],
+    ["otp",              "15 · رمز یکبار مصرف"],
+    ["escaping-probe",   "⚠ escaping probe (not a template)"],
+  ];
+
+  const grid = document.getElementById("grid");
+
+  function render(width) {
+    grid.innerHTML = "";
+    for (const [slug, label] of TEMPLATES) {
+      const fig = document.createElement("figure");
+      if (slug === "escaping-probe") fig.className = "probe";
+      fig.style.width = width + "px";
+      fig.innerHTML =
+        '<figcaption><span>' + label + '</span>' +
+        '<a href="preview-' + slug + '.html" target="_blank" rel="noopener">open ↗</a></figcaption>' +
+        '<iframe src="preview-' + slug + '.html" width="' + width + '" height="200" ' +
+        'title="' + slug + '" loading="lazy"></iframe>';
+      grid.appendChild(fig);
+
+      // Size each frame to its content so nothing is cut off and there is no
+      // inner scrollbar. Same-origin over http://, so this is readable.
+      const f = fig.querySelector("iframe");
+      f.addEventListener("load", () => {
+        try {
+          const d = f.contentDocument;
+          f.height = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight) + 8;
+        } catch (e) { f.height = 1200; }
+      });
+    }
+  }
+
+  document.querySelectorAll(".bar button").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".bar button")
+        .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      render(Number(b.dataset.w));
+    });
+  });
+
+  render(375);
+</script>
