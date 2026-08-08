@@ -51,7 +51,7 @@ const User: FC = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { id } = useParams();
-  const { data: user, isFetching } = useUser(id);
+  const { data: user } = useUser(id);
 
   const handleCopy = async (text: string) => {
     try {
