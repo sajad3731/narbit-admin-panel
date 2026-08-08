@@ -178,12 +178,14 @@ export interface AppConfigOutputDTOV1 {
   update_link: string | null;
   website_url: string;
   web_version: string;
+  direct_download_path?: string | null;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+  readonly direct_download_url: string | null;
 }
 
 /**
@@ -378,6 +380,17 @@ export interface BodyAdminAdminUploadStorageOnly {
   purpose_type?: string;
 }
 
+export interface BodyAdminCreateAppConfig {
+  force_update_version: string;
+  optional_update_version: string;
+  website_url: string;
+  web_version: string;
+  force_update_message?: string | null;
+  optional_update_message?: string | null;
+  update_link?: string | null;
+  file?: Blob | null;
+}
+
 /**
  * Target device for a UI element.
  */
@@ -409,6 +422,17 @@ export interface BodyAdminCreateUiElement {
   device_type: DeviceType;
   color_type: ColorType;
   is_active?: boolean;
+}
+
+export interface BodyAdminUpdateAppConfig {
+  force_update_version: string;
+  optional_update_version: string;
+  website_url: string;
+  web_version: string;
+  force_update_message?: string | null;
+  optional_update_message?: string | null;
+  update_link?: string | null;
+  file?: Blob | null;
 }
 
 export interface BodyAdminUpdateUiElement {
@@ -635,16 +659,6 @@ export interface CreateAccountRestInputDTOV1 {
   currency_type: CurrencyType;
   account_type: AccountType;
   parent_account_uuid?: string | null;
-}
-
-export interface CreateAppConfigRestInputDTOV1 {
-  force_update_version: string;
-  force_update_message?: string | null;
-  optional_update_version: string;
-  optional_update_message?: string | null;
-  update_link?: string | null;
-  website_url: string;
-  web_version: string;
 }
 
 export interface CreateAppPushConfigRestInputDTOV1 {
@@ -1882,6 +1896,14 @@ export interface JournalEntryOutputDTOV1 {
   items?: JournalEntryItemOutputDTOV1[];
 }
 
+export type KYCFlowType = typeof KYCFlowType[keyof typeof KYCFlowType];
+
+
+export const KYCFlowType = {
+  MANUAL: 'MANUAL',
+  SMART: 'SMART',
+} as const;
+
 export type NarbitDomainLibModelsTypesUserTypesActivationStatusType = typeof NarbitDomainLibModelsTypesUserTypesActivationStatusType[keyof typeof NarbitDomainLibModelsTypesUserTypesActivationStatusType];
 
 
@@ -1917,6 +1939,37 @@ export interface KYCLimitationConfigOutputDTOV1 {
   is_archived: boolean;
 }
 
+/**
+ * Video KYC lifecycle status (ONE -> TWO). Stored as VARCHAR on user_kyc.
+ */
+export type KYCVideoStatusType = typeof KYCVideoStatusType[keyof typeof KYCVideoStatusType];
+
+
+export const KYCVideoStatusType = {
+  CHALLENGE_ISSUED: 'CHALLENGE_ISSUED',
+  VIDEO_UPLOADED: 'VIDEO_UPLOADED',
+  PROCESSING: 'PROCESSING',
+  SUBMIT_ENQUEUED: 'SUBMIT_ENQUEUED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  FAILED: 'FAILED',
+} as const;
+
+/**
+ * Why Jibit rejected a video KYC attempt.
+ */
+export type KYCVideoRejectionReasonType = typeof KYCVideoRejectionReasonType[keyof typeof KYCVideoRejectionReasonType];
+
+
+export const KYCVideoRejectionReasonType = {
+  ASR_FAILED: 'ASR_FAILED',
+  FACE_VERIFICATION_FAILED: 'FACE_VERIFICATION_FAILED',
+  LIVENESS_FAILED: 'LIVENESS_FAILED',
+  INVALID_IDENTITY: 'INVALID_IDENTITY',
+  INVALID_SERIAL: 'INVALID_SERIAL',
+  PROVIDER_UNAVAILABLE: 'PROVIDER_UNAVAILABLE',
+} as const;
+
 export interface KYCRequestOutputDTOV1 {
   user_uuid: string;
   first_name: string | null;
@@ -1929,13 +1982,22 @@ export interface KYCRequestOutputDTOV1 {
   extra_address: string | null;
   landline_number: string | null;
   phone_ownership_verified: boolean;
+  national_card_serial_number?: string | null;
+  kyc_flow_type?: KYCFlowType | null;
   national_card_assess_type: KYCAssessStatusType | null;
   national_card_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   consent_document_assess_type: KYCAssessStatusType | null;
   consent_document_rejection_reason_type?: KYCAssessRejectionReasonType | null;
   request_status_type: KYCRequestStatusType | null;
+  kyc_video_status_type?: KYCVideoStatusType | null;
+  kyc_video_rejection_reason_type?: KYCVideoRejectionReasonType | null;
+  kyc_video_challenge_text?: string | null;
+  kyc_video_submitted_at?: string | null;
+  kyc_video_decided_at?: string | null;
+  kyc_video_user_attempt_count?: number;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
+  kyc_video_file?: AdminFileReferenceOutputDTOV1 | null;
   created_at: string;
   updated_at: string;
 }
@@ -2956,16 +3018,6 @@ export interface TriggerSyncOutputDTOV1 {
   ibans_polled: number;
   failures: string[];
   elapsed_ms: number;
-}
-
-export interface UpdateAppConfigRestInputDTOV1 {
-  force_update_version: string;
-  force_update_message?: string | null;
-  optional_update_version: string;
-  optional_update_message?: string | null;
-  update_link?: string | null;
-  website_url: string;
-  web_version: string;
 }
 
 export interface UpdateAppPushConfigRestInputDTOV1 {
@@ -9867,6 +9919,8 @@ user_uuid?: string | null;
 full_name?: string | null;
 phone_number?: string | null;
 national_code?: string | null;
+national_card_serial_number?: string | null;
+kyc_flow_type?: KYCFlowType | null;
 national_card_assess_type?: KYCAssessStatusType | null;
 consent_document_assess_type?: KYCAssessStatusType | null;
 request_status_type?: KYCRequestStatusType | null;
@@ -30145,15 +30199,32 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
  * @summary Create App Config
  */
 export const adminCreateAppConfig = (
-    createAppConfigRestInputDTOV1: CreateAppConfigRestInputDTOV1,
+    bodyAdminCreateAppConfig: BodyAdminCreateAppConfig,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+formData.append(`force_update_version`, bodyAdminCreateAppConfig.force_update_version);
+formData.append(`optional_update_version`, bodyAdminCreateAppConfig.optional_update_version);
+formData.append(`website_url`, bodyAdminCreateAppConfig.website_url);
+formData.append(`web_version`, bodyAdminCreateAppConfig.web_version);
+if(bodyAdminCreateAppConfig.force_update_message !== undefined && bodyAdminCreateAppConfig.force_update_message !== null) {
+ formData.append(`force_update_message`, bodyAdminCreateAppConfig.force_update_message);
+ }
+if(bodyAdminCreateAppConfig.optional_update_message !== undefined && bodyAdminCreateAppConfig.optional_update_message !== null) {
+ formData.append(`optional_update_message`, bodyAdminCreateAppConfig.optional_update_message);
+ }
+if(bodyAdminCreateAppConfig.update_link !== undefined && bodyAdminCreateAppConfig.update_link !== null) {
+ formData.append(`update_link`, bodyAdminCreateAppConfig.update_link);
+ }
+if(bodyAdminCreateAppConfig.file !== undefined && bodyAdminCreateAppConfig.file !== null) {
+ formData.append(`file`, bodyAdminCreateAppConfig.file);
+ }
 
       return axiosInstance<AppConfigOutputDTOV1>(
       {url: `/api/v1/admin/app-configs`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createAppConfigRestInputDTOV1, signal
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
     },
       );
     }
@@ -30162,8 +30233,8 @@ export const adminCreateAppConfig = (
 
 
 export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext> => {
 
 const mutationKey = ['adminCreateAppConfig'];
 const {mutation: mutationOptions} = options ?
@@ -30175,7 +30246,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, {data: CreateAppConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, {data: BodyAdminCreateAppConfig}> = (props) => {
           const {data} = props ?? {};
 
           return  adminCreateAppConfig(data,)
@@ -30189,18 +30260,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AdminCreateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateAppConfig>>>
-    export type AdminCreateAppConfigMutationBody = CreateAppConfigRestInputDTOV1
+    export type AdminCreateAppConfigMutationBody = BodyAdminCreateAppConfig
     export type AdminCreateAppConfigMutationError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
 
     /**
  * @summary Create App Config
  */
 export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: CreateAppConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateAppConfig>>,
         TError,
-        {data: CreateAppConfigRestInputDTOV1},
+        {data: BodyAdminCreateAppConfig},
         TContext
       > => {
       return useMutation(getAdminCreateAppConfigMutationOptions(options), queryClient);
@@ -30304,15 +30375,32 @@ export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetA
  */
 export const adminUpdateAppConfig = (
     appConfigUuid: string,
-    updateAppConfigRestInputDTOV1: UpdateAppConfigRestInputDTOV1,
+    bodyAdminUpdateAppConfig: BodyAdminUpdateAppConfig,
  signal?: AbortSignal
 ) => {
 
+      const formData = new FormData();
+formData.append(`force_update_version`, bodyAdminUpdateAppConfig.force_update_version);
+formData.append(`optional_update_version`, bodyAdminUpdateAppConfig.optional_update_version);
+formData.append(`website_url`, bodyAdminUpdateAppConfig.website_url);
+formData.append(`web_version`, bodyAdminUpdateAppConfig.web_version);
+if(bodyAdminUpdateAppConfig.force_update_message !== undefined && bodyAdminUpdateAppConfig.force_update_message !== null) {
+ formData.append(`force_update_message`, bodyAdminUpdateAppConfig.force_update_message);
+ }
+if(bodyAdminUpdateAppConfig.optional_update_message !== undefined && bodyAdminUpdateAppConfig.optional_update_message !== null) {
+ formData.append(`optional_update_message`, bodyAdminUpdateAppConfig.optional_update_message);
+ }
+if(bodyAdminUpdateAppConfig.update_link !== undefined && bodyAdminUpdateAppConfig.update_link !== null) {
+ formData.append(`update_link`, bodyAdminUpdateAppConfig.update_link);
+ }
+if(bodyAdminUpdateAppConfig.file !== undefined && bodyAdminUpdateAppConfig.file !== null) {
+ formData.append(`file`, bodyAdminUpdateAppConfig.file);
+ }
 
       return axiosInstance<AppConfigOutputDTOV1>(
       {url: `/api/v1/admin/app-configs/${appConfigUuid}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateAppConfigRestInputDTOV1, signal
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
     },
       );
     }
@@ -30321,8 +30409,8 @@ export const adminUpdateAppConfig = (
 
 
 export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext> => {
 
 const mutationKey = ['adminUpdateAppConfig'];
 const {mutation: mutationOptions} = options ?
@@ -30334,7 +30422,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, {appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, {appConfigUuid: string;data: BodyAdminUpdateAppConfig}> = (props) => {
           const {appConfigUuid,data} = props ?? {};
 
           return  adminUpdateAppConfig(appConfigUuid,data,)
@@ -30348,18 +30436,18 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type AdminUpdateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateAppConfig>>>
-    export type AdminUpdateAppConfigMutationBody = UpdateAppConfigRestInputDTOV1
+    export type AdminUpdateAppConfigMutationBody = BodyAdminUpdateAppConfig
     export type AdminUpdateAppConfigMutationError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503
 
     /**
  * @summary Update App Config
  */
 export const useAdminUpdateAppConfig = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateAppConfig>>,
         TError,
-        {appConfigUuid: string;data: UpdateAppConfigRestInputDTOV1},
+        {appConfigUuid: string;data: BodyAdminUpdateAppConfig},
         TContext
       > => {
       return useMutation(getAdminUpdateAppConfigMutationOptions(options), queryClient);
