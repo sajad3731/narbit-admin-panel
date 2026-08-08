@@ -168,6 +168,7 @@ const KYC: FC = () => {
         { label: t('phone-number') },
         { label: t('national-code') },
         { label: t('request-date'), id: 'createdAt' },
+        { label: t('kyc-flow-type') },
         { label: t('national-card-image') },
         { label: t('commitment-image') },
         { label: t('action'), align: 'center' },

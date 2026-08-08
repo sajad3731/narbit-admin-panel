@@ -195,6 +195,6 @@ export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChi
 };
 
 export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
-  MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'primary' },
+  MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'info' },
   SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
 };

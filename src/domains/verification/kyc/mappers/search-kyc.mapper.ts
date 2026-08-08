@@ -72,6 +72,9 @@ export interface MappedSearchKyc {
   requestStatus?: KYCRequestStatusType | null;
   nationalCardStatus?: KYCAssessStatusType | null;
   commitmentStatus?: KYCAssessStatusType | null;
+  kyc_flow_type: UserSearchKycRequestsParams['kyc_flow_type'];
+  kyc_video_status_type: KYCRequestOutputDTOV1['kyc_video_status_type'];
+  kyc_video_rejection_reason_type?: KYCRequestOutputDTOV1['kyc_video_rejection_reason_type'];
 }
 
 const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({
@@ -83,7 +86,12 @@ const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({
   url: file.url,
 });
 
-export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
+export const mapSearchKyc = ({
+  kyc_flow_type,
+  kyc_video_status_type,
+  kyc_video_rejection_reason_type,
+  ...kyc
+}: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   id: kyc.user_uuid,
   fullName: fullNameCreator(kyc.first_name, kyc.last_name),
   firstName: kyc.first_name,
@@ -96,4 +104,7 @@ export const mapSearchKyc = (kyc: KYCRequestOutputDTOV1): MappedSearchKyc => ({
   requestStatus: kyc.request_status_type,
   nationalCardStatus: kyc.national_card_assess_type,
   commitmentStatus: kyc.consent_document_assess_type,
+  kyc_flow_type,
+  kyc_video_status_type,
+  kyc_video_rejection_reason_type,
 });

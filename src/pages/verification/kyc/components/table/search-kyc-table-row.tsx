@@ -13,7 +13,7 @@ import type { KYCAssessStatusType } from '@/api/generated/api';
 import { toast } from '@/components/snackbar';
 import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
-import { KycAccessStatusChipMapper } from '@/constants/chips';
+import { KycAccessStatusChipMapper, KycFlowTypeChipMapper } from '@/constants/chips';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -151,6 +151,10 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         </TableCell>
       ) : (
         <>
+          {/* نوع احراز هویت سطح دو */}
+          <TableCell align="left">
+            {row?.kyc_flow_type ? <TChip {...KycFlowTypeChipMapper[row.kyc_flow_type]} /> : '-'}
+          </TableCell>
           {/* تصویر کارت ملی */}
           <TableCell align="left">
             {nationalCardStatus ? (

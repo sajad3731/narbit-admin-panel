@@ -39,7 +39,9 @@ export const UserStatusCard: FC<UserStatusCardProps> = () => {
             >
               {t(`kyc-level.${user?.level}`)}
             </Typography>
-            {user?.kyc_flow_type && <TChip {...KycFlowTypeChipMapper[user.kyc_flow_type]} />}
+            {user?.level === 'TWO' && user?.kyc_flow_type && (
+              <TChip {...KycFlowTypeChipMapper[user.kyc_flow_type]} />
+            )}
           </Stack>
         </Stack>
         <Can perm={PERM.userUpdateUserKycLevel}>
