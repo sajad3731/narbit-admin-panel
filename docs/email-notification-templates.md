@@ -318,11 +318,14 @@ values.
 
 ```
 1. markdown → HTML          markdown-it / mistune, GFM tables enabled, raw HTML OFF
+1b. flatten the table head  <thead>/<th> → ordinary <tbody>/<td> rows (§5.5)
 2. substitute {TOKEN}       replace against runtime data, each value HTML-escaped before insertion
+2b. build the text part     from the markdown SOURCE, in parallel with the HTML (§5.6)
 3. render the shell         Jinja2 renders docs/email/base.html.j2 with {{ body | safe }},
                             plus variant → hero image URL + accent colour, plus global settings
 4. inline the CSS           premailer (or equivalent) over the WHOLE document — email clients need
                             style="" on the element, not a <style> block
+5. assemble multipart       multipart/alternative: text/plain FIRST, text/html SECOND (§5.6)
 ```
 
 > **Correction against the first draft of this revision**, which had the inliner at step 2, before
@@ -366,6 +369,40 @@ backend should reimplement it in the real send path, keeping the order.
   added and silently un-style every email (§8 item 6).
 - Do not blank an unknown token. Leaving `{FOO}` visible in the delivered email is a loud bug
   report; an empty cell is a silent one.
+
+### 5.5 Flatten the GFM header row (step 1b)
+
+GFM has no table syntax without a header row, and the toolbar inserts tables with
+`withHeaderRow: true`, so the PM's first label/value pair always arrives as `<thead><th>`
+(§3.3). The design has no header row, and a screen reader announcing *"مقدار, column header"* for
+what is ordinary data is simply wrong.
+
+Rewrite it to a plain `<tbody>` row before substitution. Visually nothing changes — the shell styles
+`th` and `td` identically — so this is purely an accessibility fix.
+
+**Merge into one `<tbody>`, not two.** Two would be valid HTML, but `tr:last-child` (which
+suppresses the final row's border) would then match the last row of *each*, drawing a divider under
+the first row and omitting one mid-table.
+
+### 5.6 The plain-text part (steps 2b and 5)
+
+**Every message must be sent as `multipart/alternative` with a real text/plain part.** HTML-only mail
+trips SpamAssassin's `MIME_HTML_ONLY`, and text-only clients get nothing to show.
+
+Build the text part from the **markdown source**, not by stripping tags from the HTML. The markdown
+the PM already wrote *is* the text version — this is where storing markdown instead of HTML pays off
+directly. Pipe rows become `label: value`, links become `text (url)`, emphasis markers drop.
+
+Two rules carry over from the HTML path:
+
+- **Parse the table before substituting tokens**, for the same reason as step 2 — a value containing
+  `|` would otherwise split into a phantom column. No escaping is needed; it is plain text.
+- **Hold tokens out of the emphasis strip.** `_` is both a markdown emphasis character and a legal
+  token character, so a naive strip turns `{USER_NAME}` into `{USERNAME}`, which matches nothing and
+  reaches the recipient as a literal brace.
+
+Part order is part of the spec: clients render the **last** part they understand, so `text/plain`
+must come first and `text/html` second. Reversed, every HTML-capable client shows the plain text.
 
 ### 5.2 Token syntax — resolved, no decision needed
 
@@ -521,18 +558,30 @@ in the last column rather than showing a broken image, so it can ship before hos
 
 | Asset | Count | File | Displayed at | Fallback if absent |
 |---|---|---|---|---|
-| Hero illustrations | 15 | `assets/hero/hero-*.png` | 300×200 | translucent white disc on the flat hero colour |
+| Hero illustrations | 15 | `assets/hero/hero-*.jpg` | 300×200 | translucent white disc on the flat hero colour |
 | Header logo lockup | 1 | `assets/logo-lockup@3x.png` | 93×32 | text wordmark "ناربیت" |
 | Contact glyphs | 4 | `assets/contact/{phone,mail,map-pin,hours}.png` | 20×20 | omitted; the column keeps its width so the lines stay aligned |
 | App-store icons | 4 | `assets/app/{pwa,android,google-play,cafebazaar}.png` | 20×20 | label-only cards |
 | Social icons | 4 | `assets/social/{linkedin,telegram,instagram,x}.png` | 36×36 | text labels |
 
-Heroes are exported @2x, everything else @3x. **Total 1.8 MB**, dominated by the heroes — each is
-~115 KB because of the gradient and glass. Worth running through a PNG optimiser before hosting;
-they should compress substantially.
+Heroes are exported @2x, everything else @3x. **42 KB of images per email** — a hero plus the logo
+and twelve icons.
 
-**PNG is the format to host** — SVG does not render in Outlook, Gmail, or Yahoo. `logo.svg` is in the
-folder for design reference only; do not link it from an email.
+**The heroes are JPEG; everything else is PNG.** That split is deliberate:
+
+- The heroes are smooth gradients with no transparency needed — they sit on a flat `#FFCFB3` field
+  and their rounded left corners are already baked against white. JPEG q82 at 4:4:4 takes each from
+  ~115 KB to ~13 KB, an 88% saving, visually indistinguishable from the source. Total across all 15:
+  **1.7 MB → 191 KB**.
+- Palette-reducing the PNGs instead reaches 8 KB but visibly bands the gradient, so that route was
+  rejected. `optimize_assets.py` regenerates the JPEGs and holds a 40 KB per-file ceiling.
+- 4:4:4 chroma (`subsampling=0`) is not the default and matters: the saturated orange and green
+  against light peach smear under the usual 4:2:0, most visibly on the status badge.
+- The icons stay PNG — flat colour, real transparency, varying backgrounds, and only ~52 KB for all
+  twelve.
+
+**Never SVG** — it does not render in Outlook, Gmail, or Yahoo. `logo.svg` is in the folder for
+design reference only; do not link it from an email.
 
 **Why the hero illustration is 300×200 and not a small icon.** The illustrations use a glass /
 backdrop-blur treatment, which Figma can only export by baking in whatever sits behind it. There is
@@ -634,6 +683,57 @@ python3 -m http.server 4173 --directory docs/email
 
 ---
 
+## 8b. Deliverability and QA
+
+### What actually decides whether mail lands in spam
+
+Roughly in order of weight:
+
+1. **Authentication** — SPF, DKIM and DMARC passing *and aligned with the From domain*
+2. **Domain and IP reputation** — complaint rate, bounce rate, sending history
+3. **Recipient engagement**
+4. …then, some way down, content and HTML
+
+A flawless template from an unauthenticated domain goes to spam; a mediocre one from a warm,
+DKIM-signed domain reaches the inbox. **Get the DNS records confirmed before spending any more time
+on markup.** That is a DevOps task, not a template one.
+
+### The checks worth running
+
+| Check | Tool | Cost |
+|---|---|---|
+| Spam score + auth in one pass | **mail-tester.com** — send a real message to the address it gives you; returns a SpamAssassin score out of 10 with every triggered rule named | free |
+| Rendering across clients | **Litmus** or **Email on Acid**; Outlook 365 and Gmail Android are the risk cases | paid |
+| Auth verification | Gmail → "Show original" on a received message | free |
+| Ongoing reputation | **Google Postmaster Tools** on the sending domain | free |
+
+Run mail-tester first — it covers content scoring *and* authentication, and takes two minutes.
+
+### Current state of the templates
+
+Audited across all 15 rendered outputs:
+
+| | |
+|---|---|
+| Images with `alt` | 15 / 15 |
+| Tracking pixels, 1×1 images | none |
+| ALL-CAPS words, exclamation marks | none |
+| `float` / `flex` / `grid` / `position` | none |
+| `<title>`, `lang`, `dir`, charset | all present |
+| `role="presentation"` on layout tables | yes |
+| `<th>` / `<thead>` in output | 0 — flattened at step 1b |
+| HTML size | 33 KB (Gmail clips at ~102 KB) |
+| Image weight per email | 42 KB |
+| `text/plain` part | present, `multipart/alternative` |
+
+### Deliberately absent
+
+- **List-Unsubscribe.** Google's bulk-sender rules target promotional mail. These are transactional;
+  an unsubscribe link on a security alert is worse than none.
+- **Tracking pixels.** Not needed here, and they cost reputation.
+
+---
+
 ## 9. Delivery plan
 
 | Phase | Work | Owner | Status |
@@ -655,7 +755,9 @@ the structured form needed.
 | File | What it is |
 |---|---|
 | `docs/email/base.html.j2` | **The shell.** The hardcoded template to hand to the backend. Sendable today — every image is behind an `{% if %}` with a text or colour fallback, so nothing breaks before the CDN exists. Grep `TODO(` for the parts still to fill in. |
-| `docs/email/render_reference.py` | Runnable reference implementation of §5.1, with three of the 15 templates as test data (common shape, free-paragraph shape, OTP code block). |
+| `docs/email/render_reference.py` | Runnable reference implementation of §5.1 — all five steps including the text part — with all 15 templates plus a hostile-input probe as test data. |
+| `docs/email/optimize_assets.py` | Regenerates the hero JPEGs from the PNG sources. `--check` reports sizes without writing. |
+| `docs/email/preview-*.txt` | The `text/plain` part of each template, written beside its HTML preview. |
 | `docs/email/index.html` | **Start here.** All 15 side by side with a 375 / 600 / 720 width switcher. Must be served over HTTP — see §8b. |
 | `docs/email/preview-*.html` | Rendered output — all 15 templates, plus `preview-escaping-probe.html`. These open fine from disk on their own. |
 | `docs/email/assets/**` | All 28 images — see §8a. Hand the whole folder to DevOps. |

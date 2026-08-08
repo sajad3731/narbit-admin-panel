@@ -26,6 +26,7 @@ build
 # email template preview tooling (docs/email/render_reference.py)
 docs/email/.venv/
 docs/email/preview-*.html
+docs/email/preview-*.txt
 
 
 # environment variables
@@ -53,3 +54,6 @@ package-lock.json
 # yarn
 .yarnrc.yml
 .yarnrc
+
+# Python bytecode from the email preview tooling
+docs/email/__pycache__/

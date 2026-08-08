@@ -15,6 +15,8 @@ from __future__ import annotations
 import html
 import pathlib
 import re
+from dataclasses import dataclass
+from email.message import EmailMessage
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markdown_it import MarkdownIt
@@ -44,7 +46,38 @@ def markdown_to_html(md_source: str) -> str:
     `table` is what turns the PM's label/value rows into <table>.
     """
     md = MarkdownIt("commonmark", {"html": False, "linkify": True}).enable("table")
-    return md.render(md_source)
+    return flatten_table_head(md.render(md_source))
+
+
+def flatten_table_head(body_html: str) -> str:
+    """
+    Turn the forced GFM header row into an ordinary data row.
+
+    GFM has no table syntax without a header, and the editor's toolbar inserts
+    tables with `withHeaderRow: true`, so the PM's FIRST label/value pair always
+    arrives as `<thead><th>` (spec §3.3). The design has no header row, and a
+    screen reader announcing "مقدار, column header" for what is plain data is
+    simply wrong.
+
+    Visually this changes nothing — the shell already styles `th` and `td`
+    identically — so this is an accessibility fix, not a layout one. The `th`
+    rules stay in the stylesheet as a defence in case this pass is ever skipped.
+
+    The rows are merged into a SINGLE `<tbody>` rather than left as two. Two
+    would be valid HTML, but `tr:last-child` — which suppresses the final row's
+    border — would then match the last row of each one, drawing a divider under
+    the first row and leaving it off in the middle of the table.
+
+    Operating on markdown-it's output by string replacement is safe here because
+    cell content is already HTML-escaped at this point: a literal `</th>` typed
+    into the editor arrives as `&lt;/th&gt;` and cannot be hit by these calls.
+    """
+    # Merge case: a table that has body rows as well as the header.
+    body_html = body_html.replace("</thead>\n<tbody>\n", "")
+    # Header-only case: `| label | value |` with no further rows, which is most
+    # of the 15 — KYC rejected, 2FA, password changed, email verified.
+    body_html = body_html.replace("<thead>", "<tbody>").replace("</thead>", "</tbody>")
+    return body_html.replace("<th>", "<td>").replace("</th>", "</td>")
 
 
 # ---------------------------------------------------------------------------
@@ -72,6 +105,111 @@ def substitute_tokens(body_html: str, values: dict[str, str]) -> str:
         return html.escape(str(values[name]), quote=False)
 
     return TOKEN_RE.sub(replace, body_html)
+
+
+# ---------------------------------------------------------------------------
+# Step 2b — the plain-text alternative
+# ---------------------------------------------------------------------------
+TABLE_ROW_RE = re.compile(r"^\|(.+)\|\s*$")
+TABLE_DELIM_RE = re.compile(r"^\|[\s:|-]+\|\s*$")
+MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+MD_EMPHASIS_RE = re.compile(r"(\*\*|__|\*|_|`)")
+# Splits a line into alternating text / whole-token pieces. Distinct from
+# TOKEN_RE, whose capture group is the bare name — splitting on that would drop
+# the braces and leave the token unrecognisable to the substitution pass.
+TOKEN_SPLIT_RE = re.compile(r"(\{[A-Z0-9_]+\})")
+
+
+def markdown_to_text(md_source: str, values: dict[str, str]) -> str:
+    """
+    Build the text/plain part from the PM's markdown SOURCE, not from the HTML.
+
+    Sending HTML with no text alternative trips SpamAssassin's MIME_HTML_ONLY
+    and gives text-only clients nothing to show. The markdown the PM already
+    wrote is the natural text version — this is the one place where storing
+    markdown instead of HTML pays off directly.
+
+    Note the ordering rule from step 2 applies here too, for the same reason:
+    the table is parsed into label/value pairs FIRST, and tokens are substituted
+    into the result. Substituting first would let a value containing `|` split
+    into a phantom column. No escaping is needed — this is plain text.
+    """
+    out: list[str] = []
+    in_fence = False
+
+    for raw in md_source.splitlines():
+        line = raw.rstrip()
+
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            out.append(line.strip())
+            continue
+        if TABLE_DELIM_RE.match(line):
+            continue
+
+        row = TABLE_ROW_RE.match(line)
+        if row:
+            cells = [c.strip() for c in row.group(1).split("|")]
+            if len(cells) == 2:
+                out.append(f"{cells[0]}: {cells[1]}")
+            else:
+                out.append("  ".join(cells))
+            continue
+
+        out.append(_strip_markdown(line))
+
+    text = "\n".join(out)
+    return TOKEN_RE.sub(lambda m: str(values.get(m.group(1), m.group(0))), text)
+
+
+def _strip_markdown(line: str) -> str:
+    """
+    Links become `text (url)`; emphasis markers just go.
+
+    Tokens are held out of the emphasis pass. `_` is a markdown emphasis
+    character AND a legal character in a token name, so a naive strip turns
+    `{USER_NAME}` into `{USERNAME}`, which then matches nothing and is
+    delivered to the recipient as a literal brace.
+    """
+    line = MD_LINK_RE.sub(r"\1 (\2)", line)
+    return "".join(
+        part if part.startswith("{") else MD_EMPHASIS_RE.sub("", part)
+        for part in TOKEN_SPLIT_RE.split(line)
+    )
+
+
+def build_text_part(
+    *, title, subtitle, body_markdown, values, settings, code=None
+) -> str:
+    """Assemble the whole text/plain body: hero, content, footer."""
+    blocks = [title]
+    if subtitle:
+        blocks.append(subtitle)
+    if code:
+        resolved = TOKEN_RE.sub(lambda m: str(values.get(m.group(1), m.group(0))), code)
+        blocks.append(resolved)
+
+    body = markdown_to_text(body_markdown, values).strip()
+    if body:
+        blocks.append(body)
+
+    footer = [
+        "-" * 40,
+        settings["brand_name"],
+        settings.get("support_phone", ""),
+        settings.get("support_email", ""),
+        settings.get("address", ""),
+        settings.get("hours_note", ""),
+    ]
+    blocks.append("\n".join(f for f in footer if f))
+
+    if settings.get("security_note"):
+        blocks.append(settings["security_note"])
+
+    # Collapse the runs of blank lines the block joins can leave behind.
+    return re.sub(r"\n{3,}", "\n\n", "\n\n".join(blocks)).strip() + "\n"
 
 
 # ---------------------------------------------------------------------------
@@ -124,10 +262,35 @@ def inline_css(document: str) -> str:
 FONT_URL = "assets/fonts/IRANYekanXVF.woff2"
 
 
+@dataclass(frozen=True)
+class RenderedEmail:
+    """Both parts of the message. Send them as multipart/alternative."""
+
+    subject: str
+    html: str
+    text: str
+
+    def as_mime(self, *, sender: str, recipient: str) -> EmailMessage:
+        """
+        multipart/alternative, text first, HTML second.
+
+        Order is part of the spec, not a preference: clients render the LAST
+        part they understand, so HTML must come second or every HTML-capable
+        client shows the plain text.
+        """
+        msg = EmailMessage()
+        msg["Subject"] = self.subject
+        msg["From"] = sender
+        msg["To"] = recipient
+        msg.set_content(self.text, subtype="plain", charset="utf-8")
+        msg.add_alternative(self.html, subtype="html", charset="utf-8")
+        return msg
+
+
 def render_email(
     *, subject, title, variant, body_markdown, values, settings,
     subtitle=None, code=None, hero_url=None, font_url=FONT_URL, **extra,
-) -> str:
+) -> RenderedEmail:
     body = markdown_to_html(body_markdown)
     body = substitute_tokens(body, values)
 
@@ -150,7 +313,18 @@ def render_email(
         settings=settings,
         **extra,
     )
-    return inline_css(document)
+    return RenderedEmail(
+        subject=subject,
+        html=inline_css(document),
+        text=build_text_part(
+            title=title,
+            subtitle=subtitle,
+            code=code,
+            body_markdown=body_markdown,
+            values=values,
+            settings=settings,
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -213,7 +387,7 @@ SAMPLES = [
         "title": "واریز موفق",
         "subtitle": "کیف پول شما شارژ شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-deposit-success.png",
+        "hero_url": "assets/hero/hero-deposit-success.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -228,7 +402,7 @@ SAMPLES = [
         "title": "خطا در واریز",
         "subtitle": "واریز دستی شما با خطا مواجه شد. لطفا با پشتیبانی تماس بگیرید.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-deposit-failed.png",
+        "hero_url": "assets/hero/hero-deposit-failed.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -243,7 +417,7 @@ SAMPLES = [
         "title": "برداشت موفق",
         "subtitle": "برداشت شما با موفقیت ثبت شد و به زودی به حساب شما واریز خواهد شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-withdraw-success.png",
+        "hero_url": "assets/hero/hero-withdraw-success.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -259,7 +433,7 @@ SAMPLES = [
         "title": "خطا در برداشت",
         "subtitle": "برداشت شما با خطا مواجه شد. مبلغ برداشتی به کیف پول شما بازگردانده می‌شود.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-withdraw-failed.png",
+        "hero_url": "assets/hero/hero-withdraw-failed.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -274,7 +448,7 @@ SAMPLES = [
         "title": "ورود موفق",
         "subtitle": "ورود شما با موفقیت انجام شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-login-success.png",
+        "hero_url": "assets/hero/hero-login-success.jpg",
         "body_markdown": (
             "| دستگاه | {DEVICE} |\n"
             "| --- | --- |\n"
@@ -290,7 +464,7 @@ SAMPLES = [
         "title": "ورود ناموفق",
         "subtitle": "یک تلاش برای ورود ناموفق به حساب شما اتفاق افتاده است.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-login-failed.png",
+        "hero_url": "assets/hero/hero-login-failed.jpg",
         "body_markdown": (
             "| دستگاه | {DEVICE} |\n"
             "| --- | --- |\n"
@@ -306,7 +480,7 @@ SAMPLES = [
         "title": "تایید احراز هویت",
         "subtitle": "احراز هویت سطح یک شما با موفقیت تایید شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-kyc-approved.png",
+        "hero_url": "assets/hero/hero-kyc-approved.jpg",
         "body_markdown": "",
         "values": {},
     },
@@ -316,7 +490,7 @@ SAMPLES = [
         "title": "رد احراز هویت",
         "subtitle": "متاسفانه احراز هویت سطح دو شما رد شد.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-kyc-rejected.png",
+        "hero_url": "assets/hero/hero-kyc-rejected.jpg",
         "body_markdown": (
             "| دلیل رد | {REJECT_REASON} |\n"
             "| --- | --- |\n"
@@ -329,7 +503,7 @@ SAMPLES = [
         "title": "ورود دو عاملی فعال شد",
         "subtitle": None,
         "variant": "success",
-        "hero_url": "assets/hero/hero-2fa-enabled.png",
+        "hero_url": "assets/hero/hero-2fa-enabled.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -342,7 +516,7 @@ SAMPLES = [
         "title": "رمز عبور تغییر کرد",
         "subtitle": "به دلایل امنیتی با تغییر رمز عبور تا مدت ۲۴ ساعت شما قادر به برداشت نخواهید بود.",
         "variant": "info",
-        "hero_url": "assets/hero/hero-password-changed.png",
+        "hero_url": "assets/hero/hero-password-changed.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -355,7 +529,7 @@ SAMPLES = [
         "title": "معامله موفق",
         "subtitle": "معامله شما با موفقیت انجام شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-trade-success.png",
+        "hero_url": "assets/hero/hero-trade-success.jpg",
         "body_markdown": (
             "| پرداختی | {PAID} |\n"
             "| --- | --- |\n"
@@ -370,7 +544,7 @@ SAMPLES = [
         "title": "تایید ایمیل",
         "subtitle": "ایمیل شما تایید شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-email-verified.png",
+        "hero_url": "assets/hero/hero-email-verified.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -383,7 +557,7 @@ SAMPLES = [
         "title": "حساب بانکی جدید",
         "subtitle": "یک حساب بانکی جدید به حساب‌های شما اضافه شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-bank-added.png",
+        "hero_url": "assets/hero/hero-bank-added.jpg",
         "body_markdown": (
             "| بانک | {BANK} |\n"
             "| --- | --- |\n"
@@ -399,7 +573,7 @@ SAMPLES = [
         "title": "حذف حساب بانکی",
         "subtitle": "حساب بانکی زیر حذف شد.",
         "variant": "info",
-        "hero_url": "assets/hero/hero-bank-removed.png",
+        "hero_url": "assets/hero/hero-bank-removed.jpg",
         "body_markdown": (
             "| بانک | {BANK} |\n"
             "| --- | --- |\n"
@@ -418,7 +592,7 @@ SAMPLES = [
         "subtitle": None,
         "code": "{OTP_CODE}",
         "variant": "info",
-        "hero_url": "assets/hero/hero-otp.png",
+        "hero_url": "assets/hero/hero-otp.jpg",
         "body_markdown": "",
         "values": {"OTP_CODE": "۵۴۷۵۳۳"},
     },
@@ -439,7 +613,7 @@ SAMPLES = [
         "title": "Escaping probe",
         "subtitle": "Every value below must render as literal text.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-kyc-rejected.png",
+        "hero_url": "assets/hero/hero-kyc-rejected.jpg",
         "body_markdown": (
             "کاربر: {USER_NAME}\n\n"
             "| بانک | {BANK_LABEL} |\n"
@@ -470,5 +644,7 @@ if __name__ == "__main__":
             settings=SETTINGS,
         )
         path = HERE / f"preview-{sample['name']}.html"
-        path.write_text(out, encoding="utf-8")
-        print(f"{path.name}  {len(out):>6} bytes")
+        path.write_text(out.html, encoding="utf-8")
+        txt = HERE / f"preview-{sample['name']}.txt"
+        txt.write_text(out.text, encoding="utf-8")
+        print(f"{path.name:34} {len(out.html):>6} B html  {len(out.text):>5} B text")
