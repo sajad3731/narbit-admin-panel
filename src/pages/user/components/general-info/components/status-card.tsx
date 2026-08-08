@@ -1,7 +1,7 @@
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { TChip } from '@/components/translated-chip';
-import { UserActivationStatusChipMapper } from '@/constants/chips';
+import { KycFlowTypeChipMapper, UserActivationStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 import { Button, Divider, Stack, Tooltip, Typography } from '@mui/material';
 import type { FC } from 'react';
@@ -30,14 +30,17 @@ export const UserStatusCard: FC<UserStatusCardProps> = () => {
           }}
         >
           <Typography variant="caption">{t('user-level')}</Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              fontWeight: 'bold',
-            }}
-          >
-            {t(`kyc-level.${user?.level}`)}
-          </Typography>
+          <Stack direction="row" sx={{ alignItems: 'center' }} spacing={1}>
+            <Typography
+              variant="body1"
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
+              {t(`kyc-level.${user?.level}`)}
+            </Typography>
+            {user?.kyc_flow_type && <TChip {...KycFlowTypeChipMapper[user.kyc_flow_type]} />}
+          </Stack>
         </Stack>
         <Can perm={PERM.userUpdateUserKycLevel}>
           <Button

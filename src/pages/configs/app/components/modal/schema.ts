@@ -15,6 +15,7 @@ export const getFormSchema = (t: TranslateFn) => {
     update_link: optionalField(schemaUtils.string()).optional().nullable(),
     website_url: schemaUtils.string(),
     web_version: schemaUtils.string(),
+    file: optionalField(schemaUtils.file()).nullable(),
   });
 };
 
@@ -28,4 +29,5 @@ export const defaultValues: FormValues = {
   update_link: '',
   website_url: '',
   web_version: '',
+  file: null,
 };

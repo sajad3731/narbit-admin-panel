@@ -9,6 +9,7 @@ import {
   FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  KYCFlowType,
   LegalDocumentType,
   LegalIdentityStatusType,
   NotificationType,
@@ -137,3 +138,5 @@ export const LEGAL_IDENTITY_STATUS = enumToOptions(
  * its own — only the `legal-document-types.*` label has to be added.
  */
 export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
+
+export const KYC_FLOW_TYPE = enumToOptions(KYCFlowType, 'kyc-flow-types');

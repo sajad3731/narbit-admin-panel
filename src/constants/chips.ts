@@ -4,7 +4,9 @@ import type {
   FiatDepositStatusType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  KYCFlowType,
   KYCRequestStatusType,
+  KYCVideoStatusType,
   LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
@@ -50,6 +52,16 @@ export const KycAccessStatusChipMapper: Record<KYCAssessStatusType, TChipType> =
   APPROVED: { label: 'kyc-assess-type.APPROVED', color: 'success' },
   PENDING: { label: 'kyc-assess-type.PENDING', color: 'warning' },
   REJECTED: { label: 'kyc-assess-type.REJECTED', color: 'error' },
+};
+
+export const KycVideoStatusChipMapper: Record<KYCVideoStatusType, TChipType> = {
+  CHALLENGE_ISSUED: { label: 'kyc-video-status-type.CHALLENGE_ISSUED', color: 'default' },
+  VIDEO_UPLOADED: { label: 'kyc-video-status-type.VIDEO_UPLOADED', color: 'info' },
+  PROCESSING: { label: 'kyc-video-status-type.PROCESSING', color: 'info' },
+  SUBMIT_ENQUEUED: { label: 'kyc-video-status-type.SUBMIT_ENQUEUED', color: 'warning' },
+  APPROVED: { label: 'kyc-video-status-type.APPROVED', color: 'success' },
+  REJECTED: { label: 'kyc-video-status-type.REJECTED', color: 'error' },
+  FAILED: { label: 'kyc-video-status-type.FAILED', color: 'error' },
 };
 
 export const FiatWithdrawStatusChipMapper: Record<FiatWithdrawStatusType, TChipType> = {
@@ -180,4 +192,9 @@ export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChi
   ACTIVE: { label: 'legal-identity-statuses.ACTIVE', color: 'success' },
   REJECTED: { label: 'legal-identity-statuses.REJECTED', color: 'error' },
   SUSPENDED: { label: 'legal-identity-statuses.SUSPENDED', color: 'secondary' },
+};
+
+export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
+  MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'primary' },
+  SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
 };

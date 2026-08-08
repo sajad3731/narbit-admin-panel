@@ -377,6 +377,7 @@
   "representative-name": "نام نماینده",
   "contact-number": "شماره تماس",
   "organization-information": "اطلاعات سازمان",
+  "kyc-flow-type": "نوع فرآیند احراز",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -397,12 +398,16 @@
   },
   "placeholders": {
     "no-image": "بدون تصویر",
+    "no-video": "بدون ویدئو",
     "no-data": "درحال حاضر داده‌ای برای نمایش وجود ندارد"
   },
   "image-viewer": {
     "zoom-in": "بزرگ‌نمایی",
     "zoom-out": "کوچک‌نمایی",
     "rotate": "چرخش",
+    "close": "بستن"
+  },
+  "video-viewer": {
     "close": "بستن"
   },
   "email-verification": {
@@ -466,25 +471,47 @@
     "APPROVED": "تایید شده",
     "REJECTED": "رد شده"
   },
+  "kyc-video": "ویدئوی احراز هویت",
+  "kyc-video-challenge-text": "متن اعلام‌شده",
+  "kyc-video-status-type": {
+    "CHALLENGE_ISSUED": "صدور متن",
+    "VIDEO_UPLOADED": "ویدئو بارگذاری شد",
+    "PROCESSING": "در حال پردازش",
+    "SUBMIT_ENQUEUED": "در صف ارسال",
+    "APPROVED": "تایید شده",
+    "REJECTED": "رد شده",
+    "FAILED": "ناموفق"
+  },
+  "kyc-video-rejection": {
+    "ASR_FAILED": "تشخیص گفتار ناموفق بود",
+    "FACE_VERIFICATION_FAILED": "تطبیق چهره ناموفق بود",
+    "LIVENESS_FAILED": "بررسی زنده‌بودن ناموفق بود",
+    "INVALID_IDENTITY": "هویت نامعتبر",
+    "INVALID_SERIAL": "سریال کارت ملی نامعتبر",
+    "PROVIDER_UNAVAILABLE": "سرویس‌دهنده در دسترس نیست"
+  },
   "event-type": {
-    "FORGET_PASSWORD": "فراموشی رمز عبور  ",
-    "CHANGE_PASSWORD": "تغییر رمز عبور  ",
-    "ACTIVATE": "فعال‌سازی حساب  ",
-    "ASSESS_CONSENT_DOCUMENT": "بررسی و تأیید فرم رضایت‌نامه  ",
-    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی  ",
-    "BLOCK": "مسدودسازی حساب  ",
-    "CHANGE_EMAIL_REQUESTED": "درخواست تغییر ایمیل  ",
-    "CHANGE_INFO": "تغییر اطلاعات کاربری  ",
-    "INACTIVATE": "غیرفعال‌سازی حساب  ",
-    "KYC_LEVEL1_APPROVED": "تأیید احراز هویت سطح ۱  ",
-    "KYC_LEVEL2_APPROVED": "تأیید احراز هویت سطح ۲  ",
-    "KYC_LEVEL_DOWNGRADED": "تنزیل سطح احراز هویت  ",
-    "CHANGE_PHONE_NUMBER": "تغییر شماره موبایل  ",
-    "CHANGE_EMAIL_VERIFIED": "تأیید تغییر ایمیل  ",
-    "ENABLE_TWO_FACTOR": "فعال‌سازی احراز هویت دو مرحله‌ای  ",
-    "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای  ",
-    "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی  ",
-    "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی  ",
+    "FORGET_PASSWORD": "فراموشی رمز عبور",
+    "CHANGE_PASSWORD": "تغییر رمز عبور",
+    "ACTIVATE": "فعال‌سازی حساب",
+    "ASSESS_CONSENT_DOCUMENT": "بررسی و تأیید فرم رضایت‌نامه",
+    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی",
+    "BLOCK": "مسدودسازی حساب",
+    "CHANGE_EMAIL_REQUESTED": "درخواست تغییر ایمیل",
+    "CHANGE_INFO": "تغییر اطلاعات کاربری",
+    "INACTIVATE": "غیرفعال‌سازی حساب",
+    "KYC_LEVEL1_APPROVED": "تأیید احراز هویت سطح ۱",
+    "KYC_LEVEL2_APPROVED": "تأیید احراز هویت سطح ۲",
+    "KYC_VIDEO_CHALLENGE_ISSUED": "صدور کد ویدئوی احراز هویت",
+    "KYC_VIDEO_SUBMITTED": "ارسال ویدئوی احراز هویت",
+    "KYC_VIDEO_REJECTED": "رد ویدئوی احراز هویت",
+    "KYC_LEVEL_DOWNGRADED": "تنزیل سطح احراز هویت",
+    "CHANGE_PHONE_NUMBER": "تغییر شماره موبایل",
+    "CHANGE_EMAIL_VERIFIED": "تأیید تغییر ایمیل",
+    "ENABLE_TWO_FACTOR": "فعال‌سازی احراز هویت دو مرحله‌ای",
+    "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای",
+    "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
+    "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی",
     "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی"
   },
   "notification-types": {
@@ -967,5 +994,9 @@
     "org-email": "ایمیل سازمان",
     "phone-not-found": "حساب وارد شده در سیستم موجود نمی‌باشد",
     "rial": "ریال"
+  },
+  "kyc-flow-types": {
+    "MANUAL": "دستی",
+    "SMART": "هوشمند"
   }
 }

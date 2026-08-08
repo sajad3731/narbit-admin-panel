@@ -150,7 +150,7 @@ const KYC: FC = () => {
   const params = useTableSearchParams<MappedSearchKycInput, FormValues>({
     control: methods.control,
     searchField: 'search',
-    filterFields: ['commitmentDocumentStatus', 'nationalCardAssessType'],
+    filterFields: ['commitmentDocumentStatus', 'nationalCardAssessType', 'kyc_flow_type'],
     searchConfig: kycSearchConfig,
     table,
   });

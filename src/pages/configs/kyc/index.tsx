@@ -59,7 +59,15 @@ const KycLimitationConfigs: FC = () => {
         ...element,
       })
     );
-    await Promise.all(promises);
+
+    // A rejected update (e.g. a 409 conflict when the config changed elsewhere)
+    // is already toasted by the axios interceptor; swallow it here so edit mode
+    // stays open with the user's values instead of throwing.
+    try {
+      await Promise.all(promises);
+    } catch {
+      // keep the form in edit mode
+    }
   };
 
   useEffect(() => {

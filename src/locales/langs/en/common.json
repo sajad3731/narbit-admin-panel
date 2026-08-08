@@ -216,6 +216,25 @@
     "APPROVED": "Approved",
     "REJECTED": "Rejected"
   },
+  "kyc-video": "Verification video",
+  "kyc-video-challenge-text": "Challenge phrase",
+  "kyc-video-status-type": {
+    "CHALLENGE_ISSUED": "Challenge issued",
+    "VIDEO_UPLOADED": "Video uploaded",
+    "PROCESSING": "Processing",
+    "SUBMIT_ENQUEUED": "Submit enqueued",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "FAILED": "Failed"
+  },
+  "kyc-video-rejection": {
+    "ASR_FAILED": "Speech recognition failed",
+    "FACE_VERIFICATION_FAILED": "Face verification failed",
+    "LIVENESS_FAILED": "Liveness check failed",
+    "INVALID_IDENTITY": "Invalid identity",
+    "INVALID_SERIAL": "Invalid national card serial",
+    "PROVIDER_UNAVAILABLE": "Provider unavailable"
+  },
   "kyc-level": {
     "ZEROTH": "Level zero",
     "BASIC": "Basic",
@@ -247,6 +266,7 @@
   },
   "placeholders": {
     "no-image": "No image",
+    "no-video": "No video",
     "no-data": "No data available to display"
   },
   "download": "Download",
@@ -256,16 +276,25 @@
     "rotate": "Rotate",
     "close": "Close"
   },
+  "video-viewer": {
+    "close": "Close"
+  },
   "event-type": {
     "ACTIVATE": "Activate account",
     "INACTIVATE": "Deactivate account",
     "BLOCK": "Block account",
     "CHANGE_INFO": "Change info",
-    "KYC_Level_UP": "KYC level up",
-    "KYC_Level_DOWN": "KYC level down",
+    "KYC_LEVEL1_APPROVED": "KYC level 1 approved",
+    "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
+    "KYC_LEVEL_DOWNGRADED": "KYC level downgraded",
+    "KYC_VIDEO_CHALLENGE_ISSUED": "KYC video challenge issued",
+    "KYC_VIDEO_SUBMITTED": "KYC video submitted",
+    "KYC_VIDEO_REJECTED": "KYC video rejected",
     "CHANGE_PASSWORD": "Change password",
     "FORGET_PASSWORD": "Forgot password",
+    "CHANGE_PHONE_NUMBER": "Change phone number",
     "CHANGE_EMAIL_REQUESTED": "Email change requested",
+    "CHANGE_EMAIL_VERIFIED": "Email change verified",
     "ENABLE_TWO_FACTOR": "Enable two-factor authentication",
     "DISABLE_TWO_FACTOR": "Disable two-factor authentication",
     "INQUIRY_BANK_INFO": "Bank info inquiry",

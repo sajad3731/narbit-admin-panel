@@ -1,17 +1,17 @@
-import type { SortDirection } from '@mui/material';
 import type {
+  AdminFileReferenceOutputDTOV1,
   FilePurposeType,
   KYCAssessStatusType,
-  KYCRequestStatusType,
   KYCRequestOutputDTOV1,
-  AdminFileReferenceOutputDTOV1,
+  KYCRequestStatusType,
   SearchKYCRequestsSortColumnsType,
   UserSearchKycRequestsParams,
 } from '@/api/generated/api';
+import type { SortDirection } from '@mui/material';
 
 import { fullNameCreator } from '@/utils/format-name';
-import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 const searchMapper: Partial<Record<keyof MappedSearchKyc, SearchKYCRequestsSortColumnsType>> = {
   createdAt: 'created_at',
@@ -29,9 +29,13 @@ export interface MappedSearchKycInput {
   nationalCardAssessType?: KYCAssessStatusType | null;
   commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
   requestStatus?: KYCRequestStatusType | null;
+  kyc_flow_type?: UserSearchKycRequestsParams['kyc_flow_type'];
 }
 
-export const mapSearchKycInput = (input: MappedSearchKycInput): UserSearchKycRequestsParams => ({
+export const mapSearchKycInput = ({
+  kyc_flow_type,
+  ...input
+}: MappedSearchKycInput): UserSearchKycRequestsParams => ({
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_column: input.orderBy ? searchMapper[input.orderBy] : undefined,
@@ -43,6 +47,7 @@ export const mapSearchKycInput = (input: MappedSearchKycInput): UserSearchKycReq
   national_card_assess_type: input.nationalCardAssessType,
   consent_document_assess_type: input.commitmentDocumentStatus,
   request_status_type: input.requestStatus,
+  kyc_flow_type,
 });
 
 // ----------------------------------------------------------------------------- //

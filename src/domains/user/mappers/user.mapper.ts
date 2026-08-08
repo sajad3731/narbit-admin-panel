@@ -2,6 +2,7 @@ import type {
   AdminFileReferenceOutputDTOV1,
   GenderType,
   GetUserOutputDTOV1,
+  KYCFlowType,
   KYCLevelType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   UserActivationStatusType,
@@ -37,9 +38,10 @@ export interface MappedUser {
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   legal_identity_uuid: string | null;
+  kyc_flow_type?: KYCFlowType | null;
 }
 
-export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
+export const mapUser = ({ kyc_flow_type, ...user }: GetUserOutputDTOV1): MappedUser => ({
   id: user.user_uuid,
   fullName: fullNameCreator(user.first_name, user.last_name),
   phone: removePhoneCountryPrefix(user.phone_number),
@@ -62,4 +64,5 @@ export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
   updated_by_admin: user.updated_by_admin,
   twoFactor: user.two_factor_status_type,
   legal_identity_uuid: user.legal_identity_uuid,
+  kyc_flow_type,
 });
