@@ -84,6 +84,10 @@ export const VerificationImages: FC<VerificationImagesProps> = () => {
                   src={kycVideoUrl}
                   verificationState={userKycData?.kyc_video_status_type}
                   rejectReason={userKycData?.kyc_video_rejection_reason_type}
+                  challengeText={userKycData?.kyc_video_challenge_text}
+                  attemptCount={userKycData?.kyc_video_user_attempt_count}
+                  submittedAt={userKycData?.kyc_video_submitted_at}
+                  decidedAt={userKycData?.kyc_video_decided_at}
                 />
               </Grid>
             )}

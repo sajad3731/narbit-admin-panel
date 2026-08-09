@@ -472,6 +472,11 @@
     "REJECTED": "رد شده"
   },
   "kyc-video": "ویدئوی احراز هویت",
+  "kyc-video-attempts": "تعداد تلاش",
+  "kyc-video-submitted-at": "زمان ارسال",
+  "kyc-video-decided-at": "زمان بررسی",
+  "national-card-serial": "سریال کارت ملی",
+  "kyc-video-status": "وضعیت ویدئو",
   "kyc-video-challenge-text": "متن اعلام‌شده",
   "kyc-video-status-type": {
     "CHALLENGE_ISSUED": "صدور متن",
@@ -482,7 +487,7 @@
     "REJECTED": "رد شده",
     "FAILED": "ناموفق"
   },
-  "kyc-video-rejection": {
+  "kyc-video-rejection-reason-type": {
     "ASR_FAILED": "تشخیص گفتار ناموفق بود",
     "FACE_VERIFICATION_FAILED": "تطبیق چهره ناموفق بود",
     "LIVENESS_FAILED": "بررسی زنده‌بودن ناموفق بود",

@@ -6,6 +6,7 @@ import type {
   KYCAssessStatusType,
   KYCFlowType,
   KYCRequestStatusType,
+  KYCVideoRejectionReasonType,
   KYCVideoStatusType,
   LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
@@ -62,6 +63,23 @@ export const KycVideoStatusChipMapper: Record<KYCVideoStatusType, TChipType> = {
   APPROVED: { label: 'kyc-video-status-type.APPROVED', color: 'success' },
   REJECTED: { label: 'kyc-video-status-type.REJECTED', color: 'error' },
   FAILED: { label: 'kyc-video-status-type.FAILED', color: 'error' },
+};
+
+export const KycVideoRejectionReasonChipMapper: Record<KYCVideoRejectionReasonType, TChipType> = {
+  ASR_FAILED: { label: 'kyc-video-rejection-reason-type.ASR_FAILED', color: 'error' },
+  FACE_VERIFICATION_FAILED: {
+    label: 'kyc-video-rejection-reason-type.FACE_VERIFICATION_FAILED',
+    color: 'error',
+  },
+  LIVENESS_FAILED: { label: 'kyc-video-rejection-reason-type.LIVENESS_FAILED', color: 'error' },
+  INVALID_IDENTITY: { label: 'kyc-video-rejection-reason-type.INVALID_IDENTITY', color: 'error' },
+  INVALID_SERIAL: { label: 'kyc-video-rejection-reason-type.INVALID_SERIAL', color: 'error' },
+  // Not the user's fault — a retry may succeed, so it reads as a warning
+  // rather than a hard rejection.
+  PROVIDER_UNAVAILABLE: {
+    label: 'kyc-video-rejection-reason-type.PROVIDER_UNAVAILABLE',
+    color: 'warning',
+  },
 };
 
 export const FiatWithdrawStatusChipMapper: Record<FiatWithdrawStatusType, TChipType> = {

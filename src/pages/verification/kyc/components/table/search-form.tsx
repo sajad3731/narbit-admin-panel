@@ -98,6 +98,15 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
               ))}
             </Field.Select>
           </Grid>
+
+          {/* -------- National card serial -------- */}
+          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Field.Text
+              name="national_card_serial_number"
+              label={t('national-card-serial')}
+              clearable
+            />
+          </Grid>
         </>
       )}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>

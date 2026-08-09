@@ -150,7 +150,12 @@ const KYC: FC = () => {
   const params = useTableSearchParams<MappedSearchKycInput, FormValues>({
     control: methods.control,
     searchField: 'search',
-    filterFields: ['commitmentDocumentStatus', 'nationalCardAssessType', 'kyc_flow_type'],
+    filterFields: [
+      'commitmentDocumentStatus',
+      'nationalCardAssessType',
+      'kyc_flow_type',
+      'national_card_serial_number',
+    ],
     searchConfig: kycSearchConfig,
     table,
   });
@@ -168,7 +173,9 @@ const KYC: FC = () => {
         { label: t('phone-number') },
         { label: t('national-code') },
         { label: t('request-date'), id: 'createdAt' },
+        { label: t('national-card-serial') },
         { label: t('kyc-flow-type') },
+        { label: t('kyc-video-status') },
         { label: t('national-card-image') },
         { label: t('commitment-image') },
         { label: t('action'), align: 'center' },

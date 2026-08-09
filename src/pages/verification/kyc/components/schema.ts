@@ -14,6 +14,7 @@ export const getFormSchema = (t: TranslateFn) => {
     nationalCardAssessType: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
     commitmentDocumentStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
     kyc_flow_type: optionalField(schemaUtils.enum(KYCFlowType)).nullable(),
+    national_card_serial_number: optionalField(schemaUtils.string()).nullable(),
   });
 };
 
@@ -24,4 +25,5 @@ export const defaultValues: FormValues = {
   nationalCardAssessType: '' as any,
   commitmentDocumentStatus: '' as any,
   kyc_flow_type: '' as any,
+  national_card_serial_number: '',
 };

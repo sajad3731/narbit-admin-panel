@@ -13,7 +13,12 @@ import type { KYCAssessStatusType } from '@/api/generated/api';
 import { toast } from '@/components/snackbar';
 import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
-import { KycAccessStatusChipMapper, KycFlowTypeChipMapper } from '@/constants/chips';
+import {
+  KycAccessStatusChipMapper,
+  KycFlowTypeChipMapper,
+  KycVideoRejectionReasonChipMapper,
+  KycVideoStatusChipMapper,
+} from '@/constants/chips';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -151,9 +156,35 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         </TableCell>
       ) : (
         <>
+          {/* سریال کارت ملی */}
+          <TableCell align="left">
+            <Typography variant="body2" dir="ltr">
+              {row?.national_card_serial_number || '-'}
+            </Typography>
+          </TableCell>
           {/* نوع احراز هویت سطح دو */}
           <TableCell align="left">
             {row?.kyc_flow_type ? <TChip {...KycFlowTypeChipMapper[row.kyc_flow_type]} /> : '-'}
+          </TableCell>
+          {/* وضعیت ویدئوی احراز هویت */}
+          <TableCell align="left">
+            {row?.kyc_video_status_type ? (
+              <Stack direction="row" sx={{ alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+                <TChip {...KycVideoStatusChipMapper[row.kyc_video_status_type]} />
+                {/* The reason is what makes a rejection actionable, so it rides
+                    along with the status instead of hiding in the detail modal. */}
+                {row.kyc_video_status_type === 'REJECTED' &&
+                  row.kyc_video_rejection_reason_type && (
+                    <TChip
+                      {...KycVideoRejectionReasonChipMapper[row.kyc_video_rejection_reason_type]}
+                      variant="outlined"
+                      size="small"
+                    />
+                  )}
+              </Stack>
+            ) : (
+              '-'
+            )}
           </TableCell>
           {/* تصویر کارت ملی */}
           <TableCell align="left">

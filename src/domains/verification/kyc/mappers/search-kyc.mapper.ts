@@ -30,10 +30,12 @@ export interface MappedSearchKycInput {
   commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
   requestStatus?: KYCRequestStatusType | null;
   kyc_flow_type?: UserSearchKycRequestsParams['kyc_flow_type'];
+  national_card_serial_number?: UserSearchKycRequestsParams['national_card_serial_number'];
 }
 
 export const mapSearchKycInput = ({
   kyc_flow_type,
+  national_card_serial_number,
   ...input
 }: MappedSearchKycInput): UserSearchKycRequestsParams => ({
   page: tablePageCorrection(input.page),
@@ -48,6 +50,7 @@ export const mapSearchKycInput = ({
   consent_document_assess_type: input.commitmentDocumentStatus,
   request_status_type: input.requestStatus,
   kyc_flow_type,
+  national_card_serial_number,
 });
 
 // ----------------------------------------------------------------------------- //
@@ -73,6 +76,7 @@ export interface MappedSearchKyc {
   nationalCardStatus?: KYCAssessStatusType | null;
   commitmentStatus?: KYCAssessStatusType | null;
   kyc_flow_type: UserSearchKycRequestsParams['kyc_flow_type'];
+  national_card_serial_number: KYCRequestOutputDTOV1['national_card_serial_number'];
   kyc_video_status_type: KYCRequestOutputDTOV1['kyc_video_status_type'];
   kyc_video_rejection_reason_type?: KYCRequestOutputDTOV1['kyc_video_rejection_reason_type'];
 }
@@ -88,6 +92,7 @@ const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({
 
 export const mapSearchKyc = ({
   kyc_flow_type,
+  national_card_serial_number,
   kyc_video_status_type,
   kyc_video_rejection_reason_type,
   ...kyc
@@ -105,6 +110,7 @@ export const mapSearchKyc = ({
   nationalCardStatus: kyc.national_card_assess_type,
   commitmentStatus: kyc.consent_document_assess_type,
   kyc_flow_type,
+  national_card_serial_number,
   kyc_video_status_type,
   kyc_video_rejection_reason_type,
 });
