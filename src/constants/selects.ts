@@ -12,6 +12,8 @@ import {
   KYCFlowType,
   LegalDocumentType,
   LegalIdentityStatusType,
+  NetworkCurrencyType,
+  NetworkType,
   NotificationType,
   OTCMarketStatusType,
   OTCTradeStatusType,
@@ -19,6 +21,7 @@ import {
   TradeSideType,
   TransferMethodType,
   UserActivationStatusType,
+  VirtualMachineType,
 } from '@/api/generated/api';
 import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 
@@ -140,3 +143,15 @@ export const LEGAL_IDENTITY_STATUS = enumToOptions(
 export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
 
 export const KYC_FLOW_TYPE = enumToOptions(KYCFlowType, 'kyc-flow-types');
+
+export const VIRTUAL_MACHINE_TYPE = enumToOptions(
+  VirtualMachineType,
+  'network-currencies.virtual-machine-types'
+);
+
+export const NETWORK_TYPE = enumToOptions(NetworkType, 'network-currencies.network-types');
+
+export const NETWORK_CURRENCY_TYPE = enumToOptions(
+  NetworkCurrencyType,
+  'network-currencies.network-currency-types'
+);

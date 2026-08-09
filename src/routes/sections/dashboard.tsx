@@ -158,6 +158,13 @@ export const dashboardRoutes: RouteObject[] = [
           <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />
         ),
       },
+      {
+        path: paths.configs.networks,
+        element: guard(
+          PERM.cryptoSearchNetworkCurrencyConfigs,
+          <ConfigsPage selectedTab="NETWORK_CURRENCIES" />
+        ),
+      },
 
       // OTC domain — inventory, settlements, market configs
       {

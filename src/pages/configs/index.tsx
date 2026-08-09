@@ -10,12 +10,13 @@ import AppConfigs from './app';
 import { FiatConfigs } from './fiat';
 import KycLimitationConfigs from './kyc';
 import MarketsConfigs from './markets';
+import NetworkAndCryptocurrencyConfigs from './network-currencies';
 import { PlatformBankAccountConfigs } from './platform-bank-accounts';
 
 // ------------------------------------------------------------ //
 
 type TABS_TYPE =
-  'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT' | 'NETWORKS';
+  'APP' | 'MARKETS' | 'DEPOSIT_WITHDRAW' | 'KYC' | 'PLATFORM_BANK_ACCOUNT' | 'NETWORK_CURRENCIES';
 
 interface ConfigsProps {
   selectedTab: TABS_TYPE;
@@ -34,7 +35,7 @@ const Configs: FC<ConfigsProps> = ({ selectedTab }) => {
     DEPOSIT_WITHDRAW: FiatConfigs,
     KYC: KycLimitationConfigs,
     PLATFORM_BANK_ACCOUNT: PlatformBankAccountConfigs,
-    NETWORKS: PlatformBankAccountConfigs,
+    NETWORK_CURRENCIES: NetworkAndCryptocurrencyConfigs,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -74,12 +75,9 @@ const Configs: FC<ConfigsProps> = ({ selectedTab }) => {
             label={t('platform-bank-accounts')}
           />
           <Tab
-            onClick={() => {
-              // push(paths.configs.networks);
-            }}
-            value="NETWORK"
+            onClick={() => push(paths.configs.networks)}
+            value="NETWORK_CURRENCIES"
             label={t('network-and-cryptocurrencies')}
-            disabled
           />
         </Tabs>
       </Box>

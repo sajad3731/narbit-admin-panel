@@ -1003,5 +1003,47 @@
   "kyc-flow-types": {
     "MANUAL": "دستی",
     "SMART": "هوشمند"
+  },
+  "network-currencies": {
+    "cryptocurrencies": "رمزارزها",
+    "networks": "شبکه‌ها",
+    "actions": "عملیات",
+    "new-cryptocurrency": "رمزارز جدید",
+    "edit-cryptocurrency": "ویرایش رمزارز",
+    "load-error": "دریافت تنظیمات رمزارز با خطا مواجه شد",
+    "no-networks": "شبکه‌ای ثبت نشده است",
+    "invalid-amount": "مقدار وارد شده معتبر نیست",
+    "advanced-settings": "تنظیمات پیشرفته",
+    "virtual-machine": "بلاکچین",
+    "network-type": "نوع شبکه",
+    "network-currency-type": "استاندارد توکن",
+    "withdraw-fee": "کارمزد برداشت",
+    "minimum-withdraw": "حداقل برداشت",
+    "minimum-deposit": "حداقل واریز",
+    "required-confirmations": "تعداد تاییدهای لازم",
+    "token-unit": "واحد توکن",
+    "precision": "تعداد اعشار",
+    "contract-address": "آدرس قرارداد",
+    "gas-usage": "مصرف گس",
+    "gas-topup-amount": "مقدار شارژ گس",
+    "native-reserve-amount": "ذخیره ارز نیتیو",
+    "aggregation-enabled": "تجمیع خودکار موجودی",
+    "minimum-aggregation-amount": "حداقل مقدار تجمیع",
+    "virtual-machine-types": {
+      "ETHEREUM": "اتریوم",
+      "BITCOIN": "بیت‌کوین",
+      "BSC": "بایننس اسمارت چین",
+      "TRON": "ترون"
+    },
+    "network-types": {
+      "MAINNET": "شبکه اصلی",
+      "TESTNET": "شبکه آزمایشی"
+    },
+    "network-currency-types": {
+      "NATIVE": "نیتیو",
+      "ERC20": "ERC20",
+      "BEP20": "BEP20 (BSC)",
+      "TRC20": "TRC20"
+    }
   }
 }

@@ -135,6 +135,36 @@ export const PERM = {
   contentUpdateSiteContent: 'content:patch:api-v1-admin-content-site-site_content_uuid',
   /** POST /api/v1/admin/content/files */
   contentUploadContentFile: 'content:post:api-v1-admin-content-files',
+  /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/approve */
+  cryptoApproveDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-approve',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/approve */
+  cryptoApproveWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-approve',
+  /** POST /api/v1/admin/crypto/configs */
+  cryptoCreateNetworkCurrencyConfig: 'crypto:post:api-v1-admin-crypto-configs',
+  /** GET /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid} */
+  cryptoGetAggregation: 'crypto:get:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid',
+  /** GET /api/v1/admin/crypto/deposits/{crypto_deposit_uuid} */
+  cryptoGetDeposit: 'crypto:get:api-v1-admin-crypto-deposits-crypto_deposit_uuid',
+  /** GET /api/v1/admin/crypto/configs/{network_currency_config_uuid} */
+  cryptoGetNetworkCurrencyConfig: 'crypto:get:api-v1-admin-crypto-configs-network_currency_config_uuid',
+  /** GET /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid} */
+  cryptoGetWithdraw: 'crypto:get:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid',
+  /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/reject */
+  cryptoRejectDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-reject',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/reject */
+  cryptoRejectWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-reject',
+  /** POST /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid}/retry */
+  cryptoRetryAggregation: 'crypto:post:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid-retry',
+  /** GET /api/v1/admin/crypto/aggregations */
+  cryptoSearchAggregations: 'crypto:get:api-v1-admin-crypto-aggregations',
+  /** GET /api/v1/admin/crypto/deposits */
+  cryptoSearchDeposits: 'crypto:get:api-v1-admin-crypto-deposits',
+  /** GET /api/v1/admin/crypto/configs */
+  cryptoSearchNetworkCurrencyConfigs: 'crypto:get:api-v1-admin-crypto-configs',
+  /** GET /api/v1/admin/crypto/withdrawals */
+  cryptoSearchWithdraws: 'crypto:get:api-v1-admin-crypto-withdrawals',
+  /** PUT /api/v1/admin/crypto/configs/{network_currency_config_uuid} */
+  cryptoUpdateNetworkCurrencyConfig: 'crypto:put:api-v1-admin-crypto-configs-network_currency_config_uuid',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/approve */
   fiatApproveFiatDeposit: 'fiat:patch:api-v1-admin-fiat-deposits-fiat_deposit_uuid-approve',
   /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/approve */
@@ -419,6 +449,10 @@ export const PERM = {
   userUpdateUserStatus: 'user:patch:api-v1-admin-users-user_uuid-status',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/documents/{document_type}/file */
   userUploadLegalDocument: 'user:post:api-v1-admin-kyb-requests-legal_identity_uuid-documents-document_type-file',
+  /** GET /api/v1/admin/wallet/addresses/{currency_address_uuid} */
+  walletGetAddress: 'wallet:get:api-v1-admin-wallet-addresses-currency_address_uuid',
+  /** GET /api/v1/admin/wallet/addresses */
+  walletSearchAddresses: 'wallet:get:api-v1-admin-wallet-addresses',
 } as const;
 
 export type PermissionKey = keyof typeof PERM;

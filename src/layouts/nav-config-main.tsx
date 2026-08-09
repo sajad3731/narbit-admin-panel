@@ -133,6 +133,11 @@ export const UseNavData = () => {
               path: paths.configs.fiatConfig,
               perm: PERM.fiatSearchFiatConfigs,
             },
+            {
+              title: t('header.items.configs.networks'),
+              path: paths.configs.networks,
+              perm: PERM.cryptoSearchNetworkCurrencyConfigs,
+            },
           ],
         },
       ],

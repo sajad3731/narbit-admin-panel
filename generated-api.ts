@@ -117,6 +117,51 @@ export interface ActivateLegalIdentityRestInputDTOV1 {
   email?: string | null;
 }
 
+export type VirtualMachineType = typeof VirtualMachineType[keyof typeof VirtualMachineType];
+
+
+export const VirtualMachineType = {
+  ETHEREUM: 'ETHEREUM',
+  BITCOIN: 'BITCOIN',
+  BSC: 'BSC',
+  TRON: 'TRON',
+} as const;
+
+export type NetworkType = typeof NetworkType[keyof typeof NetworkType];
+
+
+export const NetworkType = {
+  MAINNET: 'MAINNET',
+  TESTNET: 'TESTNET',
+} as const;
+
+export type WalletType = typeof WalletType[keyof typeof WalletType];
+
+
+export const WalletType = {
+  USER: 'USER',
+  HOT: 'HOT',
+} as const;
+
+export interface AddressOutputDTOV1 {
+  currency_address_uuid: string;
+  network_address_uuid: string;
+  virtual_machine_address_uuid: string;
+  network_currency_config_uuid: string;
+  user_uuid: string | null;
+  address: string | null;
+  virtual_machine_type: VirtualMachineType;
+  network_type: NetworkType;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  observed_balance: string;
+  balance_observed_at?: string | null;
+  memo_tag?: string | null;
+  wallet_type?: WalletType | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
 /**
  * File purpose type enumeration.
  */
@@ -167,6 +212,41 @@ export interface AdminFileViewOutputDTOV1 {
 export interface AdminSearchFilesOutputDTOV1 {
   files: AdminFileViewOutputDTOV1[];
   total: number;
+}
+
+export type CryptoAggregationStatusType = typeof CryptoAggregationStatusType[keyof typeof CryptoAggregationStatusType];
+
+
+export const CryptoAggregationStatusType = {
+  PLANNED: 'PLANNED',
+  GAS_TOPUP_PENDING: 'GAS_TOPUP_PENDING',
+  READY: 'READY',
+  BROADCASTED: 'BROADCASTED',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+} as const;
+
+export interface AggregationOutputDTOV1 {
+  crypto_aggregation_uuid: string;
+  source_virtual_machine_address_uuid: string;
+  source_currency_address_uuid: string;
+  destination_currency_address_uuid: string;
+  network_currency_config_uuid: string;
+  gas_topup_transaction_uuid?: string | null;
+  output_transaction_uuid?: string | null;
+  currency_type: CurrencyType;
+  is_token: boolean;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  planned_amount: string;
+  actual_amount?: string | null;
+  gas_topup_amount?: string | null;
+  network_actual_fee?: string | null;
+  attempts: number;
+  next_retry_at?: string | null;
+  last_error?: string | null;
+  status_type: CryptoAggregationStatusType;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface AppConfigOutputDTOV1 {
@@ -231,6 +311,10 @@ export interface AppPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface ApproveDepositRestInputDTOV1 {
+  admin_note?: string | null;
+}
+
 export interface ApproveFiatDepositRestInputDTOV1 {
   description?: string | null;
   admin_note?: string | null;
@@ -238,6 +322,10 @@ export interface ApproveFiatDepositRestInputDTOV1 {
 
 export interface ApproveFiatWithdrawRestInputDTOV1 {
   description?: string | null;
+  admin_note?: string | null;
+}
+
+export interface ApproveWithdrawRestInputDTOV1 {
   admin_note?: string | null;
 }
 
@@ -854,6 +942,36 @@ export interface CreateMarketProvisionRestInputDTOV1 {
   coefficient?: number | string | null;
 }
 
+export type NetworkCurrencyType = typeof NetworkCurrencyType[keyof typeof NetworkCurrencyType];
+
+
+export const NetworkCurrencyType = {
+  NATIVE: 'NATIVE',
+  ERC20: 'ERC20',
+  BEP20: 'BEP20',
+  TRC20: 'TRC20',
+} as const;
+
+export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
+  currency_type: CurrencyType;
+  virtual_machine_type: VirtualMachineType;
+  network_type: NetworkType;
+  network_currency_type: NetworkCurrencyType;
+  contract_address?: string | null;
+  token_unit: string;
+  precision: number;
+  gas_usage?: number | string | null;
+  minimum_deposit_amount: number | string;
+  minimum_withdraw_amount?: number | string;
+  withdraw_fee?: number | string;
+  required_confirmations: number;
+  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  aggregation_enabled?: boolean;
+  minimum_aggregation_amount?: number | string;
+  gas_topup_amount?: number | string;
+  native_reserve_amount?: number | string;
+}
+
 /**
  * All notification events the platform produces.
  *
@@ -1133,9 +1251,66 @@ export interface CreditAccountRestInputDTOV1 {
   description?: string | null;
 }
 
+export type CryptoDepositStatusType = typeof CryptoDepositStatusType[keyof typeof CryptoDepositStatusType];
+
+
+export const CryptoDepositStatusType = {
+  PENDING: 'PENDING',
+  WAITING_FOR_CONFIRMATION: 'WAITING_FOR_CONFIRMATION',
+  CONFIRMED: 'CONFIRMED',
+  CREDITED: 'CREDITED',
+  FAILED: 'FAILED',
+  WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
+  ADMIN_APPROVED: 'ADMIN_APPROVED',
+  ADMIN_REJECTED: 'ADMIN_REJECTED',
+} as const;
+
+export type CryptoTransferType = typeof CryptoTransferType[keyof typeof CryptoTransferType];
+
+
+export const CryptoTransferType = {
+  WITHDRAW: 'WITHDRAW',
+  INTERNAL: 'INTERNAL',
+  AGGREGATION: 'AGGREGATION',
+  GAS_TOPUP: 'GAS_TOPUP',
+} as const;
+
+export type CryptoWithdrawStatusType = typeof CryptoWithdrawStatusType[keyof typeof CryptoWithdrawStatusType];
+
+
+export const CryptoWithdrawStatusType = {
+  INITIATED: 'INITIATED',
+  PENDING: 'PENDING',
+  WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
+  ADMIN_APPROVED: 'ADMIN_APPROVED',
+  ADMIN_REJECTED: 'ADMIN_REJECTED',
+  CANCELED_BY_USER: 'CANCELED_BY_USER',
+  BROADCASTED: 'BROADCASTED',
+  CONFIRMED: 'CONFIRMED',
+  FAILED: 'FAILED',
+  REVERSED: 'REVERSED',
+} as const;
+
 export interface DebitAccountRestInputDTOV1 {
   amount: number | string;
   description?: string | null;
+}
+
+export interface DepositOutputDTOV1 {
+  crypto_deposit_uuid: string;
+  user_uuid: string;
+  user_account_uuid: string;
+  currency_address_uuid: string;
+  blockchain_event_uuid?: string | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  confirmation_number: number;
+  status_type: CryptoDepositStatusType;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 /**
@@ -1872,6 +2047,9 @@ export const JournalEntryItemType = {
   NETWORK_FEE: 'NETWORK_FEE',
   FIAT_DEPOSIT: 'FIAT_DEPOSIT',
   FIAT_DEPOSIT_FEE: 'FIAT_DEPOSIT_FEE',
+  CRYPTO_DEPOSIT: 'CRYPTO_DEPOSIT',
+  CRYPTO_WITHDRAW: 'CRYPTO_WITHDRAW',
+  CRYPTO_WITHDRAW_FEE: 'CRYPTO_WITHDRAW_FEE',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
@@ -1889,6 +2067,8 @@ export const JournalEntryItemReferenceType = {
   OTC_TRADE: 'OTC_TRADE',
   FIAT_WITHDRAW: 'FIAT_WITHDRAW',
   FIAT_DEPOSIT: 'FIAT_DEPOSIT',
+  CRYPTO_DEPOSIT: 'CRYPTO_DEPOSIT',
+  CRYPTO_WITHDRAW: 'CRYPTO_WITHDRAW',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
@@ -1934,6 +2114,8 @@ export const JournalEntryReferenceType = {
   OTC_TRADE: 'OTC_TRADE',
   FIAT_WITHDRAW: 'FIAT_WITHDRAW',
   FIAT_DEPOSIT: 'FIAT_DEPOSIT',
+  CRYPTO_DEPOSIT: 'CRYPTO_DEPOSIT',
+  CRYPTO_WITHDRAW: 'CRYPTO_WITHDRAW',
   ADMIN_CREDIT: 'ADMIN_CREDIT',
   ADMIN_DEBIT: 'ADMIN_DEBIT',
   FUND_BLOCK: 'FUND_BLOCK',
@@ -2121,6 +2303,39 @@ export interface NationalIdLookupOutputDTOV1 {
  */
 export interface NationalIdLookupRestInputDTOV1 {
   national_id: string;
+}
+
+export interface NetworkCurrencyConfigOutputDTOV1 {
+  network_currency_config_uuid: string;
+  currency_type: CurrencyType;
+  virtual_machine_type: VirtualMachineType;
+  network_type: NetworkType;
+  network_currency_type: NetworkCurrencyType;
+  contract_address?: string | null;
+  token_unit: string;
+  precision: number;
+  gas_usage?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_deposit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_withdraw_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  withdraw_fee: string;
+  required_confirmations: number;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  aggregation_enabled?: boolean;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  minimum_aggregation_amount?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  gas_topup_amount?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  native_reserve_amount?: string;
+  is_archived: boolean;
+  origin_uuid?: string | null;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface SMSConfigDTOV1 {
@@ -2524,6 +2739,10 @@ export interface RefundIdentifiedDepositRestInputDTOV1 {
   reason: string;
 }
 
+export interface RejectDepositRestInputDTOV1 {
+  admin_note?: string | null;
+}
+
 export interface RejectFiatDepositRestInputDTOV1 {
   description: string;
   admin_note?: string | null;
@@ -2539,6 +2758,10 @@ export interface RejectFiatWithdrawRestInputDTOV1 {
  */
 export interface RejectLegalIdentityRestInputDTOV1 {
   rejection_reason: string;
+}
+
+export interface RejectWithdrawRestInputDTOV1 {
+  admin_note?: string | null;
 }
 
 export interface ReorderItemRestInputDTOV1 {
@@ -2581,6 +2804,33 @@ export interface SMSConfigOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
 }
+
+export interface SearchAddressesOutputDTOV1 {
+  items: AddressOutputDTOV1[];
+  total: number;
+}
+
+export type SearchAddressesSortColumnsType = typeof SearchAddressesSortColumnsType[keyof typeof SearchAddressesSortColumnsType];
+
+
+export const SearchAddressesSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
+export interface SearchAggregationsOutputDTOV1 {
+  items: AggregationOutputDTOV1[];
+  total: number;
+}
+
+export type SearchAggregationsSortColumnsType = typeof SearchAggregationsSortColumnsType[keyof typeof SearchAggregationsSortColumnsType];
+
+
+export const SearchAggregationsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  planned_amount: 'planned_amount',
+} as const;
 
 export interface SearchAppConfigsOutputDTOV1 {
   items: AppConfigOutputDTOV1[];
@@ -2630,6 +2880,20 @@ export interface SearchContentFilesOutputDTOV1 {
   page: number;
   page_size: number;
 }
+
+export interface SearchDepositsOutputDTOV1 {
+  items: DepositOutputDTOV1[];
+  total: number;
+}
+
+export type SearchDepositsSortColumnsType = typeof SearchDepositsSortColumnsType[keyof typeof SearchDepositsSortColumnsType];
+
+
+export const SearchDepositsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  amount: 'amount',
+} as const;
 
 export interface SearchFeaturesOutputDTOV1 {
   items: FeatureDTO[];
@@ -2767,6 +3031,19 @@ export interface SearchMarketProvisionsOutputDTOV1 {
   items: MarketProvisionOutputDTOV1[];
   total: number;
 }
+
+export interface SearchNetworkCurrencyConfigsOutputDTOV1 {
+  items: NetworkCurrencyConfigOutputDTOV1[];
+  total: number;
+}
+
+export type SearchNetworkCurrencyConfigsSortColumnsType = typeof SearchNetworkCurrencyConfigsSortColumnsType[keyof typeof SearchNetworkCurrencyConfigsSortColumnsType];
+
+
+export const SearchNetworkCurrencyConfigsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
 
 export interface SearchNotificationConfigsOutputDTOV1 {
   items: NotificationConfigOutputDTOV1[];
@@ -2998,6 +3275,43 @@ export const SearchUsersSortColumnsType = {
   updated_at: 'updated_at',
 } as const;
 
+export interface WithdrawOutputDTOV1 {
+  crypto_withdraw_uuid: string;
+  user_uuid: string;
+  user_account_uuid: string;
+  network_currency_config_uuid: string;
+  blockchain_output_transaction_uuid?: string | null;
+  currency_type: CurrencyType;
+  transfer_type?: CryptoTransferType;
+  destination_address: string;
+  destination_tag?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  network_estimated_fee: string;
+  network_actual_fee?: string | null;
+  service_fee?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  status_type: CryptoWithdrawStatusType;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface SearchWithdrawsOutputDTOV1 {
+  items: WithdrawOutputDTOV1[];
+  total: number;
+}
+
+export type SearchWithdrawsSortColumnsType = typeof SearchWithdrawsSortColumnsType[keyof typeof SearchWithdrawsSortColumnsType];
+
+
+export const SearchWithdrawsSortColumnsType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  amount: 'amount',
+} as const;
+
 /**
  * Enumeration of sorting order types.
  *
@@ -3180,6 +3494,22 @@ export interface UpdateMarketProvisionRestInputDTOV1 {
   strategy_type: StrategyType;
   status_type: ProvisionStatusType;
   coefficient?: number | string | null;
+}
+
+export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
+  contract_address?: string | null;
+  token_unit: string;
+  precision: number;
+  gas_usage?: number | string | null;
+  minimum_deposit_amount: number | string;
+  minimum_withdraw_amount?: number | string;
+  withdraw_fee?: number | string;
+  required_confirmations: number;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  aggregation_enabled?: boolean;
+  minimum_aggregation_amount?: number | string;
+  gas_topup_amount?: number | string;
+  native_reserve_amount?: number | string;
 }
 
 export interface UpdateNotificationConfigRestInputDTOV1 {
@@ -27365,6 +27695,1795 @@ export type ReportUpdateManualTrade503 = {
   detail?: ReportUpdateManualTrade503Detail;
 };
 
+export type WalletSearchAddressesParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+user_uuid?: string | null;
+virtual_machine_type?: VirtualMachineType | null;
+network_type?: NetworkType | null;
+currency_type?: CurrencyType | null;
+wallet_type?: WalletType | null;
+address?: string | null;
+sort_column?: SearchAddressesSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletSearchAddresses401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletSearchAddresses401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletSearchAddresses401Detail;
+};
+
+export type WalletSearchAddresses422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type WalletSearchAddresses422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: WalletSearchAddresses422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletSearchAddresses500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletSearchAddresses500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletSearchAddresses500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletSearchAddresses503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletSearchAddresses503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletSearchAddresses503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletGetAddress401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletGetAddress401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletGetAddress401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletGetAddress404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletGetAddress404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletGetAddress404Detail;
+};
+
+export type WalletGetAddress422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type WalletGetAddress422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: WalletGetAddress422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletGetAddress500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletGetAddress500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletGetAddress500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type WalletGetAddress503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type WalletGetAddress503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletGetAddress503Detail;
+};
+
+export type CryptoSearchWithdrawsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+user_uuid?: string | null;
+status_type?: CryptoWithdrawStatusType | null;
+sort_column?: SearchWithdrawsSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchWithdraws401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchWithdraws401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchWithdraws401Detail;
+};
+
+export type CryptoSearchWithdraws422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoSearchWithdraws422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoSearchWithdraws422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchWithdraws500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchWithdraws500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchWithdraws500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchWithdraws503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchWithdraws503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchWithdraws503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetWithdraw401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetWithdraw401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetWithdraw401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetWithdraw404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetWithdraw404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetWithdraw404Detail;
+};
+
+export type CryptoGetWithdraw422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoGetWithdraw422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoGetWithdraw422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetWithdraw500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetWithdraw500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetWithdraw500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetWithdraw503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetWithdraw503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetWithdraw503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveWithdraw400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveWithdraw400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveWithdraw400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveWithdraw401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveWithdraw401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveWithdraw401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveWithdraw404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveWithdraw404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveWithdraw404Detail;
+};
+
+export type CryptoApproveWithdraw422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoApproveWithdraw422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoApproveWithdraw422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveWithdraw500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveWithdraw500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveWithdraw500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveWithdraw503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveWithdraw503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveWithdraw503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectWithdraw400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectWithdraw400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectWithdraw400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectWithdraw401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectWithdraw401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectWithdraw401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectWithdraw404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectWithdraw404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectWithdraw404Detail;
+};
+
+export type CryptoRejectWithdraw422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoRejectWithdraw422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoRejectWithdraw422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectWithdraw500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectWithdraw500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectWithdraw500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectWithdraw503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectWithdraw503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectWithdraw503Detail;
+};
+
+export type CryptoSearchDepositsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+user_uuid?: string | null;
+status_type?: CryptoDepositStatusType | null;
+sort_column?: SearchDepositsSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchDeposits401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchDeposits401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchDeposits401Detail;
+};
+
+export type CryptoSearchDeposits422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoSearchDeposits422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoSearchDeposits422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchDeposits500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchDeposits500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchDeposits500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchDeposits503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchDeposits503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchDeposits503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetDeposit401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetDeposit401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetDeposit401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetDeposit404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetDeposit404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetDeposit404Detail;
+};
+
+export type CryptoGetDeposit422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoGetDeposit422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoGetDeposit422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetDeposit500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetDeposit500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetDeposit500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetDeposit503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetDeposit503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetDeposit503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveDeposit400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveDeposit400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveDeposit400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveDeposit401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveDeposit401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveDeposit401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveDeposit404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveDeposit404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveDeposit404Detail;
+};
+
+export type CryptoApproveDeposit422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoApproveDeposit422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoApproveDeposit422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveDeposit500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveDeposit500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveDeposit500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoApproveDeposit503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoApproveDeposit503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoApproveDeposit503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectDeposit400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectDeposit400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectDeposit400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectDeposit401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectDeposit401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectDeposit401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectDeposit404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectDeposit404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectDeposit404Detail;
+};
+
+export type CryptoRejectDeposit422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoRejectDeposit422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoRejectDeposit422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectDeposit500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectDeposit500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectDeposit500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRejectDeposit503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRejectDeposit503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRejectDeposit503Detail;
+};
+
+export type CryptoSearchNetworkCurrencyConfigsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+currency_type?: CurrencyType | null;
+virtual_machine_type?: VirtualMachineType | null;
+network_type?: NetworkType | null;
+include_archived?: boolean;
+sort_column?: SearchNetworkCurrencyConfigsSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchNetworkCurrencyConfigs401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchNetworkCurrencyConfigs401Detail;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoSearchNetworkCurrencyConfigs422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchNetworkCurrencyConfigs500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchNetworkCurrencyConfigs500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchNetworkCurrencyConfigs503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchNetworkCurrencyConfigs503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateNetworkCurrencyConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateNetworkCurrencyConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateNetworkCurrencyConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateNetworkCurrencyConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateNetworkCurrencyConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateNetworkCurrencyConfig409Detail;
+};
+
+export type CryptoCreateNetworkCurrencyConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoCreateNetworkCurrencyConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoCreateNetworkCurrencyConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateNetworkCurrencyConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateNetworkCurrencyConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateNetworkCurrencyConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateNetworkCurrencyConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateNetworkCurrencyConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateNetworkCurrencyConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetNetworkCurrencyConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetNetworkCurrencyConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetNetworkCurrencyConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetNetworkCurrencyConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetNetworkCurrencyConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetNetworkCurrencyConfig404Detail;
+};
+
+export type CryptoGetNetworkCurrencyConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoGetNetworkCurrencyConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoGetNetworkCurrencyConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetNetworkCurrencyConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetNetworkCurrencyConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetNetworkCurrencyConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetNetworkCurrencyConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetNetworkCurrencyConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetNetworkCurrencyConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoUpdateNetworkCurrencyConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoUpdateNetworkCurrencyConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoUpdateNetworkCurrencyConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoUpdateNetworkCurrencyConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoUpdateNetworkCurrencyConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoUpdateNetworkCurrencyConfig404Detail;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoUpdateNetworkCurrencyConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoUpdateNetworkCurrencyConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoUpdateNetworkCurrencyConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoUpdateNetworkCurrencyConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoUpdateNetworkCurrencyConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoUpdateNetworkCurrencyConfig503Detail;
+};
+
+export type CryptoSearchAggregationsParams = {
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+status_type?: CryptoAggregationStatusType | null;
+sort_column?: SearchAggregationsSortColumnsType;
+sort_order?: SortOrderType;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchAggregations401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchAggregations401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchAggregations401Detail;
+};
+
+export type CryptoSearchAggregations422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoSearchAggregations422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoSearchAggregations422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchAggregations500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchAggregations500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchAggregations500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoSearchAggregations503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoSearchAggregations503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchAggregations503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetAggregation401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetAggregation401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetAggregation401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetAggregation404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetAggregation404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetAggregation404Detail;
+};
+
+export type CryptoGetAggregation422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoGetAggregation422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoGetAggregation422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetAggregation500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetAggregation500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetAggregation500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoGetAggregation503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoGetAggregation503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetAggregation503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRetryAggregation400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRetryAggregation400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRetryAggregation400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRetryAggregation401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRetryAggregation401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRetryAggregation401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRetryAggregation404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRetryAggregation404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRetryAggregation404Detail;
+};
+
+export type CryptoRetryAggregation422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoRetryAggregation422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoRetryAggregation422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRetryAggregation500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRetryAggregation500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRetryAggregation500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRetryAggregation503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRetryAggregation503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRetryAggregation503Detail;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -43652,4 +45771,1397 @@ export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 |
         TContext
       > => {
       return useMutation(getReportUpdateManualTradeMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Addresses
+ */
+export const walletSearchAddresses = (
+    params?: WalletSearchAddressesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAddressesOutputDTOV1>(
+      {url: `/api/v1/admin/wallet/addresses`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getWalletSearchAddressesQueryKey = (params?: WalletSearchAddressesParams,) => {
+    return [
+    `/api/v1/admin/wallet/addresses`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWalletSearchAddressesQueryOptions = <TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWalletSearchAddressesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof walletSearchAddresses>>> = ({ signal }) => walletSearchAddresses(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WalletSearchAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof walletSearchAddresses>>>
+export type WalletSearchAddressesQueryError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503
+
+
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+ params: undefined |  WalletSearchAddressesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletSearchAddresses>>,
+          TError,
+          Awaited<ReturnType<typeof walletSearchAddresses>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+ params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletSearchAddresses>>,
+          TError,
+          Awaited<ReturnType<typeof walletSearchAddresses>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+ params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Addresses
+ */
+
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+ params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWalletSearchAddressesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Address
+ */
+export const walletGetAddress = (
+    currencyAddressUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AddressOutputDTOV1>(
+      {url: `/api/v1/admin/wallet/addresses/${currencyAddressUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getWalletGetAddressQueryKey = (currencyAddressUuid: string,) => {
+    return [
+    `/api/v1/admin/wallet/addresses/${currencyAddressUuid}`
+    ] as const;
+    }
+
+
+export const getWalletGetAddressQueryOptions = <TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWalletGetAddressQueryKey(currencyAddressUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof walletGetAddress>>> = ({ signal }) => walletGetAddress(currencyAddressUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: currencyAddressUuid !== null && currencyAddressUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WalletGetAddressQueryResult = NonNullable<Awaited<ReturnType<typeof walletGetAddress>>>
+export type WalletGetAddressQueryError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503
+
+
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+ currencyAddressUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletGetAddress>>,
+          TError,
+          Awaited<ReturnType<typeof walletGetAddress>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+ currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof walletGetAddress>>,
+          TError,
+          Awaited<ReturnType<typeof walletGetAddress>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+ currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Address
+ */
+
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+ currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWalletGetAddressQueryOptions(currencyAddressUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Withdraws
+ */
+export const cryptoSearchWithdraws = (
+    params?: CryptoSearchWithdrawsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchWithdrawsOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoSearchWithdrawsQueryKey = (params?: CryptoSearchWithdrawsParams,) => {
+    return [
+    `/api/v1/admin/crypto/withdrawals`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCryptoSearchWithdrawsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoSearchWithdrawsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoSearchWithdraws>>> = ({ signal }) => cryptoSearchWithdraws(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoSearchWithdrawsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchWithdraws>>>
+export type CryptoSearchWithdrawsQueryError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503
+
+
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+ params: undefined |  CryptoSearchWithdrawsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchWithdraws>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchWithdraws>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+ params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchWithdraws>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchWithdraws>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+ params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Withdraws
+ */
+
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+ params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoSearchWithdrawsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Withdraw
+ */
+export const cryptoGetWithdraw = (
+    cryptoWithdrawUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoGetWithdrawQueryKey = (cryptoWithdrawUuid: string,) => {
+    return [
+    `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}`
+    ] as const;
+    }
+
+
+export const getCryptoGetWithdrawQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoGetWithdrawQueryKey(cryptoWithdrawUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoGetWithdraw>>> = ({ signal }) => cryptoGetWithdraw(cryptoWithdrawUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cryptoWithdrawUuid !== null && cryptoWithdrawUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoGetWithdrawQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetWithdraw>>>
+export type CryptoGetWithdrawQueryError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503
+
+
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+ cryptoWithdrawUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetWithdraw>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetWithdraw>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+ cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetWithdraw>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetWithdraw>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+ cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Withdraw
+ */
+
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+ cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoGetWithdrawQueryOptions(cryptoWithdrawUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Approve Withdraw
+ */
+export const cryptoApproveWithdraw = (
+    cryptoWithdrawUuid: string,
+    approveWithdrawRestInputDTOV1: ApproveWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}/approve`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: approveWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoApproveWithdrawMutationOptions = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoApproveWithdraw'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}> = (props) => {
+          const {cryptoWithdrawUuid,data} = props ?? {};
+
+          return  cryptoApproveWithdraw(cryptoWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoApproveWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveWithdraw>>>
+    export type CryptoApproveWithdrawMutationBody = ApproveWithdrawRestInputDTOV1
+    export type CryptoApproveWithdrawMutationError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503
+
+    /**
+ * @summary Approve Withdraw
+ */
+export const useCryptoApproveWithdraw = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoApproveWithdraw>>,
+        TError,
+        {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoApproveWithdrawMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Reject Withdraw
+ */
+export const cryptoRejectWithdraw = (
+    cryptoWithdrawUuid: string,
+    rejectWithdrawRestInputDTOV1: RejectWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoRejectWithdrawMutationOptions = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoRejectWithdraw'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}> = (props) => {
+          const {cryptoWithdrawUuid,data} = props ?? {};
+
+          return  cryptoRejectWithdraw(cryptoWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoRejectWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectWithdraw>>>
+    export type CryptoRejectWithdrawMutationBody = RejectWithdrawRestInputDTOV1
+    export type CryptoRejectWithdrawMutationError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503
+
+    /**
+ * @summary Reject Withdraw
+ */
+export const useCryptoRejectWithdraw = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoRejectWithdraw>>,
+        TError,
+        {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoRejectWithdrawMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Deposits
+ */
+export const cryptoSearchDeposits = (
+    params?: CryptoSearchDepositsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchDepositsOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/deposits`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoSearchDepositsQueryKey = (params?: CryptoSearchDepositsParams,) => {
+    return [
+    `/api/v1/admin/crypto/deposits`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCryptoSearchDepositsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoSearchDepositsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoSearchDeposits>>> = ({ signal }) => cryptoSearchDeposits(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoSearchDepositsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchDeposits>>>
+export type CryptoSearchDepositsQueryError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503
+
+
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+ params: undefined |  CryptoSearchDepositsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchDeposits>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchDeposits>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+ params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchDeposits>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchDeposits>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+ params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Deposits
+ */
+
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+ params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoSearchDepositsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Deposit
+ */
+export const cryptoGetDeposit = (
+    cryptoDepositUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<DepositOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/deposits/${cryptoDepositUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoGetDepositQueryKey = (cryptoDepositUuid: string,) => {
+    return [
+    `/api/v1/admin/crypto/deposits/${cryptoDepositUuid}`
+    ] as const;
+    }
+
+
+export const getCryptoGetDepositQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoGetDepositQueryKey(cryptoDepositUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoGetDeposit>>> = ({ signal }) => cryptoGetDeposit(cryptoDepositUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cryptoDepositUuid !== null && cryptoDepositUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoGetDepositQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetDeposit>>>
+export type CryptoGetDepositQueryError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503
+
+
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+ cryptoDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetDeposit>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetDeposit>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+ cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetDeposit>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetDeposit>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+ cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Deposit
+ */
+
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+ cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoGetDepositQueryOptions(cryptoDepositUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Approve Deposit
+ */
+export const cryptoApproveDeposit = (
+    cryptoDepositUuid: string,
+    approveDepositRestInputDTOV1: ApproveDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<DepositOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/deposits/${cryptoDepositUuid}/approve`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: approveDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoApproveDepositMutationOptions = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoApproveDeposit'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveDeposit>>, {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}> = (props) => {
+          const {cryptoDepositUuid,data} = props ?? {};
+
+          return  cryptoApproveDeposit(cryptoDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoApproveDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveDeposit>>>
+    export type CryptoApproveDepositMutationBody = ApproveDepositRestInputDTOV1
+    export type CryptoApproveDepositMutationError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503
+
+    /**
+ * @summary Approve Deposit
+ */
+export const useCryptoApproveDeposit = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoApproveDeposit>>,
+        TError,
+        {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoApproveDepositMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Reject Deposit
+ */
+export const cryptoRejectDeposit = (
+    cryptoDepositUuid: string,
+    rejectDepositRestInputDTOV1: RejectDepositRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<DepositOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/deposits/${cryptoDepositUuid}/reject`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectDepositRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoRejectDepositMutationOptions = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoRejectDeposit'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectDeposit>>, {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}> = (props) => {
+          const {cryptoDepositUuid,data} = props ?? {};
+
+          return  cryptoRejectDeposit(cryptoDepositUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoRejectDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectDeposit>>>
+    export type CryptoRejectDepositMutationBody = RejectDepositRestInputDTOV1
+    export type CryptoRejectDepositMutationError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503
+
+    /**
+ * @summary Reject Deposit
+ */
+export const useCryptoRejectDeposit = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoRejectDeposit>>,
+        TError,
+        {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoRejectDepositMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Network Currency Configs
+ */
+export const cryptoSearchNetworkCurrencyConfigs = (
+    params?: CryptoSearchNetworkCurrencyConfigsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchNetworkCurrencyConfigsOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/configs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoSearchNetworkCurrencyConfigsQueryKey = (params?: CryptoSearchNetworkCurrencyConfigsParams,) => {
+    return [
+    `/api/v1/admin/crypto/configs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCryptoSearchNetworkCurrencyConfigsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoSearchNetworkCurrencyConfigsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>> = ({ signal }) => cryptoSearchNetworkCurrencyConfigs(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoSearchNetworkCurrencyConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>>
+export type CryptoSearchNetworkCurrencyConfigsQueryError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503
+
+
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+ params: undefined |  CryptoSearchNetworkCurrencyConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+ params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+ params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Network Currency Configs
+ */
+
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+ params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoSearchNetworkCurrencyConfigsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Network Currency Config
+ */
+export const cryptoCreateNetworkCurrencyConfig = (
+    createNetworkCurrencyConfigRestInputDTOV1: CreateNetworkCurrencyConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<NetworkCurrencyConfigOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/configs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createNetworkCurrencyConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoCreateNetworkCurrencyConfig'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, {data: CreateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  cryptoCreateNetworkCurrencyConfig(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoCreateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>>
+    export type CryptoCreateNetworkCurrencyConfigMutationBody = CreateNetworkCurrencyConfigRestInputDTOV1
+    export type CryptoCreateNetworkCurrencyConfigMutationError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503
+
+    /**
+ * @summary Create Network Currency Config
+ */
+export const useCryptoCreateNetworkCurrencyConfig = <TError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>,
+        TError,
+        {data: CreateNetworkCurrencyConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoCreateNetworkCurrencyConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Network Currency Config
+ */
+export const cryptoGetNetworkCurrencyConfig = (
+    networkCurrencyConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<NetworkCurrencyConfigOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/configs/${networkCurrencyConfigUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoGetNetworkCurrencyConfigQueryKey = (networkCurrencyConfigUuid: string,) => {
+    return [
+    `/api/v1/admin/crypto/configs/${networkCurrencyConfigUuid}`
+    ] as const;
+    }
+
+
+export const getCryptoGetNetworkCurrencyConfigQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoGetNetworkCurrencyConfigQueryKey(networkCurrencyConfigUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>> = ({ signal }) => cryptoGetNetworkCurrencyConfig(networkCurrencyConfigUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: networkCurrencyConfigUuid !== null && networkCurrencyConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoGetNetworkCurrencyConfigQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>>
+export type CryptoGetNetworkCurrencyConfigQueryError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503
+
+
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+ networkCurrencyConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+ networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+ networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Network Currency Config
+ */
+
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+ networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoGetNetworkCurrencyConfigQueryOptions(networkCurrencyConfigUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Network Currency Config
+ */
+export const cryptoUpdateNetworkCurrencyConfig = (
+    networkCurrencyConfigUuid: string,
+    updateNetworkCurrencyConfigRestInputDTOV1: UpdateNetworkCurrencyConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<NetworkCurrencyConfigOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/configs/${networkCurrencyConfigUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateNetworkCurrencyConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoUpdateNetworkCurrencyConfigMutationOptions = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoUpdateNetworkCurrencyConfig'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+          const {networkCurrencyConfigUuid,data} = props ?? {};
+
+          return  cryptoUpdateNetworkCurrencyConfig(networkCurrencyConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoUpdateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>>
+    export type CryptoUpdateNetworkCurrencyConfigMutationBody = UpdateNetworkCurrencyConfigRestInputDTOV1
+    export type CryptoUpdateNetworkCurrencyConfigMutationError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503
+
+    /**
+ * @summary Update Network Currency Config
+ */
+export const useCryptoUpdateNetworkCurrencyConfig = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>,
+        TError,
+        {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoUpdateNetworkCurrencyConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Aggregations
+ */
+export const cryptoSearchAggregations = (
+    params?: CryptoSearchAggregationsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAggregationsOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/aggregations`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoSearchAggregationsQueryKey = (params?: CryptoSearchAggregationsParams,) => {
+    return [
+    `/api/v1/admin/crypto/aggregations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCryptoSearchAggregationsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoSearchAggregationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoSearchAggregations>>> = ({ signal }) => cryptoSearchAggregations(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoSearchAggregationsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchAggregations>>>
+export type CryptoSearchAggregationsQueryError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503
+
+
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+ params: undefined |  CryptoSearchAggregationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchAggregations>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchAggregations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+ params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoSearchAggregations>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoSearchAggregations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+ params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Aggregations
+ */
+
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+ params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoSearchAggregationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Aggregation
+ */
+export const cryptoGetAggregation = (
+    cryptoAggregationUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AggregationOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/aggregations/${cryptoAggregationUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoGetAggregationQueryKey = (cryptoAggregationUuid: string,) => {
+    return [
+    `/api/v1/admin/crypto/aggregations/${cryptoAggregationUuid}`
+    ] as const;
+    }
+
+
+export const getCryptoGetAggregationQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCryptoGetAggregationQueryKey(cryptoAggregationUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cryptoGetAggregation>>> = ({ signal }) => cryptoGetAggregation(cryptoAggregationUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cryptoAggregationUuid !== null && cryptoAggregationUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CryptoGetAggregationQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetAggregation>>>
+export type CryptoGetAggregationQueryError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503
+
+
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+ cryptoAggregationUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetAggregation>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetAggregation>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+ cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cryptoGetAggregation>>,
+          TError,
+          Awaited<ReturnType<typeof cryptoGetAggregation>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+ cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Aggregation
+ */
+
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+ cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCryptoGetAggregationQueryOptions(cryptoAggregationUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Retry Aggregation
+ */
+export const cryptoRetryAggregation = (
+    cryptoAggregationUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AggregationOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/aggregations/${cryptoAggregationUuid}/retry`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoRetryAggregationMutationOptions = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext> => {
+
+const mutationKey = ['cryptoRetryAggregation'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRetryAggregation>>, {cryptoAggregationUuid: string}> = (props) => {
+          const {cryptoAggregationUuid} = props ?? {};
+
+          return  cryptoRetryAggregation(cryptoAggregationUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoRetryAggregationMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRetryAggregation>>>
+
+    export type CryptoRetryAggregationMutationError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503
+
+    /**
+ * @summary Retry Aggregation
+ */
+export const useCryptoRetryAggregation = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoRetryAggregation>>,
+        TError,
+        {cryptoAggregationUuid: string},
+        TContext
+      > => {
+      return useMutation(getCryptoRetryAggregationMutationOptions(options), queryClient);
     }

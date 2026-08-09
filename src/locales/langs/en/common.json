@@ -615,5 +615,47 @@
     "INCOMPLETE": "Incomplete",
     "FAILED": "Failed",
     "CANCELED": "Canceled"
+  },
+  "network-currencies": {
+    "cryptocurrencies": "Cryptocurrencies",
+    "networks": "Networks",
+    "actions": "Actions",
+    "new-cryptocurrency": "New Cryptocurrency",
+    "edit-cryptocurrency": "Edit Cryptocurrency",
+    "load-error": "Failed to load the cryptocurrency config",
+    "no-networks": "No networks yet",
+    "invalid-amount": "The entered amount is not valid",
+    "advanced-settings": "Advanced settings",
+    "virtual-machine": "Blockchain",
+    "network-type": "Network type",
+    "network-currency-type": "Token standard",
+    "withdraw-fee": "Withdraw fee",
+    "minimum-withdraw": "Minimum withdraw",
+    "minimum-deposit": "Minimum deposit",
+    "required-confirmations": "Required confirmations",
+    "token-unit": "Token unit",
+    "precision": "Precision",
+    "contract-address": "Contract address",
+    "gas-usage": "Gas usage",
+    "gas-topup-amount": "Gas top-up amount",
+    "native-reserve-amount": "Native reserve amount",
+    "aggregation-enabled": "Automatic balance aggregation",
+    "minimum-aggregation-amount": "Minimum aggregation amount",
+    "virtual-machine-types": {
+      "ETHEREUM": "Ethereum",
+      "BITCOIN": "Bitcoin",
+      "BSC": "Binance Smart Chain",
+      "TRON": "Tron"
+    },
+    "network-types": {
+      "MAINNET": "Mainnet",
+      "TESTNET": "Testnet"
+    },
+    "network-currency-types": {
+      "NATIVE": "Native",
+      "ERC20": "ERC20",
+      "BEP20": "BEP20 (BSC)",
+      "TRC20": "TRC20"
+    }
   }
 }

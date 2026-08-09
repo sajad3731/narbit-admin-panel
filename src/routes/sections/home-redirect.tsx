@@ -40,6 +40,11 @@ const HOME_SECTIONS: { perm: Permission; path: string }[] = [
     path: paths.configs.platformBankAccounts,
   },
   { perm: PERM.fiatSearchFiatConfigs, path: paths.configs.fiatConfig },
+  // CRYPTO
+  {
+    perm: PERM.cryptoSearchNetworkCurrencyConfigs,
+    path: paths.configs.networks,
+  },
   // OTC
   {
     perm: PERM.otcGetInventoryDashboard,
