@@ -42,31 +42,31 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
         </Typography>
       </TableCell>
       {/* account number */}
-      <TableCell align="center">
+      <TableCell align="left">
         <CopyableText text={row.account_number} tooltip />
       </TableCell>
       {/* sheba number */}
-      <TableCell align="center">
+      <TableCell align="left">
         <CopyableText text={row.sheba_number} tooltip />
       </TableCell>
       {/* card number */}
-      <TableCell align="center">
+      <TableCell align="left">
         <CopyableText text={row.card_number} tooltip />
       </TableCell>
       {/* transfer type */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2">
           {t(`fiat-transfer-types.${row.fiat_transfer_type}`)}
         </Typography>
       </TableCell>
       {/* transfer method */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" noWrap>
           {t(`transfer-method-types.${row.transfer_method_type}`)}
         </Typography>
       </TableCell>
       {/* fiat provider type */}
-      <TableCell align="center">
+      <TableCell align="left">
         <Typography variant="body2" noWrap>
           {t(`fiat-provider-types.${row.provider_type}`)}
         </Typography>
@@ -91,8 +91,10 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
         </Typography>
       </TableCell>
       {/* date */}
-      <TableCell align="center">
-        <Typography variant="body2">{toJalali(row.created_at)}</Typography>
+      <TableCell align="left">
+        <Typography variant="body2" noWrap>
+          {toJalali(row.created_at)}
+        </Typography>
       </TableCell>
     </TableRow>
   );
