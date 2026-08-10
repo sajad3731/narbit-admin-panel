@@ -64,6 +64,7 @@ export const TomanDeposit: FC = () => {
     { label: t('update-date') },
     { label: t('amount') },
     { label: t('fee') },
+    { label: t('deposit') },
     { label: t('source-account') },
     { label: t('source-card-number') },
     { label: t('deposit-type') },

@@ -243,6 +243,7 @@
   "ref-id": "Ref ID",
   "payment-confirmation": "تایید پرداخت",
   "deposit-slip": "فیش واریزی",
+  "deposit": "واریزی",
   "refund": "بازگشت پول",
   "deposit-slip-confirmation": "تایید فیش واریزی",
   "withdraw-confirmation": "تایید برداشت",

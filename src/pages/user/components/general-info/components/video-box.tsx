@@ -6,7 +6,7 @@ import { useTranslate } from '@/locales';
 import { toJalali } from '@/utils/date';
 import { Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { varAlpha } from 'minimal-shared/utils';
-import type { FC, ReactElement } from 'react';
+import { useState, type FC, type ReactElement } from 'react';
 
 interface VideoBoxProps {
   title: string;
@@ -31,6 +31,9 @@ export const VideoBox: FC<VideoBoxProps> = ({
 }) => {
   const { t } = useTranslate();
 
+  const [tooltipOpen, setTooltipOpen] = useState(false);
+  const [playerOpen, setPlayerOpen] = useState(false);
+
   // Jibit returns these piecemeal — a video can be uploaded but not yet decided,
   // and the challenge text is only set once a challenge was issued. Rows with
   // nothing behind them are dropped so the tooltip never shows a dangling label.
@@ -52,6 +55,7 @@ export const VideoBox: FC<VideoBoxProps> = ({
         src={src}
         title={title}
         height={186}
+        onPreviewOpenChange={setPlayerOpen}
         sx={{
           border: '1px solid',
           borderColor: 'divider',
@@ -65,6 +69,13 @@ export const VideoBox: FC<VideoBoxProps> = ({
       <Tooltip
         arrow
         placement="top"
+        // Opening the player leaves the pointer sitting on the card, so the
+        // tooltip gets no mouse-leave — and MUI's scroll lock shifts the layout,
+        // which fires a fresh mouseover that re-opens it over the dialog. Closing
+        // on click alone loses that race; the player state has to gate it.
+        open={tooltipOpen && !playerOpen}
+        onOpen={() => setTooltipOpen(true)}
+        onClose={() => setTooltipOpen(false)}
         title={
           <Stack direction="column" sx={{ rowGap: 0.5, py: 0.5 }}>
             {details.map(({ label, value }) => (

@@ -36,6 +36,8 @@ export interface VideoViewerProps {
   placeholder?: ReactNode;
   /** Renders the preview frame only, without opening the full view on click. */
   disablePreview?: boolean;
+  /** Notified when the full-view dialog opens and closes. */
+  onPreviewOpenChange?: (open: boolean) => void;
   /** Applied to the inline preview frame. */
   sx?: SxProps<Theme>;
 }
@@ -52,6 +54,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   objectFit = 'contain',
   placeholder,
   disablePreview,
+  onPreviewOpenChange,
   sx,
 }) => {
   const { t } = useTranslate();
@@ -59,6 +62,14 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const [open, setOpen] = useState(false);
+
+  const changeOpen = useCallback(
+    (next: boolean) => {
+      setOpen(next);
+      onPreviewOpenChange?.(next);
+    },
+    [onPreviewOpenChange]
+  );
 
   const handleDownload = useCallback(async () => {
     if (!src) return;
@@ -95,7 +106,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
   const renderFrame = () => (
     <Stack
       direction="column"
-      onClick={src && !disablePreview ? () => setOpen(true) : undefined}
+      onClick={src && !disablePreview ? () => changeOpen(true) : undefined}
       sx={[
         {
           height,
@@ -176,7 +187,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         </IconButton>
       </Tooltip>
       <Tooltip title={t('video-viewer.close')}>
-        <IconButton color="inherit" onClick={() => setOpen(false)}>
+        <IconButton color="inherit" onClick={() => changeOpen(false)}>
           <X />
         </IconButton>
       </Tooltip>
@@ -190,7 +201,7 @@ export const VideoViewer: FC<VideoViewerProps> = ({
         // Unmounting on close stops playback and releases the stream.
         keepMounted={false}
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => changeOpen(false)}
         fullScreen={isMobile}
         fullWidth
         maxWidth="lg"
