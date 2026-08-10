@@ -25,15 +25,19 @@
  code              str    optional — OTP only. Renders as a tinted pill INSIDE
                           the hero, under the title. Not part of the body.
  variant           str    'success' | 'error' | 'info'  → badge colour only
- hero_url          str    absolute https:// PNG of this template's illustration
+ hero_url          str    this template's illustration — `hero/hero-otp.jpg`,
+                          relative to `assets_base_url` (see ASSET URLS below)
  body              str    finished HTML from the PM's markdown — the rows.
                           May be empty (OTP); the row is then skipped entirely
- font_url          str    optional absolute https:// .woff2 of the brand font.
+ font_url          str    optional — `fonts/IRANYekanXVF.woff2`.
                           Omit and every client simply uses Tahoma.
+
+ assets_base_url   str    ONE value — the published `cdn/` folder, e.g.
+                          https://example.com/emails  (see ASSET URLS)
 
  settings.*               the global settings record (spec §3.1)
    brand_name      str
-   logo_url        str    optional — falls back to a text wordmark
+   logo_url        str    optional — `logo.png`; falls back to a text wordmark
    nav_links       [{label, url}]   ORDER IS RIGHT-TO-LEFT — index 0 renders
                                     rightmost, matching Persian reading order.
                                     Same for app_links and social_links.
@@ -69,8 +73,20 @@
  Every image is behind an `{% if %}` with a text or colour fallback, so the
  email is sendable today and improves as assets land.
 
-   TODO(assets)   image URLs — illustrations, logo, app + social icons
    TODO(copy)     the global settings record
+
+ ASSET URLS
+ ----------
+ Every image field takes a path relative to the published `cdn/` folder, and
+ `assets_base_url` says where that folder lives. The paths are already correct
+ in `docs/email/cdn/` — publish the folder as-is and set the one base URL.
+
+   assets_base_url = https://example.com/emails
+   hero_url        = hero/hero-deposit-success.jpg
+   → https://example.com/emails/hero/hero-deposit-success.jpg
+
+ A field containing `//` is treated as a full URL and passed through, so any
+ single asset can be pointed elsewhere without touching the base.
 
  PIPELINE NOTE
  -------------
@@ -99,6 +115,37 @@
 {#- The OTP code pill: black at 5% over HERO_BG, pre-composited to a flat
     value. Outlook has no alpha support, and a flat colour needs no fallback. -#}
 {%- set CODE_BG     = '#F2C5AA' -%}
+{#- ---------------------------------------------------------------------------
+    Asset URL resolution.
+
+    Every image field may hold EITHER a full URL or a path relative to the
+    published `cdn/` folder — `hero/hero-otp.jpg`, `contact/phone.png`,
+    `logo.png`. Relative paths are resolved against `assets_base_url`.
+
+    That means the backend configures ONE value. The 25 image fields stay as
+    the short paths in `docs/email/cdn/`, and moving to a different host is a
+    single environment change rather than 25 config edits.
+
+    A field that already carries `https://` is passed through untouched, so an
+    individual asset can still be overridden or pointed at a different host.
+
+    With no `assets_base_url` and no absolute URL, `asset()` yields an empty
+    string — which every `{% if %}` in this file treats as "no image", falling
+    back to the text wordmark, the flat hero, and the label-only cards. The
+    email still sends. Nothing here is load-bearing.
+--------------------------------------------------------------------------- -#}
+{%- set CDN = (assets_base_url | default('', true)) | trim | trim('/') -%}
+{%- macro asset(path) -%}
+  {%- if not path -%}
+  {%- elif '//' in path -%}{{ path }}
+  {%- elif CDN -%}{{ CDN }}/{{ path | trim('/') }}
+  {%- endif -%}
+{%- endmacro -%}
+{#- Resolved once, then used everywhere below. `| trim` turns the macro's
+    Markup into a plain string so `{% if %}` reads false when it is empty. -#}
+{%- set LOGO_SRC = asset(settings.logo_url) | trim -%}
+{%- set HERO_SRC = asset(hero_url) | trim -%}
+{%- set FONT_SRC = asset(font_url) | trim -%}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:v="urn:schemas-microsoft-com:vml"
@@ -136,7 +183,7 @@
   <![endif]-->
 
   <style type="text/css">
-    {% if font_url %}
+    {% if FONT_SRC %}
     /* ------------------------------------------------------------------
        Brand font — PROGRESSIVE ENHANCEMENT ONLY.
 
@@ -153,7 +200,7 @@
        ------------------------------------------------------------------ */
     @font-face {
       font-family: IRANYekanX;
-      src: url('{{ font_url }}') format('woff2');
+      src: url('{{ FONT_SRC }}') format('woff2');
       font-weight: 100 900;
       font-style: normal;
       font-display: swap;
@@ -275,7 +322,7 @@
       .app-label   { font-size:9px !important; }
       .app-icon    { margin-bottom:5px !important; }
 
-      {% if hero_url %}
+      {% if HERO_SRC %}
       /* ------------------------------------------------------------------
          THE ILLUSTRATION BECOMES A BACKGROUND ON MOBILE.
 
@@ -336,7 +383,7 @@
          place. The cells only reserve space, so they must not paint over it.
          ------------------------------------------------------------------ */
       .hero-box {
-        background-image:url('{{ hero_url }}') !important;
+        background-image:url('{{ HERO_SRC }}') !important;
         background-size:auto 100% !important;
         background-position:left center !important;
         background-repeat:no-repeat !important;
@@ -384,10 +431,10 @@
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="right" style="vertical-align:middle; white-space:nowrap;">
-                    {% if settings.logo_url %}
+                    {% if LOGO_SRC %}
                       {# TODO(assets): needs an absolute https:// URL. Source is
                          the header lockup in Figma — see docs/email/assets/. #}
-                      <img src="{{ settings.logo_url }}" width="93" height="32"
+                      <img src="{{ LOGO_SRC }}" width="93" height="32"
                            alt="{{ settings.brand_name }}"
                            style="display:inline-block; width:93px; height:32px;" />
                     {% else %}
@@ -480,7 +527,7 @@
                   <td class="hero-img" width="58%" align="center"
                       bgcolor="{{ HERO_BG }}"
                       style="width:58%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
-                    {% if hero_url %}
+                    {% if HERO_SRC %}
                       {# TODO(assets): 300×200 logical, exported @2x (600×400).
                          Must be an absolute https:// URL — relative paths do not
                          resolve in mail clients and data: URIs are blocked by
@@ -491,7 +538,7 @@
                          else: `height:auto` is the load-bearing part — without it
                          a narrow viewport stretches the width while the height
                          stays pinned at 200px and the illustration distorts. #}
-                      <img src="{{ hero_url }}" width="300" height="200" alt=""
+                      <img src="{{ HERO_SRC }}" width="300" height="200" alt=""
                            style="display:block; width:100%; max-width:300px; height:auto;
                                   border-radius:16px 0 0 16px;" />
                     {% else %}
@@ -548,8 +595,8 @@
              ========================================================== #}
           <tr>
             <td class="sm-px" style="padding:24px 40px 0 40px;" align="right">
-              {% if settings.logo_url %}
-                <img src="{{ settings.logo_url }}" width="93" height="32" alt="{{ settings.brand_name }}"
+              {% if LOGO_SRC %}
+                <img src="{{ LOGO_SRC }}" width="93" height="32" alt="{{ settings.brand_name }}"
                      style="display:inline-block; width:93px; height:32px;" />
               {% else %}
                 <span style="font-family:{{ FONT }}; font-size:16px; font-weight:bold; color:{{ FG }};">{{ settings.brand_name }}</span>
@@ -576,8 +623,8 @@
                          column still holds its width, so the lines stay aligned.
                          TODO(assets): 20×20, exported @3x. #}
                       <td width="24" align="center" style="width:24px; padding:4px 0;">
-                        {% if icon %}
-                          <img src="{{ icon }}" width="20" height="20" alt=""
+                        {% set icon_src = asset(icon) | trim %}{% if icon_src %}
+                          <img src="{{ icon_src }}" width="20" height="20" alt=""
                                style="display:block; width:20px; height:20px; margin:0 auto;" />
                         {% else %}&nbsp;{% endif %}
                       </td>
@@ -606,9 +653,9 @@
                             <td align="center" bgcolor="{{ MUTED_BG }}"
                                 style="background-color:{{ MUTED_BG }}; border-radius:8px; padding:14px 6px;">
                               <a href="{{ link.url }}" style="text-decoration:none;">
-                                {% if link.icon_url %}
-                                  {# TODO(assets): store / platform icons #}
-                                  <img src="{{ link.icon_url }}" width="20" height="20" alt=""
+                                {% set icon_src = asset(link.icon_url) | trim %}
+                                {% if icon_src %}
+                                  <img src="{{ icon_src }}" width="20" height="20" alt=""
                                        style="display:block; width:20px; height:20px; margin:0 auto 8px auto;" />
                                 {% endif %}
                                 <span style="font-family:{{ FONT }}; font-size:11px; font-weight:500; color:{{ FG }}; white-space:nowrap;">{{ link.label }}</span>
@@ -633,9 +680,9 @@
                     {% for link in settings.social_links %}
                       <td align="center" style="padding:0 6px;">
                         <a href="{{ link.url }}" style="text-decoration:none;">
-                          {% if link.icon_url %}
-                            {# TODO(assets): social glyphs, 36×36 PNG #}
-                            <img src="{{ link.icon_url }}" width="36" height="36" alt="{{ link.label }}"
+                          {% set icon_src = asset(link.icon_url) | trim %}
+                          {% if icon_src %}
+                            <img src="{{ icon_src }}" width="36" height="36" alt="{{ link.label }}"
                                  style="display:block; width:36px; height:36px;" />
                           {% else %}
                             <span style="font-family:{{ FONT }}; font-size:11px; color:{{ MUTED_FG }};">{{ link.label }}</span>

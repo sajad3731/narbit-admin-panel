@@ -33,6 +33,12 @@ cssutils.log.setLevel(logging.CRITICAL)
 
 HERE = pathlib.Path(__file__).parent
 
+# The one value the backend configures. Every image field below is a path
+# relative to the published `cdn/` folder, resolved against this at render time.
+# Locally it points at the folder on disk so the previews load; in production it
+# is the CDN origin, e.g. "https://example.com/emails".
+ASSETS_BASE_URL = "cdn"
+
 TOKEN_RE = re.compile(r"\{([A-Z0-9_]+)\}")
 
 
@@ -259,7 +265,7 @@ def inline_css(document: str) -> str:
 
 # Optional — omit and every client falls back to Tahoma. Relative here for the
 # local preview; production needs an absolute https:// URL with CORS enabled.
-FONT_URL = "assets/fonts/IRANYekanXVF.woff2"
+FONT_URL = "fonts/IRANYekanXVF.woff2"
 
 
 @dataclass(frozen=True)
@@ -289,7 +295,8 @@ class RenderedEmail:
 
 def render_email(
     *, subject, title, variant, body_markdown, values, settings,
-    subtitle=None, code=None, hero_url=None, font_url=FONT_URL, **extra,
+    subtitle=None, code=None, hero_url=None, font_url=FONT_URL,
+    assets_base_url=ASSETS_BASE_URL, **extra,
 ) -> RenderedEmail:
     body = markdown_to_html(body_markdown)
     body = substitute_tokens(body, values)
@@ -311,6 +318,7 @@ def render_email(
         font_url=font_url,
         body=body,
         settings=settings,
+        assets_base_url=assets_base_url,
         **extra,
     )
     return RenderedEmail(
@@ -334,12 +342,12 @@ SETTINGS = {
     "brand_name": "ناربیت",
     # Relative paths for the local preview only; production needs absolute
     # https:// URLs on the static host (spec §8 item 1).
-    "logo_url": "assets/logo-lockup@3x.png",
+    "logo_url": "logo.png",
     "icons": {
-        "phone": "assets/contact/phone.png",
-        "mail": "assets/contact/mail.png",
-        "address": "assets/contact/map-pin.png",
-        "hours": "assets/contact/hours.png",
+        "phone": "contact/phone.png",
+        "mail": "contact/mail.png",
+        "address": "contact/map-pin.png",
+        "hours": "contact/hours.png",
     },
     # Order is right-to-left: index 0 renders rightmost. These lists are
     # ordered to match the Figma frames.
@@ -355,22 +363,22 @@ SETTINGS = {
     "hours_note": "۷ روز هفته به صورت ۲۴ ساعته در دسترس هستیم.",
     "app_links": [
         {"label": "کافه بازار", "url": "https://cafebazaar.ir/",
-         "icon_url": "assets/app/cafebazaar.png"},
+         "icon_url": "app/cafebazaar.png"},
         {"label": "Google Play", "url": "https://play.google.com/",
-         "icon_url": "assets/app/google-play.png"},
+         "icon_url": "app/google-play.png"},
         {"label": "لینک مستقیم", "url": "https://narbit.example/download",
-         "icon_url": "assets/app/android.png"},
+         "icon_url": "app/android.png"},
         {"label": "وب اپلیکیشن", "url": "https://narbit.example/app",
-         "icon_url": "assets/app/pwa.png"},
+         "icon_url": "app/pwa.png"},
     ],
     "social_links": [
-        {"label": "X", "url": "https://x.com/", "icon_url": "assets/social/x.png"},
+        {"label": "X", "url": "https://x.com/", "icon_url": "social/x.png"},
         {"label": "Instagram", "url": "https://instagram.com/",
-         "icon_url": "assets/social/instagram.png"},
+         "icon_url": "social/instagram.png"},
         {"label": "Telegram", "url": "https://telegram.org/",
-         "icon_url": "assets/social/telegram.png"},
+         "icon_url": "social/telegram.png"},
         {"label": "LinkedIn", "url": "https://linkedin.com/",
-         "icon_url": "assets/social/linkedin.png"},
+         "icon_url": "social/linkedin.png"},
     ],
     "security_note": (
         "در صورتی که این درخواست از سمت شما نبوده است هر چه سریع‌تر با پشتیبانی ناربیت تماس بگیرید."
@@ -387,7 +395,7 @@ SAMPLES = [
         "title": "واریز موفق",
         "subtitle": "کیف پول شما شارژ شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-deposit-success.jpg",
+        "hero_url": "hero/hero-deposit-success.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -402,7 +410,7 @@ SAMPLES = [
         "title": "خطا در واریز",
         "subtitle": "واریز دستی شما با خطا مواجه شد. لطفا با پشتیبانی تماس بگیرید.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-deposit-failed.jpg",
+        "hero_url": "hero/hero-deposit-failed.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -417,7 +425,7 @@ SAMPLES = [
         "title": "برداشت موفق",
         "subtitle": "برداشت شما با موفقیت ثبت شد و به زودی به حساب شما واریز خواهد شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-withdraw-success.jpg",
+        "hero_url": "hero/hero-withdraw-success.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -433,7 +441,7 @@ SAMPLES = [
         "title": "خطا در برداشت",
         "subtitle": "برداشت شما با خطا مواجه شد. مبلغ برداشتی به کیف پول شما بازگردانده می‌شود.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-withdraw-failed.jpg",
+        "hero_url": "hero/hero-withdraw-failed.jpg",
         "body_markdown": (
             "| مقدار | {AMOUNT} |\n"
             "| --- | --- |\n"
@@ -448,7 +456,7 @@ SAMPLES = [
         "title": "ورود موفق",
         "subtitle": "ورود شما با موفقیت انجام شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-login-success.jpg",
+        "hero_url": "hero/hero-login-success.jpg",
         "body_markdown": (
             "| دستگاه | {DEVICE} |\n"
             "| --- | --- |\n"
@@ -464,7 +472,7 @@ SAMPLES = [
         "title": "ورود ناموفق",
         "subtitle": "یک تلاش برای ورود ناموفق به حساب شما اتفاق افتاده است.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-login-failed.jpg",
+        "hero_url": "hero/hero-login-failed.jpg",
         "body_markdown": (
             "| دستگاه | {DEVICE} |\n"
             "| --- | --- |\n"
@@ -480,7 +488,7 @@ SAMPLES = [
         "title": "تایید احراز هویت",
         "subtitle": "احراز هویت سطح یک شما با موفقیت تایید شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-kyc-approved.jpg",
+        "hero_url": "hero/hero-kyc-approved.jpg",
         "body_markdown": "",
         "values": {},
     },
@@ -490,7 +498,7 @@ SAMPLES = [
         "title": "رد احراز هویت",
         "subtitle": "متاسفانه احراز هویت سطح دو شما رد شد.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-kyc-rejected.jpg",
+        "hero_url": "hero/hero-kyc-rejected.jpg",
         "body_markdown": (
             "| دلیل رد | {REJECT_REASON} |\n"
             "| --- | --- |\n"
@@ -503,7 +511,7 @@ SAMPLES = [
         "title": "ورود دو عاملی فعال شد",
         "subtitle": None,
         "variant": "success",
-        "hero_url": "assets/hero/hero-2fa-enabled.jpg",
+        "hero_url": "hero/hero-2fa-enabled.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -516,7 +524,7 @@ SAMPLES = [
         "title": "رمز عبور تغییر کرد",
         "subtitle": "به دلایل امنیتی با تغییر رمز عبور تا مدت ۲۴ ساعت شما قادر به برداشت نخواهید بود.",
         "variant": "info",
-        "hero_url": "assets/hero/hero-password-changed.jpg",
+        "hero_url": "hero/hero-password-changed.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -529,7 +537,7 @@ SAMPLES = [
         "title": "معامله موفق",
         "subtitle": "معامله شما با موفقیت انجام شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-trade-success.jpg",
+        "hero_url": "hero/hero-trade-success.jpg",
         "body_markdown": (
             "| پرداختی | {PAID} |\n"
             "| --- | --- |\n"
@@ -544,7 +552,7 @@ SAMPLES = [
         "title": "تایید ایمیل",
         "subtitle": "ایمیل شما تایید شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-email-verified.jpg",
+        "hero_url": "hero/hero-email-verified.jpg",
         "body_markdown": (
             "| تاریخ ثبت | {CREATED_AT} |\n"
             "| --- | --- |\n"
@@ -557,7 +565,7 @@ SAMPLES = [
         "title": "حساب بانکی جدید",
         "subtitle": "یک حساب بانکی جدید به حساب‌های شما اضافه شد.",
         "variant": "success",
-        "hero_url": "assets/hero/hero-bank-added.jpg",
+        "hero_url": "hero/hero-bank-added.jpg",
         "body_markdown": (
             "| بانک | {BANK} |\n"
             "| --- | --- |\n"
@@ -573,7 +581,7 @@ SAMPLES = [
         "title": "حذف حساب بانکی",
         "subtitle": "حساب بانکی زیر حذف شد.",
         "variant": "info",
-        "hero_url": "assets/hero/hero-bank-removed.jpg",
+        "hero_url": "hero/hero-bank-removed.jpg",
         "body_markdown": (
             "| بانک | {BANK} |\n"
             "| --- | --- |\n"
@@ -592,7 +600,7 @@ SAMPLES = [
         "subtitle": None,
         "code": "{OTP_CODE}",
         "variant": "info",
-        "hero_url": "assets/hero/hero-otp.jpg",
+        "hero_url": "hero/hero-otp.jpg",
         "body_markdown": "",
         "values": {"OTP_CODE": "۵۴۷۵۳۳"},
     },
@@ -613,7 +621,7 @@ SAMPLES = [
         "title": "Escaping probe",
         "subtitle": "Every value below must render as literal text.",
         "variant": "error",
-        "hero_url": "assets/hero/hero-kyc-rejected.jpg",
+        "hero_url": "hero/hero-kyc-rejected.jpg",
         "body_markdown": (
             "کاربر: {USER_NAME}\n\n"
             "| بانک | {BANK_LABEL} |\n"

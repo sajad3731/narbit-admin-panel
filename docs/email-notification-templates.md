@@ -114,7 +114,7 @@ and it is the part the file-upload approach cannot do.
 | Field | Example |
 |---|---|
 | `brand_name` | ناربیت |
-| `logo_url` | absolute https:// PNG of the header lockup — falls back to a text wordmark |
+| `logo_url` | `logo.png` — resolved against `assets_base_url`; falls back to a text wordmark |
 | `nav_links[]` | معامله آسان, بازارها, بلاگ (label + url) |
 | `dashboard_cta` | داشبورد (label + url) — the dark pill at the left of the header |
 | `support_phone` | 021-4568795 |
@@ -131,6 +131,19 @@ Figma frame and were missed until the file was opened.
 
 **All three lists are ordered right-to-left**: index 0 renders rightmost, matching Persian reading
 order. The examples above are in the order the Figma frames show them.
+
+**Image fields hold short paths, not full URLs.** `logo.png`, `contact/phone.png`,
+`hero/hero-otp.jpg` — relative to the published `cdn/` folder. The shell resolves them against a
+single deployment value:
+
+```
+assets_base_url = https://example.com/emails
+```
+
+That is one environment variable rather than 29 absolute URLs spread across the settings record and
+15 template configs, and changing host later is one edit. A field containing `//` is treated as a
+full URL and passed through untouched, so any individual asset can still be overridden. With no
+base URL set, every image falls back to its text or colour placeholder and the email still sends.
 
 ### 3.2 Per-template content
 
@@ -539,7 +552,7 @@ the storage change would be contained to the `body` column.
 
 | # | Item | Owner | Blocking? |
 |---|---|---|---|
-| 1 | **Static host for images.** Absolute HTTPS URLs required — relative paths do not resolve in email clients, and base64 data URIs are blocked by Gmail and stripped by Outlook. A CDN or public bucket with stable URLs. The 15 hero illustrations and the logo are exported and waiting in `docs/email/assets/`; only hosting is outstanding. | Backend / DevOps | **Yes** — nothing renders its images until this exists |
+| 1 | **Static host for images.** Absolute HTTPS URLs required — relative paths do not resolve in email clients, and base64 data URIs are blocked by Gmail and stripped by Outlook. A CDN or public bucket with stable URLs. All 29 files are exported and staged in `docs/email/cdn/` — publish that folder as-is and set the single `assets_base_url`. Only hosting is outstanding. | Backend / DevOps | **Yes** — nothing renders its images until this exists |
 | 1a | ~~Illustrations per variant or per template~~ | — | **Resolved** — per template, `hero_url` is a sixth field; all 15 exported |
 | 2 | ~~Token syntax `{{ }}` vs `{ }`~~ | — | **Resolved** — §5.2, `{TOKEN}` stays everywhere |
 | 3 | Markdown → HTML library choice, GFM tables on, raw HTML off (§5.1 step 1) | Backend Lead | Yes |
@@ -558,11 +571,11 @@ in the last column rather than showing a broken image, so it can ship before hos
 
 | Asset | Count | File | Displayed at | Fallback if absent |
 |---|---|---|---|---|
-| Hero illustrations | 15 | `assets/hero/hero-*.jpg` | 300×200 | translucent white disc on the flat hero colour |
-| Header logo lockup | 1 | `assets/logo-lockup@3x.png` | 93×32 | text wordmark "ناربیت" |
-| Contact glyphs | 4 | `assets/contact/{phone,mail,map-pin,hours}.png` | 20×20 | omitted; the column keeps its width so the lines stay aligned |
-| App-store icons | 4 | `assets/app/{pwa,android,google-play,cafebazaar}.png` | 20×20 | label-only cards |
-| Social icons | 4 | `assets/social/{linkedin,telegram,instagram,x}.png` | 36×36 | text labels |
+| Hero illustrations | 15 | `cdn/hero/hero-*.jpg` | 300×200 | translucent white disc on the flat hero colour |
+| Header logo lockup | 1 | `cdn/logo.png` | 93×32 | text wordmark "ناربیت" |
+| Contact glyphs | 4 | `cdn/contact/{phone,mail,map-pin,hours}.png` | 20×20 | omitted; the column keeps its width so the lines stay aligned |
+| App-store icons | 4 | `cdn/app/{pwa,android,google-play,cafebazaar}.png` | 20×20 | label-only cards |
+| Social icons | 4 | `cdn/social/{linkedin,telegram,instagram,x}.png` | 36×36 | text labels |
 
 Heroes are exported @2x, everything else @3x. **42 KB of images per email** — a hero plus the logo
 and twelve icons.
@@ -738,7 +751,7 @@ Audited across all 15 rendered outputs:
 
 | Phase | Work | Owner | Status |
 |---|---|---|---|
-| 1a | Export all 28 assets from Figma | Frontend | **done** — `docs/email/assets/` |
+| 1a | Export all assets from Figma, stage them for hosting | Frontend | **done** — `docs/email/cdn/` |
 | 1b | Publish the assets to a static host, fill the URLs in | DevOps | **the only blocker left** |
 | 2 | Build the shell — layout, CSS for markdown-generated tables/headings/lists/OTP fence, RTL | Frontend | **done** — `docs/email/base.html.j2` |
 | 3 | Markdown pipeline, CSS inliner, token substitution, `variant` column (§5.1) | Backend | reference impl. supplied |
@@ -760,7 +773,8 @@ the structured form needed.
 | `docs/email/preview-*.txt` | The `text/plain` part of each template, written beside its HTML preview. |
 | `docs/email/index.html` | **Start here.** All 15 side by side with a 375 / 600 / 720 width switcher. Must be served over HTTP — see §8b. |
 | `docs/email/preview-*.html` | Rendered output — all 15 templates, plus `preview-escaping-probe.html`. These open fine from disk on their own. |
-| `docs/email/assets/**` | All 28 images — see §8a. Hand the whole folder to DevOps. |
+| `docs/email/cdn/**` | **The upload folder.** 29 files, 384 KB. Publish as-is, set one `assets_base_url`, done. Has its own README for DevOps. |
+| `docs/email/assets/**` | Never published — lossless hero masters, `logo.svg`, `logo@3x.png`. Kept for re-exporting only. |
 
 Estimated 2–3 working days across frontend and backend, versus 3–4 for revision 1 and roughly 1 day
 for the file-upload approach that does not meet the editing requirement.
