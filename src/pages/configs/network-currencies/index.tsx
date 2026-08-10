@@ -1,4 +1,3 @@
-import type { VirtualMachineType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedSearchNetworkCurrencyConfigsInput,
@@ -29,7 +28,6 @@ import { filterNetworkCurrencyGroups } from '@/domains/configs/network-currencie
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
 import { CreateNetworkCurrencyConfigModal } from './components/modal/create-modal';
 import { EditNetworkCurrencyConfigModal } from './components/modal/edit-modal';
-import { NetworksCard } from './components/networks-card';
 import { SearchForm } from './components/table/search-form';
 import { NetworkCurrencyConfigsTableRow } from './components/table/table-row';
 import { defaultValues, getFormSchema } from './schema';
@@ -76,15 +74,15 @@ const NetworkAndCryptocurrencyConfigs: FC = () => {
   // The networks panel lists every chain, so it must not see the network
   // filter. With no filter applied both queries share a key and only one
   // request goes out.
-  const networksParams = useMemo<MappedSearchNetworkCurrencyConfigsInput>(
-    () => ({ page: 0, rowsPerPage: PAGE_SIZE }),
-    []
-  );
+  // const networksParams = useMemo<MappedSearchNetworkCurrencyConfigsInput>(
+  //   () => ({ page: 0, rowsPerPage: PAGE_SIZE }),
+  //   []
+  // );
 
   // =============== API CALLS =============== //
   const { data, isFetching } = useSearchNetworkCurrencyConfigs(params);
-  const { data: allConfigs, isFetching: networksFetching } =
-    useSearchNetworkCurrencyConfigs(networksParams);
+  // const { data: allConfigs, isFetching: networksFetching } =
+  //   useSearchNetworkCurrencyConfigs(networksParams);
   const { data: currencies } = useCurrencies();
 
   // =============== TABLE DATA =============== //
@@ -115,7 +113,7 @@ const NetworkAndCryptocurrencyConfigs: FC = () => {
   // =============== RENDERS =============== //
   return (
     <Grid container spacing={3}>
-      <Grid size={{ xs: 12, md: 4 }}>
+      {/* <Grid size={{ xs: 12, md: 4 }}>
         <NetworksCard
           networks={allConfigs?.networks ?? []}
           loading={networksFetching}
@@ -125,8 +123,14 @@ const NetworkAndCryptocurrencyConfigs: FC = () => {
             methods.setValue('virtualMachineType', virtualMachineType === network ? null : network)
           }
         />
-      </Grid>
-      <Grid size={{ xs: 12, md: 8 }}>
+      </Grid> */}
+      <Grid
+        size={{
+          xs: 12,
+          md: 12,
+          // md: 8
+        }}
+      >
         <Paper>
           <Form methods={methods}>
             <SearchForm onCreate={() => setShowCreateModal(true)} />
@@ -184,6 +188,14 @@ const NetworkAndCryptocurrencyConfigs: FC = () => {
       />
 
       <EditNetworkCurrencyConfigModal
+        slotProps={{
+          paper: {
+            sx: {
+              width: '90vw',
+              maxWidth: 700,
+            },
+          },
+        }}
         open={Boolean(selectedGroup)}
         group={selectedGroup}
         onClose={() => setSelectedGroup(null)}
