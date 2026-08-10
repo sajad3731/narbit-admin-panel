@@ -1,4 +1,6 @@
 import type {
+  CryptoDepositStatusType,
+  CryptoWithdrawStatusType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
@@ -107,6 +109,42 @@ export const DepositStatusChipMapper: Record<FiatDepositStatusType, TChipType> =
   },
   ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
   ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const CryptoDepositStatusChipMapper: Record<CryptoDepositStatusType, TChipType> = {
+  PENDING: { label: 'crypto-deposit-statuses.PENDING', color: 'warning' },
+  WAITING_FOR_CONFIRMATION: {
+    label: 'crypto-deposit-statuses.WAITING_FOR_CONFIRMATION',
+    color: 'warning',
+  },
+  CONFIRMED: { label: 'crypto-deposit-statuses.CONFIRMED', color: 'info' },
+  // The deposit is only the user's once it lands in their account.
+  CREDITED: { label: 'crypto-deposit-statuses.CREDITED', color: 'success' },
+  FAILED: { label: 'crypto-deposit-statuses.FAILED', color: 'error' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'crypto-deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'crypto-deposit-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'crypto-deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TChipType> = {
+  INITIATED: { label: 'crypto-withdraw-statuses.INITIATED', color: 'default' },
+  PENDING: { label: 'crypto-withdraw-statuses.PENDING', color: 'warning' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'crypto-withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'crypto-withdraw-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'crypto-withdraw-statuses.ADMIN_REJECTED', color: 'error' },
+  CANCELED_BY_USER: { label: 'crypto-withdraw-statuses.CANCELED_BY_USER', color: 'default' },
+  // On its way to the chain but not yet mined — done from the panel's side,
+  // not yet done from the chain's.
+  BROADCASTED: { label: 'crypto-withdraw-statuses.BROADCASTED', color: 'black' },
+  CONFIRMED: { label: 'crypto-withdraw-statuses.CONFIRMED', color: 'success' },
+  FAILED: { label: 'crypto-withdraw-statuses.FAILED', color: 'error' },
+  REVERSED: { label: 'crypto-withdraw-statuses.REVERSED', color: 'info' },
 };
 
 export const BooleanChipMapper: Record<string, TChipType> = {

@@ -89,6 +89,11 @@
   "cryptocurrency": "رمزارز",
   "quantity": "مقدار",
   "source-address": "آدرس مبدا",
+  "destination-address": "آدرس مقصد",
+  "destination-tag": "تگ مقصد",
+  "confirmations": "تاییدیه‌ها",
+  "network-fee": "کارمزد شبکه",
+  "service-fee": "کارمزد سرویس",
   "transaction-link": "لینک تراکنش",
   "bank": "بانک",
   "update-ate": "تاریخ به روزرسانی",
@@ -651,6 +656,34 @@
     "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
     "ADMIN_APPROVED": "تایید شده توسط مدیر",
     "ADMIN_REJECTED": "رد شده توسط مدیر"
+  },
+  "crypto-deposit-statuses": {
+    "PENDING": "در انتظار",
+    "WAITING_FOR_CONFIRMATION": "منتظر تایید شبکه",
+    "CONFIRMED": "تایید شده در شبکه",
+    "CREDITED": "واریز شده",
+    "FAILED": "ناموفق",
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر"
+  },
+  "crypto-withdraw-statuses": {
+    "INITIATED": "آغاز شده",
+    "PENDING": "در انتظار",
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر",
+    "CANCELED_BY_USER": "لغو شده توسط کاربر",
+    "BROADCASTED": "ارسال شده به شبکه",
+    "CONFIRMED": "تایید شده در شبکه",
+    "FAILED": "ناموفق",
+    "REVERSED": "معکوس"
+  },
+  "crypto-transfer-types": {
+    "WITHDRAW": "برداشت",
+    "INTERNAL": "انتقال داخلی",
+    "AGGREGATION": "تجمیع",
+    "GAS_TOPUP": "شارژ کارمزد"
   },
   "deposit-types": {
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",

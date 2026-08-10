@@ -131,6 +131,12 @@
   "quantity": "Quantity",
   "fee": "Fee",
   "source-address": "Source address",
+  "destination-address": "Destination address",
+  "destination-tag": "Destination tag",
+  "confirmations": "Confirmations",
+  "network-fee": "Network fee",
+  "service-fee": "Service fee",
+  "update-date": "Update date",
   "bank": "Bank",
   "amount": "Amount",
   "source-account": "Source account",
@@ -335,6 +341,34 @@
     "WAITING_FOR_ADMIN_APPROVAL": "Awaiting admin approval",
     "ADMIN_APPROVED": "Approved by admin",
     "ADMIN_REJECTED": "Rejected by admin"
+  },
+  "crypto-deposit-statuses": {
+    "PENDING": "Pending",
+    "WAITING_FOR_CONFIRMATION": "Awaiting network confirmation",
+    "CONFIRMED": "Confirmed on network",
+    "CREDITED": "Credited",
+    "FAILED": "Failed",
+    "WAITING_FOR_ADMIN_APPROVAL": "Awaiting admin approval",
+    "ADMIN_APPROVED": "Approved by admin",
+    "ADMIN_REJECTED": "Rejected by admin"
+  },
+  "crypto-withdraw-statuses": {
+    "INITIATED": "Initiated",
+    "PENDING": "Pending",
+    "WAITING_FOR_ADMIN_APPROVAL": "Awaiting admin approval",
+    "ADMIN_APPROVED": "Approved by admin",
+    "ADMIN_REJECTED": "Rejected by admin",
+    "CANCELED_BY_USER": "Canceled by user",
+    "BROADCASTED": "Broadcasted",
+    "CONFIRMED": "Confirmed on network",
+    "FAILED": "Failed",
+    "REVERSED": "Reversed"
+  },
+  "crypto-transfer-types": {
+    "WITHDRAW": "Withdraw",
+    "INTERNAL": "Internal transfer",
+    "AGGREGATION": "Aggregation",
+    "GAS_TOPUP": "Gas top-up"
   },
   "deposit-types": {
     "ACCOUNT_TO_ACCOUNT": "Account to account",

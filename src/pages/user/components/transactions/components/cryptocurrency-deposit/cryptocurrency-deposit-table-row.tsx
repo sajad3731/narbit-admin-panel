@@ -1,15 +1,21 @@
+import type { MappedCryptoDeposit } from '@/domains/crypto/mappers/search-crypto-deposits.mapper';
 import type { FC } from 'react';
-import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
-import { Button, TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { useTranslate } from '@/locales';
+import { toJalali } from '@/utils/date';
+
+import { CryptoDepositStatusChipMapper } from '@/constants/chips';
+
+import { ShowCurrency } from '@/components/show-currency';
+import { ShowWithLogo } from '@/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
 type CryptocurrencyDepositTableRowProps = {
   rowNumber: number;
-  row: MappedSearchOtcTrades;
+  row: MappedCryptoDeposit;
   selected?: boolean;
   onSelectRow?: () => void;
   onRowAction?: () => void;
@@ -20,57 +26,50 @@ export const CryptocurrencyDepositTableRow: FC<CryptocurrencyDepositTableRowProp
   row,
   selected,
   onRowAction,
-}) => {
-  const { t } = useTranslate('common');
+}) => (
+  <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    {/* row */}
+    <TableCell align="left">
+      <Typography variant="body2">{rowNumber}</Typography>
+    </TableCell>
 
-  return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
-      {/* row */}
-      <TableCell align="left">
-        <Typography variant="body2">{rowNumber}</Typography>
-      </TableCell>
+    {/* cryptocurrency */}
+    <TableCell align="left">
+      <ShowWithLogo
+        url={row.currency_meta?.logo_url}
+        name={row.currency_meta?.persian_name}
+        code={row.currency_type}
+      />
+    </TableCell>
 
-      {/* paymentCurrency */}
-      <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {row.paymentCurrency || '-'}
-        </Typography>
-      </TableCell>
+    {/* amount */}
+    <TableCell align="left">
+      <ShowCurrency value={row.amount} currencyType={row.currency_type} />
+    </TableCell>
 
-      {/* paymentAmount*/}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.paymentAmount}
-        </Typography>
-      </TableCell>
+    {/* value in toman */}
+    <TableCell align="left">
+      <ShowCurrency value={row.value_in_irr} />
+    </TableCell>
 
-      {/* receivedCurrency */}
-      <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {row.receivedCurrency || '-'}
-        </Typography>
-      </TableCell>
+    {/* confirmations */}
+    <TableCell align="left">
+      <Typography variant="body2">{row.confirmation_number}</Typography>
+    </TableCell>
 
-      {/* receivedAmount */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.receivedAmount}</Typography>
-      </TableCell>
+    {/* registration-date */}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row.created_at)}</Typography>
+    </TableCell>
 
-      {/* unitPrice */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.unitPrice}</Typography>
-      </TableCell>
+    {/* update-date */}
+    <TableCell align="left">
+      <Typography variant="body2">{toJalali(row.updated_at)}</Typography>
+    </TableCell>
 
-      {/* date */}
-      <TableCell align="left">
-        <Typography variant="body2">{row.date}</Typography>
-      </TableCell>
-
-      <TableCell align="left">
-        <Button variant="soft" color="info" onClick={() => {}}>
-          {t('transaction-link')}
-        </Button>
-      </TableCell>
-    </TableRow>
-  );
-};
+    {/* status */}
+    <TableCell align="left">
+      {row.status_type ? <TChip {...CryptoDepositStatusChipMapper[row.status_type]} /> : '-'}
+    </TableCell>
+  </TableRow>
+);

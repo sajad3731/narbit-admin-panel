@@ -1,6 +1,8 @@
 import type { KYCLevelType } from '@/api/generated/api';
 import {
   CategoryType,
+  CryptoDepositStatusType,
+  CryptoWithdrawStatusType,
   DepositType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
@@ -91,6 +93,16 @@ export const NOTIFICATION_CATEGORY = enumToOptions(CategoryType, 'notification-c
 export const DEPOSIT_STATUS = enumToOptions(FiatDepositStatusType, 'deposit-statuses');
 
 export const WITHDRAW_STATUS = enumToOptions(FiatWithdrawStatusType, 'withdraw-statuses');
+
+export const CRYPTO_DEPOSIT_STATUS = enumToOptions(
+  CryptoDepositStatusType,
+  'crypto-deposit-statuses'
+);
+
+export const CRYPTO_WITHDRAW_STATUS = enumToOptions(
+  CryptoWithdrawStatusType,
+  'crypto-withdraw-statuses'
+);
 
 export const DEPOSIT_TYPE = enumToOptions(DepositType, 'deposit-types');
 
