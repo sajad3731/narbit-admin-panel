@@ -443,10 +443,30 @@ one variable — the already-sanitised body — and to nothing else.
 
 ### 5.4 Storage
 
-- `variant` — new short string column on the email notification config.
-- `body` — reuses the existing `message` column; the stored format changes from HTML to markdown.
-- `is_html` — set to false for this channel, or dropped. The stored value is markdown now.
-- Migration path for existing rows to be confirmed.
+Per-template, on the existing email notification config:
+
+| Column | Type | Notes |
+|---|---|---|
+| `subject` | existing | unchanged |
+| `message` | existing | now stores **markdown**, not HTML — the `body` slot. May be empty (OTP) |
+| `is_html` | existing | false for this channel, or dropped; the stored value is markdown now |
+| `title` | new, string | hero headline, required |
+| `subtitle` | new, string | nullable — absent in 2FA and OTP |
+| `code` | new, string | nullable — OTP only |
+| `variant` | new, short string | `success` \| `error` \| `info` |
+| `hero_url` | new, string | short path, e.g. `hero/hero-otp.jpg` (§8a) |
+
+Global, one record (§3.1): `brand_name`, `logo_url`, `nav_links[]`, `dashboard_cta`,
+`support_phone`, `support_email`, `address`, `hours_note`, `app_links[]`, `social_links[]`,
+`icons{}`, `security_note`.
+
+Deployment config, one value: `assets_base_url`.
+
+The five new per-template columns could equally be one JSON `content` column. Separate columns are
+the better fit here — every one of them is required by the form, none is repeatable, and the admin
+panel validates each independently. JSON would buy flexibility this model does not need.
+
+Migration path for existing `message` values from HTML to markdown to be confirmed (§8 item 8).
 
 ---
 
