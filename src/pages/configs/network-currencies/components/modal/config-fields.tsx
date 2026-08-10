@@ -30,7 +30,7 @@ export const ConfigFields: FC<ConfigFieldsProps> = ({
   const { t } = useTranslate('common');
 
   const unitAdornment = unit
-    ? { input: { endAdornment: <InputAdornment position="end">{unit}</InputAdornment> } }
+    ? { input: { startAdornment: <InputAdornment position="start">{unit}</InputAdornment> } }
     : undefined;
 
   return (
