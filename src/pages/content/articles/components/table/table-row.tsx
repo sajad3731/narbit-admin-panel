@@ -1,13 +1,13 @@
-import type { FC } from 'react';
 import type { MappedCoinArticle } from '@/domains/content/articles/mappers/search-articles.mapper';
+import type { FC } from 'react';
 
-import { Trash2, Pencil, RotateCcw } from 'lucide-react';
+import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 
-import { Stack, Tooltip, TableRow, TableCell, IconButton, Typography } from '@mui/material';
+import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { TChip } from '@/components/translated-chip';
-import { ContentFlagChip } from '@/constants/chips';
+import { ContentFlagChipMapper } from '@/constants/chips';
+import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -53,8 +53,8 @@ export const ArticleTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, o
       </TableCell>
       <TableCell>
         <Stack direction="row" spacing={0.5}>
-          {row.isPublished && <TChip {...ContentFlagChip.published} size="small" />}
-          {row.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
+          {row.isPublished && <TChip {...ContentFlagChipMapper.published} size="small" />}
+          {row.isDeleted && <TChip {...ContentFlagChipMapper.deleted} size="small" />}
         </Stack>
       </TableCell>
       <TableCell align="center">

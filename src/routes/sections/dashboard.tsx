@@ -22,7 +22,8 @@ import { HomeRedirect } from './home-redirect';
 
 const UsersPage = lazyWithRetry(() => import('@/pages/users'));
 const UserPage = lazyWithRetry(() => import('@/pages/user'));
-const KYCPage = lazyWithRetry(() => import('@/pages/kyc'));
+const KYCPage = lazyWithRetry(() => import('@/pages/verification/kyc'));
+const KYBPage = lazyWithRetry(() => import('@/pages/verification/kyb'));
 const NotificationPage = lazyWithRetry(() => import('@/pages/notifications'));
 const FeaturesPage = lazyWithRetry(() => import('@/pages/features'));
 const BannersPage = lazyWithRetry(() => import('@/pages/banners'));
@@ -97,8 +98,12 @@ export const dashboardRoutes: RouteObject[] = [
         element: guard(PERM.userGetUser, <UserPage />),
       },
       {
-        path: paths.kyc.root,
+        path: paths.verification.kyc,
         element: guard(PERM.userSearchKycRequests, <KYCPage />),
+      },
+      {
+        path: paths.verification.kyb,
+        element: guard(PERM.userSearchLegalIdentityRequests, <KYBPage />),
       },
       {
         path: paths.configs.features,
@@ -134,7 +139,7 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.cryptoWithdraw,
         element: guard(
-          PERM.fiatSearchFiatWithdrawals,
+          PERM.cryptoSearchWithdraws,
           <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />
         ),
       },
@@ -151,6 +156,13 @@ export const dashboardRoutes: RouteObject[] = [
         element: guard(
           PERM.fiatSearchPlatformBankAccountConfigs,
           <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />
+        ),
+      },
+      {
+        path: paths.configs.networks,
+        element: guard(
+          PERM.cryptoSearchNetworkCurrencyConfigs,
+          <ConfigsPage selectedTab="NETWORK_CURRENCIES" />
         ),
       },
 

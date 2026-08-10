@@ -1,5 +1,5 @@
+import type { BodyAdminUpdateAppConfig } from '@/api/generated/api';
 import type { UseMutationOptions } from '@tanstack/react-query';
-import type { UpdateAppConfigRestInputDTOV1 } from '@/api/generated/api';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -11,13 +11,13 @@ import {
 } from '../mappers/update-app-configs.mapper';
 
 type OnSuccessCallback = (
-  data: UpdateAppConfigRestInputDTOV1,
+  data: BodyAdminUpdateAppConfig,
   variables: MappedUpdateAppConfigsInput,
   context: unknown
 ) => void;
 
 type UseUpdateAppConfigsOptions = Omit<
-  UseMutationOptions<UpdateAppConfigRestInputDTOV1, any, MappedUpdateAppConfigsInput, unknown>,
+  UseMutationOptions<BodyAdminUpdateAppConfig, any, MappedUpdateAppConfigsInput, unknown>,
   'mutationKey' | 'mutationFn' | 'onSuccess'
 >;
 
@@ -27,7 +27,7 @@ export const useUpdateAppConfigs = (
   options?: UseUpdateAppConfigsOptions
 ) => {
   const queryClient = useQueryClient();
-  return useMutation<UpdateAppConfigRestInputDTOV1, any, MappedUpdateAppConfigsInput, unknown>({
+  return useMutation<BodyAdminUpdateAppConfig, any, MappedUpdateAppConfigsInput, unknown>({
     mutationKey: ['adminUpdateAppConfig'],
     mutationFn: (rawData: MappedUpdateAppConfigsInput) => {
       const { id, ...data } = mapUpdateAppConfigsInput(rawData);

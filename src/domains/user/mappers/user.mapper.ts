@@ -1,12 +1,13 @@
 import type {
-  UserType,
-  GenderType,
-  KYCLevelType,
-  GetUserOutputDTOV1,
-  VerificationStatusType,
-  UserActivationStatusType,
   AdminFileReferenceOutputDTOV1,
+  GenderType,
+  GetUserOutputDTOV1,
+  KYCFlowType,
+  KYCLevelType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  UserActivationStatusType,
+  UserType,
+  VerificationStatusType,
 } from '@/api/generated/api';
 
 import { fullNameCreator } from '@/utils/format-name';
@@ -36,9 +37,11 @@ export interface MappedUser {
   twoFactor?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
+  legal_identity_uuid: string | null;
+  kyc_flow_type?: KYCFlowType | null;
 }
 
-export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
+export const mapUser = ({ kyc_flow_type, ...user }: GetUserOutputDTOV1): MappedUser => ({
   id: user.user_uuid,
   fullName: fullNameCreator(user.first_name, user.last_name),
   phone: removePhoneCountryPrefix(user.phone_number),
@@ -60,6 +63,6 @@ export const mapUser = (user: GetUserOutputDTOV1): MappedUser => ({
   created_by_admin: user.created_by_admin,
   updated_by_admin: user.updated_by_admin,
   twoFactor: user.two_factor_status_type,
-  // national_card_file: user.national_card_file,
-  // consent_document_file: user.consent_document_file,
+  legal_identity_uuid: user.legal_identity_uuid,
+  kyc_flow_type,
 });

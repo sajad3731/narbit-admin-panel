@@ -1,36 +1,36 @@
-import type { FormValues } from './components/schema';
 import type { TableHeadCellProps } from '@/components/table';
+import type { FormValues } from './components/table/schema';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Download } from 'lucide-react';
 import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Stack, Paper, Table, Button, TableBody, Typography } from '@mui/material';
+import { Button, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
-import { paths } from '@/routes/paths';
 import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
 
-import { useTranslate } from '@/locales';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
+import { useTranslate } from '@/locales';
 
-import { toast } from '@/components/snackbar';
-import { Scrollbar } from '@/components/scrollbar';
 import { Form } from '@/components/hook-form/form-provider';
+import { Scrollbar } from '@/components/scrollbar';
+import { toast } from '@/components/snackbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from '@/components/table';
 
-import { SearchForm } from './components/search-form';
-import { UsersTableRow } from './components/users-table-row';
-import { getFormSchema, defaultValues } from './components/schema';
-import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { usersSearchConfig } from '@/configs/search-configs';
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { defaultValues, getFormSchema } from './components/table/schema';
+import { SearchForm } from './components/table/search-form';
+import { UsersTableRow } from './components/table/users-table-row';
 
 const Users: FC = () => {
   const { t } = useTranslate('common');
@@ -70,13 +70,13 @@ const Users: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps[] = [
     { label: t('row') },
-    { label: t('full-name'), id: 'full-name' },
-    { label: t('phone-number'), id: 'phone-number' },
-    { label: t('national-code'), id: 'national-code' },
-    { label: t('user-level'), id: 'user-level' },
-    { label: t('account-status'), id: 'account-status' },
-    { label: t('email'), id: 'email' },
-    { label: t('registration-date'), id: 'created-at' },
+    { label: t('full-name') },
+    { label: t('phone-number') },
+    { label: t('national-code') },
+    { label: t('user-level') },
+    { label: t('account-status') },
+    { label: t('email') },
+    { label: t('registration-date'), id: 'created_at' },
     { label: t('action') },
   ];
 

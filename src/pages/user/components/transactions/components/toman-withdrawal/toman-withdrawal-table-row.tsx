@@ -1,16 +1,16 @@
-import type { FC } from 'react';
 import type { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { FC } from 'react';
 
-import { TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
 import { FiatWithdrawStatusChipMapper } from '@/constants/chips';
 
-import { TChip } from '@/components/translated-chip';
 import { CopyableText } from '@/components/copyable-text';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
+import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
@@ -61,6 +61,11 @@ export const TomanWithdrawalTableRow: FC<TomanWithdrawalTableRowProps> = ({
     {/* fee */}
     <TableCell align="left">
       <ShowCurrency value={row.serviceFee} />
+    </TableCell>
+
+    {/* final amount */}
+    <TableCell align="left">
+      <ShowCurrency value={row.finalAmount} />
     </TableCell>
 
     {/* sheba */}

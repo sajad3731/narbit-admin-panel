@@ -15,8 +15,18 @@ export type EditorVariable = {
   description?: string;
 };
 
+/**
+ * The serialization format the editor reads and writes.
+ *
+ * `markdown` (the default) is what every notification channel uses. `html` is
+ * opted into by the email channel alone, whose templates are stored as HTML
+ * (`is_html`) on the backend.
+ */
+export type EditorFormat = 'markdown' | 'html';
+
 export type EditorProps = UseEditorOptions & {
   value?: string;
+  format?: EditorFormat;
   error?: boolean;
   fullItem?: boolean;
   className?: string;
@@ -35,6 +45,7 @@ export type EditorProps = UseEditorOptions & {
 export type EditorToolbarProps = {
   editor: Editor;
   fullscreen: boolean;
+  format?: EditorFormat;
   onToggleFullscreen: () => void;
   fullItem?: EditorProps['fullItem'];
 };

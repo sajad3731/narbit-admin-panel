@@ -11,7 +11,6 @@
   "edit-bank-account": "ویرایش حساب بانکی",
   "bank-account-load-error": "خطا در بارگذاری اطلاعات حساب بانکی",
   "platform-bank-accounts": "حساب‌های بانکی پلتفرم",
-
   "search": "جستجو",
   "latest": "آخرین‌ها",
   "account-status": "وضعیت حساب",
@@ -90,6 +89,13 @@
   "cryptocurrency": "رمزارز",
   "quantity": "مقدار",
   "source-address": "آدرس مبدا",
+  "destination-address": "آدرس مقصد",
+  "destination-tag": "تگ مقصد",
+  "admin-note": "یادداشت مدیر",
+  "optional": "اختیاری",
+  "confirmations": "تاییدیه‌ها",
+  "network-fee": "کارمزد شبکه",
+  "service-fee": "کارمزد سرویس",
   "transaction-link": "لینک تراکنش",
   "bank": "بانک",
   "update-ate": "تاریخ به روزرسانی",
@@ -169,7 +175,8 @@
   "asset-value-in-usdt": "ارزش دارایی به تتر",
   "additional-information": "توضیحات تکمیلی",
   "remove-all-filters": "حذف فیلترها",
-  "notification-type": "تایپ نوتیف",
+  "notification-type": "تایپ اعلان",
+  "notification-type-en": "تایپ اعلان به انگلیسی",
   "category": "دسته بندی",
   "display-in-panel": "نمایش در پنل",
   "sms": "پیامک",
@@ -243,6 +250,7 @@
   "ref-id": "Ref ID",
   "payment-confirmation": "تایید پرداخت",
   "deposit-slip": "فیش واریزی",
+  "deposit": "واریزی",
   "refund": "بازگشت پول",
   "deposit-slip-confirmation": "تایید فیش واریزی",
   "withdraw-confirmation": "تایید برداشت",
@@ -372,6 +380,12 @@
   "minimum-fee": "حداقل کارمزد",
   "maximum-fee": "حداکثر کارمزد",
   "fiat-provider-type": "سرویس دهنده",
+  "organizational-accounts": "حساب‌های سازمانی",
+  "company-name": "نام شرکت",
+  "representative-name": "نام نماینده",
+  "contact-number": "شماره تماس",
+  "organization-information": "اطلاعات سازمان",
+  "kyc-flow-type": "نوع فرآیند احراز",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -392,7 +406,17 @@
   },
   "placeholders": {
     "no-image": "بدون تصویر",
+    "no-video": "بدون ویدئو",
     "no-data": "درحال حاضر داده‌ای برای نمایش وجود ندارد"
+  },
+  "image-viewer": {
+    "zoom-in": "بزرگ‌نمایی",
+    "zoom-out": "کوچک‌نمایی",
+    "rotate": "چرخش",
+    "close": "بستن"
+  },
+  "video-viewer": {
+    "close": "بستن"
   },
   "email-verification": {
     "approved": "دریافت شده",
@@ -455,25 +479,52 @@
     "APPROVED": "تایید شده",
     "REJECTED": "رد شده"
   },
+  "kyc-video": "ویدئوی احراز هویت",
+  "kyc-video-attempts": "تعداد تلاش",
+  "kyc-video-submitted-at": "زمان ارسال",
+  "kyc-video-decided-at": "زمان بررسی",
+  "national-card-serial": "سریال کارت ملی",
+  "kyc-video-status": "وضعیت ویدئو",
+  "kyc-video-challenge-text": "متن اعلام‌شده",
+  "kyc-video-status-type": {
+    "CHALLENGE_ISSUED": "صدور متن",
+    "VIDEO_UPLOADED": "ویدئو بارگذاری شد",
+    "PROCESSING": "در حال پردازش",
+    "SUBMIT_ENQUEUED": "در صف ارسال",
+    "APPROVED": "تایید شده",
+    "REJECTED": "رد شده",
+    "FAILED": "ناموفق"
+  },
+  "kyc-video-rejection-reason-type": {
+    "ASR_FAILED": "تشخیص گفتار ناموفق بود",
+    "FACE_VERIFICATION_FAILED": "تطبیق چهره ناموفق بود",
+    "LIVENESS_FAILED": "بررسی زنده‌بودن ناموفق بود",
+    "INVALID_IDENTITY": "هویت نامعتبر",
+    "INVALID_SERIAL": "سریال کارت ملی نامعتبر",
+    "PROVIDER_UNAVAILABLE": "سرویس‌دهنده در دسترس نیست"
+  },
   "event-type": {
-    "FORGET_PASSWORD": "فراموشی رمز عبور  ",
-    "CHANGE_PASSWORD": "تغییر رمز عبور  ",
-    "ACTIVATE": "فعال‌سازی حساب  ",
-    "ASSESS_CONSENT_DOCUMENT": "بررسی و تأیید فرم رضایت‌نامه  ",
-    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی  ",
-    "BLOCK": "مسدودسازی حساب  ",
-    "CHANGE_EMAIL_REQUESTED": "درخواست تغییر ایمیل  ",
-    "CHANGE_INFO": "تغییر اطلاعات کاربری  ",
-    "INACTIVATE": "غیرفعال‌سازی حساب  ",
-    "KYC_LEVEL1_APPROVED": "تأیید احراز هویت سطح ۱  ",
-    "KYC_LEVEL2_APPROVED": "تأیید احراز هویت سطح ۲  ",
-    "KYC_LEVEL_DOWNGRADED": "تنزیل سطح احراز هویت  ",
-    "CHANGE_PHONE_NUMBER": "تغییر شماره موبایل  ",
-    "CHANGE_EMAIL_VERIFIED": "تأیید تغییر ایمیل  ",
-    "ENABLE_TWO_FACTOR": "فعال‌سازی احراز هویت دو مرحله‌ای  ",
-    "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای  ",
-    "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی  ",
-    "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی  ",
+    "FORGET_PASSWORD": "فراموشی رمز عبور",
+    "CHANGE_PASSWORD": "تغییر رمز عبور",
+    "ACTIVATE": "فعال‌سازی حساب",
+    "ASSESS_CONSENT_DOCUMENT": "بررسی و تأیید فرم رضایت‌نامه",
+    "ASSESS_NATIONAL_CARD_IMAGE": "بررسی تصویر کارت ملی",
+    "BLOCK": "مسدودسازی حساب",
+    "CHANGE_EMAIL_REQUESTED": "درخواست تغییر ایمیل",
+    "CHANGE_INFO": "تغییر اطلاعات کاربری",
+    "INACTIVATE": "غیرفعال‌سازی حساب",
+    "KYC_LEVEL1_APPROVED": "تأیید احراز هویت سطح ۱",
+    "KYC_LEVEL2_APPROVED": "تأیید احراز هویت سطح ۲",
+    "KYC_VIDEO_CHALLENGE_ISSUED": "صدور کد ویدئوی احراز هویت",
+    "KYC_VIDEO_SUBMITTED": "ارسال ویدئوی احراز هویت",
+    "KYC_VIDEO_REJECTED": "رد ویدئوی احراز هویت",
+    "KYC_LEVEL_DOWNGRADED": "تنزیل سطح احراز هویت",
+    "CHANGE_PHONE_NUMBER": "تغییر شماره موبایل",
+    "CHANGE_EMAIL_VERIFIED": "تأیید تغییر ایمیل",
+    "ENABLE_TWO_FACTOR": "فعال‌سازی احراز هویت دو مرحله‌ای",
+    "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای",
+    "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
+    "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی",
     "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی"
   },
   "notification-types": {
@@ -542,7 +593,8 @@
     "LEDGER_SETTLEMENT_MISMATCH": "عدم تطابق در تسویه دفترکل",
     "LEDGER_DAILY_SNAPSHOT_FAILED": "ثبت اسنپ‌شات روزانه دفترکل ناموفق بود",
     "SCHEDULER_JOB_FAILED": "اجرای کار زمان‌بندی‌شده ناموفق بود",
-    "CURRENT_PHONE_NUMBER_VERIFY_REQUEST": "درخواست تأیید شماره تلفن فعلی"
+    "CURRENT_PHONE_NUMBER_VERIFY_REQUEST": "درخواست تأیید شماره تلفن فعلی",
+    "FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST": "درخواست تأیید برداشت آنی فیات"
   },
   "feature-display-types": {
     "VISIBLE": "نمایش",
@@ -606,6 +658,34 @@
     "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
     "ADMIN_APPROVED": "تایید شده توسط مدیر",
     "ADMIN_REJECTED": "رد شده توسط مدیر"
+  },
+  "crypto-deposit-statuses": {
+    "PENDING": "در انتظار",
+    "WAITING_FOR_CONFIRMATION": "منتظر تایید شبکه",
+    "CONFIRMED": "تایید شده در شبکه",
+    "CREDITED": "واریز شده",
+    "FAILED": "ناموفق",
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر"
+  },
+  "crypto-withdraw-statuses": {
+    "INITIATED": "آغاز شده",
+    "PENDING": "در انتظار",
+    "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
+    "ADMIN_APPROVED": "تایید شده توسط مدیر",
+    "ADMIN_REJECTED": "رد شده توسط مدیر",
+    "CANCELED_BY_USER": "لغو شده توسط کاربر",
+    "BROADCASTED": "ارسال شده به شبکه",
+    "CONFIRMED": "تایید شده در شبکه",
+    "FAILED": "ناموفق",
+    "REVERSED": "معکوس"
+  },
+  "crypto-transfer-types": {
+    "WITHDRAW": "برداشت",
+    "INTERNAL": "انتقال داخلی",
+    "AGGREGATION": "تجمیع",
+    "GAS_TOPUP": "شارژ کارمزد"
   },
   "deposit-types": {
     "ACCOUNT_TO_ACCOUNT": "حساب به حساب",
@@ -891,5 +971,115 @@
     "DANGER": "خطر",
     "INFO": "اطلاعات"
   },
-  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" }
+  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" },
+  "legal-identity-statuses": {
+    "WAITING_FOR_ADMIN_CALL": "در انتظار تماس",
+    "PROOF_UPLOAD_REQUIRED": "آپلود مدارک",
+    "UNDER_REVIEW": "در دست بررسی",
+    "ACTIVE": "فعال",
+    "REJECTED": "رد شده",
+    "SUSPENDED": "معلق"
+  },
+  "legal-document-types": {
+    "LATEST_COMPANY_CHANGES_NOTICE": "آخرین آگهی تغییرات شرکت",
+    "COMPANY_INCORPORATION_NOTICE": "آگهی ثبت شرکت",
+    "ARTICLES_OF_ASSOCIATION": "اساسنامه",
+    "BOARD_MEMBERS_ID_DOCUMENTS": "مدارک شناسایی اعضای هیئت مدیره",
+    "CEO_ID_DOCUMENTS": "مدارک شناسایی مدیرعامل",
+    "COMPANY_REPRESENTATIVE_NATIONAL_CARD": "کارت ملی نماینده شرکت",
+    "REPRESENTATIVE_AUTHORIZATION_LETTER_AND_COMPANY_BANK_ACCOUNT": "نامه مجوز نمایندگی و حساب بانکی شرکت"
+  },
+  "legal-entity-types": {
+    "PRIVATE_JOINT_STOCK": "سهامی خاص",
+    "PUBLIC_JOINT_STOCK": "سهامی عام",
+    "LIMITED_LIABILITY": "با مسئولیت محدود",
+    "GENERAL_PARTNERSHIP": "تضامنی",
+    "PROPORTIONAL_PARTNERSHIP": "نسبی",
+    "COOPERATIVE": "تعاونی"
+  },
+  "legal-registry-activity-statuses": {
+    "ACTIVE": "فعال",
+    "SUSPENDED": "معلق",
+    "DISSOLVED": "منحل شده"
+  },
+  "kyb": {
+    "request-title": "درخواست حساب سازمانی",
+    "documents-title": "مدارک حساب سازمانی",
+    "called": "تماس گرفته شد",
+    "reject-request": "لغو درخواست",
+    "rejection-reason": "دلیل لغو درخواست",
+    "rejection-reason-placeholder": "دلیل لغو این درخواست را بنویسید",
+    "national-id": "شناسه ملی سازمان",
+    "start-document-upload": "شروع آپلود مدارک",
+    "upload-documents": "آپلود مدارک",
+    "required-documents": "مدارک مورد نیاز",
+    "documents-completed": "تکمیل شده",
+    "documents": "مدارک",
+    "company-info": "اطلاعات شرکت",
+    "registration-number": "شماره ثبت شرکت",
+    "company-address": "آدرس شرکت",
+    "economic-code": "کد اقتصادی",
+    "province-and-city": "استان و شهر",
+    "legal-type": "نوع سهامی شرکت",
+    "activity-status": "وضعیت فعالیت شرکت",
+    "activity-status-code": "کد وضعیت فعالیت",
+    "activity-subject": "موضوع فعالیت شرکت",
+    "registered-capital": "سرمایه ثبت شده",
+    "signature-authority": "شرح حق امضاء شرکت",
+    "share-code": "کد سهامی شرکت",
+    "upload": "آپلود",
+    "uploaded-file": "فایل بارگذاری‌شده",
+    "save": "ذخیره",
+    "activate-account": "فعال‌سازی حساب",
+    "login-phone": "شماره همراه ورود",
+    "org-email": "ایمیل سازمان",
+    "phone-not-found": "حساب وارد شده در سیستم موجود نمی‌باشد",
+    "rial": "ریال"
+  },
+  "kyc-flow-types": {
+    "MANUAL": "دستی",
+    "SMART": "هوشمند"
+  },
+  "network-currencies": {
+    "cryptocurrencies": "رمزارزها",
+    "networks": "شبکه‌ها",
+    "actions": "عملیات",
+    "new-cryptocurrency": "رمزارز جدید",
+    "edit-cryptocurrency": "ویرایش رمزارز",
+    "load-error": "دریافت تنظیمات رمزارز با خطا مواجه شد",
+    "no-networks": "شبکه‌ای ثبت نشده است",
+    "invalid-amount": "مقدار وارد شده معتبر نیست",
+    "advanced-settings": "تنظیمات پیشرفته",
+    "virtual-machine": "بلاکچین",
+    "network-type": "نوع شبکه",
+    "network-currency-type": "استاندارد توکن",
+    "withdraw-fee": "کارمزد برداشت",
+    "minimum-withdraw": "حداقل برداشت",
+    "minimum-deposit": "حداقل واریز",
+    "required-confirmations": "تعداد تاییدهای لازم",
+    "token-unit": "واحد توکن",
+    "precision": "تعداد اعشار",
+    "contract-address": "آدرس قرارداد",
+    "gas-usage": "مصرف گس",
+    "gas-topup-amount": "مقدار شارژ گس",
+    "native-reserve-amount": "ذخیره ارز نیتیو",
+    "aggregation-enabled": "تجمیع خودکار موجودی",
+    "minimum-aggregation-amount": "حداقل مقدار تجمیع",
+    "virtual-machine-types": {
+      "ETHEREUM": "اتریوم",
+      "BITCOIN": "بیت‌کوین",
+      "BSC": "بایننس اسمارت چین",
+      "TRON": "ترون"
+    },
+    "network-types": {
+      "MAINNET": "شبکه اصلی",
+      "TESTNET": "شبکه آزمایشی"
+    },
+    "network-currency-types": {
+      "NATIVE": "نیتیو",
+      "ERC20": "ERC20",
+      "BEP20": "BEP20 (BSC)",
+      "TRC20": "TRC20"
+    }
+  }
 }

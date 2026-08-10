@@ -53,6 +53,10 @@ html {
   height: 100%;
   -webkit-overflow-scrolling: touch;
   overflow-x: hidden;
+  /* The page scrolls on <html>, and MUI only locks it while a modal is open when
+   * the computed overflow-y is exactly `scroll` — `auto` leaves the background
+   * scrollable behind dialogs. It also keeps the gutter stable between pages. */
+  overflow-y: scroll;
 }
 
 body,

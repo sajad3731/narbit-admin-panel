@@ -20,9 +20,9 @@ import { useTranslate } from '@/locales';
 import { Field, Form } from '@/components/hook-form';
 
 import { LoadingSection } from '@/components/loading-section';
-import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
 import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
+import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreateAppConfigModalProps extends Omit<DialogProps, 'id'> {
@@ -117,6 +117,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Field.Text name="update_link" label={t('update-link')} />
             <Field.Text name="website_url" label={t('website-address')} required />
             <Field.Text name="web_version" label={t('web-version')} required />
+            <Field.Upload name="file" />
           </Stack>
         </DialogContent>
         <DialogActions>

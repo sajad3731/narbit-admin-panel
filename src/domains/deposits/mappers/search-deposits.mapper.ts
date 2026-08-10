@@ -1,16 +1,16 @@
-import type { SortDirection } from '@mui/material';
 import type {
-  BankType,
-  UserDTOV1,
-  DepositType,
   BankAccountDTOV1,
-  FiatDepositStatusType,
+  BankType,
+  DepositType,
   FiatDepositOutputDTOV1,
-  SearchFiatDepositsSortColumnsType,
+  FiatDepositStatusType,
   FiatSearchFiatDepositsParams,
+  SearchFiatDepositsSortColumnsType,
+  UserDTOV1,
 } from '@/api/generated/api';
+import type { SortDirection } from '@mui/material';
 
-import { rialToToman, addPhoneCountryPrefix } from '@/utils/number';
+import { addPhoneCountryPrefix, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -87,6 +87,7 @@ export interface MappedSearchDeposits {
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
+  finalDeposit: number | null;
 }
 
 export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearchDeposits => ({
@@ -111,4 +112,5 @@ export const mapSearchDeposits = (deposit: FiatDepositOutputDTOV1): MappedSearch
   updatedAt: deposit.updated_at,
   createdByAdmin: deposit.created_by_admin,
   updatedByAdmin: deposit.updated_by_admin,
+  finalDeposit: rialToToman(Number(deposit.amount) - Number(deposit.service_fee)),
 });

@@ -74,7 +74,7 @@ export const CreateFeatureFlagModal: FC<CreateFeatureModalProps> = ({ id, ...dia
             }}
           >
             {/* ===== Badge label ===== */}
-            <Field.Text required name="badge_label" label={t('badge-label')} clearable />
+            <Field.Text name="badge_label" label={t('badge-label')} clearable />
             {/* ===== Display type ===== */}
             <Field.Select name="display_type" label={t('display-type')}>
               <MenuItem value="" sx={{ display: 'none' }} />

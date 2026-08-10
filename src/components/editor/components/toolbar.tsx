@@ -21,6 +21,7 @@ import { useToolbarState } from './use-toolbar-state';
 export function Toolbar({
   sx,
   editor,
+  format = 'markdown',
   fullItem,
   fullscreen,
   onToggleFullscreen,
@@ -55,6 +56,16 @@ export function Toolbar({
           onClick={() => chainCommands().toggleItalic().run()}
           icon={toolbarIcons.italic}
         />
+        {/* Markdown has no underline syntax, so the mark only exists in HTML mode. */}
+        {format === 'html' && (
+          <ToolbarItem
+            aria-label="Underline (⌘U)"
+            active={toolbarState.isUnderline}
+            className={editorClasses.toolbar.underline}
+            onClick={() => chainCommands().toggleUnderline().run()}
+            icon={toolbarIcons.underline}
+          />
+        )}
         <ToolbarItem
           aria-label="Strike (⌘S)"
           active={toolbarState.isStrike}

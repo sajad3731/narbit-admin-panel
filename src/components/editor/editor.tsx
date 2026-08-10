@@ -1,3 +1,4 @@
+import type { Editor as TiptapEditor } from '@tiptap/react';
 import type { EditorProps } from './types';
 
 import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
@@ -40,6 +41,7 @@ export function Editor({
   className,
   editable = true,
   fullItem = false,
+  format = 'markdown',
   variables,
   immediatelyRender = false,
   ref: contentRef,
@@ -47,6 +49,8 @@ export function Editor({
   placeholder = 'Write something awesome...',
   ...other
 }: EditorProps) {
+  const isHtmlFormat = format === 'html';
+
   const [fullscreen, setFullscreen] = useState(false);
   const [rerenderKey, setRerenderKey] = useState(0);
 
@@ -60,13 +64,19 @@ export function Editor({
   const variablesEnabled = variables != null;
   const hasVariableChips = !!variables?.length;
 
-  // Values stored before the switch to markdown are HTML templates. They can't
-  // round-trip through a markdown editor — the tags would either show up
-  // literally or be dropped — so they are flattened to plain text and the author
-  // restyles them with markdown from there.
+  // In markdown mode, values stored before the switch to markdown are HTML
+  // templates. They can't round-trip through a markdown editor — the tags would
+  // either show up literally or be dropped — so they are flattened to plain text
+  // and the author restyles them with markdown from there.
+  //
+  // In HTML mode there is nothing to flatten: HTML *is* the storage format, so
+  // the value goes in untouched.
   const inputContent = useMemo(
-    () => (isHtmlContent(initialContent) ? htmlToPlainText(initialContent) : initialContent),
-    [initialContent]
+    () =>
+      !isHtmlFormat && isHtmlContent(initialContent)
+        ? htmlToPlainText(initialContent)
+        : initialContent,
+    [initialContent, isHtmlFormat]
   );
 
   // The last value the editor itself emitted. Used to tell the user's own edits
@@ -75,11 +85,15 @@ export function Editor({
   // re-seed the document on the latter — and never fight the caret mid-typing.
   const lastSyncedRef = useRef<string>(initialContent);
 
+  // `editorProps` is built before `useEditor` returns, so the paste handler
+  // reaches the instance through a ref rather than closing over it.
+  const editorRef = useRef<TiptapEditor | null>(null);
+
   const debouncedOnChange = useMemo(
     () =>
-      debounce((markdown: string) => {
-        lastSyncedRef.current = markdown;
-        onChange?.(markdown);
+      debounce((serialized: string) => {
+        lastSyncedRef.current = serialized;
+        onChange?.(serialized);
       }, 200),
     [onChange]
   );
@@ -88,17 +102,37 @@ export function Editor({
     editable,
     immediatelyRender,
     content: inputContent,
-    contentType: 'markdown',
+    contentType: isHtmlFormat ? 'html' : 'markdown',
     shouldRerenderOnTransaction: !!rerenderKey,
     onUpdate: (ctx) => {
-      debouncedOnChange(ctx.editor.getMarkdown());
+      debouncedOnChange(isHtmlFormat ? ctx.editor.getHTML() : ctx.editor.getMarkdown());
+    },
+    editorProps: {
+      // Pasting an HTML *template* means pasting its source, which arrives as
+      // `text/plain` with no `text/html` flavour alongside it — ProseMirror would
+      // drop it in verbatim and the tags would show up as literal text. In HTML
+      // mode we parse it instead, so an author can paste a template straight in.
+      handlePaste: isHtmlFormat
+        ? (view, event) => {
+            const clipboard = event.clipboardData;
+            if (!clipboard || clipboard.getData('text/html')) return false;
+
+            const text = clipboard.getData('text/plain');
+            if (!isHtmlContent(text)) return false;
+
+            event.preventDefault();
+            editorRef.current?.commands.insertContent(text);
+            return true;
+          }
+        : undefined,
     },
     extensions: [
       StarterKitExtension.configure({
         codeBlock: false,
         // Markdown has no underline syntax — keeping the mark would mean either
-        // losing it on save or smuggling an `<u>` tag into the message.
-        underline: false,
+        // losing it on save or smuggling an `<u>` tag into the message. HTML
+        // stores it natively, so it's available there.
+        underline: isHtmlFormat ? undefined : false,
         code: { HTMLAttributes: { class: editorClasses.content.codeInline } },
         heading: { HTMLAttributes: { class: editorClasses.content.heading } },
         horizontalRule: { HTMLAttributes: { class: editorClasses.content.hr } },
@@ -133,13 +167,17 @@ export function Editor({
       CodeBlockLowlightExtension.extend({
         addNodeView: () => ReactNodeViewRenderer(CodeHighlightBlock),
       }).configure({ lowlight }),
-      MarkdownExtension,
+      // Only needed for the markdown (de)serializer and its input rules; in HTML
+      // mode it would also rewrite pasted markdown-ish text behind the author's back.
+      ...(isHtmlFormat ? [] : [MarkdownExtension]),
       // Custom extensions
       ClearFormatExtension,
       ...(variablesEnabled ? [VariableExtension] : []),
     ],
     ...other,
   });
+
+  editorRef.current = editor ?? null;
 
   const handleToggleFullscreen = useCallback(() => {
     editor?.unmount();
@@ -171,8 +209,11 @@ export function Editor({
     if (initialContent.trim() === lastSyncedRef.current.trim()) return;
 
     lastSyncedRef.current = initialContent;
-    editor.commands.setContent(inputContent, { contentType: 'markdown', emitUpdate: false });
-  }, [editor, initialContent, inputContent]);
+    editor.commands.setContent(inputContent, {
+      contentType: isHtmlFormat ? 'html' : 'markdown',
+      emitUpdate: false,
+    });
+  }, [editor, initialContent, inputContent, isHtmlFormat]);
 
   useEffect(() => {
     if (!fullscreen) return undefined;
@@ -210,6 +251,7 @@ export function Editor({
             <>
               <Toolbar
                 editor={editor}
+                format={format}
                 fullItem={fullItem}
                 fullscreen={fullscreen}
                 onToggleFullscreen={handleToggleFullscreen}

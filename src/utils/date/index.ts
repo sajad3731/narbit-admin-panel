@@ -159,12 +159,12 @@ export function fSub(durationProps: DurationProps): string {
 /**
  * تبدیل تاریخ به شمسی با فرمت دلخواه
  * @param input - تاریخ ورودی (ISO string, Date object, timestamp, etc.)
- * @param format - فرمت خروجی (پیش‌فرض: 'YYYY/MM/DD')
+ * @param format - فرمت خروجی (پیش‌فرض: در صورت وجود ساعت 'HH:mm:ss - YYYY/MM/DD'، در غیر این صورت 'YYYY/MM/DD')
  * @returns تاریخ شمسی فرمت‌شده یا null در صورت نامعتبر بودن
  */
 export const toJalali = (
   input: string | Date | number | dayjs.Dayjs | null | undefined,
-  format: string = 'YYYY/MM/DD'
+  format?: string
 ): string | null => {
   if (!input) return '-';
   const date = dayjs(input);
@@ -173,5 +173,8 @@ export const toJalali = (
     return null;
   }
 
-  return date.calendar('jalali').locale('fa').format(format);
+  const hasTime = date.hour() !== 0 || date.minute() !== 0 || date.second() !== 0;
+  const template = format ?? (hasTime ? 'HH:mm:ss - YYYY/MM/DD' : 'YYYY/MM/DD');
+
+  return date.calendar('jalali').locale('fa').format(template);
 };

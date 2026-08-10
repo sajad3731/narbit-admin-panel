@@ -6,7 +6,7 @@ import { Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { TChip } from '@/components/translated-chip';
-import { ContentFlagChip } from '@/constants/chips';
+import { ContentFlagChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
@@ -53,9 +53,9 @@ export const CategoryTableRow: FC<Props> = ({ rowNumber, row, onEdit, onDelete, 
       {/* ------------ status ------------ */}
       <TableCell>
         <Stack direction="row" spacing={0.5}>
-          {row.isPublished && <TChip {...ContentFlagChip.published} size="small" />}
-          {row.isFeatured && <TChip {...ContentFlagChip.featured} size="small" />}
-          {row.isDeleted && <TChip {...ContentFlagChip.deleted} size="small" />}
+          {row.isPublished && <TChip {...ContentFlagChipMapper.published} size="small" />}
+          {row.isFeatured && <TChip {...ContentFlagChipMapper.featured} size="small" />}
+          {row.isDeleted && <TChip {...ContentFlagChipMapper.deleted} size="small" />}
         </Stack>
       </TableCell>
       {/* ------------ actions ------------ */}

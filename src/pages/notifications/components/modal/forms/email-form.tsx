@@ -44,8 +44,11 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
           }}
         >
           <Field.Text name="subject" label={t('title')} />
+          {/* Email templates are stored as HTML (`is_html`) — every other
+              channel keeps the markdown editor. */}
           <Field.Editor
             fullItem
+            format="html"
             name="message"
             variables={editorVariables}
             sx={{ maxHeight: 480 }}

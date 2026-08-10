@@ -1,17 +1,28 @@
 // ----------------------------------------------------------------------
 
 /**
- * Whether the editor's serialized markdown has no meaningful content.
+ * Whether the editor's serialized value has no meaningful content.
  *
- * A visually-empty document serializes to `''`, but whitespace-only values can
- * still arrive from the backend, so `!value` alone is not enough. An image or a
- * `{TOKEN}` placeholder counts as content even though it carries no prose.
+ * A visually-empty markdown document serializes to `''`, but whitespace-only
+ * values can still arrive from the backend, so `!value` alone is not enough. An
+ * image or a `{TOKEN}` placeholder counts as content even though it carries no
+ * prose.
+ *
+ * In HTML mode an empty document is never the empty string — it serializes to
+ * `<p></p>` — so the markup is stripped before the same whitespace test runs.
+ * Void tags that render something on their own (an image, a rule) are content.
  */
-export function isEditorContentEmpty(markdown?: string | null): boolean {
-  if (!markdown) return true;
-  if (/!\[[^\]]*\]\([^)]+\)/.test(markdown)) return false;
+export function isEditorContentEmpty(value?: string | null): boolean {
+  if (!value) return true;
+  if (/!\[[^\]]*\]\([^)]+\)/.test(value)) return false;
 
-  return markdown.trim().length === 0;
+  if (isHtmlContent(value)) {
+    if (/<(img|hr|table|iframe)\b/i.test(value)) return false;
+
+    return htmlToPlainText(value).length === 0;
+  }
+
+  return value.trim().length === 0;
 }
 
 // ----------------------------------------------------------------------

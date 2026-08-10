@@ -8,8 +8,7 @@ import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 import { AccountToAccount } from './account-to-account';
 import { CardToCard } from './card-to-card';
-import { ComingSoonTab } from './components/coming-soon-tab';
-import { TabLabelWithNew } from './components/tab-label-with-new';
+import { CryptoWithdraw } from './crypto-withdraw';
 import { RialWithdrawal } from './rial-withdrawal';
 
 // ------------------------------------------------------------ //
@@ -31,7 +30,7 @@ const Financial: FC<FinancialProps> = ({ selectedTab }) => {
     ACCOUNT_TO_ACCOUNT: AccountToAccount,
     CARD_TO_CARD: CardToCard,
     RIAL_WITHDRAWAL: RialWithdrawal,
-    CRYPTO_WITHDRAWAL: ComingSoonTab,
+    CRYPTO_WITHDRAWAL: CryptoWithdraw,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -71,7 +70,7 @@ const Financial: FC<FinancialProps> = ({ selectedTab }) => {
           <Tab
             onClick={() => push(paths.financial.cryptoWithdraw)}
             value="CRYPTO_WITHDRAWAL"
-            label={<TabLabelWithNew>{t('crypto-withdrawal')}</TabLabelWithNew>}
+            label={t('crypto-withdrawal')}
           />
         </Tabs>
       </Box>

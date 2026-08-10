@@ -2,7 +2,11 @@
   "header": {
     "items": {
       "users": "کاربران",
-      "authentication": "احراز هویت",
+      "verification": {
+        "root": "احراز هویت",
+        "kyc": "احراز هویت کاربران",
+        "kyb": "احراز هویت سازمانی"
+      },
       "financial-management": {
         "root": "مدیریت مالی",
         "account-to-account": "حساب به حساب",

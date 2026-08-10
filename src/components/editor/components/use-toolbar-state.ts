@@ -12,6 +12,7 @@ export type UseToolbarStateReturn = {
   isTable: boolean;
   isItalic: boolean;
   isStrike: boolean;
+  isUnderline: boolean;
   isCodeBlock: boolean;
   isBulletList: boolean;
   isBlockquote: boolean;
@@ -21,7 +22,7 @@ export type UseToolbarStateReturn = {
   canRedo: boolean;
 };
 
-export function useToolbarState(editor: Editor): UseToolbarStateReturn {
+export const useToolbarState = (editor: Editor): UseToolbarStateReturn => {
   const toolbarState = useEditorState({
     editor,
     selector: (ctx) => {
@@ -34,6 +35,7 @@ export function useToolbarState(editor: Editor): UseToolbarStateReturn {
         isTable: ctx.editor.isActive('table'),
         isItalic: ctx.editor.isActive('italic'),
         isStrike: ctx.editor.isActive('strike'),
+        isUnderline: ctx.editor.isActive('underline'),
         isCodeBlock: ctx.editor.isActive('codeBlock'),
         isBulletList: ctx.editor.isActive('bulletList'),
         isBlockquote: ctx.editor.isActive('blockquote'),
@@ -49,4 +51,4 @@ export function useToolbarState(editor: Editor): UseToolbarStateReturn {
   });
 
   return toolbarState;
-}
+};

@@ -1,6 +1,8 @@
 import type { KYCLevelType } from '@/api/generated/api';
 import {
   CategoryType,
+  CryptoDepositStatusType,
+  CryptoWithdrawStatusType,
   DepositType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
@@ -9,6 +11,11 @@ import {
   FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  KYCFlowType,
+  LegalDocumentType,
+  LegalIdentityStatusType,
+  NetworkCurrencyType,
+  NetworkType,
   NotificationType,
   OTCMarketStatusType,
   OTCTradeStatusType,
@@ -16,6 +23,7 @@ import {
   TradeSideType,
   TransferMethodType,
   UserActivationStatusType,
+  VirtualMachineType,
 } from '@/api/generated/api';
 import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 
@@ -46,6 +54,7 @@ export const USER_LEVEL: {
   { value: 'BASIC', label: 'kyc-level.BASIC' },
   { value: 'ONE', label: 'kyc-level.ONE' },
   { value: 'TWO', label: 'kyc-level.TWO' },
+  { value: 'LEGAL', label: 'kyc-level.LEGAL' },
 ];
 
 export const ACCOUNT_STATUS = enumToOptions(UserActivationStatusType, 'user-status');
@@ -85,6 +94,16 @@ export const DEPOSIT_STATUS = enumToOptions(FiatDepositStatusType, 'deposit-stat
 
 export const WITHDRAW_STATUS = enumToOptions(FiatWithdrawStatusType, 'withdraw-statuses');
 
+export const CRYPTO_DEPOSIT_STATUS = enumToOptions(
+  CryptoDepositStatusType,
+  'crypto-deposit-statuses'
+);
+
+export const CRYPTO_WITHDRAW_STATUS = enumToOptions(
+  CryptoWithdrawStatusType,
+  'crypto-withdraw-statuses'
+);
+
 export const DEPOSIT_TYPE = enumToOptions(DepositType, 'deposit-types');
 
 export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
@@ -120,3 +139,31 @@ export const CONTENT_PUBLISHED_STATUS: {
   { value: 'true', label: 'content.published' },
   { value: 'false', label: 'content.draft' },
 ];
+
+// LegalIdentityStatusChipMapper;
+export const LEGAL_IDENTITY_STATUS = enumToOptions(
+  LegalIdentityStatusType,
+  'legal-identity-statuses'
+);
+
+/**
+ * Every document a legal identity has to provide, in the order the KYB
+ * documents dialog lists them. Driving the dialog off the enum (rather than a
+ * hand-written array) means a new document type shows up as a new upload row on
+ * its own — only the `legal-document-types.*` label has to be added.
+ */
+export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
+
+export const KYC_FLOW_TYPE = enumToOptions(KYCFlowType, 'kyc-flow-types');
+
+export const VIRTUAL_MACHINE_TYPE = enumToOptions(
+  VirtualMachineType,
+  'network-currencies.virtual-machine-types'
+);
+
+export const NETWORK_TYPE = enumToOptions(NetworkType, 'network-currencies.network-types');
+
+export const NETWORK_CURRENCY_TYPE = enumToOptions(
+  NetworkCurrencyType,
+  'network-currencies.network-currency-types'
+);

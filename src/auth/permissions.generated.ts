@@ -135,6 +135,36 @@ export const PERM = {
   contentUpdateSiteContent: 'content:patch:api-v1-admin-content-site-site_content_uuid',
   /** POST /api/v1/admin/content/files */
   contentUploadContentFile: 'content:post:api-v1-admin-content-files',
+  /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/approve */
+  cryptoApproveDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-approve',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/approve */
+  cryptoApproveWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-approve',
+  /** POST /api/v1/admin/crypto/configs */
+  cryptoCreateNetworkCurrencyConfig: 'crypto:post:api-v1-admin-crypto-configs',
+  /** GET /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid} */
+  cryptoGetAggregation: 'crypto:get:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid',
+  /** GET /api/v1/admin/crypto/deposits/{crypto_deposit_uuid} */
+  cryptoGetDeposit: 'crypto:get:api-v1-admin-crypto-deposits-crypto_deposit_uuid',
+  /** GET /api/v1/admin/crypto/configs/{network_currency_config_uuid} */
+  cryptoGetNetworkCurrencyConfig: 'crypto:get:api-v1-admin-crypto-configs-network_currency_config_uuid',
+  /** GET /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid} */
+  cryptoGetWithdraw: 'crypto:get:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid',
+  /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/reject */
+  cryptoRejectDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-reject',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/reject */
+  cryptoRejectWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-reject',
+  /** POST /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid}/retry */
+  cryptoRetryAggregation: 'crypto:post:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid-retry',
+  /** GET /api/v1/admin/crypto/aggregations */
+  cryptoSearchAggregations: 'crypto:get:api-v1-admin-crypto-aggregations',
+  /** GET /api/v1/admin/crypto/deposits */
+  cryptoSearchDeposits: 'crypto:get:api-v1-admin-crypto-deposits',
+  /** GET /api/v1/admin/crypto/configs */
+  cryptoSearchNetworkCurrencyConfigs: 'crypto:get:api-v1-admin-crypto-configs',
+  /** GET /api/v1/admin/crypto/withdrawals */
+  cryptoSearchWithdraws: 'crypto:get:api-v1-admin-crypto-withdrawals',
+  /** PUT /api/v1/admin/crypto/configs/{network_currency_config_uuid} */
+  cryptoUpdateNetworkCurrencyConfig: 'crypto:put:api-v1-admin-crypto-configs-network_currency_config_uuid',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/approve */
   fiatApproveFiatDeposit: 'fiat:patch:api-v1-admin-fiat-deposits-fiat_deposit_uuid-approve',
   /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/approve */
@@ -199,6 +229,8 @@ export const PERM = {
   fiatUpdatePlatformBankAccountConfig: 'fiat:put:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
   /** PATCH /api/v1/admin/fiat/bank-accounts/{bank_account_uuid}/verify */
   fiatVerifyBankAccount: 'fiat:patch:api-v1-admin-fiat-bank-accounts-bank_account_uuid-verify',
+  /** POST /api/v1/admin/ledger/internal-transfers */
+  ledgerCreateInternalTransfer: 'ledger:post:api-v1-admin-ledger-internal-transfers',
   /** POST /api/v1/admin/ledger/users/{user_uuid}/accounts */
   ledgerCreateUserAccount: 'ledger:post:api-v1-admin-ledger-users-user_uuid-accounts',
   /** POST /api/v1/admin/ledger/accounts/{account_uuid}/credit */
@@ -211,10 +243,14 @@ export const PERM = {
   ledgerDebitUserAccount: 'ledger:post:api-v1-admin-ledger-users-user_uuid-accounts-account_uuid-debit',
   /** GET /api/v1/admin/ledger/accounts/{account_uuid} */
   ledgerGetAccount: 'ledger:get:api-v1-admin-ledger-accounts-account_uuid',
+  /** GET /api/v1/admin/ledger/internal-transfers/{internal_transfer_uuid} */
+  ledgerGetInternalTransfer: 'ledger:get:api-v1-admin-ledger-internal-transfers-internal_transfer_uuid',
   /** GET /api/v1/admin/ledger/journal-entries/{journal_entry_uuid} */
   ledgerGetJournalEntry: 'ledger:get:api-v1-admin-ledger-journal-entries-journal_entry_uuid',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts/by-currency-and-type */
   ledgerGetOrCreateUserAccount: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts-by-currency-and-type',
+  /** GET /api/v1/admin/ledger/internal-transfers */
+  ledgerSearchInternalTransfers: 'ledger:get:api-v1-admin-ledger-internal-transfers',
   /** GET /api/v1/admin/ledger/journal-entries */
   ledgerSearchJournalEntries: 'ledger:get:api-v1-admin-ledger-journal-entries',
   /** GET /api/v1/admin/ledger/platform-accounts */
@@ -329,6 +365,14 @@ export const PERM = {
   priceUpdateMarketProvision: 'price:put:api-v1-admin-price-provisions-market_provision_uuid',
   /** PUT /api/v1/admin/price/providers/{price_provider_uuid} */
   priceUpdatePriceProvider: 'price:put:api-v1-admin-price-providers-price_provider_uuid',
+  /** POST /api/v1/admin/report/manual-trades */
+  reportCreateManualTrade: 'report:post:api-v1-admin-report-manual-trades',
+  /** GET /api/v1/admin/report/manual-trades/{manual_trade_uuid} */
+  reportGetManualTrade: 'report:get:api-v1-admin-report-manual-trades-manual_trade_uuid',
+  /** GET /api/v1/admin/report/manual-trades */
+  reportSearchManualTrades: 'report:get:api-v1-admin-report-manual-trades',
+  /** PATCH /api/v1/admin/report/manual-trades/{manual_trade_uuid} */
+  reportUpdateManualTrade: 'report:patch:api-v1-admin-report-manual-trades-manual_trade_uuid',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/activate */
   userActivateLegalIdentity: 'user:post:api-v1-admin-kyb-requests-legal_identity_uuid-activate',
   /** PATCH /api/v1/admin/users/{user_uuid}/kyc/consent-document */
@@ -397,12 +441,18 @@ export const PERM = {
   userUpdateLegalIdentityRegistry: 'user:patch:api-v1-admin-kyb-requests-legal_identity_uuid',
   /** PATCH /api/v1/admin/kyb/requests/{legal_identity_uuid}/call */
   userUpdateLegalIdentityStatusToProofUploadRequired: 'user:patch:api-v1-admin-kyb-requests-legal_identity_uuid-call',
+  /** PATCH /api/v1/admin/kyb/requests/{legal_identity_uuid}/review */
+  userUpdateLegalIdentityStatusToUnderReview: 'user:patch:api-v1-admin-kyb-requests-legal_identity_uuid-review',
   /** PATCH /api/v1/admin/users/{user_uuid}/kyc-level */
   userUpdateUserKycLevel: 'user:patch:api-v1-admin-users-user_uuid-kyc-level',
   /** PATCH /api/v1/admin/users/{user_uuid}/status */
   userUpdateUserStatus: 'user:patch:api-v1-admin-users-user_uuid-status',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/documents/{document_type}/file */
   userUploadLegalDocument: 'user:post:api-v1-admin-kyb-requests-legal_identity_uuid-documents-document_type-file',
+  /** GET /api/v1/admin/wallet/addresses/{currency_address_uuid} */
+  walletGetAddress: 'wallet:get:api-v1-admin-wallet-addresses-currency_address_uuid',
+  /** GET /api/v1/admin/wallet/addresses */
+  walletSearchAddresses: 'wallet:get:api-v1-admin-wallet-addresses',
 } as const;
 
 export type PermissionKey = keyof typeof PERM;

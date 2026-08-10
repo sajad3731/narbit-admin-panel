@@ -1,10 +1,11 @@
 import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappers/search-bank-account.mapper';
 import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchCryptoWithdrawalsInput } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
 import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
-import type { MappedSearchKycInput } from '@/domains/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
+import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 import type { SearchConfig } from '@/utils/search';
 
@@ -178,6 +179,14 @@ export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawals
   ],
 };
 
+// ── CRYPTO WITHDRAWALS ────────────────────────────────────────────────────────
+// The endpoint knows nothing about the person behind a withdrawal — it filters
+// on `user_uuid` alone, so a UUID is the only thing worth detecting here.
+export const cryptoWithdrawalsSearchConfig: SearchConfig<keyof MappedSearchCryptoWithdrawalsInput> =
+  {
+    fields: [{ apiKey: 'user_uuid', regex: UUID_FULL, priority: 0 }],
+  };
+
 // ── BANK ACCOUNTS ─────────────────────────────────────────────────────────────
 export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccountsInput> = {
   fields: [
@@ -193,4 +202,9 @@ export const tradesSearchConfig: SearchConfig<keyof MappedSearchOtcTradesInput> 
 };
 export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketConfigsInput> = {
   fields: [],
+};
+
+// ── TRADES ────────────────────────────────────────────────────────────────────
+export const searchConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
 };

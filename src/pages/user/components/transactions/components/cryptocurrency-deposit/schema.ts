@@ -2,27 +2,26 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { KYCLevelType } from '@/api/generated/api';
+import { CryptoDepositStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
+/**
+ * Status is the only filter the crypto deposits endpoint takes — it has no
+ * search, network or date-range parameter — so it is the only field here. The
+ * field is named after the query parameter because `useTableSearchParams` sends
+ * filter fields under their own names.
+ */
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
-  return z
-    .object({
-      search: schemaUtils.string(),
-      network: schemaUtils.enum(KYCLevelType),
-    })
-    .extend(schemaUtils.dateRange('from', 'to'))
-    .superRefine(schemaUtils.dateRangeRefine('from', 'to'));
+  return z.object({
+    status_type: schemaUtils.enum(CryptoDepositStatusType),
+  });
 };
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  search: '',
-  network: '' as any,
-  from: null,
-  to: null,
+  status_type: '' as any,
 };

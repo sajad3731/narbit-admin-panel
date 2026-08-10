@@ -24,10 +24,27 @@ export const UseNavData = () => {
       perm: PERM.userSearchUsers,
     },
     {
-      title: t('header.items.authentication'),
-      path: paths.kyc.root,
-      domain: 'user',
-      perm: PERM.userSearchKycRequests,
+      title: t('header.items.verification.root'),
+      path: paths.verification.root,
+      deepMatch: true,
+      children: [
+        {
+          items: [
+            {
+              title: t('header.items.verification.kyc'),
+              path: paths.verification.kyc,
+              domain: 'user',
+              perm: PERM.userSearchKycRequests,
+            },
+            {
+              title: t('header.items.verification.kyb'),
+              path: paths.verification.kyb,
+              domain: 'user',
+              perm: PERM.userSearchLegalIdentityRequests,
+            },
+          ],
+        },
+      ],
     },
     {
       title: t('header.items.financial-management.root'),
@@ -115,6 +132,11 @@ export const UseNavData = () => {
               title: t('header.items.configs.fiat-config'),
               path: paths.configs.fiatConfig,
               perm: PERM.fiatSearchFiatConfigs,
+            },
+            {
+              title: t('header.items.configs.networks'),
+              path: paths.configs.networks,
+              perm: PERM.cryptoSearchNetworkCurrencyConfigs,
             },
           ],
         },

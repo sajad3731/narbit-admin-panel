@@ -1,16 +1,16 @@
-import type { SortDirection } from '@mui/material';
 import type {
+  BankAccountDTOV1,
   BankType,
+  FiatSearchFiatWithdrawalsParams,
+  FiatWithdrawOutputDTOV1,
+  FiatWithdrawStatusType,
+  SearchFiatWithdrawalsSortColumnsType,
   UserDTOV1,
   WithdrawType,
-  BankAccountDTOV1,
-  FiatWithdrawStatusType,
-  FiatWithdrawOutputDTOV1,
-  SearchFiatWithdrawalsSortColumnsType,
-  FiatSearchFiatWithdrawalsParams,
 } from '@/api/generated/api';
+import type { SortDirection } from '@mui/material';
 
-import { rialToToman, addPhoneCountryPrefix } from '@/utils/number';
+import { addPhoneCountryPrefix, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -85,28 +85,30 @@ export interface MappedSearchWithdrawals {
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
+  finalAmount: number | null;
 }
 
 export const mapSearchWithdrawals = (
-  Withdrawal: FiatWithdrawOutputDTOV1
+  withdrawal: FiatWithdrawOutputDTOV1
 ): MappedSearchWithdrawals => ({
-  id: Withdrawal.fiat_withdraw_uuid,
-  userId: Withdrawal.user_uuid,
-  user: Withdrawal.user,
-  userAccountId: Withdrawal.user_account_uuid,
-  userBankAccountId: Withdrawal.user_bank_account_uuid,
-  userBankAccount: Withdrawal.user_bank_account,
-  platformBankAccountConfigId: Withdrawal.platform_bank_account_config_uuid,
-  amount: rialToToman(Withdrawal.amount),
-  serviceFee: rialToToman(Withdrawal.service_fee),
-  paymentServiceFee: rialToToman(Withdrawal.payment_service_fee),
-  bankTransactionId: Withdrawal.bank_transaction_id,
-  paymentServiceTransactionId: Withdrawal.payment_service_transaction_id,
-  status: Withdrawal.withdraw_status_type,
-  type: Withdrawal.withdraw_type,
-  isDeleted: Withdrawal.is_deleted,
-  createdAt: Withdrawal.created_at,
-  updatedAt: Withdrawal.updated_at,
-  createdByAdmin: Withdrawal.created_by_admin,
-  updatedByAdmin: Withdrawal.updated_by_admin,
+  id: withdrawal.fiat_withdraw_uuid,
+  userId: withdrawal.user_uuid,
+  user: withdrawal.user,
+  userAccountId: withdrawal.user_account_uuid,
+  userBankAccountId: withdrawal.user_bank_account_uuid,
+  userBankAccount: withdrawal.user_bank_account,
+  platformBankAccountConfigId: withdrawal.platform_bank_account_config_uuid,
+  amount: rialToToman(withdrawal.amount),
+  serviceFee: rialToToman(withdrawal.service_fee),
+  paymentServiceFee: rialToToman(withdrawal.payment_service_fee),
+  bankTransactionId: withdrawal.bank_transaction_id,
+  paymentServiceTransactionId: withdrawal.payment_service_transaction_id,
+  status: withdrawal.withdraw_status_type,
+  type: withdrawal.withdraw_type,
+  isDeleted: withdrawal.is_deleted,
+  createdAt: withdrawal.created_at,
+  updatedAt: withdrawal.updated_at,
+  createdByAdmin: withdrawal.created_by_admin,
+  updatedByAdmin: withdrawal.updated_by_admin,
+  finalAmount: rialToToman(Number(withdrawal.amount) - Number(withdrawal.service_fee)),
 });
