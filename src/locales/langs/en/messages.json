@@ -8,6 +8,10 @@
     "deposit": {
       "successful-approve": "Deposit slip approved successfully.",
       "successful-reject": "Deposit slip rejected successfully."
+    },
+    "crypto-withdrawal": {
+      "successful-approve": "Crypto withdrawal approved successfully.",
+      "successful-reject": "Crypto withdrawal rejected successfully."
     }
   },
   "configs": {

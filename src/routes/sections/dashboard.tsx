@@ -139,7 +139,7 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.cryptoWithdraw,
         element: guard(
-          PERM.fiatSearchFiatWithdrawals,
+          PERM.cryptoSearchWithdraws,
           <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />
         ),
       },

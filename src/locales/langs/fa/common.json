@@ -91,6 +91,8 @@
   "source-address": "آدرس مبدا",
   "destination-address": "آدرس مقصد",
   "destination-tag": "تگ مقصد",
+  "admin-note": "یادداشت مدیر",
+  "optional": "اختیاری",
   "confirmations": "تاییدیه‌ها",
   "network-fee": "کارمزد شبکه",
   "service-fee": "کارمزد سرویس",

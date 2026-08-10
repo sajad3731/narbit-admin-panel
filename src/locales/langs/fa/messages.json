@@ -23,6 +23,10 @@
     "withdrawal": {
       "successful-approve": "فیش برداشت با موفقیت تایید شد.",
       "successful-reject": "فیش برداشت با موفقیت رد شد."
+    },
+    "crypto-withdrawal": {
+      "successful-approve": "برداشت رمزارز با موفقیت تایید شد.",
+      "successful-reject": "برداشت رمزارز با موفقیت رد شد."
     }
   },
   "content": {

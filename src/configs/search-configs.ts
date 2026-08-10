@@ -1,5 +1,6 @@
 import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappers/search-bank-account.mapper';
 import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchCryptoWithdrawalsInput } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
 import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
 import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
@@ -177,6 +178,14 @@ export const withdrawalsSearchConfig: SearchConfig<keyof MappedSearchWithdrawals
     { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 50 },
   ],
 };
+
+// ── CRYPTO WITHDRAWALS ────────────────────────────────────────────────────────
+// The endpoint knows nothing about the person behind a withdrawal — it filters
+// on `user_uuid` alone, so a UUID is the only thing worth detecting here.
+export const cryptoWithdrawalsSearchConfig: SearchConfig<keyof MappedSearchCryptoWithdrawalsInput> =
+  {
+    fields: [{ apiKey: 'user_uuid', regex: UUID_FULL, priority: 0 }],
+  };
 
 // ── BANK ACCOUNTS ─────────────────────────────────────────────────────────────
 export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccountsInput> = {
