@@ -74,4 +74,14 @@ export const mapCryptoWithdrawal = (
   // The row carries only a currency code, so the logo and names are looked up
   // once here — under the key the DTOs that do embed them already use.
   currency_meta: metaByCode?.[withdrawal.currency_type],
+  /**
+   * What the user actually receives: the requested amount minus the service fee
+   * the platform keeps. The API sends both parts and no total, so the detail
+   * modal would otherwise have to do this arithmetic while rendering.
+   */
+  final_amount: formatByCurrenciesObject(
+    String(Number(withdrawal.amount) - Number(withdrawal.service_fee ?? 0)),
+    withdrawal.currency_type,
+    metaByCode
+  ),
 });

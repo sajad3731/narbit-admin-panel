@@ -15,6 +15,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   action,
   content,
   onClose,
+  cancelLabel,
   ...other
 }) => {
   const { t } = useTranslate();
@@ -27,7 +28,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
       <DialogActions>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          {t('cancel')}
+          {cancelLabel ?? t('cancel')}
         </Button>
         {action}
       </DialogActions>

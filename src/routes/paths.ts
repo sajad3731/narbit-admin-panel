@@ -28,7 +28,7 @@ export const paths = {
     accountToAccount: `${ROOTS.FINANCIAL}/account-to-account`,
     cardToCard: `${ROOTS.FINANCIAL}/card-to-card`,
     tomanWithdraw: `${ROOTS.FINANCIAL}/toman-withdraw`,
-    cryptoWithdraw: `${ROOTS.FINANCIAL}/crypto-withdraw`,
+    cryptoDepositWithdraw: `${ROOTS.FINANCIAL}/crypto-deposit-withdraw`,
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
       movements: `${ROOTS.FINANCIAL}/inventory/movements`,

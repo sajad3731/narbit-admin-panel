@@ -29,6 +29,9 @@ const FeaturesPage = lazyWithRetry(() => import('@/pages/features'));
 const BannersPage = lazyWithRetry(() => import('@/pages/banners'));
 const BannerPage = lazyWithRetry(() => import('@/pages/banners/banner'));
 const FinancialPage = lazyWithRetry(() => import('@/pages/financial'));
+const CryptoDepositWithdraw = lazyWithRetry(
+  () => import('@/pages/financial/crypto-deposit-withdraw')
+);
 const ConfigsPage = lazyWithRetry(() => import('@/pages/configs'));
 const CreateMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/create'));
 const EditMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/edit'));
@@ -137,11 +140,8 @@ export const dashboardRoutes: RouteObject[] = [
         ),
       },
       {
-        path: paths.financial.cryptoWithdraw,
-        element: guard(
-          PERM.cryptoSearchWithdraws,
-          <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />
-        ),
+        path: paths.financial.cryptoDepositWithdraw,
+        element: guard(PERM.cryptoSearchWithdraws, <CryptoDepositWithdraw />),
       },
       {
         path: paths.configs.kycLimitations,

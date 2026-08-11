@@ -6,14 +6,13 @@ import { useTranslate } from '@/locales';
 
 import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
-import { AccountToAccount } from './account-to-account';
-import { CardToCard } from './card-to-card';
-import { CryptoWithdraw } from './crypto-withdraw';
-import { RialWithdrawal } from './rial-withdrawal';
+import { AccountToAccount } from './components/tabs/account-to-account';
+import { CardToCard } from './components/tabs/card-to-card';
+import { RialWithdrawal } from './components/tabs/rial-withdrawal';
 
 // ------------------------------------------------------------ //
 
-type TABS_TYPE = 'ACCOUNT_TO_ACCOUNT' | 'CARD_TO_CARD' | 'RIAL_WITHDRAWAL' | 'CRYPTO_WITHDRAWAL';
+type TABS_TYPE = 'ACCOUNT_TO_ACCOUNT' | 'CARD_TO_CARD' | 'RIAL_WITHDRAWAL';
 
 interface FinancialProps {
   selectedTab: TABS_TYPE;
@@ -30,7 +29,6 @@ const Financial: FC<FinancialProps> = ({ selectedTab }) => {
     ACCOUNT_TO_ACCOUNT: AccountToAccount,
     CARD_TO_CARD: CardToCard,
     RIAL_WITHDRAWAL: RialWithdrawal,
-    CRYPTO_WITHDRAWAL: CryptoWithdraw,
   };
 
   const TabContent: FC = tabs[selectedTab];
@@ -66,11 +64,6 @@ const Financial: FC<FinancialProps> = ({ selectedTab }) => {
             onClick={() => push(paths.financial.tomanWithdraw)}
             value="RIAL_WITHDRAWAL"
             label={t('rial-withdrawal')}
-          />
-          <Tab
-            onClick={() => push(paths.financial.cryptoWithdraw)}
-            value="CRYPTO_WITHDRAWAL"
-            label={t('crypto-withdrawal')}
           />
         </Tabs>
       </Box>

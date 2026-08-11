@@ -29,6 +29,7 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
         }}
       >
         <Typography
+          component="div"
           variant="body1"
           sx={{
             fontWeight: 600,
@@ -39,7 +40,10 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
         {badge}
       </Stack>
     ) : (
+      // A div, not a p: `text` may be a chip or a copyable value, and those
+      // render elements a paragraph cannot legally contain.
       <Typography
+        component="div"
         variant="body1"
         sx={{
           fontWeight: 600,

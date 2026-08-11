@@ -24,8 +24,7 @@ import {
 
 import { cryptoWithdrawalsSearchConfig } from '@/configs/search-configs';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import { ApproveModal } from './modal/approve';
-import { RejectModal } from './modal/reject';
+import { WithdrawModals, type WithdrawModalStep } from './modal';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { CryptoWithdrawTableRow } from './table/table-row';
@@ -33,7 +32,7 @@ import { CryptoWithdrawTableRow } from './table/table-row';
 export const CryptoWithdraw: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  const [modalStep, setModalStep] = useState<WithdrawModalStep | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -77,7 +76,7 @@ export const CryptoWithdraw: FC = () => {
   ];
 
   const closeModal = () => {
-    setModalType(null);
+    setModalStep(null);
     setSelectedRow(null);
   };
 
@@ -109,7 +108,7 @@ export const CryptoWithdraw: FC = () => {
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     onWithdrawConfirmation={() => {
                       setSelectedRow(row.id);
-                      setModalType('ACCEPT');
+                      setModalStep('DETAILS');
                     }}
                   />
                 ))}
@@ -128,15 +127,12 @@ export const CryptoWithdraw: FC = () => {
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
       {/* مدال‌ها */}
-      <ApproveModal
-        open={modalType === 'ACCEPT'}
-        onClose={closeModal}
+      <WithdrawModals
         id={selectedRow}
-        onReject={() => {
-          setModalType('REJECT');
-        }}
+        step={modalStep}
+        onStep={setModalStep}
+        onClose={closeModal}
       />
-      <RejectModal open={modalType === 'REJECT'} onClose={closeModal} id={selectedRow} />
     </>
   );
 };

@@ -7,13 +7,13 @@ import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { DEPOSIT_STATUS, DEPOSIT_TYPE } from '@/constants/selects';
+import { WITHDRAW_STATUS } from '@/constants/selects';
 import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import { FutureActionButton } from '../../components/future-action-button';
+import { FutureActionButton } from '../../../future-action-button';
 import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
@@ -29,7 +29,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
 
   const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const typeValue = useWatch({ control, name: 'type' });
   const statusValue = useWatch({ control, name: 'status' });
   const bankValue = useWatch({ control, name: 'bank' });
 
@@ -44,14 +43,14 @@ export const SearchForm: FC<SearchFormProps> = () => {
       }}
     >
       {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <Field.Text name="search" label={t('search')} clearable />
       </Grid>
       {/* -------- Status -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
         <Field.Select name="status" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {DEPOSIT_STATUS.map(({ label, value }, index) => (
+          {WITHDRAW_STATUS.map(({ label, value }, index) => (
             <MenuItem
               disabled={statusValue === value}
               tabIndex={index}
@@ -64,7 +63,7 @@ export const SearchForm: FC<SearchFormProps> = () => {
         </Field.Select>
       </Grid>
       {/* -------- Bank -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
         <Field.Select name="bank" label={t('bank')} disabled={bankListLoading} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {bankList?.map(({ name, code }, index) => (
@@ -79,26 +78,8 @@ export const SearchForm: FC<SearchFormProps> = () => {
           ))}
         </Field.Select>
       </Grid>
-      {/* -------- Type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }} className="ss02">
-        <Field.Select name="type" label={t('deposit-type')} clearable={false}>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {DEPOSIT_TYPE.filter(({ value }) => value !== 'CARD_TO_CARD').map(
-            ({ label, value }, index) => (
-              <MenuItem
-                disabled={Boolean(typeValue === value)}
-                tabIndex={index}
-                key={`deposit type select - ${value + index}`}
-                value={value}
-              >
-                {t(label)}
-              </MenuItem>
-            )
-          )}
-        </Field.Select>
-      </Grid>
-      {/* -------- Actions -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      {/* -------- Clear form -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <Button
           fullWidth
           variant="contained"
@@ -112,12 +93,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
         </Button>
       </Grid>
       {/* -------- Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <FutureActionButton
           fullWidth
           variant="text"
           size="large"
-          label={t('manual-transaction-registration')}
+          label={t('register-new-withdrawal')}
         />
       </Grid>
     </Grid>
