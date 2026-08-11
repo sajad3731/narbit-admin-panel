@@ -7,13 +7,11 @@ import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { WITHDRAW_STATUS } from '@/constants/selects';
-import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
+import { CRYPTO_DEPOSIT_STATUS } from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import { FutureActionButton } from '../../components/future-action-button';
 import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
@@ -25,12 +23,9 @@ interface SearchFormProps {}
 export const SearchForm: FC<SearchFormProps> = () => {
   const { t } = useTranslate('common');
 
-  const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
-
   const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const statusValue = useWatch({ control, name: 'status' });
-  const bankValue = useWatch({ control, name: 'bank' });
+  const statusValue = useWatch({ control, name: 'status_type' });
 
   return (
     <Grid
@@ -42,38 +37,22 @@ export const SearchForm: FC<SearchFormProps> = () => {
         p: 2,
       }}
     >
-      {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Field.Text name="search" label={t('search')} clearable />
+      {/* -------- Search — the endpoint only knows the user's UUID -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <Field.Text name="search" label={t('user-uuid')} clearable />
       </Grid>
       {/* -------- Status -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
-        <Field.Select name="status" label={t('status')} clearable>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} className="ss02">
+        <Field.Select name="status_type" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {WITHDRAW_STATUS.map(({ label, value }, index) => (
+          {CRYPTO_DEPOSIT_STATUS.map(({ label, value }, index) => (
             <MenuItem
               disabled={statusValue === value}
               tabIndex={index}
-              key={`status id select - ${value + index}`}
+              key={`crypto-deposit-status-select-${value + index}`}
               value={value}
             >
               {t(label)}
-            </MenuItem>
-          ))}
-        </Field.Select>
-      </Grid>
-      {/* -------- Bank -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }} className="ss02">
-        <Field.Select name="bank" label={t('bank')} disabled={bankListLoading} clearable>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {bankList?.map(({ name, code }, index) => (
-            <MenuItem
-              disabled={bankValue === code}
-              tabIndex={index}
-              key={`bank accounts configs - ${code + index}`}
-              value={code}
-            >
-              {name}
             </MenuItem>
           ))}
         </Field.Select>
@@ -91,15 +70,6 @@ export const SearchForm: FC<SearchFormProps> = () => {
         >
           {t('remove-all-filters')}
         </Button>
-      </Grid>
-      {/* -------- Modal -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <FutureActionButton
-          fullWidth
-          variant="text"
-          size="large"
-          label={t('register-new-withdrawal')}
-        />
       </Grid>
     </Grid>
   );

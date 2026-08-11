@@ -1,5 +1,6 @@
 import type {
   CryptoDepositStatusType,
+  CryptoTransferType,
   CryptoWithdrawStatusType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
@@ -127,6 +128,18 @@ export const CryptoDepositStatusChipMapper: Record<CryptoDepositStatusType, TChi
   },
   ADMIN_APPROVED: { label: 'crypto-deposit-statuses.ADMIN_APPROVED', color: 'success' },
   ADMIN_REJECTED: { label: 'crypto-deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+/**
+ * Where the money is headed: a withdraw leaves the platform for a wallet the
+ * user owns, an internal transfer never touches the chain, and the last two are
+ * the platform moving its own funds around.
+ */
+export const CryptoTransferTypeChipMapper: Record<CryptoTransferType, TChipType> = {
+  WITHDRAW: { label: 'crypto-transfer-types.WITHDRAW', color: 'warning' },
+  INTERNAL: { label: 'crypto-transfer-types.INTERNAL', color: 'info' },
+  AGGREGATION: { label: 'crypto-transfer-types.AGGREGATION', color: 'default' },
+  GAS_TOPUP: { label: 'crypto-transfer-types.GAS_TOPUP', color: 'default' },
 };
 
 export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TChipType> = {

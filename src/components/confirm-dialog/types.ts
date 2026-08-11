@@ -7,4 +7,6 @@ export type ConfirmDialogProps = Omit<DialogProps, 'title' | 'content'> & {
   title: React.ReactNode;
   action: React.ReactNode;
   content?: React.ReactNode;
+  /** Overrides the default "cancel" wording when the dialog reads as a question. */
+  cancelLabel?: React.ReactNode;
 };

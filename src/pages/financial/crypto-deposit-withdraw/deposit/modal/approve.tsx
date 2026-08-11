@@ -31,8 +31,8 @@ import { LoadingSection } from '@/components/loading-section';
 import { toast } from '@/components/snackbar';
 import { VerticalItem } from '@/components/vertical-item';
 
-import { useApproveCryptoWithdrawal } from '@/domains/crypto/hooks/useApproveCryptoWithdrawal';
-import { useCryptoWithdrawal } from '@/domains/crypto/hooks/useCryptoWithdrawal';
+import { useApproveCryptoDeposit } from '@/domains/crypto/hooks/useApproveCryptoDeposit';
+import { useCryptoDeposit } from '@/domains/crypto/hooks/useCryptoDeposit';
 
 interface ApproveModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
@@ -54,19 +54,16 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
     methods.reset();
   };
 
-  const { data: withdrawal, isFetching } = useCryptoWithdrawal(id);
-  const { mutateAsync: approveWithdrawal, isPending } = useApproveCryptoWithdrawal(() => {
+  const { data: deposit, isFetching } = useCryptoDeposit(id);
+  const { mutateAsync: approveDeposit, isPending } = useApproveCryptoDeposit(() => {
     closeFormHandler();
-    toast.success(m('financial-management.crypto-withdrawal.successful-approve'));
+    toast.success(m('financial-management.crypto-deposit.successful-approve'));
   });
 
   const onSubmit = ({ admin_note }: { admin_note: string }) => {
     if (!id) return;
-    approveWithdrawal({ id, admin_note: admin_note || undefined });
+    approveDeposit({ id, admin_note: admin_note || undefined });
   };
-
-  // Once on-chain the real cost is known; until then the estimate is all there is.
-  const networkFee = withdrawal?.network_actual_fee ?? withdrawal?.network_estimated_fee;
 
   return (
     <Dialog {...dialogProps}>
@@ -78,7 +75,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
           pb: 2,
         }}
       >
-        {t('withdraw-confirmation')}
+        {t('deposit-confirmation')}
         <IconButton onClick={closeFormHandler} size="small" edge="end">
           <X />
         </IconButton>
@@ -86,7 +83,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }} className="ss02">
           <LoadingSection show={isFetching} />
-          <Typography>{t('withdrawal-confirmation-message')}</Typography>
+          <Typography>{t('deposit-confirmation-message')}</Typography>
           <Stack
             direction="column"
             divider={<Divider flexItem />}
@@ -95,23 +92,20 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
               py: 2,
             }}
           >
-            <VerticalItem title={t('cryptocurrency')} text={withdrawal?.currency_type || '-'} />
+            <VerticalItem title={t('cryptocurrency')} text={deposit?.currency_type || '-'} />
             <VerticalItem
               title={t('amount')}
-              text={`${withdrawal?.amount || '-'} ${withdrawal?.currency_type ?? ''}`}
+              text={`${deposit?.amount || '-'} ${deposit?.currency_type ?? ''}`}
             />
-            <VerticalItem title={t('network-fee')} text={networkFee || '-'} />
             <VerticalItem
               title={t('value-in-toman')}
-              text={`${fThousandSeparator(withdrawal?.value_in_irr || 0)} ${t('toman')}`}
+              text={`${fThousandSeparator(deposit?.value_in_irr || 0)} ${t('toman')}`}
             />
+            {/* How far the network is along on the deposit the admin is signing off. */}
             <VerticalItem
-              title={t('destination-address')}
-              text={withdrawal?.destination_address || '-'}
+              title={t('confirmations')}
+              text={String(deposit?.confirmation_number ?? '-')}
             />
-            {withdrawal?.destination_tag && (
-              <VerticalItem title={t('destination-tag')} text={withdrawal.destination_tag} />
-            )}
           </Stack>
           <Field.Text
             fullWidth
@@ -130,7 +124,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
               width: '100%',
             }}
           >
-            <Can perm={PERM.cryptoRejectWithdraw}>
+            <Can perm={PERM.cryptoRejectDeposit}>
               <Grid size={{ xs: 6 }}>
                 <Button
                   type="button"
@@ -146,7 +140,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
                 </Button>
               </Grid>
             </Can>
-            <Can perm={PERM.cryptoApproveWithdraw}>
+            <Can perm={PERM.cryptoApproveDeposit}>
               <Grid size={{ xs: 6 }}>
                 <Button
                   type="submit"

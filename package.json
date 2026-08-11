@@ -79,6 +79,7 @@
     "minimal-shared": "^1.1.6",
     "mui-one-time-password-input": "^7.0.0",
     "nprogress": "^0.2.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-dropzone": "^15.0.0",
