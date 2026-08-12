@@ -11,7 +11,9 @@
     },
     "crypto-withdrawal": {
       "successful-approve": "Crypto withdrawal approved successfully.",
-      "successful-reject": "Crypto withdrawal rejected successfully."
+      "successful-reject": "Crypto withdrawal rejected successfully.",
+      "successful-manual-complete": "The crypto withdrawal was recorded as manually completed.",
+      "successful-revert": "The crypto withdrawal was sent back for review."
     },
     "crypto-deposit": {
       "successful-approve": "The crypto deposit was approved successfully.",

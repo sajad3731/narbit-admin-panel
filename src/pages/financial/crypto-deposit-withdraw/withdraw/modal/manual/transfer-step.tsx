@@ -99,17 +99,21 @@ export const TransferStep: FC<TransferStepProps> = ({
               </Box>
             )}
 
-            <Stack direction="row" sx={{ gap: 2, alignItems: 'center', width: '100%' }}>
-              <Copy size={20} />
+            <Stack
+              direction="row"
+              sx={{ gap: 2, alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+            >
               <VerticalItem
                 title={t('destination-wallet')}
                 text={
                   <CopyableText
                     text={withdrawal?.destination_address}
                     typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
+                    tooltip={false}
                   />
                 }
               />
+              <Copy size={20} />
             </Stack>
 
             {withdrawal?.destination_tag && (

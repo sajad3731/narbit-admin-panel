@@ -8,33 +8,41 @@ import { toJalali } from '@/utils/date';
 import { CryptoWithdrawStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
-import { CopyableText } from '@/components/copyable-text';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
-import { UsernameLink } from '@/components/username-link';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+
+import { UserNameCell } from '../../components/user-name-cell';
 
 // ----------------------------------------------------------------------
 
 type CryptoWithdrawTableRowProps = {
   rowNumber: number;
   row: MappedCryptoWithdrawal;
-  onWithdrawConfirmation?: () => void;
+  /** Resolved from the row's network config uuid one level up. */
+  networkLabel?: string;
+  onDetails?: () => void;
 };
 
 export const CryptoWithdrawTableRow: FC<CryptoWithdrawTableRowProps> = ({
   rowNumber,
   row,
-  onWithdrawConfirmation,
+  networkLabel,
+  onDetails,
 }) => {
   const { t } = useTranslate('common');
 
-  // Once the transaction is on-chain its real cost is known; until then the
-  // estimate is the only figure there is.
-  const networkFee = row.network_actual_fee ?? row.network_estimated_fee;
+  // A withdrawal the backend can still act on is the one worth opening to
+  // review; every other status opens the very same details, read-only. One the
+  // hot wallet could not cover is still waiting on an admin, so it reads as
+  // something to review too.
+  const isActionable =
+    row.status_type === 'WAITING_FOR_ADMIN_APPROVAL' ||
+    row.status_type === 'INSUFFICIENT_HOT_BALANCE' ||
+    row.status_type === 'FAILED';
 
   return (
     <TableRow hover>
@@ -42,11 +50,11 @@ export const CryptoWithdrawTableRow: FC<CryptoWithdrawTableRowProps> = ({
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
-      {/* user — the withdrawal carries a uuid, not the person behind it */}
+      {/* name */}
       <TableCell align="left">
-        <UsernameLink id={row.user_uuid} username={row.user_uuid} tooltip />
+        <UserNameCell userId={row.user_uuid} />
       </TableCell>
-      {/* cryptocurrency */}
+      {/* withdrawal currency */}
       <TableCell align="left">
         <ShowWithLogo
           url={row.currency_meta?.logo_url}
@@ -54,50 +62,70 @@ export const CryptoWithdrawTableRow: FC<CryptoWithdrawTableRowProps> = ({
           code={row.currency_type}
         />
       </TableCell>
-      {/* status */}
-      <TableCell align="left">
-        {row.status_type ? <TChip {...CryptoWithdrawStatusChipMapper[row.status_type]} /> : '-'}
-      </TableCell>
-      {/* amount */}
+      {/* fee — the platform's own cut, in the currency being withdrawn */}
       <TableCell align="left">
         <ShowCurrency
-          value={row.amount}
+          value={row.service_fee}
           currencyType={row.currency_type}
           stackProps={{ sx: { justifyContent: 'start' } }}
         />
       </TableCell>
-      {/* network fee — paid in the chain's own coin, which the row does not name */}
+      {/* final amount — what the user receives */}
       <TableCell align="left">
-        <Typography variant="body2" dir="ltr">
-          {networkFee || '-'}
+        <ShowCurrency
+          value={row.final_amount}
+          currencyType={row.currency_type}
+          stackProps={{ sx: { justifyContent: 'start' } }}
+        />
+      </TableCell>
+      {/* network */}
+      <TableCell align="left">
+        <Typography variant="body2" dir="ltr" sx={{ textAlign: 'start' }}>
+          {networkLabel || '-'}
         </Typography>
-      </TableCell>
-      {/* value in toman */}
-      <TableCell align="left">
-        <ShowCurrency value={row.value_in_irr} stackProps={{ sx: { justifyContent: 'start' } }} />
-      </TableCell>
-      {/* destination address */}
-      <TableCell align="left">
-        <CopyableText text={row.destination_address} tooltip />
       </TableCell>
       {/* creation-date */}
       <TableCell align="left">
         <Typography variant="body2">{toJalali(row.created_at)}</Typography>
       </TableCell>
+      {/* update-date */}
+      <TableCell align="left">
+        <Typography variant="body2">{toJalali(row.updated_at)}</Typography>
+      </TableCell>
+      {/* status */}
+      <TableCell align="left">
+        {row.status_type ? <TChip {...CryptoWithdrawStatusChipMapper[row.status_type]} /> : '-'}
+      </TableCell>
       {/* action */}
       <TableCell>
-        {row.status_type === 'WAITING_FOR_ADMIN_APPROVAL' && (
-          <Can anyOf={[PERM.cryptoApproveWithdraw, PERM.cryptoRejectWithdraw]}>
+        {isActionable ? (
+          <Can
+            anyOf={[
+              PERM.cryptoApproveWithdraw,
+              PERM.cryptoRejectWithdraw,
+              PERM.cryptoRevertWithdrawToPendingApproval,
+            ]}
+          >
             <Button
               size="small"
               sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
               variant="soft"
               color="info"
-              onClick={onWithdrawConfirmation}
+              onClick={onDetails}
             >
-              {t('withdraw-confirmation')}
+              {t('review-and-approve')}
             </Button>
           </Can>
+        ) : (
+          <Button
+            size="small"
+            sx={{ fontWeight: 'medium', textWrap: 'nowrap' }}
+            variant="soft"
+            color="inherit"
+            onClick={onDetails}
+          >
+            {t('details')}
+          </Button>
         )}
       </TableCell>
     </TableRow>

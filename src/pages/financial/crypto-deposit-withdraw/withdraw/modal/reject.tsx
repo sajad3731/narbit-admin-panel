@@ -1,6 +1,8 @@
 import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
+import type { RejectFormValues } from './reject-schema';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import { X } from 'lucide-react';
@@ -22,6 +24,8 @@ import { toast } from '@/components/snackbar';
 
 import { useRejectCryptoWithdrawal } from '@/domains/crypto/hooks/useRejectCryptoWithdrawal';
 
+import { getRejectFormSchema, rejectDefaultValues } from './reject-schema';
+
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
 }
@@ -30,9 +34,13 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
 
-  // The endpoint takes an optional admin note and nothing else — unlike the
-  // fiat rejection, there is no required description to fill in.
-  const methods = useForm({ defaultValues: { admin_note: '' } });
+  // The reason is the only thing the endpoint takes, and it is required — the
+  // user is told why their withdrawal was turned down.
+  const methods = useForm<RejectFormValues>({
+    resolver: zodResolver(getRejectFormSchema(t) as any),
+    defaultValues: rejectDefaultValues,
+    mode: 'onBlur',
+  });
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -46,9 +54,9 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
     toast.success(m('financial-management.crypto-withdrawal.successful-reject'));
   });
 
-  const onSubmit = ({ admin_note }: { admin_note: string }) => {
+  const onSubmit = ({ rejection_reason }: RejectFormValues) => {
     if (!id) return;
-    rejectWithdrawal({ id, admin_note: admin_note || undefined });
+    rejectWithdrawal({ id, rejection_reason });
   };
 
   return (
@@ -72,8 +80,8 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
         <DialogContent sx={{ p: 3 }}>
           <Field.Text
             fullWidth
-            name="admin_note"
-            label={`${t('admin-note')} (${t('optional')})`}
+            name="rejection_reason"
+            label={t('additional-description')}
             rows={3}
             multiline
           />
