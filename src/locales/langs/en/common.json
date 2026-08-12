@@ -132,7 +132,7 @@
   "fee": "Fee",
   "source-address": "Source address",
   "destination-address": "Destination address",
-  "destination-tag": "Destination tag",
+  "destination-tag": "Destination tag (memo)",
   "admin-note": "Admin note",
   "optional": "optional",
   "user": "User",
@@ -731,5 +731,9 @@
   "deposit-confirmation-message": "Are you sure you want to approve the deposit below?",
   "currency": "Currency",
   "add-item": "Add item",
-  "destination-wallet-address": "Destination wallet address"
+  "destination-wallet-address": "Destination wallet address",
+  "destination-wallet-types": {
+    "EXTERNAL": "External wallet",
+    "INTERNAL": "Internal wallet"
+  }
 }
