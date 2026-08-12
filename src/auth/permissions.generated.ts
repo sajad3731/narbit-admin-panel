@@ -139,6 +139,8 @@ export const PERM = {
   cryptoApproveDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-approve',
   /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/approve */
   cryptoApproveWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-approve',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/manual-complete */
+  cryptoCompleteWithdrawManually: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-manual-complete',
   /** POST /api/v1/admin/crypto/configs */
   cryptoCreateNetworkCurrencyConfig: 'crypto:post:api-v1-admin-crypto-configs',
   /** GET /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid} */
@@ -155,6 +157,8 @@ export const PERM = {
   cryptoRejectWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-reject',
   /** POST /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid}/retry */
   cryptoRetryAggregation: 'crypto:post:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid-retry',
+  /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/revert-to-pending */
+  cryptoRevertWithdrawToPendingApproval: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-revert-to-pending',
   /** GET /api/v1/admin/crypto/aggregations */
   cryptoSearchAggregations: 'crypto:get:api-v1-admin-crypto-aggregations',
   /** GET /api/v1/admin/crypto/deposits */
