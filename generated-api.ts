@@ -727,6 +727,19 @@ export const CommonSortColumnsType = {
   updated_at: 'updated_at',
 } as const;
 
+/**
+ * Manual-completion form (design image 3/4).
+ *
+ * No `amount` field by design: the manual form's amount is display-only — the ledger
+ * settles the amount already blocked at request time, never an admin-typed figure.
+ */
+export interface CompleteWithdrawManuallyRestInputDTOV1 {
+  manual_source_address?: string | null;
+  manual_transaction_hash: string;
+  manual_transaction_link?: string | null;
+  manual_sent_at?: string | null;
+}
+
 export interface ContentFileOutputDTOV1 {
   content_file_uuid: string;
   file_name: string;
@@ -970,6 +983,8 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  explorer_transaction_url_template?: string | null;
+  explorer_address_url_template?: string | null;
 }
 
 /**
@@ -1032,6 +1047,7 @@ export const NotificationType = {
   FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
   FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
   FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
+  CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
   OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
   OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
@@ -1289,6 +1305,8 @@ export const CryptoWithdrawStatusType = {
   CONFIRMED: 'CONFIRMED',
   FAILED: 'FAILED',
   REVERSED: 'REVERSED',
+  INSUFFICIENT_HOT_BALANCE: 'INSUFFICIENT_HOT_BALANCE',
+  MANUALLY_COMPLETED: 'MANUALLY_COMPLETED',
 } as const;
 
 export interface DebitAccountRestInputDTOV1 {
@@ -2330,6 +2348,8 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   gas_topup_amount?: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   native_reserve_amount?: string;
+  explorer_transaction_url_template?: string | null;
+  explorer_address_url_template?: string | null;
   is_archived: boolean;
   origin_uuid?: string | null;
   created_by_admin?: string | null;
@@ -2761,7 +2781,7 @@ export interface RejectLegalIdentityRestInputDTOV1 {
 }
 
 export interface RejectWithdrawRestInputDTOV1 {
-  admin_note?: string | null;
+  rejection_reason: string;
 }
 
 export interface ReorderItemRestInputDTOV1 {
@@ -2781,6 +2801,7 @@ export const RestrictionReasonType = {
   CHANGE_PASSWORD: 'CHANGE_PASSWORD',
   CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
   DISABLE_TWO_FACTOR: 'DISABLE_TWO_FACTOR',
+  FIRST_IRR_DEPOSIT: 'FIRST_IRR_DEPOSIT',
 } as const;
 
 export interface RestrictionOutputDTOV1 {
@@ -3294,6 +3315,14 @@ export interface WithdrawOutputDTOV1 {
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CryptoWithdrawStatusType;
+  rejection_reason?: string | null;
+  manual_source_address?: string | null;
+  manual_transaction_hash?: string | null;
+  manual_transaction_link?: string | null;
+  manual_sent_at?: string | null;
+  manual_verified?: boolean;
+  manually_completed_by?: string | null;
+  manually_completed_at?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
 }
@@ -3510,6 +3539,8 @@ export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  explorer_transaction_url_template?: string | null;
+  explorer_address_url_template?: string | null;
 }
 
 export interface UpdateNotificationConfigRestInputDTOV1 {
@@ -27904,6 +27935,10 @@ page?: number;
 page_size?: number;
 user_uuid?: string | null;
 status_type?: CryptoWithdrawStatusType | null;
+/**
+ * Filter manual completions by on-chain verification status; omit for all.
+ */
+manual_verified?: boolean | null;
 sort_column?: SearchWithdrawsSortColumnsType;
 sort_order?: SortOrderType;
 };
@@ -28323,6 +28358,267 @@ export type CryptoRejectWithdraw503 = {
   error?: string;
   /** Detailed error information */
   detail?: CryptoRejectWithdraw503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually409Detail;
+};
+
+export type CryptoCompleteWithdrawManually422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoCompleteWithdrawManually422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoCompleteWithdrawManually422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCompleteWithdrawManually503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCompleteWithdrawManually503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCompleteWithdrawManually503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRevertWithdrawToPendingApproval400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRevertWithdrawToPendingApproval400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRevertWithdrawToPendingApproval400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRevertWithdrawToPendingApproval401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRevertWithdrawToPendingApproval401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRevertWithdrawToPendingApproval401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRevertWithdrawToPendingApproval404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRevertWithdrawToPendingApproval404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRevertWithdrawToPendingApproval404Detail;
+};
+
+export type CryptoRevertWithdrawToPendingApproval422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoRevertWithdrawToPendingApproval422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoRevertWithdrawToPendingApproval422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRevertWithdrawToPendingApproval500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRevertWithdrawToPendingApproval500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRevertWithdrawToPendingApproval500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoRevertWithdrawToPendingApproval503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoRevertWithdrawToPendingApproval503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoRevertWithdrawToPendingApproval503Detail;
 };
 
 export type CryptoSearchDepositsParams = {
@@ -28852,6 +29148,27 @@ export type CryptoSearchNetworkCurrencyConfigs503 = {
   error?: string;
   /** Detailed error information */
   detail?: CryptoSearchNetworkCurrencyConfigs503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateNetworkCurrencyConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateNetworkCurrencyConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateNetworkCurrencyConfig400Detail;
 };
 
 /**
@@ -46280,6 +46597,142 @@ export const useCryptoRejectWithdraw = <TError = CryptoRejectWithdraw400 | Crypt
     }
 
 /**
+ * Record an off-platform payment (no signer/Vault/RPC required).
+ *
+ * A materially more privileged action than approve/reject — the `crypto:patch:...manual-
+ * complete` role AdminRouter derives for this path is distinct from theirs by construction
+ * (also satisfied by the broader `admin:crypto:write`/`admin:crypto`/`admin:admin` roles),
+ * so it can be granted to admins separately.
+ * @summary Complete Withdraw Manually
+ */
+export const cryptoCompleteWithdrawManually = (
+    cryptoWithdrawUuid: string,
+    completeWithdrawManuallyRestInputDTOV1: CompleteWithdrawManuallyRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}/manual-complete`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: completeWithdrawManuallyRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoCompleteWithdrawManuallyMutationOptions = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['cryptoCompleteWithdrawManually'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}> = (props) => {
+          const {cryptoWithdrawUuid,data} = props ?? {};
+
+          return  cryptoCompleteWithdrawManually(cryptoWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoCompleteWithdrawManuallyMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>>
+    export type CryptoCompleteWithdrawManuallyMutationBody = CompleteWithdrawManuallyRestInputDTOV1
+    export type CryptoCompleteWithdrawManuallyMutationError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503
+
+    /**
+ * @summary Complete Withdraw Manually
+ */
+export const useCryptoCompleteWithdrawManually = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>,
+        TError,
+        {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getCryptoCompleteWithdrawManuallyMutationOptions(options), queryClient);
+    }
+
+/**
+ * ADMIN_APPROVED -> WAITING_FOR_ADMIN_APPROVAL, the only door back into manual eligibility.
+ * @summary Revert Withdraw To Pending Approval
+ */
+export const cryptoRevertWithdrawToPendingApproval = (
+    cryptoWithdrawUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/${cryptoWithdrawUuid}/revert-to-pending`, method: 'PATCH', signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoRevertWithdrawToPendingApprovalMutationOptions = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext> => {
+
+const mutationKey = ['cryptoRevertWithdrawToPendingApproval'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, {cryptoWithdrawUuid: string}> = (props) => {
+          const {cryptoWithdrawUuid} = props ?? {};
+
+          return  cryptoRevertWithdrawToPendingApproval(cryptoWithdrawUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoRevertWithdrawToPendingApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>>
+
+    export type CryptoRevertWithdrawToPendingApprovalMutationError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503
+
+    /**
+ * @summary Revert Withdraw To Pending Approval
+ */
+export const useCryptoRevertWithdrawToPendingApproval = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>,
+        TError,
+        {cryptoWithdrawUuid: string},
+        TContext
+      > => {
+      return useMutation(getCryptoRevertWithdrawToPendingApprovalMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Search Deposits
  */
 export const cryptoSearchDeposits = (
@@ -46712,7 +47165,7 @@ export const cryptoCreateNetworkCurrencyConfig = (
 
 
 
-export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
 
@@ -46741,12 +47194,12 @@ const {mutation: mutationOptions} = options ?
 
     export type CryptoCreateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>>
     export type CryptoCreateNetworkCurrencyConfigMutationBody = CreateNetworkCurrencyConfigRestInputDTOV1
-    export type CryptoCreateNetworkCurrencyConfigMutationError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503
+    export type CryptoCreateNetworkCurrencyConfigMutationError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503
 
     /**
  * @summary Create Network Currency Config
  */
-export const useCryptoCreateNetworkCurrencyConfig = <TError = CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+export const useCryptoCreateNetworkCurrencyConfig = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>,
