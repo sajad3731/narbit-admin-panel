@@ -12,6 +12,10 @@
     "crypto-withdrawal": {
       "successful-approve": "Crypto withdrawal approved successfully.",
       "successful-reject": "Crypto withdrawal rejected successfully."
+    },
+    "crypto-deposit": {
+      "successful-approve": "The crypto deposit was approved successfully.",
+      "successful-reject": "The crypto deposit was rejected successfully."
     }
   },
   "configs": {

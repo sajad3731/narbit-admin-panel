@@ -3,6 +3,7 @@ import { useState, type FC } from 'react';
 import { Box, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
+import { CryptoDeposit } from './deposit';
 import { CryptoWithdraw } from './withdraw';
 
 // ------------------------------------------------------------ //
@@ -19,7 +20,7 @@ const CryptoDepositWithdraw: FC<CryptoDepositWithdrawProps> = () => {
   const { t } = useTranslate('common');
 
   const tabs: Record<TABS_TYPE, FC> = {
-    DEPOSIT: CryptoWithdraw,
+    DEPOSIT: CryptoDeposit,
     WITHDRAW: CryptoWithdraw,
   };
 
