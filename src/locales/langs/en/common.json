@@ -151,6 +151,9 @@
   "deposit-date": "Deposit date",
   "manual-submit": "Manual submit",
   "manual-withdraw-submit": "Manual withdrawal submit",
+  "crypto-withdraw": "Crypto withdrawal",
+  "crypto-deposit": "Crypto deposit",
+  "crypto-deposit-withdraw": "Crypto deposits and withdrawals",
   "continue": "Continue",
   "submit": "Submit",
   "are-you-sure": "Are you sure?",
@@ -713,5 +716,8 @@
       "BEP20": "BEP20 (BSC)",
       "TRC20": "TRC20"
     }
-  }
+  },
+  "reason-for-deposit-rejection": "Reason for rejecting the deposit",
+  "deposit-confirmation": "Deposit confirmation",
+  "deposit-confirmation-message": "Are you sure you want to approve the deposit below?"
 }

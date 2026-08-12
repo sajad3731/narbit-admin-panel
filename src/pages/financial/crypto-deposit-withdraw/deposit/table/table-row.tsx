@@ -11,10 +11,11 @@ import { useTranslate } from '@/locales';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
-import { UsernameLink } from '@/components/username-link';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+
+import { UserNameCell } from '../../components/user-name-cell';
 
 // ----------------------------------------------------------------------
 
@@ -37,9 +38,9 @@ export const CryptoDepositTableRow: FC<CryptoDepositTableRowProps> = ({
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
       </TableCell>
-      {/* user — the deposit carries a uuid, not the person behind it */}
+      {/* name — the deposit carries a uuid, not the person behind it */}
       <TableCell align="left">
-        <UsernameLink id={row.user_uuid} username={row.user_uuid} tooltip />
+        <UserNameCell userId={row.user_uuid} />
       </TableCell>
       {/* cryptocurrency */}
       <TableCell align="left">
@@ -48,10 +49,6 @@ export const CryptoDepositTableRow: FC<CryptoDepositTableRowProps> = ({
           name={row.currency_meta?.persian_name}
           code={row.currency_type}
         />
-      </TableCell>
-      {/* status */}
-      <TableCell align="left">
-        {row.status_type ? <TChip {...CryptoDepositStatusChipMapper[row.status_type]} /> : '-'}
       </TableCell>
       {/* amount */}
       <TableCell align="left">
@@ -72,6 +69,14 @@ export const CryptoDepositTableRow: FC<CryptoDepositTableRowProps> = ({
       {/* creation-date */}
       <TableCell align="left">
         <Typography variant="body2">{toJalali(row.created_at)}</Typography>
+      </TableCell>
+      {/* update-date */}
+      <TableCell align="left">
+        <Typography variant="body2">{toJalali(row.updated_at)}</Typography>
+      </TableCell>
+      {/* status */}
+      <TableCell align="left">
+        {row.status_type ? <TChip {...CryptoDepositStatusChipMapper[row.status_type]} /> : '-'}
       </TableCell>
       {/* action */}
       <TableCell>

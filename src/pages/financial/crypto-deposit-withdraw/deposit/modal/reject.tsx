@@ -1,0 +1,108 @@
+import type { DialogProps } from '@mui/material';
+import type { FC } from 'react';
+
+import { useForm } from 'react-hook-form';
+
+import { X } from 'lucide-react';
+
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
+} from '@mui/material';
+
+import { useTranslate } from '@/locales';
+
+import { Field, Form } from '@/components/hook-form';
+import { toast } from '@/components/snackbar';
+
+import { useRejectCryptoDeposit } from '@/domains/crypto/hooks/useRejectCryptoDeposit';
+
+interface RejectModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
+}
+
+export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
+  const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
+
+  // The endpoint takes an optional admin note and nothing else — unlike the
+  // withdrawal, there is no reason the user gets to read.
+  const methods = useForm({ defaultValues: { admin_note: '' } });
+
+  const closeFormHandler = () => {
+    if (!dialogProps.onClose) return;
+    dialogProps.onClose({}, 'escapeKeyDown');
+    methods.reset();
+  };
+
+  // ==================== API CALL ==================== //
+  const { mutateAsync: rejectDeposit, isPending } = useRejectCryptoDeposit(() => {
+    closeFormHandler();
+    toast.success(m('financial-management.crypto-deposit.successful-reject'));
+  });
+
+  const onSubmit = ({ admin_note }: { admin_note: string }) => {
+    if (!id) return;
+    rejectDeposit({ id, admin_note: admin_note || undefined });
+  };
+
+  return (
+    <Dialog {...dialogProps}>
+      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
+        {t('reason-for-deposit-rejection')}
+        <IconButton
+          aria-label="close"
+          onClick={closeFormHandler}
+          sx={{
+            position: 'absolute',
+            right: 8,
+            top: 8,
+            color: (tm) => tm.palette.grey[500],
+          }}
+        >
+          <X />
+        </IconButton>
+      </DialogTitle>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+        <DialogContent sx={{ p: 3 }}>
+          <Field.Text
+            fullWidth
+            name="admin_note"
+            label={`${t('admin-note')} (${t('optional')})`}
+            rows={3}
+            multiline
+          />
+        </DialogContent>
+        <DialogActions>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'end',
+              width: '100%',
+            }}
+          >
+            <Button type="button" variant="outlined" onClick={closeFormHandler}>
+              {t('back')}
+            </Button>
+            <Button
+              type="submit"
+              color="error"
+              variant="contained"
+              loading={isPending}
+              sx={{ minWidth: 'fit-content' }}
+            >
+              {t('reject')}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Form>
+    </Dialog>
+  );
+};

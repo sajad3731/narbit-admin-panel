@@ -1,5 +1,6 @@
 import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappers/search-bank-account.mapper';
 import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
+import type { MappedSearchCryptoDepositsInput } from '@/domains/crypto/mappers/search-crypto-deposits.mapper';
 import type { MappedSearchCryptoWithdrawalsInput } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
 import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
@@ -186,6 +187,12 @@ export const cryptoWithdrawalsSearchConfig: SearchConfig<keyof MappedSearchCrypt
   {
     fields: [{ apiKey: 'user_uuid', regex: UUID_FULL, priority: 0 }],
   };
+
+// ── CRYPTO DEPOSITS ───────────────────────────────────────────────────────────
+// Same story as the withdrawals: `user_uuid` is the only field to search on.
+export const cryptoDepositsSearchConfig: SearchConfig<keyof MappedSearchCryptoDepositsInput> = {
+  fields: [{ apiKey: 'user_uuid', regex: UUID_FULL, priority: 0 }],
+};
 
 // ── BANK ACCOUNTS ─────────────────────────────────────────────────────────────
 export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccountsInput> = {
