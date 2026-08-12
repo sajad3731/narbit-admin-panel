@@ -27,7 +27,14 @@ export const CryptocurrencyDepositTableRow: FC<CryptocurrencyDepositTableRowProp
   selected,
   onRowAction,
 }) => (
-  <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+  <TableRow
+    hover
+    selected={selected}
+    aria-checked={selected}
+    tabIndex={-1}
+    onClick={onRowAction}
+    sx={{ cursor: onRowAction ? 'pointer' : undefined }}
+  >
     {/* row */}
     <TableCell align="left">
       <Typography variant="body2">{rowNumber}</Typography>

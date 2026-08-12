@@ -24,8 +24,7 @@ import {
 
 import { cryptoDepositsSearchConfig } from '@/configs/search-configs';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import { ApproveModal } from './modal/approve';
-import { RejectModal } from './modal/reject';
+import { DepositModals, type DepositModalStep } from './modal';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { CryptoDepositTableRow } from './table/table-row';
@@ -33,7 +32,7 @@ import { CryptoDepositTableRow } from './table/table-row';
 export const CryptoDeposit: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalType, setModalType] = useState<'APPROVE' | 'REJECT' | null>(null);
+  const [modalStep, setModalStep] = useState<DepositModalStep | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -73,11 +72,10 @@ export const CryptoDeposit: FC = () => {
     { label: t('creation-date'), id: 'created_at' },
     { label: t('update-date'), id: 'updated_at' },
     { label: t('status') },
-    { label: t('action') },
   ];
 
   const closeModal = () => {
-    setModalType(null);
+    setModalStep(null);
     setSelectedRow(null);
   };
 
@@ -107,9 +105,9 @@ export const CryptoDeposit: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
-                    onDepositConfirmation={() => {
+                    onDetails={() => {
                       setSelectedRow(row.id);
-                      setModalType('APPROVE');
+                      setModalStep('DETAILS');
                     }}
                   />
                 ))}
@@ -128,13 +126,7 @@ export const CryptoDeposit: FC = () => {
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
       {/* مدال‌ها */}
-      <ApproveModal
-        open={modalType === 'APPROVE'}
-        onClose={closeModal}
-        id={selectedRow}
-        onReject={() => setModalType('REJECT')}
-      />
-      <RejectModal open={modalType === 'REJECT'} onClose={closeModal} id={selectedRow} />
+      <DepositModals id={selectedRow} step={modalStep} onStep={setModalStep} onClose={closeModal} />
     </>
   );
 };

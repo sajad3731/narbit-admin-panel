@@ -37,7 +37,14 @@ export const CryptocurrencyWithdrawalTableRow: FC<CryptocurrencyWithdrawalTableR
   const networkFee = row.network_actual_fee ?? row.network_estimated_fee;
 
   return (
-    <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
+    <TableRow
+      hover
+      selected={selected}
+      aria-checked={selected}
+      tabIndex={-1}
+      onClick={onRowAction}
+      sx={{ cursor: onRowAction ? 'pointer' : undefined }}
+    >
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
