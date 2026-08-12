@@ -26,7 +26,9 @@
     },
     "crypto-withdrawal": {
       "successful-approve": "برداشت رمزارز با موفقیت تایید شد.",
-      "successful-reject": "برداشت رمزارز با موفقیت رد شد."
+      "successful-reject": "برداشت رمزارز با موفقیت رد شد.",
+      "successful-manual-complete": "برداشت رمزارز با موفقیت به صورت دستی ثبت شد.",
+      "successful-revert": "برداشت رمزارز به صف بررسی بازگردانده شد."
     },
     "crypto-deposit": {
       "successful-approve": "واریز رمزارز با موفقیت تایید شد.",

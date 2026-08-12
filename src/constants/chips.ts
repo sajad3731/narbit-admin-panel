@@ -157,6 +157,13 @@ export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TC
   BROADCASTED: { label: 'crypto-withdraw-statuses.BROADCASTED', color: 'black' },
   CONFIRMED: { label: 'crypto-withdraw-statuses.CONFIRMED', color: 'success' },
   FAILED: { label: 'crypto-withdraw-statuses.FAILED', color: 'error' },
+  // The platform's hot wallet cannot cover it — the withdrawal is stuck until
+  // an admin funds the wallet or completes the transfer by hand.
+  INSUFFICIENT_HOT_BALANCE: {
+    label: 'crypto-withdraw-statuses.INSUFFICIENT_HOT_BALANCE',
+    color: 'error',
+  },
+  MANUALLY_COMPLETED: { label: 'crypto-withdraw-statuses.MANUALLY_COMPLETED', color: 'success' },
   REVERSED: { label: 'crypto-withdraw-statuses.REVERSED', color: 'info' },
 };
 

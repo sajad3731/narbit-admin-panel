@@ -1,7 +1,7 @@
 import type { DialogProps } from '@mui/material';
 import type { FC, ReactNode } from 'react';
 
-import { CheckCircle2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, RotateCcw, X, XCircle } from 'lucide-react';
 
 import {
   Button,
@@ -12,11 +12,13 @@ import {
   Divider,
   Grid,
   IconButton,
+  Link,
   Stack,
-  useTheme,
 } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
+
+import { buildExplorerUrl } from '@/domains/configs/network-currencies/network-currencies.rules';
 
 import { CryptoTransferTypeChipMapper, CryptoWithdrawStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
@@ -41,6 +43,7 @@ interface DetailsModalProps extends Omit<DialogProps, 'id'> {
   onApprove: () => void;
   onReject: () => void;
   onManualSubmit: () => void;
+  onRevert: () => void;
 }
 
 /** One label/value pair per column, laid out right to left like the rest of the panel. */
@@ -55,10 +58,10 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   onApprove,
   onReject,
   onManualSubmit,
+  onRevert,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
-  const theme = useTheme();
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -78,8 +81,28 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   const networkFee = withdrawal?.network_actual_fee ?? withdrawal?.network_estimated_fee;
 
   // Only a withdrawal the backend can still act on gets the action row; every
-  // other status opens the very same details, read-only.
-  const isPending = withdrawal?.status_type === 'WAITING_FOR_ADMIN_APPROVAL';
+  // other status opens the very same details, read-only. A withdrawal the hot
+  // wallet could not cover is still the admin's to decide — approving it again
+  // once the wallet is funded, or sending it by hand.
+  const isPending =
+    withdrawal?.status_type === 'WAITING_FOR_ADMIN_APPROVAL' ||
+    withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE';
+
+  // Reverting is what unblocks a withdrawal that ran aground on its way to the
+  // chain: it goes back into the queue an admin decides on.
+  const isRevertable =
+    withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE' || withdrawal?.status_type === 'FAILED';
+
+  /**
+   * A manual completion records its own hash; the link is whatever the admin
+   * pasted, or the chain's explorer when the network config carries a template.
+   */
+  const transactionLink =
+    withdrawal?.manual_transaction_link ||
+    buildExplorerUrl(
+      networkConfig?.explorer_transaction_url_template,
+      withdrawal?.manual_transaction_hash
+    );
 
   return (
     <Dialog fullWidth maxWidth="sm" {...dialogProps}>
@@ -99,7 +122,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
 
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />
-        <Stack direction="column" divider={<Divider flexItem />} sx={{ gap: 3, py: 1 }}>
+        <Stack direction="column" divider={<Divider flexItem />} sx={{ gap: 3, py: 3 }}>
           {/* -------- who and where it stands -------- */}
           <Row>
             <Grid size={{ xs: 12, sm: 6 }}>
@@ -118,6 +141,11 @@ export const DetailsModal: FC<DetailsModalProps> = ({
               />
             </Grid>
           </Row>
+
+          {/* -------- why it was turned down -------- */}
+          {withdrawal?.rejection_reason && (
+            <VerticalItem title={t('rejection-reason')} text={withdrawal.rejection_reason} />
+          )}
 
           {/* -------- the figures -------- */}
           <Row>
@@ -168,6 +196,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
               title={t('destination-wallet')}
               text={
                 <CopyableText
+                  tooltip={false}
                   text={withdrawal?.destination_address}
                   typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
                 />
@@ -183,6 +212,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
                 title={t('destination-tag')}
                 text={
                   <CopyableText
+                    tooltip={false}
                     text={withdrawal.destination_tag}
                     typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
                   />
@@ -190,6 +220,66 @@ export const DetailsModal: FC<DetailsModalProps> = ({
               />
             )}
           </Stack>
+
+          {/* -------- what the admin sent by hand, once they have -------- */}
+          {(withdrawal?.manual_source_address ||
+            withdrawal?.manual_transaction_hash ||
+            transactionLink) && (
+            <Stack direction="column" sx={{ gap: 3 }}>
+              {withdrawal?.manual_source_address && (
+                <VerticalItem
+                  title={t('source-wallet')}
+                  text={
+                    <CopyableText
+                      tooltip={false}
+                      text={withdrawal.manual_source_address}
+                      typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
+                    />
+                  }
+                  badge={
+                    // The chain confirmed the transfer the admin recorded.
+                    withdrawal.manual_verified ? (
+                      <TChip label="verified" color="success" />
+                    ) : undefined
+                  }
+                />
+              )}
+              {withdrawal?.manual_transaction_hash && (
+                <VerticalItem
+                  title={t('transaction-hash')}
+                  text={
+                    <CopyableText
+                      tooltip={false}
+                      text={withdrawal.manual_transaction_hash}
+                      typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
+                    />
+                  }
+                />
+              )}
+              {transactionLink && (
+                <VerticalItem
+                  title={t('transaction-link')}
+                  text={
+                    <Link
+                      href={transactionLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="body1"
+                      sx={{ fontWeight: 600, wordBreak: 'break-all' }}
+                    >
+                      {transactionLink}
+                    </Link>
+                  }
+                />
+              )}
+              {withdrawal?.manual_sent_at && (
+                <VerticalItem
+                  title={t('deposit-date')}
+                  text={toJalali(withdrawal.manual_sent_at)}
+                />
+              )}
+            </Stack>
+          )}
 
           {/* -------- the network and its cost -------- */}
           <Row>
@@ -216,54 +306,76 @@ export const DetailsModal: FC<DetailsModalProps> = ({
         </Stack>
       </DialogContent>
 
-      {isPending && (
+      {(isPending || isRevertable) && (
         <DialogActions>
           <Grid container spacing={1.5} sx={{ alignItems: 'center', width: '100%' }}>
-            <Can perm={PERM.cryptoApproveWithdraw}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <Button
-                  variant="soft"
-                  color="success"
-                  fullWidth
-                  startIcon={<CheckCircle2 color={theme.palette.success.main} />}
-                  onClick={onApprove}
-                  size="large"
-                  disabled={isFetching}
-                >
-                  {t('confirm')}
-                </Button>
-              </Grid>
-            </Can>
-            <Can perm={PERM.cryptoRejectWithdraw}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <Button
-                  variant="soft"
-                  color="error"
-                  fullWidth
-                  startIcon={<XCircle color={theme.palette.error.main} />}
-                  onClick={onReject}
-                  size="large"
-                  disabled={isFetching}
-                >
-                  {t('reject')}
-                </Button>
-              </Grid>
-            </Can>
-            {/* Recording a transfer the admin made by hand still ends in an approval. */}
-            <Can perm={PERM.cryptoApproveWithdraw}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <Button
-                  variant="outlined"
-                  color="inherit"
-                  fullWidth
-                  onClick={onManualSubmit}
-                  size="large"
-                  disabled={isFetching}
-                >
-                  {t('manual-submit')}
-                </Button>
-              </Grid>
-            </Can>
+            {isRevertable && (
+              <Can perm={PERM.cryptoRevertWithdrawToPendingApproval}>
+                <Grid size={{ xs: 12, sm: 4 }}>
+                  <Button
+                    variant="soft"
+                    color="warning"
+                    fullWidth
+                    startIcon={<RotateCcw size={20} />}
+                    onClick={onRevert}
+                    size="large"
+                    disabled={isFetching}
+                  >
+                    {t('revert-to-review')}
+                  </Button>
+                </Grid>
+              </Can>
+            )}
+            {isPending && (
+              <>
+                {/* The transfer the admin makes by hand is recorded against the
+                    withdrawal, hash and all. */}
+                <Can perm={PERM.cryptoCompleteWithdrawManually}>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Button
+                      variant="outlined"
+                      color="inherit"
+                      fullWidth
+                      onClick={onManualSubmit}
+                      size="large"
+                      disabled={isFetching}
+                    >
+                      {t('manual-submit')}
+                    </Button>
+                  </Grid>
+                </Can>
+                <Can perm={PERM.cryptoRejectWithdraw}>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Button
+                      variant="soft"
+                      color="error"
+                      fullWidth
+                      startIcon={<XCircle strokeWidth={1} />}
+                      onClick={onReject}
+                      size="large"
+                      disabled={isFetching}
+                    >
+                      {t('reject')}
+                    </Button>
+                  </Grid>
+                </Can>
+                <Can perm={PERM.cryptoApproveWithdraw}>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    <Button
+                      variant="soft"
+                      color="success"
+                      fullWidth
+                      startIcon={<CheckCircle2 strokeWidth={1} />}
+                      onClick={onApprove}
+                      size="large"
+                      disabled={isFetching}
+                    >
+                      {t('confirm')}
+                    </Button>
+                  </Grid>
+                </Can>
+              </>
+            )}
           </Grid>
         </DialogActions>
       )}

@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
+import { useNetworkCurrencyConfigsById } from '@/domains/configs/network-currencies/hooks/useNetworkCurrencyConfigsById';
 import { useSearchCryptoWithdrawals } from '@/domains/crypto/hooks/useSearchCryptoWithdrawals';
 import { useTranslate } from '@/locales';
 
@@ -25,6 +26,7 @@ import {
 import { cryptoWithdrawalsSearchConfig } from '@/configs/search-configs';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { WithdrawModals, type WithdrawModalStep } from './modal';
+import { ManualEntryModal } from './modal/manual-entry';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { CryptoWithdrawTableRow } from './table/table-row';
@@ -33,6 +35,8 @@ export const CryptoWithdraw: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [modalStep, setModalStep] = useState<WithdrawModalStep | null>(null);
+  // The manual entry belongs to no row — it stands on its own.
+  const [manualEntryOpen, setManualEntryOpen] = useState(false);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -61,17 +65,21 @@ export const CryptoWithdraw: FC = () => {
   const { data, isFetching } = useSearchCryptoWithdrawals(params);
   const rows = data?.rows ?? [];
 
+  // The rows name their network by uuid; the configs that carry the name are
+  // read once for the whole table.
+  const networkConfigsById = useNetworkCurrencyConfigsById();
+
   // Only the columns the endpoint can sort by carry an `id`.
   const TABLE_HEAD: TableHeadCellProps<SearchWithdrawsSortColumnsType>[] = [
     { label: t('row') },
-    { label: t('user') },
-    { label: t('cryptocurrency') },
-    { label: t('status') },
-    { label: t('amount'), id: 'amount' },
-    { label: t('network-fee') },
-    { label: t('value-in-toman') },
-    { label: t('destination-address') },
+    { label: t('name') },
+    { label: t('withdraw-currency') },
+    { label: t('fee') },
+    { label: t('final-amount'), id: 'amount' },
+    { label: t('network') },
     { label: t('creation-date'), id: 'created_at' },
+    { label: t('update-date'), id: 'updated_at' },
+    { label: t('status') },
     { label: t('action') },
   ];
 
@@ -83,7 +91,7 @@ export const CryptoWithdraw: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <SearchForm />
+        <SearchForm onManualEntry={() => setManualEntryOpen(true)} />
       </Form>
 
       <Scrollbar>
@@ -106,7 +114,10 @@ export const CryptoWithdraw: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
-                    onWithdrawConfirmation={() => {
+                    networkLabel={
+                      networkConfigsById[row.network_currency_config_uuid]?.networkLabel
+                    }
+                    onDetails={() => {
                       setSelectedRow(row.id);
                       setModalStep('DETAILS');
                     }}
@@ -133,6 +144,7 @@ export const CryptoWithdraw: FC = () => {
         onStep={setModalStep}
         onClose={closeModal}
       />
+      <ManualEntryModal open={manualEntryOpen} onClose={() => setManualEntryOpen(false)} />
     </>
   );
 };

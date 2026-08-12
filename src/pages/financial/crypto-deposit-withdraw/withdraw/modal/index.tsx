@@ -2,11 +2,10 @@ import type { ManualFormValues } from './manual/schema';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
 
 import { Button } from '@mui/material';
-
-import { toJalali } from '@/utils/date';
 
 import { useTranslate } from '@/locales';
 
@@ -16,7 +15,9 @@ import { toast } from '@/components/snackbar';
 
 import { useNetworkCurrencyConfig } from '@/domains/configs/network-currencies/hooks/useNetworkCurrencyConfig';
 import { useApproveCryptoWithdrawal } from '@/domains/crypto/hooks/useApproveCryptoWithdrawal';
+import { useCompleteCryptoWithdrawalManually } from '@/domains/crypto/hooks/useCompleteCryptoWithdrawalManually';
 import { useCryptoWithdrawal } from '@/domains/crypto/hooks/useCryptoWithdrawal';
+import { useRevertCryptoWithdrawalToPendingApproval } from '@/domains/crypto/hooks/useRevertCryptoWithdrawalToPendingApproval';
 
 import { DetailsModal } from './details';
 import { FormStep } from './manual/form-step';
@@ -32,7 +33,13 @@ import { RejectModal } from './reject';
  * address they have to send to, through what they sent, to the same approval.
  */
 export type WithdrawModalStep =
-  'DETAILS' | 'APPROVE_CONFIRM' | 'REJECT' | 'MANUAL_TRANSFER' | 'MANUAL_FORM' | 'MANUAL_CONFIRM';
+  | 'DETAILS'
+  | 'APPROVE_CONFIRM'
+  | 'REJECT'
+  | 'REVERT_CONFIRM'
+  | 'MANUAL_TRANSFER'
+  | 'MANUAL_FORM'
+  | 'MANUAL_CONFIRM';
 
 interface WithdrawModalsProps {
   id: string | null;
@@ -68,35 +75,40 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onCl
     toast.success(m('financial-management.crypto-withdrawal.successful-approve'));
   });
 
-  /**
-   * The approve endpoint takes an admin note and nothing else, so a manual
-   * transfer is recorded as an approval whose note carries the transfer's
-   * details — the hash included, which is what makes it auditable later.
-   */
-  const composeManualNote = ({
-    source_wallet_address,
-    deposit_date,
-    transaction_hash,
-    transaction_link,
-  }: ManualFormValues) =>
-    [
-      t('manual-withdraw-submit'),
-      `${t('source-wallet-address')}: ${source_wallet_address}`,
-      `${t('deposit-date')}: ${toJalali(deposit_date)}`,
-      `${t('transaction-hash')}: ${transaction_hash}`,
-      transaction_link ? `${t('transaction-link')}: ${transaction_link}` : null,
-    ]
-      .filter(Boolean)
-      .join(' | ');
+  const { mutateAsync: completeManually, isPending: isCompleting } =
+    useCompleteCryptoWithdrawalManually(() => {
+      closeAll();
+      toast.success(m('financial-management.crypto-withdrawal.successful-manual-complete'));
+    });
+
+  const { mutateAsync: revertToPending, isPending: isReverting } =
+    useRevertCryptoWithdrawalToPendingApproval(() => {
+      closeAll();
+      toast.success(m('financial-management.crypto-withdrawal.successful-revert'));
+    });
 
   const onApprove = () => {
     if (!id) return;
     approveWithdrawal({ id });
   };
 
-  const onManualApprove = () => {
+  /** The transfer the admin made by hand, recorded against the withdrawal. */
+  const onManualComplete = () => {
     if (!id) return;
-    approveWithdrawal({ id, admin_note: composeManualNote(methods.getValues()) });
+
+    // The picker hands back a dayjs date; the endpoint reads a timestamp.
+    const { manual_sent_at, ...values } = methods.getValues();
+
+    completeManually({
+      id,
+      ...values,
+      manual_sent_at: manual_sent_at ? dayjs(manual_sent_at).toISOString() : undefined,
+    });
+  };
+
+  const onRevert = () => {
+    if (!id) return;
+    revertToPending(id);
   };
 
   // The form is only worth confirming once it holds a valid record.
@@ -111,6 +123,7 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onCl
         onApprove={() => onStep('APPROVE_CONFIRM')}
         onReject={() => onStep('REJECT')}
         onManualSubmit={() => onStep('MANUAL_TRANSFER')}
+        onRevert={() => onStep('REVERT_CONFIRM')}
       />
 
       <ConfirmDialog
@@ -127,6 +140,20 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onCl
       />
 
       <RejectModal open={step === 'REJECT'} onClose={closeAll} id={id} />
+
+      {/* A withdrawal that could not go through goes back in front of an admin. */}
+      <ConfirmDialog
+        open={step === 'REVERT_CONFIRM'}
+        onClose={() => onStep('DETAILS')}
+        title={t('are-you-sure')}
+        content={t('revert-withdraw-confirmation-message')}
+        cancelLabel={t('no-back')}
+        action={
+          <Button variant="contained" color="warning" loading={isReverting} onClick={onRevert}>
+            {t('yes-confirm')}
+          </Button>
+        }
+      />
 
       {/* -------- Manual submit: send, record, confirm -------- */}
       <TransferStep
@@ -154,7 +181,12 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onCl
         content={t('manual-submit-confirmation-message')}
         cancelLabel={t('no-back')}
         action={
-          <Button variant="contained" color="success" loading={isPending} onClick={onManualApprove}>
+          <Button
+            variant="contained"
+            color="success"
+            loading={isCompleting}
+            onClick={onManualComplete}
+          >
             {t('yes-confirm')}
           </Button>
         }

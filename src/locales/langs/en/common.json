@@ -151,6 +151,9 @@
   "deposit-date": "Deposit date",
   "manual-submit": "Manual submit",
   "manual-withdraw-submit": "Manual withdrawal submit",
+  "manual-transaction-submit": "Manual transaction submit",
+  "withdraw-currency": "Withdrawal currency",
+  "review-and-approve": "Review and approve",
   "crypto-withdraw": "Crypto withdrawal",
   "crypto-deposit": "Crypto deposit",
   "crypto-deposit-withdraw": "Crypto deposits and withdrawals",
@@ -387,7 +390,9 @@
     "BROADCASTED": "Broadcasted",
     "CONFIRMED": "Confirmed on network",
     "FAILED": "Failed",
-    "REVERSED": "Reversed"
+    "REVERSED": "Reversed",
+    "INSUFFICIENT_HOT_BALANCE": "Insufficient hot balance",
+    "MANUALLY_COMPLETED": "Manually completed"
   },
   "crypto-transfer-types": {
     "WITHDRAW": "Withdraw",
@@ -717,7 +722,14 @@
       "TRC20": "TRC20"
     }
   },
+  "additional-description": "Additional description",
+  "verified": "Verified",
+  "revert-to-review": "Return for review",
+  "revert-withdraw-confirmation-message": "Send this withdrawal back to the admin review queue?",
   "reason-for-deposit-rejection": "Reason for rejecting the deposit",
   "deposit-confirmation": "Deposit confirmation",
-  "deposit-confirmation-message": "Are you sure you want to approve the deposit below?"
+  "deposit-confirmation-message": "Are you sure you want to approve the deposit below?",
+  "currency": "Currency",
+  "add-item": "Add item",
+  "destination-wallet-address": "Destination wallet address"
 }

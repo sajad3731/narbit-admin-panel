@@ -56,15 +56,20 @@ export const FormStep: FC<FormStepProps> = ({ onCancel, onSubmit, ...dialogProps
         <Stack direction="column" sx={{ gap: 2.5, py: 1 }}>
           <Field.Text
             fullWidth
-            name="source_wallet_address"
+            name="manual_source_address"
             label={t('source-wallet-address')}
             dir="ltr"
           />
-          <Field.DatePicker name="deposit_date" label={t('deposit-date')} />
-          <Field.Text fullWidth name="transaction_hash" label={t('transaction-hash')} dir="ltr" />
+          <Field.DatePicker name="manual_sent_at" label={t('deposit-date')} />
           <Field.Text
             fullWidth
-            name="transaction_link"
+            name="manual_transaction_hash"
+            label={t('transaction-hash')}
+            dir="ltr"
+          />
+          <Field.Text
+            fullWidth
+            name="manual_transaction_link"
             label={`${t('transaction-link')} (${t('optional')})`}
             dir="ltr"
           />

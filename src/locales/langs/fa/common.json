@@ -105,6 +105,9 @@
   "deposit-date": "تاریخ واریز",
   "manual-submit": "ثبت دستی",
   "manual-withdraw-submit": "ثبت دستی برداشت",
+  "manual-transaction-submit": "ثبت دستی تراکنش",
+  "withdraw-currency": "ارز برداشتی",
+  "review-and-approve": "بررسی و تایید",
   "continue": "ادامه",
   "submit": "ثبت",
   "are-you-sure": "آیا مطمئن هستید؟",
@@ -697,7 +700,9 @@
     "BROADCASTED": "ارسال شده به شبکه",
     "CONFIRMED": "تایید شده در شبکه",
     "FAILED": "ناموفق",
-    "REVERSED": "معکوس"
+    "REVERSED": "معکوس",
+    "INSUFFICIENT_HOT_BALANCE": "عدم موجودی",
+    "MANUALLY_COMPLETED": "تکمیل دستی"
   },
   "crypto-transfer-types": {
     "WITHDRAW": "برداشت",
@@ -989,7 +994,10 @@
     "DANGER": "خطر",
     "INFO": "اطلاعات"
   },
-  "fiat-provider-types": { "JIBIT": "جیبیت", "PAYSTAR": "پی‌استار" },
+  "fiat-provider-types": {
+    "JIBIT": "جیبیت",
+    "PAYSTAR": "پی‌استار"
+  },
   "legal-identity-statuses": {
     "WAITING_FOR_ADMIN_CALL": "در انتظار تماس",
     "PROOF_UPLOAD_REQUIRED": "آپلود مدارک",
@@ -1100,7 +1108,14 @@
       "TRC20": "TRC20"
     }
   },
+  "additional-description": "توضیحات تکمیلی",
+  "verified": "تایید شده",
+  "revert-to-review": "بازگشت به بررسی",
+  "revert-withdraw-confirmation-message": "آیا این برداشت به صف بررسی مدیر بازگردانده شود؟",
   "reason-for-deposit-rejection": "دلیل رد واریز",
   "deposit-confirmation": "تایید واریز",
-  "deposit-confirmation-message": "آیا از تایید واریز زیر مطمئن هستید؟"
+  "deposit-confirmation-message": "آیا از تایید واریز زیر مطمئن هستید؟",
+  "currency": "ارز",
+  "add-item": "افزودن آیتم",
+  "destination-wallet-address": "آدرس کیف پول مقصد"
 }
