@@ -1,12 +1,11 @@
 import type { FC, MouseEventHandler } from 'react';
 import type { CopyableTextProps } from './types';
 
-import { useTranslate } from '@/locales';
-
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { toast } from '@/components/snackbar';
+
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 export const CopyableText: FC<CopyableTextProps> = ({
   text,
@@ -15,25 +14,12 @@ export const CopyableText: FC<CopyableTextProps> = ({
   children,
   typographyProps,
 }) => {
-  const { t: m } = useTranslate('messages');
+  const { copy } = useCopyToClipboard();
 
-  const handleCopy: MouseEventHandler<HTMLDivElement> = async (event) => {
+  const handleCopy: MouseEventHandler<HTMLDivElement> = (event) => {
     event.stopPropagation();
     event.preventDefault();
-    const finalText = copyableText ?? text;
-    if (!finalText) return;
-    try {
-      if (typeof finalText === 'number') {
-        await navigator.clipboard.writeText(finalText.toString());
-      } else {
-        await navigator.clipboard.writeText(finalText);
-      }
-
-      toast.success(m('common.copy-success'));
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-      toast.error(m('common.copy-failed'));
-    }
+    void copy(copyableText ?? text);
   };
 
   if (children) {

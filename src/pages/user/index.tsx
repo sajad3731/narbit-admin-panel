@@ -31,8 +31,9 @@ import { paths } from '@/routes/paths';
 import { useUser } from '@/domains/user/hooks/useUser';
 import { useTranslate } from '@/locales';
 
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
-import { toast } from '@/components/snackbar';
 
 import { BankAccounts } from './components/bank-accounts';
 import { Events } from './components/events';
@@ -47,21 +48,11 @@ const User: FC = () => {
   const [value, setValue] = useState(0);
 
   const { t } = useTranslate('common');
-  const { t: m } = useTranslate('messages');
+  const { copy } = useCopyToClipboard();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { id } = useParams();
   const { data: user } = useUser(id);
-
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(m('common.copy-success'));
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-      toast.error(m('common.copy-failed'));
-    }
-  };
 
   function a11yProps(index: number) {
     return {
@@ -131,7 +122,7 @@ const User: FC = () => {
                 label={t('uuid')}
                 clickable
                 component="div"
-                onClick={() => user?.id && handleCopy(user?.id)}
+                onClick={() => void copy(user?.id)}
                 icon={<Copy size={15} color={theme.palette.info.main} />}
               />
             </Tooltip>
