@@ -142,6 +142,18 @@ export const CryptoTransferTypeChipMapper: Record<CryptoTransferType, TChipType>
   GAS_TOPUP: { label: 'crypto-transfer-types.GAS_TOPUP', color: 'default' },
 };
 
+/**
+ * The same transfer type read as the destination it lands in: a withdrawal
+ * leaves the platform, everything else stays inside it. Next to a wallet
+ * address, that is what the admin is being told.
+ */
+export const CryptoDestinationWalletChipMapper: Record<CryptoTransferType, TChipType> = {
+  WITHDRAW: { label: 'destination-wallet-types.EXTERNAL', color: 'warning' },
+  INTERNAL: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+  AGGREGATION: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+  GAS_TOPUP: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+};
+
 export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TChipType> = {
   INITIATED: { label: 'crypto-withdraw-statuses.INITIATED', color: 'default' },
   PENDING: { label: 'crypto-withdraw-statuses.PENDING', color: 'warning' },

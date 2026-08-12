@@ -90,7 +90,7 @@
   "quantity": "مقدار",
   "source-address": "آدرس مبدا",
   "destination-address": "آدرس مقصد",
-  "destination-tag": "تگ مقصد",
+  "destination-tag": "تگ مقصد (ممو)",
   "admin-note": "یادداشت مدیر",
   "optional": "اختیاری",
   "confirmations": "تاییدیه‌ها",
@@ -1117,5 +1117,9 @@
   "deposit-confirmation-message": "آیا از تایید واریز زیر مطمئن هستید؟",
   "currency": "ارز",
   "add-item": "افزودن آیتم",
-  "destination-wallet-address": "آدرس کیف پول مقصد"
+  "destination-wallet-address": "آدرس کیف پول مقصد",
+  "destination-wallet-types": {
+    "EXTERNAL": "کیف پول خارجی",
+    "INTERNAL": "کیف پول داخلی"
+  }
 }

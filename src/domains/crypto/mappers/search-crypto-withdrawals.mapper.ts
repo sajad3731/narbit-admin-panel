@@ -7,7 +7,7 @@ import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.ma
 import type { SortDirection } from '@mui/material';
 
 import { toMeaningfulAmount } from '@/domains/configs/network-currencies/network-currencies.rules';
-import { formatByCurrenciesObject, rialToToman } from '@/utils/number';
+import { formatByCurrenciesObject, rialToToman, subtractDecimalStrings } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -78,9 +78,13 @@ export const mapCryptoWithdrawal = (
    * What the user actually receives: the requested amount minus the service fee
    * the platform keeps. The API sends both parts and no total, so the detail
    * modal would otherwise have to do this arithmetic while rendering.
+   *
+   * The subtraction stays on strings — through `Number` a fee of `0.1` off an
+   * amount of `0.3` leaves `0.19999999999999998`, and the precision cut below
+   * would then show it as `0.19999999`.
    */
   final_amount: formatByCurrenciesObject(
-    String(Number(withdrawal.amount) - Number(withdrawal.service_fee ?? 0)),
+    subtractDecimalStrings(withdrawal.amount, withdrawal.service_fee),
     withdrawal.currency_type,
     metaByCode
   ),
