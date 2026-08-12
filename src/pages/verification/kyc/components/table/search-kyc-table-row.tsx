@@ -9,8 +9,9 @@ import { toJalali } from '@/utils/date';
 
 import { useTranslate } from '@/locales';
 
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+
 import type { KYCAssessStatusType } from '@/api/generated/api';
-import { toast } from '@/components/snackbar';
 import { TChip } from '@/components/translated-chip';
 import { UsernameLink } from '@/components/username-link';
 import {
@@ -53,17 +54,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
-  const { t: m } = useTranslate('messages');
-
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(m('common.copy-success'));
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-      toast.error(m('common.copy-failed'));
-    }
-  };
+  const { copy } = useCopyToClipboard();
 
   const uuidBtnRender = () => (
     <Tooltip title={t('copy-uuid')}>
@@ -75,7 +66,7 @@ export const SearchKycTableRow: FC<SearchKycTableRowProps> = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          handleCopy(row.id);
+          void copy(row.id);
         }}
         startIcon={<Copy size={15} color={theme.palette.info.main} />}
       >
