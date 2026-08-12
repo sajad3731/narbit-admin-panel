@@ -41,7 +41,7 @@ export const CryptoWithdraw: FC = () => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
-    defaultOrderBy: 'created_at',
+    defaultOrderBy: 'updated_at',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });

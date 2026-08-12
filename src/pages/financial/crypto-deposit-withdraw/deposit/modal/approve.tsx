@@ -11,15 +11,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   Grid,
   IconButton,
-  Stack,
   Typography,
   useTheme,
 } from '@mui/material';
-
-import { fThousandSeparator } from '@/utils/number';
 
 import { useTranslate } from '@/locales';
 
@@ -29,7 +25,6 @@ import { PERM } from '@/auth/permissions.generated';
 import { Field, Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { toast } from '@/components/snackbar';
-import { VerticalItem } from '@/components/vertical-item';
 
 import { useApproveCryptoDeposit } from '@/domains/crypto/hooks/useApproveCryptoDeposit';
 import { useCryptoDeposit } from '@/domains/crypto/hooks/useCryptoDeposit';
@@ -54,7 +49,8 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
     methods.reset();
   };
 
-  const { data: deposit, isFetching } = useCryptoDeposit(id);
+  // Only for the loading state — the details behind this dialog carry the rest.
+  const { isFetching } = useCryptoDeposit(id);
   const { mutateAsync: approveDeposit, isPending } = useApproveCryptoDeposit(() => {
     closeFormHandler();
     toast.success(m('financial-management.crypto-deposit.successful-approve'));
@@ -83,30 +79,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }} className="ss02">
           <LoadingSection show={isFetching} />
-          <Typography>{t('deposit-confirmation-message')}</Typography>
-          <Stack
-            direction="column"
-            divider={<Divider flexItem />}
-            sx={{
-              gap: 3,
-              py: 2,
-            }}
-          >
-            <VerticalItem title={t('cryptocurrency')} text={deposit?.currency_type || '-'} />
-            <VerticalItem
-              title={t('amount')}
-              text={`${deposit?.amount || '-'} ${deposit?.currency_type ?? ''}`}
-            />
-            <VerticalItem
-              title={t('value-in-toman')}
-              text={`${fThousandSeparator(deposit?.value_in_irr || 0)} ${t('toman')}`}
-            />
-            {/* How far the network is along on the deposit the admin is signing off. */}
-            <VerticalItem
-              title={t('confirmations')}
-              text={String(deposit?.confirmation_number ?? '-')}
-            />
-          </Stack>
+          {/* The details the admin is signing off are on the dialog behind this
+              one — all this step adds is the note that goes with the approval. */}
+          <Typography sx={{ pb: 2 }}>{t('deposit-confirmation-message')}</Typography>
           <Field.Text
             fullWidth
             name="admin_note"

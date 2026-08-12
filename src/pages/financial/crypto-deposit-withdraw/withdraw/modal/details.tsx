@@ -1,7 +1,7 @@
 import type { DialogProps } from '@mui/material';
 import type { FC, ReactNode } from 'react';
 
-import { CheckCircle2, RotateCcw, X, XCircle } from 'lucide-react';
+import { CheckCircle2, X, XCircle } from 'lucide-react';
 
 import {
   Button,
@@ -20,7 +20,10 @@ import { toJalali } from '@/utils/date';
 
 import { buildExplorerUrl } from '@/domains/configs/network-currencies/network-currencies.rules';
 
-import { CryptoTransferTypeChipMapper, CryptoWithdrawStatusChipMapper } from '@/constants/chips';
+import {
+  CryptoDestinationWalletChipMapper,
+  CryptoWithdrawStatusChipMapper,
+} from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
 import { CopyableText } from '@/components/copyable-text';
@@ -44,6 +47,8 @@ interface DetailsModalProps extends Omit<DialogProps, 'id'> {
   onReject: () => void;
   onManualSubmit: () => void;
   onRevert: () => void;
+  /** Read-only outside the financial section, where nothing is decided. */
+  actionable?: boolean;
 }
 
 /** One label/value pair per column, laid out right to left like the rest of the panel. */
@@ -59,6 +64,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   onReject,
   onManualSubmit,
   onRevert,
+  actionable = true,
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
@@ -85,13 +91,14 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   // wallet could not cover is still the admin's to decide — approving it again
   // once the wallet is funded, or sending it by hand.
   const isPending =
-    withdrawal?.status_type === 'WAITING_FOR_ADMIN_APPROVAL' ||
-    withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE';
+    actionable &&
+    (withdrawal?.status_type === 'WAITING_FOR_ADMIN_APPROVAL' ||
+      withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE');
 
-  // Reverting is what unblocks a withdrawal that ran aground on its way to the
-  // chain: it goes back into the queue an admin decides on.
-  const isRevertable =
-    withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE' || withdrawal?.status_type === 'FAILED';
+  // Reverting a withdrawal that ran aground on its way to the chain is on hold
+  // at the backend's request — the action below is commented out with it.
+  // const isRevertable =
+  //   withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE' || withdrawal?.status_type === 'FAILED';
 
   /**
    * A manual completion records its own hash; the link is whatever the admin
@@ -203,7 +210,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
               }
               badge={
                 withdrawal?.transfer_type ? (
-                  <TChip {...CryptoTransferTypeChipMapper[withdrawal.transfer_type]} />
+                  <TChip {...CryptoDestinationWalletChipMapper[withdrawal.transfer_type]} />
                 ) : undefined
               }
             />
@@ -306,10 +313,10 @@ export const DetailsModal: FC<DetailsModalProps> = ({
         </Stack>
       </DialogContent>
 
-      {(isPending || isRevertable) && (
+      {isPending && (
         <DialogActions>
           <Grid container spacing={1.5} sx={{ alignItems: 'center', width: '100%' }}>
-            {isRevertable && (
+            {/* {isRevertable && (
               <Can perm={PERM.cryptoRevertWithdrawToPendingApproval}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Button
@@ -325,7 +332,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
                   </Button>
                 </Grid>
               </Can>
-            )}
+            )} */}
             {isPending && (
               <>
                 {/* The transfer the admin makes by hand is recorded against the

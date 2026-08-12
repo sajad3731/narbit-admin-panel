@@ -34,15 +34,7 @@ export const CryptoWithdrawTableRow: FC<CryptoWithdrawTableRowProps> = ({
   onDetails,
 }) => {
   const { t } = useTranslate('common');
-
-  // A withdrawal the backend can still act on is the one worth opening to
-  // review; every other status opens the very same details, read-only. One the
-  // hot wallet could not cover is still waiting on an admin, so it reads as
-  // something to review too.
-  const isActionable =
-    row.status_type === 'WAITING_FOR_ADMIN_APPROVAL' ||
-    row.status_type === 'INSUFFICIENT_HOT_BALANCE' ||
-    row.status_type === 'FAILED';
+  const isActionable = row.status_type === 'WAITING_FOR_ADMIN_APPROVAL';
 
   return (
     <TableRow hover>

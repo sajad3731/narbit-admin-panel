@@ -3,7 +3,7 @@ import type { TableHeadCellProps } from '@/components/table';
 import type { MappedSearchCryptoDepositsInput } from '@/domains/crypto/mappers/search-crypto-deposits.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC } from 'react';
+import { useState, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
@@ -23,12 +23,22 @@ import {
   useTable,
 } from '@/components/table';
 
+import {
+  DepositModals,
+  type DepositModalStep,
+} from '@/pages/financial/crypto-deposit-withdraw/deposit/modal';
+
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { CryptocurrencyDepositTableRow } from './cryptocurrency-deposit-table-row';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
 
 export const CryptocurrencyDeposit: FC = () => {
+  // The row opens the same details the financial section shows, minus the
+  // decisions — this page is where a user's history is read, not acted on.
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [modalStep, setModalStep] = useState<DepositModalStep | null>(null);
+
   const { t } = useTranslate('common');
 
   const { id } = useParams();
@@ -93,6 +103,10 @@ export const CryptocurrencyDeposit: FC = () => {
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     key={row.id}
                     row={row}
+                    onRowAction={() => {
+                      setSelectedRow(row.id);
+                      setModalStep('DETAILS');
+                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -107,6 +121,16 @@ export const CryptocurrencyDeposit: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+      <DepositModals
+        id={selectedRow}
+        step={modalStep}
+        onStep={setModalStep}
+        onClose={() => {
+          setModalStep(null);
+          setSelectedRow(null);
+        }}
+        actionable={false}
       />
     </>
   );

@@ -1,5 +1,5 @@
-import type { ManualFormValues } from './manual/schema';
 import type { FC } from 'react';
+import type { ManualFormValues } from './manual/schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
@@ -46,9 +46,20 @@ interface WithdrawModalsProps {
   step: WithdrawModalStep | null;
   onStep: (step: WithdrawModalStep) => void;
   onClose: () => void;
+  /**
+   * Read-only outside the financial section: the user's own page lists the same
+   * withdrawals, but deciding one is not what an admin goes there to do.
+   */
+  actionable?: boolean;
 }
 
-export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onClose }) => {
+export const WithdrawModals: FC<WithdrawModalsProps> = ({
+  id,
+  step,
+  onStep,
+  onClose,
+  actionable = true,
+}) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
 
@@ -120,6 +131,7 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({ id, step, onStep, onCl
         open={step === 'DETAILS'}
         onClose={closeAll}
         id={id}
+        actionable={actionable}
         onApprove={() => onStep('APPROVE_CONFIRM')}
         onReject={() => onStep('REJECT')}
         onManualSubmit={() => onStep('MANUAL_TRANSFER')}

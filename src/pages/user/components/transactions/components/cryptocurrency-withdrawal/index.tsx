@@ -3,7 +3,7 @@ import type { TableHeadCellProps } from '@/components/table';
 import type { MappedSearchCryptoWithdrawalsInput } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC } from 'react';
+import { useState, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
@@ -23,12 +23,22 @@ import {
   useTable,
 } from '@/components/table';
 
+import {
+  WithdrawModals,
+  type WithdrawModalStep,
+} from '@/pages/financial/crypto-deposit-withdraw/withdraw/modal';
+
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { CryptocurrencyWithdrawalTableRow } from './cryptocurrency-withdrawal-table-row';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
 
 export const CryptocurrencyWithdrawal: FC = () => {
+  // The row opens the same details the financial section shows, minus the
+  // decisions — this page is where a user's history is read, not acted on.
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [modalStep, setModalStep] = useState<WithdrawModalStep | null>(null);
+
   const { t } = useTranslate('common');
 
   const { id } = useParams();
@@ -96,6 +106,10 @@ export const CryptocurrencyWithdrawal: FC = () => {
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     key={row.id}
                     row={row}
+                    onRowAction={() => {
+                      setSelectedRow(row.id);
+                      setModalStep('DETAILS');
+                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -110,6 +124,16 @@ export const CryptocurrencyWithdrawal: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+      <WithdrawModals
+        id={selectedRow}
+        step={modalStep}
+        onStep={setModalStep}
+        onClose={() => {
+          setModalStep(null);
+          setSelectedRow(null);
+        }}
+        actionable={false}
       />
     </>
   );
