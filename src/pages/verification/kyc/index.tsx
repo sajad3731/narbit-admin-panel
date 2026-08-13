@@ -155,6 +155,7 @@ const KYC: FC = () => {
       'nationalCardAssessType',
       'kyc_flow_type',
       'national_card_serial_number',
+      'kyc_video_status_type',
     ],
     searchConfig: kycSearchConfig,
     table,

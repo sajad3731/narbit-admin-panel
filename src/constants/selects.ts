@@ -12,6 +12,7 @@ import {
   FiatWithdrawStatusType,
   KYCAssessStatusType,
   KYCFlowType,
+  KYCVideoStatusType,
   LegalDocumentType,
   LegalIdentityStatusType,
   NetworkCurrencyType,
@@ -155,6 +156,8 @@ export const LEGAL_IDENTITY_STATUS = enumToOptions(
 export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
 
 export const KYC_FLOW_TYPE = enumToOptions(KYCFlowType, 'kyc-flow-types');
+
+export const KYC_VIDEO_STATUS = enumToOptions(KYCVideoStatusType, 'kyc-video-status-type');
 
 export const VIRTUAL_MACHINE_TYPE = enumToOptions(
   VirtualMachineType,
