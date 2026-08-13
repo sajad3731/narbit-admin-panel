@@ -43,7 +43,12 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid> */}
       {/* -------- Currency types -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
-        <CurrenciesAutoComplete name="currency_types" label={t('currency')} valueKey="code" />
+        <CurrenciesAutoComplete
+          name="currency_types"
+          label={t('currencies')}
+          valueKey="code"
+          multiple
+        />
       </Grid>
       {/* -------- Status type -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} className="ss02">

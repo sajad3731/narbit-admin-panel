@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type { CurrenciesAutoCompleteProps } from './types';
 
 import { useTranslate } from '@/locales';
+import { Avatar, Chip } from '@mui/material';
 
 import { Field } from '../hook-form';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
@@ -12,6 +13,7 @@ export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({
   valueKey,
   name,
   options,
+  multiple,
   ...autoCompleteProps
 }) => {
   const { data: currencies, isFetching } = useCurrencies();
@@ -27,14 +29,36 @@ export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({
       label={t('all-markets')}
       options={computedOptions}
       valueKey={valueKey ?? 'code'}
+      multiple={multiple}
       getOptionLabel={(option) => option.label ?? ''}
-      renderValue={(value, getItemProps, ownerState) => (
-        <ShowWithLogo
-          url={value.logo}
-          name={value.label}
-          typographyProps={{ sx: { fontSize: 12 } }}
-        />
-      )}
+      renderValue={(value, getItemProps) => {
+        // In multi mode `value` is the selected array, rendered as chips in the input.
+        if (multiple) {
+          return (value as any[]).map((option, index) => {
+            // `key` is only present on the multi-select variant of getItemProps.
+            const { key, ...itemProps } = getItemProps({ index }) as any;
+
+            return (
+              <Chip
+                key={key}
+                size="small"
+                variant="soft"
+                avatar={option.logo ? <Avatar src={option.logo} alt={option.label} /> : undefined}
+                label={option.label ?? option.code ?? option}
+                {...itemProps}
+              />
+            );
+          });
+        }
+
+        return (
+          <ShowWithLogo
+            url={value.logo}
+            name={value.label}
+            typographyProps={{ sx: { fontSize: 12 } }}
+          />
+        );
+      }}
       renderOption={(props, { logo, label }) => {
         const { key, ...restProps } = props as any;
 
@@ -45,6 +69,7 @@ export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({
         );
       }}
       isOptionEqualToValue={(option, value) => option.code === value?.code}
+      disableCloseOnSelect={multiple}
       clearable
       {...autoCompleteProps}
     />

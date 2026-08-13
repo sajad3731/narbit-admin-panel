@@ -49,7 +49,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
         <Field.Text name="search" label={t('user-uuid')} clearable />
       </Grid> */}
       {/* -------- Manual verified -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4, xl: 1.5 }} className="ss02">
         <Field.Select name="manual_verified" label={t('verification-type')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
           {MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST.map(({ label, value }, index) => (
@@ -65,7 +65,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
         </Field.Select>
       </Grid>
       {/* -------- Status type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} className="ss02">
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4, xl: 3.75 }} className="ss02">
         <Field.MultiSelect
           name="status_types"
           label={t('statuses')}
@@ -77,11 +77,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
         />
       </Grid>
       {/* -------- Currency type -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <CurrenciesAutoComplete name="currency_types" label={t('currency')} valueKey="code" />
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4, xl: 3.75 }}>
+        <CurrenciesAutoComplete
+          name="currency_types"
+          label={t('currencies')}
+          valueKey="code"
+          multiple
+        />
       </Grid>
       {/* -------- Clear form -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid size={{ xs: 5, sm: 6, md: 4, lg: 2.4, xl: 1.5 }}>
         <Button
           fullWidth
           variant="contained"
@@ -95,7 +100,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
         </Button>
       </Grid>
       {/* -------- Manual entry -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid size={{ xs: 7, sm: 6, md: 4, lg: 2.4, xl: 1.5 }}>
         <Button
           fullWidth
           variant="text"
