@@ -14,10 +14,17 @@
 // to tell list queries apart from detail queries (whose 2nd key is a string).
 // ----------------------------------------------------------------------------- //
 
-export type NotificationChannelKey = 'sms' | 'email' | 'appPush' | 'webPush';
+export type NotificationChannelKey = 'sms' | 'email' | 'appPush' | 'webPush' | 'mattermost';
 
 /** Every non-list query is discriminated by one of these strings at index 1. */
-const DETAIL_DISCRIMINATORS = ['notification', 'sms', 'email', 'appPush', 'webPush'] as const;
+const DETAIL_DISCRIMINATORS = [
+  'notification',
+  'sms',
+  'email',
+  'appPush',
+  'webPush',
+  'mattermost',
+] as const;
 
 export const notificationKeys = {
   /** Root key — prefix-matches every notification query. Use sparingly. */
@@ -29,7 +36,7 @@ export const notificationKeys = {
   /** A single parent notification config detail. */
   config: (id?: string | null) => ['notifications', 'notification', id] as const,
 
-  /** A single channel (sms / email / appPush / webPush) detail. */
+  /** A single channel (sms / email / appPush / webPush / mattermost) detail. */
   channel: (channel: NotificationChannelKey, id?: string | null) =>
     ['notifications', channel, id] as const,
 };

@@ -24,6 +24,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) => {
       emailId: z.string().optional().nullable(),
       webPushId: z.string().optional().nullable(),
       appPushId: z.string().optional().nullable(),
+      mattermostId: z.string().optional().nullable(),
       shouldPersist: z.boolean().optional(),
     })
     .superRefine((values, ctx) => {
@@ -52,6 +53,7 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
   emailId: '',
   webPushId: '',
   appPushId: '',
+  mattermostId: '',
   shouldPersist: false,
 };
 
@@ -113,6 +115,42 @@ export const smsDefaultValues: SmsFormValues = {
   id: undefined,
   type: SMSType.PLAIN_TEXT,
   templateName: '',
+  message: '',
+  status: false,
+};
+
+// -------------------- MATTERMOST -------------------- //
+
+export const getMattermostFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      webhook_url: z.string().optional(),
+      channel: z.string().optional(),
+      message: z.string().optional(),
+      status: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (!values.status) return;
+
+      // The webhook url is a secret the API never sends back, so a saved config
+      // may leave the field empty — it keeps the url it already has. One that
+      // does not exist yet has nowhere to post without it.
+      if (!values.id && !values.webhook_url) {
+        ctx.addIssue({ code: 'custom', path: ['webhook_url'], message: t('field-required') });
+      }
+
+      if (isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
+
+export type MattermostFormValues = z.infer<ReturnType<typeof getMattermostFormSchema>>;
+
+export const mattermostDefaultValues: MattermostFormValues = {
+  id: undefined,
+  webhook_url: '',
+  channel: '',
   message: '',
   status: false,
 };

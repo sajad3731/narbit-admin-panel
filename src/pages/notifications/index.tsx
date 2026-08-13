@@ -65,11 +65,13 @@ const Notifications: FC = () => {
     { label: t('notification-type') },
     { label: t('notification-type-en') },
     { label: t('category') },
+    { label: t('severity'), align: 'center' },
     { label: t('display'), align: 'center' },
     { label: t('email'), align: 'center' },
     { label: t('sms'), align: 'center' },
     { label: t('app-push'), align: 'center' },
     { label: t('web-push'), align: 'center' },
+    { label: t('mattermost'), align: 'center' },
   ];
 
   return (

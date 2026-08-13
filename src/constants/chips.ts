@@ -16,6 +16,7 @@ import type {
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
   OTCTradeStatusType,
+  SeverityType,
   TradeSideType,
   UserActivationStatusType,
 } from '@/api/generated/api';
@@ -182,6 +183,13 @@ export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TC
 export const BooleanChipMapper: Record<string, TChipType> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'error' },
+};
+
+/** How loud an OPS alert is; only the ops catalogue carries one. */
+export const SeverityChipMapper: Record<SeverityType, TChipType> = {
+  CRITICAL: { label: 'severity-types.CRITICAL', color: 'error' },
+  WARNING: { label: 'severity-types.WARNING', color: 'warning' },
+  INFO: { label: 'severity-types.INFO', color: 'info' },
 };
 
 export const KycStatusChipMapper: Record<KYCRequestStatusType, TChipType> = {
