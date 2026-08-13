@@ -267,6 +267,8 @@ export const PERM = {
   notificationCreateAppPushConfig: 'notification:post:api-v1-admin-notification-configs-app-push',
   /** POST /api/v1/admin/notification-configs/email */
   notificationCreateEmailConfig: 'notification:post:api-v1-admin-notification-configs-email',
+  /** POST /api/v1/admin/notification-configs/mattermost */
+  notificationCreateMattermostConfig: 'notification:post:api-v1-admin-notification-configs-mattermost',
   /** POST /api/v1/admin/notification-configs */
   notificationCreateNotificationConfig: 'notification:post:api-v1-admin-notification-configs',
   /** POST /api/v1/admin/notification-configs/sms */
@@ -275,10 +277,14 @@ export const PERM = {
   notificationCreateWebPushConfig: 'notification:post:api-v1-admin-notification-configs-web-push',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/deactivate */
   notificationDeactivateNotificationConfig: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-deactivate',
+  /** DELETE /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid} */
+  notificationDeleteMattermostConfig: 'notification:delete:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid',
   /** GET /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationGetAppPushConfig: 'notification:get:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** GET /api/v1/admin/notification-configs/email/{email_config_uuid} */
   notificationGetEmailConfig: 'notification:get:api-v1-admin-notification-configs-email-email_config_uuid',
+  /** GET /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid} */
+  notificationGetMattermostConfig: 'notification:get:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid',
   /** GET /api/v1/admin/notification-configs/{notification_config_uuid} */
   notificationGetNotificationConfig: 'notification:get:api-v1-admin-notification-configs-notification_config_uuid',
   /** GET /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
@@ -289,10 +295,14 @@ export const PERM = {
   notificationSearchNotificationConfigs: 'notification:get:api-v1-admin-notification-configs',
   /** GET /api/v1/admin/notifications */
   notificationSearchNotifications: 'notification:get:api-v1-admin-notifications',
+  /** POST /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid}/test */
+  notificationSendMattermostConfigTest: 'notification:post:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid-test',
   /** PUT /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationUpdateAppPushConfig: 'notification:put:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** PUT /api/v1/admin/notification-configs/email/{email_config_uuid} */
   notificationUpdateEmailConfig: 'notification:put:api-v1-admin-notification-configs-email-email_config_uuid',
+  /** PUT /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid} */
+  notificationUpdateMattermostConfig: 'notification:put:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid',
   /** PUT /api/v1/admin/notification-configs/{notification_config_uuid} */
   notificationUpdateNotificationConfig: 'notification:put:api-v1-admin-notification-configs-notification_config_uuid',
   /** PUT /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
