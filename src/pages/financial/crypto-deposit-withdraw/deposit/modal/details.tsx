@@ -12,6 +12,7 @@ import {
   Divider,
   Grid,
   IconButton,
+  Link,
   Stack,
   useTheme,
 } from '@mui/material';
@@ -80,7 +81,18 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   const isPending = actionable && deposit?.status_type === 'WAITING_FOR_ADMIN_APPROVAL';
 
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog
+      fullWidth
+      maxWidth="sm"
+      slotProps={{
+        paper: {
+          sx: {
+            width: 'fit-content',
+          },
+        },
+      }}
+      {...dialogProps}
+    >
       <DialogTitle
         sx={{
           display: 'flex',
@@ -159,10 +171,30 @@ export const DetailsModal: FC<DetailsModalProps> = ({
           </Row>
 
           {/* -------- how far the chain is along -------- */}
-          <VerticalItem
-            title={t('confirmations')}
-            text={String(deposit?.confirmation_number ?? '-')}
-          />
+          <Stack direction="column" sx={{ gap: 3 }}>
+            <VerticalItem
+              title={t('confirmations')}
+              text={String(deposit?.confirmation_number ?? '-')}
+            />
+            {/* The chain explorer's own page for the transfer, built by the API
+                from the network's template. */}
+            {deposit?.explorer_transaction_url && (
+              <VerticalItem
+                title={t('transaction-link')}
+                text={
+                  <Link
+                    href={deposit.explorer_transaction_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="body1"
+                    sx={{ fontWeight: 600, wordBreak: 'break-all' }}
+                  >
+                    {deposit.explorer_transaction_url}
+                  </Link>
+                }
+              />
+            )}
+          </Stack>
 
           {/* -------- when -------- */}
           <Row>

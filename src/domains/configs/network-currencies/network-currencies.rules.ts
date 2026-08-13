@@ -47,20 +47,6 @@ export const toOptionalContractAddress = (
   networkCurrencyType?: NetworkCurrencyType | null
 ): string | null => (hasContractAddress(networkCurrencyType) ? contractAddress || null : null);
 
-/**
- * Turns an explorer URL template into a link. The backend does not document the
- * placeholder it writes the templates with, so whatever sits between the first
- * braces — `{hash}`, `{tx_hash}`, `{address}` — is what gets replaced, and a
- * `%s` is honoured too. A template with neither is left alone rather than
- * guessed at, and no template at all means there is no link to offer.
- */
-export const buildExplorerUrl = (
-  template?: string | null,
-  value?: string | null
-): string | undefined => {
-  if (!template || !value) return undefined;
-
-  const filled = template.replace(/\{[^}]*\}|%s/, encodeURIComponent(value));
-
-  return filled === template ? undefined : filled;
-};
+// The explorer link used to be filled in here from the network config's
+// template; the API now sends the finished `explorer_transaction_url` on the
+// deposit and the withdrawal themselves, so nothing builds it by hand anymore.
