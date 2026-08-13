@@ -61,7 +61,14 @@ export const CryptocurrencyDeposit: FC = () => {
     table,
   });
 
-  const { data, refetch, isFetching } = useSearchCryptoDeposits({ user_uuid: id, ...params });
+  const { data, refetch, isFetching } = useSearchCryptoDeposits(
+    { user_uuids: [id!], ...params },
+    {
+      query: {
+        enabled: Boolean(id),
+      },
+    }
+  );
 
   const rows = data?.rows ?? [];
 

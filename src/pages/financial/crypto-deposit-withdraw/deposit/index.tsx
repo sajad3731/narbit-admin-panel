@@ -22,7 +22,6 @@ import {
   useTable,
 } from '@/components/table';
 
-import { cryptoDepositsSearchConfig } from '@/configs/search-configs';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { DepositModals, type DepositModalStep } from './modal';
 import { defaultValues, getFormSchema } from './schema';
@@ -37,7 +36,7 @@ export const CryptoDeposit: FC = () => {
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
   const table = useTable({
-    defaultOrderBy: 'created_at',
+    defaultOrderBy: 'updated_at',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
@@ -52,9 +51,7 @@ export const CryptoDeposit: FC = () => {
   // ── Params ───────────────────────────────────────────────────────────────
   const params = useTableSearchParams<MappedSearchCryptoDepositsInput, FormValues>({
     control: methods.control,
-    searchField: 'search',
-    filterFields: ['status_type'],
-    searchConfig: cryptoDepositsSearchConfig,
+    filterFields: ['status_types', 'currency_types'],
     table,
   });
 
