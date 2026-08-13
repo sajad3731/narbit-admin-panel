@@ -45,17 +45,17 @@ const CryptoDepositWithdraw: FC<CryptoDepositWithdrawProps> = () => {
         >
           <Tab
             onClick={() => {
-              setSelectedTab('DEPOSIT');
-            }}
-            value="DEPOSIT"
-            label={t('crypto-deposit')}
-          />
-          <Tab
-            onClick={() => {
               setSelectedTab('WITHDRAW');
             }}
             value="WITHDRAW"
             label={t('crypto-withdraw')}
+          />
+          <Tab
+            onClick={() => {
+              setSelectedTab('DEPOSIT');
+            }}
+            value="DEPOSIT"
+            label={t('crypto-deposit')}
           />
         </Tabs>
       </Box>

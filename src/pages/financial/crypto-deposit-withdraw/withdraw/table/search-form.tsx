@@ -8,7 +8,10 @@ import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { CRYPTO_WITHDRAW_STATUS, NETWORK_CURRENCY_TYPE } from '@/constants/selects';
+import {
+  CRYPTO_WITHDRAW_STATUS,
+  MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST,
+} from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
@@ -29,7 +32,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
 
   const { control, reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-  const statusValue = useWatch({ control, name: 'status_type' });
+  const manualVerifiedValue = useWatch({ control, name: 'manual_verified' });
 
   return (
     <Grid
@@ -42,16 +45,16 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
       }}
     >
       {/* -------- Search — the endpoint only knows the user's UUID -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.5 }}>
+      {/* <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.5 }}>
         <Field.Text name="search" label={t('user-uuid')} clearable />
-      </Grid>
-      {/* -------- Status -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }} className="ss02">
-        <Field.Select name="status_type" label={t('status')} clearable>
+      </Grid> */}
+      {/* -------- Manual verified -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }} className="ss02">
+        <Field.Select name="manual_verified" label={t('verification-type')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {CRYPTO_WITHDRAW_STATUS.map(({ label, value }, index) => (
+          {MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST.map(({ label, value }, index) => (
             <MenuItem
-              disabled={statusValue === value}
+              disabled={manualVerifiedValue === value}
               tabIndex={index}
               key={`crypto-withdraw-status-select-${value + index}`}
               value={value}
@@ -61,31 +64,24 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
           ))}
         </Field.Select>
       </Grid>
-      {/* -------- Currency, network and date: the search endpoint takes none of
-                   the three, so they stand disabled until it does. -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 1.5 }}>
-        <CurrenciesAutoComplete
-          name="currency_type"
-          label={t('currency')}
-          valueKey="code"
-          disabled
+      {/* -------- Status type -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} className="ss02">
+        <Field.MultiSelect
+          name="status_types"
+          label={t('statuses')}
+          clearable
+          options={CRYPTO_WITHDRAW_STATUS.map(({ label, value }) => ({
+            value,
+            label: t(label),
+          }))}
         />
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 1.5 }}>
-        <Field.Select name="network_currency_type" label={t('network')} disabled>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {NETWORK_CURRENCY_TYPE.map(({ label, value }) => (
-            <MenuItem key={`crypto-withdraw-network-select-${value}`} value={value}>
-              {t(label)}
-            </MenuItem>
-          ))}
-        </Field.Select>
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }} className="ss02">
-        <Field.DatePicker name="date" label={t('date')} disabled />
+      {/* -------- Currency type -------- */}
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+        <CurrenciesAutoComplete name="currency_types" label={t('currency')} valueKey="code" />
       </Grid>
       {/* -------- Clear form -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 1.25 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Button
           fullWidth
           variant="contained"
@@ -99,7 +95,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
         </Button>
       </Grid>
       {/* -------- Manual entry -------- */}
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 1.25 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Button
           fullWidth
           variant="text"

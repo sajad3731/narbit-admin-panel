@@ -23,7 +23,6 @@ import {
   useTable,
 } from '@/components/table';
 
-import { cryptoWithdrawalsSearchConfig } from '@/configs/search-configs';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { WithdrawModals, type WithdrawModalStep } from './modal';
 import { ManualEntryModal } from './modal/manual-entry';
@@ -56,9 +55,7 @@ export const CryptoWithdraw: FC = () => {
   // ── Params ───────────────────────────────────────────────────────────────
   const params = useTableSearchParams<MappedSearchCryptoWithdrawalsInput, FormValues>({
     control: methods.control,
-    searchField: 'search',
-    filterFields: ['status_type'],
-    searchConfig: cryptoWithdrawalsSearchConfig,
+    filterFields: ['status_types', 'currency_types', 'manual_verified'],
     table,
   });
 

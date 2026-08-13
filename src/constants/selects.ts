@@ -167,3 +167,11 @@ export const NETWORK_CURRENCY_TYPE = enumToOptions(
   NetworkCurrencyType,
   'network-currencies.network-currency-types'
 );
+
+export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
+  value: 'true' | 'false';
+  label: string;
+}[] = [
+  { value: 'true', label: 'manual' },
+  { value: 'false', label: 'by-system' },
+];

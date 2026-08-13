@@ -61,7 +61,17 @@ export const CryptocurrencyWithdrawal: FC = () => {
     table,
   });
 
-  const { data, refetch, isFetching } = useSearchCryptoWithdrawals({ user_uuid: id, ...params });
+  const { data, refetch, isFetching } = useSearchCryptoWithdrawals(
+    {
+      user_uuids: [id!],
+      ...params,
+    },
+    {
+      query: {
+        enabled: Boolean(id),
+      },
+    }
+  );
 
   const rows = data?.rows ?? [];
 

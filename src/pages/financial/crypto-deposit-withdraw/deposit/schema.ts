@@ -2,9 +2,9 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CryptoDepositStatusType } from '@/api/generated/api';
+import { CryptoDepositStatusType, CurrencyType } from '@/api/generated/api';
 
-import { getSchemaUtils, optionalField } from '@/components/hook-form';
+import { getSchemaUtils } from '@/components/hook-form';
 
 /**
  * The endpoint filters on status and on a single user, nothing else — so the
@@ -16,14 +16,14 @@ export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    search: z.string().optional(),
-    status_type: optionalField(schemaUtils.enum(CryptoDepositStatusType)).optional(),
+    currency_types: z.array(schemaUtils.enum(CurrencyType)).optional(),
+    status_types: z.array(schemaUtils.enum(CryptoDepositStatusType)).optional(),
   });
 };
 
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  search: '',
-  status_type: '' as any,
+  status_types: [],
+  currency_types: [],
 };
