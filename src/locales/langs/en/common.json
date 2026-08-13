@@ -730,6 +730,7 @@
   "deposit-confirmation": "Deposit confirmation",
   "deposit-confirmation-message": "Are you sure you want to approve the deposit below?",
   "currency": "Currency",
+  "currencies": "Currencies",
   "add-item": "Add item",
   "destination-wallet-address": "Destination wallet address",
   "destination-wallet-types": {
