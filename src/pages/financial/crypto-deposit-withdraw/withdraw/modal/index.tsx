@@ -151,7 +151,12 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({
         }
       />
 
-      <RejectModal open={step === 'REJECT'} onClose={closeAll} id={id} />
+      <RejectModal
+        open={step === 'REJECT'}
+        onClose={closeAll}
+        onBack={() => onStep('DETAILS')}
+        id={id}
+      />
 
       {/* A withdrawal that could not go through goes back in front of an admin. */}
       <ConfirmDialog

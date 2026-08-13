@@ -48,6 +48,11 @@ export const DepositModals: FC<DepositModalsProps> = ({
       onReject={() => onStep('REJECT')}
     />
 
-    <RejectModal open={step === 'REJECT'} onClose={onClose} id={id} />
+    <RejectModal
+      open={step === 'REJECT'}
+      onClose={onClose}
+      onBack={() => onStep('DETAILS')}
+      id={id}
+    />
   </>
 );

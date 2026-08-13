@@ -28,9 +28,15 @@ import { getRejectFormSchema, rejectDefaultValues } from './reject-schema';
 
 interface RejectModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
+  /**
+   * Where the "back" button leads. Backing out of a rejection is not the same
+   * as abandoning the withdrawal: the admin returns to the details they came
+   * from, while the X in the corner still closes the flow outright.
+   */
+  onBack?: () => void;
 }
 
-export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
+export const RejectModal: FC<RejectModalProps> = ({ id, onBack, ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
 
@@ -46,6 +52,17 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
     if (!dialogProps.onClose) return;
     dialogProps.onClose({}, 'escapeKeyDown');
     methods.reset();
+  };
+
+  // Without a step to go back to, "back" is the only way out and still closes.
+  const backHandler = () => {
+    if (!onBack) {
+      closeFormHandler();
+      return;
+    }
+
+    methods.reset();
+    onBack();
   };
 
   // ==================== API CALL ==================== //
@@ -96,7 +113,7 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
               width: '100%',
             }}
           >
-            <Button type="button" variant="outlined" onClick={closeFormHandler}>
+            <Button type="button" variant="outlined" onClick={backHandler}>
               {t('back')}
             </Button>
             <Button
