@@ -71,9 +71,9 @@ export const mapCryptoWithdrawal = (
   // The backend keeps rial; the panel shows toman everywhere. The key is kept as
   // the API names it so the row still maps one to one onto the DTO.
   value_in_irr: rialToToman(withdrawal.value_in_irr),
-  // The row carries only a currency code, so the logo and names are looked up
-  // once here — under the key the DTOs that do embed them already use.
-  currency_meta: metaByCode?.[withdrawal.currency_type],
+  // The row now embeds the currency's own meta; the currencies config is only
+  // fallen back on when it does not, so the logo and names never go missing.
+  currency_meta: withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type],
   /**
    * What the user actually receives: the requested amount minus the service fee
    * the platform keeps. The API sends both parts and no total, so the detail

@@ -14,11 +14,11 @@ import {
   IconButton,
   Link,
   Stack,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
-
-import { buildExplorerUrl } from '@/domains/configs/network-currencies/network-currencies.rules';
 
 import {
   CryptoDestinationWalletChipMapper,
@@ -68,6 +68,8 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   ...dialogProps
 }) => {
   const { t } = useTranslate('common');
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -101,18 +103,26 @@ export const DetailsModal: FC<DetailsModalProps> = ({
   //   withdrawal?.status_type === 'INSUFFICIENT_HOT_BALANCE' || withdrawal?.status_type === 'FAILED';
 
   /**
-   * A manual completion records its own hash; the link is whatever the admin
-   * pasted, or the chain's explorer when the network config carries a template.
+   * A manual completion records the link the admin pasted, and that is the one
+   * to trust; otherwise the API builds the chain explorer's own link — for the
+   * hot wallet's transfer as much as for one sent by hand.
    */
   const transactionLink =
-    withdrawal?.manual_transaction_link ||
-    buildExplorerUrl(
-      networkConfig?.explorer_transaction_url_template,
-      withdrawal?.manual_transaction_hash
-    );
+    withdrawal?.manual_transaction_link || withdrawal?.explorer_transaction_url;
 
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog
+      fullWidth
+      maxWidth="sm"
+      slotProps={{
+        paper: {
+          sx: {
+            width: 'fit-content',
+          },
+        },
+      }}
+      {...dialogProps}
+    >
       <DialogTitle
         sx={{
           display: 'flex',
@@ -198,12 +208,12 @@ export const DetailsModal: FC<DetailsModalProps> = ({
           </Row>
 
           {/* -------- where it is going -------- */}
-          <Stack direction="column" sx={{ gap: 3 }}>
+          <Stack direction="column" spacing={3}>
             <VerticalItem
               title={t('destination-wallet')}
               text={
                 <CopyableText
-                  tooltip={false}
+                  tooltip={isMobile}
                   text={withdrawal?.destination_address}
                   typographyProps={{ variant: 'body1', sx: { fontWeight: 600 } }}
                 />
@@ -352,7 +362,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
                   </Grid>
                 </Can>
                 <Can perm={PERM.cryptoRejectWithdraw}>
-                  <Grid size={{ xs: 12, sm: 4 }}>
+                  <Grid size={{ xs: 6, sm: 4 }}>
                     <Button
                       variant="soft"
                       color="error"
@@ -367,7 +377,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
                   </Grid>
                 </Can>
                 <Can perm={PERM.cryptoApproveWithdraw}>
-                  <Grid size={{ xs: 12, sm: 4 }}>
+                  <Grid size={{ xs: 6, sm: 4 }}>
                     <Button
                       variant="soft"
                       color="success"
