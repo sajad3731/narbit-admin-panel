@@ -31,11 +31,13 @@ export interface MappedSearchKycInput {
   requestStatus?: KYCRequestStatusType | null;
   kyc_flow_type?: UserSearchKycRequestsParams['kyc_flow_type'];
   national_card_serial_number?: UserSearchKycRequestsParams['national_card_serial_number'];
+  kyc_video_status_type?: UserSearchKycRequestsParams['kyc_video_status_type'];
 }
 
 export const mapSearchKycInput = ({
   kyc_flow_type,
   national_card_serial_number,
+  kyc_video_status_type,
   ...input
 }: MappedSearchKycInput): UserSearchKycRequestsParams => ({
   page: tablePageCorrection(input.page),
@@ -51,6 +53,7 @@ export const mapSearchKycInput = ({
   request_status_type: input.requestStatus,
   kyc_flow_type,
   national_card_serial_number,
+  kyc_video_status_type,
 });
 
 // ----------------------------------------------------------------------------- //

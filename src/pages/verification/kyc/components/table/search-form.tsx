@@ -6,7 +6,7 @@ import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { KYC_ACCESS_STATUS, KYC_FLOW_TYPE } from '@/constants/selects';
+import { KYC_ACCESS_STATUS, KYC_FLOW_TYPE, KYC_VIDEO_STATUS } from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
@@ -31,6 +31,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const nationalCardAssessTypeValue = useWatch({ control, name: 'nationalCardAssessType' });
   const commitmentDocumentStatusValue = useWatch({ control, name: 'commitmentDocumentStatus' });
   const kycFlowTypeValue = useWatch({ control, name: 'kyc_flow_type' });
+  const kycVideoStatusValue = useWatch({ control, name: 'kyc_video_status_type' });
 
   return (
     <Grid
@@ -91,6 +92,23 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
                   tabIndex={index}
                   disabled={kycFlowTypeValue === value}
                   key={`kyc_flow_type_${index}`}
+                  value={value}
+                >
+                  {t(label)}
+                </MenuItem>
+              ))}
+            </Field.Select>
+          </Grid>
+
+          {/* -------- Kyc video status -------- */}
+          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+            <Field.Select name="kyc_video_status_type" label={t('kyc-video-status')} clearable>
+              <MenuItem value="" sx={{ display: 'none' }} />
+              {KYC_VIDEO_STATUS.map(({ label, value }, index) => (
+                <MenuItem
+                  tabIndex={index}
+                  disabled={kycVideoStatusValue === value}
+                  key={`kyc_video_status_${index}`}
                   value={value}
                 >
                   {t(label)}

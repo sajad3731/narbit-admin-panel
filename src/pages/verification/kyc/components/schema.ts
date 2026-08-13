@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { KYCAssessStatusType, KYCFlowType } from '@/api/generated/api';
+import { KYCAssessStatusType, KYCFlowType, KYCVideoStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
@@ -15,6 +15,7 @@ export const getFormSchema = (t: TranslateFn) => {
     commitmentDocumentStatus: optionalField(schemaUtils.enum(KYCAssessStatusType)).nullable(),
     kyc_flow_type: optionalField(schemaUtils.enum(KYCFlowType)).nullable(),
     national_card_serial_number: optionalField(schemaUtils.string()).nullable(),
+    kyc_video_status_type: optionalField(schemaUtils.enum(KYCVideoStatusType)).nullable(),
   });
 };
 
@@ -26,4 +27,5 @@ export const defaultValues: FormValues = {
   commitmentDocumentStatus: '' as any,
   kyc_flow_type: '' as any,
   national_card_serial_number: '',
+  kyc_video_status_type: '' as any,
 };
