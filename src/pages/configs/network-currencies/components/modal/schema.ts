@@ -25,6 +25,24 @@ const decimalString = (t: TranslateFn, { required }: { required: boolean }) => {
     : z.union([z.literal(''), pattern]);
 };
 
+/**
+ * An explorer URL template, or the empty input that means the config has none.
+ *
+ * A template is only useful once the chain's explorer address is combined with a
+ * placeholder for the hash or the address — the backend fills whatever sits
+ * between the braces, so a URL without one would render a link that always
+ * points at the same page. Both halves are therefore required of a filled-in
+ * template, and nothing is assumed about the placeholder's name.
+ */
+const urlTemplate = (t: TranslateFn) =>
+  z.union([
+    z.literal(''),
+    z
+      .string()
+      .regex(/^https?:\/\/\S+$/, { error: t('network-currencies.invalid-url-template') })
+      .regex(/\{[^{}]+\}/, { error: t('network-currencies.url-template-needs-placeholder') }),
+  ]);
+
 // ============================= SHARED FIELDS ============================= //
 
 /**
@@ -52,6 +70,8 @@ const getEditableFields = (t: TranslateFn) => {
     minimum_aggregation_amount: decimalString(t, { required: false }),
     gas_topup_amount: decimalString(t, { required: false }),
     native_reserve_amount: decimalString(t, { required: false }),
+    explorer_transaction_url_template: urlTemplate(t),
+    explorer_address_url_template: urlTemplate(t),
     status_type: schemaUtils
       .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
       .default('ACTIVE'),
@@ -71,6 +91,8 @@ const editableDefaultValues = {
   minimum_aggregation_amount: '',
   gas_topup_amount: '',
   native_reserve_amount: '',
+  explorer_transaction_url_template: '',
+  explorer_address_url_template: '',
   status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 };
 

@@ -6,7 +6,11 @@ import type {
 
 import { cleanEmptyParams } from '@/utils/params';
 
-import { toMeaningfulAmount, toOptionalContractAddress } from '../network-currencies.rules';
+import {
+  toMeaningfulAmount,
+  toOptionalContractAddress,
+  toOptionalUrlTemplate,
+} from '../network-currencies.rules';
 
 // ================================================================= //
 
@@ -40,6 +44,8 @@ export const mapUpdateNetworkCurrencyConfigInput = ({
   id,
   network_currency_type,
   contract_address,
+  explorer_transaction_url_template,
+  explorer_address_url_template,
   ...input
 }: MappedUpdateNetworkCurrencyConfigInput): UpdateNetworkCurrencyConfigRestInputDTOV1 & {
   id: string;
@@ -51,6 +57,10 @@ export const mapUpdateNetworkCurrencyConfigInput = ({
     // Kept outside the cleaning — here `null` is the only way to clear a contract
     // address that was set, and a dropped key would leave the old one in place.
     contract_address: toOptionalContractAddress(contract_address, network_currency_type),
+    // Likewise, an emptied explorer template has to travel as `null` to be
+    // cleared rather than silently keep the URL it had.
+    explorer_transaction_url_template: toOptionalUrlTemplate(explorer_transaction_url_template),
+    explorer_address_url_template: toOptionalUrlTemplate(explorer_address_url_template),
   }) as UpdateNetworkCurrencyConfigRestInputDTOV1 & { id: string };
 
 // ================================================================= //
@@ -78,5 +88,7 @@ export const mapNetworkCurrencyConfigToFormValues = (config: NetworkCurrencyConf
   minimum_aggregation_amount: toMeaningfulAmount(config.minimum_aggregation_amount) ?? '',
   gas_topup_amount: toMeaningfulAmount(config.gas_topup_amount) ?? '',
   native_reserve_amount: toMeaningfulAmount(config.native_reserve_amount) ?? '',
+  explorer_transaction_url_template: config.explorer_transaction_url_template ?? '',
+  explorer_address_url_template: config.explorer_address_url_template ?? '',
   status_type: config.status_type,
 });

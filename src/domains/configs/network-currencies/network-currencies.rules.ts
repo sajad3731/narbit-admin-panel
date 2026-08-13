@@ -47,6 +47,14 @@ export const toOptionalContractAddress = (
   networkCurrencyType?: NetworkCurrencyType | null
 ): string | null => (hasContractAddress(networkCurrencyType) ? contractAddress || null : null);
 
+/**
+ * The explorer templates behave like the contract address: a blank input means
+ * "this config has no explorer link", which is `null` rather than a dropped key
+ * — otherwise a template that was set could never be cleared.
+ */
+export const toOptionalUrlTemplate = (template?: string | null): string | null =>
+  template?.trim() || null;
+
 // The explorer link used to be filled in here from the network config's
 // template; the API now sends the finished `explorer_transaction_url` on the
 // deposit and the withdrawal themselves, so nothing builds it by hand anymore.
