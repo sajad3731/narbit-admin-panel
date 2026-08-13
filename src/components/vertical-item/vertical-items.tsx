@@ -33,6 +33,7 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
           variant="body1"
           sx={{
             fontWeight: 600,
+            maxWidth: '50%',
           }}
         >
           {text}
