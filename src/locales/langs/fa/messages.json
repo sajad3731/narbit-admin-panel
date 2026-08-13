@@ -86,6 +86,7 @@
   },
   "notifications": {
     "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
-    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت"
+    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
+    "mattermost-test-success": "پیام آزمایشی به متترموست ارسال شد"
   }
 }

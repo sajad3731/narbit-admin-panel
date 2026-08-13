@@ -38,6 +38,7 @@ import { TabPanel } from './components/tab-panel';
 import { MainNotificationForm } from './forms/main-form';
 import { useAppPushChannel } from './hooks/useAppPushChannel';
 import { useEmailChannel } from './hooks/useEmailChannel';
+import { useMattermostChannel } from './hooks/useMattermostChannel';
 import { useSmsChannel } from './hooks/useSmsChannel';
 import { useWebPushChannel } from './hooks/useWebPushChannel';
 import { getNotificationConfigFormSchema, notificationConfigDefaultValues } from './schema';
@@ -77,6 +78,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
     useSmsChannel(notificationConfig?.smsId, notificationConfig?.variables),
     useAppPushChannel(notificationConfig?.appPushId, notificationConfig?.variables),
     useWebPushChannel(notificationConfig?.webPushId, notificationConfig?.variables),
+    useMattermostChannel(notificationConfig?.mattermostId, notificationConfig?.variables),
   ];
 
   // ========================= DIRTY STATE ========================= //
@@ -123,6 +125,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       emailId: notificationConfig.emailId,
       appPushId: notificationConfig.appPushId,
       webPushId: notificationConfig.webPushId,
+      mattermostId: notificationConfig.mattermostId,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationConfig]);
@@ -184,6 +187,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         emailId: notifConfigFormValues.emailId ?? undefined,
         appPushId: notifConfigFormValues.appPushId ?? undefined,
         webPushId: notifConfigFormValues.webPushId ?? undefined,
+        mattermostId: notifConfigFormValues.mattermostId ?? undefined,
       };
       let linkedNewChannel = false;
       payloads.forEach(({ channel, values }, index) => {
