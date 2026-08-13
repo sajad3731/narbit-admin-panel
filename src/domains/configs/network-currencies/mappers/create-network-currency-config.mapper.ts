@@ -2,7 +2,7 @@ import type { CreateNetworkCurrencyConfigRestInputDTOV1 } from '@/api/generated/
 
 import { cleanEmptyParams } from '@/utils/params';
 
-import { toOptionalContractAddress } from '../network-currencies.rules';
+import { toOptionalContractAddress, toOptionalUrlTemplate } from '../network-currencies.rules';
 
 // ================================================================= //
 
@@ -31,6 +31,8 @@ export interface MappedCreateNetworkCurrencyConfigInput extends Omit<
 
 export const mapCreateNetworkCurrencyConfigInput = ({
   contract_address,
+  explorer_transaction_url_template,
+  explorer_address_url_template,
   ...input
 }: MappedCreateNetworkCurrencyConfigInput): CreateNetworkCurrencyConfigRestInputDTOV1 =>
   ({
@@ -40,4 +42,7 @@ export const mapCreateNetworkCurrencyConfigInput = ({
     // Kept outside the cleaning: `null` is not an empty value here, it is how a
     // config is told it has no contract, and dropping the key would say nothing.
     contract_address: toOptionalContractAddress(contract_address, input.network_currency_type),
+    // Same reasoning — a config with no explorer says so with `null`.
+    explorer_transaction_url_template: toOptionalUrlTemplate(explorer_transaction_url_template),
+    explorer_address_url_template: toOptionalUrlTemplate(explorer_address_url_template),
   }) as CreateNetworkCurrencyConfigRestInputDTOV1;

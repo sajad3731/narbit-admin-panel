@@ -174,6 +174,35 @@ export const ConfigFields: FC<ConfigFieldsProps> = ({
           </Stack>
         </Grid>
       </Grid>
+
+      <Divider />
+
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+        {t('network-currencies.explorer-settings')}
+      </Typography>
+
+      <Grid container spacing={2}>
+        {/* ================== EXPLORER TRANSACTION URL TEMPLATE ================== */}
+        <Grid size={12}>
+          <Field.Text
+            name="explorer_transaction_url_template"
+            label={t('network-currencies.explorer-transaction-url-template')}
+            helperText={t('network-currencies.explorer-transaction-url-template-hint')}
+            disabled={disabled}
+            dir="ltr"
+          />
+        </Grid>
+        {/* ================== EXPLORER ADDRESS URL TEMPLATE ================== */}
+        <Grid size={12}>
+          <Field.Text
+            name="explorer_address_url_template"
+            label={t('network-currencies.explorer-address-url-template')}
+            helperText={t('network-currencies.explorer-address-url-template-hint')}
+            disabled={disabled}
+            dir="ltr"
+          />
+        </Grid>
+      </Grid>
     </Stack>
   );
 };

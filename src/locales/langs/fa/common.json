@@ -1143,6 +1143,13 @@
     "native-reserve-amount": "ذخیره ارز نیتیو",
     "aggregation-enabled": "تجمیع خودکار موجودی",
     "minimum-aggregation-amount": "حداقل مقدار تجمیع",
+    "invalid-url-template": "آدرس باید با http:// یا https:// شروع شود",
+    "url-template-needs-placeholder": "آدرس باید شامل یک جای‌گذار باشد، مانند {tx_hash}",
+    "explorer-settings": "کاوشگر بلاکچین",
+    "explorer-transaction-url-template": "الگوی آدرس تراکنش",
+    "explorer-transaction-url-template-hint": "مانند https://etherscan.io/tx/{tx_hash}",
+    "explorer-address-url-template": "الگوی آدرس کیف پول",
+    "explorer-address-url-template-hint": "مانند https://etherscan.io/address/{address}",
     "virtual-machine-types": {
       "ETHEREUM": "اتریوم",
       "BITCOIN": "بیت‌کوین",
