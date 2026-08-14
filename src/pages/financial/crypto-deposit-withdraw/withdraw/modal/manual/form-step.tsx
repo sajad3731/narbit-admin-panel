@@ -60,7 +60,7 @@ export const FormStep: FC<FormStepProps> = ({ onCancel, onSubmit, ...dialogProps
             label={t('source-wallet-address')}
             dir="ltr"
           />
-          <Field.DatePicker name="manual_sent_at" label={t('deposit-date')} />
+          <Field.DateTimePicker name="manual_sent_at" label={t('deposit-date')} />
           <Field.Text
             fullWidth
             name="manual_transaction_hash"
