@@ -1,18 +1,24 @@
 import type { CreateManualTradeRestInputDTOV1 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 
 import { addPhoneCountryPrefix, tomanToRial, toRialByCurrency } from '@/utils/number';
+
+import { toApiDateTime, type WithCreatedAt } from './manual-trade-created-at';
 
 // ----------------------------------------------------------------------------- //
 
 /**
  * The create body as the form holds it: the API's own keys, but in the units the
- * panel works in — phone as `09…`, and any IRR amount as toman.
+ * panel works in — phone as `09…`, any IRR amount as toman, and the trade date
+ * as whatever the picker hands over.
  */
-export type MappedCreateManualTradeInput = CreateManualTradeRestInputDTOV1;
+export interface MappedCreateManualTradeInput extends CreateManualTradeRestInputDTOV1 {
+  created_at?: DateInput;
+}
 
 export const mapCreateManualTradeInput = (
   input: MappedCreateManualTradeInput
-): CreateManualTradeRestInputDTOV1 => ({
+): WithCreatedAt<CreateManualTradeRestInputDTOV1> => ({
   ...input,
   // The field is required, so an unparsable number is handed over as typed and
   // left for the backend to reject rather than silently turned into null.
@@ -26,4 +32,5 @@ export const mapCreateManualTradeInput = (
   unit_price: toRialByCurrency(input.unit_price, input.quote_currency_type),
   // Always a rial value, whatever the traded currencies are.
   value_in_irr: tomanToRial(input.value_in_irr),
+  created_at: toApiDateTime(input.created_at),
 });

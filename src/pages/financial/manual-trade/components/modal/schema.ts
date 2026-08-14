@@ -1,5 +1,7 @@
 import type { TranslateFn } from '@/types/schema.types';
+import type { Dayjs } from 'dayjs';
 
+import dayjs from 'dayjs';
 import { z } from 'zod';
 
 import { CurrencyType, ManualTradeStatusType } from '@/api/generated/api';
@@ -28,6 +30,13 @@ export const getTradeFormSchema = (t: TranslateFn) => {
     // The base priced in the quote currency.
     unit_price: schemaUtils.numberInput({ min: 0 }),
     status_type: schemaUtils.enum(ManualTradeStatusType),
+    // «تاریخ ثبت» — when the trade actually happened, which is not always when
+    // the admin gets around to recording it. The picker holds a dayjs, the same
+    // as the range picker's fields do.
+    created_at: z.custom<Dayjs | null>(
+      (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+      t('invalid-date')
+    ),
   });
 };
 
@@ -41,4 +50,5 @@ export const tradeDefaultValues = {
   quote_currency_type: '',
   unit_price: '',
   status_type: '',
+  created_at: null,
 } as unknown as TradeFormValues;
