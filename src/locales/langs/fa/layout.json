@@ -15,7 +15,8 @@
         "crypto-deposit-withdraw": "واریز و برداشت رمزارز",
         "asset-management": "مدیریت دارایی",
         "inventory": "مدیریت موجودی",
-        "otc": "تسویه‌های OTC"
+        "otc": "تسویه‌های OTC",
+        "manual-trade": "معاملات دستی"
       },
       "configs": {
         "root": "کانفیگ‌ها",

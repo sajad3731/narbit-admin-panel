@@ -43,6 +43,7 @@ export const paths = {
       root: `${ROOTS.FINANCIAL}/otc`,
       settlements: `${ROOTS.FINANCIAL}/otc/settlements`,
     },
+    manualTrade: `${ROOTS.FINANCIAL}/manual-trade`,
   },
   // CONFIGS
   configs: {

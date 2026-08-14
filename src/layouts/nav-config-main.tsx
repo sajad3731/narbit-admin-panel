@@ -88,6 +88,12 @@ export const UseNavData = () => {
               domain: 'otc',
               perm: PERM.otcSearchOtcTrades,
             },
+            {
+              title: t('header.items.financial-management.manual-trade'),
+              path: paths.financial.manualTrade,
+              domain: 'otc',
+              perm: PERM.reportSearchManualTrades,
+            },
           ],
         },
       ],

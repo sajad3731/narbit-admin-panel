@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import type { FormValues } from './schema';
+import type { FormValues } from '../schema';
 
 import { useFormContext, useWatch } from 'react-hook-form';
 

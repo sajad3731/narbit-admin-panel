@@ -58,6 +58,7 @@ const CreateCoinDescriptionPage = lazyWithRetry(
 );
 const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/descriptions/edit'));
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
+const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
 
 // ----------------------------------------------------------------------
 
@@ -142,6 +143,10 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.cryptoDepositWithdraw,
         element: guard(PERM.cryptoSearchWithdraws, <CryptoDepositWithdraw />),
+      },
+      {
+        path: paths.financial.manualTrade,
+        element: guard(PERM.reportSearchManualTrades, <ManualTradePage />),
       },
       {
         path: paths.configs.kycLimitations,
