@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { TradeFormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import dayjs from 'dayjs';
 import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
@@ -77,6 +78,7 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
       quote_currency_type: trade.quote_currency_meta?.code,
       unit_price: trade.unit_price,
       status_type: trade.status_type,
+      created_at: trade.created_at ? dayjs(trade.created_at) : null,
     } as unknown as TradeFormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, trade]);
@@ -167,6 +169,14 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Field.Text name="quote_amount" type="number" label={t('volume')} />
+              </Grid>
+              {/* -------- Trade date -------- */}
+              <Grid size={12}>
+                <Field.DateTimePicker
+                  name="created_at"
+                  label={t('registration-date')}
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
               </Grid>
               {/* -------- User -------- */}
               <Grid size={12}>
