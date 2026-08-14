@@ -33,6 +33,10 @@
     "crypto-deposit": {
       "successful-approve": "واریز رمزارز با موفقیت تایید شد.",
       "successful-reject": "واریز رمزارز با موفقیت رد شد."
+    },
+    "manual-trade": {
+      "successful-create": "معامله دستی با موفقیت ثبت شد.",
+      "successful-update": "معامله دستی با موفقیت ویرایش شد."
     }
   },
   "content": {

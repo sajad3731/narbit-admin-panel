@@ -15,6 +15,7 @@ import {
   KYCVideoStatusType,
   LegalDocumentType,
   LegalIdentityStatusType,
+  ManualTradeStatusType,
   NetworkCurrencyType,
   NetworkType,
   NotificationType,
@@ -178,3 +179,5 @@ export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
   { value: 'true', label: 'manual' },
   { value: 'false', label: 'by-system' },
 ];
+
+export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-trade-statuses');

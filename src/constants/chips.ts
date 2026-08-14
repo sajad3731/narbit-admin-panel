@@ -11,6 +11,7 @@ import type {
   KYCRequestStatusType,
   KYCVideoRejectionReasonType,
   KYCVideoStatusType,
+  ManualTradeStatusType,
   LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
@@ -293,4 +294,11 @@ export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChi
 export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
   MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'info' },
   SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
+};
+
+export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipType> = {
+  SUCCESSFUL: { label: 'manual-trade-statuses.SUCCESSFUL', color: 'success' },
+  PENDING_PAYMENT: { label: 'manual-trade-statuses.PENDING_PAYMENT', color: 'warning' },
+  FAILED: { label: 'manual-trade-statuses.FAILED', color: 'error' },
+  CANCELLED: { label: 'manual-trade-statuses.CANCELLED', color: 'default' },
 };

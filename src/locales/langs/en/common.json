@@ -743,5 +743,22 @@
   "destination-wallet-types": {
     "EXTERNAL": "External wallet",
     "INTERNAL": "Internal wallet"
+  },
+  "manual-trades": "Manual trades",
+  "new-trade": "New trade",
+  "add-new-manual-trade": "Add a new manual trade",
+  "edit-manual-trade": "Edit manual trade",
+  "user-search": "Search user",
+  "user-phone-number": "User phone number",
+  "volume": "Volume",
+  "price": "Price",
+  "statuses": "Statuses",
+  "from-date": "From date",
+  "to-date": "To date",
+  "manual-trade-statuses": {
+    "SUCCESSFUL": "Successful",
+    "PENDING_PAYMENT": "Pending payment",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled"
   }
 }

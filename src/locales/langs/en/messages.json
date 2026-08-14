@@ -18,6 +18,10 @@
     "crypto-deposit": {
       "successful-approve": "The crypto deposit was approved successfully.",
       "successful-reject": "The crypto deposit was rejected successfully."
+    },
+    "manual-trade": {
+      "successful-create": "The manual trade was created.",
+      "successful-update": "The manual trade was updated."
     }
   },
   "configs": {
