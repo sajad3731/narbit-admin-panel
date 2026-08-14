@@ -11,6 +11,51 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
 // ----------------------------------------------------------------------
 
+/** Default formats — 24-hour, matching the `ampm: false` theme default. */
+const FORMAT = {
+  date: 'yyyy/MM/dd',
+  time: 'HH:mm',
+  dateTime: 'yyyy/MM/dd HH:mm',
+};
+
+const withSs02 = (className?: string) => `ss02 ${className ?? ''}`.trim();
+
+type SlotProps = NonNullable<DateTimePickerProps['slotProps']> & {
+  textField?: Partial<PickersTextFieldProps>;
+};
+
+/**
+ * Wires the field error into the text field and tags every surface that renders
+ * digits with `ss02` so Persian numerals use the right glyph variant.
+ */
+function pickerSlotProps(
+  slotProps: SlotProps | undefined,
+  options: { error?: string; clearable: boolean; onClear: () => void }
+) {
+  const { error, clearable, onClear } = options;
+
+  return {
+    ...slotProps,
+    ...(clearable && { field: { clearable: true, onClear } }),
+    textField: {
+      ...slotProps?.textField,
+      className: withSs02(slotProps?.textField?.className),
+      error: !!error,
+      helperText: error ?? slotProps?.textField?.helperText,
+    },
+    popper: {
+      ...slotProps?.popper,
+      className: withSs02((slotProps?.popper as any)?.className),
+    },
+    mobilePaper: {
+      ...(slotProps?.mobilePaper as any),
+      className: withSs02((slotProps?.mobilePaper as any)?.className),
+    },
+  };
+}
+
+// ----------------------------------------------------------------------
+
 type RHFDatePickerProps = DatePickerProps & {
   name: string;
   /** Show a hover/focus-revealed X button that clears this single field. */
@@ -40,27 +85,14 @@ export function RHFDatePicker({
           onChange={(newValue) => {
             field.onChange(newValue);
           }}
-          format={format ?? 'yyyy/MM/dd'} // فرمت پیش‌فرض شمسی
-          slotProps={{
-            ...slotProps,
-            ...(clearable && {
-              field: { clearable: true, onClear: () => field.onChange(null) },
-            }),
-            textField: {
-              ...slotProps?.textField,
-              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
-              error: !!error,
-              helperText: error?.message ?? slotProps?.textField?.helperText,
-            },
-            popper: {
-              ...slotProps?.popper,
-              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
-            },
-            mobilePaper: {
-              ...(slotProps?.mobilePaper as any),
-              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
-            },
-          }}
+          format={format ?? FORMAT.date} // فرمت پیش‌فرض شمسی
+          slotProps={
+            pickerSlotProps(slotProps, {
+              error: error?.message,
+              clearable,
+              onClear: () => field.onChange(null),
+            }) as DatePickerProps['slotProps']
+          }
           {...other}
         />
       )}
@@ -82,6 +114,7 @@ type RHFTimePickerProps = TimePickerProps & {
 export function RHFTimePicker({
   name,
   slotProps,
+  format,
   clearable = false,
   ...other
 }: RHFTimePickerProps) {
@@ -98,26 +131,14 @@ export function RHFTimePicker({
           onChange={(newValue) => {
             field.onChange(newValue);
           }}
-          slotProps={{
-            ...slotProps,
-            ...(clearable && {
-              field: { clearable: true, onClear: () => field.onChange(null) },
-            }),
-            textField: {
-              ...slotProps?.textField,
-              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
-              error: !!error,
-              helperText: error?.message ?? slotProps?.textField?.helperText,
-            },
-            popper: {
-              ...slotProps?.popper,
-              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
-            },
-            mobilePaper: {
-              ...(slotProps?.mobilePaper as any),
-              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
-            },
-          }}
+          format={format ?? FORMAT.time}
+          slotProps={
+            pickerSlotProps(slotProps, {
+              error: error?.message,
+              clearable,
+              onClear: () => field.onChange(null),
+            }) as TimePickerProps['slotProps']
+          }
           {...other}
         />
       )}
@@ -139,6 +160,7 @@ type RHFDateTimePickerProps = DateTimePickerProps & {
 export function RHFDateTimePicker({
   name,
   slotProps,
+  format,
   clearable = false,
   ...other
 }: RHFDateTimePickerProps) {
@@ -155,26 +177,14 @@ export function RHFDateTimePicker({
           onChange={(newValue) => {
             field.onChange(newValue);
           }}
-          slotProps={{
-            ...slotProps,
-            ...(clearable && {
-              field: { clearable: true, onClear: () => field.onChange(null) },
-            }),
-            textField: {
-              ...slotProps?.textField,
-              className: `ss02 ${slotProps?.textField?.className ?? ''}`.trim(),
-              error: !!error,
-              helperText: error?.message ?? slotProps?.textField?.helperText,
-            },
-            popper: {
-              ...slotProps?.popper,
-              className: `ss02 ${(slotProps?.popper as any)?.className ?? ''}`.trim(),
-            },
-            mobilePaper: {
-              ...(slotProps?.mobilePaper as any),
-              className: `ss02 ${(slotProps?.mobilePaper as any)?.className ?? ''}`.trim(),
-            },
-          }}
+          format={format ?? FORMAT.dateTime}
+          slotProps={
+            pickerSlotProps(slotProps, {
+              error: error?.message,
+              clearable,
+              onClear: () => field.onChange(null),
+            }) as DateTimePickerProps['slotProps']
+          }
           {...other}
         />
       )}
