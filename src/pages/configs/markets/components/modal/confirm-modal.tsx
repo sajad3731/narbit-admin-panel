@@ -1,23 +1,15 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
+import type { DialogProps } from '@/components/dialog';
 import type { FormValues } from '../../schema';
 
-import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import {
-  Stack,
-  Dialog,
-  Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from '@mui/material';
+import { Stack, Button, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Dialog } from '@/components/dialog';
 import { Form, Field } from '@/components/hook-form';
 
 import { defaultValues, getFormSchema } from '../../schema';
@@ -45,22 +37,8 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
   const onSubmit = async (values: FormValues) => {};
 
   return (
-    <Dialog {...dialogProps}>
-      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {t('reason-for-deposit-slip-rejection')}
-        <IconButton
-          aria-label="close"
-          onClick={modalCloseHandler}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (tm) => tm.palette.grey[500],
-          }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+    <Dialog {...dialogProps} onClose={modalCloseHandler}>
+      <DialogTitle>{t('reason-for-deposit-slip-rejection')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
           <Field.Text

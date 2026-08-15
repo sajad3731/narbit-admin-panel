@@ -1,21 +1,11 @@
 import type { LegalDocumentType } from '@/api/generated/api';
 import type { MappedSearchKyb } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
-import type { DialogProps } from '@mui/material';
+import type { DialogProps } from '@/components/dialog';
 import type { FC } from 'react';
 
-import { X } from 'lucide-react';
 import { useState } from 'react';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Skeleton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Skeleton, Stack } from '@mui/material';
 
 import { useLegalDocuments } from '@/domains/verification/kyb/hooks/useLegalDocuments';
 import { useMoveToUnderReview } from '@/domains/verification/kyb/hooks/useMoveToUnderReview';
@@ -25,6 +15,7 @@ import { useTranslate } from '@/locales';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
+import { Dialog } from '@/components/dialog';
 import { toast } from '@/components/snackbar';
 
 import { LEGAL_DOCUMENT_TYPE } from '@/constants/selects';
@@ -66,10 +57,6 @@ export const KybDocumentsModal: FC<KybDocumentsModalProps> = ({ row, onBack, ...
     ({ value }) => !!documentByType.get(value)?.file_uuid
   );
 
-  const modalCloseHandler = (e?: any) => {
-    props.onClose?.(e ?? {}, 'escapeKeyDown');
-  };
-
   const handleUpload = async (documentType: LegalDocumentType, file: File) => {
     if (!legalIdentityId) return;
 
@@ -99,16 +86,7 @@ export const KybDocumentsModal: FC<KybDocumentsModalProps> = ({ row, onBack, ...
 
   return (
     <Dialog fullWidth maxWidth="sm" {...props} className="ss02">
-      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {t('kyb.documents-title')}
-        <IconButton
-          aria-label="close"
-          onClick={modalCloseHandler}
-          sx={{ position: 'absolute', right: 8, top: 8, color: (tm) => tm.palette.grey[500] }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+      <DialogTitle>{t('kyb.documents-title')}</DialogTitle>
 
       <DialogContent sx={{ p: 3 }}>
         <Stack direction="column" sx={{ gap: 1 }}>

@@ -1,22 +1,13 @@
-import type { DialogProps } from '@mui/material';
+import type { DialogProps } from '@/components/dialog';
 import type { FC } from 'react';
 
 import { useForm } from 'react-hook-form';
 
-import { X } from 'lucide-react';
-
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 
@@ -69,22 +60,8 @@ export const RejectModal: FC<RejectModalProps> = ({ id, onBack, ...dialogProps }
   };
 
   return (
-    <Dialog {...dialogProps}>
-      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {t('reason-for-deposit-rejection')}
-        <IconButton
-          aria-label="close"
-          onClick={closeFormHandler}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (tm) => tm.palette.grey[500],
-          }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
+      <DialogTitle>{t('reason-for-deposit-rejection')}</DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
           <Field.Text
