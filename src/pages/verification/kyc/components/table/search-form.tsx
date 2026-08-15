@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext, useWatch, type Path } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
@@ -16,22 +16,48 @@ import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
 
+interface FilterSelectProps {
+  name: Path<FormValues>;
+  label: string;
+  options: readonly { label: string; value: string }[];
+}
+
+/** A clearable select whose currently-selected option is disabled in the list. */
+const FilterSelect: FC<FilterSelectProps> = ({ name, label, options }) => {
+  const { t } = useTranslate();
+  const { control } = useFormContext<FormValues>();
+  const value = useWatch({ control, name });
+
+  return (
+    <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
+      <Field.Select name={name} label={label} clearable>
+        <MenuItem value="" sx={{ display: 'none' }} />
+        {options.map((option, index) => (
+          <MenuItem
+            tabIndex={index}
+            disabled={value === option.value}
+            key={`${name}_${option.value}`}
+            value={option.value}
+          >
+            {t(option.label)}
+          </MenuItem>
+        ))}
+      </Field.Select>
+    </Grid>
+  );
+};
+
+// ----------------------------------------------------------------------
+
 interface SearchFormProps {
   allRequests: boolean;
 }
 
-// ----------------------------------------------------------------------
-
 export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
   const { t } = useTranslate();
 
-  const { reset, control } = useFormContext<FormValues>();
+  const { reset } = useFormContext<FormValues>();
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
-
-  const nationalCardAssessTypeValue = useWatch({ control, name: 'nationalCardAssessType' });
-  const commitmentDocumentStatusValue = useWatch({ control, name: 'commitmentDocumentStatus' });
-  const kycFlowTypeValue = useWatch({ control, name: 'kyc_flow_type' });
-  const kycVideoStatusValue = useWatch({ control, name: 'kyc_video_status_type' });
 
   return (
     <Grid
@@ -43,81 +69,28 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
         p: 2,
       }}
     >
-      {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <Field.Text name="search" label={t('search')} clearable />
       </Grid>
+
       {allRequests && (
         <>
-          {/* -------- National card status -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select name="nationalCardAssessType" label={t('national-card-status')} clearable>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
-                <MenuItem
-                  tabIndex={index}
-                  disabled={nationalCardAssessTypeValue === value}
-                  key={`kyc_national_card_status_${index}`}
-                  value={value}
-                >
-                  {t(label)}
-                </MenuItem>
-              ))}
-            </Field.Select>
-          </Grid>
-
-          {/* -------- Commitment status -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select name="commitmentDocumentStatus" label={t('commitment-status')} clearable>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {KYC_ACCESS_STATUS.map(({ label, value }, index) => (
-                <MenuItem
-                  tabIndex={index}
-                  disabled={commitmentDocumentStatusValue === value}
-                  key={`kyc_commitment_status_${index}`}
-                  value={value}
-                >
-                  {t(label)}
-                </MenuItem>
-              ))}
-            </Field.Select>
-          </Grid>
-
-          {/* -------- Kyc flow type -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select name="kyc_flow_type" label={t('kyc-flow-type')} clearable>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {KYC_FLOW_TYPE.map(({ label, value }, index) => (
-                <MenuItem
-                  tabIndex={index}
-                  disabled={kycFlowTypeValue === value}
-                  key={`kyc_flow_type_${index}`}
-                  value={value}
-                >
-                  {t(label)}
-                </MenuItem>
-              ))}
-            </Field.Select>
-          </Grid>
-
-          {/* -------- Kyc video status -------- */}
-          <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-            <Field.Select name="kyc_video_status_type" label={t('kyc-video-status')} clearable>
-              <MenuItem value="" sx={{ display: 'none' }} />
-              {KYC_VIDEO_STATUS.map(({ label, value }, index) => (
-                <MenuItem
-                  tabIndex={index}
-                  disabled={kycVideoStatusValue === value}
-                  key={`kyc_video_status_${index}`}
-                  value={value}
-                >
-                  {t(label)}
-                </MenuItem>
-              ))}
-            </Field.Select>
-          </Grid>
-
-          {/* -------- National card serial -------- */}
+          <FilterSelect
+            name="national_card_assess_type"
+            label={t('national-card-status')}
+            options={KYC_ACCESS_STATUS}
+          />
+          <FilterSelect
+            name="consent_document_assess_type"
+            label={t('commitment-status')}
+            options={KYC_ACCESS_STATUS}
+          />
+          <FilterSelect name="kyc_flow_type" label={t('kyc-flow-type')} options={KYC_FLOW_TYPE} />
+          <FilterSelect
+            name="kyc_video_status_type"
+            label={t('kyc-video-status')}
+            options={KYC_VIDEO_STATUS}
+          />
           <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
             <Field.Text
               name="national_card_serial_number"
@@ -127,6 +100,7 @@ export const SearchForm: FC<SearchFormProps> = ({ allRequests }) => {
           </Grid>
         </>
       )}
+
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
         <Button
           fullWidth

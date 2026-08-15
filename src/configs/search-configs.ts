@@ -106,14 +106,19 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
 // ── KYC ───────────────────────────────────────────────────────────────────────
 export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
   fields: [
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
     {
-      apiKey: 'nationalCode',
+      apiKey: 'phone_number',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_CANDIDATE,
+      priority: 10,
+    },
+    {
+      apiKey: 'national_code',
       regex: NATIONAL_CODE_FULL,
       partialRegex: NATIONAL_CODE_CANDIDATE,
       priority: 20,
     },
-    { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 30 },
+    { apiKey: 'full_name', regex: FA_NAME, partialRegex: FA_NAME, priority: 30 },
   ],
 };
 
