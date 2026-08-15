@@ -20,6 +20,9 @@ import {
 import { useRejectLegalIdentity } from '@/domains/verification/kyb/hooks/useRejectLegalIdentity';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 
@@ -103,15 +106,17 @@ export const KybRejectModal: FC<KybRejectModalProps> = ({ row, onBack, onRejecte
             <Button type="button" variant="outlined" onClick={onBack}>
               {t('back')}
             </Button>
-            <Button
-              type="submit"
-              color="error"
-              variant="contained"
-              loading={isPending}
-              sx={{ minWidth: 'fit-content' }}
-            >
-              {t('kyb.reject-request')}
-            </Button>
+            <Can perm={PERM.userRejectLegalIdentity}>
+              <Button
+                type="submit"
+                color="error"
+                variant="contained"
+                loading={isPending}
+                sx={{ minWidth: 'fit-content' }}
+              >
+                {t('kyb.reject-request')}
+              </Button>
+            </Can>
           </Stack>
         </DialogActions>
       </Form>

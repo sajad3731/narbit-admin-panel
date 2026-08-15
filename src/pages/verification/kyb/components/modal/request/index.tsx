@@ -29,6 +29,9 @@ import { useRequestProofUpload } from '@/domains/verification/kyb/hooks/useReque
 import { useUpdateLegalRegistry } from '@/domains/verification/kyb/hooks/useUpdateLegalRegistry';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { Field } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 
@@ -287,21 +290,25 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
                   }}
                 />
                 {canLookup && (
-                  <Button
-                    variant="outlined"
-                    size="large"
-                    onClick={handleLookup}
-                    loading={lookupLoading}
-                    sx={{ minWidth: 96, height: 56 }}
-                  >
-                    {t('search')}
-                  </Button>
+                  <Can perm={PERM.userNationalIdLookup}>
+                    <Button
+                      variant="outlined"
+                      size="large"
+                      onClick={handleLookup}
+                      loading={lookupLoading}
+                      sx={{ minWidth: 96, height: 56 }}
+                    >
+                      {t('search')}
+                    </Button>
+                  </Can>
                 )}
               </Stack>
             )}
 
             {isUnderReview && (
-              <>
+              // Activation needs both endpoints: the phone is checked before the
+              // account can be activated, so neither field is of any use alone.
+              <Can allOf={[PERM.userCheckLegalIdentityPhone, PERM.userActivateLegalIdentity]}>
                 <Field.Text
                   name="login_phone"
                   label={t('kyb.login-phone')}
@@ -321,7 +328,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
                   label={t('kyb.org-email')}
                   disabled={checkPhoneLoading || activateLoading}
                 />
-              </>
+              </Can>
             )}
 
             {registry && <CompanyInfo registry={registry} />}
@@ -331,17 +338,19 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
         <DialogActions sx={{ p: { xs: 2, sm: 3 } }}>
           <Grid container spacing={1} sx={{ width: '100%', justifyContent: 'end' }}>
             {!isSettled ? (
-              <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
-                <Button
-                  sx={{ width: { xs: '100%', sm: 'fit-content' } }}
-                  variant="outlined"
-                  color="error"
-                  startIcon={<CircleX size={20} />}
-                  onClick={onReject}
-                >
-                  {t('kyb.reject-request')}
-                </Button>
-              </Grid>
+              <Can perm={PERM.userRejectLegalIdentity}>
+                <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
+                  <Button
+                    sx={{ width: { xs: '100%', sm: 'fit-content' } }}
+                    variant="outlined"
+                    color="error"
+                    startIcon={<CircleX size={20} />}
+                    onClick={onReject}
+                  >
+                    {t('kyb.reject-request')}
+                  </Button>
+                </Grid>
+              </Can>
             ) : (
               // eslint-disable-next-line react/jsx-no-useless-fragment
               <></>
@@ -358,56 +367,64 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
             </Grid>
 
             {isUnderReview && (
-              <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
-                <Button
-                  sx={{ width: { xs: '100%', sm: 'fit-content' } }}
-                  variant="outlined"
-                  onClick={onOpenDocuments}
-                >
-                  {t('kyb.documents')}
-                </Button>
-              </Grid>
+              <Can perm={PERM.userGetLegalDocuments}>
+                <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
+                  <Button
+                    sx={{ width: { xs: '100%', sm: 'fit-content' } }}
+                    variant="outlined"
+                    onClick={onOpenDocuments}
+                  >
+                    {t('kyb.documents')}
+                  </Button>
+                </Grid>
+              </Can>
             )}
 
             {isWaitingForCall && (
-              <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
-                <Button
-                  sx={{ width: { xs: '100%', sm: 'fit-content' } }}
-                  variant="contained"
-                  onClick={handleCall}
-                  loading={callLoading}
-                >
-                  {t('kyb.called')}
-                </Button>
-              </Grid>
+              <Can perm={PERM.userUpdateLegalIdentityStatusToProofUploadRequired}>
+                <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
+                  <Button
+                    sx={{ width: { xs: '100%', sm: 'fit-content' } }}
+                    variant="contained"
+                    onClick={handleCall}
+                    loading={callLoading}
+                  >
+                    {t('kyb.called')}
+                  </Button>
+                </Grid>
+              </Can>
             )}
 
             {isProofUploadRequired && (
-              <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 12, sm: 'auto' }}>
-                <Button
-                  sx={{ width: { xs: '100%', sm: 'fit-content' } }}
-                  variant="contained"
-                  onClick={handleStartDocumentUpload}
-                  loading={saveRegistryLoading}
-                  disabled={!registry}
-                >
-                  {t('kyb.start-document-upload')}
-                </Button>
-              </Grid>
+              <Can allOf={[PERM.userUpdateLegalIdentityRegistry, PERM.userGetLegalDocuments]}>
+                <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 12, sm: 'auto' }}>
+                  <Button
+                    sx={{ width: { xs: '100%', sm: 'fit-content' } }}
+                    variant="contained"
+                    onClick={handleStartDocumentUpload}
+                    loading={saveRegistryLoading}
+                    disabled={!registry}
+                  >
+                    {t('kyb.start-document-upload')}
+                  </Button>
+                </Grid>
+              </Can>
             )}
 
             {isUnderReview && (
-              <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
-                <Button
-                  sx={{ width: { xs: '100%', sm: 'fit-content' } }}
-                  variant="contained"
-                  onClick={handleActivate}
-                  loading={activateLoading}
-                  disabled={!isPhoneVerified}
-                >
-                  {t('kyb.activate-account')}
-                </Button>
-              </Grid>
+              <Can allOf={[PERM.userCheckLegalIdentityPhone, PERM.userActivateLegalIdentity]}>
+                <Grid sx={{ flexGrow: { xs: 1, sm: 0 } }} size={{ xs: 'auto', sm: 'auto' }}>
+                  <Button
+                    sx={{ width: { xs: '100%', sm: 'fit-content' } }}
+                    variant="contained"
+                    onClick={handleActivate}
+                    loading={activateLoading}
+                    disabled={!isPhoneVerified}
+                  >
+                    {t('kyb.activate-account')}
+                  </Button>
+                </Grid>
+              </Can>
             )}
           </Grid>
         </DialogActions>

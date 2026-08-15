@@ -29,6 +29,7 @@ import {
 import { useUiComponent } from '@/domains/ui-components/hooks/useComponent';
 import { useTranslate } from '@/locales';
 
+import { useRoles } from '@/auth/context/use-roles';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
@@ -90,6 +91,13 @@ const Banner: FC = () => {
   const componentTitle = componentData?.type ? t(`ui-components.${componentData.type}`) : '-';
 
   const [editor, dispatch] = useBannerEditor();
+
+  // Element writes are per-endpoint: a reader keeps the banner visible but gets
+  // no create/edit/delete affordance (the modals gate their submit separately).
+  const { can } = useRoles();
+  const canCreateElement = can(PERM.adminCreateUiElement);
+  const canUpdateElement = can(PERM.adminUpdateUiElement);
+  const canDeleteElement = can(PERM.adminDeleteUiElement);
 
   const groups = useMemo(() => elementsGrouper(elementsData?.items ?? []), [elementsData?.items]);
 
@@ -217,14 +225,16 @@ const Banner: FC = () => {
             </Stack>
           </Stack>
 
-          <Button
-            disabled={isProcessing}
-            variant="outlined"
-            startIcon={<CirclePlus size={16} strokeWidth={1} />}
-            onClick={openCreateGroup}
-          >
-            {t('create-new-banner')}
-          </Button>
+          <Can perm={PERM.adminCreateUiElement}>
+            <Button
+              disabled={isProcessing}
+              variant="outlined"
+              startIcon={<CirclePlus size={16} strokeWidth={1} />}
+              onClick={openCreateGroup}
+            >
+              {t('create-new-banner')}
+            </Button>
+          </Can>
         </Stack>
       </Paper>
       {/* ---------------------- SERVER GROUPS ---------------------- */}
@@ -252,9 +262,9 @@ const Banner: FC = () => {
               key={`${meta.title || ''}_${meta.link || ''}_${meta.order}_${groupIndex}`}
               {...meta}
               isActive={items[0].isActive}
-              onSwitch={(next) => setGroupActive(elementIds, next)}
-              onDelete={() => deleteGroup(elementIds)}
-              onEdit={() => openEditGroup(group)}
+              onSwitch={canUpdateElement ? (next) => setGroupActive(elementIds, next) : undefined}
+              onDelete={canDeleteElement ? () => deleteGroup(elementIds) : undefined}
+              onEdit={canUpdateElement ? () => openEditGroup(group) : undefined}
             >
               <Grid container spacing={2} sx={{ justifyContent: 'center' }}>
                 {normalized.map((element, idx) => {
@@ -265,23 +275,34 @@ const Banner: FC = () => {
                       {element ? (
                         <ImageBox
                           {...element}
-                          onEdit={() =>
-                            openElementEditor(element.color, element.device, element, element.id)
+                          onEdit={
+                            canUpdateElement
+                              ? () =>
+                                  openElementEditor(
+                                    element.color,
+                                    element.device,
+                                    element,
+                                    element.id
+                                  )
+                              : undefined
                           }
                         />
                       ) : (
                         <ImageBox
                           color={pos.color}
                           device={pos.device}
-                          onClick={() =>
-                            openElementEditor(pos.color, pos.device, {
-                              ...defaultValues,
-                              title: meta.title,
-                              link: meta.link,
-                              order: meta.order,
-                              color: pos.color,
-                              device: pos.device,
-                            } as FormValues)
+                          onClick={
+                            canCreateElement
+                              ? () =>
+                                  openElementEditor(pos.color, pos.device, {
+                                    ...defaultValues,
+                                    title: meta.title,
+                                    link: meta.link,
+                                    order: meta.order,
+                                    color: pos.color,
+                                    device: pos.device,
+                                  } as FormValues)
+                              : undefined
                           }
                         />
                       )}

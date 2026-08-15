@@ -73,8 +73,7 @@ export const UseNavData = () => {
             {
               title: t('header.items.financial-management.crypto-deposit-withdraw'),
               path: paths.financial.cryptoDepositWithdraw,
-              domain: 'fiat',
-              perm: PERM.fiatSearchFiatWithdrawals,
+              perm: PERM.cryptoSearchWithdraws,
             },
             {
               title: t('header.items.financial-management.inventory'),

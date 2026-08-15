@@ -13,6 +13,8 @@ import {
 
 import { useTranslate } from '@/locales';
 
+// Each action renders only when its handler is supplied, so the caller hides an
+// action the user lacks the permission for by leaving the handler off.
 interface GroupCardProps {
   link?: string | null;
   title?: string | null;
@@ -100,12 +102,16 @@ export const GroupCard: FC<GroupCardProps> = ({
             alignItems: 'center',
           }}
         >
-          <IconButton size="small" color="error" onClick={onDelete}>
-            <Trash2 size={16} />
-          </IconButton>
-          <IconButton size="small" onClick={onEdit}>
-            <SquarePen size={16} />
-          </IconButton>
+          {onDelete && (
+            <IconButton size="small" color="error" onClick={onDelete}>
+              <Trash2 size={16} />
+            </IconButton>
+          )}
+          {onEdit && (
+            <IconButton size="small" onClick={onEdit}>
+              <SquarePen size={16} />
+            </IconButton>
+          )}
           <Chip size="small" color="info" label={`${t('banner-link')}: ${link ?? '-'}`} />
         </Stack>
       </Stack>

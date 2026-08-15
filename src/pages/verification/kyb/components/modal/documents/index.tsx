@@ -22,6 +22,9 @@ import { useMoveToUnderReview } from '@/domains/verification/kyb/hooks/useMoveTo
 import { useUploadLegalDocument } from '@/domains/verification/kyb/hooks/useUploadLegalDocument';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 import { toast } from '@/components/snackbar';
 
 import { LEGAL_DOCUMENT_TYPE } from '@/constants/selects';
@@ -134,14 +137,16 @@ export const KybDocumentsModal: FC<KybDocumentsModalProps> = ({ row, onBack, ...
           <Button variant="outlined" onClick={onBack}>
             {t('back')}
           </Button>
-          <Button
-            variant="contained"
-            onClick={handleSave}
-            loading={saveLoading}
-            disabled={!isComplete || !!uploadingType}
-          >
-            {t('kyb.save')}
-          </Button>
+          <Can perm={PERM.userUpdateLegalIdentityStatusToUnderReview}>
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              loading={saveLoading}
+              disabled={!isComplete || !!uploadingType}
+            >
+              {t('kyb.save')}
+            </Button>
+          </Can>
         </Stack>
       </DialogActions>
     </Dialog>
