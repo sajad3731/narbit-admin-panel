@@ -1,3 +1,5 @@
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { EmailVerification } from '@/components/email-verification';
 import { useTranslate } from '@/locales';
 import { toJalali } from '@/utils/date';
@@ -38,15 +40,15 @@ export const UserInfoCard: FC<UserInfoCardProps> = () => {
               {t(`kyc-level.${user?.level}`)}
             </Typography>
           </Stack>
-          {/* <Can perm={PERM.}> */}
-          <Button
-            variant="soft"
-            color="info"
-            onClick={() => setModals({ modal: 'legalInfo', type: 'OPEN' })}
-          >
-            {t('organization-information')}
-          </Button>
-          {/* </Can> */}
+          <Can perm={PERM.userGetLegalIdentityDetail}>
+            <Button
+              variant="soft"
+              color="info"
+              onClick={() => setModals({ modal: 'legalInfo', type: 'OPEN' })}
+            >
+              {t('organization-information')}
+            </Button>
+          </Can>
         </Stack>
       )}
       <Stack
