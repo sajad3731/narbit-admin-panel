@@ -1,9 +1,5 @@
 import type {
-  AdminFileReferenceOutputDTOV1,
-  FilePurposeType,
-  KYCAssessStatusType,
   KYCRequestOutputDTOV1,
-  KYCRequestStatusType,
   SearchKYCRequestsSortColumnsType,
   UserSearchKycRequestsParams,
 } from '@/api/generated/api';
@@ -13,107 +9,129 @@ import { fullNameCreator } from '@/utils/format-name';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
-const searchMapper: Partial<Record<keyof MappedSearchKyc, SearchKYCRequestsSortColumnsType>> = {
-  createdAt: 'created_at',
-};
-
-export interface MappedSearchKycInput {
+// Only the table-mechanics keys and the phone prefix are transformed; every
+// filter (`full_name`, `national_code`, `kyc_flow_type`, …) passes straight
+// through under its API name.
+export interface MappedSearchKycInput extends Omit<
+  UserSearchKycRequestsParams,
+  'page' | 'page_size' | 'sort_column' | 'sort_order'
+> {
   page?: number;
   rowsPerPage?: number;
-  orderBy?: keyof MappedSearchKyc;
+  orderBy?: SearchKYCRequestsSortColumnsType;
   order?: SortDirection;
-  userId?: string | null;
-  fullName?: string | null;
-  phone?: string | null;
-  nationalCode?: string | null;
-  nationalCardAssessType?: KYCAssessStatusType | null;
-  commitmentDocumentStatus?: KYCAssessStatusType | null | undefined;
-  requestStatus?: KYCRequestStatusType | null;
-  kyc_flow_type?: UserSearchKycRequestsParams['kyc_flow_type'];
-  national_card_serial_number?: UserSearchKycRequestsParams['national_card_serial_number'];
-  kyc_video_status_type?: UserSearchKycRequestsParams['kyc_video_status_type'];
 }
 
 export const mapSearchKycInput = ({
-  kyc_flow_type,
-  national_card_serial_number,
-  kyc_video_status_type,
+  page,
+  rowsPerPage,
+  orderBy,
+  order,
+  phone_number,
   ...input
 }: MappedSearchKycInput): UserSearchKycRequestsParams => ({
-  page: tablePageCorrection(input.page),
-  page_size: input.rowsPerPage,
-  sort_column: input.orderBy ? searchMapper[input.orderBy] : undefined,
-  sort_order: input.order !== undefined ? sortOrderCorrection(input.order, true) : undefined,
-  user_uuid: input.userId,
-  full_name: input.fullName,
-  phone_number: addPhoneCountryPrefix(input.phone),
-  national_code: input.nationalCode,
-  national_card_assess_type: input.nationalCardAssessType,
-  consent_document_assess_type: input.commitmentDocumentStatus,
-  request_status_type: input.requestStatus,
-  kyc_flow_type,
-  national_card_serial_number,
-  kyc_video_status_type,
+  page: tablePageCorrection(page),
+  page_size: rowsPerPage,
+  sort_column: orderBy,
+  sort_order: order !== undefined ? sortOrderCorrection(order, true) : undefined,
+  phone_number: addPhoneCountryPrefix(phone_number),
+  ...input,
 });
 
 // ----------------------------------------------------------------------------- //
+// Tabs
+//
+// Each tab is a preset over the same endpoint, so the tab → filter translation
+// belongs with the rest of the input mapping rather than in the page.
+// ----------------------------------------------------------------------------- //
 
-export interface MappedSearchKyc {
-  id: string;
-  fullName: string | null;
-  firstName: string | null;
-  lastName: string | null;
-  phone: string | null;
-  nationalCode: string | null;
-  createdAt: string | null;
-  nationalCardFile: {
-    id: string;
-    name: string;
-    path: string;
-    isSecured: boolean;
-    purpose: FilePurposeType;
-    url: string;
-  } | null;
-  commitmentFile: MappedSearchKyc['nationalCardFile'] | null;
-  requestStatus?: KYCRequestStatusType | null;
-  nationalCardStatus?: KYCAssessStatusType | null;
-  commitmentStatus?: KYCAssessStatusType | null;
-  kyc_flow_type: UserSearchKycRequestsParams['kyc_flow_type'];
-  national_card_serial_number: KYCRequestOutputDTOV1['national_card_serial_number'];
-  kyc_video_status_type: KYCRequestOutputDTOV1['kyc_video_status_type'];
-  kyc_video_rejection_reason_type?: KYCRequestOutputDTOV1['kyc_video_rejection_reason_type'];
-}
+export const KYC_TAB = {
+  NEW_REQUEST: 'NEW_REQUEST',
+  NATIONAL_CARD_PENDING: 'NATIONAL_CARD_PENDING',
+  COMMITMENT_CARD_PENDING: 'COMMITMENT_CARD_PENDING',
+  ALL_REQUEST: 'ALL_REQUEST',
+} as const;
 
-const fileMapper = (file: AdminFileReferenceOutputDTOV1) => ({
-  id: file.file_uuid,
-  name: file.file_name,
-  path: file.path,
-  isSecured: file.is_secured,
-  purpose: file.purpose_type,
-  url: file.url,
-});
+export type KycTab = (typeof KYC_TAB)[keyof typeof KYC_TAB];
+
+type KycTabParams = Pick<
+  MappedSearchKycInput,
+  'national_card_assess_type' | 'consent_document_assess_type'
+>;
+
+const TAB_PARAMS: Record<KycTab, KycTabParams> = {
+  NEW_REQUEST: {
+    national_card_assess_type: 'PENDING',
+    consent_document_assess_type: 'PENDING',
+  },
+  NATIONAL_CARD_PENDING: {
+    national_card_assess_type: 'PENDING',
+  },
+  COMMITMENT_CARD_PENDING: {
+    national_card_assess_type: 'APPROVED',
+    consent_document_assess_type: 'PENDING',
+  },
+  ALL_REQUEST: {},
+};
+
+export const mapKycTabToParams = (tab: KycTab): KycTabParams => TAB_PARAMS[tab];
+
+/**
+ * The "all requests" tab is the only one that shows the full column set and the
+ * extended filters — every other tab is a work queue with a single action.
+ */
+export const isAllRequestsTab = (tab: KycTab): boolean => tab === KYC_TAB.ALL_REQUEST;
+
+/** Which assessment the row's action button opens, or `null` when it has none. */
+export const mapKycTabToAssessTarget = (tab: KycTab): KycAssessTarget | null => {
+  switch (tab) {
+    case KYC_TAB.NEW_REQUEST:
+    case KYC_TAB.NATIONAL_CARD_PENDING:
+      return 'nationalCard';
+    case KYC_TAB.COMMITMENT_CARD_PENDING:
+      return 'commitment';
+    default:
+      return null;
+  }
+};
+
+// ----------------------------------------------------------------------------- //
+// Rows
+// ----------------------------------------------------------------------------- //
+
+/** The two documents an admin assesses, in the order the flow requires them. */
+export type KycAssessTarget = 'nationalCard' | 'commitment';
+
+export type MappedSearchKyc = ReturnType<typeof mapSearchKyc>;
 
 export const mapSearchKyc = ({
-  kyc_flow_type,
-  national_card_serial_number,
-  kyc_video_status_type,
-  kyc_video_rejection_reason_type,
+  user_uuid,
+  first_name,
+  last_name,
+  phone_number,
   ...kyc
-}: KYCRequestOutputDTOV1): MappedSearchKyc => ({
-  id: kyc.user_uuid,
-  fullName: fullNameCreator(kyc.first_name, kyc.last_name),
-  firstName: kyc.first_name,
-  lastName: kyc.last_name,
-  phone: removePhoneCountryPrefix(kyc.phone_number),
-  nationalCode: kyc.national_code,
-  createdAt: kyc.created_at,
-  nationalCardFile: kyc.national_card_file ? fileMapper(kyc.national_card_file) : null,
-  commitmentFile: kyc.consent_document_file ? fileMapper(kyc.consent_document_file) : null,
-  requestStatus: kyc.request_status_type,
-  nationalCardStatus: kyc.national_card_assess_type,
-  commitmentStatus: kyc.consent_document_assess_type,
-  kyc_flow_type,
-  national_card_serial_number,
-  kyc_video_status_type,
-  kyc_video_rejection_reason_type,
+}: KYCRequestOutputDTOV1) => ({
+  id: user_uuid,
+  first_name,
+  last_name,
+  fullName: fullNameCreator(first_name, last_name),
+  phone: removePhoneCountryPrefix(phone_number),
+  // Derived once here so the table and the modals share one definition of
+  // "approved" / "has an image to show" instead of re-deriving it per component.
+  isNationalCardApproved: kyc.national_card_assess_type === 'APPROVED',
+  isCommitmentApproved: kyc.consent_document_assess_type === 'APPROVED',
+  nationalCardImageUrl: kyc.national_card_file?.url ?? null,
+  commitmentImageUrl: kyc.consent_document_file?.url ?? null,
+  ...kyc,
 });
+
+/** The image a given assessment target is about. */
+export const kycTargetImageUrl = (row: MappedSearchKyc, target: KycAssessTarget): string | null =>
+  target === 'nationalCard' ? row.nationalCardImageUrl : row.commitmentImageUrl;
+
+/**
+ * The commitment can only be assessed once the national card is approved — the
+ * API rejects it otherwise, so the UI blocks it up front.
+ */
+export const canAssessKycTarget = (row: MappedSearchKyc, target: KycAssessTarget): boolean =>
+  target === 'nationalCard' || row.isNationalCardApproved;

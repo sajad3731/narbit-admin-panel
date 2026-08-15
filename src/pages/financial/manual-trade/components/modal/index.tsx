@@ -32,6 +32,7 @@ import { toast } from '@/components/snackbar';
 
 import { MANUAL_TRADE_STATUS } from '@/constants/selects';
 import { getTradeFormSchema, tradeDefaultValues } from './schema';
+import { useAutoQuoteAmount } from './use-auto-quote-amount';
 
 // ----------------------------------------------------------------------
 
@@ -82,6 +83,10 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
     } as unknown as TradeFormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, trade]);
+
+  // «مقدار پرداختی» is suggested from the received side and the price; the field
+  // stays editable and stops being touched once the admin types in it.
+  useAutoQuoteAmount(methods, Boolean(dialogProps.open));
 
   const closeHandler = () => {
     onClose();

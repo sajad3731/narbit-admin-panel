@@ -1,20 +1,18 @@
 import type { MappedSearchKyb } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
-import type { DialogProps } from '@mui/material';
+import type { DialogProps } from '@/components/dialog';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheck, CircleX, X } from 'lucide-react';
+import { CircleCheck, CircleX } from 'lucide-react';
 import { useEffect } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
-  IconButton,
   Stack,
   useTheme,
 } from '@mui/material';
@@ -32,6 +30,7 @@ import { useTranslate } from '@/locales';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
+import { Dialog } from '@/components/dialog';
 import { Field } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 
@@ -250,16 +249,7 @@ export const KybRequestModal: FC<KybRequestModalProps> = ({
         },
       }}
     >
-      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {t('kyb.request-title')}
-        <IconButton
-          aria-label="close"
-          onClick={modalCloseHandler}
-          sx={{ position: 'absolute', right: 8, top: 8, color: (tm) => tm.palette.grey[500] }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+      <DialogTitle>{t('kyb.request-title')}</DialogTitle>
 
       {/* Plain provider, no <form>: every step is driven by its own action
           button, so a native submit would only be an accidental page reload. */}
