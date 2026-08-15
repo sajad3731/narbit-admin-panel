@@ -760,5 +760,8 @@
     "PENDING_PAYMENT": "Pending payment",
     "FAILED": "Failed",
     "CANCELLED": "Cancelled"
+  },
+  "kyb": {
+    "phone-not-found": "No account found for this number"
   }
 }

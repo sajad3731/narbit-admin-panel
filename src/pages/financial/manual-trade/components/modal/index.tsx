@@ -24,6 +24,7 @@ import { useTranslate } from '@/locales';
 import { useCreateManualTrade } from '@/domains/report/hooks/useCreateManualTrade';
 import { useManualTrade } from '@/domains/report/hooks/useManualTrade';
 import { useUpdateManualTrade } from '@/domains/report/hooks/useUpdateManualTrade';
+import { useLookupUserByPhone } from '@/domains/user/hooks/useLookupUserByPhone';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { Field, Form } from '@/components/hook-form';
@@ -49,6 +50,9 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
   const { t: m } = useTranslate('messages');
 
   const isEdit = Boolean(id);
+
+  // Resolves «شماره موبایل کاربر» to the account holder's name as it is typed.
+  const lookupUserByPhone = useLookupUserByPhone();
 
   // Rebuilding the zod schema on every render is pure waste.
   const formSchema = useMemo(() => getTradeFormSchema(t), [t]);
@@ -185,11 +189,11 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
               </Grid>
               {/* -------- User -------- */}
               <Grid size={12}>
-                <Field.Text
+                <Field.PhoneUser
                   name="phone_number"
                   label={t('user-phone-number')}
                   disabled={isEdit}
-                  slotProps={{ htmlInput: { dir: 'ltr' } }}
+                  onValidateUser={lookupUserByPhone}
                 />
               </Grid>
               {/* -------- Status -------- */}

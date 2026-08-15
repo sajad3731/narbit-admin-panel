@@ -1,12 +1,17 @@
+import type { PickerValidDate } from '@mui/x-date-pickers/models';
 import type { TimePickerProps } from '@mui/x-date-pickers/TimePicker';
 import type { DatePickerProps } from '@mui/x-date-pickers/DatePicker';
+import type { PickersLayoutProps } from '@mui/x-date-pickers/PickersLayout';
 import type { DateTimePickerProps } from '@mui/x-date-pickers/DateTimePicker';
 import type { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField';
 
+import { useRef, useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
+import { usePickerContext } from '@mui/x-date-pickers/hooks';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import { PickersLayout } from '@mui/x-date-pickers/PickersLayout';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
 // ----------------------------------------------------------------------
@@ -148,6 +153,40 @@ export function RHFTimePicker({
 
 // ----------------------------------------------------------------------
 
+/**
+ * The mobile date-time picker is split into a date step and a time step, and only
+ * the "بعدی" button crosses between them. Picking a day *is* the whole date step,
+ * so hand the user straight to the clock instead of making them confirm twice.
+ *
+ * Advancing is keyed on the value changing while the day view is already open —
+ * the year/month views change the value too, but they land on the day view rather
+ * than leaving it.
+ */
+function AutoStepPickersLayout(props: PickersLayoutProps<PickerValidDate | null>) {
+  const { value, view, hasNextStep, goToNextStep } = usePickerContext();
+
+  const previous = useRef({ view, value });
+
+  useEffect(() => {
+    const { view: previousView, value: previousValue } = previous.current;
+    previous.current = { view, value };
+
+    const daySelected =
+      view === 'day' &&
+      previousView === 'day' &&
+      value != null &&
+      (previousValue == null || previousValue.valueOf() !== value.valueOf());
+
+    if (daySelected && hasNextStep) {
+      goToNextStep();
+    }
+  }, [view, value, hasNextStep, goToNextStep]);
+
+  return <PickersLayout {...props} />;
+}
+
+// ----------------------------------------------------------------------
+
 type RHFDateTimePickerProps = DateTimePickerProps & {
   name: string;
   /** Show a hover/focus-revealed X button that clears this single field. */
@@ -159,6 +198,7 @@ type RHFDateTimePickerProps = DateTimePickerProps & {
 
 export function RHFDateTimePicker({
   name,
+  slots,
   slotProps,
   format,
   clearable = false,
@@ -178,6 +218,7 @@ export function RHFDateTimePicker({
             field.onChange(newValue);
           }}
           format={format ?? FORMAT.dateTime}
+          slots={{ layout: AutoStepPickersLayout, ...slots }}
           slotProps={
             pickerSlotProps(slotProps, {
               error: error?.message,
