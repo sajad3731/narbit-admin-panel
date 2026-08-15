@@ -1,4 +1,3 @@
-import type { DialogProps } from '@mui/material';
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
 import type { MappedDisableTwoFA_Input } from '@/domains/user/mappers/disable-two-fa.mapper';
 
@@ -8,13 +7,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import {
   Stack,
-  Dialog,
   Button,
   DialogTitle,
   DialogActions,
   DialogContent,
   DialogContentText,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 import { useDisableTwoFA } from '@/domains/user/hooks/useDisableTwoFA';

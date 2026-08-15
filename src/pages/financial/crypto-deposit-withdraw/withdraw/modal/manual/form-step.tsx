@@ -1,17 +1,8 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
-import { X } from 'lucide-react';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -37,7 +28,7 @@ export const FormStep: FC<FormStepProps> = ({ onCancel, onSubmit, ...dialogProps
   };
 
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -47,9 +38,6 @@ export const FormStep: FC<FormStepProps> = ({ onCancel, onSubmit, ...dialogProps
         }}
       >
         {t('manual-withdraw-submit')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <DialogContent className="ss02">

@@ -1,10 +1,12 @@
 import { useTranslate } from '@/locales';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import type { FC } from 'react';
+
+import { Dialog } from '@/components/dialog';
+
 import type { ConfirmDialogProps } from './types';
 
 // ----------------------------------------------------------------------

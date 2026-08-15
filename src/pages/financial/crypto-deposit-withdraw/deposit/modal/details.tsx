@@ -1,21 +1,20 @@
-import type { DialogProps } from '@mui/material';
 import type { FC, ReactNode } from 'react';
 
-import { CheckCircle2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
   Grid,
-  IconButton,
   Link,
   Stack,
   useTheme,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { toJalali } from '@/utils/date';
 
@@ -92,6 +91,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
         },
       }}
       {...dialogProps}
+      onClose={closeFormHandler}
     >
       <DialogTitle
         sx={{
@@ -102,9 +102,6 @@ export const DetailsModal: FC<DetailsModalProps> = ({
         }}
       >
         {t('deposit-confirmation')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <DialogContent sx={{ position: 'relative' }} className="ss02">

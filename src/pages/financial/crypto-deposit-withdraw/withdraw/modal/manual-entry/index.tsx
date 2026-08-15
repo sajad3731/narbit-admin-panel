@@ -1,24 +1,21 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 import type { ManualEntryValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { X } from 'lucide-react';
-
 import {
   Alert,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
-  IconButton,
   MenuItem,
   Stack,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { NETWORK_CURRENCY_TYPE } from '@/constants/selects';
 import { useTranslate } from '@/locales';
@@ -57,7 +54,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
   };
 
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -67,9 +64,6 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
         }}
       >
         {t('add-item')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <Form methods={methods}>

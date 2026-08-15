@@ -1,23 +1,20 @@
-import type { DialogProps } from '@mui/material';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { type FC } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
   Grid,
-  IconButton,
   MenuItem,
   Stack,
   Typography,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -64,7 +61,7 @@ export const CreateNetworkCurrencyConfigModal: FC<DialogProps> = ({ ...dialogPro
 
   // =============== RENDERS =============== //
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -74,9 +71,6 @@ export const CreateNetworkCurrencyConfigModal: FC<DialogProps> = ({ ...dialogPro
         }}
       >
         {t('network-currencies.new-cryptocurrency')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>

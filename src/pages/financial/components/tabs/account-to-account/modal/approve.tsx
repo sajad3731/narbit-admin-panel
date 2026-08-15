@@ -1,21 +1,20 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
+import { XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
   Grid,
   Stack,
-  Dialog,
   Button,
   Divider,
   useTheme,
-  IconButton,
   Typography,
   DialogTitle,
   DialogContent,
   DialogActions,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { fThousandSeparator } from '@/utils/number';
 import { fullNameCreator } from '@/utils/format-name';
@@ -59,7 +58,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -69,9 +68,6 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         }}
       >
         {t('deposit-slip-confirmation')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />

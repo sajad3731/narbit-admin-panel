@@ -1,21 +1,13 @@
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Alert, Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { useRecordInitialSeed } from '@/domains/inventory/hooks/useRecordInitialSeed';
 import { useSearchInventoryMovements } from '@/domains/inventory/hooks/useSearchInventoryMovements';
@@ -109,9 +101,6 @@ export const InitialSeedModal: FC<InitialSeedModalProps> = ({
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
       >
         {t('inventory.initial-seed')}
-        <IconButton size="small" edge="end" onClick={onClose}>
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={onSubmit}>
         <DialogContent>

@@ -1,21 +1,13 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import {
-  Stack,
-  Dialog,
-  Button,
-  IconButton,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from '@mui/material';
+import { Stack, Button, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 import { useContentFile } from '@/domains/content/content-files/hooks/useContentFile';
@@ -74,12 +66,9 @@ export const EditFileModal: FC<EditFileModalProps> = ({ id, ...dialogProps }) =>
   };
 
   return (
-    <Dialog {...dialogProps} fullWidth maxWidth="xs">
+    <Dialog {...dialogProps} fullWidth maxWidth="xs" onClose={closeFormHandler}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {t('content.edit-file')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>

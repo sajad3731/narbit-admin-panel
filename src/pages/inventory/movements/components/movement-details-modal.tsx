@@ -1,19 +1,16 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
-
-import { X } from 'lucide-react';
 
 import {
   Box,
-  Dialog,
   Button,
-  IconButton,
   DialogTitle,
   DialogContent,
   DialogActions,
   Stack,
   Typography,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 import type { MappedInventoryMovement } from '@/domains/inventory/mappers/search-inventory-movements.mapper';
@@ -60,7 +57,7 @@ export const MovementDetailsModal: FC<MovementDetailsModalProps> = ({
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -70,9 +67,6 @@ export const MovementDetailsModal: FC<MovementDetailsModalProps> = ({
         }}
       >
         {t('details')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         {movement?.movementType && (

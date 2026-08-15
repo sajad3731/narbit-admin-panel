@@ -1,21 +1,20 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
 import { useForm } from 'react-hook-form';
 
-import { CheckCircle2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Grid,
-  IconButton,
   Typography,
   useTheme,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -62,7 +61,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -72,9 +71,6 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         }}
       >
         {t('deposit-confirmation')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }} className="ss02">

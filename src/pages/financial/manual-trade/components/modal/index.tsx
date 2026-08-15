@@ -1,23 +1,14 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 import type { TradeFormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
-import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  IconButton,
-  MenuItem,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Grid, MenuItem } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -141,9 +132,6 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {isEdit ? t('edit-manual-trade') : t('add-new-manual-trade')}
-        <IconButton size="small" edge="end" onClick={closeHandler}>
-          <X />
-        </IconButton>
       </DialogTitle>
 
       {isEdit && isFetching ? (

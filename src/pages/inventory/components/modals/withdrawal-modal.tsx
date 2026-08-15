@@ -1,20 +1,13 @@
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { useRecordWithdrawal } from '@/domains/inventory/hooks/useRecordWithdrawal';
 import { useTranslate } from '@/locales';
@@ -88,9 +81,6 @@ export const WithdrawalModal: FC<WithdrawalModalProps> = ({
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
       >
         {t('inventory.withdrawal')}
-        <IconButton size="small" edge="end" onClick={onClose}>
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={onSubmit}>
         <DialogContent>

@@ -1,8 +1,6 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,10 +10,8 @@ import {
   Radio,
   Stack,
   Button,
-  Dialog,
   FormLabel,
   RadioGroup,
-  IconButton,
   FormControl,
   DialogTitle,
   DialogContent,
@@ -23,6 +19,8 @@ import {
   FormControlLabel,
   MenuItem,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 import { CurrencyType } from '@/api/generated/api';
@@ -142,12 +140,9 @@ export const FaqModal: FC<FaqModalProps> = ({ id, ...dialogProps }) => {
   };
 
   return (
-    <Dialog {...dialogProps} fullWidth maxWidth="md">
+    <Dialog {...dialogProps} fullWidth maxWidth="md" onClose={close}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {faq ? t('content.edit-faq') : t('content.create-faq')}
-        <IconButton size="small" onClick={close} edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>
