@@ -26,6 +26,7 @@ import type {
   InventoryMovementType,
   InventoryState,
 } from '@/types/inventory-movement.types';
+import type { GiftCodeStatus } from '@/types/gift-code.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -294,6 +295,11 @@ export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChi
 export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
   MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'info' },
   SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
+};
+
+export const GiftCodeStatusChipMapper: Record<GiftCodeStatus, TChipType> = {
+  ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
 };
 
 export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipType> = {

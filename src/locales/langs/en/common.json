@@ -763,5 +763,60 @@
   },
   "kyb": {
     "phone-not-found": "No account found for this number"
+  },
+  "gift": {
+    "title": "Gift codes",
+    "fixed-codes": "Fixed code",
+    "unique-codes": "Unique code",
+    "new-code": "New gift code",
+    "social-cap": "Social cap",
+    "edit-social-cap": "Edit social cap",
+    "download-excel": "Download Excel file",
+    "download-codes-sheet": "Download codes sheet",
+    "codes-sheet": "Codes sheet",
+    "create-title": "Create gift code",
+    "edit-title": "Edit",
+    "add-user-title": "Add new user",
+    "code": "Code",
+    "equivalent-code": "Equivalent code",
+    "codes-count": "Codes",
+    "codes-count-input": "Number of codes",
+    "code-type": "Code type",
+    "gift-type": "Gift type",
+    "gift-amount": "Gift amount",
+    "cap": "Cap",
+    "start-date": "Start date",
+    "end-date": "End date",
+    "has-action": "Has action",
+    "action": "Action",
+    "no-action": "No action",
+    "source-account": "Source account",
+    "send-notification": "Send announcement",
+    "notification-type": "Announcement type",
+    "utm-campaign": "UTM Campaign",
+    "upload-users": "Upload Excel/CSV file",
+    "upload-users-hint": "Upload the list of target users.",
+    "code-types": {
+      "DEFAULT": "Default",
+      "SOCIAL": "Social"
+    },
+    "statuses": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "audiences": {
+      "ALL": "All users",
+      "NEW": "New users",
+      "EXISTING": "Existing users"
+    },
+    "audience-scopes": {
+      "ALL_NEW": "All new users",
+      "UTM_CAMPAIGN": "Define UTM Campaign",
+      "ALL_EXISTING": "All existing users",
+      "SPECIFIC": "Specific users"
+    },
+    "actions": {
+      "KYC": "KYC"
+    }
   }
 }

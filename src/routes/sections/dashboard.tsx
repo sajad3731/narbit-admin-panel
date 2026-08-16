@@ -59,6 +59,7 @@ const CreateCoinDescriptionPage = lazyWithRetry(
 const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/descriptions/edit'));
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
 const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
+const GiftCodesPage = lazyWithRetry(() => import('@/pages/gift-codes'));
 
 // ----------------------------------------------------------------------
 
@@ -235,6 +236,14 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.banners.details,
         element: guard(PERM.adminGetUiComponentConfig, <BannerPage />),
+      },
+
+      // GIFT domain — no PermGuard yet: the gift-code endpoints aren't in the
+      // OpenAPI spec, so `gen:permissions` has no key to guard this route with.
+      // Wrap it in `guard(PERM.<gift read endpoint>, …)` once they land.
+      {
+        path: paths.giftCodes.root,
+        element: <GiftCodesPage />,
       },
 
       // CONTENT domain

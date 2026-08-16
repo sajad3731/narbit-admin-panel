@@ -28,6 +28,14 @@ import {
   VirtualMachineType,
 } from '@/api/generated/api';
 import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
+import {
+  GiftActionType,
+  GiftAudienceType,
+  GiftCodeStatus,
+  GiftCodeType,
+  GiftExistingUserScope,
+  GiftNewUserScope,
+} from '@/types/gift-code.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -181,3 +189,19 @@ export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
 ];
 
 export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-trade-statuses');
+
+export const GIFT_CODE_TYPE = enumToOptions(GiftCodeType, 'gift.code-types');
+
+export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatus, 'gift.statuses');
+
+export const GIFT_AUDIENCE = enumToOptions(GiftAudienceType, 'gift.audiences');
+
+/** Second-level audience selects — which one is shown depends on GIFT_AUDIENCE. */
+export const GIFT_NEW_USER_SCOPE = enumToOptions(GiftNewUserScope, 'gift.audience-scopes');
+
+export const GIFT_EXISTING_USER_SCOPE = enumToOptions(
+  GiftExistingUserScope,
+  'gift.audience-scopes'
+);
+
+export const GIFT_ACTION = enumToOptions(GiftActionType, 'gift.actions');

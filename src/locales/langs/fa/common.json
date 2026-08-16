@@ -1194,5 +1194,60 @@
     "PENDING_PAYMENT": "در انتظار پرداخت",
     "FAILED": "ناموفق",
     "CANCELLED": "لغو شده"
+  },
+  "gift": {
+    "title": "کدهای هدیه",
+    "fixed-codes": "کد ثابت",
+    "unique-codes": "کد یونیک",
+    "new-code": "کد هدیه جدید",
+    "social-cap": "سقف سوشال",
+    "edit-social-cap": "ویرایش سقف سوشال",
+    "download-excel": "دانلود فایل Excel",
+    "download-codes-sheet": "دانلود شیت کدها",
+    "codes-sheet": "شیت کدها",
+    "create-title": "ایجاد کد هدیه",
+    "edit-title": "ویرایش",
+    "add-user-title": "افزودن کاربر جدید",
+    "code": "کد",
+    "equivalent-code": "کد معادل",
+    "codes-count": "تعداد کد",
+    "codes-count-input": "تعداد کدها",
+    "code-type": "نوع کد",
+    "gift-type": "نوع هدیه",
+    "gift-amount": "مقدار هدیه",
+    "cap": "سقف",
+    "start-date": "تاریخ شروع",
+    "end-date": "تاریخ پایان",
+    "has-action": "دارای اکشن",
+    "action": "اکشن",
+    "no-action": "بدون اکشن",
+    "source-account": "حساب مبدا",
+    "send-notification": "ارسال اعلان",
+    "notification-type": "نوع اعلان",
+    "utm-campaign": "UTM Campaign",
+    "upload-users": "آپلود فایل Excel/CSV",
+    "upload-users-hint": "لیست کاربران هدف را آپلود کنید.",
+    "code-types": {
+      "DEFAULT": "پیش‌فرض",
+      "SOCIAL": "سوشال"
+    },
+    "statuses": {
+      "ACTIVE": "فعال",
+      "INACTIVE": "غیرفعال"
+    },
+    "audiences": {
+      "ALL": "همه کاربران",
+      "NEW": "کاربران جدید",
+      "EXISTING": "کاربران قدیمی"
+    },
+    "audience-scopes": {
+      "ALL_NEW": "همه کاربران جدید",
+      "UTM_CAMPAIGN": "تعریف UTM Campaign",
+      "ALL_EXISTING": "همه کاربران قدیمی",
+      "SPECIFIC": "کاربران خاص"
+    },
+    "actions": {
+      "KYC": "احراز هویت"
+    }
   }
 }
