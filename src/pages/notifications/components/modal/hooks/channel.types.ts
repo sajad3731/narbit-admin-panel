@@ -2,16 +2,20 @@ import type { ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 // ----------------------------------------------------------------------------- //
-// A single notification channel (email / sms / app-push / web-push) bundled as a
-// self-contained unit: its form, the tab content to render, the create/update
-// mutations and the metadata the modal needs to link it back to the parent
-// config. Each `useXxxChannel` hook returns one of these.
+// A single notification channel (email / sms / app-push / web-push / mattermost)
+// bundled as a self-contained unit: its form, the tab content to render, the
+// create/update mutations and the metadata the modal needs to link it back to
+// the parent config. Each `useXxxChannel` hook returns one of these.
 // ----------------------------------------------------------------------------- //
 
-export type ChannelConfigIdField = 'smsId' | 'emailId' | 'appPushId' | 'webPushId';
+export type ChannelConfigIdField = 'smsId' | 'emailId' | 'appPushId' | 'webPushId' | 'mattermostId';
 
 export type ChannelConfigUuidKey =
-  'sms_config_uuid' | 'email_config_uuid' | 'app_push_config_uuid' | 'web_push_config_uuid';
+  | 'sms_config_uuid'
+  | 'email_config_uuid'
+  | 'app_push_config_uuid'
+  | 'web_push_config_uuid'
+  | 'mattermost_config_uuid';
 
 export type NotificationChannel = {
   /** Tab identifier, e.g. `EMAIL`. */

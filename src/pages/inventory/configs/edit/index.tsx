@@ -12,7 +12,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -21,6 +20,8 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';

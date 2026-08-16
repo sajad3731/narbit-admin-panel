@@ -8,6 +8,9 @@ import { Button, Stack, Typography, useTheme } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
 // ----------------------------------------------------------------------
 
 const ACCEPTED_FILE_TYPES = 'image/*,application/pdf';
@@ -74,20 +77,35 @@ export const DocumentRow: FC<DocumentRowProps> = ({
         {label}
       </Typography>
 
-      <Button
-        variant="soft"
-        color={isUploaded ? 'success' : 'inherit'}
-        loading={loading}
-        disabled={disabled}
-        onClick={() => inputRef.current?.click()}
-        startIcon={isUploaded ? <CircleCheck size={20} /> : undefined}
-        endIcon={isUploaded ? undefined : <Upload size={20} />}
-        sx={{ maxWidth: 220, minWidth: 96 }}
+      {/* Without the upload permission the slot still reports what the backend
+          holds — only the picker itself goes away. */}
+      <Can
+        perm={PERM.userUploadLegalDocument}
+        fallback={
+          <Typography
+            variant="button"
+            noWrap
+            sx={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}
+          >
+            {isUploaded ? (document?.file_name ?? t('kyb.uploaded-file')) : '-'}
+          </Typography>
+        }
       >
-        <Typography variant="button" noWrap sx={{ overflow: 'hidden' }}>
-          {isUploaded ? (document?.file_name ?? t('kyb.uploaded-file')) : t('kyb.upload')}
-        </Typography>
-      </Button>
+        <Button
+          variant="soft"
+          color={isUploaded ? 'success' : 'inherit'}
+          loading={loading}
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          startIcon={isUploaded ? <CircleCheck size={20} /> : undefined}
+          endIcon={isUploaded ? undefined : <Upload size={20} />}
+          sx={{ maxWidth: 220, minWidth: 96 }}
+        >
+          <Typography variant="button" noWrap sx={{ overflow: 'hidden' }}>
+            {isUploaded ? (document?.file_name ?? t('kyb.uploaded-file')) : t('kyb.upload')}
+          </Typography>
+        </Button>
+      </Can>
     </Stack>
   );
 };

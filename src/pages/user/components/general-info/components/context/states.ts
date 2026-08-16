@@ -21,16 +21,9 @@ export const useManageGeneralInfoStates = () => {
     user?.legal_identity_uuid
   );
 
-  const showKycSection =
-    !user?.legal_identity_uuid ||
-    userKycDataLoading ||
-    userKycData?.national_card_file?.url ||
-    userKycData?.consent_document_file?.url;
-
   return {
     modals,
     setModals,
-    showKycSection,
     userKycData,
     userKycDataLoading,
     legalInfo,

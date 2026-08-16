@@ -1,17 +1,14 @@
 import type { FC } from 'react';
 
 import { useState } from 'react';
-import { XCircle } from 'lucide-react';
 
 import {
   Box,
   Stack,
   Alert,
   Button,
-  Dialog,
   Divider,
   Skeleton,
-  IconButton,
   Typography,
   DialogTitle,
   DialogContent,
@@ -19,6 +16,8 @@ import {
 
 import { useTranslate } from '@/locales';
 import { useOtcTradeDetail } from '@/domains/otc/hooks/useOtcTradeDetail';
+
+import { Dialog } from '@/components/dialog';
 
 import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
@@ -81,16 +80,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle sx={{ m: 0, pr: 6 }}>
-        {title}
-        <IconButton
-          aria-label="close"
-          onClick={onClose}
-          sx={{ position: 'absolute', right: 8, top: 8, color: (theme) => theme.palette.grey[500] }}
-        >
-          <XCircle />
-        </IconButton>
-      </DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <DialogContent dividers>
         {isLoading ? (
           <Stack

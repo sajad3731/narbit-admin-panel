@@ -1,4 +1,3 @@
-import type { DialogProps } from '@mui/material';
 import type { MappedUserStatusInput } from '@/domains/user/mappers/update-status.mapper';
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
 
@@ -8,7 +7,6 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
@@ -16,6 +14,8 @@ import {
   MenuItem,
   Stack,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { cleanEmptyParams } from '@/utils/params';
 

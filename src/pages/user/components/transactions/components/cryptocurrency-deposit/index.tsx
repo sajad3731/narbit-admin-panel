@@ -1,41 +1,50 @@
+import type { SearchDepositsSortColumnsType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
-import type {
-  MappedSearchOtcTrades,
-  MappedSearchOtcTradesInput,
-} from '@/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchCryptoDepositsInput } from '@/domains/crypto/mappers/search-crypto-deposits.mapper';
 
-import { type FC } from 'react';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState, type FC } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
+import { useSearchCryptoDeposits } from '@/domains/crypto/hooks/useSearchCryptoDeposits';
 import { useTranslate } from '@/locales';
-import { useUserOtcTrades } from '@/domains/otc/hooks/useUserOtcTrades';
 
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from '@/components/table';
 
-import { SearchForm } from './search-form';
-import { getFormSchema, defaultValues, type FormValues } from './schema';
+import {
+  DepositModals,
+  type DepositModalStep,
+} from '@/pages/financial/crypto-deposit-withdraw/deposit/modal';
+
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { CryptocurrencyDepositTableRow } from './cryptocurrency-deposit-table-row';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
+import { SearchForm } from './search-form';
 
 export const CryptocurrencyDeposit: FC = () => {
+  // The row opens the same details the financial section shows, minus the
+  // decisions — this page is where a user's history is read, not acted on.
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [modalStep, setModalStep] = useState<DepositModalStep | null>(null);
+
   const { t } = useTranslate('common');
 
   const { id } = useParams();
 
   const table = useTable({
-    defaultOrderBy: 'createdAt',
+    defaultOrderBy: 'created_at',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
@@ -46,24 +55,33 @@ export const CryptocurrencyDeposit: FC = () => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchCryptoDepositsInput, FormValues>({
     control: methods.control,
-    filterFields: ['network', 'from', 'to'],
+    filterFields: ['status_type'],
     table,
   });
 
-  const { data, refetch, isFetching } = useUserOtcTrades({ id, ...params });
+  const { data, refetch, isFetching } = useSearchCryptoDeposits(
+    { user_uuids: [id!], ...params },
+    {
+      query: {
+        enabled: Boolean(id),
+      },
+    }
+  );
+
   const rows = data?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
-    { label: t('row'), id: 'id' },
-    { label: t('cryptocurrency'), id: 'paymentCurrency' },
-    { label: t('registration-date'), id: 'paymentAmount' },
-    { label: t('quantity'), id: 'receivedCurrency' },
-    { label: t('network'), id: 'receivedAmount' },
-    { label: t('fee'), id: 'unitPrice' },
-    { label: t('source-address'), id: 'status' },
-    { label: t('action') },
+  // Only the columns the endpoint can sort by carry an `id`.
+  const TABLE_HEAD: TableHeadCellProps<SearchDepositsSortColumnsType>[] = [
+    { label: t('row') },
+    { label: t('cryptocurrency') },
+    { label: t('amount'), id: 'amount' },
+    { label: t('value-in-toman') },
+    { label: t('confirmations') },
+    { label: t('registration-date'), id: 'created_at' },
+    { label: t('update-date'), id: 'updated_at' },
+    { label: t('status') },
   ];
 
   return (
@@ -86,7 +104,20 @@ export const CryptocurrencyDeposit: FC = () => {
             {isFetching ? (
               <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
             ) : (
-              <TableNoData notFound={!rows.length} />
+              <>
+                {rows.map((row, index) => (
+                  <CryptocurrencyDepositTableRow
+                    rowNumber={table.page * table.rowsPerPage + index + 1}
+                    key={row.id}
+                    row={row}
+                    onRowAction={() => {
+                      setSelectedRow(row.id);
+                      setModalStep('DETAILS');
+                    }}
+                  />
+                ))}
+                <TableNoData notFound={!rows.length} />
+              </>
             )}
           </TableBody>
         </Table>
@@ -97,6 +128,16 @@ export const CryptocurrencyDeposit: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
+      />
+      <DepositModals
+        id={selectedRow}
+        step={modalStep}
+        onStep={setModalStep}
+        onClose={() => {
+          setModalStep(null);
+          setSelectedRow(null);
+        }}
+        actionable={false}
       />
     </>
   );

@@ -3,7 +3,7 @@ import type { FC } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
-import { BooleanChipMapper } from '@/constants/chips';
+import { BooleanChipMapper, SeverityChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
 
 import { TChip } from '@/components/translated-chip';
@@ -58,6 +58,10 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
           {t(`notification-categories.${row.category}`)}
         </Typography>
       </TableCell>
+      {/* شدت — فقط اعلان‌های عملیاتی شدت دارند */}
+      <TableCell align="center">
+        {row.severity ? <TChip {...SeverityChipMapper[row.severity]} /> : '-'}
+      </TableCell>
       {/* نمایش در پنل */}
       <TableCell align="center">
         <TChip {...BooleanChipMapper[`${row.shouldPersist}`]} />
@@ -77,6 +81,10 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       {/* وب پوش */}
       <TableCell align="center">
         <TChip {...BooleanChipMapper[row.isWebPushActive.toString()]} />
+      </TableCell>
+      {/* متترموست */}
+      <TableCell align="center">
+        <TChip {...BooleanChipMapper[row.isMattermostActive.toString()]} />
       </TableCell>
     </TableRow>
   );

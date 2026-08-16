@@ -1,6 +1,8 @@
 import type { KYCLevelType } from '@/api/generated/api';
 import {
   CategoryType,
+  CryptoDepositStatusType,
+  CryptoWithdrawStatusType,
   DepositType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
@@ -9,8 +11,13 @@ import {
   FiatTransferType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  KYCFlowType,
+  KYCVideoStatusType,
   LegalDocumentType,
   LegalIdentityStatusType,
+  ManualTradeStatusType,
+  NetworkCurrencyType,
+  NetworkType,
   NotificationType,
   OTCMarketStatusType,
   OTCTradeStatusType,
@@ -18,8 +25,17 @@ import {
   TradeSideType,
   TransferMethodType,
   UserActivationStatusType,
+  VirtualMachineType,
 } from '@/api/generated/api';
 import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
+import {
+  GiftActionType,
+  GiftAudienceType,
+  GiftCodeStatus,
+  GiftCodeType,
+  GiftExistingUserScope,
+  GiftNewUserScope,
+} from '@/types/gift-code.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -88,6 +104,16 @@ export const DEPOSIT_STATUS = enumToOptions(FiatDepositStatusType, 'deposit-stat
 
 export const WITHDRAW_STATUS = enumToOptions(FiatWithdrawStatusType, 'withdraw-statuses');
 
+export const CRYPTO_DEPOSIT_STATUS = enumToOptions(
+  CryptoDepositStatusType,
+  'crypto-deposit-statuses'
+);
+
+export const CRYPTO_WITHDRAW_STATUS = enumToOptions(
+  CryptoWithdrawStatusType,
+  'crypto-withdraw-statuses'
+);
+
 export const DEPOSIT_TYPE = enumToOptions(DepositType, 'deposit-types');
 
 export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
@@ -137,3 +163,45 @@ export const LEGAL_IDENTITY_STATUS = enumToOptions(
  * its own — only the `legal-document-types.*` label has to be added.
  */
 export const LEGAL_DOCUMENT_TYPE = enumToOptions(LegalDocumentType, 'legal-document-types');
+
+export const KYC_FLOW_TYPE = enumToOptions(KYCFlowType, 'kyc-flow-types');
+
+export const KYC_VIDEO_STATUS = enumToOptions(KYCVideoStatusType, 'kyc-video-status-type');
+
+export const VIRTUAL_MACHINE_TYPE = enumToOptions(
+  VirtualMachineType,
+  'network-currencies.virtual-machine-types'
+);
+
+export const NETWORK_TYPE = enumToOptions(NetworkType, 'network-currencies.network-types');
+
+export const NETWORK_CURRENCY_TYPE = enumToOptions(
+  NetworkCurrencyType,
+  'network-currencies.network-currency-types'
+);
+
+export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
+  value: 'true' | 'false';
+  label: string;
+}[] = [
+  { value: 'true', label: 'manual' },
+  { value: 'false', label: 'by-system' },
+];
+
+export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-trade-statuses');
+
+export const GIFT_CODE_TYPE = enumToOptions(GiftCodeType, 'gift.code-types');
+
+export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatus, 'gift.statuses');
+
+export const GIFT_AUDIENCE = enumToOptions(GiftAudienceType, 'gift.audiences');
+
+/** Second-level audience selects — which one is shown depends on GIFT_AUDIENCE. */
+export const GIFT_NEW_USER_SCOPE = enumToOptions(GiftNewUserScope, 'gift.audience-scopes');
+
+export const GIFT_EXISTING_USER_SCOPE = enumToOptions(
+  GiftExistingUserScope,
+  'gift.audience-scopes'
+);
+
+export const GIFT_ACTION = enumToOptions(GiftActionType, 'gift.actions');

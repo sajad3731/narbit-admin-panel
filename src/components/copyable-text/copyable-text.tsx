@@ -3,10 +3,10 @@ import type { CopyableTextProps } from './types';
 
 import { useTranslate } from '@/locales';
 
+import { toast } from '@/components/snackbar';
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import { toast } from '@/components/snackbar';
 
 export const CopyableText: FC<CopyableTextProps> = ({
   text,
@@ -54,7 +54,7 @@ export const CopyableText: FC<CopyableTextProps> = ({
         {...typographyProps}
         sx={[
           {
-            maxWidth: tooltip ? 60 : undefined,
+            maxWidth: tooltip ? 60 : '100%',
           },
           ...(typographyProps?.sx
             ? Array.isArray(typographyProps.sx)

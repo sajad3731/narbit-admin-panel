@@ -2,31 +2,31 @@ import type { TableHeadCellProps } from '@/components/table';
 import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
-import { useTranslate } from '@/locales';
 import { useSearchWithdrawals } from '@/domains/withdrawal/hooks/useSearchWithdrawals';
+import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from '@/components/table';
 
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
 import { SearchForm } from './search-form';
 import { TomanWithdrawalTableRow } from './toman-withdrawal-table-row';
-import { getFormSchema, defaultValues, type FormValues } from './schema';
-import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 export const TomanWithdrawal: FC = () => {
   const { t } = useTranslate('common');
@@ -61,6 +61,7 @@ export const TomanWithdrawal: FC = () => {
     { label: t('update-date') },
     { label: t('amount') },
     { label: t('fee') },
+    { label: t('receive') },
     { label: t('sheba') },
     { label: t('card-number') },
     { label: t('tracking-code') },

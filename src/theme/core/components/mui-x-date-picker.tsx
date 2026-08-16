@@ -10,6 +10,7 @@ import {
   pickersInputBaseClasses,
   pickersOutlinedInputClasses,
 } from '@mui/x-date-pickers/PickersTextField';
+import { renderMultiSectionDigitalClockTimeView } from '@mui/x-date-pickers/timeViewRenderers';
 
 import {
   inputBaseStyles,
@@ -90,10 +91,28 @@ const baseSlots = {
   rightArrowIcon: RightArrowIcon,
 };
 
+/**
+ * Scrollable hour/minute columns instead of the analog clock.
+ * The analog clock is hard to hit accurately on touch screens, and it cannot show
+ * 24 hours at once — a digital list can, which is what we need for `ampm: false`.
+ */
+const timeViewRenderers = {
+  hours: renderMultiSectionDigitalClockTimeView,
+  minutes: renderMultiSectionDigitalClockTimeView,
+  seconds: renderMultiSectionDigitalClockTimeView,
+};
+
 const defaultProps = {
   dateSlots: { ...baseSlots, openPickerIcon: CalendarIcon },
   timeSlots: { ...baseSlots, openPickerIcon: ClockIcon },
   tabs: { dateIcon: <CalendarIcon />, timeIcon: <ClockIcon /> },
+  /** 24-hour clock everywhere — AM/PM is not used in the Farsi UI. */
+  time: {
+    ampm: false,
+    viewRenderers: timeViewRenderers,
+    /** MUI defaults minutes/seconds to 5; 1 lets the user pick an exact time. */
+    timeSteps: { hours: 1, minutes: 1, seconds: 1 },
+  },
   baseField: {
     slotProps: {
       textField: { fullWidth: true } satisfies Partial<TextFieldProps>,
@@ -110,6 +129,9 @@ const MuiPickersLayout: Components<Theme>['MuiPickersLayout'] = {
     root: {
       fontFeatureSettings: '"ss02"',
     },
+    contentWrapper: ({ theme }) => ({
+      [theme.breakpoints.down('sm')]: { width: '100%' },
+    }),
     actionBar: ({ theme }) => ({
       padding: theme.spacing(2),
       '& > :not(:first-of-type)': {
@@ -151,6 +173,60 @@ const MuiClock: Components<Theme>['MuiClock'] = {
     }),
   },
 };
+
+const MuiMultiSectionDigitalClock: Components<Theme>['MuiMultiSectionDigitalClock'] = {
+  // ▼▼▼▼▼▼▼▼ ⚙️ PROPS ▼▼▼▼▼▼▼▼
+  // Backstop for the clock rendered outside a picker — the pickers forward their
+  // own `timeSteps` (see `defaultProps.time`), which takes precedence here.
+  defaultProps: { ampm: false, timeSteps: { hours: 1, minutes: 1, seconds: 1 } },
+  // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
+  styleOverrides: {
+    root: ({ theme }) => ({
+      fontFeatureSettings: '"ss02"',
+      [theme.breakpoints.down('sm')]: {
+        // Fill the mobile dialog instead of sitting in a narrow column on one side.
+        width: '100%',
+        maxHeight: 264,
+        borderTop: `1px dashed ${theme.vars.palette.divider}`,
+      },
+    }),
+  },
+};
+
+const MuiMultiSectionDigitalClockSection: Components<Theme>['MuiMultiSectionDigitalClockSection'] =
+  {
+    // ▼▼▼▼▼▼▼▼ 🎨 STYLE ▼▼▼▼▼▼▼▼
+    styleOverrides: {
+      root: ({ theme }) => ({
+        flex: 1,
+        scrollbarWidth: 'thin',
+        // The default border is physical (`borderLeft`), which lands on the wrong
+        // side in RTL — replace it with a logical one.
+        borderLeft: 'none',
+        '&:not(:first-of-type)': {
+          borderInlineStart: `1px dashed ${theme.vars.palette.divider}`,
+        },
+        [theme.breakpoints.down('sm')]: {
+          maxHeight: 264,
+        },
+      }),
+      item: ({ theme }) => ({
+        ...theme.typography.body2,
+        width: '100%',
+        // Square corners — overrides the rounding every MenuItem gets from the
+        // `menuItemStyles` mixin.
+        borderRadius: 0,
+        justifyContent: 'center',
+        // Comfortable touch target on mobile (Material's 44px minimum).
+        [theme.breakpoints.down('sm')]: {
+          minHeight: 44,
+        },
+        '&:focus-visible': {
+          backgroundColor: theme.vars.palette.action.hover,
+        },
+      }),
+    },
+  };
 
 const inputComponents: Components<Theme> = {
   MuiPickersTextField: {
@@ -289,11 +365,20 @@ const datePickerComponents: Components<Theme> = {
  * - https://mui.com/x/react-date-pickers/time-picker/
  */
 const timePickerComponents: Components<Theme> = {
-  MuiTimeField: { defaultProps: { ...defaultProps.baseField } },
-  MuiTimePicker: { defaultProps: { slots: { ...defaultProps.timeSlots } } },
-  MuiDesktopTimePicker: { defaultProps: { slots: { ...defaultProps.timeSlots } } },
-  MuiMobileTimePicker: { defaultProps: { slots: { ...defaultProps.timeSlots } } },
-  MuiStaticTimePicker: { defaultProps: { slots: { ...defaultProps.timeSlots } } },
+  MuiTimeField: { defaultProps: { ...defaultProps.baseField, ampm: false } },
+  MuiTimePicker: { defaultProps: { slots: { ...defaultProps.timeSlots }, ...defaultProps.time } },
+  MuiDesktopTimePicker: {
+    defaultProps: { slots: { ...defaultProps.timeSlots }, ...defaultProps.time },
+  },
+  // These two are typed only for the analog-clock renderer, whose view union lacks
+  // `meridiem`. The multi-section renderer handles it, which is a superset — and
+  // `ampm: false` means the meridiem view never renders anyway.
+  MuiMobileTimePicker: {
+    defaultProps: { slots: { ...defaultProps.timeSlots }, ...(defaultProps.time as any) },
+  },
+  MuiStaticTimePicker: {
+    defaultProps: { slots: { ...defaultProps.timeSlots }, ...(defaultProps.time as any) },
+  },
 };
 
 /**
@@ -301,11 +386,19 @@ const timePickerComponents: Components<Theme> = {
  * - https://mui.com/x/react-date-pickers/date-time-picker/
  */
 const dateTimePickerComponents: Components<Theme> = {
-  MuiDateTimeField: { defaultProps: { ...defaultProps.baseField } },
-  MuiDateTimePicker: { defaultProps: { slots: { ...defaultProps.dateSlots } } },
-  MuiDesktopDateTimePicker: { defaultProps: { slots: { ...defaultProps.dateSlots } } },
-  MuiMobileDateTimePicker: { defaultProps: { slots: { ...defaultProps.dateSlots } } },
-  MuiStaticDateTimePicker: { defaultProps: { slots: { ...defaultProps.dateSlots } } },
+  MuiDateTimeField: { defaultProps: { ...defaultProps.baseField, ampm: false } },
+  MuiDateTimePicker: {
+    defaultProps: { slots: { ...defaultProps.dateSlots }, ...defaultProps.time },
+  },
+  MuiDesktopDateTimePicker: {
+    defaultProps: { slots: { ...defaultProps.dateSlots }, ...defaultProps.time },
+  },
+  MuiMobileDateTimePicker: {
+    defaultProps: { slots: { ...defaultProps.dateSlots }, ...defaultProps.time },
+  },
+  MuiStaticDateTimePicker: {
+    defaultProps: { slots: { ...defaultProps.dateSlots }, ...defaultProps.time },
+  },
 };
 
 /* **********************************************************************
@@ -317,6 +410,8 @@ export const datePicker: Components<Theme> = {
   MuiPickerPopper,
   MuiPickersLayout,
   MuiDateTimePickerTabs,
+  MuiMultiSectionDigitalClock,
+  MuiMultiSectionDigitalClockSection,
   /********/
   ...inputComponents,
   ...datePickerComponents,

@@ -1,15 +1,23 @@
 import type {
+  CryptoDepositStatusType,
+  CryptoTransferType,
+  CryptoWithdrawStatusType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
   KYCAssessStatusType,
+  KYCFlowType,
   KYCRequestStatusType,
+  KYCVideoRejectionReasonType,
+  KYCVideoStatusType,
+  ManualTradeStatusType,
   LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
   OTCTradeStatusType,
+  SeverityType,
   TradeSideType,
   UserActivationStatusType,
 } from '@/api/generated/api';
@@ -18,6 +26,7 @@ import type {
   InventoryMovementType,
   InventoryState,
 } from '@/types/inventory-movement.types';
+import type { GiftCodeStatus } from '@/types/gift-code.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -52,6 +61,33 @@ export const KycAccessStatusChipMapper: Record<KYCAssessStatusType, TChipType> =
   REJECTED: { label: 'kyc-assess-type.REJECTED', color: 'error' },
 };
 
+export const KycVideoStatusChipMapper: Record<KYCVideoStatusType, TChipType> = {
+  CHALLENGE_ISSUED: { label: 'kyc-video-status-type.CHALLENGE_ISSUED', color: 'default' },
+  VIDEO_UPLOADED: { label: 'kyc-video-status-type.VIDEO_UPLOADED', color: 'info' },
+  PROCESSING: { label: 'kyc-video-status-type.PROCESSING', color: 'info' },
+  SUBMIT_ENQUEUED: { label: 'kyc-video-status-type.SUBMIT_ENQUEUED', color: 'warning' },
+  APPROVED: { label: 'kyc-video-status-type.APPROVED', color: 'success' },
+  REJECTED: { label: 'kyc-video-status-type.REJECTED', color: 'error' },
+  FAILED: { label: 'kyc-video-status-type.FAILED', color: 'error' },
+};
+
+export const KycVideoRejectionReasonChipMapper: Record<KYCVideoRejectionReasonType, TChipType> = {
+  ASR_FAILED: { label: 'kyc-video-rejection-reason-type.ASR_FAILED', color: 'error' },
+  FACE_VERIFICATION_FAILED: {
+    label: 'kyc-video-rejection-reason-type.FACE_VERIFICATION_FAILED',
+    color: 'error',
+  },
+  LIVENESS_FAILED: { label: 'kyc-video-rejection-reason-type.LIVENESS_FAILED', color: 'error' },
+  INVALID_IDENTITY: { label: 'kyc-video-rejection-reason-type.INVALID_IDENTITY', color: 'error' },
+  INVALID_SERIAL: { label: 'kyc-video-rejection-reason-type.INVALID_SERIAL', color: 'error' },
+  // Not the user's fault — a retry may succeed, so it reads as a warning
+  // rather than a hard rejection.
+  PROVIDER_UNAVAILABLE: {
+    label: 'kyc-video-rejection-reason-type.PROVIDER_UNAVAILABLE',
+    color: 'warning',
+  },
+};
+
 export const FiatWithdrawStatusChipMapper: Record<FiatWithdrawStatusType, TChipType> = {
   INITIATED: { label: 'withdraw-statuses.INITIATED', color: 'default' },
   PENDING: { label: 'withdraw-statuses.PENDING', color: 'warning' },
@@ -79,9 +115,83 @@ export const DepositStatusChipMapper: Record<FiatDepositStatusType, TChipType> =
   ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
 };
 
+export const CryptoDepositStatusChipMapper: Record<CryptoDepositStatusType, TChipType> = {
+  PENDING: { label: 'crypto-deposit-statuses.PENDING', color: 'warning' },
+  WAITING_FOR_CONFIRMATION: {
+    label: 'crypto-deposit-statuses.WAITING_FOR_CONFIRMATION',
+    color: 'warning',
+  },
+  CONFIRMED: { label: 'crypto-deposit-statuses.CONFIRMED', color: 'info' },
+  // The deposit is only the user's once it lands in their account.
+  CREDITED: { label: 'crypto-deposit-statuses.CREDITED', color: 'success' },
+  FAILED: { label: 'crypto-deposit-statuses.FAILED', color: 'error' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'crypto-deposit-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'crypto-deposit-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'crypto-deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+/**
+ * Where the money is headed: a withdraw leaves the platform for a wallet the
+ * user owns, an internal transfer never touches the chain, and the last two are
+ * the platform moving its own funds around.
+ */
+export const CryptoTransferTypeChipMapper: Record<CryptoTransferType, TChipType> = {
+  WITHDRAW: { label: 'crypto-transfer-types.WITHDRAW', color: 'warning' },
+  INTERNAL: { label: 'crypto-transfer-types.INTERNAL', color: 'info' },
+  AGGREGATION: { label: 'crypto-transfer-types.AGGREGATION', color: 'default' },
+  GAS_TOPUP: { label: 'crypto-transfer-types.GAS_TOPUP', color: 'default' },
+};
+
+/**
+ * The same transfer type read as the destination it lands in: a withdrawal
+ * leaves the platform, everything else stays inside it. Next to a wallet
+ * address, that is what the admin is being told.
+ */
+export const CryptoDestinationWalletChipMapper: Record<CryptoTransferType, TChipType> = {
+  WITHDRAW: { label: 'destination-wallet-types.EXTERNAL', color: 'warning' },
+  INTERNAL: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+  AGGREGATION: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+  GAS_TOPUP: { label: 'destination-wallet-types.INTERNAL', color: 'success' },
+};
+
+export const CryptoWithdrawStatusChipMapper: Record<CryptoWithdrawStatusType, TChipType> = {
+  INITIATED: { label: 'crypto-withdraw-statuses.INITIATED', color: 'default' },
+  PENDING: { label: 'crypto-withdraw-statuses.PENDING', color: 'warning' },
+  WAITING_FOR_ADMIN_APPROVAL: {
+    label: 'crypto-withdraw-statuses.WAITING_FOR_ADMIN_APPROVAL',
+    color: 'warning',
+  },
+  ADMIN_APPROVED: { label: 'crypto-withdraw-statuses.ADMIN_APPROVED', color: 'success' },
+  ADMIN_REJECTED: { label: 'crypto-withdraw-statuses.ADMIN_REJECTED', color: 'error' },
+  CANCELED_BY_USER: { label: 'crypto-withdraw-statuses.CANCELED_BY_USER', color: 'default' },
+  // On its way to the chain but not yet mined — done from the panel's side,
+  // not yet done from the chain's.
+  BROADCASTED: { label: 'crypto-withdraw-statuses.BROADCASTED', color: 'black' },
+  CONFIRMED: { label: 'crypto-withdraw-statuses.CONFIRMED', color: 'success' },
+  FAILED: { label: 'crypto-withdraw-statuses.FAILED', color: 'error' },
+  // The platform's hot wallet cannot cover it — the withdrawal is stuck until
+  // an admin funds the wallet or completes the transfer by hand.
+  INSUFFICIENT_HOT_BALANCE: {
+    label: 'crypto-withdraw-statuses.INSUFFICIENT_HOT_BALANCE',
+    color: 'error',
+  },
+  MANUALLY_COMPLETED: { label: 'crypto-withdraw-statuses.MANUALLY_COMPLETED', color: 'success' },
+  REVERSED: { label: 'crypto-withdraw-statuses.REVERSED', color: 'info' },
+};
+
 export const BooleanChipMapper: Record<string, TChipType> = {
   true: { label: 'active', color: 'success' },
   false: { label: 'not-active', color: 'error' },
+};
+
+/** How loud an OPS alert is; only the ops catalogue carries one. */
+export const SeverityChipMapper: Record<SeverityType, TChipType> = {
+  CRITICAL: { label: 'severity-types.CRITICAL', color: 'error' },
+  WARNING: { label: 'severity-types.WARNING', color: 'warning' },
+  INFO: { label: 'severity-types.INFO', color: 'info' },
 };
 
 export const KycStatusChipMapper: Record<KYCRequestStatusType, TChipType> = {
@@ -180,4 +290,21 @@ export const LegalIdentityStatusChipMapper: Record<LegalIdentityStatusType, TChi
   ACTIVE: { label: 'legal-identity-statuses.ACTIVE', color: 'success' },
   REJECTED: { label: 'legal-identity-statuses.REJECTED', color: 'error' },
   SUSPENDED: { label: 'legal-identity-statuses.SUSPENDED', color: 'secondary' },
+};
+
+export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
+  MANUAL: { label: 'kyc-flow-types.MANUAL', color: 'info' },
+  SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
+};
+
+export const GiftCodeStatusChipMapper: Record<GiftCodeStatus, TChipType> = {
+  ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
+};
+
+export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipType> = {
+  SUCCESSFUL: { label: 'manual-trade-statuses.SUCCESSFUL', color: 'success' },
+  PENDING_PAYMENT: { label: 'manual-trade-statuses.PENDING_PAYMENT', color: 'warning' },
+  FAILED: { label: 'manual-trade-statuses.FAILED', color: 'error' },
+  CANCELLED: { label: 'manual-trade-statuses.CANCELLED', color: 'default' },
 };

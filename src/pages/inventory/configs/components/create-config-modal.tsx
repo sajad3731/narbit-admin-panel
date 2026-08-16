@@ -1,21 +1,13 @@
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  MenuItem,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, MenuItem, Stack } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { useCreateInventoryConfig } from '@/domains/inventory/hooks/useCreateInventoryConfig';
 import { useTranslate } from '@/locales';
@@ -74,9 +66,6 @@ export const CreateConfigModal: FC<CreateConfigModalProps> = ({ open, onClose })
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
       >
         {t('inventory.create-config')}
-        <IconButton size="small" edge="end" onClick={onClose}>
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={onSubmit}>
         <DialogContent>

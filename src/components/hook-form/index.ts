@@ -33,3 +33,5 @@ export * from './rhf-autocomplete';
 export * from './rhf-card-number';
 
 export * from './rhf-sheba-number';
+
+export * from './rhf-phone-user';

@@ -1,10 +1,12 @@
 import { useTranslate } from '@/locales';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import type { FC } from 'react';
+
+import { Dialog } from '@/components/dialog';
+
 import type { ConfirmDialogProps } from './types';
 
 // ----------------------------------------------------------------------
@@ -15,6 +17,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   action,
   content,
   onClose,
+  cancelLabel,
   ...other
 }) => {
   const { t } = useTranslate();
@@ -27,7 +30,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
 
       <DialogActions>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          {t('cancel')}
+          {cancelLabel ?? t('cancel')}
         </Button>
         {action}
       </DialogActions>

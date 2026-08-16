@@ -175,3 +175,87 @@ export function trimTrailingZerosDecimal(input: string | null | undefined): stri
   const noDot = noZeros.replace(/\.$/, '');
   return noDot === '-0' ? '0' : noDot;
 }
+
+/**
+ * ضرب دو عدد اعشاری به صورت string-based (بدون float).
+ *
+ * مثل تفریق، اینجا هم `Number` دقت مالی را خراب می‌کند
+ * ("0.1" * "0.2" => 0.020000000000000004)؛ پس هر دو طرف به عدد صحیح تبدیل
+ * می‌شوند، ضرب روی BigInt انجام می‌شود و در پایان نقطه اعشار سر جایش برمی‌گردد.
+ *
+ * مقیاس نتیجه = مجموع ارقام اعشار دو ورودی، و صفرهای بی‌اثر حذف می‌شوند.
+ * ورودی نامعتبر => null
+ * "0.1" × "0.2" => "0.02"
+ * "1500" × "82500.5" => "123750750"
+ */
+export function multiplyDecimalStrings(
+  multiplicand: InputNumberValue,
+  multiplier: InputNumberValue
+): string | null {
+  const left = toRawDecimalString(multiplicand);
+  const right = toRawDecimalString(multiplier);
+  if (left == null || right == null) return null;
+
+  const fractionLength = (value: string) => value.split('.')[1]?.length ?? 0;
+  const scale = fractionLength(left) + fractionLength(right);
+
+  const scaled = (value: string): bigint => {
+    const negative = value.startsWith('-');
+    const [int, frac = ''] = (negative ? value.slice(1) : value).split('.');
+    const digits = BigInt(int + frac);
+
+    return negative ? -digits : digits;
+  };
+
+  const product = scaled(left) * scaled(right);
+  const negative = product < 0n;
+  const digits = (negative ? -product : product).toString().padStart(scale + 1, '0');
+
+  const int = digits.slice(0, digits.length - scale);
+  const frac = scale ? digits.slice(digits.length - scale) : '';
+
+  return `${negative ? '-' : ''}${trimTrailingZerosDecimal(frac ? `${int}.${frac}` : int)}`;
+}
+
+/**
+ * تفریق دو عدد اعشاری به صورت string-based (بدون float).
+ *
+ * مبالغ کریپتو تا ۱۸ رقم اعشار دارند و `Number` آن‌ها را خراب می‌کند
+ * ("0.3" - "0.1" => 0.19999999999999998)؛ پس هر دو طرف به یک مقیاس مشترک
+ * برده می‌شوند و تفریق روی BigInt انجام می‌شود.
+ *
+ * ورودی نامعتبر => null (تصمیم درباره‌ی نمایش با فراخوان است)
+ * "100000.00000000" - "1" => "99999"
+ * "0.3" - "0.1" => "0.2"
+ */
+export function subtractDecimalStrings(
+  minuend: InputNumberValue,
+  subtrahend: InputNumberValue
+): string | null {
+  const left = toRawDecimalString(minuend);
+  if (left == null) return null;
+
+  // نبودِ کسرشونده یعنی چیزی کم نمی‌شود، نه اینکه محاسبه نامعتبر است.
+  const right = subtrahend == null || subtrahend === '' ? '0' : toRawDecimalString(subtrahend);
+  if (right == null) return null;
+
+  const fractionLength = (value: string) => value.split('.')[1]?.length ?? 0;
+  const scale = Math.max(fractionLength(left), fractionLength(right));
+
+  const scaled = (value: string): bigint => {
+    const negative = value.startsWith('-');
+    const [int, frac = ''] = (negative ? value.slice(1) : value).split('.');
+    const digits = BigInt(int + frac.padEnd(scale, '0'));
+
+    return negative ? -digits : digits;
+  };
+
+  const difference = scaled(left) - scaled(right);
+  const negative = difference < 0n;
+  const digits = (negative ? -difference : difference).toString().padStart(scale + 1, '0');
+
+  const int = digits.slice(0, digits.length - scale);
+  const frac = scale ? digits.slice(digits.length - scale) : '';
+
+  return `${negative ? '-' : ''}${trimTrailingZerosDecimal(frac ? `${int}.${frac}` : int)}`;
+}

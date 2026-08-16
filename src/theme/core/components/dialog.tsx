@@ -23,6 +23,8 @@ const MuiDialog: Components<Theme>['MuiDialog'] = {
   styleOverrides: {
     paper: {
       minWidth: 300,
+      // Anchors the close button that our `Dialog` wrapper renders.
+      position: 'relative',
       variants: [
         {
           props: (props) => !props.fullScreen,
@@ -42,6 +44,9 @@ const MuiDialogTitle: Components<Theme>['MuiDialogTitle'] = {
   styleOverrides: {
     root: ({ theme }) => ({
       padding: theme.spacing(3),
+      // Keeps long titles clear of the close button.
+      // paddingRight: theme.spacing(6),
+      fontSize: 20,
     }),
   },
 };

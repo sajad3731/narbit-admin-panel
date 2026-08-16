@@ -1,24 +1,22 @@
-import type { DialogProps } from '@mui/material';
 import type { NotificationConfigFormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
   Tab,
   Tabs,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { cleanEmptyParams } from '@/utils/params';
 
@@ -38,6 +36,7 @@ import { TabPanel } from './components/tab-panel';
 import { MainNotificationForm } from './forms/main-form';
 import { useAppPushChannel } from './hooks/useAppPushChannel';
 import { useEmailChannel } from './hooks/useEmailChannel';
+import { useMattermostChannel } from './hooks/useMattermostChannel';
 import { useSmsChannel } from './hooks/useSmsChannel';
 import { useWebPushChannel } from './hooks/useWebPushChannel';
 import { getNotificationConfigFormSchema, notificationConfigDefaultValues } from './schema';
@@ -77,6 +76,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
     useSmsChannel(notificationConfig?.smsId, notificationConfig?.variables),
     useAppPushChannel(notificationConfig?.appPushId, notificationConfig?.variables),
     useWebPushChannel(notificationConfig?.webPushId, notificationConfig?.variables),
+    useMattermostChannel(notificationConfig?.mattermostId, notificationConfig?.variables),
   ];
 
   // ========================= DIRTY STATE ========================= //
@@ -123,6 +123,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
       emailId: notificationConfig.emailId,
       appPushId: notificationConfig.appPushId,
       webPushId: notificationConfig.webPushId,
+      mattermostId: notificationConfig.mattermostId,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notificationConfig]);
@@ -184,6 +185,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         emailId: notifConfigFormValues.emailId ?? undefined,
         appPushId: notifConfigFormValues.appPushId ?? undefined,
         webPushId: notifConfigFormValues.webPushId ?? undefined,
+        mattermostId: notifConfigFormValues.mattermostId ?? undefined,
       };
       let linkedNewChannel = false;
       payloads.forEach(({ channel, values }, index) => {
@@ -222,7 +224,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
 
   // ========================= RENDER ========================= //
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeForm}>
       {/* Header */}
       <DialogTitle
         sx={{
@@ -233,9 +235,6 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         }}
       >
         {t('edit-notification')}
-        <IconButton onClick={closeForm} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       {/* Content */}
       <DialogContent>

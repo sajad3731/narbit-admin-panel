@@ -5,6 +5,7 @@ const ROOTS = {
   CONTENT: '/content',
   CONFIGS: '/configs',
   BANNERS: '/banners',
+  GIFT_CODES: '/gift-codes',
 };
 
 // ----------------------------------------------------------------------
@@ -28,7 +29,7 @@ export const paths = {
     accountToAccount: `${ROOTS.FINANCIAL}/account-to-account`,
     cardToCard: `${ROOTS.FINANCIAL}/card-to-card`,
     tomanWithdraw: `${ROOTS.FINANCIAL}/toman-withdraw`,
-    cryptoWithdraw: `${ROOTS.FINANCIAL}/crypto-withdraw`,
+    cryptoDepositWithdraw: `${ROOTS.FINANCIAL}/crypto-deposit-withdraw`,
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
       movements: `${ROOTS.FINANCIAL}/inventory/movements`,
@@ -43,6 +44,7 @@ export const paths = {
       root: `${ROOTS.FINANCIAL}/otc`,
       settlements: `${ROOTS.FINANCIAL}/otc/settlements`,
     },
+    manualTrade: `${ROOTS.FINANCIAL}/manual-trade`,
   },
   // CONFIGS
   configs: {
@@ -64,6 +66,10 @@ export const paths = {
   banners: {
     root: `${ROOTS.BANNERS}`,
     details: `${ROOTS.BANNERS}/:id`,
+  },
+  // GIFT CODES
+  giftCodes: {
+    root: `${ROOTS.GIFT_CODES}`,
   },
   // CONTENT
   content: {

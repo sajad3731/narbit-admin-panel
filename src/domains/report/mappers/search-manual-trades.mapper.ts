@@ -1,0 +1,75 @@
+import type {
+  ManualTradeOutputDTOV1,
+  ManualTradeSortFieldType,
+  ReportSearchManualTradesParams,
+} from '@/api/generated/api';
+import type { SortDirection } from '@mui/material';
+
+import {
+  addPhoneCountryPrefix,
+  formatByCurrenciesMeta,
+  removePhoneCountryPrefix,
+  rialToToman,
+} from '@/utils/number';
+import { cleanEmptyParams } from '@/utils/params';
+import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
+
+// ----------------------------------------------------------------------------- //
+
+export interface MappedSearchManualTradesInput extends Omit<
+  ReportSearchManualTradesParams,
+  'page' | 'page_size' | 'sort_field' | 'sort_order' | 'search'
+> {
+  page?: number;
+  rowsPerPage?: number;
+  /**
+   * Sorting is the one place the API keys are not kept: every table in the panel
+   * speaks `orderBy`/`order`, and that is what `useTableSearchParams` hands over.
+   * The field names themselves are still the API's own.
+   */
+  orderBy?: ManualTradeSortFieldType;
+  order?: SortDirection;
+  /** The phone filter, as typed in the panel (`09…`); prefixed on the way out. */
+  search?: string | null;
+}
+
+export const mapSearchManualTradesInput = ({
+  page,
+  rowsPerPage,
+  orderBy,
+  order,
+  search,
+  ...input
+}: MappedSearchManualTradesInput): ReportSearchManualTradesParams =>
+  // A filter nobody set is left out of the query string entirely.
+  cleanEmptyParams({
+    page: tablePageCorrection(page),
+    page_size: rowsPerPage,
+    sort_field: orderBy,
+    sort_order: order ? sortOrderCorrection(order, true) : undefined,
+    // The filter is an ILIKE on the stored number, which the backend keeps with
+    // its country prefix — and it can still be partial while the admin types.
+    search: addPhoneCountryPrefix(search),
+    ...input,
+  });
+
+// ----------------------------------------------------------------------------- //
+
+export type MappedManualTrade = ReturnType<typeof mapManualTrade>;
+
+export const mapManualTrade = (trade: ManualTradeOutputDTOV1) => ({
+  ...trade,
+  id: trade.manual_trade_uuid,
+  user_phone: removePhoneCountryPrefix(trade.user_phone),
+  // Amounts keep their own keys and stay decimal strings; each is cut to the
+  // precision of the currency it is denominated in (and rial → toman for IRR),
+  // using the meta the row already carries.
+  base_amount: formatByCurrenciesMeta(trade.base_amount, trade.base_currency_meta),
+  quote_amount: formatByCurrenciesMeta(trade.quote_amount, trade.quote_currency_meta),
+  // The unit price is the base priced in the quote currency, so it follows the
+  // quote side — including the rial → toman step when the quote is IRR.
+  unit_price: formatByCurrenciesMeta(trade.unit_price, trade.quote_currency_meta),
+  // The backend keeps rial; the panel shows toman everywhere. The key is kept as
+  // the API names it so the row still maps one to one onto the DTO.
+  value_in_irr: rialToToman(trade.value_in_irr),
+});

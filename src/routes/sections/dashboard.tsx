@@ -29,6 +29,9 @@ const FeaturesPage = lazyWithRetry(() => import('@/pages/features'));
 const BannersPage = lazyWithRetry(() => import('@/pages/banners'));
 const BannerPage = lazyWithRetry(() => import('@/pages/banners/banner'));
 const FinancialPage = lazyWithRetry(() => import('@/pages/financial'));
+const CryptoDepositWithdraw = lazyWithRetry(
+  () => import('@/pages/financial/crypto-deposit-withdraw')
+);
 const ConfigsPage = lazyWithRetry(() => import('@/pages/configs'));
 const CreateMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/create'));
 const EditMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/edit'));
@@ -55,6 +58,8 @@ const CreateCoinDescriptionPage = lazyWithRetry(
 );
 const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/descriptions/edit'));
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
+const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
+const GiftCodesPage = lazyWithRetry(() => import('@/pages/gift-codes'));
 
 // ----------------------------------------------------------------------
 
@@ -137,11 +142,12 @@ export const dashboardRoutes: RouteObject[] = [
         ),
       },
       {
-        path: paths.financial.cryptoWithdraw,
-        element: guard(
-          PERM.fiatSearchFiatWithdrawals,
-          <FinancialPage selectedTab="CRYPTO_WITHDRAWAL" />
-        ),
+        path: paths.financial.cryptoDepositWithdraw,
+        element: guard(PERM.cryptoSearchWithdraws, <CryptoDepositWithdraw />),
+      },
+      {
+        path: paths.financial.manualTrade,
+        element: guard(PERM.reportSearchManualTrades, <ManualTradePage />),
       },
       {
         path: paths.configs.kycLimitations,
@@ -156,6 +162,13 @@ export const dashboardRoutes: RouteObject[] = [
         element: guard(
           PERM.fiatSearchPlatformBankAccountConfigs,
           <ConfigsPage selectedTab="PLATFORM_BANK_ACCOUNT" />
+        ),
+      },
+      {
+        path: paths.configs.networks,
+        element: guard(
+          PERM.cryptoSearchNetworkCurrencyConfigs,
+          <ConfigsPage selectedTab="NETWORK_CURRENCIES" />
         ),
       },
 
@@ -223,6 +236,14 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.banners.details,
         element: guard(PERM.adminGetUiComponentConfig, <BannerPage />),
+      },
+
+      // GIFT domain — no PermGuard yet: the gift-code endpoints aren't in the
+      // OpenAPI spec, so `gen:permissions` has no key to guard this route with.
+      // Wrap it in `guard(PERM.<gift read endpoint>, …)` once they land.
+      {
+        path: paths.giftCodes.root,
+        element: <GiftCodesPage />,
       },
 
       // CONTENT domain

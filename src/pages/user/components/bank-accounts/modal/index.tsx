@@ -1,19 +1,16 @@
+import type { DialogProps } from '@/components/dialog';
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { type FC, useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
-  type DialogProps,
   DialogTitle,
-  IconButton,
   type TabsProps,
   ToggleButton,
   ToggleButtonGroup,
@@ -25,6 +22,7 @@ import { cleanEmptyParams } from '@/utils/params';
 import { useCreateBankAccount } from '@/domains/bank-account/hooks/useAddBankAccount';
 import { useTranslate } from '@/locales';
 
+import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 
 import type { CreateBankAccountRestInputDTOV1 } from '@/api/generated/api';
@@ -113,22 +111,8 @@ export const AddBankAccountModal: FC<AddBankAccountModalProps> = ({ userId, ...p
 
   // ==================== RENDER SECTION ==================== //
   return (
-    <Dialog {...props}>
-      <DialogTitle>
-        {t('add-new-account')}
-        <IconButton
-          aria-label="close"
-          onClick={modalCloseHandler}
-          sx={{
-            position: 'absolute',
-            right: 8,
-            top: 8,
-            color: (theme) => theme.palette.grey[500],
-          }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+    <Dialog {...props} onClose={modalCloseHandler}>
+      <DialogTitle>{t('add-new-account')}</DialogTitle>
       <Form methods={methods} onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
           <RenderTabs inputType={inputType} handleChangeTab={handleChangeTab} />

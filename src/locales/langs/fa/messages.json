@@ -23,6 +23,20 @@
     "withdrawal": {
       "successful-approve": "فیش برداشت با موفقیت تایید شد.",
       "successful-reject": "فیش برداشت با موفقیت رد شد."
+    },
+    "crypto-withdrawal": {
+      "successful-approve": "برداشت رمزارز با موفقیت تایید شد.",
+      "successful-reject": "برداشت رمزارز با موفقیت رد شد.",
+      "successful-manual-complete": "برداشت رمزارز با موفقیت به صورت دستی ثبت شد.",
+      "successful-revert": "برداشت رمزارز به صف بررسی بازگردانده شد."
+    },
+    "crypto-deposit": {
+      "successful-approve": "واریز رمزارز با موفقیت تایید شد.",
+      "successful-reject": "واریز رمزارز با موفقیت رد شد."
+    },
+    "manual-trade": {
+      "successful-create": "معامله دستی با موفقیت ثبت شد.",
+      "successful-update": "معامله دستی با موفقیت ویرایش شد."
     }
   },
   "content": {
@@ -76,6 +90,7 @@
   },
   "notifications": {
     "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
-    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت"
+    "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
+    "mattermost-test-success": "پیام آزمایشی به متترموست ارسال شد"
   }
 }

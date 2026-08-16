@@ -36,7 +36,9 @@ export const EventsTableRow: FC<EventsTableRowProps> = ({
 
       {/* activities */}
       <TableCell align="left">
-        <Typography variant="body2">{row.type ? t(`event-type.${row.type}`) : '-'}</Typography>
+        <Typography variant="body2">
+          {row.type ? t(`event-type.${row.type}`, { defaultValue: row.title || row.type }) : '-'}
+        </Typography>
       </TableCell>
 
       {/* date-of-operation*/}

@@ -1,9 +1,9 @@
-import type { CreateAppConfigRestInputDTOV1 } from '@/api/generated/api';
+import type { BodyAdminCreateAppConfig } from '@/api/generated/api';
 
 // ------------------------------------------------------
 
-export interface MappedCreateAppConfigsInput extends CreateAppConfigRestInputDTOV1 {}
+export interface MappedCreateAppConfigsInput extends BodyAdminCreateAppConfig {}
 
 export const mapCreateAppConfigsInput = (
   input: MappedCreateAppConfigsInput
-): CreateAppConfigRestInputDTOV1 => input;
+): BodyAdminCreateAppConfig => input;

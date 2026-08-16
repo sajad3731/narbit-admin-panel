@@ -1,25 +1,20 @@
 import type { MappedSearchKyb } from '@/domains/verification/kyb/mappers/search-kyb.mapper';
-import type { DialogProps } from '@mui/material';
+import type { DialogProps } from '@/components/dialog';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { useRejectLegalIdentity } from '@/domains/verification/kyb/hooks/useRejectLegalIdentity';
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
+import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 
@@ -70,17 +65,8 @@ export const KybRejectModal: FC<KybRejectModalProps> = ({ row, onBack, onRejecte
   };
 
   return (
-    <Dialog fullWidth maxWidth="xs" {...props} className="ss02">
-      <DialogTitle sx={{ m: 0, fontSize: '20px !important' }}>
-        {t('kyb.reject-request')}
-        <IconButton
-          aria-label="close"
-          onClick={onBack}
-          sx={{ position: 'absolute', right: 8, top: 8, color: (tm) => tm.palette.grey[500] }}
-        >
-          <X />
-        </IconButton>
-      </DialogTitle>
+    <Dialog fullWidth maxWidth="xs" {...props} className="ss02" onClose={onBack}>
+      <DialogTitle>{t('kyb.reject-request')}</DialogTitle>
 
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ p: 3 }}>
@@ -103,15 +89,17 @@ export const KybRejectModal: FC<KybRejectModalProps> = ({ row, onBack, onRejecte
             <Button type="button" variant="outlined" onClick={onBack}>
               {t('back')}
             </Button>
-            <Button
-              type="submit"
-              color="error"
-              variant="contained"
-              loading={isPending}
-              sx={{ minWidth: 'fit-content' }}
-            >
-              {t('kyb.reject-request')}
-            </Button>
+            <Can perm={PERM.userRejectLegalIdentity}>
+              <Button
+                type="submit"
+                color="error"
+                variant="contained"
+                loading={isPending}
+                sx={{ minWidth: 'fit-content' }}
+              >
+                {t('kyb.reject-request')}
+              </Button>
+            </Can>
           </Stack>
         </DialogActions>
       </Form>

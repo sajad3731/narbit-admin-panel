@@ -9,8 +9,9 @@ import { toJalali } from '@/utils/date';
 
 import { useTranslate } from '@/locales';
 
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+
 import { EmailVerification } from '@/components/email-verification';
-import { toast } from '@/components/snackbar';
 import { TChip } from '@/components/translated-chip';
 import { UserActivationStatusChipMapper } from '@/constants/chips';
 
@@ -32,17 +33,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslate('common');
-  const { t: m } = useTranslate('messages');
-
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(m('common.copy-success'));
-    } catch (err) {
-      console.error('Failed to copy: ', err);
-      toast.error(m('common.copy-failed'));
-    }
-  };
+  const { copy } = useCopyToClipboard();
 
   return (
     <TableRow
@@ -115,7 +106,7 @@ export const UsersTableRow: FC<UsersTableRowProps> = ({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              handleCopy(row.id);
+              void copy(row.id);
             }}
             icon={<Copy size={15} color={theme.palette.info.main} />}
           />

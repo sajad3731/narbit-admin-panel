@@ -1,20 +1,10 @@
-import type { DialogProps } from '@mui/material';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  MenuItem,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, MenuItem, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -108,7 +98,7 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
 
   // =============== RENDERS =============== //
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -118,9 +108,6 @@ export const CreateMarketConfigModal: FC<CreateMarketConfigModalProps> = ({ ...d
         }}
       >
         {t('create-new-market')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>

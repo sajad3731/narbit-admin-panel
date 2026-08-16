@@ -1,21 +1,13 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useUploadContentFile } from '@/domains/content/content-files/hooks/useUploadContentFile';
 import { useTranslate } from '@/locales';
@@ -72,12 +64,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({ ...dialogProps }) =>
   };
 
   return (
-    <Dialog {...dialogProps} fullWidth maxWidth="sm">
+    <Dialog {...dialogProps} fullWidth maxWidth="sm" onClose={closeFormHandler}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {t('content.upload-file')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>

@@ -71,10 +71,9 @@ export const UseNavData = () => {
               perm: PERM.fiatSearchFiatWithdrawals,
             },
             {
-              title: t('header.items.financial-management.crypto-withdraw'),
-              path: paths.financial.cryptoWithdraw,
-              domain: 'fiat',
-              perm: PERM.fiatSearchFiatWithdrawals,
+              title: t('header.items.financial-management.crypto-deposit-withdraw'),
+              path: paths.financial.cryptoDepositWithdraw,
+              perm: PERM.cryptoSearchWithdraws,
             },
             {
               title: t('header.items.financial-management.inventory'),
@@ -87,6 +86,12 @@ export const UseNavData = () => {
               path: paths.financial.otc.settlements,
               domain: 'otc',
               perm: PERM.otcSearchOtcTrades,
+            },
+            {
+              title: t('header.items.financial-management.manual-trade'),
+              path: paths.financial.manualTrade,
+              domain: 'otc',
+              perm: PERM.reportSearchManualTrades,
             },
           ],
         },
@@ -133,6 +138,11 @@ export const UseNavData = () => {
               path: paths.configs.fiatConfig,
               perm: PERM.fiatSearchFiatConfigs,
             },
+            {
+              title: t('header.items.configs.networks'),
+              path: paths.configs.networks,
+              perm: PERM.cryptoSearchNetworkCurrencyConfigs,
+            },
           ],
         },
       ],
@@ -142,6 +152,14 @@ export const UseNavData = () => {
       path: paths.banners.root,
       domain: 'admin',
       perm: PERM.adminSearchUiComponentConfigs,
+    },
+    {
+      // No `perm`/`domain` yet — the gift-code endpoints aren't in the OpenAPI
+      // spec, so there is no permission key to filter this entry by. Add one
+      // here (and on the route) as soon as they land, so the nav keeps matching
+      // the route-level guard.
+      title: t('header.items.gift-codes'),
+      path: paths.giftCodes.root,
     },
     {
       title: t('header.items.content.root'),

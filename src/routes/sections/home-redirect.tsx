@@ -40,12 +40,22 @@ const HOME_SECTIONS: { perm: Permission; path: string }[] = [
     path: paths.configs.platformBankAccounts,
   },
   { perm: PERM.fiatSearchFiatConfigs, path: paths.configs.fiatConfig },
+  // CRYPTO
+  {
+    perm: PERM.cryptoSearchWithdraws,
+    path: paths.financial.cryptoDepositWithdraw,
+  },
+  {
+    perm: PERM.cryptoSearchNetworkCurrencyConfigs,
+    path: paths.configs.networks,
+  },
   // OTC
   {
     perm: PERM.otcGetInventoryDashboard,
     path: paths.financial.inventory.root,
   },
   { perm: PERM.otcSearchOtcTrades, path: paths.financial.otc.settlements },
+  { perm: PERM.reportSearchManualTrades, path: paths.financial.manualTrade },
   {
     perm: PERM.otcSearchOtcMarketConfigs,
     path: paths.configs.markets.root,

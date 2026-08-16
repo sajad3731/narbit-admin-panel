@@ -55,8 +55,5 @@ package-lock.json
 .yarnrc.yml
 .yarnrc
 
-# Python bytecode from the email preview tooling
-docs/email/__pycache__/
-
-# claude
-.claude
+# claude code
+.claude/

@@ -8,6 +8,20 @@
     "deposit": {
       "successful-approve": "Deposit slip approved successfully.",
       "successful-reject": "Deposit slip rejected successfully."
+    },
+    "crypto-withdrawal": {
+      "successful-approve": "Crypto withdrawal approved successfully.",
+      "successful-reject": "Crypto withdrawal rejected successfully.",
+      "successful-manual-complete": "The crypto withdrawal was recorded as manually completed.",
+      "successful-revert": "The crypto withdrawal was sent back for review."
+    },
+    "crypto-deposit": {
+      "successful-approve": "The crypto deposit was approved successfully.",
+      "successful-reject": "The crypto deposit was rejected successfully."
+    },
+    "manual-trade": {
+      "successful-create": "The manual trade was created.",
+      "successful-update": "The manual trade was updated."
     }
   },
   "configs": {

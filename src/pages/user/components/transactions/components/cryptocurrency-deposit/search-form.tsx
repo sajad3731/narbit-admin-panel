@@ -6,11 +6,11 @@ import { useWatch, useFormContext } from 'react-hook-form';
 import { Button, Grid, MenuItem } from '@mui/material';
 
 import { useTranslate } from '@/locales';
-import { USER_LEVEL } from '@/constants/selects';
+import { CRYPTO_DEPOSIT_STATUS } from '@/constants/selects';
 
 import { Field } from '@/components/hook-form';
-import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { RefreshCw } from 'lucide-react';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
 // ----------------------------------------------------------------------
 
@@ -25,7 +25,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
 
   const { control, reset } = useFormContext<FormValues>();
 
-  const networkValue = useWatch({ control, name: 'network' });
+  const statusValue = useWatch({ control, name: 'status_type' });
   const hasActiveFilters = useHasActiveFormFilters(defaultValues);
 
   return (
@@ -38,41 +38,24 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
         alignItems: 'center',
       }}
     >
-      {/* -------- Search -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Text name="search" label={t('search')} clearable />
-      </Grid>
-      {/* -------- Network -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
-        <Field.Select name="network" label={t('network')} disabled>
+      {/* -------- Status -------- */}
+      <Grid size={{ xs: 12, sm: 4, md: 4.8 }}>
+        <Field.Select name="status_type" label={t('status')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {USER_LEVEL.map(({ label, value }, index) => (
+          {CRYPTO_DEPOSIT_STATUS.map(({ label, value }, index) => (
             <MenuItem
-              disabled={value === networkValue}
-              style={{
-                cursor: 'pointer',
-              }}
+              disabled={value === statusValue}
               tabIndex={index}
-              key={`trade_network_select_${value}_${index}`}
+              key={`crypto-deposit-status-select-${value}${index}`}
               value={value}
             >
-              {label}
+              {t(label)}
             </MenuItem>
           ))}
         </Field.Select>
       </Grid>
-      {/* -------- Date -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 3.2 }} className="ss02">
-        <Field.DateRangePicker
-          startName="from"
-          endName="to"
-          startLabel={t('from-date')}
-          endLabel={t('to-date')}
-          clearable
-        />
-      </Grid>
       {/* -------- Clear form -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Button
           fullWidth
           variant="contained"
@@ -86,7 +69,7 @@ export const SearchForm: FC<SearchFormProps> = ({ onRefetch }) => {
         </Button>
       </Grid>
       {/* -------- Refetch -------- */}
-      <Grid size={{ xs: 12, sm: 4, md: 2 }}>
+      <Grid size={{ xs: 12, sm: 4, md: 2.4 }}>
         <Button
           startIcon={<RefreshCw size={16} />}
           onClick={onRefetch}

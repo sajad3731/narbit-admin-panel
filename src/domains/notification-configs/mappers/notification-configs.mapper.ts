@@ -3,6 +3,7 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   NotificationConfigOutputDTOV1,
   NotificationType,
+  SeverityType,
   SMSType,
   TemplateVariable,
 } from '@/api/generated/api';
@@ -51,12 +52,27 @@ export interface MappedNotificationConfigs {
   webPushConfig: Config | null;
   appPushId: string | null;
   appPushConfig: Config | null;
+  mattermostId: string | null;
+  /**
+   * The webhook url is a secret the API never returns — only whether one is set
+   * and its masked tail, which is what the form shows in place of the value.
+   */
+  mattermostConfig:
+    | (Omit<Config, 'message'> & {
+        channel: string | null;
+        message: string | null;
+        hasWebhookUrl: boolean;
+        webhookUrlMasked: string | null;
+      })
+    | null;
   shouldPersist: boolean;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
   category: CategoryType;
+  /** Which Mattermost channel an OPS alert routes to; null on every other type. */
+  severity: SeverityType | null;
 }
 
 export const mapNotificationConfigs = (
@@ -123,10 +139,26 @@ export const mapNotificationConfigs = (
         updatedByAdmin: config.app_push_config.updated_by_admin,
       }
     : null,
+  mattermostId: config.mattermost_config_uuid ?? null,
+  mattermostConfig: config.mattermost_config
+    ? {
+        id: config.mattermost_config.mattermost_config_uuid,
+        status: config.mattermost_config.status_type,
+        channel: config.mattermost_config.channel,
+        message: config.mattermost_config.message,
+        hasWebhookUrl: config.mattermost_config.has_webhook_url,
+        webhookUrlMasked: config.mattermost_config.webhook_url_masked,
+        createdAt: config.mattermost_config.created_at,
+        updatedAt: config.mattermost_config.updated_at,
+        createdByAdmin: config.mattermost_config.created_by_admin,
+        updatedByAdmin: config.mattermost_config.updated_by_admin,
+      }
+    : null,
   shouldPersist: config.should_persist,
   createdAt: config.created_at,
   updatedAt: config.updated_at,
   createdByAdmin: config.created_by_admin,
   updatedByAdmin: config.updated_by_admin,
   category: config.notification_type_meta.category_type,
+  severity: config.notification_type_meta.severity ?? null,
 });

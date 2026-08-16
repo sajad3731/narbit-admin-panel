@@ -1,7 +1,7 @@
-import type { FC } from 'react';
 import type { MappedSearchDeposits } from '@/domains/deposits/mappers/search-deposits.mapper';
+import type { FC } from 'react';
 
-import { TableRow, TableCell, Typography } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
@@ -65,6 +65,11 @@ export const TomanDepositTableRow: FC<TomanDepositTableRowProps> = ({
       {/* fee */}
       <TableCell align="left">
         <ShowCurrency value={row.serviceFee} />
+      </TableCell>
+
+      {/* final deposit */}
+      <TableCell align="left">
+        <ShowCurrency value={row.finalDeposit} />
       </TableCell>
 
       {/* source-account */}

@@ -1,6 +1,5 @@
 import type { MappedUser } from '@/domains/user/mappers/user.mapper';
 import type { MappedUserSearchInput } from '@/domains/verification/kyc/mappers/update-kyc.mapper';
-import type { DialogProps } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type FC, useEffect } from 'react';
@@ -8,7 +7,6 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
@@ -16,6 +14,8 @@ import {
   MenuItem,
   Stack,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { USER_LEVEL } from '@/constants/selects';
 import { useUpdateKyc } from '@/domains/verification/kyc/hooks/useUpdateKyc';
