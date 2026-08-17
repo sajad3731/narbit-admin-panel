@@ -2,13 +2,15 @@ import type { FC } from 'react';
 
 import { useState } from 'react';
 
-import { Box, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, IconButton, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
 import { GiftCodeType } from '@/api/generated/api';
 
+import { Info } from 'lucide-react';
 import { FixedCodesTab } from './components/fixed-codes-tab';
+import { ExplanationModal } from './components/modals/explanation-modal';
 import { UniqueCodesTab } from './components/unique-codes-tab';
 
 /**
@@ -20,13 +22,23 @@ import { UniqueCodesTab } from './components/unique-codes-tab';
  * its own create endpoint and its own actions.
  */
 const GiftCodesPage: FC = () => {
-  const { t } = useTranslate('common');
-
   const [kind, setKind] = useState<GiftCodeType>(GiftCodeType.STATIC);
+  const [explanationOpen, setExplanationOpen] = useState(false);
+
+  const { t } = useTranslate('common');
 
   return (
     <Stack direction="column" sx={{ width: '100%', rowGap: 3, my: 3 }}>
-      <Typography variant="h4">{t('gift.title')}</Typography>
+      <Stack direction="row" sx={{ alignItems: 'center' }} spacing={1}>
+        <Typography variant="h4">{t('gift.title')}</Typography>
+        <IconButton
+          onClick={() => {
+            setExplanationOpen(true);
+          }}
+        >
+          <Info />
+        </IconButton>
+      </Stack>
       <Box>
         <Tabs
           value={kind}
@@ -40,6 +52,12 @@ const GiftCodesPage: FC = () => {
         </Tabs>
       </Box>
       <Paper>{kind === GiftCodeType.STATIC ? <FixedCodesTab /> : <UniqueCodesTab />}</Paper>
+      <ExplanationModal
+        open={explanationOpen}
+        onClose={() => {
+          setExplanationOpen(false);
+        }}
+      />
     </Stack>
   );
 };
