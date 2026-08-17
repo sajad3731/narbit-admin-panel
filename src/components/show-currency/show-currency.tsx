@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import type { ShowCurrencyProps } from './types';
 
-import { Stack, Typography } from '@mui/material';
+import { Skeleton, Stack, Typography } from '@mui/material';
 
 import { fThousandSeparator } from '@/utils/number';
 
@@ -12,10 +12,12 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
   currencyType,
   stackProps,
   typographyProps,
+  isLoading,
 }) => {
   const { t } = useTranslate('common');
 
-  if (!value) return <Typography variant="body2">-</Typography>;
+  if (value == null || value === undefined || value === '')
+    return <Typography variant="body2">-</Typography>;
 
   return (
     <Stack
@@ -32,7 +34,7 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
       ]}
     >
       <Typography variant="body2" sx={{ direction: 'rtl' }} {...typographyProps}>
-        {fThousandSeparator(value)}
+        {isLoading ? <Skeleton variant="text" width={100} /> : fThousandSeparator(value)}
       </Typography>
       <Typography variant="body2" {...typographyProps}>
         {!currencyType || currencyType === 'ریال' || currencyType === 'IRR'

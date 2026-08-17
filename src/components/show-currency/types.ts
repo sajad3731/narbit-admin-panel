@@ -5,4 +5,5 @@ export interface ShowCurrencyProps {
   currencyType?: string;
   stackProps?: StackProps;
   typographyProps?: TypographyProps;
+  isLoading?: boolean;
 }
