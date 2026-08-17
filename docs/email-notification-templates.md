@@ -145,6 +145,9 @@ That is one environment variable rather than 29 absolute URLs spread across the 
 full URL and passed through untouched, so any individual asset can still be overridden. With no
 base URL set, every image falls back to its text or colour placeholder and the email still sends.
 
+The value above is the shape, not the live one — for the current dev base URL and what is actually
+hosted against it, see §8.
+
 ### 3.2 Per-template content
 
 Five fields on the existing email notification config.
@@ -572,7 +575,7 @@ the storage change would be contained to the `body` column.
 
 | # | Item | Owner | Blocking? |
 |---|---|---|---|
-| 1 | **Static host for images.** Absolute HTTPS URLs required — relative paths do not resolve in email clients, and base64 data URIs are blocked by Gmail and stripped by Outlook. A CDN or public bucket with stable URLs. All 29 files are exported and staged in `docs/email/cdn/` — publish that folder as-is and set the single `assets_base_url`. Only hosting is outstanding. | Backend / DevOps | **Yes** — nothing renders its images until this exists |
+| 1 | **Static host for images.** Absolute HTTPS URLs required — relative paths do not resolve in email clients, and base64 data URIs are blocked by Gmail and stripped by Outlook. A CDN or public bucket with stable URLs. All 29 files are exported and staged in `docs/email/cdn/` — publish that folder as-is and set the single `assets_base_url`. **Partially done on dev — see below.** | Backend / DevOps | **Yes** — nothing renders its images until this exists |
 | 1a | ~~Illustrations per variant or per template~~ | — | **Resolved** — per template, `hero_url` is a sixth field; all 15 exported |
 | 2 | ~~Token syntax `{{ }}` vs `{ }`~~ | — | **Resolved** — §5.2, `{TOKEN}` stays everywhere |
 | 3 | Markdown → HTML library choice, GFM tables on, raw HTML off (§5.1 step 1) | Backend Lead | Yes |
@@ -582,6 +585,40 @@ the storage change would be contained to the `body` column.
 | 7 | Backend render endpoint for the live preview (§6) | Backend | No |
 | 8 | Migration for existing `message` values from HTML to markdown (§5.4) | Backend Lead | No |
 | 9 | Litmus / Email on Acid account for client testing | PM | No |
+
+#### Asset hosting — current state (checked 2026-08-17)
+
+DevOps published the folder to an ArvanCloud S3 bucket. The **dev** base URL is:
+
+```
+assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
+```
+
+**13 of 29 files are live. The 15 heroes and the font are not.**
+
+| Path | Status |
+|---|---|
+| `logo.png` | live |
+| `contact/*.png`, `app/*.png`, `social/*.png` (12) | live |
+| `hero/*.jpg` (15) | **404** |
+| `fonts/IRANYekanXVF.woff2` | **404** |
+
+Every `.png` landed and no `.jpg` or `.woff2` did, while the `contact/`, `app/` and `social/`
+subfolders all resolve — so the gap is an extension filter somewhere in the upload path, not the
+directory structure. The 13 live files are byte-identical to the staged copies, serve
+`Content-Type: image/*`, and return no redirect and no `Set-Cookie`.
+
+Two follow-ups with DevOps, neither blocking the render work:
+
+- **No `Cache-Control` header** on the objects. README §4 asks for
+  `public, max-age=31536000, immutable`; mail clients fetch these long after send.
+- **Production bucket URL is still unknown.** `devnarpublic` is the dev bucket. A delivered email
+  points at its asset URL forever, so production mail must not be sent against this base.
+
+Responses also carry `content-encoding: aws-chunked`, a Ceph/RGW artifact. Bytes arrive intact —
+noted only so it is not mistaken for a fault later.
+
+Until the heroes land, every affected image falls back per §8a and the emails still send.
 
 ### 8a. The asset list, exactly
 

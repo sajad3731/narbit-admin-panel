@@ -39,6 +39,21 @@ Moving to a different host later is that one value, not 29 config edits. A field
 containing `//` is treated as a full URL and passed through untouched, so a
 single asset can still be pointed elsewhere without touching the base.
 
+### Status — dev, checked 2026-08-17
+
+```
+assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
+```
+
+**13 of 29 files are live.** `logo.png` and the 12 icons under `contact/`, `app/`
+and `social/` resolve. The 15 `hero/*.jpg` and `fonts/IRANYekanXVF.woff2` return
+404 — every `.png` uploaded and nothing else did, which points at an extension
+filter in the upload path rather than the folder layout.
+
+Still outstanding on the host: the missing 16 files, a `Cache-Control` header
+(§4 — currently absent), and the production bucket URL. `devnarpublic` is dev;
+per §4 a delivered email points at its asset URL forever.
+
 The per-template `hero_url` mapping is in spec §4. Everything else
 (`settings.logo_url`, `settings.icons.*`, `app_links[].icon_url`,
 `social_links[].icon_url`, `font_url`) is in the global settings record, spec §3.1.
@@ -144,6 +159,15 @@ Check:
 - `Cache-Control` contains `immutable` or a long `max-age`
 - No `Set-Cookie`
 - Works in a private window with no session
+
+To check all 29 at once, run from inside this folder with `BASE` set to the
+published base URL:
+
+```bash
+find . -type f ! -name README.md | sed 's|^\./||' | sort | while read -r f; do
+  printf '%s  %s\n' "$(curl -sS -o /dev/null -w '%{http_code} %{content_type}' "$BASE/$f")" "$f"
+done
+```
 
 Then send one real email to a Gmail account and confirm the images appear without
 clicking "display images below" — Gmail shows them by default only when the host
