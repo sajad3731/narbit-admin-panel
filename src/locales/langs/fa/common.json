@@ -662,7 +662,8 @@
     "LEDGER_DOUBLE_ENTRY_IMBALANCE": "عدم توازن در ثبت دوطرفه دفترکل",
     "DB_CONNECTION_POOL_EXHAUSTED": "ظرفیت اتصال‌های پایگاه داده به پایان رسید",
     "VAULT_UNREACHABLE": "دسترسی به Vault برقرار نشد",
-    "SIGNER_UNREACHABLE": "دسترسی به سرویس امضا برقرار نشد"
+    "SIGNER_UNREACHABLE": "دسترسی به سرویس امضا برقرار نشد",
+    "GIFT_CODE": "کد هدیه"
   },
   "severity-types": {
     "CRITICAL": "بحرانی",
@@ -1227,15 +1228,21 @@
     "utm-campaign": "UTM Campaign",
     "upload-users": "آپلود فایل Excel/CSV",
     "upload-users-hint": "لیست کاربران هدف را آپلود کنید.",
-    "code-types": {
-      "DEFAULT": "پیش‌فرض",
+    "name": "نام کمپین",
+    "used-amount": "مصرف‌شده",
+    "code-status": "وضعیت کد",
+    "sponsor": "حساب مبدا",
+    "sponsor-not-found": "کاربری با این شماره یافت نشد",
+    "action-required-for-normal": "تنها کد سوشال می‌تواند بدون اکشن باشد",
+    "variant-types": {
+      "NORMAL": "پیش‌فرض",
       "SOCIAL": "سوشال"
     },
     "statuses": {
       "ACTIVE": "فعال",
       "INACTIVE": "غیرفعال"
     },
-    "audiences": {
+    "audience-groups": {
       "ALL": "همه کاربران",
       "NEW": "کاربران جدید",
       "EXISTING": "کاربران قدیمی"
@@ -1246,8 +1253,16 @@
       "ALL_EXISTING": "همه کاربران قدیمی",
       "SPECIFIC": "کاربران خاص"
     },
+    "audience-types": {
+      "ALL": "همه کاربران",
+      "ALL_NEW": "همه کاربران جدید",
+      "ALL_OLD": "همه کاربران قدیمی",
+      "UTM": "UTM Campaign",
+      "SPECIFIC": "کاربران خاص"
+    },
     "actions": {
-      "KYC": "احراز هویت"
+      "KYC_ONE_VERIFIED": "احراز هویت",
+      "FIRST_TRADE": "اولین معامله"
     }
   }
 }

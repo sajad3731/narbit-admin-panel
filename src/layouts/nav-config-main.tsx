@@ -154,12 +154,20 @@ export const UseNavData = () => {
       perm: PERM.adminSearchUiComponentConfigs,
     },
     {
-      // No `perm`/`domain` yet — the gift-code endpoints aren't in the OpenAPI
-      // spec, so there is no permission key to filter this entry by. Add one
-      // here (and on the route) as soon as they land, so the nav keeps matching
-      // the route-level guard.
-      title: t('header.items.gift-codes'),
-      path: paths.giftCodes.root,
+      title: t('header.items.marketing.root'),
+      path: paths.marketing.root,
+      // perm: PERM.marketingSearchGiftCodeCampaigns,
+      children: [
+        {
+          items: [
+            {
+              title: t('header.items.marketing.gift-codes'),
+              path: paths.marketing.giftCodes,
+              // perm: PERM.marketingSearchGiftCodeCampaigns,
+            },
+          ],
+        },
+      ],
     },
     {
       title: t('header.items.content.root'),

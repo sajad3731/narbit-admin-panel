@@ -30,7 +30,10 @@
         "fiat-config": "کانفیگ فیات"
       },
       "banners": "بنرها",
-      "gift-codes": "کدهای هدیه",
+      "marketing": {
+        "root": "بازاریابی",
+        "gift-codes": "کدهای هدیه"
+      },
       "content": {
         "root": "محتوا",
         "categories": "دسته‌بندی‌ها",

@@ -20,13 +20,14 @@ import type {
   SeverityType,
   TradeSideType,
   UserActivationStatusType,
+  CampaignStatusType,
+  GiftCodeStatusType,
 } from '@/api/generated/api';
 import type {
   InventoryEnforcementMode,
   InventoryMovementType,
   InventoryState,
 } from '@/types/inventory-movement.types';
-import type { GiftCodeStatus } from '@/types/gift-code.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -297,7 +298,12 @@ export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
   SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
 };
 
-export const GiftCodeStatusChipMapper: Record<GiftCodeStatus, TChipType> = {
+export const CampaignStatusChipMapper: Record<CampaignStatusType, TChipType> = {
+  ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
+};
+
+export const GiftCodeStatusChipMapper: Record<GiftCodeStatusType, TChipType> = {
   ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
   INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
 };

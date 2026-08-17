@@ -301,7 +301,8 @@
     "KYC_LEVEL2_REJECTED": "KYC level 2 rejected",
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
     "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "Already registered (redirect to login)",
-    "USER_NOT_REGISTERED": "User not registered"
+    "USER_NOT_REGISTERED": "User not registered",
+    "GIFT_CODE": "Gift code"
   },
   "placeholders": {
     "no-image": "No image",
@@ -796,15 +797,21 @@
     "utm-campaign": "UTM Campaign",
     "upload-users": "Upload Excel/CSV file",
     "upload-users-hint": "Upload the list of target users.",
-    "code-types": {
-      "DEFAULT": "Default",
+    "name": "Campaign name",
+    "used-amount": "Used",
+    "code-status": "Code status",
+    "sponsor": "Source account",
+    "sponsor-not-found": "No account found for this number",
+    "action-required-for-normal": "Only a social code may have no action",
+    "variant-types": {
+      "NORMAL": "Default",
       "SOCIAL": "Social"
     },
     "statuses": {
       "ACTIVE": "Active",
       "INACTIVE": "Inactive"
     },
-    "audiences": {
+    "audience-groups": {
       "ALL": "All users",
       "NEW": "New users",
       "EXISTING": "Existing users"
@@ -815,8 +822,16 @@
       "ALL_EXISTING": "All existing users",
       "SPECIFIC": "Specific users"
     },
+    "audience-types": {
+      "ALL": "All users",
+      "ALL_NEW": "All new users",
+      "ALL_OLD": "All existing users",
+      "UTM": "UTM Campaign",
+      "SPECIFIC": "Specific users"
+    },
     "actions": {
-      "KYC": "KYC"
+      "KYC_ONE_VERIFIED": "KYC",
+      "FIRST_TRADE": "First trade"
     }
   }
 }

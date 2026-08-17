@@ -5,7 +5,7 @@ const ROOTS = {
   CONTENT: '/content',
   CONFIGS: '/configs',
   BANNERS: '/banners',
-  GIFT_CODES: '/gift-codes',
+  MARKETING: '/marketing',
 };
 
 // ----------------------------------------------------------------------
@@ -67,9 +67,10 @@ export const paths = {
     root: `${ROOTS.BANNERS}`,
     details: `${ROOTS.BANNERS}/:id`,
   },
-  // GIFT CODES
-  giftCodes: {
-    root: `${ROOTS.GIFT_CODES}`,
+  // MARKETING
+  marketing: {
+    root: `${ROOTS.MARKETING}`,
+    giftCodes: `${ROOTS.MARKETING}/gift-codes`,
   },
   // CONTENT
   content: {

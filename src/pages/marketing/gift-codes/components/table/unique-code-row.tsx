@@ -1,0 +1,100 @@
+import type { FC } from 'react';
+import type { LabelColor } from '@/components/label';
+import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
+
+import { Download, SquarePen, UserRoundPlus } from 'lucide-react';
+
+import { IconButton, Stack, TableCell, TableRow, Tooltip } from '@mui/material';
+
+import { toJalali } from '@/utils/date';
+
+import { useTranslate } from '@/locales';
+
+import { Label } from '@/components/label';
+import { ShowCurrency } from '@/components/show-currency';
+
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
+
+import { CampaignAudienceType } from '@/api/generated/api';
+import { CampaignStatusChipMapper } from '@/constants/chips';
+import { audienceLabelKey } from '@/types/gift-code.types';
+
+interface UniqueCodeTableRowProps {
+  row: MappedGiftCodeCampaign;
+  rowNumber: number;
+  onEdit: () => void;
+  onAddUsers: () => void;
+  onDownload: () => void;
+}
+
+export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
+  row,
+  rowNumber,
+  onEdit,
+  onAddUsers,
+  onDownload,
+}) => {
+  const { t } = useTranslate('common');
+
+  const statusChip = CampaignStatusChipMapper[row.status];
+  // Only a campaign that targets a named list has a list to append to.
+  const canAppendAudience = row.audienceType === CampaignAudienceType.SPECIFIC;
+
+  return (
+    <TableRow hover>
+      <TableCell>{rowNumber}</TableCell>
+      <TableCell>{row.codeCount}</TableCell>
+      <TableCell dir="ltr">{toJalali(row.startAt, 'YYYY/MM/DD HH:mm')}</TableCell>
+      <TableCell dir="ltr">{toJalali(row.endAt, 'YYYY/MM/DD HH:mm')}</TableCell>
+      <TableCell>{row.currencyType}</TableCell>
+      <TableCell>
+        <ShowCurrency value={row.rewardAmount} currencyType={row.currencyType} />
+      </TableCell>
+      <TableCell>{t(audienceLabelKey(row.audienceType))}</TableCell>
+      <TableCell>
+        <ShowCurrency value={row.usageLimitAmount} currencyType={row.currencyType} />
+      </TableCell>
+      <TableCell>
+        <ShowCurrency value={row.usedAmount} currencyType={row.currencyType} />
+      </TableCell>
+      <TableCell>
+        {row.conditionActionType
+          ? t(`gift.actions.${row.conditionActionType}`)
+          : t('gift.no-action')}
+      </TableCell>
+      <TableCell>
+        <Label color={statusChip.color as LabelColor} variant="soft">
+          {t(statusChip.label as string)}
+        </Label>
+      </TableCell>
+      <TableCell>
+        <Stack direction="row" sx={{ gap: 0.5 }}>
+          <Can perm={PERM.marketingUpdateStaticGiftCodeCampaign}>
+            <Tooltip title={t('gift.edit-title')}>
+              <IconButton size="small" onClick={onEdit} aria-label="edit">
+                <SquarePen size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
+          {canAppendAudience && (
+            <Can perm={PERM.marketingAppendGiftCodeCampaignAudience}>
+              <Tooltip title={t('gift.add-user-title')}>
+                <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
+                  <UserRoundPlus size={18} />
+                </IconButton>
+              </Tooltip>
+            </Can>
+          )}
+          <Can perm={PERM.marketingExportGiftCodeCampaignCodes}>
+            <Tooltip title={t('gift.download-codes-sheet')}>
+              <IconButton size="small" onClick={onDownload} aria-label="download-codes">
+                <Download size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
+        </Stack>
+      </TableCell>
+    </TableRow>
+  );
+};

@@ -26,13 +26,14 @@ import {
   TransferMethodType,
   UserActivationStatusType,
   VirtualMachineType,
+  CampaignActionType,
+  CampaignStatusType,
+  GiftCodeStatusType,
+  GiftCodeVariantType,
 } from '@/api/generated/api';
 import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 import {
-  GiftActionType,
-  GiftAudienceType,
-  GiftCodeStatus,
-  GiftCodeType,
+  GiftAudienceGroup,
   GiftExistingUserScope,
   GiftNewUserScope,
 } from '@/types/gift-code.types';
@@ -190,13 +191,23 @@ export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
 
 export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-trade-statuses');
 
-export const GIFT_CODE_TYPE = enumToOptions(GiftCodeType, 'gift.code-types');
+/** «نوع کد» — a social campaign is the one that carries an equivalent code. */
+export const GIFT_CODE_VARIANT = enumToOptions(GiftCodeVariantType, 'gift.variant-types');
 
-export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatus, 'gift.statuses');
+export const GIFT_CAMPAIGN_STATUS = enumToOptions(CampaignStatusType, 'gift.statuses');
 
-export const GIFT_AUDIENCE = enumToOptions(GiftAudienceType, 'gift.audiences');
+/** The status of the code itself, which a static campaign can be edited to flip. */
+export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatusType, 'gift.statuses');
 
-/** Second-level audience selects — which one is shown depends on GIFT_AUDIENCE. */
+export const GIFT_ACTION = enumToOptions(CampaignActionType, 'gift.actions');
+
+/**
+ * The audience selects of the create form. The API takes one flat
+ * `CampaignAudienceType`; these three drive the two-step question the design
+ * asks, and `toCampaignAudienceType` folds the answer back down.
+ */
+export const GIFT_AUDIENCE_GROUP = enumToOptions(GiftAudienceGroup, 'gift.audience-groups');
+
 export const GIFT_NEW_USER_SCOPE = enumToOptions(GiftNewUserScope, 'gift.audience-scopes');
 
 export const GIFT_EXISTING_USER_SCOPE = enumToOptions(
@@ -204,4 +215,10 @@ export const GIFT_EXISTING_USER_SCOPE = enumToOptions(
   'gift.audience-scopes'
 );
 
-export const GIFT_ACTION = enumToOptions(GiftActionType, 'gift.actions');
+/**
+ * Curated, not the whole enum: `NotificationType` carries all 104 system events,
+ * and only the gift-code announcement can be attached to a campaign.
+ */
+export const GIFT_NOTIFICATION_TYPE: { value: NotificationType; label: string }[] = [
+  { value: 'GIFT_CODE', label: 'notification-types.GIFT_CODE' },
+];

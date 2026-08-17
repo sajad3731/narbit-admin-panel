@@ -8,6 +8,7 @@ import type { PickersTextFieldProps } from '@mui/x-date-pickers/PickersTextField
 import { useRef, useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { usePickerContext } from '@mui/x-date-pickers/hooks';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
@@ -153,6 +154,9 @@ export function RHFTimePicker({
 
 // ----------------------------------------------------------------------
 
+/** The query `DateTimePicker` itself uses to pick the desktop variant. */
+const DESKTOP_MODE_MEDIA_QUERY = '@media (pointer: fine)';
+
 /**
  * The mobile date-time picker is split into a date step and a time step, and only
  * the "بعدی" button crosses between them. Picking a day *is* the whole date step,
@@ -161,6 +165,10 @@ export function RHFTimePicker({
  * Advancing is keyed on the value changing while the day view is already open —
  * the year/month views change the value too, but they land on the day view rather
  * than leaving it.
+ *
+ * Mobile only: the desktop picker ships its own layout (`DesktopDateTimePickerLayout`)
+ * that grid-places the calendar next to the clock, and swapping in the plain
+ * `PickersLayout` renders an empty popper.
  */
 function AutoStepPickersLayout(props: PickersLayoutProps<PickerValidDate | null>) {
   const { value, view, hasNextStep, goToNextStep } = usePickerContext();
@@ -206,6 +214,11 @@ export function RHFDateTimePicker({
 }: RHFDateTimePickerProps) {
   const { control } = useFormContext();
 
+  // Matches the picker's own default (`defaultMatches: true` for SSR/jsdom).
+  const isDesktop = useMediaQuery(other.desktopModeMediaQuery ?? DESKTOP_MODE_MEDIA_QUERY, {
+    defaultMatches: true,
+  });
+
   return (
     <Controller
       name={name}
@@ -218,7 +231,7 @@ export function RHFDateTimePicker({
             field.onChange(newValue);
           }}
           format={format ?? FORMAT.dateTime}
-          slots={{ layout: AutoStepPickersLayout, ...slots }}
+          slots={{ ...(!isDesktop && { layout: AutoStepPickersLayout }), ...slots }}
           slotProps={
             pickerSlotProps(slotProps, {
               error: error?.message,
