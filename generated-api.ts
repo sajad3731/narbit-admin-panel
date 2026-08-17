@@ -313,6 +313,18 @@ export interface AppPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface UnresolvedAudienceAppendRowOutputDTOV1 {
+  row: number;
+  identifier?: string | null;
+  reason: string;
+}
+
+export interface AppendGiftCodeCampaignAudienceOutputDTOV1 {
+  added_count: number;
+  skipped_duplicate_count: number;
+  unresolved_rows?: UnresolvedAudienceAppendRowOutputDTOV1[];
+}
+
 export interface ApproveDepositRestInputDTOV1 {
   admin_note?: string | null;
 }
@@ -541,6 +553,200 @@ export interface BodyContentUploadContentFile {
   alt_text?: string | null;
 }
 
+export interface BodyMarketingAppendGiftCodeCampaignAudience {
+  /** CSV with columns user_uuid and/or phone_number. */
+  audience_file: Blob;
+}
+
+/**
+ * STATIC gift-code variant (null for UNIQUE).
+ */
+export type GiftCodeVariantType = typeof GiftCodeVariantType[keyof typeof GiftCodeVariantType];
+
+
+export const GiftCodeVariantType = {
+  NORMAL: 'NORMAL',
+  SOCIAL: 'SOCIAL',
+} as const;
+
+/**
+ * Campaign active/inactive status.
+ */
+export type CampaignStatusType = typeof CampaignStatusType[keyof typeof CampaignStatusType];
+
+
+export const CampaignStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+/**
+ * Who is eligible to participate in a campaign.
+ */
+export type CampaignAudienceType = typeof CampaignAudienceType[keyof typeof CampaignAudienceType];
+
+
+export const CampaignAudienceType = {
+  ALL: 'ALL',
+  SPECIFIC: 'SPECIFIC',
+  UTM: 'UTM',
+  ALL_OLD: 'ALL_OLD',
+  ALL_NEW: 'ALL_NEW',
+} as const;
+
+/**
+ * Qualifying action required before reward (null on campaign = no action).
+ */
+export type CampaignActionType = typeof CampaignActionType[keyof typeof CampaignActionType];
+
+
+export const CampaignActionType = {
+  KYC_ONE_VERIFIED: 'KYC_ONE_VERIFIED',
+  FIRST_TRADE: 'FIRST_TRADE',
+} as const;
+
+/**
+ * All notification events the platform produces.
+ *
+ * Producers call ``NotificationLogic.create_notification`` with one of these
+ * values. The active ``NotificationConfig`` row for the type decides which
+ * channels actually dispatch and what text each channel sends -- both
+ * admin-controlled at runtime.
+ */
+export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
+
+
+export const NotificationType = {
+  REGISTER: 'REGISTER',
+  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
+  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
+  LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
+  FORGET_PASSWORD: 'FORGET_PASSWORD',
+  VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
+  CHANGE_PASSWORD_REQUESTED: 'CHANGE_PASSWORD_REQUESTED',
+  CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
+  CURRENT_PHONE_NUMBER_VERIFY_REQUEST: 'CURRENT_PHONE_NUMBER_VERIFY_REQUEST',
+  TWO_FA_ENABLED: 'TWO_FA_ENABLED',
+  TWO_FA_DISABLED: 'TWO_FA_DISABLED',
+  SESSION_INVALIDATED: 'SESSION_INVALIDATED',
+  ANTI_FRAUD_FREEZE: 'ANTI_FRAUD_FREEZE',
+  ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
+  RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
+  RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
+  KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
+  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
+  KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
+  CHANGE_PHONE_REQUESTED: 'CHANGE_PHONE_REQUESTED',
+  CHANGE_PHONE_VERIFIED: 'CHANGE_PHONE_VERIFIED',
+  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
+  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+  BANK_CARD_ADDED: 'BANK_CARD_ADDED',
+  BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
+  BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
+  BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
+  DEVICE_ADDED: 'DEVICE_ADDED',
+  OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
+  OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
+  OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
+  OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
+  FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
+  FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
+  FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
+  FIAT_DEPOSIT_FAILED: 'FIAT_DEPOSIT_FAILED',
+  FIAT_WITHDRAW_REQUESTED: 'FIAT_WITHDRAW_REQUESTED',
+  FIAT_WITHDRAW_PENDING_APPROVAL: 'FIAT_WITHDRAW_PENDING_APPROVAL',
+  FIAT_WITHDRAW_APPROVED: 'FIAT_WITHDRAW_APPROVED',
+  FIAT_WITHDRAW_SENT: 'FIAT_WITHDRAW_SENT',
+  FIAT_WITHDRAW_SUCCESSFUL: 'FIAT_WITHDRAW_SUCCESSFUL',
+  FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
+  FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
+  FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
+  FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
+  CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
+  OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
+  OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
+  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
+  OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
+  OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE: 'OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE',
+  OTC_REFUND_OPEN_PROVIDER_EXPOSURE: 'OTC_REFUND_OPEN_PROVIDER_EXPOSURE',
+  OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
+  OTC_PRICE_DEVIATION_EXCEEDED: 'OTC_PRICE_DEVIATION_EXCEEDED',
+  OTC_SETTLEMENT_NEGATIVE_MARGIN: 'OTC_SETTLEMENT_NEGATIVE_MARGIN',
+  OTC_MARKET_AUTO_DISABLED: 'OTC_MARKET_AUTO_DISABLED',
+  OTC_ORDER_ATTEMPTS_EXHAUSTED: 'OTC_ORDER_ATTEMPTS_EXHAUSTED',
+  OTC_TRIANGLE_LEG_ORPHANED: 'OTC_TRIANGLE_LEG_ORPHANED',
+  ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
+  ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
+  KUCOIN_API_UNAVAILABLE: 'KUCOIN_API_UNAVAILABLE',
+  PRICE_FEED_ALL_PROVIDERS_DOWN: 'PRICE_FEED_ALL_PROVIDERS_DOWN',
+  FIAT_WITHDRAW_AWAITING_APPROVAL: 'FIAT_WITHDRAW_AWAITING_APPROVAL',
+  FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL: 'FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL',
+  FIAT_JIBIT_TOKEN_REFRESH_FAILED: 'FIAT_JIBIT_TOKEN_REFRESH_FAILED',
+  FIAT_JIBIT_JOB_FAILED: 'FIAT_JIBIT_JOB_FAILED',
+  FIAT_PROVIDER_BALANCE_LOW: 'FIAT_PROVIDER_BALANCE_LOW',
+  FIAT_PROVIDER_UNAVAILABLE: 'FIAT_PROVIDER_UNAVAILABLE',
+  FIAT_WITHDRAW_STUCK: 'FIAT_WITHDRAW_STUCK',
+  FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
+  FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
+  FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
+  CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
+  CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
+  CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
+  CRYPTO_HOT_BALANCE_CEILING_EXCEEDED: 'CRYPTO_HOT_BALANCE_CEILING_EXCEEDED',
+  CRYPTO_HOT_BALANCE_INSUFFICIENT: 'CRYPTO_HOT_BALANCE_INSUFFICIENT',
+  CRYPTO_WITHDRAW_MANUAL_UNVERIFIED: 'CRYPTO_WITHDRAW_MANUAL_UNVERIFIED',
+  CRYPTO_WITHDRAW_AWAITING_APPROVAL: 'CRYPTO_WITHDRAW_AWAITING_APPROVAL',
+  CRYPTO_AGGREGATION_FAILED: 'CRYPTO_AGGREGATION_FAILED',
+  CRYPTO_OUTPUT_TRANSACTION_TIMEOUT: 'CRYPTO_OUTPUT_TRANSACTION_TIMEOUT',
+  CRYPTO_GAS_PRICE_CAP_EXCEEDED: 'CRYPTO_GAS_PRICE_CAP_EXCEEDED',
+  CRYPTO_TRON_RESIGN_PERFORMED: 'CRYPTO_TRON_RESIGN_PERFORMED',
+  CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP: 'CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP',
+  CRYPTO_CHAIN_RPC_UNAVAILABLE: 'CRYPTO_CHAIN_RPC_UNAVAILABLE',
+  CRYPTO_DEPOSIT_STUCK_PENDING: 'CRYPTO_DEPOSIT_STUCK_PENDING',
+  CRYPTO_RESERVES_MISMATCH: 'CRYPTO_RESERVES_MISMATCH',
+  KYC_SUBMISSION_QUEUED: 'KYC_SUBMISSION_QUEUED',
+  KYC_ASSESSMENT_RETRY_ENQUEUED: 'KYC_ASSESSMENT_RETRY_ENQUEUED',
+  KYC_PROVIDER_UNAVAILABLE: 'KYC_PROVIDER_UNAVAILABLE',
+  AUTH_BRUTE_FORCE_DETECTED: 'AUTH_BRUTE_FORCE_DETECTED',
+  USER_MASS_WITHDRAW_PATTERN: 'USER_MASS_WITHDRAW_PATTERN',
+  LEDGER_SETTLEMENT_MISMATCH: 'LEDGER_SETTLEMENT_MISMATCH',
+  LEDGER_DAILY_SNAPSHOT_FAILED: 'LEDGER_DAILY_SNAPSHOT_FAILED',
+  LEDGER_NEGATIVE_BALANCE: 'LEDGER_NEGATIVE_BALANCE',
+  LEDGER_DOUBLE_ENTRY_IMBALANCE: 'LEDGER_DOUBLE_ENTRY_IMBALANCE',
+  SCHEDULER_JOB_FAILED: 'SCHEDULER_JOB_FAILED',
+  DB_CONNECTION_POOL_EXHAUSTED: 'DB_CONNECTION_POOL_EXHAUSTED',
+  VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
+  SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
+  GIFT_CODE: 'GIFT_CODE',
+} as const;
+
+export interface BodyMarketingCreateStaticGiftCodeCampaign {
+  /** Static gift code string. */
+  code: string;
+  /** NORMAL or SOCIAL. */
+  variant_type: GiftCodeVariantType;
+  currency_type: CurrencyType;
+  reward_amount: number | string;
+  usage_limit_amount: number | string;
+  started_at: string;
+  ended_at: string;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  /** Required for SOCIAL; must be omitted/null for NORMAL. */
+  equivalent_code?: string | null;
+  /** KYC_ONE_VERIFIED, or null only when variant_type=SOCIAL. */
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  /** Required when audience_type=UTM. */
+  utm_campaign?: string | null;
+  sponsor_user_uuid?: string | null;
+  /** CSV with columns user_uuid and/or phone_number. Required when audience_type=SPECIFIC. */
+  audience_file?: Blob | null;
+}
+
 /**
  * Feature display state — describes how the feature is rendered to the user.
  */
@@ -621,6 +827,42 @@ export interface BodyUserUploadLegalDocument {
 }
 
 /**
+ * Payout row status. Written COMPLETED with the ledger transfer; REVERSED for clawback.
+ */
+export type CampaignPayoutStatusType = typeof CampaignPayoutStatusType[keyof typeof CampaignPayoutStatusType];
+
+
+export const CampaignPayoutStatusType = {
+  COMPLETED: 'COMPLETED',
+  REVERSED: 'REVERSED',
+} as const;
+
+export interface CampaignPayoutOutputDTOV1 {
+  campaign_payout_uuid: string;
+  beneficiary_user_uuid: string;
+  phone_number?: string | null;
+  gift_code_uuid?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  status_type: CampaignPayoutStatusType;
+  created_at: string;
+}
+
+/**
+ * Campaign shell type (gift code vs referral).
+ */
+export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
+
+
+export const CampaignType = {
+  GIFT_CODE: 'GIFT_CODE',
+  REFERRAL: 'REFERRAL',
+} as const;
+
+/**
  * High-level grouping users / admins use to filter their notification feed.
  */
 export type CategoryType = typeof CategoryType[keyof typeof CategoryType];
@@ -633,6 +875,7 @@ export const CategoryType = {
   TRANSACTION: 'TRANSACTION',
   NEWS: 'NEWS',
   OPS: 'OPS',
+  MARKETING: 'MARKETING',
 } as const;
 
 /**
@@ -996,123 +1239,6 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   explorer_address_url_template?: string | null;
 }
 
-/**
- * All notification events the platform produces.
- *
- * Producers call ``NotificationLogic.create_notification`` with one of these
- * values. The active ``NotificationConfig`` row for the type decides which
- * channels actually dispatch and what text each channel sends -- both
- * admin-controlled at runtime.
- */
-export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
-
-
-export const NotificationType = {
-  REGISTER: 'REGISTER',
-  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
-  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
-  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
-  LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
-  LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
-  FORGET_PASSWORD: 'FORGET_PASSWORD',
-  VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
-  CHANGE_PASSWORD_REQUESTED: 'CHANGE_PASSWORD_REQUESTED',
-  CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
-  CURRENT_PHONE_NUMBER_VERIFY_REQUEST: 'CURRENT_PHONE_NUMBER_VERIFY_REQUEST',
-  TWO_FA_ENABLED: 'TWO_FA_ENABLED',
-  TWO_FA_DISABLED: 'TWO_FA_DISABLED',
-  SESSION_INVALIDATED: 'SESSION_INVALIDATED',
-  ANTI_FRAUD_FREEZE: 'ANTI_FRAUD_FREEZE',
-  ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
-  RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
-  RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
-  KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
-  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
-  KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
-  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
-  CHANGE_PHONE_REQUESTED: 'CHANGE_PHONE_REQUESTED',
-  CHANGE_PHONE_VERIFIED: 'CHANGE_PHONE_VERIFIED',
-  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
-  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
-  BANK_CARD_ADDED: 'BANK_CARD_ADDED',
-  BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
-  BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
-  BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
-  DEVICE_ADDED: 'DEVICE_ADDED',
-  OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
-  OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
-  OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
-  OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
-  FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
-  FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
-  FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
-  FIAT_DEPOSIT_FAILED: 'FIAT_DEPOSIT_FAILED',
-  FIAT_WITHDRAW_REQUESTED: 'FIAT_WITHDRAW_REQUESTED',
-  FIAT_WITHDRAW_PENDING_APPROVAL: 'FIAT_WITHDRAW_PENDING_APPROVAL',
-  FIAT_WITHDRAW_APPROVED: 'FIAT_WITHDRAW_APPROVED',
-  FIAT_WITHDRAW_SENT: 'FIAT_WITHDRAW_SENT',
-  FIAT_WITHDRAW_SUCCESSFUL: 'FIAT_WITHDRAW_SUCCESSFUL',
-  FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
-  FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
-  FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
-  FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
-  CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
-  OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
-  OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
-  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
-  OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
-  OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE: 'OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE',
-  OTC_REFUND_OPEN_PROVIDER_EXPOSURE: 'OTC_REFUND_OPEN_PROVIDER_EXPOSURE',
-  OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
-  OTC_PRICE_DEVIATION_EXCEEDED: 'OTC_PRICE_DEVIATION_EXCEEDED',
-  OTC_SETTLEMENT_NEGATIVE_MARGIN: 'OTC_SETTLEMENT_NEGATIVE_MARGIN',
-  OTC_MARKET_AUTO_DISABLED: 'OTC_MARKET_AUTO_DISABLED',
-  OTC_ORDER_ATTEMPTS_EXHAUSTED: 'OTC_ORDER_ATTEMPTS_EXHAUSTED',
-  OTC_TRIANGLE_LEG_ORPHANED: 'OTC_TRIANGLE_LEG_ORPHANED',
-  ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
-  ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
-  KUCOIN_API_UNAVAILABLE: 'KUCOIN_API_UNAVAILABLE',
-  PRICE_FEED_ALL_PROVIDERS_DOWN: 'PRICE_FEED_ALL_PROVIDERS_DOWN',
-  FIAT_WITHDRAW_AWAITING_APPROVAL: 'FIAT_WITHDRAW_AWAITING_APPROVAL',
-  FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL: 'FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL',
-  FIAT_JIBIT_TOKEN_REFRESH_FAILED: 'FIAT_JIBIT_TOKEN_REFRESH_FAILED',
-  FIAT_JIBIT_JOB_FAILED: 'FIAT_JIBIT_JOB_FAILED',
-  FIAT_PROVIDER_BALANCE_LOW: 'FIAT_PROVIDER_BALANCE_LOW',
-  FIAT_PROVIDER_UNAVAILABLE: 'FIAT_PROVIDER_UNAVAILABLE',
-  FIAT_WITHDRAW_STUCK: 'FIAT_WITHDRAW_STUCK',
-  FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
-  FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
-  FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
-  CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
-  CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
-  CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
-  CRYPTO_HOT_BALANCE_CEILING_EXCEEDED: 'CRYPTO_HOT_BALANCE_CEILING_EXCEEDED',
-  CRYPTO_HOT_BALANCE_INSUFFICIENT: 'CRYPTO_HOT_BALANCE_INSUFFICIENT',
-  CRYPTO_WITHDRAW_MANUAL_UNVERIFIED: 'CRYPTO_WITHDRAW_MANUAL_UNVERIFIED',
-  CRYPTO_WITHDRAW_AWAITING_APPROVAL: 'CRYPTO_WITHDRAW_AWAITING_APPROVAL',
-  CRYPTO_AGGREGATION_FAILED: 'CRYPTO_AGGREGATION_FAILED',
-  CRYPTO_OUTPUT_TRANSACTION_TIMEOUT: 'CRYPTO_OUTPUT_TRANSACTION_TIMEOUT',
-  CRYPTO_GAS_PRICE_CAP_EXCEEDED: 'CRYPTO_GAS_PRICE_CAP_EXCEEDED',
-  CRYPTO_TRON_RESIGN_PERFORMED: 'CRYPTO_TRON_RESIGN_PERFORMED',
-  CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP: 'CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP',
-  CRYPTO_CHAIN_RPC_UNAVAILABLE: 'CRYPTO_CHAIN_RPC_UNAVAILABLE',
-  CRYPTO_DEPOSIT_STUCK_PENDING: 'CRYPTO_DEPOSIT_STUCK_PENDING',
-  CRYPTO_RESERVES_MISMATCH: 'CRYPTO_RESERVES_MISMATCH',
-  KYC_SUBMISSION_QUEUED: 'KYC_SUBMISSION_QUEUED',
-  KYC_ASSESSMENT_RETRY_ENQUEUED: 'KYC_ASSESSMENT_RETRY_ENQUEUED',
-  KYC_PROVIDER_UNAVAILABLE: 'KYC_PROVIDER_UNAVAILABLE',
-  AUTH_BRUTE_FORCE_DETECTED: 'AUTH_BRUTE_FORCE_DETECTED',
-  USER_MASS_WITHDRAW_PATTERN: 'USER_MASS_WITHDRAW_PATTERN',
-  LEDGER_SETTLEMENT_MISMATCH: 'LEDGER_SETTLEMENT_MISMATCH',
-  LEDGER_DAILY_SNAPSHOT_FAILED: 'LEDGER_DAILY_SNAPSHOT_FAILED',
-  LEDGER_NEGATIVE_BALANCE: 'LEDGER_NEGATIVE_BALANCE',
-  LEDGER_DOUBLE_ENTRY_IMBALANCE: 'LEDGER_DOUBLE_ENTRY_IMBALANCE',
-  SCHEDULER_JOB_FAILED: 'SCHEDULER_JOB_FAILED',
-  DB_CONNECTION_POOL_EXHAUSTED: 'DB_CONNECTION_POOL_EXHAUSTED',
-  VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
-  SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
-} as const;
-
 export interface CreateNotificationConfigRestInputDTOV1 {
   notification_type: NotificationType;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
@@ -1271,6 +1397,18 @@ export interface CreateSiteContentRestInputDTOV1 {
   is_published?: boolean;
 }
 
+export interface UnresolvedAudienceRowOutputDTOV1 {
+  row_number: number;
+  user_uuid?: string | null;
+  phone_number?: string | null;
+  reason: string;
+}
+
+export interface CreateStaticGiftCodeCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
+}
+
 /**
  * UI component configuration kind (header, splash, etc.).
  */
@@ -1295,6 +1433,29 @@ export interface CreateUIComponentConfigRestInputDTOV1 {
   ui_component_type: UIComponentType;
   priority?: number;
   is_active?: boolean;
+}
+
+export interface CreateUniqueGiftCodeCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  code_count: number;
+  warning?: 'CODE_COUNT_EXCEEDS_USAGE_BUDGET' | null;
+}
+
+export interface CreateUniqueGiftCodeCampaignRestInputDTOV1 {
+  currency_type: CurrencyType;
+  reward_amount: number | string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  code_count: number;
+  usage_limit_amount: number | string;
+  started_at: string;
+  ended_at: string;
+  status_type: CampaignStatusType;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  sponsor_user_uuid?: string | null;
 }
 
 export interface CreateWebPushConfigRestInputDTOV1 {
@@ -1885,6 +2046,111 @@ export interface GetUserOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
   two_factor_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+}
+
+/**
+ * Gift code issuance mode.
+ */
+export type GiftCodeType = typeof GiftCodeType[keyof typeof GiftCodeType];
+
+
+export const GiftCodeType = {
+  UNIQUE: 'UNIQUE',
+  STATIC: 'STATIC',
+} as const;
+
+/**
+ * Per-code active/inactive status.
+ */
+export type GiftCodeStatusType = typeof GiftCodeStatusType[keyof typeof GiftCodeStatusType];
+
+
+export const GiftCodeStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export interface GiftCodeCampaignDetailOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  description?: string | null;
+  campaign_type: CampaignType;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  code?: string | null;
+  equivalent_code?: string | null;
+  gift_code_uuid?: string | null;
+  gift_code_status_type: GiftCodeStatusType | null;
+  status_type: CampaignStatusType;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  reward_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  derived_max_redemptions: number;
+  code_count: number;
+  redeemed_code_count: number;
+  started_at: string;
+  ended_at: string;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  audience_type: CampaignAudienceType;
+  utm_campaign?: string | null;
+  audience_count: number;
+  sponsor_user_uuid: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+}
+
+export interface GiftCodeCampaignListItemOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  code?: string | null;
+  equivalent_code?: string | null;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  condition_action_type?: CampaignActionType | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  reward_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  code_count: number;
+  started_at: string;
+  ended_at: string;
+  created_at: string;
+  created_by_admin?: string | null;
+  sponsor_user_uuid: string;
+}
+
+export type GiftCodeCampaignSortFieldType = typeof GiftCodeCampaignSortFieldType[keyof typeof GiftCodeCampaignSortFieldType];
+
+
+export const GiftCodeCampaignSortFieldType = {
+  created_at: 'created_at',
+  started_at: 'started_at',
+  ended_at: 'ended_at',
+  name: 'name',
+  used_amount: 'used_amount',
+} as const;
+
+export interface GiftCodeOutputDTOV1 {
+  gift_code_uuid: string;
+  code: string;
+  equivalent_code?: string | null;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  status_type: GiftCodeStatusType;
+  is_redeemed: boolean;
+  created_at: string;
 }
 
 export type IdentifiedDepositOutputDTOV1RawPayload = { [key: string]: unknown } | null;
@@ -2798,6 +3064,16 @@ export interface PaymentServiceConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface PayoutLimitConfigOutputDTOV1 {
+  marketing_payout_limit_config_uuid: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  per_user_social_cap_irr: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+}
+
 export interface PlatformBankAccountConfigOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   account_name: string;
@@ -2972,6 +3248,11 @@ export interface SearchBankAccountsOutputDTOV1 {
   total: number;
 }
 
+export interface SearchCampaignPayoutsOutputDTOV1 {
+  items: CampaignPayoutOutputDTOV1[];
+  total_count: number;
+}
+
 export interface SearchCoinArticlesOutputDTOV1 {
   items: CoinArticleOutputDTOV1[];
   total: number;
@@ -3077,6 +3358,16 @@ export const SearchFiatWithdrawalsSortColumnsType = {
   updated_at: 'updated_at',
   amount: 'amount',
 } as const;
+
+export interface SearchGiftCodeCampaignsOutputDTOV1 {
+  items: GiftCodeCampaignListItemOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCodesOutputDTOV1 {
+  items: GiftCodeOutputDTOV1[];
+  total_count: number;
+}
 
 export interface SearchIdentifiedDepositsOutputDTOV1 {
   items: IdentifiedDepositOutputDTOV1[];
@@ -3741,6 +4032,15 @@ export interface UpdateSiteContentRestInputDTOV1 {
   is_published?: boolean | null;
 }
 
+export interface UpdateStaticGiftCodeCampaignRestInputDTOV1 {
+  started_at?: string | null;
+  ended_at?: string | null;
+  usage_limit_amount?: number | string | null;
+  status_type?: CampaignStatusType | null;
+  notification_type?: NotificationType | null;
+  gift_code_status_type?: GiftCodeStatusType | null;
+}
+
 export interface UpdateUIComponentConfigRestInputDTOV1 {
   priority: number;
   is_active: boolean;
@@ -3761,6 +4061,10 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
  */
 export interface UploadLegalDocumentOutputDTOV1 {
   file_uuid: string;
+}
+
+export interface UpsertPayoutLimitConfigRestInputDTOV1 {
+  per_user_social_cap_irr: number | string;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -30462,6 +30766,1284 @@ export type CryptoRetryAggregation503 = {
   detail?: CryptoRetryAggregation503Detail;
 };
 
+export type MarketingSearchGiftCodeCampaignsParams = {
+/**
+ * ILIKE on gift code or equivalent_code.
+ */
+search?: string | null;
+/**
+ * Filter by gift-code type (UNIQUE, STATIC); omit for all.
+ */
+gift_code_types?: GiftCodeType[] | null;
+/**
+ * Filter by gift-code variant (NORMAL, SOCIAL); omit for all.
+ */
+variant_types?: GiftCodeVariantType[] | null;
+/**
+ * Filter by campaign status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: CampaignStatusType[] | null;
+/**
+ * Filter by audience type; omit for all.
+ */
+audience_types?: CampaignAudienceType[] | null;
+/**
+ * Filter by condition action type; omit for all.
+ */
+condition_action_types?: CampaignActionType[] | null;
+/**
+ * True = has action condition; False = no action condition.
+ */
+has_condition?: boolean | null;
+/**
+ * Lower bound (inclusive) of the started-at range.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the started-at range.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the ended-at range.
+ */
+ended_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the ended-at range.
+ */
+ended_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Filter by creating admin identifier.
+ */
+created_by_admin?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCodeCampaignSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns401Detail;
+};
+
+export type MarketingSearchGiftCodeCampaigns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchGiftCodeCampaigns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchGiftCodeCampaigns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign404Detail;
+};
+
+export type MarketingGetGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign409Detail;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateStaticGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes404Detail;
+};
+
+export type MarketingExportGiftCodeCampaignCodes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingExportGiftCodeCampaignCodes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingExportGiftCodeCampaignCodes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes503Detail;
+};
+
+export type MarketingSearchGiftCodesParams = {
+/**
+ * ILIKE on gift code.
+ */
+search?: string | null;
+/**
+ * Filter by gift code status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: GiftCodeStatusType[] | null;
+/**
+ * True = redeemed; False = not redeemed; omit for all.
+ */
+is_redeemed?: boolean | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes404Detail;
+};
+
+export type MarketingSearchGiftCodes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchGiftCodes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchGiftCodes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes503Detail;
+};
+
+export type MarketingSearchCampaignPayoutsParams = {
+/**
+ * ILIKE on beneficiary phone number.
+ */
+phone_number?: string | null;
+/**
+ * Filter by payout status; omit for all.
+ */
+status_types?: CampaignPayoutStatusType[] | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts404Detail;
+};
+
+export type MarketingSearchCampaignPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchCampaignPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchCampaignPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience409Detail;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingAppendGiftCodeCampaignAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign409Detail;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateUniqueGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign409Detail;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateStaticGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig404Detail;
+};
+
+export type MarketingGetPayoutLimitConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetPayoutLimitConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetPayoutLimitConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig401Detail;
+};
+
+export type MarketingUpsertPayoutLimitConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpsertPayoutLimitConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpsertPayoutLimitConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig503Detail;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -48628,4 +50210,936 @@ export const useCryptoRetryAggregation = <TError = CryptoRetryAggregation400 | C
         TContext
       > => {
       return useMutation(getCryptoRetryAggregationMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Gift Code Campaigns
+ */
+export const marketingSearchGiftCodeCampaigns = (
+    params?: MarketingSearchGiftCodeCampaignsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCodeCampaignsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchGiftCodeCampaignsQueryKey = (params?: MarketingSearchGiftCodeCampaignsParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchGiftCodeCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchGiftCodeCampaignsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>> = ({ signal }) => marketingSearchGiftCodeCampaigns(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchGiftCodeCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>>
+export type MarketingSearchGiftCodeCampaignsQueryError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503
+
+
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params: undefined |  MarketingSearchGiftCodeCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Code Campaigns
+ */
+
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchGiftCodeCampaignsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Gift Code Campaign
+ */
+export const marketingGetGiftCodeCampaign = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCodeCampaignDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetGiftCodeCampaignQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetGiftCodeCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetGiftCodeCampaignQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>> = ({ signal }) => marketingGetGiftCodeCampaign(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetGiftCodeCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>>
+export type MarketingGetGiftCodeCampaignQueryError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503
+
+
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Code Campaign
+ */
+
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetGiftCodeCampaignQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Static Gift Code Campaign
+ */
+export const marketingUpdateStaticGiftCodeCampaign = (
+    campaignUuid: string,
+    updateStaticGiftCodeCampaignRestInputDTOV1: UpdateStaticGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateStaticGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingUpdateStaticGiftCodeCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateStaticGiftCodeCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>>
+    export type MarketingUpdateStaticGiftCodeCampaignMutationBody = UpdateStaticGiftCodeCampaignRestInputDTOV1
+    export type MarketingUpdateStaticGiftCodeCampaignMutationError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503
+
+    /**
+ * @summary Update Static Gift Code Campaign
+ */
+export const useMarketingUpdateStaticGiftCodeCampaign = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>,
+        TError,
+        {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateStaticGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Export Gift Code Campaign Codes
+ */
+export const marketingExportGiftCodeCampaignCodes = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes/export`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingExportGiftCodeCampaignCodesQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes/export`
+    ] as const;
+    }
+
+
+export const getMarketingExportGiftCodeCampaignCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingExportGiftCodeCampaignCodesQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>> = ({ signal }) => marketingExportGiftCodeCampaignCodes(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingExportGiftCodeCampaignCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>>
+export type MarketingExportGiftCodeCampaignCodesQueryError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503
+
+
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Export Gift Code Campaign Codes
+ */
+
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingExportGiftCodeCampaignCodesQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Gift Codes
+ */
+export const marketingSearchGiftCodes = (
+    campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCodesOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchGiftCodesQueryKey = (campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchGiftCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchGiftCodesQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchGiftCodes>>> = ({ signal }) => marketingSearchGiftCodes(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchGiftCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodes>>>
+export type MarketingSearchGiftCodesQueryError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503
+
+
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchGiftCodesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Codes
+ */
+
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchGiftCodesQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Campaign Payouts
+ */
+export const marketingSearchCampaignPayouts = (
+    campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchCampaignPayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchCampaignPayoutsQueryKey = (campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchCampaignPayoutsQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>> = ({ signal }) => marketingSearchCampaignPayouts(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>>
+export type MarketingSearchCampaignPayoutsQueryError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503
+
+
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Campaign Payouts
+ */
+
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchCampaignPayoutsQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Append Gift Code Campaign Audience
+ */
+export const marketingAppendGiftCodeCampaignAudience = (
+    campaignUuid: string,
+    bodyMarketingAppendGiftCodeCampaignAudience: BodyMarketingAppendGiftCodeCampaignAudience,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyMarketingAppendGiftCodeCampaignAudience.audience_file);
+
+      return axiosInstance<AppendGiftCodeCampaignAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/audience`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext> => {
+
+const mutationKey = ['marketingAppendGiftCodeCampaignAudience'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingAppendGiftCodeCampaignAudience(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingAppendGiftCodeCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>>
+    export type MarketingAppendGiftCodeCampaignAudienceMutationBody = BodyMarketingAppendGiftCodeCampaignAudience
+    export type MarketingAppendGiftCodeCampaignAudienceMutationError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503
+
+    /**
+ * @summary Append Gift Code Campaign Audience
+ */
+export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>,
+        TError,
+        {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience},
+        TContext
+      > => {
+      return useMutation(getMarketingAppendGiftCodeCampaignAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Unique Gift Code Campaign
+ */
+export const marketingCreateUniqueGiftCodeCampaign = (
+    createUniqueGiftCodeCampaignRestInputDTOV1: CreateUniqueGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<CreateUniqueGiftCodeCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/unique`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createUniqueGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingCreateUniqueGiftCodeCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, {data: CreateUniqueGiftCodeCampaignRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateUniqueGiftCodeCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>>
+    export type MarketingCreateUniqueGiftCodeCampaignMutationBody = CreateUniqueGiftCodeCampaignRestInputDTOV1
+    export type MarketingCreateUniqueGiftCodeCampaignMutationError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503
+
+    /**
+ * @summary Create Unique Gift Code Campaign
+ */
+export const useMarketingCreateUniqueGiftCodeCampaign = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>,
+        TError,
+        {data: CreateUniqueGiftCodeCampaignRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingCreateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Static Gift Code Campaign
+ */
+export const marketingCreateStaticGiftCodeCampaign = (
+    bodyMarketingCreateStaticGiftCodeCampaign: BodyMarketingCreateStaticGiftCodeCampaign,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`code`, bodyMarketingCreateStaticGiftCodeCampaign.code);
+formData.append(`variant_type`, bodyMarketingCreateStaticGiftCodeCampaign.variant_type);
+formData.append(`currency_type`, bodyMarketingCreateStaticGiftCodeCampaign.currency_type);
+formData.append(`reward_amount`, bodyMarketingCreateStaticGiftCodeCampaign.reward_amount.toString())
+formData.append(`usage_limit_amount`, bodyMarketingCreateStaticGiftCodeCampaign.usage_limit_amount.toString())
+formData.append(`started_at`, bodyMarketingCreateStaticGiftCodeCampaign.started_at);
+formData.append(`ended_at`, bodyMarketingCreateStaticGiftCodeCampaign.ended_at);
+formData.append(`status_type`, bodyMarketingCreateStaticGiftCodeCampaign.status_type);
+formData.append(`audience_type`, bodyMarketingCreateStaticGiftCodeCampaign.audience_type);
+if(bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code !== null) {
+ formData.append(`equivalent_code`, bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type !== null) {
+ formData.append(`condition_action_type`, bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.notification_type !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.notification_type !== null) {
+ formData.append(`notification_type`, bodyMarketingCreateStaticGiftCodeCampaign.notification_type);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign !== null) {
+ formData.append(`utm_campaign`, bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid !== null) {
+ formData.append(`sponsor_user_uuid`, bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.audience_file !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.audience_file !== null) {
+ formData.append(`audience_file`, bodyMarketingCreateStaticGiftCodeCampaign.audience_file);
+ }
+
+      return axiosInstance<CreateStaticGiftCodeCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/static`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateStaticGiftCodeCampaignMutationOptions = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext> => {
+
+const mutationKey = ['marketingCreateStaticGiftCodeCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, {data: BodyMarketingCreateStaticGiftCodeCampaign}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateStaticGiftCodeCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>>
+    export type MarketingCreateStaticGiftCodeCampaignMutationBody = BodyMarketingCreateStaticGiftCodeCampaign
+    export type MarketingCreateStaticGiftCodeCampaignMutationError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503
+
+    /**
+ * @summary Create Static Gift Code Campaign
+ */
+export const useMarketingCreateStaticGiftCodeCampaign = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>,
+        TError,
+        {data: BodyMarketingCreateStaticGiftCodeCampaign},
+        TContext
+      > => {
+      return useMutation(getMarketingCreateStaticGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Payout Limit Config
+ */
+export const marketingGetPayoutLimitConfig = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PayoutLimitConfigOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/payout-limit-config`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetPayoutLimitConfigQueryKey = () => {
+    return [
+    `/api/v1/admin/marketing/payout-limit-config`
+    ] as const;
+    }
+
+
+export const getMarketingGetPayoutLimitConfigQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetPayoutLimitConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>> = ({ signal }) => marketingGetPayoutLimitConfig(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetPayoutLimitConfigQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>>
+export type MarketingGetPayoutLimitConfigQueryError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503
+
+
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Payout Limit Config
+ */
+
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetPayoutLimitConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Upsert Payout Limit Config
+ */
+export const marketingUpsertPayoutLimitConfig = (
+    upsertPayoutLimitConfigRestInputDTOV1: UpsertPayoutLimitConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PayoutLimitConfigOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/payout-limit-config`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: upsertPayoutLimitConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingUpsertPayoutLimitConfig'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, {data: UpsertPayoutLimitConfigRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingUpsertPayoutLimitConfig(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpsertPayoutLimitConfigMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>>
+    export type MarketingUpsertPayoutLimitConfigMutationBody = UpsertPayoutLimitConfigRestInputDTOV1
+    export type MarketingUpsertPayoutLimitConfigMutationError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503
+
+    /**
+ * @summary Upsert Payout Limit Config
+ */
+export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>,
+        TError,
+        {data: UpsertPayoutLimitConfigRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingUpsertPayoutLimitConfigMutationOptions(options), queryClient);
     }

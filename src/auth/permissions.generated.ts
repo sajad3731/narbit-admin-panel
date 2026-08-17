@@ -261,6 +261,28 @@ export const PERM = {
   ledgerSearchPlatformAccounts: 'ledger:get:api-v1-admin-ledger-platform-accounts',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts */
   ledgerSearchUserAccounts: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/audience */
+  marketingAppendGiftCodeCampaignAudience: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-audience',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/static */
+  marketingCreateStaticGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-static',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/unique */
+  marketingCreateUniqueGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-unique',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes/export */
+  marketingExportGiftCodeCampaignCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes-export',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid} */
+  marketingGetGiftCodeCampaign: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid',
+  /** GET /api/v1/admin/marketing/payout-limit-config */
+  marketingGetPayoutLimitConfig: 'marketing:get:api-v1-admin-marketing-payout-limit-config',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/payouts */
+  marketingSearchCampaignPayouts: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-payouts',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns */
+  marketingSearchGiftCodeCampaigns: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes */
+  marketingSearchGiftCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes',
+  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid} */
+  marketingUpdateStaticGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid',
+  /** PUT /api/v1/admin/marketing/payout-limit-config */
+  marketingUpsertPayoutLimitConfig: 'marketing:put:api-v1-admin-marketing-payout-limit-config',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/activate */
   notificationActivateNotificationConfig: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-activate',
   /** POST /api/v1/admin/notification-configs/app-push */
