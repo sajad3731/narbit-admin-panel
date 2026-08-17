@@ -163,7 +163,7 @@ export const UseNavData = () => {
             {
               title: t('header.items.marketing.gift-codes'),
               path: paths.marketing.giftCodes,
-              // perm: PERM.marketingSearchGiftCodeCampaigns,
+              perm: PERM.marketingSearchGiftCodeCampaigns,
             },
           ],
         },

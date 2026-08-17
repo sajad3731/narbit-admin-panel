@@ -241,8 +241,7 @@ export const dashboardRoutes: RouteObject[] = [
       // MARKETING domain — gift-code campaigns
       {
         path: paths.marketing.giftCodes,
-        element: <GiftCodesPage />,
-        // element: guard(PERM.marketingSearchGiftCodeCampaigns, <GiftCodesPage />),
+        element: guard(PERM.marketingSearchGiftCodeCampaigns, <GiftCodesPage />),
       },
 
       // CONTENT domain
