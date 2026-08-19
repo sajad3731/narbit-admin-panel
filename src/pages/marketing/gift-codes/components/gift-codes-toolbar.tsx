@@ -1,8 +1,8 @@
-import { PERM, type Permission } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 import type { FC } from 'react';
 import type { GiftCodesFiltersValues } from '../schema';
 
-import { CirclePlus, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 import { Button, Grid } from '@mui/material';
 
@@ -17,9 +17,6 @@ import { useFormContext } from 'react-hook-form';
 import { giftCodesFiltersDefaults } from '../schema';
 
 interface GiftCodesToolbarProps {
-  onCreate: () => void;
-  /** Differs per tab — static and unique campaigns are separate endpoints. */
-  createPerm: Permission;
   /** Only the fixed-code tab draws against the shared social cap. */
   onEditSocialCap?: () => void;
 }
@@ -31,11 +28,7 @@ interface GiftCodesToolbarProps {
  *
  * The filters live in the tab's form, so this has to render inside its `Form`.
  */
-export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
-  onCreate,
-  createPerm,
-  onEditSocialCap,
-}) => {
+export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap }) => {
   const { t } = useTranslate('common');
 
   const { reset } = useFormContext<GiftCodesFiltersValues>();
@@ -51,10 +44,10 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
         p: 2,
       }}
     >
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
         <Field.Text label={t('search')} name="search" fullWidth clearable />
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
         <Field.MultiSelect
           label={t('gift.code-type')}
           fullWidth
@@ -66,7 +59,7 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
           }))}
         />
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
         <Field.MultiSelect
           label={t('status')}
           fullWidth
@@ -78,20 +71,7 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
           }))}
         />
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
-        <Can perm={createPerm}>
-          <Button
-            size="large"
-            fullWidth
-            variant="contained"
-            startIcon={<CirclePlus size={18} />}
-            onClick={onCreate}
-          >
-            {t('gift.new-code')}
-          </Button>
-        </Can>
-      </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
         {onEditSocialCap && (
           <Can perm={PERM.marketingGetPayoutLimitConfig}>
             <Button
@@ -106,7 +86,7 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
           </Can>
         )}
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
         <Button
           size="large"
           fullWidth

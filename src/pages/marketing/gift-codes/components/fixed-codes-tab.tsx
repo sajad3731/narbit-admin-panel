@@ -1,9 +1,9 @@
-import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedGiftCodeCampaign,
   MappedSearchGiftCodeCampaignsInput,
 } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
+import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
@@ -27,8 +27,6 @@ import {
   useTable,
 } from '@/components/table';
 
-import { PERM } from '@/auth/permissions.generated';
-
 import { GiftCodeType } from '@/api/generated/api';
 
 import {
@@ -36,11 +34,10 @@ import {
   giftCodesFiltersDefaults,
   type GiftCodesFiltersValues,
 } from '../schema';
+import { GiftCodesToolbar } from './gift-codes-toolbar';
 import { AddUsersModal } from './modals/add-users-modal';
-import { CreateGiftCodeModal } from './modals/create-gift-code-modal';
 import { EditGiftCodeModal } from './modals/edit-gift-code-modal';
 import { SocialCapModal } from './modals/social-cap-modal';
-import { GiftCodesToolbar } from './gift-codes-toolbar';
 import { FixedCodeTableRow } from './table/fixed-code-row';
 
 /**
@@ -51,7 +48,6 @@ export const FixedCodesTab: FC = () => {
   const { t } = useTranslate('common');
   const table = useTable({ defaultRowsPerPage: 25, defaultOrderBy: 'createdAt' });
 
-  const [createOpen, setCreateOpen] = useState(false);
   const [socialCapOpen, setSocialCapOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [addUsersTarget, setAddUsersTarget] = useState<MappedGiftCodeCampaign | null>(null);
@@ -105,11 +101,7 @@ export const FixedCodesTab: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <GiftCodesToolbar
-          onCreate={() => setCreateOpen(true)}
-          createPerm={PERM.marketingCreateStaticGiftCodeCampaign}
-          onEditSocialCap={() => setSocialCapOpen(true)}
-        />
+        <GiftCodesToolbar onEditSocialCap={() => setSocialCapOpen(true)} />
       </Form>
 
       <Scrollbar>
@@ -150,11 +142,6 @@ export const FixedCodesTab: FC = () => {
         onRowsPerPageChange={table.onChangeRowsPerPage}
       />
 
-      <CreateGiftCodeModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        defaultKind={GiftCodeType.STATIC}
-      />
       <SocialCapModal open={socialCapOpen} onClose={() => setSocialCapOpen(false)} />
       <EditGiftCodeModal
         open={!!editTarget}

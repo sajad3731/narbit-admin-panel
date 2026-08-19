@@ -1,9 +1,9 @@
-import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
 import type {
   MappedGiftCodeCampaign,
   MappedSearchGiftCodeCampaignsInput,
 } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
+import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
@@ -27,8 +27,6 @@ import {
   useTable,
 } from '@/components/table';
 
-import { PERM } from '@/auth/permissions.generated';
-
 import { GiftCodeType } from '@/api/generated/api';
 
 import {
@@ -36,11 +34,10 @@ import {
   giftCodesFiltersDefaults,
   type GiftCodesFiltersValues,
 } from '../schema';
+import { GiftCodesToolbar } from './gift-codes-toolbar';
 import { AddUsersModal } from './modals/add-users-modal';
-import { CreateGiftCodeModal } from './modals/create-gift-code-modal';
 import { DownloadCodesModal } from './modals/download-codes-modal';
 import { EditGiftCodeModal } from './modals/edit-gift-code-modal';
-import { GiftCodesToolbar } from './gift-codes-toolbar';
 import { UniqueCodeTableRow } from './table/unique-code-row';
 
 /**
@@ -52,7 +49,6 @@ export const UniqueCodesTab: FC = () => {
   const { t } = useTranslate('common');
   const table = useTable({ defaultRowsPerPage: 25, defaultOrderBy: 'createdAt' });
 
-  const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [addUsersTarget, setAddUsersTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [downloadTarget, setDownloadTarget] = useState<MappedGiftCodeCampaign | null>(null);
@@ -105,10 +101,7 @@ export const UniqueCodesTab: FC = () => {
   return (
     <>
       <Form methods={methods}>
-        <GiftCodesToolbar
-          onCreate={() => setCreateOpen(true)}
-          createPerm={PERM.marketingCreateUniqueGiftCodeCampaign}
-        />
+        <GiftCodesToolbar />
       </Form>
 
       <Scrollbar>
@@ -148,12 +141,6 @@ export const UniqueCodesTab: FC = () => {
         rowsPerPageOptions={[25, 50, 100, 200]}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
-      />
-
-      <CreateGiftCodeModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        defaultKind={GiftCodeType.UNIQUE}
       />
       <EditGiftCodeModal
         open={!!editTarget}
