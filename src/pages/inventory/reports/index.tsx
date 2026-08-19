@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 
-import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
 import {
@@ -15,7 +14,6 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TextField,
   Typography,
   CircularProgress,
 } from '@mui/material';
@@ -27,27 +25,16 @@ import { fThousandSeparator } from '@/utils/number';
 import { useInventoryDigest } from '@/domains/inventory/hooks/useInventoryDigest';
 import { useInventoryPnlReport } from '@/domains/inventory/hooks/useInventoryPnlReport';
 
+import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
 
 import { hasOtcRead } from '@/auth/roles';
 import { useRoles } from '@/auth/context/use-roles';
 
 import { CsvDownloadButton } from './components/csv-download-button';
-
-const dayMs = 24 * 60 * 60 * 1000;
-
-const todayIso = () => new Date().toISOString();
-const daysAgoIso = (days: number) => new Date(Date.now() - days * dayMs).toISOString();
-
-const toLocalInputValue = (iso: string): string => {
-  const d = dayjs(iso);
-  return d.isValid() ? d.format('YYYY-MM-DDTHH:mm') : '';
-};
-
-const fromLocalInputValue = (value: string): string => {
-  const d = dayjs(value);
-  return d.isValid() ? d.toISOString() : value;
-};
+import { ReportRangeFilters } from './components/report-range-filters';
+import { useReportRange } from './components/use-report-range';
+import { DIGEST_RANGE_DAYS, PNL_RANGE_DAYS } from './schema';
 
 const InventoryReportsPage: FC = () => {
   const { t } = useTranslate('common');
@@ -56,10 +43,12 @@ const InventoryReportsPage: FC = () => {
 
   const [tab, setTab] = useState<'digest' | 'pnl'>('digest');
 
-  const [digestFrom, setDigestFrom] = useState(daysAgoIso(7));
-  const [digestTo, setDigestTo] = useState(todayIso());
-  const [pnlFrom, setPnlFrom] = useState(daysAgoIso(30));
-  const [pnlTo, setPnlTo] = useState(todayIso());
+  const {
+    methods: digestMethods,
+    from: digestFrom,
+    to: digestTo,
+  } = useReportRange(DIGEST_RANGE_DAYS);
+  const { methods: pnlMethods, from: pnlFrom, to: pnlTo } = useReportRange(PNL_RANGE_DAYS);
 
   const { data: digest, isFetching: digestLoading } = useInventoryDigest({
     from: digestFrom,
@@ -132,22 +121,9 @@ const InventoryReportsPage: FC = () => {
               flexWrap: 'wrap',
             }}
           >
-            <TextField
-              type="datetime-local"
-              size="small"
-              label={t('inventory.from')}
-              value={toLocalInputValue(digestFrom)}
-              onChange={(e) => setDigestFrom(fromLocalInputValue(e.target.value))}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField
-              type="datetime-local"
-              size="small"
-              label={t('inventory.to')}
-              value={toLocalInputValue(digestTo)}
-              onChange={(e) => setDigestTo(fromLocalInputValue(e.target.value))}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
+            <Form methods={digestMethods}>
+              <ReportRangeFilters />
+            </Form>
             <Box
               sx={{
                 ml: 'auto',
@@ -233,22 +209,9 @@ const InventoryReportsPage: FC = () => {
               flexWrap: 'wrap',
             }}
           >
-            <TextField
-              type="datetime-local"
-              size="small"
-              label={t('inventory.from')}
-              value={toLocalInputValue(pnlFrom)}
-              onChange={(e) => setPnlFrom(fromLocalInputValue(e.target.value))}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField
-              type="datetime-local"
-              size="small"
-              label={t('inventory.to')}
-              value={toLocalInputValue(pnlTo)}
-              onChange={(e) => setPnlTo(fromLocalInputValue(e.target.value))}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
+            <Form methods={pnlMethods}>
+              <ReportRangeFilters />
+            </Form>
             <Box
               sx={{
                 ml: 'auto',
