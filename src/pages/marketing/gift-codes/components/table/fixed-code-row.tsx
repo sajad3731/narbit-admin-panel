@@ -14,6 +14,8 @@ import { Label } from '@/components/label';
 import { ShowCurrency } from '@/components/show-currency';
 
 import { CampaignAudienceType } from '@/api/generated/api';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { CampaignStatusChipMapper } from '@/constants/chips';
 import { audienceLabelKey } from '@/types/gift-code.types';
 
@@ -76,22 +78,22 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
       </TableCell>
       <TableCell>
         <Stack direction="row" sx={{ gap: 0.5 }}>
-          {/* <Can perm={PERM.marketingUpdateStaticGiftCodeCampaign}> */}
-          <Tooltip title={t('gift.edit-title')}>
-            <IconButton size="small" onClick={onEdit} aria-label="edit">
-              <SquarePen size={18} />
-            </IconButton>
-          </Tooltip>
-          {/* </Can> */}
-          {/* {canAppendAudience && (
-            <Can perm={PERM.marketingAppendGiftCodeCampaignAudience}> */}
-          <Tooltip title={t('gift.add-user-title')}>
-            <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
-              <UserRoundPlus size={18} />
-            </IconButton>
-          </Tooltip>
-          {/* </Can>
-          )} */}
+          <Can perm={PERM.marketingUpdateStaticGiftCodeCampaign}>
+            <Tooltip title={t('gift.edit-title')}>
+              <IconButton size="small" onClick={onEdit} aria-label="edit">
+                <SquarePen size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
+          {canAppendAudience && (
+            <Can perm={PERM.marketingAppendGiftCodeCampaignAudience}>
+              <Tooltip title={t('gift.add-user-title')}>
+                <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
+                  <UserRoundPlus size={18} />
+                </IconButton>
+              </Tooltip>
+            </Can>
+          )}
         </Stack>
       </TableCell>
     </TableRow>

@@ -1,4 +1,4 @@
-import type { Permission } from '@/auth/permissions.generated';
+import { PERM, type Permission } from '@/auth/permissions.generated';
 import type { FC } from 'react';
 import type { GiftCodesFiltersValues } from '../schema';
 
@@ -8,6 +8,7 @@ import { Button, Grid, MenuItem, TextField } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
 import { GIFT_CAMPAIGN_STATUS, GIFT_CODE_VARIANT } from '@/constants/selects';
 
 interface GiftCodesToolbarProps {
@@ -96,32 +97,32 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
       </Grid>
 
       <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
-        {/* <Can perm={createPerm}> */}
-        <Button
-          size="large"
-          fullWidth
-          variant="contained"
-          startIcon={<CirclePlus size={18} />}
-          onClick={onCreate}
-        >
-          {t('gift.new-code')}
-        </Button>
-        {/* </Can> */}
+        <Can perm={createPerm}>
+          <Button
+            size="large"
+            fullWidth
+            variant="contained"
+            startIcon={<CirclePlus size={18} />}
+            onClick={onCreate}
+          >
+            {t('gift.new-code')}
+          </Button>
+        </Can>
       </Grid>
       <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
-        {/* {onEditSocialCap && (
-          <Can perm={PERM.marketingGetPayoutLimitConfig}> */}
-        <Button
-          size="large"
-          fullWidth
-          variant="outlined"
-          startIcon={<Settings size={18} />}
-          onClick={onEditSocialCap}
-        >
-          {t('gift.social-cap')}
-        </Button>
-        {/* </Can>
-        )} */}
+        {onEditSocialCap && (
+          <Can perm={PERM.marketingGetPayoutLimitConfig}>
+            <Button
+              size="large"
+              fullWidth
+              variant="outlined"
+              startIcon={<Settings size={18} />}
+              onClick={onEditSocialCap}
+            >
+              {t('gift.social-cap')}
+            </Button>
+          </Can>
+        )}
       </Grid>
     </Grid>
   );
