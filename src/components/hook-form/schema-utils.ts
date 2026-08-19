@@ -22,7 +22,31 @@ type SchemaErrorMessages = {
   invalid?: string;
 };
 
+type NumberInputProps = {
+  min?: number;
+  max?: number;
+  int?: boolean;
+  fallback?: number;
+  error?: string;
+};
+
 export function getSchemaUtils(t: TranslateFn) {
+  const numberInput = (props?: NumberInputProps) => {
+    let num = z.number({ error: props?.error ?? t('field-required') });
+    if (props?.int) num = num.int({ error: props?.error });
+    if (props?.min != null) num = num.min(props.min, { error: props?.error });
+    if (props?.max != null) num = num.max(props.max, { error: props?.error });
+
+    return z
+      .union([z.string(), z.number(), z.null(), z.undefined()])
+      .transform((val) => {
+        if (val === '' || val == null) return props?.fallback ?? 0;
+        const n = typeof val === 'string' ? Number(val) : val;
+        return Number.isNaN(n) ? (props?.fallback ?? 0) : n;
+      })
+      .pipe(num);
+  };
+
   return {
     /**
      * Phone number
@@ -153,28 +177,26 @@ export function getSchemaUtils(t: TranslateFn) {
      * Numeric text input — for `<Field.Text type="number" />`.
      * That field keeps its form value as a *raw string* ('' when empty),
      * so accept string/number and coerce to a number before validating.
+     *
+     * Note the coercion runs *before* the rules: an empty input becomes the
+     * fallback (0), which quietly satisfies `min: 0`. Use `requiredNumberInput`
+     * when the field has to be filled in.
      */
-    numberInput: (props?: {
-      min?: number;
-      max?: number;
-      int?: boolean;
-      fallback?: number;
-      error?: string;
-    }) => {
-      let num = z.number({ error: props?.error ?? t('field-required') });
-      if (props?.int) num = num.int({ error: props?.error });
-      if (props?.min != null) num = num.min(props.min, { error: props?.error });
-      if (props?.max != null) num = num.max(props.max, { error: props?.error });
+    numberInput,
 
-      return z
+    /**
+     * The same input, but actually required.
+     *
+     * Rejects the empty value first, so a blank field is a field error instead
+     * of a silent zero. An explicitly typed `0` still passes `min: 0`.
+     */
+    requiredNumberInput: (props?: NumberInputProps) =>
+      z
         .union([z.string(), z.number(), z.null(), z.undefined()])
-        .transform((val) => {
-          if (val === '' || val == null) return props?.fallback ?? 0;
-          const n = typeof val === 'string' ? Number(val) : val;
-          return Number.isNaN(n) ? (props?.fallback ?? 0) : n;
+        .refine((val) => val != null && String(val).trim() !== '', {
+          error: props?.error ?? t('field-required'),
         })
-        .pipe(num);
-    },
+        .pipe(numberInput(props)),
 
     // برای checkboxهای «حتماً باید تیک بخورد»
     mustBeTrue: (props?: { error?: string }) =>
