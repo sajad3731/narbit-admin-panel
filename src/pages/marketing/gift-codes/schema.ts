@@ -1,12 +1,12 @@
 import * as z from 'zod';
 
-import { getSchemaUtils } from '@/components/hook-form';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
-import type { CampaignStatusType, GiftCodeType } from '@/api/generated/api';
 // Imported as values, not types: each is a const object that drives
 // `schemaUtils.enum` and the form defaults.
 import {
   CampaignActionType,
+  CampaignStatusType,
   GiftCodeStatusType,
   GiftCodeVariantType,
   NotificationType,
@@ -21,29 +21,27 @@ import { type TranslateFn } from '@/types/schema.types';
 // ----------------------------------------------------------------------
 // Filters — the list toolbar above both tabs. The tab itself supplies the
 // `gift_code_types` filter, so it isn't part of the form.
+//
+// The field names are the API's own param names, so `useTableSearchParams`
+// can hand them straight to the search endpoint with no translation step.
 
-export interface GiftCodesFiltersValues {
-  search: string;
-  status: CampaignStatusType | '';
-  variantType: GiftCodeVariantType | '';
-}
+export const getGiftCodesFiltersSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z.object({
+    search: optionalField(schemaUtils.string()).nullable(),
+    variant_types: z.array(schemaUtils.enum(GiftCodeVariantType)).nullable(),
+    status_types: z.array(schemaUtils.enum(CampaignStatusType)).nullable(),
+  });
+};
+
+export type GiftCodesFiltersValues = z.infer<ReturnType<typeof getGiftCodesFiltersSchema>>;
 
 export const giftCodesFiltersDefaults: GiftCodesFiltersValues = {
   search: '',
-  status: '',
-  variantType: '',
+  variant_types: null,
+  status_types: null,
 };
-
-/** What both tabs pass to `useSearchGiftCodeCampaigns`, given a tab and its filters. */
-export const toCampaignSearchFilters = (
-  giftCodeType: GiftCodeType,
-  filters: GiftCodesFiltersValues
-) => ({
-  gift_code_types: [giftCodeType],
-  search: filters.search || null,
-  status_types: filters.status ? [filters.status] : null,
-  variant_types: filters.variantType ? [filters.variantType] : null,
-});
 
 // ----------------------------------------------------------------------
 // Create — static campaign (one shared code).

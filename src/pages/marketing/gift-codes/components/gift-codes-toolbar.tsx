@@ -4,16 +4,19 @@ import type { GiftCodesFiltersValues } from '../schema';
 
 import { CirclePlus, Settings } from 'lucide-react';
 
-import { Button, Grid, MenuItem, TextField } from '@mui/material';
+import { Button, Grid } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
+import { Field } from '@/components/hook-form';
 import { GIFT_CAMPAIGN_STATUS, GIFT_CODE_VARIANT } from '@/constants/selects';
+import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
+import { useFormContext } from 'react-hook-form';
+
+import { giftCodesFiltersDefaults } from '../schema';
 
 interface GiftCodesToolbarProps {
-  filters: GiftCodesFiltersValues;
-  onFilters: (filters: GiftCodesFiltersValues) => void;
   onCreate: () => void;
   /** Differs per tab — static and unique campaigns are separate endpoints. */
   createPerm: Permission;
@@ -25,15 +28,18 @@ interface GiftCodesToolbarProps {
  * Filters on one side, the tab's actions on the other. Both tabs filter by the
  * same three things, so they share this row; the tab itself supplies the
  * gift-code-type filter behind the scenes.
+ *
+ * The filters live in the tab's form, so this has to render inside its `Form`.
  */
 export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
-  filters,
-  onFilters,
   onCreate,
   createPerm,
   onEditSocialCap,
 }) => {
   const { t } = useTranslate('common');
+
+  const { reset } = useFormContext<GiftCodesFiltersValues>();
+  const hasActiveFilters = useHasActiveFormFilters(giftCodesFiltersDefaults);
 
   return (
     <Grid
@@ -45,58 +51,34 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
         p: 2,
       }}
     >
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <TextField
-          label={t('search')}
-          value={filters.search}
-          onChange={(event) => onFilters({ ...filters, search: event.target.value })}
+      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
+        <Field.Text label={t('search')} name="search" fullWidth clearable />
+      </Grid>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+        <Field.MultiSelect
+          label={t('gift.code-type')}
           fullWidth
+          name="variant_types"
+          clearable
+          options={GIFT_CODE_VARIANT.map(({ label, value }) => ({
+            value,
+            label: t(label),
+          }))}
         />
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
-        <TextField
-          select
-          label={t('gift.code-type')}
-          value={filters.variantType}
-          onChange={(event) =>
-            onFilters({
-              ...filters,
-              variantType: event.target.value as GiftCodesFiltersValues['variantType'],
-            })
-          }
-          fullWidth
-        >
-          <MenuItem value="">{t('all')}</MenuItem>
-          {GIFT_CODE_VARIANT.map(({ label, value }) => (
-            <MenuItem key={value} value={value}>
-              {t(label)}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
-        <TextField
-          select
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+        <Field.MultiSelect
           label={t('status')}
-          value={filters.status}
-          onChange={(event) =>
-            onFilters({
-              ...filters,
-              status: event.target.value as GiftCodesFiltersValues['status'],
-            })
-          }
           fullWidth
-        >
-          <MenuItem value="">{t('all')}</MenuItem>
-          {GIFT_CAMPAIGN_STATUS.map(({ label, value }) => (
-            <MenuItem key={value} value={value}>
-              {t(label)}
-            </MenuItem>
-          ))}
-        </TextField>
+          name="status_types"
+          clearable
+          options={GIFT_CAMPAIGN_STATUS.map(({ label, value }) => ({
+            value,
+            label: t(label),
+          }))}
+        />
       </Grid>
-
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
         <Can perm={createPerm}>
           <Button
             size="large"
@@ -109,7 +91,7 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
           </Button>
         </Can>
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
         {onEditSocialCap && (
           <Can perm={PERM.marketingGetPayoutLimitConfig}>
             <Button
@@ -123,6 +105,19 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({
             </Button>
           </Can>
         )}
+      </Grid>
+      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2 }}>
+        <Button
+          size="large"
+          fullWidth
+          variant="outlined"
+          disabled={!hasActiveFilters}
+          onClick={() => {
+            reset(giftCodesFiltersDefaults);
+          }}
+        >
+          {t('remove-all-filters')}
+        </Button>
       </Grid>
     </Grid>
   );

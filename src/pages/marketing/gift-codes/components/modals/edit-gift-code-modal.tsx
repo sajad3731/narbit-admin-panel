@@ -218,11 +218,16 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
               </Grid>
 
               {/* -------- Editable — exactly what PATCH accepts -------- */}
-              <GiftDateFields />
+              <GiftDateFields startDisable={!isStatic} />
               <Grid size={12}>
-                <Field.Text name="usage_limit_amount" type="number" label={t('gift.cap')} />
+                <Field.Text
+                  name="usage_limit_amount"
+                  type="number"
+                  label={t('gift.cap')}
+                  disabled={!isStatic}
+                />
               </Grid>
-              <GiftNotificationRow />
+              <GiftNotificationRow disabled={!isStatic} />
               {isStatic && (
                 <Grid size={12}>
                   <Field.Select

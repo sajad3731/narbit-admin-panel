@@ -19,25 +19,30 @@ const sortFieldMapper: Partial<Record<string, GiftCodeCampaignSortFieldType>> = 
 };
 
 /**
- * The search params, with sorting taken from the table instead: `orderBy` is a
- * column id out of `sortFieldMapper` and `order` is MUI's direction, neither of
- * which the API's own `sort_field` / `sort_order` values would describe.
+ * Only the table-mechanics keys are renamed; the filters (`search`,
+ * `gift_code_types`, `variant_types`, `status_types`, …) pass straight through.
+ * `orderBy` is a column id out of `sortFieldMapper` and `order` is MUI's
+ * direction, neither of which the API's own `sort_field` / `sort_order` values
+ * would describe.
  */
 export type MappedSearchGiftCodeCampaignsInput = Omit<
   MarketingSearchGiftCodeCampaignsParams,
-  'sort_field' | 'sort_order'
+  'page_size' | 'sort_field' | 'sort_order'
 > & {
+  rowsPerPage?: number;
   orderBy?: string;
   order?: SortDirection;
 };
 
 export const mapSearchGiftCodeCampaignsInput = ({
+  rowsPerPage,
   orderBy,
   order,
   ...params
 }: MappedSearchGiftCodeCampaignsInput): MarketingSearchGiftCodeCampaignsParams => ({
   ...params,
   page: tablePageCorrection(params.page),
+  page_size: rowsPerPage,
   sort_field: orderBy ? sortFieldMapper[orderBy] : undefined,
   sort_order: order !== undefined ? sortOrderCorrection(order, true) : undefined,
 });

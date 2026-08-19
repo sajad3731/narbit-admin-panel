@@ -1,16 +1,23 @@
 import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
-import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
+import type {
+  MappedGiftCodeCampaign,
+  MappedSearchGiftCodeCampaignsInput,
+} from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
-import { useDebounce } from 'minimal-shared/hooks';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { searchConfig } from '@/configs/search-configs';
 import { useSearchGiftCodeCampaigns } from '@/domains/marketing/hooks/useSearchGiftCodeCampaigns';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
+import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
@@ -25,8 +32,8 @@ import { PERM } from '@/auth/permissions.generated';
 import { GiftCodeType } from '@/api/generated/api';
 
 import {
+  getGiftCodesFiltersSchema,
   giftCodesFiltersDefaults,
-  toCampaignSearchFilters,
   type GiftCodesFiltersValues,
 } from '../schema';
 import { AddUsersModal } from './modals/add-users-modal';
@@ -45,24 +52,35 @@ export const UniqueCodesTab: FC = () => {
   const { t } = useTranslate('common');
   const table = useTable({ defaultRowsPerPage: 25, defaultOrderBy: 'createdAt' });
 
-  const [filters, setFilters] = useState<GiftCodesFiltersValues>(giftCodesFiltersDefaults);
   const [createOpen, setCreateOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [addUsersTarget, setAddUsersTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [downloadTarget, setDownloadTarget] = useState<MappedGiftCodeCampaign | null>(null);
 
-  // Typing shouldn't fire a request per keystroke; the selects should land at once.
-  const debouncedSearch = useDebounce(filters.search, 500);
+  // Built once per locale — rebuilding the zod schema on every render is waste.
+  const formSchema = useMemo(() => getGiftCodesFiltersSchema(t), [t]);
 
+  const methods = useForm<GiftCodesFiltersValues>({
+    resolver: zodResolver(formSchema as any),
+    defaultValues: giftCodesFiltersDefaults,
+    mode: 'onSubmit',
+  });
+
+  const searchParams = useTableSearchParams<
+    MappedSearchGiftCodeCampaignsInput,
+    GiftCodesFiltersValues
+  >({
+    control: methods.control,
+    searchField: 'search',
+    filterFields: ['variant_types', 'status_types'],
+    searchConfig,
+    table,
+  });
+
+  // The tab is the gift-code-type filter; it isn't part of the form.
   const params = useMemo(
-    () => ({
-      page: table.page,
-      page_size: table.rowsPerPage,
-      orderBy: table.orderBy,
-      order: table.order,
-      ...toCampaignSearchFilters(GiftCodeType.UNIQUE, { ...filters, search: debouncedSearch }),
-    }),
-    [table.page, table.rowsPerPage, table.orderBy, table.order, filters, debouncedSearch]
+    () => ({ ...searchParams, gift_code_types: [GiftCodeType.UNIQUE] }),
+    [searchParams]
   );
 
   const { data, isFetching } = useSearchGiftCodeCampaigns(params);
@@ -86,15 +104,12 @@ export const UniqueCodesTab: FC = () => {
 
   return (
     <>
-      <GiftCodesToolbar
-        filters={filters}
-        onFilters={(next) => {
-          setFilters(next);
-          table.onResetPage();
-        }}
-        onCreate={() => setCreateOpen(true)}
-        createPerm={PERM.marketingCreateUniqueGiftCodeCampaign}
-      />
+      <Form methods={methods}>
+        <GiftCodesToolbar
+          onCreate={() => setCreateOpen(true)}
+          createPerm={PERM.marketingCreateUniqueGiftCodeCampaign}
+        />
+      </Form>
 
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1400 }}>

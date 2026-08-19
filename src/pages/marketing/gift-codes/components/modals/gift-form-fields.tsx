@@ -126,8 +126,13 @@ export const GiftUsageLimitField: FC<GiftFieldsProps> = ({ disabled }) => {
   );
 };
 
+interface GiftDateFieldsProps {
+  startDisable?: boolean;
+  endDisable?: boolean;
+}
+
 /** The window the code can be redeemed in. */
-export const GiftDateFields: FC<GiftFieldsProps> = ({ disabled }) => {
+export const GiftDateFields: FC<GiftDateFieldsProps> = ({ startDisable, endDisable }) => {
   const { t } = useTranslate('common');
 
   return (
@@ -136,7 +141,7 @@ export const GiftDateFields: FC<GiftFieldsProps> = ({ disabled }) => {
         <Field.DateTimePicker
           name="started_at"
           label={t('gift.start-date')}
-          disabled={disabled}
+          disabled={startDisable}
           slotProps={{ textField: { fullWidth: true } }}
         />
       </Grid>
@@ -144,7 +149,7 @@ export const GiftDateFields: FC<GiftFieldsProps> = ({ disabled }) => {
         <Field.DateTimePicker
           name="ended_at"
           label={t('gift.end-date')}
-          disabled={disabled}
+          disabled={endDisable}
           slotProps={{ textField: { fullWidth: true } }}
         />
       </Grid>
