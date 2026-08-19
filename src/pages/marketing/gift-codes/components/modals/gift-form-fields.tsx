@@ -92,7 +92,7 @@ export const GiftRewardFields: FC<GiftFieldsProps> = ({ disabled }) => {
     <>
       <Grid size={{ xs: 12, sm: 6 }}>
         <CurrenciesAutoComplete
-          name="currencyType"
+          name="currency_type"
           label={t('currency')}
           valueKey="code"
           disabled={disabled}
@@ -100,7 +100,7 @@ export const GiftRewardFields: FC<GiftFieldsProps> = ({ disabled }) => {
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <Field.Text
-          name="rewardAmount"
+          name="reward_amount"
           type="number"
           label={t('gift.gift-amount')}
           disabled={disabled}
@@ -116,7 +116,12 @@ export const GiftUsageLimitField: FC<GiftFieldsProps> = ({ disabled }) => {
 
   return (
     <Grid size={12}>
-      <Field.Text name="usageLimitAmount" type="number" label={t('gift.cap')} disabled={disabled} />
+      <Field.Text
+        name="usage_limit_amount"
+        type="number"
+        label={t('gift.cap')}
+        disabled={disabled}
+      />
     </Grid>
   );
 };
@@ -129,7 +134,7 @@ export const GiftDateFields: FC<GiftFieldsProps> = ({ disabled }) => {
     <>
       <Grid size={{ xs: 12, sm: 6 }}>
         <Field.DateTimePicker
-          name="startAt"
+          name="started_at"
           label={t('gift.start-date')}
           disabled={disabled}
           slotProps={{ textField: { fullWidth: true } }}
@@ -137,7 +142,7 @@ export const GiftDateFields: FC<GiftFieldsProps> = ({ disabled }) => {
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <Field.DateTimePicker
-          name="endAt"
+          name="ended_at"
           label={t('gift.end-date')}
           disabled={disabled}
           slotProps={{ textField: { fullWidth: true } }}
@@ -194,7 +199,7 @@ export const GiftActionRow: FC<GiftFieldsProps & { lockedOn?: boolean }> = ({
         />
         {hasAction && (
           <Field.Select
-            name="conditionActionType"
+            name="condition_action_type"
             label={t('gift.action')}
             disabled={disabled}
             fullWidth
@@ -246,7 +251,7 @@ export const GiftNotificationRow: FC<GiftFieldsProps> = ({ disabled }) => {
         />
         {sendNotification && (
           <Field.Select
-            name="notificationType"
+            name="notification_type"
             label={t('gift.notification-type')}
             disabled={disabled}
             fullWidth
@@ -275,20 +280,20 @@ export const GiftSponsorField: FC<GiftFieldsProps> = ({ disabled }) => {
   const resolveUser = useResolveUserByPhone();
 
   const phone = useWatch({ name: 'sponsorPhone' });
-  const sponsorUserId = useWatch({ name: 'sponsorUserId' });
+  const sponsorUserId = useWatch({ name: 'sponsor_user_uuid' });
 
   // The lookup only fires on a complete number, so editing a resolved phone
   // back into a partial one would otherwise leave the old uuid behind.
   useEffect(() => {
     if (sponsorUserId && !/^09\d{9}$/.test(String(phone ?? ''))) {
-      setValue('sponsorUserId', '', { shouldValidate: true });
+      setValue('sponsor_user_uuid', '', { shouldValidate: true });
     }
   }, [phone, sponsorUserId, setValue]);
 
   const onValidateUser = useCallback(
     async (phoneNumber: string) => {
       const user = await resolveUser(phoneNumber);
-      setValue('sponsorUserId', user?.id ?? '', { shouldValidate: true });
+      setValue('sponsor_user_uuid', user?.id ?? '', { shouldValidate: true });
       return user?.fullName ?? null;
     },
     [resolveUser, setValue]

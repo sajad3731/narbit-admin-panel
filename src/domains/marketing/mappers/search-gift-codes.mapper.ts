@@ -1,54 +1,26 @@
-import type {
-  GiftCodeType,
-  GiftCodeStatusType,
-  GiftCodeVariantType,
-  GiftCodeOutputDTOV1,
-  MarketingSearchGiftCodesParams,
-} from '@/api/generated/api';
+import type { GiftCodeOutputDTOV1, MarketingSearchGiftCodesParams } from '@/api/generated/api';
 
 import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedSearchGiftCodesInput {
-  page?: number;
-  rowsPerPage?: number;
-  /** ILIKE on the gift code. */
-  search?: string | null;
-  statusTypes?: GiftCodeStatusType[] | null;
-  isRedeemed?: boolean | null;
-}
-
+/** Only the page number is touched — the table counts from 0, the API from 1. */
 export const mapSearchGiftCodesInput = (
-  input: MappedSearchGiftCodesInput
+  params: MarketingSearchGiftCodesParams
 ): MarketingSearchGiftCodesParams => ({
-  page: tablePageCorrection(input.page),
-  page_size: input.rowsPerPage,
-  search: input.search,
-  status_types: input.statusTypes,
-  is_redeemed: input.isRedeemed,
+  ...params,
+  page: tablePageCorrection(params.page),
 });
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedGiftCode {
-  id: string;
-  code: string;
-  equivalentCode: string | null;
-  giftCodeType: GiftCodeType;
-  variantType: GiftCodeVariantType | null;
-  status: GiftCodeStatusType;
-  isRedeemed: boolean;
-  createdAt: string;
-}
+/** A gift code row, keyed by `id`. */
+export type MappedGiftCode = Omit<GiftCodeOutputDTOV1, 'gift_code_uuid'> & { id: string };
 
-export const mapGiftCode = (giftCode: GiftCodeOutputDTOV1): MappedGiftCode => ({
-  id: giftCode.gift_code_uuid,
-  code: giftCode.code,
-  equivalentCode: giftCode.equivalent_code ?? null,
-  giftCodeType: giftCode.gift_code_type,
-  variantType: giftCode.variant_type ?? null,
-  status: giftCode.status_type,
-  isRedeemed: giftCode.is_redeemed,
-  createdAt: giftCode.created_at,
+export const mapGiftCode = ({
+  gift_code_uuid,
+  ...giftCode
+}: GiftCodeOutputDTOV1): MappedGiftCode => ({
+  ...giftCode,
+  id: gift_code_uuid,
 });

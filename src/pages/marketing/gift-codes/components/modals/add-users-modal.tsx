@@ -43,7 +43,7 @@ export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose, campaignI
     defaultValues: audienceAppendDefaults,
   });
 
-  const file = methods.watch('audienceFile');
+  const file = methods.watch('audience_file');
 
   useEffect(() => {
     if (open) methods.reset(audienceAppendDefaults);
@@ -51,22 +51,22 @@ export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose, campaignI
   }, [open]);
 
   const onSubmit = methods.handleSubmit(async (values) => {
-    if (!campaignId || !values.audienceFile) return;
+    if (!campaignId || !values.audience_file) return;
 
     try {
       const result = await mutateAsync({
         campaignId,
-        audienceFile: values.audienceFile,
+        audience_file: values.audience_file,
       });
 
       toast.success(
         tMessages('gift.audience-appended', {
-          added: result.addedCount,
-          skipped: result.skippedDuplicateCount,
+          added: result.added_count,
+          skipped: result.skipped_duplicate_count,
         })
       );
-      if (result.unresolvedRows.length) {
-        toast.warning(tMessages('gift.unresolved-rows', { count: result.unresolvedRows.length }));
+      if (result.unresolved_rows?.length) {
+        toast.warning(tMessages('gift.unresolved-rows', { count: result.unresolved_rows.length }));
       }
       onClose();
     } catch {
@@ -83,8 +83,8 @@ export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose, campaignI
         <DialogContent>
           <Stack sx={{ py: 1 }}>
             <GiftAudienceUpload
-              name="audienceFile"
-              onDelete={() => methods.setValue('audienceFile', null, { shouldValidate: true })}
+              name="audience_file"
+              onDelete={() => methods.setValue('audience_file', null, { shouldValidate: true })}
             />
           </Stack>
         </DialogContent>

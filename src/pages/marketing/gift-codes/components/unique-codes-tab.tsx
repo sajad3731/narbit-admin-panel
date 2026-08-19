@@ -57,7 +57,7 @@ export const UniqueCodesTab: FC = () => {
   const params = useMemo(
     () => ({
       page: table.page,
-      rowsPerPage: table.rowsPerPage,
+      page_size: table.rowsPerPage,
       orderBy: table.orderBy,
       order: table.order,
       ...toCampaignSearchFilters(GiftCodeType.UNIQUE, { ...filters, search: debouncedSearch }),

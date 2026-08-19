@@ -1,39 +1,27 @@
-import type {
-  CurrencyType,
-  NotificationType,
-  GiftCodeStatusType,
-  CampaignStatusType,
-  UpdateStaticGiftCodeCampaignRestInputDTOV1,
-} from '@/api/generated/api';
+import type { CurrencyType, UpdateStaticGiftCodeCampaignRestInputDTOV1 } from '@/api/generated/api';
 
 import { toRialByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedUpdateStaticGiftCodeCampaignInput {
-  /** Campaign currency — decides whether `usageLimitAmount` is toman→rial. */
-  currencyType: CurrencyType;
-  startAt?: string | null;
-  endAt?: string | null;
-  usageLimitAmount?: number | string | null;
-  status?: CampaignStatusType | null;
-  notificationType?: NotificationType | null;
-  giftCodeStatus?: GiftCodeStatusType | null;
-}
+/**
+ * The PATCH body plus the campaign's currency, which the body itself has no
+ * field for — it is what decides whether `usage_limit_amount` is toman→rial.
+ */
+export type MappedUpdateStaticGiftCodeCampaignInput = UpdateStaticGiftCodeCampaignRestInputDTOV1 & {
+  currency_type: CurrencyType;
+};
 
-export const mapUpdateStaticGiftCodeCampaignInput = (
-  input: MappedUpdateStaticGiftCodeCampaignInput
-): UpdateStaticGiftCodeCampaignRestInputDTOV1 => ({
-  started_at: input.startAt ?? null,
-  ended_at: input.endAt ?? null,
+export const mapUpdateStaticGiftCodeCampaignInput = ({
+  currency_type,
+  ...input
+}: MappedUpdateStaticGiftCodeCampaignInput): UpdateStaticGiftCodeCampaignRestInputDTOV1 => ({
+  ...input,
   // The budget follows the campaign currency → toman→rial only for IRR.
   usage_limit_amount: toRialByCurrency(
-    input.usageLimitAmount == null || input.usageLimitAmount === ''
+    input.usage_limit_amount == null || input.usage_limit_amount === ''
       ? null
-      : normalizeAndTrimDecimal(String(input.usageLimitAmount)),
-    input.currencyType
+      : normalizeAndTrimDecimal(String(input.usage_limit_amount)),
+    currency_type
   ),
-  status_type: input.status ?? null,
-  notification_type: input.notificationType ?? null,
-  gift_code_status_type: input.giftCodeStatus ?? null,
 });

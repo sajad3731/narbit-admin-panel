@@ -1,16 +1,17 @@
+import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
+
 import { useMarketingSearchCampaignPayouts } from '@/api/generated/api';
 
 import {
   mapCampaignPayout,
   mapSearchCampaignPayoutsInput,
-  type MappedSearchCampaignPayoutsInput,
 } from '../mappers/search-campaign-payouts.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useMarketingSearchCampaignPayouts>;
 
 export const useSearchCampaignPayouts = (
   campaignId?: string,
-  params?: MappedSearchCampaignPayoutsInput,
+  params?: MarketingSearchCampaignPayoutsParams,
   options?: OriginalQueryOptions[2]
 ) =>
   useMarketingSearchCampaignPayouts(

@@ -60,26 +60,26 @@ export const DownloadCodesModal: FC<DownloadCodesModalProps> = ({ open, onClose,
           <Stack spacing={2}>
             <Stack direction="row" spacing={2}>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.codes-count')} text={campaign?.codeCount ?? '—'} />
+                <VerticalItem title={t('gift.codes-count')} text={campaign?.code_count ?? '—'} />
               </Box>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.gift-type')} text={campaign?.currencyType ?? '—'} />
+                <VerticalItem title={t('gift.gift-type')} text={campaign?.currency_type ?? '—'} />
               </Box>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.gift-amount')} text={campaign?.rewardAmount ?? '—'} />
+                <VerticalItem title={t('gift.gift-amount')} text={campaign?.reward_amount ?? '—'} />
               </Box>
             </Stack>
             <Stack direction="row" spacing={2}>
               <Box sx={{ flex: 1 }}>
                 <VerticalItem
                   title={t('gift.start-date')}
-                  text={campaign ? toJalali(campaign.startAt, 'YYYY/MM/DD - HH:mm') : '—'}
+                  text={campaign ? toJalali(campaign.started_at, 'YYYY/MM/DD - HH:mm') : '—'}
                 />
               </Box>
               <Box sx={{ flex: 1 }}>
                 <VerticalItem
                   title={t('gift.end-date')}
-                  text={campaign ? toJalali(campaign.endAt, 'YYYY/MM/DD - HH:mm') : '—'}
+                  text={campaign ? toJalali(campaign.ended_at, 'YYYY/MM/DD - HH:mm') : '—'}
                 />
               </Box>
             </Stack>

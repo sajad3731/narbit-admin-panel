@@ -17,7 +17,7 @@ import { UniqueCodesTab } from './components/unique-codes-tab';
  * Gift codes — the credit an admin hands out to users, in two shapes: one
  * static code everybody redeems, or a batch of unique single-use codes. Both
  * are gift-code campaigns and come from the same search endpoint, filtered by
- * `giftCodeType`; they are listed side by side because they answer the same
+ * `gift_code_type`; they are listed side by side because they answer the same
  * question ("what is out there right now?"), but each has its own columns,
  * its own create endpoint and its own actions.
  */

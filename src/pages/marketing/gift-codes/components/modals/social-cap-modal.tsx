@@ -51,13 +51,13 @@ export const SocialCapModal: FC<SocialCapModalProps> = ({ open, onClose }) => {
 
   useEffect(() => {
     if (!open) return;
-    methods.reset({ perUserSocialCapToman: config?.perUserSocialCapToman ?? '' });
+    methods.reset({ per_user_social_cap_irr: config?.per_user_social_cap_irr ?? '' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, config]);
 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
-      await mutateAsync({ perUserSocialCapToman: values.perUserSocialCapToman as string });
+      await mutateAsync({ per_user_social_cap_irr: values.per_user_social_cap_irr as string });
       toast.success(tMessages('gift.cap-saved'));
       onClose();
     } catch {
@@ -82,7 +82,7 @@ export const SocialCapModal: FC<SocialCapModalProps> = ({ open, onClose }) => {
                     startAdornment: <InputAdornment position="start">{t('toman')}</InputAdornment>,
                   },
                 }}
-                name="perUserSocialCapToman"
+                name="per_user_social_cap_irr"
                 type="number"
                 label={t('gift.cap')}
               />

@@ -61,7 +61,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
   );
   const { mutateAsync, isPending } = useUpdateStaticGiftCodeCampaign();
 
-  const isStatic = campaign?.giftCodeType === GiftCodeType.STATIC;
+  const isStatic = campaign?.gift_code_type === GiftCodeType.STATIC;
 
   const methods = useForm<CampaignEditFormValues>({
     resolver: zodResolver(getCampaignEditSchema(t) as any),
@@ -75,13 +75,13 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
     methods.reset({
       // `Date`, not the ISO string: that is what the pickers hand back, and the
       // only shape both the jalali and dayjs adapters read the same way.
-      startAt: new Date(campaign.startAt),
-      endAt: new Date(campaign.endAt),
-      usageLimitAmount: campaign.usageLimitAmount,
-      sendNotification: !!campaign.notificationType,
-      notificationType: campaign.notificationType ?? '',
-      isActive: campaign.status === CampaignStatusType.ACTIVE,
-      giftCodeStatus: campaign.giftCodeStatus ?? '',
+      started_at: new Date(campaign.started_at),
+      ended_at: new Date(campaign.ended_at),
+      usage_limit_amount: campaign.usage_limit_amount,
+      sendNotification: !!campaign.notification_type,
+      notification_type: campaign.notification_type ?? '',
+      isActive: campaign.status_type === CampaignStatusType.ACTIVE,
+      gift_code_status_type: campaign.gift_code_status_type ?? '',
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, campaign]);
@@ -94,17 +94,17 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
         campaignId: campaign.id,
         input: {
           // Decides whether the budget is converted toman→rial on the way out.
-          currencyType: campaign.currencyType,
-          startAt: dayjs(values.startAt as string).toISOString(),
-          endAt: dayjs(values.endAt as string).toISOString(),
-          usageLimitAmount: values.usageLimitAmount as string,
-          status: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
-          notificationType: values.sendNotification
-            ? ((values.notificationType || null) as NotificationType | null)
+          currency_type: campaign.currency_type,
+          started_at: dayjs(values.started_at as string).toISOString(),
+          ended_at: dayjs(values.ended_at as string).toISOString(),
+          usage_limit_amount: values.usage_limit_amount as string,
+          status_type: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
+          notification_type: values.sendNotification
+            ? ((values.notification_type || null) as NotificationType | null)
             : null,
           // A batch has no single code to switch off.
-          giftCodeStatus: isStatic
-            ? ((values.giftCodeStatus || null) as GiftCodeStatusType | null)
+          gift_code_status_type: isStatic
+            ? ((values.gift_code_status_type || null) as GiftCodeStatusType | null)
             : null,
         },
       });
@@ -143,7 +143,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
               </Grid>
               {isStatic ? (
                 <>
-                  <Grid size={{ xs: 12, sm: campaign.equivalentCode ? 6 : 12 }}>
+                  <Grid size={{ xs: 12, sm: campaign.equivalent_code ? 6 : 12 }}>
                     <TextField
                       disabled
                       fullWidth
@@ -151,13 +151,13 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                       value={campaign.code ?? ''}
                     />
                   </Grid>
-                  {campaign.equivalentCode && (
+                  {campaign.equivalent_code && (
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         disabled
                         fullWidth
                         label={t('gift.equivalent-code')}
-                        value={campaign.equivalentCode}
+                        value={campaign.equivalent_code}
                       />
                     </Grid>
                   )}
@@ -168,19 +168,24 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                     disabled
                     fullWidth
                     label={t('gift.codes-count-input')}
-                    value={campaign.codeCount}
+                    value={campaign.code_count}
                   />
                 </Grid>
               )}
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField disabled fullWidth label={t('currency')} value={campaign.currencyType} />
+                <TextField
+                  disabled
+                  fullWidth
+                  label={t('currency')}
+                  value={campaign.currency_type}
+                />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   disabled
                   fullWidth
                   label={t('gift.gift-amount')}
-                  value={campaign.rewardAmount}
+                  value={campaign.reward_amount}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -188,7 +193,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   disabled
                   fullWidth
                   label={t('gift.used-amount')}
-                  value={campaign.usedAmount}
+                  value={campaign.used_amount}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -197,8 +202,8 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   fullWidth
                   label={t('gift.action')}
                   value={
-                    campaign.conditionActionType
-                      ? t(`gift.actions.${campaign.conditionActionType}`)
+                    campaign.condition_action_type
+                      ? t(`gift.actions.${campaign.condition_action_type}`)
                       : t('gift.no-action')
                   }
                 />
@@ -208,19 +213,23 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   disabled
                   fullWidth
                   label={t('users')}
-                  value={t(audienceLabelKey(campaign.audienceType))}
+                  value={t(audienceLabelKey(campaign.audience_type))}
                 />
               </Grid>
 
               {/* -------- Editable — exactly what PATCH accepts -------- */}
               <GiftDateFields />
               <Grid size={12}>
-                <Field.Text name="usageLimitAmount" type="number" label={t('gift.cap')} />
+                <Field.Text name="usage_limit_amount" type="number" label={t('gift.cap')} />
               </Grid>
               <GiftNotificationRow />
               {isStatic && (
                 <Grid size={12}>
-                  <Field.Select name="giftCodeStatus" label={t('gift.code-status')} clearable>
+                  <Field.Select
+                    name="gift_code_status_type"
+                    label={t('gift.code-status')}
+                    clearable
+                  >
                     <MenuItem value="" sx={{ display: 'none' }} />
                     {GIFT_CODE_STATUS.map(({ label, value }) => (
                       <MenuItem key={value} value={value}>

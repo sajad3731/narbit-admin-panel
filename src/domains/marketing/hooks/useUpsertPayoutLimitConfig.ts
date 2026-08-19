@@ -1,3 +1,5 @@
+import type { UpsertPayoutLimitConfigRestInputDTOV1 } from '@/api/generated/api';
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { marketingUpsertPayoutLimitConfig } from '@/api/generated/api';
@@ -5,7 +7,6 @@ import { marketingUpsertPayoutLimitConfig } from '@/api/generated/api';
 import {
   mapPayoutLimitConfig,
   mapUpsertPayoutLimitConfigInput,
-  type MappedUpsertPayoutLimitConfigInput,
 } from '../mappers/payout-limit-config.mapper';
 
 export const useUpsertPayoutLimitConfig = () => {
@@ -13,7 +14,7 @@ export const useUpsertPayoutLimitConfig = () => {
 
   return useMutation({
     mutationKey: ['upsertPayoutLimitConfig'],
-    mutationFn: (input: MappedUpsertPayoutLimitConfigInput) =>
+    mutationFn: (input: UpsertPayoutLimitConfigRestInputDTOV1) =>
       marketingUpsertPayoutLimitConfig(mapUpsertPayoutLimitConfigInput(input)).then(
         mapPayoutLimitConfig
       ),

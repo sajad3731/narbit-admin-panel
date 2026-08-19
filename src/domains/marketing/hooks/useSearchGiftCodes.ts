@@ -1,16 +1,14 @@
+import type { MarketingSearchGiftCodesParams } from '@/api/generated/api';
+
 import { useMarketingSearchGiftCodes } from '@/api/generated/api';
 
-import {
-  mapGiftCode,
-  mapSearchGiftCodesInput,
-  type MappedSearchGiftCodesInput,
-} from '../mappers/search-gift-codes.mapper';
+import { mapGiftCode, mapSearchGiftCodesInput } from '../mappers/search-gift-codes.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useMarketingSearchGiftCodes>;
 
 export const useSearchGiftCodes = (
   campaignId?: string,
-  params?: MappedSearchGiftCodesInput,
+  params?: MarketingSearchGiftCodesParams,
   options?: OriginalQueryOptions[2]
 ) =>
   useMarketingSearchGiftCodes(

@@ -1,6 +1,4 @@
 import type {
-  CurrencyType,
-  CampaignPayoutStatusType,
   CampaignPayoutOutputDTOV1,
   MarketingSearchCampaignPayoutsParams,
 } from '@/api/generated/api';
@@ -15,48 +13,33 @@ import {
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedSearchCampaignPayoutsInput {
-  page?: number;
-  rowsPerPage?: number;
-  /** ILIKE on the beneficiary phone number — partial input is allowed. */
-  phoneNumber?: string | null;
-  statusTypes?: CampaignPayoutStatusType[] | null;
-}
-
+/** The table counts pages from 0, and the phone number goes out prefixed. */
 export const mapSearchCampaignPayoutsInput = (
-  input: MappedSearchCampaignPayoutsInput
+  params: MarketingSearchCampaignPayoutsParams
 ): MarketingSearchCampaignPayoutsParams => ({
-  page: tablePageCorrection(input.page),
-  page_size: input.rowsPerPage,
-  phone_number: addPhoneCountryPrefix(input.phoneNumber),
-  status_types: input.statusTypes,
+  ...params,
+  page: tablePageCorrection(params.page),
+  phone_number: addPhoneCountryPrefix(params.phone_number),
 });
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedCampaignPayout {
+/**
+ * A payout row, keyed by `id`, with the amounts in display units.
+ * `value_in_irr` keeps its name; the value is shown as toman.
+ */
+export type MappedCampaignPayout = Omit<CampaignPayoutOutputDTOV1, 'campaign_payout_uuid'> & {
   id: string;
-  beneficiaryUserId: string;
-  beneficiaryPhone: string;
-  giftCodeId: string | null;
-  currencyType: CurrencyType;
-  /** Paid amount, in the payout currency (toman for IRR). */
-  amount: string;
-  /** The same payout valued in rial by the backend → shown as toman. */
-  valueInToman: string;
-  status: CampaignPayoutStatusType;
-  createdAt: string;
-}
+};
 
-export const mapCampaignPayout = (payout: CampaignPayoutOutputDTOV1): MappedCampaignPayout => ({
-  id: payout.campaign_payout_uuid,
-  beneficiaryUserId: payout.beneficiary_user_uuid,
-  beneficiaryPhone: removePhoneCountryPrefix(payout.phone_number),
-  giftCodeId: payout.gift_code_uuid ?? null,
-  currencyType: payout.currency_type,
+export const mapCampaignPayout = ({
+  campaign_payout_uuid,
+  ...payout
+}: CampaignPayoutOutputDTOV1): MappedCampaignPayout => ({
+  ...payout,
+  id: campaign_payout_uuid,
+  phone_number: removePhoneCountryPrefix(payout.phone_number),
   amount: formatByCurrenciesObject(payout.amount, payout.currency_type) ?? '0',
   // `value_in_irr` is always rial, whatever the payout currency is.
-  valueInToman: rialToToman(payout.value_in_irr),
-  status: payout.status_type,
-  createdAt: payout.created_at,
+  value_in_irr: rialToToman(payout.value_in_irr),
 });

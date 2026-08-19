@@ -7,38 +7,26 @@ import { rialToToman, tomanToRial, normalizeAndTrimDecimal } from '@/utils/numbe
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedPayoutLimitConfig {
-  id: string;
-  /** Per-user social gift ceiling — stored as rial, shown as toman. */
-  perUserSocialCapToman: string;
-  createdAt: string;
-  updatedAt: string;
-  createdByAdmin: string | null;
-  updatedByAdmin: string | null;
-}
+/** `per_user_social_cap_irr` keeps its name; the value is shown as toman. */
+export type MappedPayoutLimitConfig = Omit<
+  PayoutLimitConfigOutputDTOV1,
+  'marketing_payout_limit_config_uuid'
+> & { id: string };
 
-export const mapPayoutLimitConfig = (
-  config: PayoutLimitConfigOutputDTOV1
-): MappedPayoutLimitConfig => ({
-  id: config.marketing_payout_limit_config_uuid,
-  perUserSocialCapToman: rialToToman(config.per_user_social_cap_irr),
-  createdAt: config.created_at,
-  updatedAt: config.updated_at,
-  createdByAdmin: config.created_by_admin ?? null,
-  updatedByAdmin: config.updated_by_admin ?? null,
+export const mapPayoutLimitConfig = ({
+  marketing_payout_limit_config_uuid,
+  ...config
+}: PayoutLimitConfigOutputDTOV1): MappedPayoutLimitConfig => ({
+  ...config,
+  id: marketing_payout_limit_config_uuid,
+  per_user_social_cap_irr: rialToToman(config.per_user_social_cap_irr),
 });
 
-// ----------------------------------------------------------------------------- //
-
-export interface MappedUpsertPayoutLimitConfigInput {
-  /** Entered as toman in the UI; the endpoint always takes rial. */
-  perUserSocialCapToman: number | string;
-}
-
+/** Entered as toman in the UI; the endpoint always takes rial. */
 export const mapUpsertPayoutLimitConfigInput = (
-  input: MappedUpsertPayoutLimitConfigInput
+  input: UpsertPayoutLimitConfigRestInputDTOV1
 ): UpsertPayoutLimitConfigRestInputDTOV1 => ({
   per_user_social_cap_irr: tomanToRial(
-    normalizeAndTrimDecimal(String(input.perUserSocialCapToman))
+    normalizeAndTrimDecimal(String(input.per_user_social_cap_irr))
   ),
 });

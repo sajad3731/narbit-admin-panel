@@ -20,7 +20,7 @@ import { type TranslateFn } from '@/types/schema.types';
 
 // ----------------------------------------------------------------------
 // Filters — the list toolbar above both tabs. The tab itself supplies the
-// `giftCodeTypes` filter, so it isn't part of the form.
+// `gift_code_types` filter, so it isn't part of the form.
 
 export interface GiftCodesFiltersValues {
   search: string;
@@ -39,10 +39,10 @@ export const toCampaignSearchFilters = (
   giftCodeType: GiftCodeType,
   filters: GiftCodesFiltersValues
 ) => ({
-  giftCodeTypes: [giftCodeType],
+  gift_code_types: [giftCodeType],
   search: filters.search || null,
-  statusTypes: filters.status ? [filters.status] : null,
-  variantTypes: filters.variantType ? [filters.variantType] : null,
+  status_types: filters.status ? [filters.status] : null,
+  variant_types: filters.variantType ? [filters.variantType] : null,
 });
 
 // ----------------------------------------------------------------------
@@ -58,45 +58,45 @@ export const getStaticCampaignSchema = (t: TranslateFn) => {
 
   return z
     .object({
-      variantType: schemaUtils.enum(GiftCodeVariantType),
+      variant_type: schemaUtils.enum(GiftCodeVariantType),
       code: z.string().min(1, { error: t('field-required') }),
-      equivalentCode: z.string().optional(),
-      currencyType: z.string().min(1, { error: t('field-required') }),
-      rewardAmount: schemaUtils.numberInput({ min: 0 }),
-      usageLimitAmount: schemaUtils.numberInput({ min: 0 }),
-      startAt: schemaUtils.date(),
-      endAt: schemaUtils.date(),
+      equivalent_code: z.string().optional(),
+      currency_type: z.string().min(1, { error: t('field-required') }),
+      reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      started_at: schemaUtils.date(),
+      ended_at: schemaUtils.date(),
       hasAction: z.boolean(),
-      conditionActionType: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
-      /** Typed by the admin; `sponsorUserId` is what the lookup resolves it to. */
+      condition_action_type: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
+      /** Typed by the admin; `sponsor_user_uuid` is what the lookup resolves it to. */
       sponsorPhone: z.string().optional(),
-      sponsorUserId: z.string().optional(),
+      sponsor_user_uuid: z.string().optional(),
       audienceGroup: schemaUtils.enum(GiftAudienceGroup),
       newUserScope: z.union([schemaUtils.enum(GiftNewUserScope), z.literal('')]),
       existingUserScope: z.union([schemaUtils.enum(GiftExistingUserScope), z.literal('')]),
-      utmCampaign: z.string().optional(),
-      audienceFile: schemaUtils.file(),
+      utm_campaign: z.string().optional(),
+      audience_file: schemaUtils.file(),
       sendNotification: z.boolean(),
-      notificationType: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
+      notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
       isActive: z.boolean(),
     })
     .superRefine((values, ctx) => {
       const required = (path: string) =>
         ctx.addIssue({ code: 'custom', path: [path], message: t('field-required') });
 
-      if (values.variantType === GiftCodeVariantType.SOCIAL && !values.equivalentCode?.trim()) {
-        required('equivalentCode');
+      if (values.variant_type === GiftCodeVariantType.SOCIAL && !values.equivalent_code?.trim()) {
+        required('equivalent_code');
       }
       // Only a SOCIAL campaign may pay out with no strings attached.
-      if (values.variantType !== GiftCodeVariantType.SOCIAL && !values.conditionActionType) {
+      if (values.variant_type !== GiftCodeVariantType.SOCIAL && !values.condition_action_type) {
         ctx.addIssue({
           code: 'custom',
           path: ['hasAction'],
           message: t('gift.action-required-for-normal'),
         });
       }
-      if (values.hasAction && !values.conditionActionType) required('conditionActionType');
-      if (values.sponsorPhone?.trim() && !values.sponsorUserId) {
+      if (values.hasAction && !values.condition_action_type) required('condition_action_type');
+      if (values.sponsorPhone?.trim() && !values.sponsor_user_uuid) {
         ctx.addIssue({
           code: 'custom',
           path: ['sponsorPhone'],
@@ -105,42 +105,42 @@ export const getStaticCampaignSchema = (t: TranslateFn) => {
       }
       if (values.audienceGroup === GiftAudienceGroup.NEW) {
         if (!values.newUserScope) required('newUserScope');
-        if (values.newUserScope === GiftNewUserScope.UTM_CAMPAIGN && !values.utmCampaign?.trim()) {
-          required('utmCampaign');
+        if (values.newUserScope === GiftNewUserScope.UTM_CAMPAIGN && !values.utm_campaign?.trim()) {
+          required('utm_campaign');
         }
       }
       if (values.audienceGroup === GiftAudienceGroup.EXISTING) {
         if (!values.existingUserScope) required('existingUserScope');
-        if (values.existingUserScope === GiftExistingUserScope.SPECIFIC && !values.audienceFile) {
-          required('audienceFile');
+        if (values.existingUserScope === GiftExistingUserScope.SPECIFIC && !values.audience_file) {
+          required('audience_file');
         }
       }
-      if (values.sendNotification && !values.notificationType) required('notificationType');
+      if (values.sendNotification && !values.notification_type) required('notification_type');
     });
 };
 
 export type StaticCampaignFormValues = z.input<ReturnType<typeof getStaticCampaignSchema>>;
 
 export const staticCampaignDefaults: StaticCampaignFormValues = {
-  variantType: GiftCodeVariantType.NORMAL,
+  variant_type: GiftCodeVariantType.NORMAL,
   code: '',
-  equivalentCode: '',
-  currencyType: '',
-  rewardAmount: '',
-  usageLimitAmount: '',
-  startAt: '',
-  endAt: '',
+  equivalent_code: '',
+  currency_type: '',
+  reward_amount: '',
+  usage_limit_amount: '',
+  started_at: '',
+  ended_at: '',
   hasAction: true,
-  conditionActionType: CampaignActionType.KYC_ONE_VERIFIED,
+  condition_action_type: CampaignActionType.KYC_ONE_VERIFIED,
   sponsorPhone: '',
-  sponsorUserId: '',
+  sponsor_user_uuid: '',
   audienceGroup: GiftAudienceGroup.ALL,
   newUserScope: '',
   existingUserScope: '',
-  utmCampaign: '',
-  audienceFile: null,
+  utm_campaign: '',
+  audience_file: null,
   sendNotification: true,
-  notificationType: NotificationType.GIFT_CODE,
+  notification_type: NotificationType.GIFT_CODE,
   isActive: true,
 };
 
@@ -156,27 +156,27 @@ export const getUniqueCampaignSchema = (t: TranslateFn) => {
 
   return z
     .object({
-      codeCount: schemaUtils.numberInput({ min: 1, max: 100000, int: true }),
-      currencyType: z.string().min(1, { error: t('field-required') }),
-      rewardAmount: schemaUtils.numberInput({ min: 0 }),
-      usageLimitAmount: schemaUtils.numberInput({ min: 0 }),
-      startAt: schemaUtils.date(),
-      endAt: schemaUtils.date(),
+      code_count: schemaUtils.requiredNumberInput({ min: 1, max: 100000, int: true }),
+      currency_type: z.string().min(1, { error: t('field-required') }),
+      reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      started_at: schemaUtils.date(),
+      ended_at: schemaUtils.date(),
       hasAction: z.boolean(),
-      conditionActionType: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
+      condition_action_type: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
       sponsorPhone: z.string().optional(),
-      sponsorUserId: z.string().optional(),
+      sponsor_user_uuid: z.string().optional(),
       sendNotification: z.boolean(),
-      notificationType: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
+      notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
       isActive: z.boolean(),
     })
     .superRefine((values, ctx) => {
       const required = (path: string) =>
         ctx.addIssue({ code: 'custom', path: [path], message: t('field-required') });
 
-      if (values.hasAction && !values.conditionActionType) required('conditionActionType');
-      if (values.sendNotification && !values.notificationType) required('notificationType');
-      if (values.sponsorPhone?.trim() && !values.sponsorUserId) {
+      if (values.hasAction && !values.condition_action_type) required('condition_action_type');
+      if (values.sendNotification && !values.notification_type) required('notification_type');
+      if (values.sponsorPhone?.trim() && !values.sponsor_user_uuid) {
         ctx.addIssue({
           code: 'custom',
           path: ['sponsorPhone'],
@@ -189,18 +189,18 @@ export const getUniqueCampaignSchema = (t: TranslateFn) => {
 export type UniqueCampaignFormValues = z.input<ReturnType<typeof getUniqueCampaignSchema>>;
 
 export const uniqueCampaignDefaults: UniqueCampaignFormValues = {
-  codeCount: '',
-  currencyType: '',
-  rewardAmount: '',
-  usageLimitAmount: '',
-  startAt: '',
-  endAt: '',
+  code_count: '',
+  currency_type: '',
+  reward_amount: '',
+  usage_limit_amount: '',
+  started_at: '',
+  ended_at: '',
   hasAction: true,
-  conditionActionType: CampaignActionType.KYC_ONE_VERIFIED,
+  condition_action_type: CampaignActionType.KYC_ONE_VERIFIED,
   sponsorPhone: '',
-  sponsorUserId: '',
+  sponsor_user_uuid: '',
   sendNotification: true,
-  notificationType: NotificationType.GIFT_CODE,
+  notification_type: NotificationType.GIFT_CODE,
   isActive: true,
 };
 
@@ -214,20 +214,20 @@ export const getCampaignEditSchema = (t: TranslateFn) => {
 
   return z
     .object({
-      startAt: schemaUtils.date(),
-      endAt: schemaUtils.date(),
-      usageLimitAmount: schemaUtils.numberInput({ min: 0 }),
+      started_at: schemaUtils.date(),
+      ended_at: schemaUtils.date(),
+      usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
       sendNotification: z.boolean(),
-      notificationType: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
+      notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
       isActive: z.boolean(),
       /** Static campaigns only — a batch has no single code to switch off. */
-      giftCodeStatus: z.union([schemaUtils.enum(GiftCodeStatusType), z.literal('')]),
+      gift_code_status_type: z.union([schemaUtils.enum(GiftCodeStatusType), z.literal('')]),
     })
     .superRefine((values, ctx) => {
-      if (values.sendNotification && !values.notificationType) {
+      if (values.sendNotification && !values.notification_type) {
         ctx.addIssue({
           code: 'custom',
-          path: ['notificationType'],
+          path: ['notification_type'],
           message: t('field-required'),
         });
       }
@@ -237,13 +237,13 @@ export const getCampaignEditSchema = (t: TranslateFn) => {
 export type CampaignEditFormValues = z.input<ReturnType<typeof getCampaignEditSchema>>;
 
 export const campaignEditDefaults: CampaignEditFormValues = {
-  startAt: '',
-  endAt: '',
-  usageLimitAmount: '',
+  started_at: '',
+  ended_at: '',
+  usage_limit_amount: '',
   sendNotification: true,
-  notificationType: NotificationType.GIFT_CODE,
+  notification_type: NotificationType.GIFT_CODE,
   isActive: true,
-  giftCodeStatus: '',
+  gift_code_status_type: '',
 };
 
 // ----------------------------------------------------------------------
@@ -253,14 +253,14 @@ export const getSocialCapSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    perUserSocialCapToman: schemaUtils.numberInput({ min: 0 }),
+    per_user_social_cap_irr: schemaUtils.requiredNumberInput({ min: 0 }),
   });
 };
 
 export type SocialCapFormValues = z.input<ReturnType<typeof getSocialCapSchema>>;
 
 export const socialCapDefaults: SocialCapFormValues = {
-  perUserSocialCapToman: '',
+  per_user_social_cap_irr: '',
 };
 
 // ----------------------------------------------------------------------
@@ -270,7 +270,7 @@ export const getAudienceAppendSchema = (t: TranslateFn) =>
   z.object({
     // Nullable rather than required-by-type: the upload field holds `null` until
     // a file is dropped, and the refine is what turns that into the error.
-    audienceFile: z
+    audience_file: z
       .instanceof(File)
       .nullable()
       .refine((file) => !!file, { error: t('field-required') }),
@@ -279,5 +279,5 @@ export const getAudienceAppendSchema = (t: TranslateFn) =>
 export type AudienceAppendFormValues = z.input<ReturnType<typeof getAudienceAppendSchema>>;
 
 export const audienceAppendDefaults: AudienceAppendFormValues = {
-  audienceFile: null,
+  audience_file: null,
 };

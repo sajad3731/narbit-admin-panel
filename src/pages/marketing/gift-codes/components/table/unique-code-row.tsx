@@ -37,30 +37,30 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const statusChip = CampaignStatusChipMapper[row.status];
+  const statusChip = CampaignStatusChipMapper[row.status_type];
   // Only a campaign that targets a named list has a list to append to.
-  const canAppendAudience = row.audienceType === CampaignAudienceType.SPECIFIC;
+  const canAppendAudience = row.audience_type === CampaignAudienceType.SPECIFIC;
 
   return (
     <TableRow hover>
       <TableCell>{rowNumber}</TableCell>
-      <TableCell>{row.codeCount}</TableCell>
-      <TableCell dir="ltr">{toJalali(row.startAt, 'YYYY/MM/DD HH:mm')}</TableCell>
-      <TableCell dir="ltr">{toJalali(row.endAt, 'YYYY/MM/DD HH:mm')}</TableCell>
-      <TableCell>{row.currencyType}</TableCell>
+      <TableCell>{row.code_count}</TableCell>
+      <TableCell dir="ltr">{toJalali(row.started_at, 'YYYY/MM/DD HH:mm')}</TableCell>
+      <TableCell dir="ltr">{toJalali(row.ended_at, 'YYYY/MM/DD HH:mm')}</TableCell>
+      <TableCell>{row.currency_type}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.rewardAmount} currencyType={row.currencyType} />
+        <ShowCurrency value={row.reward_amount} currencyType={row.currency_type} />
       </TableCell>
-      <TableCell>{t(audienceLabelKey(row.audienceType))}</TableCell>
+      <TableCell>{t(audienceLabelKey(row.audience_type))}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.usageLimitAmount} currencyType={row.currencyType} />
-      </TableCell>
-      <TableCell>
-        <ShowCurrency value={row.usedAmount} currencyType={row.currencyType} />
+        <ShowCurrency value={row.usage_limit_amount} currencyType={row.currency_type} />
       </TableCell>
       <TableCell>
-        {row.conditionActionType
-          ? t(`gift.actions.${row.conditionActionType}`)
+        <ShowCurrency value={row.used_amount} currencyType={row.currency_type} />
+      </TableCell>
+      <TableCell>
+        {row.condition_action_type
+          ? t(`gift.actions.${row.condition_action_type}`)
           : t('gift.no-action')}
       </TableCell>
       <TableCell>

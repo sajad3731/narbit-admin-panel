@@ -61,18 +61,18 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
       const result = await mutateAsync({
-        currencyType: values.currencyType as CurrencyType,
-        rewardAmount: values.rewardAmount as string,
-        codeCount: Number(values.codeCount),
-        usageLimitAmount: values.usageLimitAmount as string,
-        startAt: dayjs(values.startAt as string).toISOString(),
-        endAt: dayjs(values.endAt as string).toISOString(),
-        status: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
-        conditionActionType: values.hasAction ? values.conditionActionType || null : null,
-        notificationType: values.sendNotification
-          ? ((values.notificationType || null) as NotificationType | null)
+        currency_type: values.currency_type as CurrencyType,
+        reward_amount: values.reward_amount as string,
+        code_count: Number(values.code_count),
+        usage_limit_amount: values.usage_limit_amount as string,
+        started_at: dayjs(values.started_at as string).toISOString(),
+        ended_at: dayjs(values.ended_at as string).toISOString(),
+        status_type: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
+        condition_action_type: values.hasAction ? values.condition_action_type || null : null,
+        notification_type: values.sendNotification
+          ? ((values.notification_type || null) as NotificationType | null)
           : null,
-        sponsorUserId: values.sponsorUserId || null,
+        sponsor_user_uuid: values.sponsor_user_uuid || null,
       });
 
       toast.success(tMessages('gift.created'));
@@ -91,7 +91,7 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
       <DialogContent>
         <Grid container spacing={2} sx={{ pt: 3 }}>
           <Grid size={12}>
-            <Field.Text name="codeCount" type="number" label={t('gift.codes-count-input')} />
+            <Field.Text name="code_count" type="number" label={t('gift.codes-count-input')} />
           </Grid>
 
           <GiftRewardFields />

@@ -65,7 +65,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
     defaultValues: staticCampaignDefaults,
   });
 
-  const variantType = useWatch({ control: methods.control, name: 'variantType' });
+  const variantType = useWatch({ control: methods.control, name: 'variant_type' });
   const audienceGroup = useWatch({ control: methods.control, name: 'audienceGroup' });
   const newUserScope = useWatch({ control: methods.control, name: 'newUserScope' });
   const existingUserScope = useWatch({ control: methods.control, name: 'existingUserScope' });
@@ -88,30 +88,30 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
     try {
       const result = await mutateAsync({
         code: values.code,
-        variantType: values.variantType as GiftCodeVariantType,
-        currencyType: values.currencyType as CurrencyType,
-        rewardAmount: values.rewardAmount as string,
-        usageLimitAmount: values.usageLimitAmount as string,
-        startAt: dayjs(values.startAt as string).toISOString(),
-        endAt: dayjs(values.endAt as string).toISOString(),
-        status: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
-        audienceType,
-        equivalentCode: isSocial ? (values.equivalentCode ?? null) : null,
-        conditionActionType: values.hasAction ? values.conditionActionType || null : null,
-        notificationType: values.sendNotification
-          ? ((values.notificationType || null) as NotificationType | null)
+        variant_type: values.variant_type as GiftCodeVariantType,
+        currency_type: values.currency_type as CurrencyType,
+        reward_amount: values.reward_amount as string,
+        usage_limit_amount: values.usage_limit_amount as string,
+        started_at: dayjs(values.started_at as string).toISOString(),
+        ended_at: dayjs(values.ended_at as string).toISOString(),
+        status_type: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
+        audience_type: audienceType,
+        equivalent_code: isSocial ? (values.equivalent_code ?? null) : null,
+        condition_action_type: values.hasAction ? values.condition_action_type || null : null,
+        notification_type: values.sendNotification
+          ? ((values.notification_type || null) as NotificationType | null)
           : null,
-        utmCampaign: audienceType === 'UTM' ? (values.utmCampaign ?? null) : null,
-        sponsorUserId: values.sponsorUserId || null,
-        audienceFile: audienceType === 'SPECIFIC' ? (values.audienceFile ?? null) : null,
+        utm_campaign: audienceType === 'UTM' ? (values.utm_campaign ?? null) : null,
+        sponsor_user_uuid: values.sponsor_user_uuid || null,
+        audience_file: audienceType === 'SPECIFIC' ? (values.audience_file ?? null) : null,
       });
 
       toast.success(tMessages('gift.created'));
       // Rows the CSV named but the backend couldn't match to an account. The
       // campaign is created either way, so this is a warning, not a failure.
-      if (result.unresolvedAudienceRows.length) {
+      if (result.unresolved_audience_rows?.length) {
         toast.warning(
-          tMessages('gift.unresolved-rows', { count: result.unresolvedAudienceRows.length })
+          tMessages('gift.unresolved-rows', { count: result.unresolved_audience_rows.length })
         );
       }
       onClose();
@@ -125,7 +125,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
       <DialogContent>
         <Grid container spacing={2} sx={{ pt: 3 }}>
           <Grid size={12}>
-            <Field.Select name="variantType" label={t('gift.code-type')}>
+            <Field.Select name="variant_type" label={t('gift.code-type')}>
               {GIFT_CODE_VARIANT.map(({ label, value }) => (
                 <MenuItem key={value} value={value}>
                   {t(label)}
@@ -138,7 +138,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
           </Grid>
           {isSocial && (
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Field.Text name="equivalentCode" label={t('gift.equivalent-code')} />
+              <Field.Text name="equivalent_code" label={t('gift.equivalent-code')} />
             </Grid>
           )}
 
@@ -173,7 +173,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
           {audienceGroup === GiftAudienceGroup.NEW &&
             newUserScope === GiftNewUserScope.UTM_CAMPAIGN && (
               <Grid size={12}>
-                <Field.Text name="utmCampaign" label={t('gift.utm-campaign')} />
+                <Field.Text name="utm_campaign" label={t('gift.utm-campaign')} />
               </Grid>
             )}
           {audienceGroup === GiftAudienceGroup.EXISTING && (
@@ -191,8 +191,8 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
             existingUserScope === GiftExistingUserScope.SPECIFIC && (
               <Grid size={12}>
                 <GiftAudienceUpload
-                  name="audienceFile"
-                  onDelete={() => methods.setValue('audienceFile', null, { shouldValidate: true })}
+                  name="audience_file"
+                  onDelete={() => methods.setValue('audience_file', null, { shouldValidate: true })}
                 />
               </Grid>
             )}
