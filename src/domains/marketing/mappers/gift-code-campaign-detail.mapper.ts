@@ -1,6 +1,6 @@
 import type { GiftCodeCampaignDetailOutputDTOV1 } from '@/api/generated/api';
 
-import { formatByCurrenciesObject } from '@/utils/number';
+import { formatByCurrenciesMeta } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -17,8 +17,12 @@ export const mapGiftCodeCampaignDetail = ({
   ...campaign,
   id: campaign_uuid,
   // All three amounts are in the campaign currency → rial→toman only for IRR.
-  reward_amount: formatByCurrenciesObject(campaign.reward_amount, campaign.currency_type) ?? '0',
-  usage_limit_amount:
-    formatByCurrenciesObject(campaign.usage_limit_amount, campaign.currency_type) ?? '0',
-  used_amount: formatByCurrenciesObject(campaign.used_amount, campaign.currency_type) ?? '0',
+  // The campaign carries that currency's own meta, so the precision the amounts
+  // are cut to comes from the value itself rather than from a separate config read.
+  reward_amount: formatByCurrenciesMeta(campaign.reward_amount, campaign.currency_type_meta),
+  usage_limit_amount: formatByCurrenciesMeta(
+    campaign.usage_limit_amount,
+    campaign.currency_type_meta
+  ),
+  used_amount: formatByCurrenciesMeta(campaign.used_amount, campaign.currency_type_meta),
 });
