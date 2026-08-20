@@ -34,7 +34,7 @@ stages:
   - deploy
 
 variables:
-  ARVAN_API_URL: https://example.com/caas/v2/zones/ir-thr-ba1/apis/apps/v1
+  ARVAN_API_URL: https://example.com/caas/v2/regions/ir-central1/apis/apps/v1
 
 .build_template: &build_template
   stage: build
