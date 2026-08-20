@@ -153,6 +153,26 @@ export const ConfigFields: FC<ConfigFieldsProps> = ({
             type="number"
           />
         </Grid>
+        {/* ================== HOT BALANCE CEILING ================== */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text
+            name="hot_balance_ceiling"
+            label={t('network-currencies.hot-balance-ceiling')}
+            disabled={disabled}
+            slotProps={unitAdornment}
+            type="number"
+          />
+        </Grid>
+        {/* ================== ADMIN APPROVAL THRESHOLD AMOUNT ================== */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Field.Text
+            name="admin_approval_threshold_amount"
+            label={t('network-currencies.admin-approval-threshold-amount')}
+            disabled={disabled}
+            slotProps={unitAdornment}
+            type="number"
+          />
+        </Grid>
         {/* ================== AGGREGATION ENABLED ================== */}
         <Grid size={12}>
           <Stack

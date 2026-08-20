@@ -706,6 +706,8 @@
     "native-reserve-amount": "Native reserve amount",
     "aggregation-enabled": "Automatic balance aggregation",
     "minimum-aggregation-amount": "Minimum aggregation amount",
+    "hot-balance-ceiling": "Hot balance ceiling",
+    "admin-approval-threshold-amount": "Admin approval threshold",
     "invalid-url-template": "The address must start with http:// or https://",
     "url-template-needs-placeholder": "The address must contain a placeholder, e.g. {tx_hash}",
     "explorer-settings": "Block explorer",
