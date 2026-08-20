@@ -849,6 +849,7 @@ export interface CampaignPayoutOutputDTOV1 {
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
+  readonly currency_type_meta: CurrencyMeta;
 }
 
 /**
@@ -1235,6 +1236,8 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  hot_balance_ceiling?: number | string;
+  admin_approval_threshold_amount?: number | string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
 }
@@ -2104,6 +2107,7 @@ export interface GiftCodeCampaignDetailOutputDTOV1 {
   updated_at: string;
   created_by_admin?: string | null;
   updated_by_admin?: string | null;
+  readonly currency_type_meta: CurrencyMeta;
 }
 
 export interface GiftCodeCampaignListItemOutputDTOV1 {
@@ -2129,6 +2133,7 @@ export interface GiftCodeCampaignListItemOutputDTOV1 {
   created_at: string;
   created_by_admin?: string | null;
   sponsor_user_uuid: string;
+  readonly currency_type_meta: CurrencyMeta;
 }
 
 export type GiftCodeCampaignSortFieldType = typeof GiftCodeCampaignSortFieldType[keyof typeof GiftCodeCampaignSortFieldType];
@@ -2702,6 +2707,10 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   gas_topup_amount?: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   native_reserve_amount?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  hot_balance_ceiling?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  admin_approval_threshold_amount?: string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
   is_archived: boolean;
@@ -3948,6 +3957,8 @@ export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  hot_balance_ceiling?: number | string;
+  admin_approval_threshold_amount?: number | string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
 }
