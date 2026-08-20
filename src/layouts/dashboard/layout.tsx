@@ -14,6 +14,7 @@ import { useColorScheme, useTheme } from '@mui/material/styles';
 
 import { Logo } from '@/components/logo';
 import { useSettingsContext } from '@/components/settings';
+import { Spotlight, SpotlightButton, SpotlightProvider } from '@/components/spotlight';
 
 import { AccountDrawer } from '../components/account-drawer';
 import { MenuButton } from '../components/menu-button';
@@ -119,6 +120,9 @@ export function DashboardLayout({
       ),
       rightArea: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 2 } }}>
+          {/** @slot Spotlight (⌘K / Ctrl+K) */}
+          <SpotlightButton />
+
           <IconButton
             onClick={() => {
               setMode(colorScheme === 'light' ? 'dark' : 'light');
@@ -156,42 +160,47 @@ export function DashboardLayout({
   const renderMain = () => <MainSection {...slotProps?.main}>{children}</MainSection>;
 
   return (
-    <LayoutSection
-      /** **************************************
-       * @Header
-       *************************************** */
-      headerSection={renderHeader()}
-      /** **************************************
-       * @Sidebar
-       *************************************** */
-      sidebarSection={renderSidebar()}
-      /** **************************************
-       * @Footer
-       *************************************** */
-      footerSection={renderFooter()}
-      /** **************************************
-       * @Styles
-       *************************************** */
-      cssVars={{ ...dashboardLayoutVars(theme), ...navVars.layout, ...cssVars }}
-      sx={[
-        {
-          [`& .${layoutClasses.sidebarContainer}`]: {
-            [theme.breakpoints.up(layoutQuery)]: {
-              // pl: isNavMini ? 'var(--layout-nav-mini-width)' : 'var(--layout-nav-vertical-width)',
-              pl: 'var(--layout-nav-vertical-width)',
-              transition: theme.transitions.create(['padding-left'], {
-                easing: 'var(--layout-transition-easing)',
-                duration: 'var(--layout-transition-duration)',
-              }),
+    <SpotlightProvider>
+      {/** @slot Spotlight dialog — mounted once, opened from anywhere */}
+      <Spotlight />
+
+      <LayoutSection
+        /** **************************************
+         * @Header
+         *************************************** */
+        headerSection={renderHeader()}
+        /** **************************************
+         * @Sidebar
+         *************************************** */
+        sidebarSection={renderSidebar()}
+        /** **************************************
+         * @Footer
+         *************************************** */
+        footerSection={renderFooter()}
+        /** **************************************
+         * @Styles
+         *************************************** */
+        cssVars={{ ...dashboardLayoutVars(theme), ...navVars.layout, ...cssVars }}
+        sx={[
+          {
+            [`& .${layoutClasses.sidebarContainer}`]: {
+              [theme.breakpoints.up(layoutQuery)]: {
+                // pl: isNavMini ? 'var(--layout-nav-mini-width)' : 'var(--layout-nav-vertical-width)',
+                pl: 'var(--layout-nav-vertical-width)',
+                transition: theme.transitions.create(['padding-left'], {
+                  easing: 'var(--layout-transition-easing)',
+                  duration: 'var(--layout-transition-duration)',
+                }),
+              },
             },
           },
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-    >
-      <Container maxWidth="xl" sx={{ pb: 5, overflowX: 'hidden' }}>
-        {renderMain()}
-      </Container>
-    </LayoutSection>
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
+        <Container maxWidth="xl" sx={{ pb: 5, overflowX: 'hidden' }}>
+          {renderMain()}
+        </Container>
+      </LayoutSection>
+    </SpotlightProvider>
   );
 }
