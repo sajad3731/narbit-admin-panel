@@ -732,7 +732,8 @@
     "SECURITY": "امنیت",
     "KYC": "احراز هویت",
     "TRANSACTION": "تراکنش",
-    "OPS": "OPS"
+    "OPS": "OPS",
+    "MARKETING": "بازاریابی"
   },
   "deposit-statuses": {
     "PENDING": "در انتظار",
@@ -1044,7 +1045,9 @@
     "PROCESSED": "پردازش شده",
     "ENQUEUED": "در صف قرار گرفته",
     "FAILED": "ناموفق",
-    "CANCELED": "لغو شده"
+    "CANCELED": "لغو شده",
+    "PENDING": "در انتظار بررسی",
+    "APPROVED": "تأیید شده"
   },
   "transfer-method-types": {
     "INSTANT": "پایا",
