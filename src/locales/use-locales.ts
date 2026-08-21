@@ -2,11 +2,11 @@ import type { Namespace } from 'i18next';
 import type { LangCode } from './locales-config';
 
 import dayjs from 'dayjs';
-import { useEffect, useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from '@/components/snackbar';
 import { useSettingsContext } from '@/components/settings';
+import { toast } from '@/components/snackbar';
 
 import { fallbackLng, getCurrentLang } from './locales-config';
 
@@ -38,9 +38,9 @@ export function useTranslate(namespace?: Namespace) {
         const changeLangPromise = i18n.changeLanguage(lang);
 
         toast.promise(changeLangPromise, {
-          loading: tMessages('languageSwitch.loading'),
-          success: () => tMessages('languageSwitch.success'),
-          error: () => tMessages('languageSwitch.error'),
+          loading: tMessages('language-switch.loading'),
+          success: () => tMessages('language-switch.success'),
+          error: () => tMessages('language-switch.error'),
         });
 
         await changeLangPromise;
