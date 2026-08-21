@@ -36,7 +36,7 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
 
   const statusChip = CampaignStatusChipMapper[row.status_type];
   // Only a campaign that targets a named list has a list to append to.
-  const canAppendAudience = row.audience_type === CampaignAudienceType.SPECIFIC;
+  const canAppendAudience = row.audience_type !== CampaignAudienceType.ALL;
 
   return (
     <TableRow hover>

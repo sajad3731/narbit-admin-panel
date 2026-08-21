@@ -2,7 +2,7 @@ import type { LabelColor } from '@/components/label';
 import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
 import type { FC } from 'react';
 
-import { Download, SquarePen, UserRoundPlus } from 'lucide-react';
+import { Download, SquarePen } from 'lucide-react';
 
 import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
@@ -16,7 +16,6 @@ import { ShowCurrency } from '@/components/show-currency';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
-import { CampaignAudienceType } from '@/api/generated/api';
 import { CampaignStatusChipMapper } from '@/constants/chips';
 import { audienceLabelKey } from '@/types/gift-code.types';
 
@@ -39,7 +38,7 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
 
   const statusChip = CampaignStatusChipMapper[row.status_type];
   // Only a campaign that targets a named list has a list to append to.
-  const canAppendAudience = row.audience_type === CampaignAudienceType.SPECIFIC;
+  // const canAppendAudience = row.audience_type !== CampaignAudienceType.ALL;
 
   return (
     <TableRow hover>
@@ -93,7 +92,7 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
               </IconButton>
             </Tooltip>
           </Can>
-          {canAppendAudience && (
+          {/* {canAppendAudience && (
             <Can perm={PERM.marketingAppendGiftCodeCampaignAudience}>
               <Tooltip title={t('gift.add-user-title')}>
                 <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
@@ -101,7 +100,7 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
                 </IconButton>
               </Tooltip>
             </Can>
-          )}
+          )} */}
           <Can perm={PERM.marketingExportGiftCodeCampaignCodes}>
             <Tooltip title={t('gift.download-codes-sheet')}>
               <IconButton size="small" onClick={onDownload} aria-label="download-codes">
