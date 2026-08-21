@@ -496,7 +496,7 @@
     "INACTIVE": "غیرفعال"
   },
   "trade-status": {
-    "INITIAL": "ایحاد شده",
+    "INITIAL": "ایجادشده",
     "PENDING": "در انتظار",
     "SENT": "در حال انجام",
     "COMPLETED": "موفق",
