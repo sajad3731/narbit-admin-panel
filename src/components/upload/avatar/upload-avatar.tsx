@@ -10,6 +10,7 @@ import { Iconify } from '@/components/iconify';
 
 import { uploadClasses } from '../classes';
 import { RejectedFiles } from '../components/rejected-files';
+import { useDropzoneErrorMessage } from '../use-dropzone-error-message';
 import { getFileMeta, useFilePreview } from '../../file-thumbnail';
 import {
   UploadArea,
@@ -33,11 +34,17 @@ export function UploadAvatar({
   hideFilesRejected = false,
   ...dropzoneOptions
 }: UploadProps) {
-  const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
+  const dropzoneProps = {
     disabled,
     multiple: false,
     accept: { 'image/*': [] },
     ...dropzoneOptions,
+  };
+  const getErrorMessage = useDropzoneErrorMessage(dropzoneProps);
+
+  const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
+    getErrorMessage,
+    ...dropzoneProps,
   });
 
   const file = !Array.isArray(value) ? value : null;

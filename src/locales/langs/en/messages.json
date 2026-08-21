@@ -64,5 +64,17 @@
     "unresolved-rows": "{{count}} rows in the file could not be resolved.",
     "audience-appended": "{{added}} users added, {{skipped}} duplicate rows skipped.",
     "code-count-exceeds-budget": "This many codes can outspend the campaign budget."
+  },
+  "upload": {
+    "errors": {
+      "file-invalid-type": "File type must be {{accept}}",
+      "file-invalid-type-generic": "This file type is not allowed",
+      "file-too-large": "File must be smaller than {{size}}",
+      "file-too-large-generic": "File is larger than the allowed size",
+      "file-too-small": "File must be larger than {{size}}",
+      "file-too-small-generic": "File is smaller than the allowed size",
+      "too-many-files": "You can select at most {{max}} files",
+      "too-many-files-generic": "Too many files selected"
+    }
   }
 }

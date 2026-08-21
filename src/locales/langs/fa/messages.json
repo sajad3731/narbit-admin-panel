@@ -100,5 +100,17 @@
     "unresolved-rows": "{{count}} ردیف از فایل شناسایی نشد.",
     "audience-appended": "{{added}} کاربر افزوده شد و {{skipped}} ردیف تکراری نادیده گرفته شد.",
     "code-count-exceeds-budget": "تعداد کدها می‌تواند بیش از سقف بودجه خرج کند."
+  },
+  "upload": {
+    "errors": {
+      "file-invalid-type": "نوع فایل باید {{accept}} باشد",
+      "file-invalid-type-generic": "نوع این فایل مجاز نیست",
+      "file-too-large": "حجم فایل باید کمتر از {{size}} باشد",
+      "file-too-large-generic": "حجم فایل بیش از حد مجاز است",
+      "file-too-small": "حجم فایل باید بیشتر از {{size}} باشد",
+      "file-too-small-generic": "حجم فایل کمتر از حد مجاز است",
+      "too-many-files": "حداکثر {{max}} فایل می‌توانید انتخاب کنید",
+      "too-many-files-generic": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است"
+    }
   }
 }

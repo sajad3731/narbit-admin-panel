@@ -11,6 +11,7 @@ import UploadIllustration from '@/assets/illustrations/upload-illustration';
 import { Iconify } from '../../iconify';
 import { uploadClasses } from '../classes';
 import { RejectedFiles } from '../components/rejected-files';
+import { useDropzoneErrorMessage } from '../use-dropzone-error-message';
 import { MultiFilePreview } from '../components/multi-file-preview';
 import { SingleFilePreview } from '../components/single-file-preview';
 import { UploadArea, DeleteButton, UploadWrapper, PlaceholderContainer } from './styles';
@@ -36,10 +37,12 @@ export function Upload({
   ...dropzoneOptions
 }: UploadProps) {
   const { t } = useTranslate('common');
+  const dropzoneProps = { multiple, disabled, ...dropzoneOptions };
+  const getErrorMessage = useDropzoneErrorMessage(dropzoneProps);
+
   const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
-    multiple,
-    disabled,
-    ...dropzoneOptions,
+    getErrorMessage,
+    ...dropzoneProps,
   });
 
   const isSingleFileSelected = !multiple && !!value && !Array.isArray(value);
