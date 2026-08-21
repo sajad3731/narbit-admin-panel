@@ -724,6 +724,14 @@ export const NotificationType = {
 } as const;
 
 export interface BodyMarketingCreateStaticGiftCodeCampaign {
+  /**
+     * Campaign display name shown to admins.
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /** Optional free-text campaign description shown to admins. */
+  description?: string | null;
   /** Static gift code string. */
   code: string;
   /** NORMAL or SOCIAL. */
@@ -1445,6 +1453,12 @@ export interface CreateUniqueGiftCodeCampaignOutputDTOV1 {
 }
 
 export interface CreateUniqueGiftCodeCampaignRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  description?: string | null;
   currency_type: CurrencyType;
   reward_amount: number | string;
   /**
@@ -2113,6 +2127,7 @@ export interface GiftCodeCampaignDetailOutputDTOV1 {
 export interface GiftCodeCampaignListItemOutputDTOV1 {
   campaign_uuid: string;
   name: string;
+  description?: string | null;
   gift_code_type: GiftCodeType;
   variant_type?: GiftCodeVariantType | null;
   code?: string | null;
@@ -4055,6 +4070,14 @@ export interface UpdateStaticGiftCodeCampaignRestInputDTOV1 {
 export interface UpdateUIComponentConfigRestInputDTOV1 {
   priority: number;
   is_active: boolean;
+}
+
+/**
+ * Unique gift-code campaigns are only editable on their window end and status.
+ */
+export interface UpdateUniqueGiftCodeCampaignRestInputDTOV1 {
+  ended_at?: string | null;
+  status_type?: CampaignStatusType | null;
 }
 
 export interface UpdateWebPushConfigRestInputDTOV1 {
@@ -30779,7 +30802,7 @@ export type CryptoRetryAggregation503 = {
 
 export type MarketingSearchGiftCodeCampaignsParams = {
 /**
- * ILIKE on gift code or equivalent_code.
+ * ILIKE on campaign name/description, gift code, or equivalent_code.
  */
 search?: string | null;
 /**
@@ -31030,147 +31053,6 @@ export type MarketingGetGiftCodeCampaign503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingGetGiftCodeCampaign503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign409Detail;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: MarketingUpdateStaticGiftCodeCampaign422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type MarketingUpdateStaticGiftCodeCampaign503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type MarketingUpdateStaticGiftCodeCampaign503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: MarketingUpdateStaticGiftCodeCampaign503Detail;
 };
 
 /**
@@ -31636,6 +31518,288 @@ export type MarketingAppendGiftCodeCampaignAudience503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingAppendGiftCodeCampaignAudience503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign409Detail;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateUniqueGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign409Detail;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateStaticGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign503Detail;
 };
 
 /**
@@ -50411,72 +50575,6 @@ export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeo
 
 
 /**
- * @summary Update Static Gift Code Campaign
- */
-export const marketingUpdateStaticGiftCodeCampaign = (
-    campaignUuid: string,
-    updateStaticGiftCodeCampaignRestInputDTOV1: UpdateStaticGiftCodeCampaignRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<void>(
-      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateStaticGiftCodeCampaignRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext> => {
-
-const mutationKey = ['marketingUpdateStaticGiftCodeCampaign'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}> = (props) => {
-          const {campaignUuid,data} = props ?? {};
-
-          return  marketingUpdateStaticGiftCodeCampaign(campaignUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type MarketingUpdateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>>
-    export type MarketingUpdateStaticGiftCodeCampaignMutationBody = UpdateStaticGiftCodeCampaignRestInputDTOV1
-    export type MarketingUpdateStaticGiftCodeCampaignMutationError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503
-
-    /**
- * @summary Update Static Gift Code Campaign
- */
-export const useMarketingUpdateStaticGiftCodeCampaign = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>,
-        TError,
-        {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1},
-        TContext
-      > => {
-      return useMutation(getMarketingUpdateStaticGiftCodeCampaignMutationOptions(options), queryClient);
-    }
-
-/**
  * @summary Export Gift Code Campaign Codes
  */
 export const marketingExportGiftCodeCampaignCodes = (
@@ -50840,6 +50938,138 @@ export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingApp
     }
 
 /**
+ * @summary Update Unique Gift Code Campaign
+ */
+export const marketingUpdateUniqueGiftCodeCampaign = (
+    campaignUuid: string,
+    updateUniqueGiftCodeCampaignRestInputDTOV1: UpdateUniqueGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/unique/${campaignUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateUniqueGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingUpdateUniqueGiftCodeCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateUniqueGiftCodeCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>>
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationBody = UpdateUniqueGiftCodeCampaignRestInputDTOV1
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503
+
+    /**
+ * @summary Update Unique Gift Code Campaign
+ */
+export const useMarketingUpdateUniqueGiftCodeCampaign = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>,
+        TError,
+        {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Update Static Gift Code Campaign
+ */
+export const marketingUpdateStaticGiftCodeCampaign = (
+    campaignUuid: string,
+    updateStaticGiftCodeCampaignRestInputDTOV1: UpdateStaticGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/static/${campaignUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateStaticGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingUpdateStaticGiftCodeCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateStaticGiftCodeCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>>
+    export type MarketingUpdateStaticGiftCodeCampaignMutationBody = UpdateStaticGiftCodeCampaignRestInputDTOV1
+    export type MarketingUpdateStaticGiftCodeCampaignMutationError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503
+
+    /**
+ * @summary Update Static Gift Code Campaign
+ */
+export const useMarketingUpdateStaticGiftCodeCampaign = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>,
+        TError,
+        {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateStaticGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Create Unique Gift Code Campaign
  */
 export const marketingCreateUniqueGiftCodeCampaign = (
@@ -50913,6 +51143,10 @@ export const marketingCreateStaticGiftCodeCampaign = (
 ) => {
 
       const formData = new FormData();
+formData.append(`name`, bodyMarketingCreateStaticGiftCodeCampaign.name);
+if(bodyMarketingCreateStaticGiftCodeCampaign.description !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.description !== null) {
+ formData.append(`description`, bodyMarketingCreateStaticGiftCodeCampaign.description);
+ }
 formData.append(`code`, bodyMarketingCreateStaticGiftCodeCampaign.code);
 formData.append(`variant_type`, bodyMarketingCreateStaticGiftCodeCampaign.variant_type);
 formData.append(`currency_type`, bodyMarketingCreateStaticGiftCodeCampaign.currency_type);

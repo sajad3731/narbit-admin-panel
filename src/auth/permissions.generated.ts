@@ -279,8 +279,10 @@ export const PERM = {
   marketingSearchGiftCodeCampaigns: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns',
   /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes */
   marketingSearchGiftCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes',
-  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid} */
-  marketingUpdateStaticGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid',
+  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/static/{campaign_uuid} */
+  marketingUpdateStaticGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-static-campaign_uuid',
+  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/unique/{campaign_uuid} */
+  marketingUpdateUniqueGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-unique-campaign_uuid',
   /** PUT /api/v1/admin/marketing/payout-limit-config */
   marketingUpsertPayoutLimitConfig: 'marketing:put:api-v1-admin-marketing-payout-limit-config',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/activate */
