@@ -96,6 +96,11 @@ export const GiftRewardFields: FC<GiftFieldsProps> = ({ disabled }) => {
           label={t('currency')}
           valueKey="code"
           disabled={disabled}
+          slotProps={{
+            textField: {
+              required: true,
+            },
+          }}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
@@ -104,6 +109,7 @@ export const GiftRewardFields: FC<GiftFieldsProps> = ({ disabled }) => {
           type="number"
           label={t('gift.gift-amount')}
           disabled={disabled}
+          required
         />
       </Grid>
     </>
@@ -121,6 +127,7 @@ export const GiftUsageLimitField: FC<GiftFieldsProps> = ({ disabled }) => {
         type="number"
         label={t('gift.cap')}
         disabled={disabled}
+        required
       />
     </Grid>
   );
@@ -142,7 +149,7 @@ export const GiftDateFields: FC<GiftDateFieldsProps> = ({ startDisable, endDisab
           name="started_at"
           label={t('gift.start-date')}
           disabled={startDisable}
-          slotProps={{ textField: { fullWidth: true } }}
+          slotProps={{ textField: { fullWidth: true, required: true } }}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
@@ -150,7 +157,7 @@ export const GiftDateFields: FC<GiftDateFieldsProps> = ({ startDisable, endDisab
           name="ended_at"
           label={t('gift.end-date')}
           disabled={endDisable}
-          slotProps={{ textField: { fullWidth: true } }}
+          slotProps={{ textField: { fullWidth: true, required: true } }}
         />
       </Grid>
     </>

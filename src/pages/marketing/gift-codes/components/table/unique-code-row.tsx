@@ -1,10 +1,10 @@
-import type { FC } from 'react';
 import type { LabelColor } from '@/components/label';
 import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
+import type { FC } from 'react';
 
 import { Download, SquarePen, UserRoundPlus } from 'lucide-react';
 
-import { IconButton, Stack, TableCell, TableRow, Tooltip } from '@mui/material';
+import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
@@ -44,6 +44,22 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
   return (
     <TableRow hover>
       <TableCell>{rowNumber}</TableCell>
+      {/* name — the description, when the admin wrote one, sits underneath */}
+      <TableCell sx={{ maxWidth: 240 }}>
+        <Typography variant="body2" noWrap title={row.name}>
+          {row.name}
+        </Typography>
+        {row.description && (
+          <Typography
+            variant="caption"
+            noWrap
+            title={row.description}
+            sx={{ display: 'block', color: 'text.secondary' }}
+          >
+            {row.description}
+          </Typography>
+        )}
+      </TableCell>
       <TableCell>{row.code_count}</TableCell>
       <TableCell dir="ltr">{toJalali(row.started_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       <TableCell dir="ltr">{toJalali(row.ended_at, 'YYYY/MM/DD HH:mm')}</TableCell>
@@ -70,7 +86,7 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
       </TableCell>
       <TableCell>
         <Stack direction="row" sx={{ gap: 0.5 }}>
-          <Can perm={PERM.marketingUpdateStaticGiftCodeCampaign}>
+          <Can perm={PERM.marketingUpdateUniqueGiftCodeCampaign}>
             <Tooltip title={t('gift.edit-title')}>
               <IconButton size="small" onClick={onEdit} aria-label="edit">
                 <SquarePen size={18} />

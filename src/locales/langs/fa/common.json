@@ -1236,6 +1236,7 @@
     "upload-users": "آپلود فایل Excel/CSV",
     "upload-users-hint": "لیست کاربران هدف را آپلود کنید.",
     "name": "نام کمپین",
+    "description": "توضیحات کمپین",
     "used-amount": "مصرف‌شده",
     "code-status": "وضعیت کد",
     "sponsor": "حساب مبدا",

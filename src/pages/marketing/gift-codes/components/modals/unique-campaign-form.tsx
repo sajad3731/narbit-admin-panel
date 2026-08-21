@@ -61,6 +61,8 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
       const result = await mutateAsync({
+        name: values.name,
+        description: values.description || null,
         currency_type: values.currency_type as CurrencyType,
         reward_amount: values.reward_amount as string,
         code_count: Number(values.code_count),
@@ -91,7 +93,24 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
       <DialogContent>
         <Grid container spacing={2} sx={{ pt: 3 }}>
           <Grid size={12}>
-            <Field.Text name="code_count" type="number" label={t('gift.codes-count-input')} />
+            <Field.Text
+              name="code_count"
+              type="number"
+              label={t('gift.codes-count-input')}
+              required
+            />
+          </Grid>
+          <Grid size={12}>
+            <Field.Text name="name" label={t('gift.name')} required />
+          </Grid>
+          <Grid size={12}>
+            <Field.Text
+              name="description"
+              label={t('gift.description')}
+              multiline
+              minRows={2}
+              maxRows={4}
+            />
           </Grid>
 
           <GiftRewardFields />

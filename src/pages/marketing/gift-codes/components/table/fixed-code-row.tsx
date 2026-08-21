@@ -41,6 +41,22 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
   return (
     <TableRow hover>
       <TableCell>{rowNumber}</TableCell>
+      {/* name — the description, when the admin wrote one, sits underneath */}
+      <TableCell sx={{ maxWidth: 240 }}>
+        <Typography variant="body2" noWrap title={row.name}>
+          {row.name}
+        </Typography>
+        {row.description && (
+          <Typography
+            variant="caption"
+            noWrap
+            title={row.description}
+            sx={{ display: 'block', color: 'text.secondary' }}
+          >
+            {row.description}
+          </Typography>
+        )}
+      </TableCell>
       {/* code — a social campaign shows its equivalent code underneath */}
       <TableCell>
         <Typography variant="body2" dir="ltr">

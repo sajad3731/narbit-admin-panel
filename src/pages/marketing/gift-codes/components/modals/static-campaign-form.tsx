@@ -88,6 +88,8 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
     try {
       const result = await mutateAsync({
         code: values.code,
+        name: values.name,
+        description: values.description || null,
         variant_type: values.variant_type as GiftCodeVariantType,
         currency_type: values.currency_type as CurrencyType,
         reward_amount: values.reward_amount as string,
@@ -125,6 +127,18 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
       <DialogContent>
         <Grid container spacing={2} sx={{ pt: 3 }}>
           <Grid size={12}>
+            <Field.Text name="name" label={t('gift.name')} required />
+          </Grid>
+          <Grid size={12}>
+            <Field.Text
+              name="description"
+              label={t('gift.description')}
+              multiline
+              minRows={2}
+              maxRows={4}
+            />
+          </Grid>
+          <Grid size={12}>
             <Field.Select name="variant_type" label={t('gift.code-type')}>
               {GIFT_CODE_VARIANT.map(({ label, value }) => (
                 <MenuItem key={value} value={value}>
@@ -134,7 +148,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
             </Field.Select>
           </Grid>
           <Grid size={{ xs: 12, sm: isSocial ? 6 : 12 }}>
-            <Field.Text name="code" label={t('gift.code')} />
+            <Field.Text name="code" label={t('gift.code')} required />
           </Grid>
           {isSocial && (
             <Grid size={{ xs: 12, sm: 6 }}>

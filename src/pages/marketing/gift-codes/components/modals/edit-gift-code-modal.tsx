@@ -24,6 +24,7 @@ import { useTranslate } from '@/locales';
 
 import { useGiftCodeCampaign } from '@/domains/marketing/hooks/useGiftCodeCampaign';
 import { useUpdateStaticGiftCodeCampaign } from '@/domains/marketing/hooks/useUpdateStaticGiftCodeCampaign';
+import { useUpdateUniqueGiftCodeCampaign } from '@/domains/marketing/hooks/useUpdateUniqueGiftCodeCampaign';
 
 import { Field, Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
@@ -46,11 +47,13 @@ interface EditGiftCodeModalProps {
 }
 
 /**
- * PATCH accepts six fields and no more: the window, the budget, the campaign
- * status, the announcement, and — for a static campaign — the status of the
- * code itself. Everything that defines the gift is frozen once codes are in
- * users' hands, so it is rendered disabled from the detail response for
- * context rather than registered as a form field.
+ * One modal over two endpoints. A static campaign PATCHes six fields — the
+ * window, the budget, the campaign status, the announcement, and the status of
+ * the code itself; a unique campaign PATCHes two, its window end and its
+ * status, because a batch already in users' hands has neither a single code to
+ * switch off nor a budget left to move. Everything else that defines the gift
+ * is frozen and rendered disabled from the detail response for context rather
+ * than registered as a form field.
  */
 export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, campaignId }) => {
   const { t } = useTranslate('common');
@@ -59,7 +62,12 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
   const { data: campaign, isFetching } = useGiftCodeCampaign(
     open ? (campaignId ?? undefined) : undefined
   );
-  const { mutateAsync, isPending } = useUpdateStaticGiftCodeCampaign();
+  const { mutateAsync: updateStaticCampaign, isPending: updateStaticCampaignLoading } =
+    useUpdateStaticGiftCodeCampaign();
+  const { mutateAsync: updateUniqueCampaign, isPending: updateUniqueCampaignLoading } =
+    useUpdateUniqueGiftCodeCampaign();
+
+  const submitLoading = updateStaticCampaignLoading || updateUniqueCampaignLoading;
 
   const isStatic = campaign?.gift_code_type === GiftCodeType.STATIC;
 
@@ -89,25 +97,35 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
   const onSubmit = methods.handleSubmit(async (values) => {
     if (!campaign) return;
 
+    const status_type = values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE;
+    const ended_at = dayjs(values.ended_at as string).toISOString();
+
     try {
-      await mutateAsync({
-        campaignId: campaign.id,
-        input: {
-          // Decides whether the budget is converted toman→rial on the way out.
-          currency_type: campaign.currency_type,
-          started_at: dayjs(values.started_at as string).toISOString(),
-          ended_at: dayjs(values.ended_at as string).toISOString(),
-          usage_limit_amount: values.usage_limit_amount as string,
-          status_type: values.isActive ? CampaignStatusType.ACTIVE : CampaignStatusType.INACTIVE,
-          notification_type: values.sendNotification
-            ? ((values.notification_type || null) as NotificationType | null)
-            : null,
-          // A batch has no single code to switch off.
-          gift_code_status_type: isStatic
-            ? ((values.gift_code_status_type || null) as GiftCodeStatusType | null)
-            : null,
-        },
-      });
+      if (isStatic) {
+        await updateStaticCampaign({
+          campaignId: campaign.id,
+          input: {
+            // Decides whether the budget is converted toman→rial on the way out.
+            currency_type: campaign.currency_type,
+            started_at: dayjs(values.started_at as string).toISOString(),
+            ended_at,
+            usage_limit_amount: values.usage_limit_amount as string,
+            status_type,
+            notification_type: values.sendNotification
+              ? ((values.notification_type || null) as NotificationType | null)
+              : null,
+            gift_code_status_type: (values.gift_code_status_type ||
+              null) as GiftCodeStatusType | null,
+          },
+        });
+      } else {
+        // The batch endpoint takes these two and nothing else — the fields the
+        // form still shows for a unique campaign are disabled, not submitted.
+        await updateUniqueCampaign({
+          campaignId: campaign.id,
+          input: { ended_at, status_type },
+        });
+      }
       toast.success(tMessages('gift.updated'));
       onClose();
     } catch {
@@ -141,6 +159,19 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
               <Grid size={12}>
                 <TextField disabled fullWidth label={t('gift.name')} value={campaign.name} />
               </Grid>
+              {campaign.description && (
+                <Grid size={12}>
+                  <TextField
+                    disabled
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    maxRows={4}
+                    label={t('gift.description')}
+                    value={campaign.description}
+                  />
+                </Grid>
+              )}
               {isStatic ? (
                 <>
                   <Grid size={{ xs: 12, sm: campaign.equivalent_code ? 6 : 12 }}>
@@ -254,7 +285,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
               <Button variant="outlined" onClick={onClose}>
                 {t('cancel')}
               </Button>
-              <Button variant="contained" type="submit" loading={isPending}>
+              <Button variant="contained" type="submit" loading={submitLoading}>
                 {t('submit')}
               </Button>
             </Stack>

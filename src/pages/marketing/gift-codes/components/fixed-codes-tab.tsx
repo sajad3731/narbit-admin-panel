@@ -84,6 +84,7 @@ export const FixedCodesTab: FC = () => {
   // Only the columns the endpoint can sort by carry an `id`.
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
     { label: t('row') },
+    { label: t('gift.name'), id: 'name' },
     { label: t('gift.code') },
     { label: t('gift.start-date'), id: 'startAt' },
     { label: t('gift.end-date'), id: 'endAt' },
@@ -105,7 +106,7 @@ export const FixedCodesTab: FC = () => {
       </Form>
 
       <Scrollbar>
-        <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1500 }}>
+        <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1700 }}>
           <TableHeadCustom
             order={table.order}
             orderBy={table.orderBy}

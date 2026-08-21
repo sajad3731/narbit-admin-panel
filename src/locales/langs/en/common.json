@@ -800,6 +800,7 @@
     "upload-users": "Upload Excel/CSV file",
     "upload-users-hint": "Upload the list of target users.",
     "name": "Campaign name",
+    "description": "Campaign description",
     "used-amount": "Used",
     "code-status": "Code status",
     "sponsor": "Source account",

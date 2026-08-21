@@ -58,6 +58,8 @@ export const getStaticCampaignSchema = (t: TranslateFn) => {
     .object({
       variant_type: schemaUtils.enum(GiftCodeVariantType),
       code: z.string().min(1, { error: t('field-required') }),
+      name: schemaUtils.string(),
+      description: z.string().optional().nullable(),
       equivalent_code: z.string().optional(),
       currency_type: z.string().min(1, { error: t('field-required') }),
       reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
@@ -122,6 +124,8 @@ export type StaticCampaignFormValues = z.input<ReturnType<typeof getStaticCampai
 export const staticCampaignDefaults: StaticCampaignFormValues = {
   variant_type: GiftCodeVariantType.NORMAL,
   code: '',
+  name: '',
+  description: '',
   equivalent_code: '',
   currency_type: '',
   reward_amount: '',
@@ -155,6 +159,8 @@ export const getUniqueCampaignSchema = (t: TranslateFn) => {
   return z
     .object({
       code_count: schemaUtils.requiredNumberInput({ min: 1, max: 100000, int: true }),
+      name: schemaUtils.string(),
+      description: z.string().optional().nullable(),
       currency_type: z.string().min(1, { error: t('field-required') }),
       reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
       usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
@@ -188,6 +194,8 @@ export type UniqueCampaignFormValues = z.input<ReturnType<typeof getUniqueCampai
 
 export const uniqueCampaignDefaults: UniqueCampaignFormValues = {
   code_count: '',
+  name: '',
+  description: '',
   currency_type: '',
   reward_amount: '',
   usage_limit_amount: '',
