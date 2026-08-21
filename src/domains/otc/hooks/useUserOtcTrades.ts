@@ -14,7 +14,15 @@ export const useUserOtcTrades = (
     query: {
       queryKey: ['otc-trades', params],
       ...options?.query,
-      select: ({ items, ...data }) => ({ ...data, rows: items?.map(mapSearchOtcTrades) ?? [] }),
+      select: ({ items, ...data }) => {
+        // ! in this section we remove INITIAL items due to business logic.
+        // we also have another search trade API that use for showing all trades, regardless of the user,
+        // but in this specific hook, we only want to show an specific user trades and in that case,
+        // it's ok to remove INITIAL items from the results
+        const filteredItems = items.filter(({ status_type }) => status_type !== 'INITIAL');
+        const rows = filteredItems?.map(mapSearchOtcTrades) ?? [];
+        return { ...data, rows };
+      },
       enabled: Boolean(params?.id),
     },
   });
