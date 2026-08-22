@@ -152,7 +152,7 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
           </Grid>
           {isSocial && (
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Field.Text name="equivalent_code" label={t('gift.equivalent-code')} />
+              <Field.Text name="equivalent_code" label={t('gift.equivalent-code')} required />
             </Grid>
           )}
 
