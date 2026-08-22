@@ -18,6 +18,8 @@ import {
   TextField,
 } from '@mui/material';
 
+import { transformValue } from '@/utils/number';
+
 import { Dialog } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
@@ -199,7 +201,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                     disabled
                     fullWidth
                     label={t('gift.codes-count-input')}
-                    value={campaign.code_count}
+                    value={transformValue(campaign.code_count)}
                   />
                 </Grid>
               )}
@@ -216,7 +218,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   disabled
                   fullWidth
                   label={t('gift.gift-amount')}
-                  value={campaign.reward_amount}
+                  value={transformValue(campaign.reward_amount)}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -224,7 +226,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   disabled
                   fullWidth
                   label={t('gift.used-amount')}
-                  value={campaign.used_amount}
+                  value={transformValue(campaign.used_amount)}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>

@@ -6,4 +6,6 @@ export interface ShowCurrencyProps {
   stackProps?: StackProps;
   typographyProps?: TypographyProps;
   isLoading?: boolean;
+  /** Render the figure in Persian digits — off by default, so every other caller is unaffected. */
+  persianDigits?: boolean;
 }

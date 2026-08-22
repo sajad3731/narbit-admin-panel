@@ -7,6 +7,7 @@ import { Download, ListTodo, SquarePen } from 'lucide-react';
 import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
+import { transformValue } from '@/utils/number';
 
 import { useTranslate } from '@/locales';
 
@@ -61,19 +62,23 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
           </Typography>
         )}
       </TableCell>
-      <TableCell>{row.code_count}</TableCell>
+      <TableCell>{transformValue(row.code_count)}</TableCell>
       <TableCell dir="ltr">{toJalali(row.started_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       <TableCell dir="ltr">{toJalali(row.ended_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       <TableCell>{row.currency_type}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.reward_amount} currencyType={row.currency_type} />
+        <ShowCurrency persianDigits value={row.reward_amount} currencyType={row.currency_type} />
       </TableCell>
       <TableCell>{t(audienceLabelKey(row.audience_type))}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.usage_limit_amount} currencyType={row.currency_type} />
+        <ShowCurrency
+          persianDigits
+          value={row.usage_limit_amount}
+          currencyType={row.currency_type}
+        />
       </TableCell>
       <TableCell>
-        <ShowCurrency value={row.used_amount} currencyType={row.currency_type} />
+        <ShowCurrency persianDigits value={row.used_amount} currencyType={row.currency_type} />
       </TableCell>
       <TableCell>
         {row.condition_action_type

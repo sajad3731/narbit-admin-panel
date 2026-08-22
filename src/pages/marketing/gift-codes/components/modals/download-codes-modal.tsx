@@ -6,6 +6,7 @@ import { Download } from 'lucide-react';
 import { Box, Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
+import { transformValue } from '@/utils/number';
 
 import { Dialog } from '@/components/dialog';
 
@@ -60,13 +61,19 @@ export const DownloadCodesModal: FC<DownloadCodesModalProps> = ({ open, onClose,
           <Stack spacing={2}>
             <Stack direction="row" spacing={2}>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.codes-count')} text={campaign?.code_count ?? '—'} />
+                <VerticalItem
+                  title={t('gift.codes-count')}
+                  text={campaign ? transformValue(campaign.code_count) : '—'}
+                />
               </Box>
               <Box sx={{ flex: 1 }}>
                 <VerticalItem title={t('gift.gift-type')} text={campaign?.currency_type ?? '—'} />
               </Box>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.gift-amount')} text={campaign?.reward_amount ?? '—'} />
+                <VerticalItem
+                  title={t('gift.gift-amount')}
+                  text={campaign ? transformValue(campaign.reward_amount) : '—'}
+                />
               </Box>
             </Stack>
             <Stack direction="row" spacing={2}>

@@ -112,6 +112,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
                 title={t('gift.gift-amount')}
                 text={
                   <ShowCurrency
+                    persianDigits
                     value={campaign?.reward_amount}
                     currencyType={campaign?.currency_type}
                     typographyProps={{
@@ -127,6 +128,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
                 title={t('gift.used')}
                 text={
                   <ShowCurrency
+                    persianDigits
                     value={payoutUsers?.total_count}
                     currencyType={t('person')}
                     typographyProps={{

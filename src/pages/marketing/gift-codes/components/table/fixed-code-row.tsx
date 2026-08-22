@@ -75,14 +75,18 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
       <TableCell>{row.variant_type ? t(`gift.variant-types.${row.variant_type}`) : '—'}</TableCell>
       <TableCell>{row.currency_type}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.reward_amount} currencyType={row.currency_type} />
+        <ShowCurrency persianDigits value={row.reward_amount} currencyType={row.currency_type} />
       </TableCell>
       <TableCell>{t(audienceLabelKey(row.audience_type))}</TableCell>
       <TableCell>
-        <ShowCurrency value={row.usage_limit_amount} currencyType={row.currency_type} />
+        <ShowCurrency
+          persianDigits
+          value={row.usage_limit_amount}
+          currencyType={row.currency_type}
+        />
       </TableCell>
       <TableCell>
-        <ShowCurrency value={row.used_amount} currencyType={row.currency_type} />
+        <ShowCurrency persianDigits value={row.used_amount} currencyType={row.currency_type} />
       </TableCell>
       <TableCell>
         {row.condition_action_type
