@@ -1243,9 +1243,17 @@
     "sponsor": "حساب مبدا",
     "sponsor-not-found": "کاربری با این شماره یافت نشد",
     "action-required-for-normal": "تنها کد سوشال می‌تواند بدون اکشن باشد",
+    "payout-list": "لیست دریافت کرده‌ها",
+    "used": "استفاده شده",
+    "use-date": "تاریخ استفاده",
+    "date-received": "تاریخ دریافت",
     "variant-types": {
       "NORMAL": "پیش‌فرض",
       "SOCIAL": "سوشال"
+    },
+    "code-types": {
+      "UNIQUE": "یونیک",
+      "STATIC": "ثابت"
     },
     "statuses": {
       "ACTIVE": "فعال",

@@ -1,26 +1,6 @@
-import type {
-  CampaignPayoutOutputDTOV1,
-  MarketingSearchCampaignPayoutsParams,
-} from '@/api/generated/api';
+import type { CampaignPayoutOutputDTOV1 } from '@/api/generated/api';
 
-import { tablePageCorrection } from '@/utils/table';
-import {
-  rialToToman,
-  addPhoneCountryPrefix,
-  removePhoneCountryPrefix,
-  formatByCurrenciesMeta,
-} from '@/utils/number';
-
-// ----------------------------------------------------------------------------- //
-
-/** The table counts pages from 0, and the phone number goes out prefixed. */
-export const mapSearchCampaignPayoutsInput = (
-  params: MarketingSearchCampaignPayoutsParams
-): MarketingSearchCampaignPayoutsParams => ({
-  ...params,
-  page: tablePageCorrection(params.page),
-  phone_number: addPhoneCountryPrefix(params.phone_number),
-});
+import { rialToToman, removePhoneCountryPrefix, formatByCurrenciesMeta } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 

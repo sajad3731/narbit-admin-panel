@@ -37,6 +37,7 @@ import {
 import { GiftCodesToolbar } from './gift-codes-toolbar';
 import { AddUsersModal } from './modals/add-users-modal';
 import { EditGiftCodeModal } from './modals/edit-gift-code-modal';
+import { PayoutUsersModal } from './modals/payout-users-modal';
 import { SocialCapModal } from './modals/social-cap-modal';
 import { FixedCodeTableRow } from './table/fixed-code-row';
 
@@ -51,6 +52,7 @@ export const FixedCodesTab: FC = () => {
   const [socialCapOpen, setSocialCapOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MappedGiftCodeCampaign | null>(null);
   const [addUsersTarget, setAddUsersTarget] = useState<MappedGiftCodeCampaign | null>(null);
+  const [showPayoutTarget, setShowPayoutTarget] = useState<MappedGiftCodeCampaign | null>(null);
 
   // Built once per locale — rebuilding the zod schema on every render is waste.
   const formSchema = useMemo(() => getGiftCodesFiltersSchema(t), [t]);
@@ -125,6 +127,7 @@ export const FixedCodesTab: FC = () => {
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     onEdit={() => setEditTarget(row)}
                     onAddUsers={() => setAddUsersTarget(row)}
+                    onShowPayout={() => setShowPayoutTarget(row)}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -153,6 +156,11 @@ export const FixedCodesTab: FC = () => {
         open={!!addUsersTarget}
         campaignId={addUsersTarget?.id ?? null}
         onClose={() => setAddUsersTarget(null)}
+      />
+      <PayoutUsersModal
+        open={!!showPayoutTarget}
+        campaignId={showPayoutTarget?.id ?? null}
+        onClose={() => setShowPayoutTarget(null)}
       />
     </>
   );

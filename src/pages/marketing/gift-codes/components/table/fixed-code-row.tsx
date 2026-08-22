@@ -2,7 +2,7 @@ import type { LabelColor } from '@/components/label';
 import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
 import type { FC } from 'react';
 
-import { SquarePen, UserRoundPlus } from 'lucide-react';
+import { ListTodo, SquarePen, UserRoundPlus } from 'lucide-react';
 
 import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
@@ -24,6 +24,7 @@ interface FixedCodeTableRowProps {
   rowNumber: number;
   onEdit: () => void;
   onAddUsers: () => void;
+  onShowPayout: () => void;
 }
 
 export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
@@ -31,6 +32,7 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
   rowNumber,
   onEdit,
   onAddUsers,
+  onShowPayout,
 }) => {
   const { t } = useTranslate('common');
 
@@ -110,6 +112,13 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
               </Tooltip>
             </Can>
           )}
+          <Can perm={PERM.marketingSearchCampaignPayouts}>
+            <Tooltip title={t('gift.payout-list')}>
+              <IconButton size="small" onClick={onShowPayout} aria-label="show-payout-users">
+                <ListTodo size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
         </Stack>
       </TableCell>
     </TableRow>

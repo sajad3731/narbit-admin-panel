@@ -2,7 +2,7 @@ import type { LabelColor } from '@/components/label';
 import type { MappedGiftCodeCampaign } from '@/domains/marketing/mappers/search-gift-code-campaigns.mapper';
 import type { FC } from 'react';
 
-import { Download, SquarePen } from 'lucide-react';
+import { Download, ListTodo, SquarePen } from 'lucide-react';
 
 import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
@@ -25,14 +25,16 @@ interface UniqueCodeTableRowProps {
   onEdit: () => void;
   onAddUsers: () => void;
   onDownload: () => void;
+  onShowPayout: () => void;
 }
 
 export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
   row,
   rowNumber,
   onEdit,
-  onAddUsers,
+  // onAddUsers,
   onDownload,
+  onShowPayout,
 }) => {
   const { t } = useTranslate('common');
 
@@ -105,6 +107,13 @@ export const UniqueCodeTableRow: FC<UniqueCodeTableRowProps> = ({
             <Tooltip title={t('gift.download-codes-sheet')}>
               <IconButton size="small" onClick={onDownload} aria-label="download-codes">
                 <Download size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
+          <Can perm={PERM.marketingSearchCampaignPayouts}>
+            <Tooltip title={t('gift.payout-list')}>
+              <IconButton size="small" onClick={onShowPayout} aria-label="show-payout-users">
+                <ListTodo size={18} />
               </IconButton>
             </Tooltip>
           </Can>
