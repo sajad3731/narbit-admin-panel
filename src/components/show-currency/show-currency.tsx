@@ -17,6 +17,9 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
+  // Only genuinely absent values become a dash. A zero the backend actually sent
+  // is a real figure — "no fee" and "unknown fee" must not look the same on a
+  // financial dashboard, and `!value` collapsed 0 and "0" into the dash too.
   if (value == null || value === undefined || value === '')
     return <Typography variant="body2">-</Typography>;
 

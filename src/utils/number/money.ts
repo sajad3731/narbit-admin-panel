@@ -86,14 +86,6 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
 }
 
 /**
- * تومان -> ریال بر اساس نوع ارز (سمت ارسال به سرور)
- * Outgoing counterpart of `formatByCurrenciesObject`: IRR values are entered as
- * toman in the UI and must be sent to the backend as rial; values in any other
- * currency are already in their own unit and pass through unchanged.
- * Note: unit prices are always rial regardless of currency — use `tomanToRial`
- * directly for those.
- */
-/**
  * IRR amounts are converted to toman on the way in and typed as toman on the way
  * out, so the unit rendered beside them has to read toman rather than echo the
  * API's currency code — otherwise the figure is off by 10x as the admin reads it.
@@ -102,6 +94,14 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
 export const isTomanDisplayCurrency = (currency?: string | null): boolean =>
   !currency || currency === 'IRR' || currency === 'ریال';
 
+/**
+ * تومان -> ریال بر اساس نوع ارز (سمت ارسال به سرور)
+ * Outgoing counterpart of `formatByCurrenciesObject`: IRR values are entered as
+ * toman in the UI and must be sent to the backend as rial; values in any other
+ * currency are already in their own unit and pass through unchanged.
+ * Note: unit prices are always rial regardless of currency — use `tomanToRial`
+ * directly for those.
+ */
 export function toRialByCurrency<T extends MoneyLike>(
   value: T,
   currency?: string | null
