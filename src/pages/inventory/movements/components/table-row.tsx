@@ -6,7 +6,7 @@ import { Box, TableCell, TableRow, Tooltip } from '@mui/material';
 import { toJalali } from '@/utils/date';
 
 import { useTranslate } from '@/locales';
-import { signedAmountSxColor } from '@/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/ui';
 
 import { CopyableText } from '@/components/copyable-text';
 import { ShowWithLogo } from '@/components/show-with-logo';

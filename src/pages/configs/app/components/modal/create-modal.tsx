@@ -13,7 +13,7 @@ import { Field, Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
-import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
+import { nullsToEmptyStrings } from '@/utils/object';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreateAppConfigModalProps extends Omit<DialogProps, 'id'> {

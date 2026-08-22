@@ -17,7 +17,7 @@ import {
 import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { fThousandSeparator } from '@/utils/number';
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 
 import { useTranslate } from '@/locales';
 

@@ -6,7 +6,7 @@ import { LoaderCircle } from 'lucide-react';
 
 import { Box, Chip, TableCell, TableRow, Typography } from '@mui/material';
 
-import { signedAmountSxColor } from '@/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/ui';
 import { toJalali } from '@/utils/date';
 
 import { SideChipMapper, TradeStatusChipMapper } from '@/constants/chips';

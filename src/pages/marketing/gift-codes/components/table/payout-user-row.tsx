@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { Stack, TableCell, TableRow, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 
 import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';

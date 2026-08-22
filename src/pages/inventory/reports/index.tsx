@@ -20,7 +20,7 @@ import {
 
 import { useTranslate } from '@/locales';
 import { AccessForbidden } from '@/pages/error/403';
-import { signedAmountSxColor } from '@/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/ui';
 import { fThousandSeparator } from '@/utils/number';
 import { useInventoryDigest } from '@/domains/inventory/hooks/useInventoryDigest';
 import { useInventoryPnlReport } from '@/domains/inventory/hooks/useInventoryPnlReport';

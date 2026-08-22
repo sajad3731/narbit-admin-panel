@@ -4,7 +4,7 @@ import { Button, Link, Stack, TableCell, TableRow, Tooltip, Typography } from '@
 
 import type { AppConfigOutputDTOV1 } from '@/api/generated/api';
 import { useTranslate } from '@/locales';
-import { blurThenRun } from '@/utils/blur-then-run';
+import { blurThenRun } from '@/utils/ui';
 import { toJalali } from '@/utils/date';
 
 // ----------------------------------------------------------------------

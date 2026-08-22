@@ -12,7 +12,7 @@ import { CopyableText } from '@/components/copyable-text';
 import { ShowCurrency } from '@/components/show-currency';
 import { TChip } from '@/components/translated-chip';
 
-import { fPercent } from '@/utils/format-number';
+import { fPercent } from '@/utils/number';
 import { marketLabel } from './detail-shared';
 import { DetailRow } from '@/components/detail-row';
 

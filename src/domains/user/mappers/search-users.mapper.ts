@@ -8,7 +8,7 @@ import type {
   UserSearchUsersParams,
 } from '@/api/generated/api';
 
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
 

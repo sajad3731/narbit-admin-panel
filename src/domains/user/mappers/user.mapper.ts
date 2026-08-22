@@ -10,7 +10,7 @@ import type {
   VerificationStatusType,
 } from '@/api/generated/api';
 
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 import { removePhoneCountryPrefix } from '@/utils/number';
 
 export interface MappedUser {

@@ -5,7 +5,7 @@ import type {
 } from '@/api/generated/api';
 import type { SortDirection } from '@mui/material';
 
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 

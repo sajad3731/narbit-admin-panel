@@ -12,7 +12,7 @@ import {
   AccordionSummary,
 } from '@mui/material';
 
-import { signedAmountSxColor } from '@/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/ui';
 
 import { useTranslate } from '@/locales';
 import { SideChipMapper, TradeStatusChipMapper } from '@/constants/chips';

@@ -6,7 +6,7 @@ import { Outlet } from 'react-router';
 
 import { DashboardLayout } from '@/layouts/dashboard';
 
-import { lazyWithRetry } from '@/utils/lazy-with-retry';
+import { lazyWithRetry } from '@/utils/ui';
 
 import { SplashScreen } from '@/components/loading-screen';
 
