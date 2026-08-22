@@ -3,7 +3,7 @@ import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -18,7 +18,7 @@ import {
   TextField,
 } from '@mui/material';
 
-import { transformValue } from '@/utils/number';
+import { isTomanDisplayCurrency, transformValue } from '@/utils/number';
 
 import { Dialog } from '@/components/dialog';
 
@@ -61,7 +61,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
 
-  const { data: campaign, isFetching } = useGiftCodeCampaign(
+  const { data: campaign, isLoading } = useGiftCodeCampaign(
     open ? (campaignId ?? undefined) : undefined
   );
   const { mutateAsync: updateStaticCampaign, isPending: updateStaticCampaignLoading } =
@@ -78,10 +78,21 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
     defaultValues: campaignEditDefaults,
   });
 
+  // Hydrated once per campaign the dialog is opened on. A later refetch — on
+  // window focus, or after the campaign changes under us — must not reset the
+  // fields out from under an admin who is part-way through editing them.
+  const hydratedFor = useRef<string | null>(null);
+
   // Hydrate from the detail response — it comes back in display units, the
   // same units the budget field is typed in.
   useEffect(() => {
-    if (!open || !campaign) return;
+    if (!open) {
+      hydratedFor.current = null;
+      return;
+    }
+    if (!campaign || hydratedFor.current === campaign.id) return;
+
+    hydratedFor.current = campaign.id;
     methods.reset({
       // `Date`, not the ISO string: that is what the pickers hand back, and the
       // only shape both the jalali and dayjs adapters read the same way.
@@ -151,7 +162,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {t('gift.edit-title')}
       </DialogTitle>
-      {isFetching || !campaign ? (
+      {isLoading || !campaign ? (
         <LoadingSection show />
       ) : (
         <Form methods={methods} onSubmit={onSubmit}>
@@ -210,7 +221,11 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   disabled
                   fullWidth
                   label={t('currency')}
-                  value={campaign.currency_type}
+                  value={
+                    isTomanDisplayCurrency(campaign.currency_type)
+                      ? t('toman')
+                      : campaign.currency_type
+                  }
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>

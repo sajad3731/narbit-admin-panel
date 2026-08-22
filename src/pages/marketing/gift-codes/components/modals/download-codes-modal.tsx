@@ -6,7 +6,7 @@ import { Download } from 'lucide-react';
 import { Box, Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
-import { transformValue } from '@/utils/number';
+import { isTomanDisplayCurrency, transformValue } from '@/utils/number';
 
 import { Dialog } from '@/components/dialog';
 
@@ -67,7 +67,16 @@ export const DownloadCodesModal: FC<DownloadCodesModalProps> = ({ open, onClose,
                 />
               </Box>
               <Box sx={{ flex: 1 }}>
-                <VerticalItem title={t('gift.gift-type')} text={campaign?.currency_type ?? '—'} />
+                <VerticalItem
+                  title={t('gift.gift-type')}
+                  text={
+                    campaign
+                      ? isTomanDisplayCurrency(campaign.currency_type)
+                        ? t('toman')
+                        : campaign.currency_type
+                      : '—'
+                  }
+                />
               </Box>
               <Box sx={{ flex: 1 }}>
                 <VerticalItem

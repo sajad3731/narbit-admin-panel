@@ -3,7 +3,7 @@ import type { ShowCurrencyProps } from './types';
 
 import { Skeleton, Stack, Typography } from '@mui/material';
 
-import { fThousandSeparator, toPersianDigits } from '@/utils/number';
+import { fThousandSeparator, isTomanDisplayCurrency, toPersianDigits } from '@/utils/number';
 
 import { useTranslate } from '@/locales';
 
@@ -44,9 +44,7 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
         )}
       </Typography>
       <Typography variant="body2" {...typographyProps}>
-        {!currencyType || currencyType === 'ریال' || currencyType === 'IRR'
-          ? t('toman')
-          : currencyType}
+        {isTomanDisplayCurrency(currencyType) ? t('toman') : currencyType}
       </Typography>
     </Stack>
   );

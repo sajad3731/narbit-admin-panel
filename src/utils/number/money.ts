@@ -93,6 +93,15 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
  * Note: unit prices are always rial regardless of currency — use `tomanToRial`
  * directly for those.
  */
+/**
+ * IRR amounts are converted to toman on the way in and typed as toman on the way
+ * out, so the unit rendered beside them has to read toman rather than echo the
+ * API's currency code — otherwise the figure is off by 10x as the admin reads it.
+ * `ریال` is accepted too, for responses that label the currency in Persian.
+ */
+export const isTomanDisplayCurrency = (currency?: string | null): boolean =>
+  !currency || currency === 'IRR' || currency === 'ریال';
+
 export function toRialByCurrency<T extends MoneyLike>(
   value: T,
   currency?: string | null

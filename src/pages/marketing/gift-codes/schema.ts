@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import * as z from 'zod';
 
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
@@ -17,6 +18,29 @@ import {
   GiftNewUserScope,
 } from '@/types/gift-code.types';
 import { type TranslateFn } from '@/types/schema.types';
+
+/**
+ * The redemption window, checked across both fields — an inverted window is a
+ * 422 from the endpoint, which surfaces as an unattributed toast rather than an
+ * error on the date that is wrong. `schemaUtils.date()` accepts a `Date` or a
+ * string and the pickers hand back dayjs, so the comparison goes through dayjs
+ * rather than assuming one shape.
+ */
+const refineWindow =
+  (t: TranslateFn) =>
+  (values: { started_at?: unknown; ended_at?: unknown }, ctx: z.RefinementCtx) => {
+    const start = dayjs(values.started_at as never);
+    const end = dayjs(values.ended_at as never);
+
+    // Each field validates its own shape; this rule only speaks to the pair.
+    if (!start.isValid() || !end.isValid() || end.isAfter(start)) return;
+
+    ctx.addIssue({
+      code: 'custom',
+      path: ['ended_at'],
+      message: t('date-end-before-start'),
+    });
+  };
 
 // ----------------------------------------------------------------------
 // Filters — the list toolbar above both tabs. The tab itself supplies the
@@ -83,6 +107,8 @@ export const getStaticCampaignSchema = (t: TranslateFn) => {
     .superRefine((values, ctx) => {
       const required = (path: string) =>
         ctx.addIssue({ code: 'custom', path: [path], message: t('field-required') });
+
+      refineWindow(t)(values, ctx);
 
       if (values.variant_type === GiftCodeVariantType.SOCIAL && !values.equivalent_code?.trim()) {
         required('equivalent_code');
@@ -178,6 +204,8 @@ export const getUniqueCampaignSchema = (t: TranslateFn) => {
       const required = (path: string) =>
         ctx.addIssue({ code: 'custom', path: [path], message: t('field-required') });
 
+      refineWindow(t)(values, ctx);
+
       if (values.hasAction && !values.condition_action_type) required('condition_action_type');
       if (values.sendNotification && !values.notification_type) required('notification_type');
       if (values.sponsorPhone?.trim() && !values.sponsor_user_uuid) {
@@ -230,6 +258,8 @@ export const getCampaignEditSchema = (t: TranslateFn) => {
       gift_code_status_type: z.union([schemaUtils.enum(GiftCodeStatusType), z.literal('')]),
     })
     .superRefine((values, ctx) => {
+      refineWindow(t)(values, ctx);
+
       if (values.sendNotification && !values.notification_type) {
         ctx.addIssue({
           code: 'custom',
