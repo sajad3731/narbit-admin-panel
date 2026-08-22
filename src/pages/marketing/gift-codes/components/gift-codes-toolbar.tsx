@@ -71,7 +71,16 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap })
           }))}
         />
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid
+        size={onEditSocialCap ? { xs: 6, sm: 6, md: 4, lg: 2.4 } : { xs: 0, lg: 2.4 }}
+        sx={
+          onEditSocialCap
+            ? {}
+            : {
+                display: { xs: 'none', lg: 'inline-flex' },
+              }
+        }
+      >
         {onEditSocialCap && (
           <Can perm={PERM.marketingGetPayoutLimitConfig}>
             <Button
@@ -86,7 +95,11 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap })
           </Can>
         )}
       </Grid>
-      <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid
+        size={
+          onEditSocialCap ? { xs: 6, sm: 6, md: 4, lg: 2.4 } : { xs: 12, sm: 6, md: 4, lg: 2.4 }
+        }
+      >
         <Button
           size="large"
           fullWidth
