@@ -13,6 +13,10 @@ export default defineConfig({
     basicSsl(),
     react(),
     checker({
+      // Dev-only. In build mode the checker spawns its own full TS program and
+      // a full ESLint pass over src/**, on top of the `tsc` already in the
+      // build script — three type/lint passes in one heap, which OOMs CI.
+      enableBuild: false,
       typescript: true,
       eslint: {
         useFlatConfig: true,
@@ -32,6 +36,10 @@ export default defineConfig({
         replacement: path.resolve(process.cwd(), 'src/$1'),
       },
     ],
+  },
+  build: {
+    // Gzip-sizing every chunk costs memory we don't have on the CI runner.
+    reportCompressedSize: false,
   },
   server: {
     port: PORT,
