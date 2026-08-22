@@ -849,7 +849,11 @@ export interface CampaignPayoutOutputDTOV1 {
   campaign_payout_uuid: string;
   beneficiary_user_uuid: string;
   phone_number?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
   gift_code_uuid?: string | null;
+  gift_code?: string | null;
+  equivalent_code?: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   currency_type: CurrencyType;
@@ -857,6 +861,7 @@ export interface CampaignPayoutOutputDTOV1 {
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
+  readonly user_uuid: string;
   readonly currency_type_meta: CurrencyMeta;
 }
 
