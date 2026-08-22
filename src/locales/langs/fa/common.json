@@ -445,6 +445,7 @@
   "price": "قیمت",
   "gift-code-section-explanation": "توضیحات بخش کدهدیه",
   "gift-code-explanation": "توضیحات کدهدیه",
+  "download-excel-file": "دانلود فایل Excel",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",

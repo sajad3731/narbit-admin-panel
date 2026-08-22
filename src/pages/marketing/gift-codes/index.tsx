@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { useState } from 'react';
 
-import { Box, Button, IconButton, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
@@ -10,11 +10,13 @@ import { GiftCodeType } from '@/api/generated/api';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
-import { CirclePlus, Info } from 'lucide-react';
+import { CirclePlus, Grid2X2, Info } from 'lucide-react';
 import { FixedCodesTab } from './components/fixed-codes-tab';
 import { CreateGiftCodeModal } from './components/modals/create-gift-code-modal';
 import { ExplanationModal } from './components/modals/explanation-modal';
 import { UniqueCodesTab } from './components/unique-codes-tab';
+
+const USERS_TEMPLATE_URL = '/assets/templates/user-template.csv';
 
 /**
  * Gift codes — the credit an admin hands out to users, in two shapes: one
@@ -31,40 +33,61 @@ const GiftCodesPage: FC = () => {
 
   const { t } = useTranslate('common');
 
+  // The template lives in `public/`, so the browser fetches it straight from
+  // the static server — no request to the API, nothing to build client-side.
+  const handleDownloadTemplate = () => {
+    const link = document.createElement('a');
+    link.href = USERS_TEMPLATE_URL;
+    link.download = 'user-template.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <Stack direction="column" sx={{ width: '100%', rowGap: 3, my: 3 }}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: 'center', justifyContent: 'space-between' }}
-        spacing={1}
-      >
-        <Stack direction="row" sx={{ alignItems: 'center' }} spacing={1}>
-          <Typography variant="h4">{t('gift.title')}</Typography>
-          <IconButton
-            onClick={() => {
-              setExplanationOpen(true);
-            }}
-          >
-            <Info />
-          </IconButton>
-        </Stack>
-        <Can
-          perm={
-            kind === GiftCodeType.STATIC
-              ? PERM.marketingCreateStaticGiftCodeCampaign
-              : PERM.marketingCreateUniqueGiftCodeCampaign
-          }
-        >
+      <Grid container sx={{ alignItems: 'center' }} spacing={1}>
+        <Grid size={{ xs: 12, sm: 4, md: 'auto' }}>
+          <Stack direction="row" sx={{ alignItems: 'center' }} spacing={1}>
+            <Typography variant="h4">{t('gift.title')}</Typography>
+            <IconButton
+              onClick={() => {
+                setExplanationOpen(true);
+              }}
+            >
+              <Info />
+            </IconButton>
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 6, sm: 4, md: 'auto' }} sx={{ marginInlineStart: { md: 'auto' } }}>
           <Button
-            size="large"
-            variant="contained"
-            startIcon={<CirclePlus size={18} />}
-            onClick={() => setCreateOpen(true)}
+            variant="outlined"
+            startIcon={<Grid2X2 size={18} />}
+            onClick={handleDownloadTemplate}
+            fullWidth
           >
-            {t('gift.new-code')}
+            {t('download-excel-file')}
           </Button>
-        </Can>
-      </Stack>
+        </Grid>
+        <Grid size={{ xs: 6, sm: 4, md: 'auto' }}>
+          <Can
+            perm={
+              kind === GiftCodeType.STATIC
+                ? PERM.marketingCreateStaticGiftCodeCampaign
+                : PERM.marketingCreateUniqueGiftCodeCampaign
+            }
+          >
+            <Button
+              variant="contained"
+              startIcon={<CirclePlus size={18} />}
+              onClick={() => setCreateOpen(true)}
+              fullWidth
+            >
+              {t('gift.new-code')}
+            </Button>
+          </Can>
+        </Grid>
+      </Grid>
       <Box>
         <Tabs
           value={kind}
