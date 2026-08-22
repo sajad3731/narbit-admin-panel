@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { Button, DialogActions, DialogContent, Grid, Stack } from '@mui/material';
@@ -52,11 +52,25 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
     defaultValues: uniqueCampaignDefaults,
   });
 
+  const codeCountValue = useWatch({ control: methods.control, name: 'code_count' });
+  const rewardAmountValue = useWatch({ control: methods.control, name: 'reward_amount' });
+
   // Start fresh on every open so values don't linger after a backdrop/escape close.
   useEffect(() => {
     if (open) methods.reset(uniqueCampaignDefaults);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  useEffect(() => {
+    if (!codeCountValue || !rewardAmountValue) {
+      methods.setValue('usage_limit_amount', '');
+      return;
+    }
+    const usageLimitAmount = Number(codeCountValue) * Number(rewardAmountValue);
+
+    methods.setValue('usage_limit_amount', usageLimitAmount);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codeCountValue, rewardAmountValue]);
 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
@@ -114,7 +128,7 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
           </Grid>
 
           <GiftRewardFields />
-          <GiftUsageLimitField />
+          <GiftUsageLimitField disabled />
           <GiftDateFields />
           <GiftActionRow />
           <GiftSponsorField />
