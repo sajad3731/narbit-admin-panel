@@ -8,7 +8,8 @@ import { Button, Grid } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
-import { Can } from '@/auth/guard';
+import { useRoles } from '@/auth/context/use-roles';
+
 import { Field } from '@/components/hook-form';
 import { GIFT_CAMPAIGN_STATUS, GIFT_CODE_VARIANT } from '@/constants/selects';
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
@@ -30,6 +31,11 @@ interface GiftCodesToolbarProps {
  */
 export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap }) => {
   const { t } = useTranslate('common');
+
+  const { can } = useRoles();
+  // Both the button and the column it sits in hang off this: without the
+  // permission there is no button, so there must be no empty column either.
+  const canEditSocialCap = !!onEditSocialCap && can(PERM.marketingGetPayoutLimitConfig);
 
   const { reset } = useFormContext<GiftCodesFiltersValues>();
   const hasActiveFilters = useHasActiveFormFilters(giftCodesFiltersDefaults);
@@ -71,34 +77,26 @@ export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap })
           }))}
         />
       </Grid>
-      <Grid
-        size={onEditSocialCap ? { xs: 6, sm: 6, md: 4, lg: 2.4 } : { xs: 0, lg: 2.4 }}
-        sx={
-          onEditSocialCap
-            ? {}
-            : {
-                display: { xs: 'none', lg: 'inline-flex' },
-              }
-        }
-      >
-        {onEditSocialCap && (
-          <Can perm={PERM.marketingGetPayoutLimitConfig}>
-            <Button
-              size="large"
-              fullWidth
-              variant="outlined"
-              startIcon={<Settings size={18} />}
-              onClick={onEditSocialCap}
-            >
-              {t('gift.social-cap')}
-            </Button>
-          </Can>
-        )}
-      </Grid>
+      {canEditSocialCap && (
+        <Grid size={{ xs: 6, sm: 6, md: 4, lg: 2.4 }}>
+          <Button
+            size="large"
+            fullWidth
+            variant="outlined"
+            startIcon={<Settings size={18} />}
+            onClick={onEditSocialCap}
+          >
+            {t('gift.social-cap')}
+          </Button>
+        </Grid>
+      )}
+      {/* Without the social-cap button the row is one column short, so the
+          reset button keeps its place instead of sliding left. */}
       <Grid
         size={
-          onEditSocialCap ? { xs: 6, sm: 6, md: 4, lg: 2.4 } : { xs: 12, sm: 6, md: 4, lg: 2.4 }
+          canEditSocialCap ? { xs: 6, sm: 6, md: 4, lg: 2.4 } : { xs: 12, sm: 6, md: 4, lg: 2.4 }
         }
+        offset={canEditSocialCap ? undefined : { lg: 2.4 }}
       >
         <Button
           size="large"

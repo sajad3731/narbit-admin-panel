@@ -17,6 +17,8 @@ import { Field, Form } from '@/components/hook-form';
 
 import { CampaignStatusType } from '@/api/generated/api';
 
+import { multiplyDecimalStrings } from '@/utils/number';
+
 import {
   getUniqueCampaignSchema,
   uniqueCampaignDefaults,
@@ -61,14 +63,19 @@ export const UniqueCampaignForm: FC<UniqueCampaignFormProps> = ({ open, onClose 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // The cap is «تعداد کد» × «مبلغ هدیه». Done on strings: a reward amount can
+  // carry up to 18 decimals, where `Number` would turn 1000 × 0.0001 into
+  // 0.10000000000000002 and tiny amounts into scientific notation.
   useEffect(() => {
-    if (!codeCountValue || !rewardAmountValue) {
+    const usageLimitAmount = multiplyDecimalStrings(codeCountValue, rewardAmountValue);
+
+    // Empty or half-typed input leaves nothing to compute from.
+    if (usageLimitAmount == null) {
       methods.setValue('usage_limit_amount', '');
       return;
     }
-    const usageLimitAmount = Number(codeCountValue) * Number(rewardAmountValue);
 
-    methods.setValue('usage_limit_amount', usageLimitAmount);
+    methods.setValue('usage_limit_amount', usageLimitAmount, { shouldValidate: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [codeCountValue, rewardAmountValue]);
 
