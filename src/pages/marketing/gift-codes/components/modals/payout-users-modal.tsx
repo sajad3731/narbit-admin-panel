@@ -154,7 +154,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
             >
               <VerticalItem
                 title={t('gift.start-date')}
-                text={toJalali(campaign?.started_at, 'YYYY/MM/DD - HH:mm')}
+                text={toJalali(campaign?.started_at, 'YYYY/MM/DD HH:mm')}
                 isLoading={campaignLoading}
                 textTypographyProps={{
                   sx: {
@@ -164,7 +164,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
               />
               <VerticalItem
                 title={t('gift.end-date')}
-                text={toJalali(campaign?.ended_at, 'YYYY/MM/DD - HH:mm')}
+                text={toJalali(campaign?.ended_at, 'YYYY/MM/DD HH:mm')}
                 isLoading={campaignLoading}
                 textTypographyProps={{
                   sx: {

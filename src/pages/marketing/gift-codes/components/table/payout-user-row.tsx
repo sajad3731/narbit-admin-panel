@@ -43,7 +43,7 @@ export const PayoutUserRow: FC<PayoutUserRowProps> = ({ row, showCode }) => {
           </Typography>
         </Stack>
       </TableCell>
-      <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD - HH:mm')}</TableCell>
+      <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       {showCode && (
         <TableCell dir="ltr">
           <Stack direction="column">

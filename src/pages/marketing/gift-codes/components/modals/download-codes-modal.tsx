@@ -89,13 +89,13 @@ export const DownloadCodesModal: FC<DownloadCodesModalProps> = ({ open, onClose,
               <Box sx={{ flex: 1 }}>
                 <VerticalItem
                   title={t('gift.start-date')}
-                  text={campaign ? toJalali(campaign.started_at, 'YYYY/MM/DD - HH:mm') : '—'}
+                  text={campaign ? toJalali(campaign.started_at, 'YYYY/MM/DD HH:mm') : '—'}
                 />
               </Box>
               <Box sx={{ flex: 1 }}>
                 <VerticalItem
                   title={t('gift.end-date')}
-                  text={campaign ? toJalali(campaign.ended_at, 'YYYY/MM/DD - HH:mm') : '—'}
+                  text={campaign ? toJalali(campaign.ended_at, 'YYYY/MM/DD HH:mm') : '—'}
                 />
               </Box>
             </Stack>

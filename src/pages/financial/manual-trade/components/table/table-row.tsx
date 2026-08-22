@@ -3,7 +3,7 @@ import type { FC } from 'react';
 
 import { SquarePen } from 'lucide-react';
 
-import { Chip, IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
+import { Chip, IconButton, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
@@ -71,14 +71,9 @@ export const ManualTradeTableRow: FC<ManualTradeTableRowProps> = ({ row, onEdit 
       <TableCell align="left">
         <TChip {...ManualTradeStatusChipMapper[row.status_type]} />
       </TableCell>
-      {/* تاریخ ثبت — date over time, as the design splits it */}
+      {/* تاریخ ثبت */}
       <TableCell align="left">
-        <Stack direction="column">
-          <Typography variant="body2">{toJalali(row.created_at, 'YYYY/MM/DD')}</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {toJalali(row.created_at, 'HH:mm')}
-          </Typography>
-        </Stack>
+        <Typography variant="body2">{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</Typography>
       </TableCell>
       {/* کاربر */}
       <TableCell align="left">
