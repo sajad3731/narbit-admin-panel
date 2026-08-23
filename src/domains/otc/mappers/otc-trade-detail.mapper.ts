@@ -10,7 +10,7 @@ import type {
 } from '@/api/generated/api';
 
 import { CONFIG } from '@/global-config';
-import { normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { normalizeAndTrimDecimal, percent, rialToToman } from '@/utils/number';
 
 // ----------------------------------------------------------------------
 
@@ -60,8 +60,6 @@ export interface MappedOtcTradeDetail {
   outputAmount: string | null;
   marketPrice: string;
   appliedPrice: string;
-  spreadRate: string;
-  feeRate: string;
   feeAmount: string;
   providerFeeAmount: string | null;
   totalValue: string;
@@ -209,8 +207,6 @@ export const mapOtcTradeDetail = (trade: OTCTradeOutputDTOV1, depth = 0): Mapped
     outputAmount: toDisplayAmount(trade.output_amount, ctx.output, ctx.outputMeta),
     marketPrice: toDisplayAmount(trade.market_price, ctx.quote, ctx.quoteMeta),
     appliedPrice: toDisplayAmount(trade.applied_price, ctx.quote, ctx.quoteMeta),
-    spreadRate: trade.spread_rate,
-    feeRate: trade.fee_rate,
     feeAmount: toDisplayAmount(trade.fee_amount, ctx.quote, ctx.quoteMeta),
     providerFeeAmount: toDisplayAmount(trade.provider_fee_amount, ctx.quote, ctx.quoteMeta),
     totalValue: toDisplayAmount(trade.total_value, ctx.quote, ctx.quoteMeta),
@@ -220,8 +216,8 @@ export const mapOtcTradeDetail = (trade: OTCTradeOutputDTOV1, depth = 0): Mapped
 
     mismatchCurrency: ctx.output,
     mismatchSignedNumber: Number(settlement?.mismatchAmount ?? 0) || 0,
-    spreadAsPercent: trade.spread_rate,
-    feeRateAsPercent: trade.fee_rate,
+    spreadAsPercent: percent(trade.spread_rate, undefined, true),
+    feeRateAsPercent: percent(trade.fee_rate, undefined, true),
     hasSettlement: settlement !== null,
 
     settlement,

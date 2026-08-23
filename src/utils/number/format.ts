@@ -61,28 +61,13 @@ export function fCurrency(inputValue: InputNumberValue, options?: Options) {
 }
 
 /**
- * Display formatter: renders a percentage value (e.g. `2.5` → «٪۲٫۵»).
- * Not to be confused with `percent` below, which converts between the rate and
- * percentage units at the mapper boundary rather than formatting for display.
- */
-export function fPercent(inputValue: InputNumberValue, options?: Options) {
-  const locale = formatNumberLocale() || DEFAULT_LOCALE;
-
-  const number = processInput(inputValue);
-  if (number === null) return '';
-
-  return new Intl.NumberFormat(locale.code, {
-    style: 'percent',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-    ...options,
-  }).format(number / 100);
-}
-
-/**
  * Unit conversion between a rate and its percentage form (rate ⇄ percent),
- * preserving decimal precision as a string. Use at the mapper boundary — for
- * rendering a percentage use `fPercent`.
+ * preserving decimal precision as a string.
+ *
+ * Mapper-boundary only: the backend stores rates as fractions (`0.025`) while
+ * forms and tables work in percent units (`2.5`). Pass `isRevers` on the way in,
+ * omit it on the way out. Rendering the «٪» sign is the UI's job — append it at
+ * the call site rather than formatting here.
  */
 export function percent(
   inputValue: InputNumberValue,

@@ -35,7 +35,7 @@ import { InventoryStateChipMapper } from '@/constants/chips';
 import type { InventoryState } from '@/types/inventory-movement.types';
 import { INVENTORY_STATE_PRIORITY } from '@/types/inventory-movement.types';
 import { signedAmountSxColor } from '@/utils/ui';
-import { fPercent } from '@/utils/number';
+import { normalizeAndTrimDecimal } from '@/utils/number';
 import { DashboardRowActions } from './components/dashboard-actions';
 import { CorrectionModal } from './components/modals/correction-modal';
 import { TopupModal } from './components/modals/topup-modal';
@@ -197,9 +197,9 @@ const InventoryDashboardPage: FC = () => {
                           />
                         </TableCell>
                         <TableCell align="center">
-                          {fPercent(row.deviationPercent, {
-                            maximumFractionDigits: 2,
-                          })}
+                          {row.deviationPercent == null
+                            ? '—'
+                            : `${normalizeAndTrimDecimal(row.deviationPercent, { precision: 2 })}%`}
                         </TableCell>
                         <TableCell align="center">
                           <TChip {...InventoryStateChipMapper[row.state]} />
