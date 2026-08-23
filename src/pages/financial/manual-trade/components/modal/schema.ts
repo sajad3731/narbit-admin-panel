@@ -8,8 +8,7 @@ import { CurrencyType, ManualTradeStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
-/** The panel takes the number the way an admin reads it off the user: `09…`. */
-const IR_MOBILE = /^09\d{9}$/;
+import { isCompleteIranMobile } from '@/utils/number';
 
 /**
  * The trade as the dialog holds it. Fields are named after the create body, so
@@ -20,7 +19,7 @@ export const getTradeFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    phone_number: schemaUtils.phoneNumber({ isValid: (val) => IR_MOBILE.test(val) }),
+    phone_number: schemaUtils.phoneNumber({ isValid: isCompleteIranMobile }),
     // «مقدار/ارز دریافتی» — what the user gets out of the trade.
     base_amount: schemaUtils.numberInput({ min: 0 }),
     base_currency_type: schemaUtils.enum(CurrencyType),

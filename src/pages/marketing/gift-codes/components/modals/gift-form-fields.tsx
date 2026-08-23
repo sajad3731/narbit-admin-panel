@@ -8,6 +8,8 @@ import { Grid, MenuItem, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { isCompleteIranMobile } from '@/utils/number';
+
 import { useResolveUserByPhone } from '@/domains/user/hooks/useResolveUserByPhone';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
@@ -295,9 +297,11 @@ export const GiftSponsorField: FC<GiftFieldsProps> = ({ disabled }) => {
   const sponsorUserId = useWatch({ name: 'sponsor_user_uuid' });
 
   // The lookup only fires on a complete number, so editing a resolved phone
-  // back into a partial one would otherwise leave the old uuid behind.
+  // back into a partial one would otherwise leave the old uuid behind. Shares
+  // the field's own completeness test rather than restating it — the two have
+  // to agree, or a resolved sponsor outlives the number that resolved it.
   useEffect(() => {
-    if (sponsorUserId && !/^09\d{9}$/.test(String(phone ?? ''))) {
+    if (sponsorUserId && !isCompleteIranMobile(phone)) {
       setValue('sponsor_user_uuid', '', { shouldValidate: true });
     }
   }, [phone, sponsorUserId, setValue]);

@@ -8,6 +8,10 @@ import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/se
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 import type { SearchConfig } from '@/utils/search';
 
+// The one place the "complete Iranian mobile" shape is defined — the same
+// pattern the phone field and the manual-trade schema validate against.
+import { IR_MOBILE_FULL } from '@/utils/number';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Regex helpers
 //
@@ -29,7 +33,6 @@ import type { SearchConfig } from '@/utils/search';
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Phone (max 11) ────────────────────────────────────────────────────────────
-const IR_MOBILE_FULL = /^09\d{9}$/;
 const IR_MOBILE_CANDIDATE = /^\d{1,11}$/;
 // Any 1–11 digit run could be a fragment of a phone (max length 11).
 

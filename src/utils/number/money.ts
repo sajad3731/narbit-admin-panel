@@ -144,21 +144,33 @@ export function formatByCurrenciesMeta<T extends NormalizeInput>(
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 }
 
+/**
+ * `precision` is a step value (`"0.0001"`, `"1E-8"`) or a digit count — pass the
+ * currency's own `precision` meta, not its code. The three currency codes are
+ * accepted as shorthands only because their unit handling is fixed: IRR is
+ * stored in rial and read in toman, and the two dollar stablecoins share one
+ * configured precision.
+ *
+ * Anything else is treated as a step value, so handing this a code it does not
+ * know (`"BTC"`) reads as "zero decimals" and silently drops the fraction.
+ */
 export const formatWithPrecision = (
   value?: string | null,
   precision?: string | 'IRR' | 'USDT' | 'USDC'
 ) => {
   if (!value) return '0';
 
-  const precisionMapper: Record<string | 'IRR' | 'USDT' | 'USDC', any> = {
-    IRR: rialToToman(value),
-    USDT: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
-    USDC: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
-  };
-
-  if (precision && precisionMapper[precision]) {
-    return precisionMapper[precision];
+  // Switched on the key rather than looked up in a prebuilt object: the object
+  // form computed all three conversions on every call, and fell through to the
+  // step-value branch whenever the matching one came back empty — which then
+  // read `"IRR"` as a precision and truncated the value instead.
+  switch (precision) {
+    case 'IRR':
+      return rialToToman(value);
+    case 'USDT':
+    case 'USDC':
+      return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
+    default:
+      return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
   }
-
-  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 };

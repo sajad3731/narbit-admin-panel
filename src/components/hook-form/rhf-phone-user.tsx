@@ -11,15 +11,9 @@ import TextField from '@mui/material/TextField';
 
 import { useTranslate } from '@/locales';
 
-import { normalizeDigits } from '@/utils/number';
+import { isCompleteIranMobile, normalizeDigits } from '@/utils/number';
 
 // ----------------------------------------------------------------------
-
-/** The panel takes the number the way an admin reads it off the user: `09…`. */
-const IR_MOBILE = /^09\d{9}$/;
-
-/** Module-level so the default keeps a stable identity across renders. */
-const isCompleteIranMobile = (value: string) => IR_MOBILE.test(value);
 
 /**
  * Persian/Arabic digits to English, and whitespace out — an admin copying a
