@@ -26,6 +26,12 @@ export interface MappedSearchOtcTradesInput {
   id?: string | null;
   baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType | null;
+  /**
+   * UI-side currency filters — «ارز پرداختی» / «ارز دریافتی». The API only knows
+   * base/quote, so these are resolved against `side` before being sent.
+   */
+  paidCurrency?: CurrencyType | null;
+  receivedCurrency?: CurrencyType | null;
   side?: TradeSideType | null;
   strategy?: StrategyType | null;
   status?: OTCTradeStatusType | null;
@@ -33,6 +39,21 @@ export interface MappedSearchOtcTradesInput {
   from?: string | null;
   to?: string | null;
 }
+
+/**
+ * A trade is always stored as base/quote, while the trades page filters by the
+ * side the user actually pays and receives: a BUY pays quote and receives base,
+ * a SELL is the mirror. Without a side (the «معاملات OTC» tab covers both) the
+ * buy orientation is used, which is the only orientation the API can express.
+ */
+const resolveCurrencies = (input: MappedSearchOtcTradesInput) => {
+  const isSell = input.side === 'SELL';
+
+  return {
+    base_currency: input.baseCurrency ?? (isSell ? input.paidCurrency : input.receivedCurrency),
+    quote_currency: input.quoteCurrency ?? (isSell ? input.receivedCurrency : input.paidCurrency),
+  };
+};
 
 export const mapSearchOtcTradesInput = (
   input: MappedSearchOtcTradesInput
@@ -48,7 +69,7 @@ export const mapSearchOtcTradesInput = (
   is_parent: input.isParent,
   date_from: input.from,
   date_to: input.to,
-  base_currency: input.baseCurrency,
+  ...resolveCurrencies(input),
 });
 
 //-------------------------------------------------------------------------

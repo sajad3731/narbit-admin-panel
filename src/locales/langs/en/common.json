@@ -611,6 +611,8 @@
   },
   "all": "All",
   "strategy": "Strategy",
+  "trade-type": "Type",
+  "otc-trades": "OTC trades",
   "base-currency": "Base currency",
   "quote-currency": "Quote currency",
   "market": "Market",

@@ -399,6 +399,8 @@
   "otc-kpi-negative-mismatch": "مغایرت منفی (کاربر کمتر گرفت)",
   "otc-kpi-net-profit": "سود خالص این صفحه",
   "trade-side": "سمت",
+  "trade-type": "نوع",
+  "otc-trades": "معاملات OTC",
   "toman-settings": "تنظیمات تومان",
   "minimum-amount": "حداقل مقدار",
   "fee-percent": "درصد کارمزد",

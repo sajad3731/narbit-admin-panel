@@ -1,17 +1,11 @@
+import type { FC } from 'react';
 import type { TableHeadCellProps } from '@/components/table';
-import type {
-  MappedSearchOtcTrades,
-  MappedSearchOtcTradesInput,
-} from '@/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 
 import { Paper, Table, TableBody } from '@mui/material';
 
-import { tradesSearchConfig } from '@/configs/search-configs';
-import { useUserOtcTrades } from '@/domains/otc/hooks/useUserOtcTrades';
 import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
@@ -21,15 +15,12 @@ import {
   TableNoData,
   TablePaginationCustom,
   TableSkeleton,
-  useTable,
 } from '@/components/table';
 
-import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import type { FormValues } from './components/table/schema';
-import { defaultValues, getFormSchema } from './components/table/schema';
-import { SearchForm } from './components/table/search-form';
-import { TradesTableRow } from './components/table/trades-table-row';
 import { TradeDetailsModal } from './components/modal/more-details-modal';
+import { TradesToolbar } from './components/toolbar';
+import { TradesTableRow } from './components/table/trades-table-row';
+import { useUserTrades } from './use-user-trades';
 
 interface TradesProps {
   id?: string;
@@ -40,29 +31,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
 
   const { t } = useTranslate('common');
 
-  const table = useTable({
-    defaultOrderBy: 'createdAt',
-    defaultOrder: 'desc',
-    defaultRowsPerPage: 10,
-  });
-
-  const methods = useForm<FormValues>({
-    resolver: zodResolver(getFormSchema(t) as any),
-    defaultValues,
-  });
-
-  // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
-    control: methods.control,
-    searchField: 'search',
-    filterFields: ['baseCurrency', 'from', 'to'],
-    searchConfig: tradesSearchConfig,
-    table,
-  });
-
-  const { data, isFetching } = useUserOtcTrades({ id, ...params });
-
-  const rows = data?.rows ?? [];
+  const { methods, table, isFetching, rows, total, onChangeSide } = useUserTrades(id);
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
     { label: t('row') },
@@ -80,7 +49,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
     <>
       <Paper className="ss02">
         <Form methods={methods}>
-          <SearchForm />
+          <TradesToolbar onChangeSide={onChangeSide} />
         </Form>
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
@@ -113,7 +82,7 @@ export const Trades: FC<TradesProps> = ({ id }) => {
         </Scrollbar>
         <TablePaginationCustom
           page={table.page}
-          count={data?.total || 0}
+          count={total}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           onRowsPerPageChange={table.onChangeRowsPerPage}
