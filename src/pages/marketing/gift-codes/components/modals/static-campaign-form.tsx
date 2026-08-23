@@ -187,7 +187,9 @@ export const StaticCampaignForm: FC<StaticCampaignFormProps> = ({ open, onClose 
           {audienceGroup === GiftAudienceGroup.NEW &&
             newUserScope === GiftNewUserScope.UTM_CAMPAIGN && (
               <Grid size={12}>
-                <Field.Text name="utm_campaign" label={t('gift.utm-campaign')} />
+                {/* Required as soon as the scope is UTM — same rule the schema
+                    enforces, so the badge has to be there too. */}
+                <Field.Text name="utm_campaign" label={t('gift.utm-campaign')} required />
               </Grid>
             )}
           {audienceGroup === GiftAudienceGroup.EXISTING && (
