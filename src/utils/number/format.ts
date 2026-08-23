@@ -2,7 +2,12 @@ import type { InputNumberValue } from './types';
 
 import { formatNumberLocale } from '@/locales';
 
-import { setDecimalPrecision, toRawDecimalString, trimTrailingZerosDecimal } from './raw-decimal';
+import {
+  multiplyDecimalStrings,
+  setDecimalPrecision,
+  toRawDecimalString,
+  trimTrailingZerosDecimal,
+} from './raw-decimal';
 
 type Options = Intl.NumberFormatOptions;
 
@@ -77,7 +82,15 @@ export function percent(
   const number = processInput(inputValue);
   if (number === null) return '';
 
-  return normalizeAndTrimDecimal(isRevers ? number * 100 : number / 100, { precision }).toString();
+  // Scale on the string form: `Number(v) * 100` drifts (0.07 → 7.000000000000001).
+  // Falls back to the float only for input the string path can't parse, so the
+  // empty/invalid cases keep answering '0' as they always have.
+  const raw = toRawDecimalString(inputValue);
+  const scaled = raw && multiplyDecimalStrings(raw, isRevers ? '100' : '0.01');
+
+  return normalizeAndTrimDecimal(scaled || (isRevers ? number * 100 : number / 100), {
+    precision,
+  }).toString();
 }
 
 export function fShortenNumber(inputValue: InputNumberValue, options?: Options) {
