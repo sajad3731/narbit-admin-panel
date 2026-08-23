@@ -120,7 +120,11 @@ export const formatByCurrenciesObject = (
 
   if (currency === 'IRR') {
     return rialToToman(value);
-  } else if (currency === 'USDT') {
+  } else if (currency === 'USDT' || currency === 'USDC') {
+    // USDC shares the configured stablecoin precision, the same way
+    // `formatWithPrecision` treats it — the two have to agree, or the same
+    // amount renders differently depending on which helper the mapper reached
+    // for.
     return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
   }
 
