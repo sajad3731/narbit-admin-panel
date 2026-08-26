@@ -1,16 +1,16 @@
-import type { SearchWithdrawsSortColumnsType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
-import type { MappedSearchCryptoWithdrawalsInput } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
+import type { MappedSearchOtcTrades } from '@/domains/otc/mappers/search-otc-trades.mapper';
+import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState, type FC } from 'react';
+import { type FC, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
-import { useSearchCryptoWithdrawals } from '@/domains/crypto/hooks/useSearchCryptoWithdrawals';
+import { useSearchWithdrawals } from '@/domains/withdrawal/hooks/useSearchWithdrawals';
 import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
@@ -23,28 +23,27 @@ import {
   useTable,
 } from '@/components/table';
 
-import {
-  WithdrawModals,
-  type WithdrawModalStep,
-} from '@/pages/financial/crypto-deposit-withdraw/withdraw/modal';
-
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import { CryptocurrencyWithdrawalTableRow } from './cryptocurrency-withdrawal-table-row';
+import { TransactionsToolbar } from '../../transactions-toolbar';
+import { TomanWithdrawalFilters } from './filters';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
-import { SearchForm } from './search-form';
+import { TomanWithdrawalTableRow } from './toman-withdrawal-table-row';
 
-export const CryptocurrencyWithdrawal: FC = () => {
-  // The row opens the same details the financial section shows, minus the
-  // decisions — this page is where a user's history is read, not acted on.
-  const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalStep, setModalStep] = useState<WithdrawModalStep | null>(null);
+// ----------------------------------------------------------------------
 
+interface TomanWithdrawalProps {
+  segments: ReactNode;
+}
+
+// ----------------------------------------------------------------------
+
+export const TomanWithdrawal: FC<TomanWithdrawalProps> = ({ segments }) => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
 
   const table = useTable({
-    defaultOrderBy: 'created_at',
+    defaultOrderBy: 'createdAt',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
@@ -55,45 +54,35 @@ export const CryptocurrencyWithdrawal: FC = () => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchCryptoWithdrawalsInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchWithdrawalsInput, FormValues>({
     control: methods.control,
-    filterFields: ['status_type'],
+    filterFields: ['bank', 'status', 'from', 'to'],
     table,
   });
 
-  const { data, refetch, isFetching } = useSearchCryptoWithdrawals(
-    {
-      user_uuids: [id!],
-      ...params,
-    },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
-  );
-
+  const { data, isFetching } = useSearchWithdrawals({ userId: id, ...params });
   const rows = data?.rows ?? [];
 
-  // Only the columns the endpoint can sort by carry an `id`.
-  const TABLE_HEAD: TableHeadCellProps<SearchWithdrawsSortColumnsType>[] = [
-    { label: t('row') },
-    { label: t('cryptocurrency') },
-    { label: t('amount'), id: 'amount' },
-    { label: t('service-fee') },
-    { label: t('network-fee') },
-    { label: t('value-in-toman') },
-    { label: t('destination-address') },
-    { label: t('transfer-type') },
-    { label: t('registration-date'), id: 'created_at' },
-    { label: t('update-date'), id: 'updated_at' },
-    { label: t('status') },
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchOtcTrades>[] = [
+    { label: t('row'), id: 'id' },
+    { label: t('bank') },
+    { label: t('registration-date') },
+    { label: t('update-date') },
+    { label: t('amount') },
+    { label: t('fee') },
+    { label: t('receive') },
+    { label: t('sheba') },
+    { label: t('card-number') },
+    { label: t('tracking-code') },
+    { label: t('status'), id: 'status' },
   ];
 
   return (
     <>
       <Form methods={methods}>
-        <SearchForm onRefetch={refetch} />
+        <TransactionsToolbar segments={segments}>
+          <TomanWithdrawalFilters />
+        </TransactionsToolbar>
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
@@ -112,14 +101,10 @@ export const CryptocurrencyWithdrawal: FC = () => {
             ) : (
               <>
                 {rows.map((row, index) => (
-                  <CryptocurrencyWithdrawalTableRow
+                  <TomanWithdrawalTableRow
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     key={row.id}
                     row={row}
-                    onRowAction={() => {
-                      setSelectedRow(row.id);
-                      setModalStep('DETAILS');
-                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -134,16 +119,6 @@ export const CryptocurrencyWithdrawal: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
-      />
-      <WithdrawModals
-        id={selectedRow}
-        step={modalStep}
-        onStep={setModalStep}
-        onClose={() => {
-          setModalStep(null);
-          setSelectedRow(null);
-        }}
-        actionable={false}
       />
     </>
   );

@@ -40,7 +40,18 @@
   "not-active": "غیرفعال",
   "general-information": "اطلاعات کلی",
   "trades": "معاملات",
-  "transactions": "تراکنش‌ها",
+  "transactions": {
+    "root": "تراکنش‌ها",
+    "deposit": "واریز",
+    "withdrawal": "برداشت",
+    "rewards-and-internal-transfer": "جوایز و انتقال داخلی",
+    "internal-transfer": "انتقال داخلی",
+    "campaign-payouts": "جوایز کمپین",
+    "gift-codes": "کدهای هدیه",
+    "campaign": "کمپین",
+    "gift-code": "کد هدیه",
+    "receive-date": "تاریخ دریافت"
+  },
   "wallet": "کیف پول",
   "referrals": "ریفرال",
   "bank-accounts": "حساب‌های بانکی",
@@ -1283,5 +1294,6 @@
       "KYC_ONE_VERIFIED": "احراز هویت",
       "FIRST_TRADE": "اولین معامله"
     }
-  }
+  },
+  "filter-not-supported": "این فیلتر هنوز از سمت سرویس پشتیبانی نمی‌شود"
 }

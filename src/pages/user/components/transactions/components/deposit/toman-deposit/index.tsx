@@ -1,16 +1,18 @@
-import type { SearchDepositsSortColumnsType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
-import type { MappedSearchCryptoDepositsInput } from '@/domains/crypto/mappers/search-crypto-deposits.mapper';
+import type {
+  MappedSearchDeposits,
+  MappedSearchDepositsInput,
+} from '@/domains/deposits/mappers/search-deposits.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState, type FC } from 'react';
+import { type FC, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
-import { useSearchCryptoDeposits } from '@/domains/crypto/hooks/useSearchCryptoDeposits';
+import { useSearchDeposits } from '@/domains/deposits/hooks/useSearchDeposits';
 import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
@@ -23,28 +25,27 @@ import {
   useTable,
 } from '@/components/table';
 
-import {
-  DepositModals,
-  type DepositModalStep,
-} from '@/pages/financial/crypto-deposit-withdraw/deposit/modal';
-
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
-import { CryptocurrencyDepositTableRow } from './cryptocurrency-deposit-table-row';
+import { TransactionsToolbar } from '../../transactions-toolbar';
+import { TomanDepositFilters } from './filters';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
-import { SearchForm } from './search-form';
+import { TomanDepositTableRow } from './toman-deposit-table-row';
 
-export const CryptocurrencyDeposit: FC = () => {
-  // The row opens the same details the financial section shows, minus the
-  // decisions — this page is where a user's history is read, not acted on.
-  const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalStep, setModalStep] = useState<DepositModalStep | null>(null);
+// ----------------------------------------------------------------------
 
+interface TomanDepositProps {
+  segments: ReactNode;
+}
+
+// ----------------------------------------------------------------------
+
+export const TomanDeposit: FC<TomanDepositProps> = ({ segments }) => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
 
   const table = useTable({
-    defaultOrderBy: 'created_at',
+    defaultOrderBy: 'createdAt',
     defaultOrder: 'desc',
     defaultRowsPerPage: 10,
   });
@@ -55,39 +56,36 @@ export const CryptocurrencyDeposit: FC = () => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchCryptoDepositsInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchDepositsInput, FormValues>({
     control: methods.control,
-    filterFields: ['status_type'],
+    filterFields: ['type', 'from', 'to', 'status'],
     table,
   });
 
-  const { data, refetch, isFetching } = useSearchCryptoDeposits(
-    { user_uuids: [id!], ...params },
-    {
-      query: {
-        enabled: Boolean(id),
-      },
-    }
-  );
+  const { data, isFetching } = useSearchDeposits({ userId: id, ...params });
 
   const rows = data?.rows ?? [];
 
-  // Only the columns the endpoint can sort by carry an `id`.
-  const TABLE_HEAD: TableHeadCellProps<SearchDepositsSortColumnsType>[] = [
+  const TABLE_HEAD: TableHeadCellProps<keyof MappedSearchDeposits>[] = [
     { label: t('row') },
-    { label: t('cryptocurrency') },
-    { label: t('amount'), id: 'amount' },
-    { label: t('value-in-toman') },
-    { label: t('confirmations') },
-    { label: t('registration-date'), id: 'created_at' },
-    { label: t('update-date'), id: 'updated_at' },
+    { label: t('bank') },
+    { label: t('registration-date'), id: 'createdAt' },
+    { label: t('update-date') },
+    { label: t('amount') },
+    { label: t('fee') },
+    { label: t('deposit') },
+    { label: t('source-account') },
+    { label: t('source-card-number') },
+    { label: t('deposit-type') },
     { label: t('status') },
   ];
 
   return (
     <>
       <Form methods={methods}>
-        <SearchForm onRefetch={refetch} />
+        <TransactionsToolbar segments={segments}>
+          <TomanDepositFilters />
+        </TransactionsToolbar>
       </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>
@@ -106,14 +104,10 @@ export const CryptocurrencyDeposit: FC = () => {
             ) : (
               <>
                 {rows.map((row, index) => (
-                  <CryptocurrencyDepositTableRow
+                  <TomanDepositTableRow
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     key={row.id}
                     row={row}
-                    onRowAction={() => {
-                      setSelectedRow(row.id);
-                      setModalStep('DETAILS');
-                    }}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -128,16 +122,6 @@ export const CryptocurrencyDeposit: FC = () => {
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}
-      />
-      <DepositModals
-        id={selectedRow}
-        step={modalStep}
-        onStep={setModalStep}
-        onClose={() => {
-          setModalStep(null);
-          setSelectedRow(null);
-        }}
-        actionable={false}
       />
     </>
   );

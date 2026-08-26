@@ -1,71 +1,56 @@
 import type { TabsOwnProps } from '@mui/material';
+import type { FC } from 'react';
 
-import { type FC, useState } from 'react';
+import { useState } from 'react';
 
-import { Tab, Tabs, Paper, useTheme, useMediaQuery } from '@mui/material';
+import { Paper, Tab, Tabs } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
-import { TomanDeposit } from './components/toman-deposit';
-import { TomanWithdrawal } from './components/toman-withdrawal';
-import { CryptocurrencyDeposit } from './components/cryptocurrency-deposit';
-import { CryptocurrencyWithdrawal } from './components/cryptocurrency-withdrawal';
+import { Deposit } from './components/deposit';
+import { Withdrawal } from './components/withdrawal';
+import { TRANSACTION_DIRECTIONS, type TransactionDirection } from './constants';
 
-const a11yProps = (index: number) => ({
-  id: `full-width-tab-${index}`,
-  'aria-controls': `full-width-tabpanel-${index}`,
-});
+// ----------------------------------------------------------------------
 
+/**
+ * The «تراکنش‌ها» tab of the user page. It picks a direction and nothing else —
+ * each side owns its instruments, and each instrument fetches its own rows.
+ */
 export const Transactions: FC = () => {
-  const [value, setValue] = useState(0);
+  const [direction, setDirection] = useState<TransactionDirection>('DEPOSIT');
 
-  const { t } = useTranslate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { t } = useTranslate('common');
 
-  const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
-    setValue(newValue);
+  const handleChange: TabsOwnProps['onChange'] = (_event, value: TransactionDirection) => {
+    setDirection(value);
   };
 
-  const tabs = [
-    { label: t('toman-deposit'), content: <TomanDeposit /> },
-    { label: t('toman-withdrawal'), content: <TomanWithdrawal /> },
-    { label: t('cryptocurrency-deposit'), content: <CryptocurrencyDeposit /> },
-    { label: t('cryptocurrency-withdrawal'), content: <CryptocurrencyWithdrawal /> },
-  ];
-
   return (
-    <Paper
-      // TODO: need to apply "ss02" class dynamically due to cover font family changes
-      className="ss02"
-    >
+    <Paper className="ss02">
       <Tabs
-        value={value}
+        value={direction}
         onChange={handleChange}
-        variant={isMobile ? 'scrollable' : 'fullWidth'}
-        scrollButtons="auto"
-        allowScrollButtonsMobile
+        variant="fullWidth"
         aria-label={t('tabs')}
         sx={{
           direction: 'ltr',
-          '.MuiTabs-scrollButtons.Mui-disabled': {
-            opacity: 0.3,
-          },
           borderBottom: 0.5,
           borderColor: ({ palette }) => palette.action.disabled,
-          marginBottom: 3,
         }}
       >
-        {tabs.map((item, index) => (
+        {TRANSACTION_DIRECTIONS.map(({ value, label }) => (
           <Tab
-            key={index}
-            label={item.label}
+            key={value}
+            value={value}
+            label={t(label)}
             sx={{ fontFamily: 'inherit' }}
-            {...a11yProps(index)}
+            id={`transactions-tab-${value}`}
+            aria-controls={`transactions-tabpanel-${value}`}
           />
         ))}
       </Tabs>
-      {tabs[value].content}
+      {direction === 'DEPOSIT' ? <Deposit /> : <Withdrawal />}
     </Paper>
   );
 };

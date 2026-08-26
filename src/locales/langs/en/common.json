@@ -80,7 +80,18 @@
   "remove-all-filters": "Remove all filters",
   "general-information": "General information",
   "trades": "Trades",
-  "transactions": "Transactions",
+  "transactions": {
+    "root": "Transactions",
+    "deposit": "Deposit",
+    "withdrawal": "Withdrawal",
+    "rewards-and-internal-transfer": "Rewards & internal transfer",
+    "internal-transfer": "Internal transfer",
+    "campaign-payouts": "Campaign rewards",
+    "gift-codes": "Gift codes",
+    "campaign": "Campaign",
+    "gift-code": "Gift code",
+    "receive-date": "Receive date"
+  },
   "wallet": "Wallet",
   "referrals": "Referrals",
   "bank-accounts": "Bank accounts",
@@ -839,5 +850,6 @@
       "KYC_ONE_VERIFIED": "KYC",
       "FIRST_TRADE": "First trade"
     }
-  }
+  },
+  "filter-not-supported": "This filter is not supported by the service yet"
 }
