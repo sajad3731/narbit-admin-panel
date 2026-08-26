@@ -25,7 +25,7 @@ export const InviteList: FC<InviteItemProps> = ({ userId }) => {
 
   return (
     <Paper sx={{ p: 2, pb: 1 }}>
-      <Stack divider={<Divider />} sx={{ height: { md: 552 }, overflow: 'auto' }}>
+      <Stack divider={<Divider />} sx={{ height: { md: 497 }, overflow: 'auto' }}>
         {isFetching && (
           <Stack
             sx={{

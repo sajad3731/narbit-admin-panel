@@ -851,5 +851,6 @@
       "FIRST_TRADE": "First trade"
     }
   },
-  "filter-not-supported": "This filter is not supported by the service yet"
+  "filter-not-supported": "This filter is not supported by the service yet",
+  "kyc-verified": "Verified"
 }
