@@ -174,7 +174,7 @@ export const toJalali = (
   }
 
   const hasTime = date.hour() !== 0 || date.minute() !== 0 || date.second() !== 0;
-  const template = format ?? (hasTime ? 'YYYY/MM/DD HH:mm' : 'YYYY/MM/DD');
+  const template = format ?? (hasTime ? 'HH:mm YYYY/MM/DD' : 'YYYY/MM/DD');
 
   return date.calendar('jalali').locale('fa').format(template);
 };
