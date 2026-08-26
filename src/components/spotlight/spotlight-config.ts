@@ -10,7 +10,8 @@ import { paths } from '@/routes/paths';
 // One entry per destination declared in `src/routes/sections/dashboard.tsx`.
 // `permission` mirrors the `guard(PERM.x, <Page />)` of the matching route, so
 // the palette never offers a destination that answers with a 403 — the filter
-// in `useSpotlightItems` drops anything the current roles can't reach.
+// in `useSpotlightItems` drops anything the current roles can't reach. An entry
+// with no `permission` mirrors an unguarded route and is always listed.
 //
 // Routes that take a path param (`/users/:id`, `/configs/markets/:id`, …) are
 // left out on purpose: there is nothing to navigate to without an id.
@@ -32,8 +33,8 @@ type Translatable = {
 export type SpotlightItem = Translatable & {
   /** Target route — pathname, optionally followed by a query string. */
   path: string;
-  /** Endpoint permission the route's `PermGuard` checks. */
-  permission: Permission;
+  /** Endpoint permission the route's `PermGuard` checks. Omitted for the few routes that carry no guard, which everyone sees. */
+  permission?: Permission;
   group: SpotlightGroup;
 };
 
@@ -236,6 +237,14 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     titleKey: 'layout:header.items.marketing.gift-codes',
     path: paths.marketing.giftCodes,
     permission: PERM.marketingSearchGiftCodeCampaigns,
+    group: 'marketing',
+  },
+  {
+    title: 'Campaigns',
+    titleKey: 'layout:header.items.marketing.campaigns',
+    path: paths.marketing.campaigns,
+    // Matches the route: no campaign permission is generated yet, so the screen
+    // is open to everyone and the entry must be too.
     group: 'marketing',
   },
 

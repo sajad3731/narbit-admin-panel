@@ -13,7 +13,8 @@ import { SPOTLIGHT_ITEMS, SPOTLIGHT_GROUPS } from './spotlight-config';
 /**
  * The search index, narrowed to what the signed-in roles can actually open.
  * `can` is the same check `PermGuard` runs at the route level, so an entry that
- * survives here is guaranteed not to land on the 403 page.
+ * survives here is guaranteed not to land on the 403 page. An entry without a
+ * `permission` maps to an unguarded route and is kept for everyone.
  */
 export function useSpotlightItems(): SpotlightOption[] {
   const { t } = useTranslate(['layout', 'common']);
@@ -21,7 +22,7 @@ export function useSpotlightItems(): SpotlightOption[] {
 
   return useMemo(
     () =>
-      SPOTLIGHT_ITEMS.filter((item) => can(item.permission)).map((item) => {
+      SPOTLIGHT_ITEMS.filter((item) => !item.permission || can(item.permission)).map((item) => {
         const group = SPOTLIGHT_GROUPS[item.group];
 
         return {
