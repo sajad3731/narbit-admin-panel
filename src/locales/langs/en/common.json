@@ -881,16 +881,23 @@
   },
   "filter-not-supported": "This filter is not supported by the service yet",
   "kyc-verified": "Verified",
-  "spotlight": {
-    "favorites": "Favorites",
-    "add-favorite": "Add to favorites",
-    "remove-favorite": "Remove from favorites",
-    "favorites-limit": "You have already picked all {{limit}} favorites. Unstar one first, then try again."
-  },
   "home": {
     "title": "Where do you want to go?",
     "subtitle": "Search any page of the panel. Press {{shortcut}} to open this search from anywhere.",
     "placeholder": "Search pages...",
     "no-access": "There is no section available for your role yet."
+  },
+  "search-not-found": {
+    "title": "Not found",
+    "description": "No results found for",
+    "hint": "Try checking for typos or using complete words.",
+    "enter-keywords": "Please enter keywords",
+    "description-suffix": "."
+  },
+  "spotlight": {
+    "favorites": "Favorites",
+    "add-favorite": "Add to favorites",
+    "remove-favorite": "Remove from favorites",
+    "favorites-limit": "You have already picked all {{limit}} favorites. Unstar one first, then try again."
   }
 }

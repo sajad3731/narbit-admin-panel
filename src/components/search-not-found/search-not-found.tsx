@@ -5,6 +5,8 @@ import type { TypographyProps } from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
+import { useTranslate } from '@/locales';
+
 // ----------------------------------------------------------------------
 
 type SearchNotFoundProps = BoxProps & {
@@ -17,10 +19,12 @@ type SearchNotFoundProps = BoxProps & {
 };
 
 export function SearchNotFound({ query, sx, slotProps, ...other }: SearchNotFoundProps) {
+  const { t } = useTranslate('common');
+
   if (!query) {
     return (
       <Typography variant="body2" {...slotProps?.description}>
-        Please enter keywords
+        {t('search-not-found.enter-keywords')}
       </Typography>
     );
   }
@@ -47,14 +51,16 @@ export function SearchNotFound({ query, sx, slotProps, ...other }: SearchNotFoun
           ...(Array.isArray(slotProps?.title?.sx) ? slotProps.title.sx : [slotProps?.title?.sx]),
         ]}
       >
-        Not found
+        {t('search-not-found.title')}
       </Typography>
 
       <Typography variant="body2" {...slotProps?.description}>
-        No results found for &nbsp;
+        {t('search-not-found.description')} &nbsp;
         <strong>{`"${query}"`}</strong>
-        .
-        <br /> Try checking for typos or using complete words.
+        {/* Persian puts the verb after the term, English a full stop — hence the split. */}
+        {t('search-not-found.description-suffix')}
+        <br />
+        {t('search-not-found.hint')}
       </Typography>
     </Box>
   );
