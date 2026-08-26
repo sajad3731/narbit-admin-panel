@@ -60,6 +60,7 @@ const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/desc
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
 const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
 const GiftCodesPage = lazyWithRetry(() => import('@/pages/marketing/gift-codes'));
+const CampaignsPage = lazyWithRetry(() => import('@/pages/marketing/campaigns'));
 
 // ----------------------------------------------------------------------
 
@@ -242,6 +243,11 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.marketing.giftCodes,
         element: guard(PERM.marketingSearchGiftCodeCampaigns, <GiftCodesPage />),
+      },
+      {
+        // No campaign permission is generated yet — the screen is UI only.
+        path: paths.marketing.campaigns,
+        element: <CampaignsPage />,
       },
 
       // CONTENT domain

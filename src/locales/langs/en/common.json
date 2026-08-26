@@ -851,6 +851,34 @@
       "FIRST_TRADE": "First trade"
     }
   },
+  "campaign": {
+    "title": "Campaigns",
+    "new-campaign": "New campaign",
+    "users-flag-template": "Users flag template",
+    "template-download-failed": "Could not download the template file",
+    "create-title": "New campaign",
+    "edit-title": "Edit campaign",
+    "add-user-title": "Add new user",
+    "name": "Campaign name",
+    "description": "Description",
+    "campaign-type": "Campaign type",
+    "reward-mode": "Reward mode",
+    "invite-target": "Reward target",
+    "referee-reward": "Referee reward amount",
+    "referrer-reward": "Referrer reward amount",
+    "referrer-cap": "Referrer receive cap",
+    "budget-cap": "Campaign budget cap",
+    "create": "Create",
+    "save": "Save",
+    "kinds": {
+      "REFERRAL": "Referral campaign",
+      "VOLUME": "Volume campaign"
+    },
+    "reward-modes": {
+      "PER_USER": "Per user",
+      "INVITE_TARGET": "Fixed invite count"
+    }
+  },
   "filter-not-supported": "This filter is not supported by the service yet",
   "kyc-verified": "Verified"
 }

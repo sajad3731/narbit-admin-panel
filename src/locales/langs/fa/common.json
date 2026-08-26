@@ -1295,6 +1295,34 @@
       "FIRST_TRADE": "اولین معامله"
     }
   },
+  "campaign": {
+    "title": "کمپین",
+    "new-campaign": "کمپین جدید",
+    "users-flag-template": "قالب فلگ کاربران",
+    "template-download-failed": "دانلود فایل نمونه انجام نشد",
+    "create-title": "کمپین جدید",
+    "edit-title": "ویرایش کمپین",
+    "add-user-title": "افزودن کاربر جدید",
+    "name": "نام کمپین",
+    "description": "توضیحات",
+    "campaign-type": "نوع کمپین",
+    "reward-mode": "نحوه پاداش",
+    "invite-target": "تارگت جایزه",
+    "referee-reward": "مقدار پاداش ریفری",
+    "referrer-reward": "مقدار پاداش ریفرر",
+    "referrer-cap": "سقف دریافتی ریفرر",
+    "budget-cap": "سقف بودجه کمپین",
+    "create": "ایجاد",
+    "save": "ذخیره",
+    "kinds": {
+      "REFERRAL": "کمپین ریفرال",
+      "VOLUME": "کمپین حجمی"
+    },
+    "reward-modes": {
+      "PER_USER": "به ازای هر کاربر",
+      "INVITE_TARGET": "تعداد دعوت مشخص"
+    }
+  },
   "filter-not-supported": "این فیلتر هنوز از سمت سرویس پشتیبانی نمی‌شود",
   "kyc-verified": "احراز شده"
 }

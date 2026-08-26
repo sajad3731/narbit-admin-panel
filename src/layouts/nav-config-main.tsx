@@ -165,6 +165,11 @@ export const UseNavData = () => {
               path: paths.marketing.giftCodes,
               perm: PERM.marketingSearchGiftCodeCampaigns,
             },
+            {
+              title: t('header.items.marketing.campaigns'),
+              path: paths.marketing.campaigns,
+              // perm: PERM.marketingSearchCampaignPayouts,
+            },
           ],
         },
       ],
