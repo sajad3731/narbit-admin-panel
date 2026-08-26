@@ -880,5 +880,11 @@
     }
   },
   "filter-not-supported": "This filter is not supported by the service yet",
-  "kyc-verified": "Verified"
+  "kyc-verified": "Verified",
+  "spotlight": {
+    "favorites": "Favorites",
+    "add-favorite": "Add to favorites",
+    "remove-favorite": "Remove from favorites",
+    "favorites-limit": "You have already picked all {{limit}} favorites. Unstar one first, then try again."
+  }
 }

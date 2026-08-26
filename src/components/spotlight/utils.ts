@@ -1,4 +1,8 @@
-import type { SpotlightItem } from './spotlight-config';
+import type { HighlightedText } from './result-item';
+import type { SpotlightItem, SpotlightGroup } from './spotlight-config';
+
+import match from 'autosuggest-highlight/match';
+import parse from 'autosuggest-highlight/parse';
 
 // ----------------------------------------------------------------------
 
@@ -39,4 +43,47 @@ export function getShortcutLabel(): string {
     navigator.userAgent;
 
   return /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+}
+
+// ----------------------------------------------------------------------
+
+/** Splits `text` into matched/unmatched chunks so `ResultItem` can bold the hits. */
+export function highlightParts(text: string, query: string): HighlightedText {
+  return parse(text, match(text, query, { insideWords: true }));
+}
+
+// ----------------------------------------------------------------------
+
+export type SpotlightOptionGroup = {
+  group: SpotlightGroup;
+  /** Translated group name, taken from the first option of the group. */
+  groupLabel: string;
+  /** Each option paired with its position in the flat list, which is what the keyboard highlight counts in. */
+  options: { option: SpotlightOption; index: number }[];
+};
+
+/**
+ * Buckets a flat, already-filtered list by section, keeping the config order
+ * both between groups (first appearance wins) and inside them. `index` stays
+ * tied to the flat list so grouped and flat renderings share one highlight.
+ */
+export function groupOptions(inputData: SpotlightOption[]): SpotlightOptionGroup[] {
+  const groups = new Map<SpotlightGroup, SpotlightOptionGroup>();
+
+  inputData.forEach((option, index) => {
+    const bucket = groups.get(option.group);
+
+    if (bucket) {
+      bucket.options.push({ option, index });
+      return;
+    }
+
+    groups.set(option.group, {
+      group: option.group,
+      groupLabel: option.groupLabel,
+      options: [{ option, index }],
+    });
+  });
+
+  return [...groups.values()];
 }
