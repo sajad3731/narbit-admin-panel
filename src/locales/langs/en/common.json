@@ -886,5 +886,11 @@
     "add-favorite": "Add to favorites",
     "remove-favorite": "Remove from favorites",
     "favorites-limit": "You have already picked all {{limit}} favorites. Unstar one first, then try again."
+  },
+  "home": {
+    "title": "Where do you want to go?",
+    "subtitle": "Search any page of the panel. Press {{shortcut}} to open this search from anywhere.",
+    "placeholder": "Search pages...",
+    "no-access": "There is no section available for your role yet."
   }
 }

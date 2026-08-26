@@ -16,10 +16,9 @@ import { PERM } from '@/auth/permissions.generated';
 import { usePathname } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
-import { HomeRedirect } from './home-redirect';
-
 // ----------------------------------------------------------------------
 
+const HomePage = lazyWithRetry(() => import('@/pages/home'));
 const UsersPage = lazyWithRetry(() => import('@/pages/users'));
 const UserPage = lazyWithRetry(() => import('@/pages/user'));
 const KYCPage = lazyWithRetry(() => import('@/pages/verification/kyc'));
@@ -91,8 +90,10 @@ export const dashboardRoutes: RouteObject[] = [
   {
     element: <DashboardOutlet />,
     children: [
-      // Landing — redirects to the first section the user can reach.
-      { path: paths.home, element: <HomeRedirect /> },
+      // Landing — the app search, open to every signed-in admin. Intentionally
+      // unguarded: the index it renders is already narrowed to the destinations
+      // the current roles can open.
+      { path: paths.home, element: <HomePage /> },
 
       // USER domain — users, kyc, feature flags.
       {
@@ -246,6 +247,7 @@ export const dashboardRoutes: RouteObject[] = [
       },
       {
         // No campaign permission is generated yet — the screen is UI only.
+        // TODO: need to add guard in the future
         path: paths.marketing.campaigns,
         element: <CampaignsPage />,
       },
