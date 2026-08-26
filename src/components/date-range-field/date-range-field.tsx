@@ -12,22 +12,28 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import type { FormValues } from '../../schema';
+// ----------------------------------------------------------------------
+
+interface DateRangeFieldProps {
+  /** Names of the two form fields the popover writes into. */
+  startName?: string;
+  endName?: string;
+}
 
 // ----------------------------------------------------------------------
 
 /**
- * The design collapses the date range into a single «تاریخ» control, so the
+ * The design collapses a date range into a single «تاریخ» control, so the
  * from/to pickers live in a popover behind a read-only summary field.
  */
-export const DateRangeField: FC = () => {
+export const DateRangeField: FC<DateRangeFieldProps> = ({ startName = 'from', endName = 'to' }) => {
   const { t } = useTranslate('common');
 
-  const { control } = useFormContext<FormValues>();
+  const { control } = useFormContext();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-  const from = useWatch({ control, name: 'from' });
-  const to = useWatch({ control, name: 'to' });
+  const from = useWatch({ control, name: startName });
+  const to = useWatch({ control, name: endName });
 
   const value = [from && toJalali(from), to && toJalali(to)].filter(Boolean).join(' - ');
 
@@ -63,8 +69,8 @@ export const DateRangeField: FC = () => {
         slotProps={{ paper: { sx: { p: 2, mt: 1 } } }}
       >
         <Field.DateRangePicker
-          startName="from"
-          endName="to"
+          startName={startName}
+          endName={endName}
           startLabel={t('from-date')}
           endLabel={t('to-date')}
           clearable
