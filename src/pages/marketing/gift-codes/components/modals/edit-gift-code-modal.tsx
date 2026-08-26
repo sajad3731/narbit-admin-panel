@@ -273,6 +273,7 @@ export const EditGiftCodeModal: FC<EditGiftCodeModalProps> = ({ open, onClose, c
                   type="number"
                   label={t('gift.cap')}
                   disabled={!isStatic}
+                  required
                 />
               </Grid>
               <GiftNotificationRow disabled={!isStatic} />

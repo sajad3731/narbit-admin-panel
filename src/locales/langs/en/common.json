@@ -778,6 +778,7 @@
     "edit-social-cap": "Edit social cap",
     "download-excel": "Download Excel file",
     "download-codes-sheet": "Download codes sheet",
+    "template-download-failed": "Could not download the template file",
     "codes-sheet": "Codes sheet",
     "create-title": "Create gift code",
     "edit-title": "Edit",

@@ -10,6 +10,7 @@ import { GiftCodeType } from '@/api/generated/api';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+import { toast } from '@/components/snackbar';
 import { CirclePlus, Grid2X2, Info } from 'lucide-react';
 import { FixedCodesTab } from './components/fixed-codes-tab';
 import { CreateGiftCodeModal } from './components/modals/create-gift-code-modal';
@@ -33,15 +34,29 @@ const GiftCodesPage: FC = () => {
 
   const { t } = useTranslate('common');
 
-  // The template lives in `public/`, so the browser fetches it straight from
-  // the static server — no request to the API, nothing to build client-side.
-  const handleDownloadTemplate = () => {
-    const link = document.createElement('a');
-    link.href = USERS_TEMPLATE_URL;
-    link.download = 'user-template.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  // The template lives in `public/`, so it is fetched straight from the static
+  // server — no request to the API, nothing to build client-side. Pointing the
+  // anchor at the static path directly leaves the save up to the browser, which
+  // several of them refuse for a synthetic link; reading the file into a blob
+  // first is the same route the code-sheet download already takes and always
+  // lands as a file.
+  const handleDownloadTemplate = async () => {
+    try {
+      const response = await fetch(USERS_TEMPLATE_URL);
+      if (!response.ok) throw new Error(String(response.status));
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'user-template.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error(t('error-occurred'));
+    }
   };
 
   return (
@@ -63,10 +78,12 @@ const GiftCodesPage: FC = () => {
           <Button
             variant="outlined"
             startIcon={<Grid2X2 size={18} />}
-            onClick={handleDownloadTemplate}
+            onClick={() => {
+              void handleDownloadTemplate();
+            }}
             fullWidth
           >
-            {t('download-excel-file')}
+            {t('gift.download-excel')}
           </Button>
         </Grid>
         <Grid size={{ xs: 6, sm: 4, md: 'auto' }}>
