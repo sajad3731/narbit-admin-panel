@@ -261,24 +261,48 @@ export const PERM = {
   ledgerSearchPlatformAccounts: 'ledger:get:api-v1-admin-ledger-platform-accounts',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts */
   ledgerSearchUserAccounts: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts',
+  /** POST /api/v1/admin/marketing/campaigns/{campaign_uuid}/audience */
+  marketingAppendCampaignAudience: 'marketing:post:api-v1-admin-marketing-campaigns-campaign_uuid-audience',
   /** POST /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/audience */
   marketingAppendGiftCodeCampaignAudience: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-audience',
+  /** POST /api/v1/admin/marketing/manual-transfers/confirmation */
+  marketingConfirmManualTransfer: 'marketing:post:api-v1-admin-marketing-manual-transfers-confirmation',
+  /** POST /api/v1/admin/marketing/campaigns */
+  marketingCreateCampaign: 'marketing:post:api-v1-admin-marketing-campaigns',
   /** POST /api/v1/admin/marketing/gift-code-campaigns/static */
   marketingCreateStaticGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-static',
   /** POST /api/v1/admin/marketing/gift-code-campaigns/unique */
   marketingCreateUniqueGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-unique',
+  /** POST /api/v1/admin/marketing/manual-transfers */
+  marketingExecuteManualTransfer: 'marketing:post:api-v1-admin-marketing-manual-transfers',
   /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes/export */
   marketingExportGiftCodeCampaignCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes-export',
+  /** GET /api/v1/admin/marketing/campaigns/{campaign_uuid} */
+  marketingGetCampaign: 'marketing:get:api-v1-admin-marketing-campaigns-campaign_uuid',
   /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid} */
   marketingGetGiftCodeCampaign: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid',
+  /** GET /api/v1/admin/marketing/manual-transfers/{manual_transfer_uuid} */
+  marketingGetManualTransfer: 'marketing:get:api-v1-admin-marketing-manual-transfers-manual_transfer_uuid',
   /** GET /api/v1/admin/marketing/payout-limit-config */
   marketingGetPayoutLimitConfig: 'marketing:get:api-v1-admin-marketing-payout-limit-config',
+  /** POST /api/v1/admin/marketing/manual-transfers/recipients/preview */
+  marketingPreviewManualTransferRecipients: 'marketing:post:api-v1-admin-marketing-manual-transfers-recipients-preview',
   /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/payouts */
   marketingSearchCampaignPayouts: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-payouts',
+  /** GET /api/v1/admin/marketing/campaigns */
+  marketingSearchCampaigns: 'marketing:get:api-v1-admin-marketing-campaigns',
   /** GET /api/v1/admin/marketing/gift-code-campaigns */
   marketingSearchGiftCodeCampaigns: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns',
   /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes */
   marketingSearchGiftCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes',
+  /** GET /api/v1/admin/marketing/manual-transfers/{manual_transfer_uuid}/recipients */
+  marketingSearchManualTransferRecipients: 'marketing:get:api-v1-admin-marketing-manual-transfers-manual_transfer_uuid-recipients',
+  /** GET /api/v1/admin/marketing/manual-transfers */
+  marketingSearchManualTransfers: 'marketing:get:api-v1-admin-marketing-manual-transfers',
+  /** GET /api/v1/admin/marketing/users/{user_uuid}/gift-code-payouts */
+  marketingSearchUserGiftCodePayouts: 'marketing:get:api-v1-admin-marketing-users-user_uuid-gift-code-payouts',
+  /** PUT /api/v1/admin/marketing/campaigns/{campaign_uuid} */
+  marketingUpdateCampaign: 'marketing:put:api-v1-admin-marketing-campaigns-campaign_uuid',
   /** PATCH /api/v1/admin/marketing/gift-code-campaigns/static/{campaign_uuid} */
   marketingUpdateStaticGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-static-campaign_uuid',
   /** PATCH /api/v1/admin/marketing/gift-code-campaigns/unique/{campaign_uuid} */

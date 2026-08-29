@@ -319,6 +319,12 @@ export interface UnresolvedAudienceAppendRowOutputDTOV1 {
   reason: string;
 }
 
+export interface AppendCampaignAudienceOutputDTOV1 {
+  added_count: number;
+  skipped_duplicate_count: number;
+  unresolved_rows?: UnresolvedAudienceAppendRowOutputDTOV1[];
+}
+
 export interface AppendGiftCodeCampaignAudienceOutputDTOV1 {
   added_count: number;
   skipped_duplicate_count: number;
@@ -553,20 +559,25 @@ export interface BodyContentUploadContentFile {
   alt_text?: string | null;
 }
 
+export interface BodyMarketingAppendCampaignAudience {
+  /** CSV with columns user_uuid and/or phone_number. */
+  audience_file: Blob;
+}
+
 export interface BodyMarketingAppendGiftCodeCampaignAudience {
   /** CSV with columns user_uuid and/or phone_number. */
   audience_file: Blob;
 }
 
 /**
- * STATIC gift-code variant (null for UNIQUE).
+ * Campaign shell type (gift code vs referral).
  */
-export type GiftCodeVariantType = typeof GiftCodeVariantType[keyof typeof GiftCodeVariantType];
+export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
 
 
-export const GiftCodeVariantType = {
-  NORMAL: 'NORMAL',
-  SOCIAL: 'SOCIAL',
+export const CampaignType = {
+  GIFT_CODE: 'GIFT_CODE',
+  REFERRAL: 'REFERRAL',
 } as const;
 
 /**
@@ -666,6 +677,15 @@ export const NotificationType = {
   FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
   FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
   CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
+  CRYPTO_DEPOSIT_CONFIRMED: 'CRYPTO_DEPOSIT_CONFIRMED',
+  CRYPTO_DEPOSIT_CREDITED: 'CRYPTO_DEPOSIT_CREDITED',
+  CRYPTO_WITHDRAW_APPROVED: 'CRYPTO_WITHDRAW_APPROVED',
+  CRYPTO_WITHDRAW_REJECTED: 'CRYPTO_WITHDRAW_REJECTED',
+  CRYPTO_WITHDRAW_BROADCASTED: 'CRYPTO_WITHDRAW_BROADCASTED',
+  CRYPTO_WITHDRAW_CONFIRMED: 'CRYPTO_WITHDRAW_CONFIRMED',
+  CRYPTO_WITHDRAW_FAILED: 'CRYPTO_WITHDRAW_FAILED',
+  CRYPTO_WITHDRAW_REVERSED: 'CRYPTO_WITHDRAW_REVERSED',
+  CAMPAIGN_REWARD_RECEIVED: 'CAMPAIGN_REWARD_RECEIVED',
   OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
   OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
   OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
@@ -677,6 +697,8 @@ export const NotificationType = {
   OTC_SETTLEMENT_NEGATIVE_MARGIN: 'OTC_SETTLEMENT_NEGATIVE_MARGIN',
   OTC_MARKET_AUTO_DISABLED: 'OTC_MARKET_AUTO_DISABLED',
   OTC_ORDER_ATTEMPTS_EXHAUSTED: 'OTC_ORDER_ATTEMPTS_EXHAUSTED',
+  OTC_ORDER_BELOW_MINIMUM: 'OTC_ORDER_BELOW_MINIMUM',
+  OTC_NO_PROVIDER_AVAILABLE: 'OTC_NO_PROVIDER_AVAILABLE',
   OTC_TRIANGLE_LEG_ORPHANED: 'OTC_TRIANGLE_LEG_ORPHANED',
   ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
   ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
@@ -721,6 +743,65 @@ export const NotificationType = {
   VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
   SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
   GIFT_CODE: 'GIFT_CODE',
+  MANUAL_TRANSFER: 'MANUAL_TRANSFER',
+} as const;
+
+export interface BodyMarketingCreateCampaign {
+  /**
+     * Campaign name.
+     * @minLength 1
+     * @maxLength 256
+     */
+  name: string;
+  /**
+     * Campaign description.
+     * @minLength 1
+     */
+  description: string;
+  /** REFERRAL or GIFT_CODE. */
+  campaign_type: CampaignType;
+  /**
+     * 0 = pay per referral, N = threshold.
+     * @minimum 0
+     */
+  target_number: number;
+  /** Campaign start datetime. */
+  started_at: string;
+  /** Campaign end datetime. */
+  ended_at: string;
+  /** Reward currency. */
+  currency_type: CurrencyType;
+  /** Per-referrer reward cap. */
+  max_reward_amount: number | string;
+  /** Campaign budget cap. */
+  usage_limit_amount: number | string;
+  /** ACTIVE or INACTIVE. */
+  status_type: CampaignStatusType;
+  /** Who gets rewards. */
+  audience_type: CampaignAudienceType;
+  /** Required for REFERRAL. */
+  referrer_reward?: number | string | null;
+  /** Required for REFERRAL. */
+  referee_reward?: number | string | null;
+  /** Required for REFERRAL: qualifying action. */
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  /** Required when audience_type=UTM. */
+  utm_campaign?: string | null;
+  sponsor_user_uuid?: string | null;
+  /** CSV with user_uuid and/or phone_number. Required when audience_type=SPECIFIC. */
+  audience_file?: Blob | null;
+}
+
+/**
+ * STATIC gift-code variant (null for UNIQUE).
+ */
+export type GiftCodeVariantType = typeof GiftCodeVariantType[keyof typeof GiftCodeVariantType];
+
+
+export const GiftCodeVariantType = {
+  NORMAL: 'NORMAL',
+  SOCIAL: 'SOCIAL',
 } as const;
 
 export interface BodyMarketingCreateStaticGiftCodeCampaign {
@@ -753,6 +834,11 @@ export interface BodyMarketingCreateStaticGiftCodeCampaign {
   sponsor_user_uuid?: string | null;
   /** CSV with columns user_uuid and/or phone_number. Required when audience_type=SPECIFIC. */
   audience_file?: Blob | null;
+}
+
+export interface BodyMarketingPreviewManualTransferRecipients {
+  /** CSV with columns user_uuid and/or phone_number. */
+  recipients_file: Blob;
 }
 
 /**
@@ -834,6 +920,22 @@ export interface BodyUserUploadLegalDocument {
   file: Blob;
 }
 
+export interface CampaignListItemOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  campaign_type: CampaignType;
+  currency_type: CurrencyType;
+  started_at: string;
+  ended_at: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  audience_type: CampaignAudienceType;
+  condition_action_type?: CampaignActionType | null;
+  status_type: CampaignStatusType;
+  created_at: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
 /**
  * Payout row status. Written COMPLETED with the ledger transfer; REVERSED for clawback.
  */
@@ -865,15 +967,14 @@ export interface CampaignPayoutOutputDTOV1 {
   readonly currency_type_meta: CurrencyMeta;
 }
 
-/**
- * Campaign shell type (gift code vs referral).
- */
-export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
+export type CampaignSortFieldType = typeof CampaignSortFieldType[keyof typeof CampaignSortFieldType];
 
 
-export const CampaignType = {
-  GIFT_CODE: 'GIFT_CODE',
-  REFERRAL: 'REFERRAL',
+export const CampaignSortFieldType = {
+  created_at: 'created_at',
+  started_at: 'started_at',
+  ended_at: 'ended_at',
+  name: 'name',
 } as const;
 
 /**
@@ -1036,6 +1137,18 @@ export interface CreateBankAccountRestInputDTOV1 {
   user_uuid: string;
   card_number?: string | null;
   sheba_number?: string | null;
+}
+
+export interface UnresolvedAudienceRowOutputDTOV1 {
+  row_number: number;
+  user_uuid?: string | null;
+  phone_number?: string | null;
+  reason: string;
+}
+
+export interface CreateCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
 }
 
 export interface CreateCoinArticleRestInputDTOV1 {
@@ -1413,13 +1526,6 @@ export interface CreateSiteContentRestInputDTOV1 {
   is_published?: boolean;
 }
 
-export interface UnresolvedAudienceRowOutputDTOV1 {
-  row_number: number;
-  user_uuid?: string | null;
-  phone_number?: string | null;
-  reason: string;
-}
-
 export interface CreateStaticGiftCodeCampaignOutputDTOV1 {
   campaign_uuid: string;
   unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
@@ -1636,6 +1742,13 @@ export const EventType = {
   INQUIRY_POSTAL_CODE_INFO: 'INQUIRY_POSTAL_CODE_INFO',
 } as const;
 
+export interface ExecuteManualTransferOutputDTOV1 {
+  manual_transfer_uuid: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+}
+
 export interface FeatureDTO {
   feature_uuid: string;
   name: string;
@@ -1808,6 +1921,30 @@ export const GenderType = {
 } as const;
 
 export interface GetBankAccountsConfigOutputDTOV1 {[key: string]: BankMeta}
+
+export interface GetCampaignDetailOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  description?: string | null;
+  campaign_type: CampaignType;
+  target_number?: number | null;
+  started_at: string;
+  ended_at: string;
+  currency_type: CurrencyType;
+  referrer_reward_amount?: string | null;
+  referee_reward_amount?: string | null;
+  reward_amount?: string | null;
+  max_reward_amount?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  readonly currency_type_meta: CurrencyMeta;
+}
 
 export interface GetCurrenciesConfigOutputDTOV1 {[key: string]: CurrencyMeta}
 
@@ -2177,6 +2314,15 @@ export interface GiftCodeOutputDTOV1 {
   is_redeemed: boolean;
   created_at: string;
 }
+
+export type GiftCodePayoutSortFieldType = typeof GiftCodePayoutSortFieldType[keyof typeof GiftCodePayoutSortFieldType];
+
+
+export const GiftCodePayoutSortFieldType = {
+  created_at: 'created_at',
+  amount: 'amount',
+  value_in_irr: 'value_in_irr',
+} as const;
 
 export type IdentifiedDepositOutputDTOV1RawPayload = { [key: string]: unknown } | null;
 
@@ -2602,6 +2748,160 @@ export type ManualTradeSortFieldType = typeof ManualTradeSortFieldType[keyof typ
 export const ManualTradeSortFieldType = {
   created_at: 'created_at',
   status_type: 'status_type',
+} as const;
+
+/**
+ * Whether a manual transfer targets one user or a group.
+ *
+ * INDIVIDUAL is not a separate shape — it is a transfer with recipient_count = 1.
+ */
+export type ManualTransferAudienceType = typeof ManualTransferAudienceType[keyof typeof ManualTransferAudienceType];
+
+
+export const ManualTransferAudienceType = {
+  INDIVIDUAL: 'INDIVIDUAL',
+  GROUP: 'GROUP',
+} as const;
+
+/**
+ * Whether a manual transfer is sent as a reward.
+ *
+ * An enum, not a bool, so a third settlement kind (refund, compensation, ...)
+ * is an added value rather than a schema change plus a data migration.
+ */
+export type ManualTransferType = typeof ManualTransferType[keyof typeof ManualTransferType];
+
+
+export const ManualTransferType = {
+  NORMAL: 'NORMAL',
+  REWARD: 'REWARD',
+} as const;
+
+/**
+ * Minimal user projection, same shape the ledger internal-transfer detail uses.
+ */
+export interface ManualTransferUserSummaryOutputDTOV1 {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+}
+
+/**
+ * The confirmation screen. Writes nothing; `warning` is advisory UI only.
+ */
+export interface ManualTransferConfirmationOutputDTOV1 {
+  title: string;
+  description: string | null;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount: string | null;
+  manual_transfer_type: ManualTransferType;
+  currency_type: CurrencyType;
+  notification_type: NotificationType | null;
+  sender: ManualTransferUserSummaryOutputDTOV1;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sender_available_balance: string;
+  recipients: ManualTransferUserSummaryOutputDTOV1[];
+  warning?: 'MAX_TOTAL_AMOUNT_EXCEEDED' | null;
+  readonly is_reward: boolean;
+  readonly is_notification_enabled: boolean;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+/**
+ * Transfer detail. Recipients are NOT inlined — one transfer can hold thousands.
+ */
+export interface ManualTransferDetailOutputDTOV1 {
+  manual_transfer_uuid: string;
+  title: string;
+  description: string | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount: string | null;
+  manual_transfer_type: ManualTransferType;
+  audience_type: ManualTransferAudienceType;
+  notification_type: NotificationType | null;
+  sender: ManualTransferUserSummaryOutputDTOV1;
+  sender_account_uuid: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  readonly currency_type_meta: CurrencyMeta;
+  readonly is_notification_enabled: boolean;
+}
+
+export interface ManualTransferListItemOutputDTOV1 {
+  manual_transfer_uuid: string;
+  title: string;
+  description?: string | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount?: string | null;
+  manual_transfer_type: ManualTransferType;
+  audience_type: ManualTransferAudienceType;
+  notification_type?: NotificationType | null;
+  sender_user_uuid: string;
+  created_at: string;
+  created_by_admin?: string | null;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export interface ManualTransferRecipientOutputDTOV1 {
+  manual_transfer_recipient_uuid: string;
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  internal_transfer_uuid: string;
+  created_at: string;
+}
+
+/**
+ * Request body for both the confirmation summary and the execution.
+ * total_amount is never accepted from the client — it is always recomputed as
+ * recipient_count x amount_per_recipient.
+ */
+export interface ManualTransferRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  title: string;
+  description?: string | null;
+  sender_user_uuid: string;
+  currency_type: CurrencyType;
+  amount_per_recipient: number | string;
+  manual_transfer_type: ManualTransferType;
+  notification_type?: NotificationType | null;
+  audience_type: ManualTransferAudienceType;
+  max_total_amount?: number | string | null;
+  recipient_user_uuids: string[];
+}
+
+export type ManualTransferSortFieldType = typeof ManualTransferSortFieldType[keyof typeof ManualTransferSortFieldType];
+
+
+export const ManualTransferSortFieldType = {
+  created_at: 'created_at',
+  title: 'title',
+  total_amount: 'total_amount',
+  recipient_count: 'recipient_count',
+  amount_per_recipient: 'amount_per_recipient',
 } as const;
 
 export interface MarkDuplicateRestInputDTOV1 {
@@ -3124,6 +3424,30 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   readonly bank_type_meta: BankMeta;
 }
 
+export type UnresolvedRecipientRowOutputDTOV1Reason = typeof UnresolvedRecipientRowOutputDTOV1Reason[keyof typeof UnresolvedRecipientRowOutputDTOV1Reason];
+
+
+export const UnresolvedRecipientRowOutputDTOV1Reason = {
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  INVALID_UUID: 'INVALID_UUID',
+  EMPTY_IDENTIFIER: 'EMPTY_IDENTIFIER',
+} as const;
+
+/**
+ * A CSV row that resolved to no user — returned, never silently dropped.
+ */
+export interface UnresolvedRecipientRowOutputDTOV1 {
+  row_number: number;
+  identifier?: string | null;
+  reason: UnresolvedRecipientRowOutputDTOV1Reason;
+}
+
+export interface PreviewManualTransferRecipientsOutputDTOV1 {
+  recipient_count: number;
+  recipients: ManualTransferUserSummaryOutputDTOV1[];
+  unresolved_rows: UnresolvedRecipientRowOutputDTOV1[];
+}
+
 export interface PriceProviderOutputDTOV1 {
   price_provider_uuid: string;
   name: string;
@@ -3279,6 +3603,11 @@ export interface SearchBankAccountsOutputDTOV1 {
 
 export interface SearchCampaignPayoutsOutputDTOV1 {
   items: CampaignPayoutOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchCampaignsOutputDTOV1 {
+  items: CampaignListItemOutputDTOV1[];
   total_count: number;
 }
 
@@ -3474,6 +3803,16 @@ export const SearchLegalIdentityRequestsSortColumnsType = {
 
 export interface SearchManualTradesOutputDTOV1 {
   items: ManualTradeOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchManualTransferRecipientsOutputDTOV1 {
+  items: ManualTransferRecipientOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchManualTransfersOutputDTOV1 {
+  items: ManualTransferListItemOutputDTOV1[];
   total_count: number;
 }
 
@@ -3679,6 +4018,29 @@ export interface SearchUserEventsOutputDTOV1 {
   total: number;
 }
 
+export interface UserGiftCodePayoutOutputDTOV1 {
+  campaign_payout_uuid: string;
+  campaign_uuid: string;
+  gift_code_uuid?: string | null;
+  gift_code?: string | null;
+  equivalent_code?: string | null;
+  gift_code_type?: GiftCodeType | null;
+  variant_type?: GiftCodeVariantType | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  status_type: CampaignPayoutStatusType;
+  created_at: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export interface SearchUserGiftCodePayoutsOutputDTOV1 {
+  items: UserGiftCodePayoutOutputDTOV1[];
+  total_count: number;
+}
+
 export interface UserSummaryOutputDTOV1 {
   user_uuid: string;
   phone_number: string;
@@ -3819,6 +4181,16 @@ export interface UpdateAppPushConfigRestInputDTOV1 {
   sound?: string | null;
   priority?: string;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+/**
+ * Partial update payload for referral campaigns (§RC-4).
+ */
+export interface UpdateCampaignRestInputDTOV1 {
+  ended_at?: string | null;
+  usage_limit_amount?: number | string | null;
+  notification_type?: NotificationType | null;
+  status_type?: CampaignStatusType | null;
 }
 
 export interface UpdateCoinArticleRestInputDTOV1 {
@@ -30805,6 +31177,605 @@ export type CryptoRetryAggregation503 = {
   detail?: CryptoRetryAggregation503Detail;
 };
 
+export type MarketingSearchCampaignsParams = {
+/**
+ * ILIKE on campaign name.
+ */
+name?: string | null;
+/**
+ * Filter by campaign type (REFERRAL, GIFT_CODE); omit for all.
+ */
+campaign_types?: CampaignType[] | null;
+/**
+ * Filter by campaign status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: CampaignStatusType[] | null;
+/**
+ * Filter by audience type; omit for all.
+ */
+audience_types?: CampaignAudienceType[] | null;
+/**
+ * Lower bound (inclusive) of the started-at range.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the started-at range.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the ended-at range.
+ */
+ended_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the ended-at range.
+ */
+ended_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: CampaignSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns401Detail;
+};
+
+export type MarketingSearchCampaigns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchCampaigns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchCampaigns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign409Detail;
+};
+
+export type MarketingCreateCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign404Detail;
+};
+
+export type MarketingGetCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign409Detail;
+};
+
+export type MarketingUpdateCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience409Detail;
+};
+
+export type MarketingAppendCampaignAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingAppendCampaignAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingAppendCampaignAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience503Detail;
+};
+
 export type MarketingSearchGiftCodeCampaignsParams = {
 /**
  * ILIKE on campaign name/description, gift code, or equivalent_code.
@@ -31286,6 +32257,10 @@ export type MarketingSearchGiftCodes503 = {
 
 export type MarketingSearchCampaignPayoutsParams = {
 /**
+ * ILIKE on beneficiary first_name or last_name.
+ */
+search?: string | null;
+/**
  * ILIKE on beneficiary phone number.
  */
 phone_number?: string | null;
@@ -31403,6 +32378,110 @@ export type MarketingSearchCampaignPayouts503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingSearchCampaignPayouts503Detail;
+};
+
+export type MarketingSearchUserGiftCodePayoutsParams = {
+/**
+ * Filter by payout status; omit for all.
+ */
+status_types?: CampaignPayoutStatusType[] | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCodePayoutSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts401Detail;
+};
+
+export type MarketingSearchUserGiftCodePayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchUserGiftCodePayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchUserGiftCodePayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts503Detail;
 };
 
 /**
@@ -32222,6 +33301,663 @@ export type MarketingUpsertPayoutLimitConfig503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingUpsertPayoutLimitConfig503Detail;
+};
+
+export type MarketingSearchManualTransfersParams = {
+/**
+ * ILIKE on transfer title/description.
+ */
+search?: string | null;
+/**
+ * Filter by currency; omit for all.
+ */
+currency_types?: CurrencyType[] | null;
+/**
+ * Filter by transfer type (NORMAL, REWARD); omit for all.
+ */
+manual_transfer_types?: ManualTransferType[] | null;
+/**
+ * Filter by audience type (INDIVIDUAL, GROUP); omit for all.
+ */
+audience_types?: ManualTransferAudienceType[] | null;
+/**
+ * True = a notification type is set; False = notification disabled.
+ */
+notification_enabled?: boolean | null;
+/**
+ * Filter by source account owner.
+ */
+sender_user_uuid?: string | null;
+/**
+ * Which transfers reached this user.
+ */
+recipient_user_uuid?: string | null;
+/**
+ * Same as recipient_user_uuid, resolved from a partial phone number.
+ */
+recipient_phone_number?: string | null;
+/**
+ * Filter by creating admin identifier.
+ */
+created_by_admin?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: ManualTransferSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers401Detail;
+};
+
+export type MarketingSearchManualTransfers422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchManualTransfers422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchManualTransfers422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer409Detail;
+};
+
+export type MarketingExecuteManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingExecuteManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingExecuteManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer404Detail;
+};
+
+export type MarketingGetManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer503Detail;
+};
+
+export type MarketingSearchManualTransferRecipientsParams = {
+/**
+ * Matches part of a recipient's first name, last name or phone number.
+ */
+search?: string | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients404Detail;
+};
+
+export type MarketingSearchManualTransferRecipients422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchManualTransferRecipients422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchManualTransferRecipients422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients409Detail;
+};
+
+export type MarketingPreviewManualTransferRecipients422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingPreviewManualTransferRecipients422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingPreviewManualTransferRecipients422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer409Detail;
+};
+
+export type MarketingConfirmManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingConfirmManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingConfirmManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer503Detail;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -50393,6 +52129,425 @@ export const useCryptoRetryAggregation = <TError = CryptoRetryAggregation400 | C
     }
 
 /**
+ * @summary Search Campaigns
+ */
+export const marketingSearchCampaigns = (
+    params?: MarketingSearchCampaignsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchCampaignsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchCampaignsQueryKey = (params?: MarketingSearchCampaignsParams,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchCampaignsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchCampaigns>>> = ({ signal }) => marketingSearchCampaigns(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaigns>>>
+export type MarketingSearchCampaignsQueryError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503
+
+
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params: undefined |  MarketingSearchCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Campaigns
+ */
+
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchCampaignsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Campaign
+ */
+export const marketingCreateCampaign = (
+    bodyMarketingCreateCampaign: BodyMarketingCreateCampaign,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, bodyMarketingCreateCampaign.name);
+formData.append(`description`, bodyMarketingCreateCampaign.description);
+formData.append(`campaign_type`, bodyMarketingCreateCampaign.campaign_type);
+formData.append(`target_number`, bodyMarketingCreateCampaign.target_number.toString())
+formData.append(`started_at`, bodyMarketingCreateCampaign.started_at);
+formData.append(`ended_at`, bodyMarketingCreateCampaign.ended_at);
+formData.append(`currency_type`, bodyMarketingCreateCampaign.currency_type);
+formData.append(`max_reward_amount`, bodyMarketingCreateCampaign.max_reward_amount.toString())
+formData.append(`usage_limit_amount`, bodyMarketingCreateCampaign.usage_limit_amount.toString())
+formData.append(`status_type`, bodyMarketingCreateCampaign.status_type);
+formData.append(`audience_type`, bodyMarketingCreateCampaign.audience_type);
+if(bodyMarketingCreateCampaign.referrer_reward !== undefined && bodyMarketingCreateCampaign.referrer_reward !== null) {
+ formData.append(`referrer_reward`, bodyMarketingCreateCampaign.referrer_reward.toString())
+ }
+if(bodyMarketingCreateCampaign.referee_reward !== undefined && bodyMarketingCreateCampaign.referee_reward !== null) {
+ formData.append(`referee_reward`, bodyMarketingCreateCampaign.referee_reward.toString())
+ }
+if(bodyMarketingCreateCampaign.condition_action_type !== undefined && bodyMarketingCreateCampaign.condition_action_type !== null) {
+ formData.append(`condition_action_type`, bodyMarketingCreateCampaign.condition_action_type);
+ }
+if(bodyMarketingCreateCampaign.notification_type !== undefined && bodyMarketingCreateCampaign.notification_type !== null) {
+ formData.append(`notification_type`, bodyMarketingCreateCampaign.notification_type);
+ }
+if(bodyMarketingCreateCampaign.utm_campaign !== undefined && bodyMarketingCreateCampaign.utm_campaign !== null) {
+ formData.append(`utm_campaign`, bodyMarketingCreateCampaign.utm_campaign);
+ }
+if(bodyMarketingCreateCampaign.sponsor_user_uuid !== undefined && bodyMarketingCreateCampaign.sponsor_user_uuid !== null) {
+ formData.append(`sponsor_user_uuid`, bodyMarketingCreateCampaign.sponsor_user_uuid);
+ }
+if(bodyMarketingCreateCampaign.audience_file !== undefined && bodyMarketingCreateCampaign.audience_file !== null) {
+ formData.append(`audience_file`, bodyMarketingCreateCampaign.audience_file);
+ }
+
+      return axiosInstance<CreateCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateCampaignMutationOptions = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext> => {
+
+const mutationKey = ['marketingCreateCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateCampaign>>, {data: BodyMarketingCreateCampaign}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateCampaign>>>
+    export type MarketingCreateCampaignMutationBody = BodyMarketingCreateCampaign
+    export type MarketingCreateCampaignMutationError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503
+
+    /**
+ * @summary Create Campaign
+ */
+export const useMarketingCreateCampaign = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateCampaign>>,
+        TError,
+        {data: BodyMarketingCreateCampaign},
+        TContext
+      > => {
+      return useMutation(getMarketingCreateCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Campaign
+ */
+export const marketingGetCampaign = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetCampaignDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetCampaignQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns/${campaignUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetCampaignQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetCampaign>>> = ({ signal }) => marketingGetCampaign(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetCampaign>>>
+export type MarketingGetCampaignQueryError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503
+
+
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Campaign
+ */
+
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetCampaignQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Campaign
+ */
+export const marketingUpdateCampaign = (
+    campaignUuid: string,
+    updateCampaignRestInputDTOV1: UpdateCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingUpdateCampaign'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateCampaign>>, {campaignUuid: string;data: UpdateCampaignRestInputDTOV1}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateCampaign>>>
+    export type MarketingUpdateCampaignMutationBody = UpdateCampaignRestInputDTOV1
+    export type MarketingUpdateCampaignMutationError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503
+
+    /**
+ * @summary Update Campaign
+ */
+export const useMarketingUpdateCampaign = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateCampaign>>,
+        TError,
+        {campaignUuid: string;data: UpdateCampaignRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Append Campaign Audience
+ */
+export const marketingAppendCampaignAudience = (
+    campaignUuid: string,
+    bodyMarketingAppendCampaignAudience: BodyMarketingAppendCampaignAudience,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyMarketingAppendCampaignAudience.audience_file);
+
+      return axiosInstance<AppendCampaignAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}/audience`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext> => {
+
+const mutationKey = ['marketingAppendCampaignAudience'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, {campaignUuid: string;data: BodyMarketingAppendCampaignAudience}> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingAppendCampaignAudience(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingAppendCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>>
+    export type MarketingAppendCampaignAudienceMutationBody = BodyMarketingAppendCampaignAudience
+    export type MarketingAppendCampaignAudienceMutationError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503
+
+    /**
+ * @summary Append Campaign Audience
+ */
+export const useMarketingAppendCampaignAudience = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingAppendCampaignAudience>>,
+        TError,
+        {campaignUuid: string;data: BodyMarketingAppendCampaignAudience},
+        TContext
+      > => {
+      return useMutation(getMarketingAppendCampaignAudienceMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Search Gift Code Campaigns
  */
 export const marketingSearchGiftCodeCampaigns = (
@@ -50862,6 +53017,107 @@ export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typ
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getMarketingSearchCampaignPayoutsQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search User Gift Code Payouts
+ */
+export const marketingSearchUserGiftCodePayouts = (
+    userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchUserGiftCodePayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/users/${userUuid}/gift-code-payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchUserGiftCodePayoutsQueryKey = (userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/users/${userUuid}/gift-code-payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchUserGiftCodePayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchUserGiftCodePayoutsQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>> = ({ signal }) => marketingSearchUserGiftCodePayouts(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchUserGiftCodePayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>>
+export type MarketingSearchUserGiftCodePayoutsQueryError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503
+
+
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params: undefined |  MarketingSearchUserGiftCodePayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search User Gift Code Payouts
+ */
+
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchUserGiftCodePayoutsQueryOptions(userUuid,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -51392,4 +53648,492 @@ export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayo
         TContext
       > => {
       return useMutation(getMarketingUpsertPayoutLimitConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Manual Transfers
+ */
+export const marketingSearchManualTransfers = (
+    params?: MarketingSearchManualTransfersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchManualTransfersOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchManualTransfersQueryKey = (params?: MarketingSearchManualTransfersParams,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchManualTransfersQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchManualTransfersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchManualTransfers>>> = ({ signal }) => marketingSearchManualTransfers(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchManualTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransfers>>>
+export type MarketingSearchManualTransfersQueryError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503
+
+
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params: undefined |  MarketingSearchManualTransfersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Manual Transfers
+ */
+
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchManualTransfersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Execute the transfer. Every value is re-derived here; the confirmation step is never trusted.
+ * @summary Execute Manual Transfer
+ */
+export const marketingExecuteManualTransfer = (
+    manualTransferRestInputDTOV1: ManualTransferRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ExecuteManualTransferOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: manualTransferRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingExecuteManualTransfer'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, {data: ManualTransferRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingExecuteManualTransfer(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingExecuteManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>>
+    export type MarketingExecuteManualTransferMutationBody = ManualTransferRestInputDTOV1
+    export type MarketingExecuteManualTransferMutationError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503
+
+    /**
+ * @summary Execute Manual Transfer
+ */
+export const useMarketingExecuteManualTransfer = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingExecuteManualTransfer>>,
+        TError,
+        {data: ManualTransferRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingExecuteManualTransferMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Manual Transfer
+ */
+export const marketingGetManualTransfer = (
+    manualTransferUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ManualTransferDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetManualTransferQueryKey = (manualTransferUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetManualTransferQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetManualTransferQueryKey(manualTransferUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetManualTransfer>>> = ({ signal }) => marketingGetManualTransfer(manualTransferUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: manualTransferUuid !== null && manualTransferUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetManualTransferQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetManualTransfer>>>
+export type MarketingGetManualTransferQueryError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503
+
+
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Manual Transfer
+ */
+
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetManualTransferQueryOptions(manualTransferUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Manual Transfer Recipients
+ */
+export const marketingSearchManualTransferRecipients = (
+    manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchManualTransferRecipientsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}/recipients`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchManualTransferRecipientsQueryKey = (manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}/recipients`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchManualTransferRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchManualTransferRecipientsQueryKey(manualTransferUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>> = ({ signal }) => marketingSearchManualTransferRecipients(manualTransferUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: manualTransferUuid !== null && manualTransferUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchManualTransferRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>>
+export type MarketingSearchManualTransferRecipientsQueryError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503
+
+
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params: undefined |  MarketingSearchManualTransferRecipientsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Manual Transfer Recipients
+ */
+
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchManualTransferRecipientsQueryOptions(manualTransferUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Resolve the recipient CSV and return the users. Writes nothing.
+ * @summary Preview Manual Transfer Recipients
+ */
+export const marketingPreviewManualTransferRecipients = (
+    bodyMarketingPreviewManualTransferRecipients: BodyMarketingPreviewManualTransferRecipients,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`recipients_file`, bodyMarketingPreviewManualTransferRecipients.recipients_file);
+
+      return axiosInstance<PreviewManualTransferRecipientsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/recipients/preview`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext> => {
+
+const mutationKey = ['marketingPreviewManualTransferRecipients'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, {data: BodyMarketingPreviewManualTransferRecipients}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingPreviewManualTransferRecipients(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingPreviewManualTransferRecipientsMutationResult = NonNullable<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>>
+    export type MarketingPreviewManualTransferRecipientsMutationBody = BodyMarketingPreviewManualTransferRecipients
+    export type MarketingPreviewManualTransferRecipientsMutationError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503
+
+    /**
+ * @summary Preview Manual Transfer Recipients
+ */
+export const useMarketingPreviewManualTransferRecipients = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>,
+        TError,
+        {data: BodyMarketingPreviewManualTransferRecipients},
+        TContext
+      > => {
+      return useMutation(getMarketingPreviewManualTransferRecipientsMutationOptions(options), queryClient);
+    }
+
+/**
+ * Build the confirmation screen. Writes nothing; the ceiling `warning` is advisory.
+ * @summary Confirm Manual Transfer
+ */
+export const marketingConfirmManualTransfer = (
+    manualTransferRestInputDTOV1: ManualTransferRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ManualTransferConfirmationOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/confirmation`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: manualTransferRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext> => {
+
+const mutationKey = ['marketingConfirmManualTransfer'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, {data: ManualTransferRestInputDTOV1}> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingConfirmManualTransfer(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingConfirmManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>>
+    export type MarketingConfirmManualTransferMutationBody = ManualTransferRestInputDTOV1
+    export type MarketingConfirmManualTransferMutationError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503
+
+    /**
+ * @summary Confirm Manual Transfer
+ */
+export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingConfirmManualTransfer>>,
+        TError,
+        {data: ManualTransferRestInputDTOV1},
+        TContext
+      > => {
+      return useMutation(getMarketingConfirmManualTransferMutationOptions(options), queryClient);
     }
