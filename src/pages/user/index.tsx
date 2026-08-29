@@ -10,7 +10,7 @@ import {
   Users,
   Wallet as WalletIcon,
 } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { type FC, useEffect } from 'react';
 
 import {
   Box,
@@ -35,9 +35,12 @@ import { useTranslate } from '@/locales';
 
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 import { EmptyContent } from '@/components/empty-content';
+
+import { DEFAULT_USER_TAB, USER_TAB } from './constants';
 
 import { BankAccounts } from './components/bank-accounts';
 import { Events } from './components/events';
@@ -50,7 +53,9 @@ import { TRANSACTIONS_PERMS } from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
 const User: FC = () => {
-  const [tab, setTab] = useState('GENERAL_INFO');
+  // The tab is read from `?tab=` so the page can be opened straight onto one
+  // from outside, and so a reload lands back on the tab that was being read.
+  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB);
 
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();
@@ -75,7 +80,7 @@ const User: FC = () => {
   // missing, never the page itself.
   const allTabs = [
     {
-      value: 'GENERAL_INFO',
+      value: USER_TAB.GENERAL_INFO,
       label: t('general-information'),
       content: (
         <GeneralInfoContextProvider>
@@ -86,42 +91,42 @@ const User: FC = () => {
       perm: PERM.userGetUser,
     },
     {
-      value: 'TRADES',
+      value: USER_TAB.TRADES,
       label: t('trades'),
       content: <Trades id={user?.id} />,
       icon: <Repeat />,
       perm: PERM.otcSearchOtcTrades,
     },
     {
-      value: 'TRANSACTIONS',
+      value: USER_TAB.TRANSACTIONS,
       label: t('transactions.root'),
       content: <Transactions />,
       icon: <ArrowRightLeft />,
       anyOf: TRANSACTIONS_PERMS,
     },
     {
-      value: 'WALLET',
+      value: USER_TAB.WALLET,
       label: t('wallet'),
       content: <Wallet id={user?.id} />,
       icon: <WalletIcon />,
       perm: PERM.ledgerSearchUserAccounts,
     },
     {
-      value: 'REFERRALS',
+      value: USER_TAB.REFERRALS,
       label: t('referrals'),
       content: <Referral id={user?.id} />,
       icon: <Users />,
       perm: PERM.userSearchUserReferrals,
     },
     {
-      value: 'BANK_ACCOUNTS',
+      value: USER_TAB.BANK_ACCOUNTS,
       label: t('bank-accounts'),
       content: <BankAccounts />,
       icon: <CreditCard />,
       perm: PERM.userSearchBankAccounts,
     },
     {
-      value: 'ACTIVITIES',
+      value: USER_TAB.ACTIVITIES,
       label: t('activities'),
       content: <Events />,
       icon: <SquareActivity />,
@@ -130,6 +135,14 @@ const User: FC = () => {
   ];
 
   const { tabs, activeTab } = useGuardedTabs(allTabs, tab);
+
+  // A URL may name a tab this role cannot read, or none at all; `useGuardedTabs`
+  // then falls back to the first tab that survived. Write that resolution back
+  // so the address bar never claims a tab other than the one on screen, and a
+  // link copied from here opens the same thing for whoever receives it.
+  useEffect(() => {
+    if (activeTab && activeTab !== tab) setTab(activeTab);
+  }, [activeTab, tab, setTab]);
 
   return (
     <>

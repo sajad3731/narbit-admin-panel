@@ -34,7 +34,10 @@ export interface GuardedTab {
  */
 export function useGuardedTabs<T extends GuardedTab>(
   tabs: readonly T[],
-  selected: T['value']
+  // A plain string, not one of the tab values: a strip whose selection lives in
+  // the URL (`useTabParam`) is asked for a tab by whoever typed the address, so
+  // resolving a value that may not be a tab at all is this hook's job.
+  selected: string
 ): { tabs: T[]; activeTab: T['value'] | undefined } {
   const { can, canAny } = useRoles();
 
