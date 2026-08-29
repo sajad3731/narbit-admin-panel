@@ -315,7 +315,9 @@
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
     "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "Already registered (redirect to login)",
     "USER_NOT_REGISTERED": "User not registered",
-    "GIFT_CODE": "Gift code"
+    "GIFT_CODE": "Gift code",
+    "MANUAL_TRANSFER": "Manual transfer",
+    "CAMPAIGN_REWARD_RECEIVED": "Campaign reward received"
   },
   "placeholders": {
     "no-image": "No image",
@@ -781,6 +783,60 @@
   },
   "kyb": {
     "phone-not-found": "No account found for this number"
+  },
+  "manual-transfer": {
+    "title": "Manual transfers",
+    "new-transfer": "New transfer",
+    "create-title": "New manual transfer",
+    "details-title": "Transfer details",
+    "transfer-title": "Title",
+    "description": "Description",
+    "sender": "Source account",
+    "sender-not-found": "No user with this number",
+    "sender-balance": "Available balance",
+    "amount-per-recipient": "Amount per recipient",
+    "recipient-count": "Recipients",
+    "total-amount": "Total amount",
+    "max-total-amount": "Total amount cap",
+    "transfer-type": "Transfer type",
+    "audience-type": "Recipients type",
+    "notification": "Notification",
+    "send-notification": "Send notification",
+    "notification-type": "Notification type",
+    "recipients": "Recipients",
+    "recipients-search": "Search recipient",
+    "add-recipient": "Add recipient",
+    "recipient-phone": "Recipient mobile number",
+    "recipient-not-found": "No user with this number",
+    "recipient-duplicate": "This user is already on the list",
+    "recipients-required": "Pick at least one recipient",
+    "upload-recipients": "Upload Excel/CSV",
+    "upload-recipients-hint": "Upload the recipients list with a user_uuid or phone_number column.",
+    "preview-recipients": "Check file",
+    "resolved-recipients": "Resolved recipients",
+    "unresolved-rows": "Unresolved rows",
+    "row-number": "Row {{row}}",
+    "created-by": "Created by",
+    "review": "Review",
+    "review-hint": "Check the summary below. On confirmation the money is credited to the recipients right away.",
+    "max-total-exceeded": "The total is above the cap you set.",
+    "insufficient-balance": "The source account holds less than the total.",
+    "confirm-and-send": "Confirm and send",
+    "back-to-form": "Back",
+    "notification-enabled": "With notification",
+    "types": {
+      "NORMAL": "Normal",
+      "REWARD": "Reward"
+    },
+    "audience-types": {
+      "INDIVIDUAL": "Specific users",
+      "GROUP": "Group"
+    },
+    "unresolved-reasons": {
+      "USER_NOT_FOUND": "No matching user",
+      "INVALID_UUID": "Invalid identifier",
+      "EMPTY_IDENTIFIER": "Empty row"
+    }
   },
   "gift": {
     "title": "Gift codes",

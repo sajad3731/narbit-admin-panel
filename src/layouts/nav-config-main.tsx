@@ -170,6 +170,11 @@ export const UseNavData = () => {
               path: paths.marketing.campaigns,
               // perm: PERM.marketingSearchCampaignPayouts,
             },
+            {
+              title: t('header.items.marketing.manual-transfers'),
+              path: paths.marketing.manualTransfers,
+              perm: PERM.marketingSearchManualTransfers,
+            },
           ],
         },
       ],

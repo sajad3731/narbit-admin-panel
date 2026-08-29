@@ -688,7 +688,9 @@
     "DB_CONNECTION_POOL_EXHAUSTED": "ظرفیت اتصال‌های پایگاه داده به پایان رسید",
     "VAULT_UNREACHABLE": "دسترسی به Vault برقرار نشد",
     "SIGNER_UNREACHABLE": "دسترسی به سرویس امضا برقرار نشد",
-    "GIFT_CODE": "کد هدیه"
+    "GIFT_CODE": "کد هدیه",
+    "MANUAL_TRANSFER": "انتقال دستی",
+    "CAMPAIGN_REWARD_RECEIVED": "دریافت جایزه کمپین"
   },
   "severity-types": {
     "CRITICAL": "بحرانی",
@@ -1207,6 +1209,60 @@
     "PENDING_PAYMENT": "در انتظار پرداخت",
     "FAILED": "ناموفق",
     "CANCELLED": "لغو شده"
+  },
+  "manual-transfer": {
+    "title": "انتقال دستی",
+    "new-transfer": "انتقال جدید",
+    "create-title": "انتقال دستی جدید",
+    "details-title": "جزئیات انتقال",
+    "transfer-title": "عنوان",
+    "description": "توضیحات",
+    "sender": "حساب مبدا",
+    "sender-not-found": "کاربری با این شماره یافت نشد",
+    "sender-balance": "موجودی قابل برداشت مبدا",
+    "amount-per-recipient": "مبلغ هر نفر",
+    "recipient-count": "تعداد گیرندگان",
+    "total-amount": "مبلغ کل",
+    "max-total-amount": "سقف مبلغ کل",
+    "transfer-type": "نوع انتقال",
+    "audience-type": "نوع گیرندگان",
+    "notification": "اعلان",
+    "send-notification": "ارسال اعلان",
+    "notification-type": "نوع اعلان",
+    "recipients": "گیرندگان",
+    "recipients-search": "جستجوی گیرنده",
+    "add-recipient": "افزودن گیرنده",
+    "recipient-phone": "شماره موبایل گیرنده",
+    "recipient-not-found": "کاربری با این شماره یافت نشد",
+    "recipient-duplicate": "این کاربر قبلاً به لیست اضافه شده است",
+    "recipients-required": "حداقل یک گیرنده انتخاب کنید",
+    "upload-recipients": "آپلود فایل Excel/CSV",
+    "upload-recipients-hint": "لیست گیرندگان را با ستون user_uuid یا phone_number آپلود کنید.",
+    "preview-recipients": "بررسی فایل",
+    "resolved-recipients": "گیرندگان شناسایی‌شده",
+    "unresolved-rows": "ردیف‌های ناشناخته",
+    "row-number": "ردیف {{row}}",
+    "created-by": "ایجاد‌کننده",
+    "review": "بازبینی",
+    "review-hint": "پیش از انتقال، اطلاعات زیر را بررسی کنید. با تایید، مبلغ بلافاصله به حساب گیرندگان واریز می‌شود.",
+    "max-total-exceeded": "مبلغ کل از سقف تعیین‌شده بیشتر است.",
+    "insufficient-balance": "موجودی حساب مبدا کمتر از مبلغ کل است.",
+    "confirm-and-send": "تایید و انتقال",
+    "back-to-form": "بازگشت",
+    "notification-enabled": "دارای اعلان",
+    "types": {
+      "NORMAL": "عادی",
+      "REWARD": "جایزه"
+    },
+    "audience-types": {
+      "INDIVIDUAL": "کاربر مشخص",
+      "GROUP": "گروهی"
+    },
+    "unresolved-reasons": {
+      "USER_NOT_FOUND": "کاربری یافت نشد",
+      "INVALID_UUID": "شناسه نامعتبر",
+      "EMPTY_IDENTIFIER": "ردیف خالی"
+    }
   },
   "gift": {
     "title": "کدهای هدیه",

@@ -3,7 +3,7 @@ import type {
   UpsertPayoutLimitConfigRestInputDTOV1,
 } from '@/api/generated/api';
 
-import { rialToToman, tomanToRial, normalizeAndTrimDecimal } from '@/utils/number';
+import { normalizeAndTrimDecimal, rialToToman, tomanToRial } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 

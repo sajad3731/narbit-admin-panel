@@ -72,6 +72,7 @@ export const paths = {
     root: `${ROOTS.MARKETING}`,
     giftCodes: `${ROOTS.MARKETING}/gift-codes`,
     campaigns: `${ROOTS.MARKETING}/campaigns`,
+    manualTransfers: `${ROOTS.MARKETING}/manual-transfers`,
   },
   // CONTENT
   content: {

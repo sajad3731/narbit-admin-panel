@@ -57,6 +57,11 @@
       "CONTENT_STORAGE_UNAVAILABLE": "Storage service unavailable. Try again later."
     }
   },
+  "manual-transfer": {
+    "executed": "Transfer completed for {{count}} recipients.",
+    "unresolved-rows": "{{count}} rows in the file could not be resolved.",
+    "no-recipients-resolved": "None of the rows in the file matched an account."
+  },
   "gift": {
     "created": "Gift code created successfully.",
     "updated": "Gift code updated successfully.",

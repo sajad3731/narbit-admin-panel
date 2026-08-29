@@ -5,6 +5,7 @@ import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/searc
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
 import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { MappedSearchManualTransfersInput } from '@/domains/marketing/mappers/search-manual-transfers.mapper';
 import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
 import type { SearchConfig } from '@/utils/search';
 
@@ -220,3 +221,17 @@ export const searchPayoutUsersConfig: SearchConfig<keyof MarketingSearchCampaign
   ],
 };
 
+// ── MANUAL TRANSFERS ──────────────────────────────────────────────────────────
+// One box, two params: a digit run is a recipient's phone number, anything else
+// is an ILIKE over the transfer's title and description.
+export const searchManualTransfersConfig: SearchConfig<keyof MappedSearchManualTransfersInput> = {
+  fields: [
+    {
+      apiKey: 'recipient_phone_number',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_CANDIDATE,
+      priority: 10,
+    },
+    { apiKey: 'search', regex: /[^\d]/, partialRegex: /[^\d]/, priority: 20 },
+  ],
+};

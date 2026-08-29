@@ -59,6 +59,7 @@ const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/desc
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
 const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
 const GiftCodesPage = lazyWithRetry(() => import('@/pages/marketing/gift-codes'));
+const ManualTransfersPage = lazyWithRetry(() => import('@/pages/marketing/manual-transfers'));
 const CampaignsPage = lazyWithRetry(() => import('@/pages/marketing/campaigns'));
 
 // ----------------------------------------------------------------------
@@ -250,6 +251,10 @@ export const dashboardRoutes: RouteObject[] = [
         // TODO: need to add guard in the future
         path: paths.marketing.campaigns,
         element: <CampaignsPage />,
+      },
+      {
+        path: paths.marketing.manualTransfers,
+        element: guard(PERM.marketingSearchManualTransfers, <ManualTransfersPage />),
       },
 
       // CONTENT domain

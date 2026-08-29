@@ -247,6 +247,13 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     // is open to everyone and the entry must be too.
     group: 'marketing',
   },
+  {
+    title: 'Manual transfers',
+    titleKey: 'layout:header.items.marketing.manual-transfers',
+    path: paths.marketing.manualTransfers,
+    permission: PERM.marketingSearchManualTransfers,
+    group: 'marketing',
+  },
 
   // CONTENT domain
   {
