@@ -22,6 +22,19 @@ type SchemaErrorMessages = {
   invalid?: string;
 };
 
+/**
+ * Whatever a picker hands back. The adapter is picked per language —
+ * `AdapterDayjs` in en, `AdapterDateFnsJalali` in fa — so one and the same field
+ * holds a dayjs in one locale and a native `Date` in the other. Validating a
+ * date therefore means validating anything dayjs can read, never one class.
+ */
+export type PickerValue = dayjs.Dayjs | Date | string;
+
+const isFilledDate = (val: unknown): val is PickerValue => {
+  if (val === null || val === undefined || val === '') return false;
+  return dayjs(val as never).isValid();
+};
+
 type NumberInputProps = {
   min?: number;
   max?: number;
@@ -77,13 +90,7 @@ export function getSchemaUtils(t: TranslateFn) {
      * Apply for single date pickers.
      */
     date: (props?: { error?: SchemaErrorMessages }) =>
-      z.union([z.string(), z.date()]).refine(
-        (val) => {
-          if (!val) return false;
-          return dayjs(val).isValid();
-        },
-        { error: props?.error?.invalid ?? t('invalid-date') }
-      ),
+      z.custom<PickerValue>(isFilledDate, props?.error?.invalid ?? t('invalid-date')),
 
     /**
      * Date Range
@@ -105,13 +112,13 @@ export function getSchemaUtils(t: TranslateFn) {
         };
       }
     ) => {
-      const startField = z.custom<dayjs.Dayjs | null>(
-        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+      const startField = z.custom<PickerValue | null>(
+        isFilledDate,
         props?.error?.startRequired ?? t('date-start-required')
       );
 
-      const endField = z.custom<dayjs.Dayjs | null>(
-        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+      const endField = z.custom<PickerValue | null>(
+        isFilledDate,
         props?.error?.endRequired ?? t('date-end-required')
       );
       return {
@@ -132,13 +139,16 @@ export function getSchemaUtils(t: TranslateFn) {
     dateRangeRefine:
       (startName: string, endName: string, errorMsg?: string) =>
       (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
-        const start = data[startName];
-        const end = data[endName];
+        const start = dayjs(data[startName] as never);
+        const end = dayjs(data[endName] as never);
 
         const bothValid =
-          dayjs.isDayjs(start) && start.isValid() && dayjs.isDayjs(end) && end.isValid();
+          isFilledDate(data[startName]) &&
+          isFilledDate(data[endName]) &&
+          start.isValid() &&
+          end.isValid();
 
-        if (bothValid && (start as dayjs.Dayjs).isAfter(end as dayjs.Dayjs)) {
+        if (bothValid && start.isAfter(end)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [endName],
