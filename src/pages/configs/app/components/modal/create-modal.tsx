@@ -61,7 +61,7 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
     // Optional fields come back as `null` from the API, but the inputs are
     // controlled — coerce nulls to '' so React doesn't warn on null values.
     const values = id && appConfigs ? nullsToEmptyStrings(appConfigs) : defaultValues;
-    methods.reset(values as FormValues);
+    methods.reset({ ...values, file: null } as FormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, appConfigs, id]);
 
@@ -105,7 +105,16 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Field.Text name="update_link" label={t('update-link')} />
             <Field.Text name="website_url" label={t('website-address')} required />
             <Field.Text name="web_version" label={t('web-version')} required />
-            <Field.Upload name="file" />
+            <Field.Upload
+              name="file"
+              accept={{
+                'application/vnd.android.package-archive': ['.apk'],
+                'application/x-authorware-bin': ['.aab'],
+                'application/octet-stream': ['.ipa'],
+                'application/x-msdownload': ['.exe'],
+                'application/x-apple-diskimage': ['.dmg'],
+              }}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>
