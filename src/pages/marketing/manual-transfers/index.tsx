@@ -103,9 +103,18 @@ const ManualTransfersPage: FC = () => {
           <Typography variant="h4">{t('manual-transfer.title')}</Typography>
         </Grid>
         <Grid size={{ xs: 12, sm: 6, md: 'auto' }} sx={{ marginInlineStart: { md: 'auto' } }}>
-          {/* The dialog prices the transfer before sending it, so it takes both
-              endpoints — a role holding only one of them cannot complete it. */}
-          <Can allOf={[PERM.marketingConfirmManualTransfer, PERM.marketingExecuteManualTransfer]}>
+          {/* The dialog prices the transfer before sending it, and a transfer
+              has no sender until the phone lookup resolves one — the schema
+              requires the uuid, whatever the audience. All three are the
+              minimum for finishing the flow, so a role short of any of them is
+              offered a form it could never submit. */}
+          <Can
+            allOf={[
+              PERM.userSearchUsers,
+              PERM.marketingConfirmManualTransfer,
+              PERM.marketingExecuteManualTransfer,
+            ]}
+          >
             <Button
               variant="contained"
               startIcon={<CirclePlus size={18} />}

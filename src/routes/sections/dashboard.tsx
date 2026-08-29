@@ -247,10 +247,11 @@ export const dashboardRoutes: RouteObject[] = [
         element: guard(PERM.marketingSearchGiftCodeCampaigns, <GiftCodesPage />),
       },
       {
-        // No campaign permission is generated yet — the screen is UI only.
-        // TODO: need to add guard in the future
+        // The page is nothing but the campaign list, so its read endpoint is
+        // the whole screen's permission — the create/edit/audience actions
+        // inside it carry their own `Can` guards.
         path: paths.marketing.campaigns,
-        element: <CampaignsPage />,
+        element: guard(PERM.marketingSearchCampaigns, <CampaignsPage />),
       },
       {
         path: paths.marketing.manualTransfers,

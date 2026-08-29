@@ -251,9 +251,9 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     title: 'Campaigns',
     titleKey: 'layout:header.items.marketing.campaigns',
     path: paths.marketing.campaigns,
-    // The route itself is still unguarded (there is a TODO on it), but the page
-    // is nothing but the campaign list, so a role that cannot read that list
-    // has no reason to be offered the destination.
+    // Matches the route guard: the page is nothing but the campaign list, so a
+    // role that cannot read that list has no reason to be offered the
+    // destination.
     permission: PERM.marketingSearchCampaigns,
     group: 'marketing',
   },
