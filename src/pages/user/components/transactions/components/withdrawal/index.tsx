@@ -2,6 +2,10 @@ import type { FC } from 'react';
 
 import { useState } from 'react';
 
+import { EmptyContent } from '@/components/empty-content';
+
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+
 import { WITHDRAWAL_SEGMENTS, type WithdrawalSegment } from '../../constants';
 import { SegmentedTabs } from '../segmented-tabs';
 import { CryptocurrencyWithdrawal } from './cryptocurrency-withdrawal';
@@ -13,11 +17,13 @@ import { TomanWithdrawal } from './toman-withdrawal';
 export const Withdrawal: FC = () => {
   const [segment, setSegment] = useState<WithdrawalSegment>('TOMAN');
 
-  const segments = (
-    <SegmentedTabs options={WITHDRAWAL_SEGMENTS} value={segment} onChange={setSegment} />
-  );
+  const { tabs, activeTab } = useGuardedTabs(WITHDRAWAL_SEGMENTS, segment);
 
-  if (segment === 'CRYPTOCURRENCY') return <CryptocurrencyWithdrawal segments={segments} />;
+  if (!activeTab) return <EmptyContent title="no-access-section" />;
+
+  const segments = <SegmentedTabs options={tabs} value={activeTab} onChange={setSegment} />;
+
+  if (activeTab === 'CRYPTOCURRENCY') return <CryptocurrencyWithdrawal segments={segments} />;
 
   return <TomanWithdrawal segments={segments} />;
 };

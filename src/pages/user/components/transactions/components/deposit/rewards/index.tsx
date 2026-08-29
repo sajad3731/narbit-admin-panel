@@ -2,6 +2,10 @@ import type { FC, ReactNode } from 'react';
 
 import { useState } from 'react';
 
+import { EmptyContent } from '@/components/empty-content';
+
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+
 import { REWARD_TABS, type RewardTab } from '../../../constants';
 import { ChipTabs } from '../../chip-tabs';
 import { TransactionsToolbar } from '../../transactions-toolbar';
@@ -25,10 +29,14 @@ interface RewardsProps {
 export const Rewards: FC<RewardsProps> = ({ segments }) => {
   const [tab, setTab] = useState<RewardTab>('INTERNAL_TRANSFER');
 
-  const renderPanel = () => {
-    if (tab === 'CAMPAIGN_PAYOUTS') return <CampaignPayouts />;
+  const { tabs, activeTab } = useGuardedTabs(REWARD_TABS, tab);
 
-    if (tab === 'GIFT_CODES') return <GiftCodes />;
+  const renderPanel = () => {
+    if (!activeTab) return <EmptyContent title="no-access-section" />;
+
+    if (activeTab === 'CAMPAIGN_PAYOUTS') return <CampaignPayouts />;
+
+    if (activeTab === 'GIFT_CODES') return <GiftCodes />;
 
     return <InternalTransfer />;
   };
@@ -36,7 +44,7 @@ export const Rewards: FC<RewardsProps> = ({ segments }) => {
   return (
     <>
       <TransactionsToolbar segments={segments}>
-        <ChipTabs options={REWARD_TABS} value={tab} onChange={setTab} />
+        {!!activeTab && <ChipTabs options={tabs} value={activeTab} onChange={setTab} />}
       </TransactionsToolbar>
       {renderPanel()}
     </>

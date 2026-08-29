@@ -80,6 +80,7 @@
   "remove-all-filters": "Remove all filters",
   "general-information": "General information",
   "trades": "Trades",
+  "no-access-section": "Your role has no access to this section.",
   "transactions": {
     "root": "Transactions",
     "deposit": "Deposit",

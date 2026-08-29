@@ -7,6 +7,10 @@ import { Paper, Tab, Tabs } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { EmptyContent } from '@/components/empty-content';
+
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+
 import { Deposit } from './components/deposit';
 import { Withdrawal } from './components/withdrawal';
 import { TRANSACTION_DIRECTIONS, type TransactionDirection } from './constants';
@@ -22,14 +26,23 @@ export const Transactions: FC = () => {
 
   const { t } = useTranslate('common');
 
+  const { tabs, activeTab } = useGuardedTabs(TRANSACTION_DIRECTIONS, direction);
+
   const handleChange: TabsOwnProps['onChange'] = (_event, value: TransactionDirection) => {
     setDirection(value);
   };
 
+  if (!activeTab)
+    return (
+      <Paper className="ss02">
+        <EmptyContent title="no-access-section" />
+      </Paper>
+    );
+
   return (
     <Paper className="ss02">
       <Tabs
-        value={direction}
+        value={activeTab}
         onChange={handleChange}
         variant="fullWidth"
         aria-label={t('tabs')}
@@ -39,7 +52,7 @@ export const Transactions: FC = () => {
           borderColor: ({ palette }) => palette.action.disabled,
         }}
       >
-        {TRANSACTION_DIRECTIONS.map(({ value, label }) => (
+        {tabs.map(({ value, label }) => (
           <Tab
             key={value}
             value={value}
@@ -50,7 +63,7 @@ export const Transactions: FC = () => {
           />
         ))}
       </Tabs>
-      {direction === 'DEPOSIT' ? <Deposit /> : <Withdrawal />}
+      {activeTab === 'DEPOSIT' ? <Deposit /> : <Withdrawal />}
     </Paper>
   );
 };

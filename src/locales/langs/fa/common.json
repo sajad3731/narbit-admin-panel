@@ -40,18 +40,6 @@
   "not-active": "غیرفعال",
   "general-information": "اطلاعات کلی",
   "trades": "معاملات",
-  "transactions": {
-    "root": "تراکنش‌ها",
-    "deposit": "واریز",
-    "withdrawal": "برداشت",
-    "rewards-and-internal-transfer": "جوایز و انتقال داخلی",
-    "internal-transfer": "انتقال داخلی",
-    "campaign-payouts": "جوایز کمپین",
-    "gift-codes": "کدهای هدیه",
-    "campaign": "کمپین",
-    "gift-code": "کد هدیه",
-    "receive-date": "تاریخ دریافت"
-  },
   "wallet": "کیف پول",
   "referrals": "ریفرال",
   "bank-accounts": "حساب‌های بانکی",
@@ -1343,5 +1331,19 @@
     "add-favorite": "افزودن به علاقه‌مندی‌ها",
     "remove-favorite": "حذف از علاقه‌مندی‌ها",
     "favorites-limit": "هر {{limit}} علاقه‌مندی را انتخاب کرده‌اید. ابتدا یکی را حذف کنید و دوباره تلاش کنید."
+  },
+  "no-access-section": "دسترسی به این بخش برای نقش شما تعریف نشده است.",
+  "transactions": {
+    "root": "تراکنش‌ها",
+    "deposit": "واریز",
+    "withdrawal": "برداشت",
+    "rewards-and-internal-transfer": "جوایز و انتقال داخلی",
+    "internal-transfer": "انتقال داخلی",
+    "campaign-payouts": "جوایز کمپین",
+    "gift-codes": "کدهای هدیه",
+    "campaign": "کمپین",
+    "gift-code": "کد هدیه",
+    "receive-date": "تاریخ دریافت",
+    "gift-code-status": "وضعیت"
   }
 }

@@ -1,41 +1,85 @@
+import type { GuardedTab } from '@/hooks/use-guarded-tabs';
+import type { Permission } from '@/auth/permissions.generated';
+
+import { PERM } from '@/auth/permissions.generated';
+
 /**
  * The «تراکنش‌ها» tab is three levels deep: the direction, the instrument, and —
  * for the rewards segment only — which kind of credit is being listed. Every
  * level is spelled out here so the panels never re-declare their own labels.
+ *
+ * Each level also names the endpoint it reads, so a role sees exactly the parts
+ * of the tree it may fetch. The levels are declared innermost first: a level
+ * that fetches nothing of its own takes the permissions of the one below it.
  */
 
-export const TRANSACTION_DIRECTIONS = [
-  { value: 'DEPOSIT', label: 'transactions.deposit' },
-  { value: 'WITHDRAWAL', label: 'transactions.withdrawal' },
-] as const;
+/** Every endpoint reachable through a level — its parent needs one of them. */
+const permsOf = (entries: readonly GuardedTab[]): Permission[] =>
+  entries.flatMap((entry) => entry.anyOf ?? (entry.perm ? [entry.perm] : []));
 
-export type TransactionDirection = (typeof TRANSACTION_DIRECTIONS)[number]['value'];
+// ----------------------------------------------------------------------
+
+export const REWARD_TABS = [
+  {
+    value: 'INTERNAL_TRANSFER',
+    label: 'transactions.internal-transfer',
+    perm: PERM.ledgerSearchInternalTransfers,
+  },
+  {
+    value: 'CAMPAIGN_PAYOUTS',
+    label: 'transactions.campaign-payouts',
+    // The panel is still the design's empty table — campaign payouts cannot yet
+    // be read by user — but this is the endpoint behind it once they can.
+    perm: PERM.marketingSearchCampaignPayouts,
+  },
+  {
+    value: 'GIFT_CODES',
+    label: 'transactions.gift-codes',
+    perm: PERM.marketingSearchUserGiftCodePayouts,
+  },
+] as const satisfies readonly GuardedTab[];
+
+export type RewardTab = (typeof REWARD_TABS)[number]['value'];
 
 // ----------------------------------------------------------------------
 
 export const DEPOSIT_SEGMENTS = [
-  { value: 'TOMAN', label: 'toman-deposit' },
-  { value: 'CRYPTOCURRENCY', label: 'cryptocurrency-deposit' },
-  { value: 'REWARDS', label: 'transactions.rewards-and-internal-transfer' },
-] as const;
+  { value: 'TOMAN', label: 'toman-deposit', perm: PERM.fiatSearchFiatDeposits },
+  {
+    value: 'CRYPTOCURRENCY',
+    label: 'cryptocurrency-deposit',
+    perm: PERM.cryptoSearchDeposits,
+  },
+  {
+    value: 'REWARDS',
+    label: 'transactions.rewards-and-internal-transfer',
+    anyOf: permsOf(REWARD_TABS),
+  },
+] as const satisfies readonly GuardedTab[];
 
 export type DepositSegment = (typeof DEPOSIT_SEGMENTS)[number]['value'];
 
 // ----------------------------------------------------------------------
 
 export const WITHDRAWAL_SEGMENTS = [
-  { value: 'TOMAN', label: 'toman-withdrawal' },
-  { value: 'CRYPTOCURRENCY', label: 'cryptocurrency-withdrawal' },
-] as const;
+  { value: 'TOMAN', label: 'toman-withdrawal', perm: PERM.fiatSearchFiatWithdrawals },
+  {
+    value: 'CRYPTOCURRENCY',
+    label: 'cryptocurrency-withdrawal',
+    perm: PERM.cryptoSearchWithdraws,
+  },
+] as const satisfies readonly GuardedTab[];
 
 export type WithdrawalSegment = (typeof WITHDRAWAL_SEGMENTS)[number]['value'];
 
 // ----------------------------------------------------------------------
 
-export const REWARD_TABS = [
-  { value: 'INTERNAL_TRANSFER', label: 'transactions.internal-transfer' },
-  { value: 'CAMPAIGN_PAYOUTS', label: 'transactions.campaign-payouts' },
-  { value: 'GIFT_CODES', label: 'transactions.gift-codes' },
-] as const;
+export const TRANSACTION_DIRECTIONS = [
+  { value: 'DEPOSIT', label: 'transactions.deposit', anyOf: permsOf(DEPOSIT_SEGMENTS) },
+  { value: 'WITHDRAWAL', label: 'transactions.withdrawal', anyOf: permsOf(WITHDRAWAL_SEGMENTS) },
+] as const satisfies readonly GuardedTab[];
 
-export type RewardTab = (typeof REWARD_TABS)[number]['value'];
+export type TransactionDirection = (typeof TRANSACTION_DIRECTIONS)[number]['value'];
+
+/** What the «تراکنش‌ها» tab as a whole can reach — the user page guards it with this. */
+export const TRANSACTIONS_PERMS = permsOf(TRANSACTION_DIRECTIONS);

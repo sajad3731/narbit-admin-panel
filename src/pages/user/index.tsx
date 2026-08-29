@@ -28,12 +28,16 @@ import {
 import { useParams } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
+import { PERM } from '@/auth/permissions.generated';
+
 import { useUser } from '@/domains/user/hooks/useUser';
 import { useTranslate } from '@/locales';
 
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
 
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { EmptyContent } from '@/components/empty-content';
 
 import { BankAccounts } from './components/bank-accounts';
 import { Events } from './components/events';
@@ -42,10 +46,11 @@ import { GeneralInfoContextProvider } from './components/general-info/components
 import { Referral } from './components/referral';
 import { Trades } from './components/trades';
 import { Transactions } from './components/transactions';
+import { TRANSACTIONS_PERMS } from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
 const User: FC = () => {
-  const [value, setValue] = useState(0);
+  const [tab, setTab] = useState('GENERAL_INFO');
 
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();
@@ -54,19 +59,23 @@ const User: FC = () => {
   const { id } = useParams();
   const { data: user } = useUser(id);
 
-  function a11yProps(index: number) {
+  function a11yProps(value: string) {
     return {
-      id: `full-width-tab-${index}`,
-      'aria-controls': `full-width-tabpanel-${index}`,
+      id: `full-width-tab-${value}`,
+      'aria-controls': `full-width-tabpanel-${value}`,
     };
   }
 
-  const handleChange: TabsOwnProps['onChange'] = (_event, newValue) => {
-    setValue(newValue);
+  const handleChange: TabsOwnProps['onChange'] = (_event, newValue: string) => {
+    setTab(newValue);
   };
 
-  const tabs = [
+  // Each tab names the endpoint its panel reads, so a role opens the user page
+  // with exactly the tabs it may fetch — the ones it may not are the only thing
+  // missing, never the page itself.
+  const allTabs = [
     {
+      value: 'GENERAL_INFO',
       label: t('general-information'),
       content: (
         <GeneralInfoContextProvider>
@@ -74,14 +83,53 @@ const User: FC = () => {
         </GeneralInfoContextProvider>
       ),
       icon: <IdCard />,
+      perm: PERM.userGetUser,
     },
-    { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
-    { label: t('transactions.root'), content: <Transactions />, icon: <ArrowRightLeft /> },
-    { label: t('wallet'), content: <Wallet id={user?.id} />, icon: <WalletIcon /> },
-    { label: t('referrals'), content: <Referral id={user?.id} />, icon: <Users /> },
-    { label: t('bank-accounts'), content: <BankAccounts />, icon: <CreditCard /> },
-    { label: t('activities'), content: <Events />, icon: <SquareActivity /> },
+    {
+      value: 'TRADES',
+      label: t('trades'),
+      content: <Trades id={user?.id} />,
+      icon: <Repeat />,
+      perm: PERM.otcSearchOtcTrades,
+    },
+    {
+      value: 'TRANSACTIONS',
+      label: t('transactions.root'),
+      content: <Transactions />,
+      icon: <ArrowRightLeft />,
+      anyOf: TRANSACTIONS_PERMS,
+    },
+    {
+      value: 'WALLET',
+      label: t('wallet'),
+      content: <Wallet id={user?.id} />,
+      icon: <WalletIcon />,
+      perm: PERM.ledgerSearchUserAccounts,
+    },
+    {
+      value: 'REFERRALS',
+      label: t('referrals'),
+      content: <Referral id={user?.id} />,
+      icon: <Users />,
+      perm: PERM.userSearchUserReferrals,
+    },
+    {
+      value: 'BANK_ACCOUNTS',
+      label: t('bank-accounts'),
+      content: <BankAccounts />,
+      icon: <CreditCard />,
+      perm: PERM.userSearchBankAccounts,
+    },
+    {
+      value: 'ACTIVITIES',
+      label: t('activities'),
+      content: <Events />,
+      icon: <SquareActivity />,
+      perm: PERM.userSearchUserEvents,
+    },
   ];
+
+  const { tabs, activeTab } = useGuardedTabs(allTabs, tab);
 
   return (
     <>
@@ -130,7 +178,7 @@ const User: FC = () => {
         </Paper>
         <Box sx={{ width: '100%' }}>
           <Tabs
-            value={value}
+            value={activeTab ?? false}
             onChange={handleChange}
             variant={isMobile ? 'scrollable' : 'fullWidth'}
             scrollButtons="auto"
@@ -146,17 +194,19 @@ const User: FC = () => {
               marginBottom: 3,
             }}
           >
-            {tabs.map((item, index) => (
+            {tabs.map((item) => (
               <Tab
-                key={index}
+                key={item.value}
+                value={item.value}
                 label={item.label}
                 sx={{ fontFamily: 'inherit' }}
                 icon={item.icon}
-                {...a11yProps(index)}
+                {...a11yProps(item.value)}
               />
             ))}
           </Tabs>
-          {user && tabs[value].content}
+          {!activeTab && <EmptyContent title="no-access-section" />}
+          {user && tabs.find(({ value }) => value === activeTab)?.content}
         </Box>
       </Stack>
     </>
