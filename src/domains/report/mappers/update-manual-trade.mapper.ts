@@ -1,9 +1,6 @@
 import type { UpdateManualTradeRestInputDTOV1 } from '@/api/generated/api';
-import type { DateInput } from '@/utils/date';
 
 import { tomanToRial, toRialByCurrency } from '@/utils/number';
-
-import { toApiDateTime, type WithCreatedAt } from './manual-trade-created-at';
 
 // ----------------------------------------------------------------------------- //
 
@@ -16,13 +13,11 @@ import { toApiDateTime, type WithCreatedAt } from './manual-trade-created-at';
  * matching `*_currency_type` has to be sent with it — the backend needs the pair
  * to stay consistent anyway.
  */
-export interface MappedUpdateManualTradeInput extends UpdateManualTradeRestInputDTOV1 {
-  created_at?: DateInput;
-}
+export type MappedUpdateManualTradeInput = UpdateManualTradeRestInputDTOV1;
 
 export const mapUpdateManualTradeInput = (
   input: MappedUpdateManualTradeInput
-): WithCreatedAt<UpdateManualTradeRestInputDTOV1> => ({
+): UpdateManualTradeRestInputDTOV1 => ({
   ...input,
   // Only IRR is entered as toman and has to become rial again; every other
   // currency is already in its own unit. Untouched fields stay undefined and are
@@ -34,5 +29,4 @@ export const mapUpdateManualTradeInput = (
   unit_price: toRialByCurrency(input.unit_price, input.quote_currency_type),
   // Always a rial value, whatever the traded currencies are.
   value_in_irr: tomanToRial(input.value_in_irr),
-  created_at: toApiDateTime(input.created_at),
 });

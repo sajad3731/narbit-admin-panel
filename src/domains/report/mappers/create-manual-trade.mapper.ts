@@ -3,7 +3,7 @@ import type { DateInput } from '@/utils/date';
 
 import { addPhoneCountryPrefix, tomanToRial, toRialByCurrency } from '@/utils/number';
 
-import { toApiDateTime, type WithCreatedAt } from './manual-trade-created-at';
+import { toApiDateTime } from '@/utils/date';
 
 // ----------------------------------------------------------------------------- //
 
@@ -12,13 +12,17 @@ import { toApiDateTime, type WithCreatedAt } from './manual-trade-created-at';
  * panel works in — phone as `09…`, any IRR amount as toman, and the trade date
  * as whatever the picker hands over.
  */
-export interface MappedCreateManualTradeInput extends CreateManualTradeRestInputDTOV1 {
-  created_at?: DateInput;
+export interface MappedCreateManualTradeInput extends Omit<
+  CreateManualTradeRestInputDTOV1,
+  'occurred_at'
+> {
+  /** Whatever the picker holds — a dayjs, a Date, or nothing at all. */
+  occurred_at?: DateInput;
 }
 
 export const mapCreateManualTradeInput = (
   input: MappedCreateManualTradeInput
-): WithCreatedAt<CreateManualTradeRestInputDTOV1> => ({
+): CreateManualTradeRestInputDTOV1 => ({
   ...input,
   // The field is required, so an unparsable number is handed over as typed and
   // left for the backend to reject rather than silently turned into null.
@@ -32,5 +36,7 @@ export const mapCreateManualTradeInput = (
   unit_price: toRialByCurrency(input.unit_price, input.quote_currency_type),
   // Always a rial value, whatever the traded currencies are.
   value_in_irr: tomanToRial(input.value_in_irr),
-  created_at: toApiDateTime(input.created_at),
+  // Required, and the form will not submit without it; an empty value is handed
+  // over as such and left for the backend to reject.
+  occurred_at: toApiDateTime(input.occurred_at) ?? '',
 });

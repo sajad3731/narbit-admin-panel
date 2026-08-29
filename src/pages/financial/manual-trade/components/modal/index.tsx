@@ -74,7 +74,7 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
       quote_currency_type: trade.quote_currency_meta?.code,
       unit_price: trade.unit_price,
       status_type: trade.status_type,
-      created_at: trade.created_at ? dayjs(trade.created_at) : null,
+      occurred_at: trade.occurred_at ? dayjs(trade.occurred_at) : null,
     } as unknown as TradeFormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, trade]);
@@ -99,9 +99,10 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
   });
 
   const onSubmit = methods.handleSubmit(async (values) => {
-    // The phone is not part of the patch body — a trade cannot change hands.
+    // Neither the phone nor the trade date is part of the patch body — a trade
+    // cannot change hands, and when it happened is fixed at creation.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { phone_number: _phone, ...editable } = values;
+    const { phone_number: _phone, occurred_at: _occurredAt, ...editable } = values;
 
     if (id) {
       await updateTrade({ id, ...editable });
@@ -170,8 +171,11 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
               {/* -------- Trade date -------- */}
               <Grid size={12}>
                 <Field.DateTimePicker
-                  name="created_at"
+                  name="occurred_at"
                   label={t('registration-date')}
+                  // The patch body has no date field — when a trade happened is
+                  // fixed at creation — so editing only shows it.
+                  disabled={isEdit}
                   slotProps={{ textField: { fullWidth: true } }}
                 />
               </Grid>

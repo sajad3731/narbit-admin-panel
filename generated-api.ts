@@ -1293,6 +1293,7 @@ export interface CreateManualTradeRestInputDTOV1 {
   quote_currency_type: CurrencyType;
   unit_price: number | string;
   value_in_irr?: number | string | null;
+  occurred_at: string;
 }
 
 /**
@@ -2735,11 +2736,14 @@ export interface ManualTradeOutputDTOV1 {
   unit_price: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount: string;
-  base_currency_meta: CurrencyMeta;
+  base_currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount: string;
-  quote_currency_meta: CurrencyMeta;
+  quote_currency_type: CurrencyType;
   value_in_irr: string | null;
+  occurred_at: string;
+  readonly base_currency_meta: CurrencyMeta;
+  readonly quote_currency_meta: CurrencyMeta;
 }
 
 export type ManualTradeSortFieldType = typeof ManualTradeSortFieldType[keyof typeof ManualTradeSortFieldType];
