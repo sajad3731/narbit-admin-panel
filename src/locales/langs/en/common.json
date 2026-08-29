@@ -91,7 +91,8 @@
     "gift-codes": "Gift codes",
     "campaign": "Campaign",
     "gift-code": "Gift code",
-    "receive-date": "Receive date"
+    "receive-date": "Receive date",
+    "gift-code-status": "Status"
   },
   "wallet": "Wallet",
   "referrals": "Referrals",
@@ -824,6 +825,10 @@
     "variant-types": {
       "NORMAL": "Default",
       "SOCIAL": "Social"
+    },
+    "payout-statuses": {
+      "COMPLETED": "Paid",
+      "REVERSED": "Reversed"
     },
     "statuses": {
       "ACTIVE": "Active",

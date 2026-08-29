@@ -20,6 +20,7 @@ import type {
   SeverityType,
   TradeSideType,
   UserActivationStatusType,
+  CampaignPayoutStatusType,
   CampaignStatusType,
   GiftCodeStatusType,
 } from '@/api/generated/api';
@@ -313,4 +314,11 @@ export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipTyp
   PENDING_PAYMENT: { label: 'manual-trade-statuses.PENDING_PAYMENT', color: 'warning' },
   FAILED: { label: 'manual-trade-statuses.FAILED', color: 'error' },
   CANCELLED: { label: 'manual-trade-statuses.CANCELLED', color: 'default' },
+};
+
+// A payout is either paid or taken back — a reversal leaves the row in place, so
+// the status is the only thing separating money the user kept from money undone.
+export const CampaignPayoutStatusChipMapper: Record<CampaignPayoutStatusType, TChipType> = {
+  COMPLETED: { label: 'gift.payout-statuses.COMPLETED', color: 'success' },
+  REVERSED: { label: 'gift.payout-statuses.REVERSED', color: 'error' },
 };

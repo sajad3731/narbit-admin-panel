@@ -1252,6 +1252,10 @@
       "NORMAL": "پیش‌فرض",
       "SOCIAL": "سوشال"
     },
+    "payout-statuses": {
+      "COMPLETED": "پرداخت شده",
+      "REVERSED": "برگشت خورده"
+    },
     "code-types": {
       "UNIQUE": "یونیک",
       "STATIC": "ثابت"
