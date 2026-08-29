@@ -3,8 +3,10 @@ import type {
   ManualTradeSortFieldType,
   ReportSearchManualTradesParams,
 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 import type { SortDirection } from '@mui/material';
 
+import { toApiDateTime } from '@/utils/date';
 import {
   addPhoneCountryPrefix,
   formatByCurrenciesMeta,
@@ -18,7 +20,13 @@ import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 export interface MappedSearchManualTradesInput extends Omit<
   ReportSearchManualTradesParams,
-  'page' | 'page_size' | 'sort_field' | 'sort_order' | 'search'
+  | 'page'
+  | 'page_size'
+  | 'sort_field'
+  | 'sort_order'
+  | 'search'
+  | 'created_at_from'
+  | 'created_at_to'
 > {
   page?: number;
   rowsPerPage?: number;
@@ -31,6 +39,9 @@ export interface MappedSearchManualTradesInput extends Omit<
   order?: SortDirection;
   /** The phone filter, as typed in the panel (`09…`); prefixed on the way out. */
   search?: string | null;
+  /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
+  created_at_from?: DateInput;
+  created_at_to?: DateInput;
 }
 
 export const mapSearchManualTradesInput = ({
@@ -39,6 +50,8 @@ export const mapSearchManualTradesInput = ({
   orderBy,
   order,
   search,
+  created_at_from,
+  created_at_to,
   ...input
 }: MappedSearchManualTradesInput): ReportSearchManualTradesParams =>
   // A filter nobody set is left out of the query string entirely.
@@ -50,6 +63,10 @@ export const mapSearchManualTradesInput = ({
     // The filter is an ILIKE on the stored number, which the backend keeps with
     // its country prefix — and it can still be partial while the admin types.
     search: addPhoneCountryPrefix(search),
+    // Both ends are inclusive and the picker only offers whole days, so the
+    // range runs from midnight of the first day to the last moment of the last.
+    created_at_from: toApiDateTime(created_at_from, 'start'),
+    created_at_to: toApiDateTime(created_at_to, 'end'),
     ...input,
   });
 

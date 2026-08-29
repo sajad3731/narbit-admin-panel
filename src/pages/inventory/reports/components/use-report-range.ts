@@ -1,16 +1,12 @@
-import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useTranslate } from '@/locales';
+import { toApiDateTime } from '@/utils/date';
 
 import { getReportRangeSchema, reportRangeDefaults } from '../schema';
 import type { ReportRangeFormValues } from '../schema';
-
-/** A picker value is only worth querying with once it is a real date. */
-const toIso = (value: ReportRangeFormValues['from']): string =>
-  dayjs.isDayjs(value) && value.isValid() ? value.toISOString() : '';
 
 /**
  * One report tab's date range: the form the pickers bind to, plus the ISO
@@ -32,5 +28,7 @@ export function useReportRange(daysBack: number) {
 
   const [from, to] = useWatch({ control: methods.control, name: ['from', 'to'] });
 
-  return { methods, from: toIso(from), to: toIso(to) };
+  // The period bounds are exact instants (both pickers ask for a time), so the
+  // values go out as they were picked. An incomplete range yields `''`.
+  return { methods, from: toApiDateTime(from) ?? '', to: toApiDateTime(to) ?? '' };
 }

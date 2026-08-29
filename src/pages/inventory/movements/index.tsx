@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Paper, TableBody, Typography, Button } from '@mui/material';
 
+import { toApiDateTime } from '@/utils/date';
 import { cleanEmptyParams } from '@/utils/params';
 
 import _axios from '@/api/client/axios';
@@ -41,12 +42,6 @@ import {
   type MovementsFiltersValues,
   buildDefaultMovementsFilters,
 } from './schema';
-
-const toIso = (val: string | Date | null): string | null => {
-  if (!val) return null;
-  const day = dayjs(val);
-  return day.isValid() ? day.toISOString() : null;
-};
 
 const buildInitialFromSearchParams = (sp: URLSearchParams): MovementsFiltersValues => {
   const defaults = buildDefaultMovementsFilters();
@@ -93,8 +88,8 @@ const InventoryMovementsPage: FC = () => {
     if (currencyType) next.set('currencyType', currencyType);
     if (movementType) next.set('movementType', movementType);
     if (debouncedReference) next.set('referenceUuid', debouncedReference);
-    if (fromDate) next.set('from', toIso(fromDate) ?? '');
-    if (toDate) next.set('to', toIso(toDate) ?? '');
+    if (fromDate) next.set('from', toApiDateTime(fromDate) ?? '');
+    if (toDate) next.set('to', toApiDateTime(toDate) ?? '');
     setSearchParams(next, { replace: true });
   }, [
     providerName,
@@ -115,8 +110,10 @@ const InventoryMovementsPage: FC = () => {
         currencyType: currencyType || null,
         movementType: movementType || null,
         referenceUuid: debouncedReference || null,
-        from: toIso(fromDate as string),
-        to: toIso(toDate as string),
+        // The pickers only offer whole days, so the range runs from midnight of
+        // the first day to the last moment of the last.
+        from: toApiDateTime(fromDate, 'start'),
+        to: toApiDateTime(toDate, 'end'),
       }),
     [
       table.page,
@@ -168,8 +165,8 @@ const InventoryMovementsPage: FC = () => {
         provider_name: providerName || undefined,
         currency_type: currencyType || undefined,
         movement_type: movementType || undefined,
-        date_from: toIso(fromDate as string) ?? undefined,
-        date_to: toIso(toDate as string) ?? undefined,
+        date_from: toApiDateTime(fromDate, 'start') ?? undefined,
+        date_to: toApiDateTime(toDate, 'end') ?? undefined,
       });
       const res = await _axios.get('/api/v1/admin/otc/provider-inventory-movements.csv', {
         params: csvParams,

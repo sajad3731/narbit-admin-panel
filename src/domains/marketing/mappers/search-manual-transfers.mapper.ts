@@ -6,18 +6,9 @@ import type {
   MarketingSearchManualTransfersParams,
 } from '@/api/generated/api';
 
-import dayjs from 'dayjs';
-
+import { toApiDateTime } from '@/utils/date';
 import { addPhoneCountryPrefix, formatByCurrenciesMeta } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
-
-/** The range pickers hold a dayjs; the endpoint takes an ISO string. */
-const toApiDateTime = (value: DateInput): string | null => {
-  if (!value) return null;
-
-  const date = dayjs(value);
-  return date.isValid() ? date.toISOString() : null;
-};
 
 // ----------------------------------------------------------------------------- //
 
@@ -56,8 +47,10 @@ export const mapSearchManualTransfersInput = ({
   ...params
 }: MappedSearchManualTransfersInput): MarketingSearchManualTransfersParams => ({
   ...params,
-  created_at_from: toApiDateTime(created_at_from),
-  created_at_to: toApiDateTime(created_at_to),
+  // Both ends are inclusive and the picker only offers whole days, so the range
+  // runs from midnight of the first day to the last moment of the last.
+  created_at_from: toApiDateTime(created_at_from, 'start'),
+  created_at_to: toApiDateTime(created_at_to, 'end'),
   page: tablePageCorrection(params.page),
   page_size: rowsPerPage,
   sort_field: orderBy ? sortFieldMapper[orderBy] : undefined,

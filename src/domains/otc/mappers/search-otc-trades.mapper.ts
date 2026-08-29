@@ -8,7 +8,9 @@ import type {
   StrategyType,
   TradeSideType,
 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 
+import { toApiDateTime } from '@/utils/date';
 import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -36,8 +38,9 @@ export interface MappedSearchOtcTradesInput {
   strategy?: StrategyType | null;
   status?: OTCTradeStatusType | null;
   isParent?: boolean | null;
-  from?: string | null;
-  to?: string | null;
+  /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
+  from?: DateInput;
+  to?: DateInput;
 }
 
 /**
@@ -67,8 +70,10 @@ export const mapSearchOtcTradesInput = (
   strategy_type: input.strategy,
   status_type: input.status,
   is_parent: input.isParent,
-  date_from: input.from,
-  date_to: input.to,
+  // Both ends are inclusive and the picker only offers whole days, so the range
+  // runs from midnight of the first day to the last moment of the last.
+  date_from: toApiDateTime(input.from, 'start'),
+  date_to: toApiDateTime(input.to, 'end'),
   ...resolveCurrencies(input),
 });
 

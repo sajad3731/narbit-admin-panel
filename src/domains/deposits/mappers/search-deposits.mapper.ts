@@ -8,8 +8,10 @@ import type {
   SearchFiatDepositsSortColumnsType,
   UserDTOV1,
 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 import type { SortDirection } from '@mui/material';
 
+import { toApiDateTime } from '@/utils/date';
 import { addPhoneCountryPrefix, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -31,8 +33,9 @@ export interface MappedSearchDepositsInput {
   userId?: string | null;
   status?: FiatDepositStatusType | null;
   type?: DepositType | null;
-  from?: string | null;
-  to?: string | null;
+  /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
+  from?: DateInput;
+  to?: DateInput;
   fullName?: string | null;
   phone?: string | null;
   nationalCode?: string | null;
@@ -59,8 +62,10 @@ export const mapSearchDepositsInput = (
   account_number: input.accountNumber,
   deposit_status_type: input.status,
   deposit_type: input.type,
-  date_from: input.from,
-  date_to: input.to,
+  // Both ends are inclusive and the picker only offers whole days, so the range
+  // runs from midnight of the first day to the last moment of the last.
+  date_from: toApiDateTime(input.from, 'start'),
+  date_to: toApiDateTime(input.to, 'end'),
 });
 
 // ----------------------------------------------------------------------------- //

@@ -7,7 +7,9 @@ import type {
   UserActivationStatusType,
   UserSearchUsersParams,
 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 
+import { toApiDateTime } from '@/utils/date';
 import { fullNameCreator } from '@/utils/string';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 import { addPhoneCountryPrefix, removePhoneCountryPrefix } from '@/utils/number';
@@ -29,8 +31,9 @@ export interface MappedSearchUsersInput {
   userType?: UserType[] | null;
   status?: UserActivationStatusType[] | null;
   level?: KYCLevelType[] | null;
-  from?: string | null;
-  to?: string | null;
+  /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
+  from?: DateInput;
+  to?: DateInput;
 }
 
 export const mapSearchUsersInput = (input: MappedSearchUsersInput): UserSearchUsersParams => ({
@@ -46,8 +49,10 @@ export const mapSearchUsersInput = (input: MappedSearchUsersInput): UserSearchUs
   user_type: input.userType,
   status_type: input.status,
   kyc_level_type: input.level,
-  created_at_from: input.from,
-  created_at_to: input.to,
+  // Both ends are inclusive and the picker only offers whole days, so the range
+  // runs from midnight of the first day to the last moment of the last.
+  created_at_from: toApiDateTime(input.from, 'start'),
+  created_at_to: toApiDateTime(input.to, 'end'),
 });
 
 export interface MappedSearchUsers {
