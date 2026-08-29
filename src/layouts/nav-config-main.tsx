@@ -168,7 +168,7 @@ export const UseNavData = () => {
             {
               title: t('header.items.marketing.campaigns'),
               path: paths.marketing.campaigns,
-              // perm: PERM.marketingSearchCampaignPayouts,
+              perm: PERM.marketingSearchCampaigns,
             },
             {
               title: t('header.items.marketing.manual-transfers'),

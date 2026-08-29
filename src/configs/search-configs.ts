@@ -235,3 +235,10 @@ export const searchManualTransfersConfig: SearchConfig<keyof MappedSearchManualT
     { apiKey: 'search', regex: /[^\d]/, partialRegex: /[^\d]/, priority: 20 },
   ],
 };
+
+// ── CAMPAIGNS ─────────────────────────────────────────────────────────────────
+// The campaign search has one text filter and it is an ILIKE on the name, so
+// there is nothing to detect — whatever is typed goes to `name`.
+export const campaignsSearchConfig: SearchConfig<'name'> = {
+  fields: [{ apiKey: 'name', regex: /./ }],
+};

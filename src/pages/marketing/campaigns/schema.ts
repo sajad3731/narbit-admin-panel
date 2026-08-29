@@ -1,11 +1,11 @@
 import dayjs from 'dayjs';
 import * as z from 'zod';
 
-import { getSchemaUtils } from '@/components/hook-form';
+import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 // Imported as values, not types: each is a const object that drives
 // `schemaUtils.enum` and the form defaults.
-import { CampaignActionType } from '@/api/generated/api';
+import { CampaignActionType, CampaignType, NotificationType } from '@/api/generated/api';
 import {
   GiftAudienceGroup,
   GiftExistingUserScope,
@@ -13,11 +13,12 @@ import {
 } from '@/types/gift-code.types';
 import { type TranslateFn } from '@/types/schema.types';
 
-import { CampaignKind, CampaignRewardMode } from './types';
+import { CampaignRewardMode } from './types';
 
 /**
- * The campaign window, checked across both fields — one date can't tell that
- * the pair is inverted, so the rule sits on the object.
+ * The campaign window, checked across both fields — an inverted window is a 422
+ * from the endpoint, which surfaces as an unattributed toast rather than an
+ * error on the date that is wrong.
  */
 const refineWindow =
   (t: TranslateFn) =>
@@ -25,6 +26,7 @@ const refineWindow =
     const start = dayjs(values.started_at as never);
     const end = dayjs(values.ended_at as never);
 
+    // Each field validates its own shape; this rule only speaks to the pair.
     if (!start.isValid() || !end.isValid() || end.isAfter(start)) return;
 
     ctx.addIssue({
@@ -35,9 +37,31 @@ const refineWindow =
   };
 
 // ----------------------------------------------------------------------
-// The campaign form, shared by create and edit. The audience is asked in two
-// steps — group, then scope — the same way the gift-code form asks it, since
-// the narrowing choice is what decides between a UTM name and a CSV of users.
+// Filters — the list toolbar. The endpoint's only text filter is an ILIKE on
+// the name, so the field carries the API's own param name and
+// `useTableSearchParams` hands it straight over.
+
+export const getCampaignsFiltersSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z.object({
+    name: optionalField(schemaUtils.string()).nullable(),
+  });
+};
+
+export type CampaignsFiltersValues = z.infer<ReturnType<typeof getCampaignsFiltersSchema>>;
+
+export const campaignsFiltersDefaults: CampaignsFiltersValues = {
+  name: '',
+};
+
+// ----------------------------------------------------------------------
+// Create — a referral campaign.
+//
+// The field names are the endpoint's own, except for the four the design asks
+// in two steps: `rewardMode` folds into `target_number`, and the audience
+// group/scope pair folds into `audience_type`, deciding on the way whether a
+// UTM name or a CSV of users has to come with it.
 
 export const getCampaignSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -45,21 +69,28 @@ export const getCampaignSchema = (t: TranslateFn) => {
   return z
     .object({
       name: schemaUtils.string(),
-      description: z.string().optional().nullable(),
-      campaign_type: schemaUtils.enum(CampaignKind),
-      reward_mode: schemaUtils.enum(CampaignRewardMode),
+      // Required by the endpoint (`minLength: 1`), unlike the gift-code one.
+      description: schemaUtils.string(),
+      campaign_type: schemaUtils.enum(CampaignType),
+      rewardMode: schemaUtils.enum(CampaignRewardMode),
       /** Invites the referrer has to gather before anything pays out. */
-      invite_target_count: z.union([schemaUtils.requiredNumberInput({ min: 1 }), z.literal('')]),
+      target_number: z.union([
+        schemaUtils.requiredNumberInput({ min: 1, int: true }),
+        z.literal(''),
+      ]),
       started_at: schemaUtils.date(),
       ended_at: schemaUtils.date(),
       currency_type: z.string().min(1, { error: t('field-required') }),
-      referee_reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
-      referrer_reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
-      referrer_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
-      budget_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      referee_reward: schemaUtils.requiredNumberInput({ min: 0 }),
+      referrer_reward: schemaUtils.requiredNumberInput({ min: 0 }),
+      /** Per-referrer ceiling — how much one referrer may take home in total. */
+      max_reward_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+      /** The campaign budget: everything it may pay out, across all referrers. */
+      usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
       hasAction: z.boolean(),
       condition_action_type: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
       sendNotification: z.boolean(),
+      notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
       isActive: z.boolean(),
       audienceGroup: schemaUtils.enum(GiftAudienceGroup),
       newUserScope: z.union([schemaUtils.enum(GiftNewUserScope), z.literal('')]),
@@ -73,24 +104,25 @@ export const getCampaignSchema = (t: TranslateFn) => {
 
       refineWindow(t)(values, ctx);
 
-      // Only the invite-target mode has a target to reach.
-      if (values.reward_mode === CampaignRewardMode.INVITE_TARGET && !values.invite_target_count) {
-        required('invite_target_count');
+      // Only the threshold mode has a target to reach; per-referral sends 0.
+      if (values.rewardMode === CampaignRewardMode.INVITE_TARGET && !values.target_number) {
+        required('target_number');
       }
-      if (values.hasAction && !values.condition_action_type) required('condition_action_type');
-      if (
-        values.audienceGroup === GiftAudienceGroup.NEW &&
-        values.newUserScope === GiftNewUserScope.UTM_CAMPAIGN &&
-        !values.utm_campaign?.trim()
-      ) {
-        required('utm_campaign');
+      // A referral campaign has to name the action that qualifies a referee —
+      // the endpoint rejects a null one, so the toggle is locked on in the form.
+      if (!values.condition_action_type) required('condition_action_type');
+      if (values.sendNotification && !values.notification_type) required('notification_type');
+      if (values.audienceGroup === GiftAudienceGroup.NEW) {
+        if (!values.newUserScope) required('newUserScope');
+        if (values.newUserScope === GiftNewUserScope.UTM_CAMPAIGN && !values.utm_campaign?.trim()) {
+          required('utm_campaign');
+        }
       }
-      if (
-        values.audienceGroup === GiftAudienceGroup.EXISTING &&
-        values.existingUserScope === GiftExistingUserScope.SPECIFIC &&
-        !values.audience_file
-      ) {
-        required('audience_file');
+      if (values.audienceGroup === GiftAudienceGroup.EXISTING) {
+        if (!values.existingUserScope) required('existingUserScope');
+        if (values.existingUserScope === GiftExistingUserScope.SPECIFIC && !values.audience_file) {
+          required('audience_file');
+        }
       }
     });
 };
@@ -100,25 +132,52 @@ export type CampaignFormValues = z.input<ReturnType<typeof getCampaignSchema>>;
 export const campaignDefaults: CampaignFormValues = {
   name: '',
   description: '',
-  campaign_type: CampaignKind.REFERRAL,
-  reward_mode: CampaignRewardMode.PER_USER,
-  invite_target_count: '',
+  campaign_type: CampaignType.REFERRAL,
+  rewardMode: CampaignRewardMode.PER_USER,
+  target_number: '',
   started_at: '',
   ended_at: '',
   currency_type: '',
-  referee_reward_amount: '',
-  referrer_reward_amount: '',
-  referrer_limit_amount: '',
-  budget_limit_amount: '',
+  referee_reward: '',
+  referrer_reward: '',
+  max_reward_amount: '',
+  usage_limit_amount: '',
   hasAction: true,
   condition_action_type: CampaignActionType.KYC_ONE_VERIFIED,
   sendNotification: true,
+  notification_type: NotificationType.CAMPAIGN_REWARD_RECEIVED,
   isActive: true,
   audienceGroup: GiftAudienceGroup.ALL,
   newUserScope: '',
   existingUserScope: '',
   utm_campaign: '',
   audience_file: null,
+};
+
+// ----------------------------------------------------------------------
+// Edit — the four things a running campaign may still change. Everything else
+// the dialog shows is read-only, because the endpoint takes nothing else.
+
+export const getCampaignEditSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z.object({
+    ended_at: schemaUtils.date(),
+    usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+    sendNotification: z.boolean(),
+    notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
+    isActive: z.boolean(),
+  });
+};
+
+export type CampaignEditFormValues = z.input<ReturnType<typeof getCampaignEditSchema>>;
+
+export const campaignEditDefaults: CampaignEditFormValues = {
+  ended_at: '',
+  usage_limit_amount: '',
+  sendNotification: true,
+  notification_type: NotificationType.CAMPAIGN_REWARD_RECEIVED,
+  isActive: true,
 };
 
 // ----------------------------------------------------------------------

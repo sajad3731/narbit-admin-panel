@@ -1,6 +1,6 @@
 import type { LabelColor } from '@/components/label';
+import type { MappedCampaign } from '@/domains/marketing/mappers/search-campaigns.mapper';
 import type { FC } from 'react';
-import type { CampaignRow } from '../../types';
 
 import { SquarePen, UserRoundPlus } from 'lucide-react';
 
@@ -14,11 +14,13 @@ import { Label } from '@/components/label';
 import { ShowCurrency } from '@/components/show-currency';
 
 import { CampaignAudienceType } from '@/api/generated/api';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { CampaignStatusChipMapper } from '@/constants/chips';
 import { audienceLabelKey } from '@/types/gift-code.types';
 
 interface CampaignTableRowProps {
-  row: CampaignRow;
+  row: MappedCampaign;
   rowNumber: number;
   onEdit: () => void;
   onAddUsers: () => void;
@@ -39,30 +41,19 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
   return (
     <TableRow hover>
       <TableCell>{rowNumber}</TableCell>
-      {/* name — the description, when the admin wrote one, sits underneath */}
       <TableCell sx={{ maxWidth: 240 }}>
         <Typography variant="body2" noWrap title={row.name}>
           {row.name}
         </Typography>
-        {row.description && (
-          <Typography
-            variant="caption"
-            noWrap
-            title={row.description}
-            sx={{ display: 'block', color: 'text.secondary' }}
-          >
-            {row.description}
-          </Typography>
-        )}
       </TableCell>
-      <TableCell>{t(`campaign.kinds.${row.campaign_type}`)}</TableCell>
+      <TableCell>{t(`campaign.types.${row.campaign_type}`)}</TableCell>
       <TableCell>{row.currency_type}</TableCell>
       <TableCell dir="ltr">{toJalali(row.started_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       <TableCell dir="ltr">{toJalali(row.ended_at, 'YYYY/MM/DD HH:mm')}</TableCell>
       <TableCell>
         <ShowCurrency
           persianDigits
-          value={row.budget_limit_amount}
+          value={row.usage_limit_amount}
           currencyType={row.currency_type}
         />
       </TableCell>
@@ -79,17 +70,21 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
       </TableCell>
       <TableCell>
         <Stack direction="row" sx={{ gap: 0.5 }}>
-          <Tooltip title={t('campaign.edit-title')}>
-            <IconButton size="small" onClick={onEdit} aria-label="edit">
-              <SquarePen size={18} />
-            </IconButton>
-          </Tooltip>
-          {canAppendAudience && (
-            <Tooltip title={t('campaign.add-user-title')}>
-              <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
-                <UserRoundPlus size={18} />
+          <Can perm={PERM.marketingUpdateCampaign}>
+            <Tooltip title={t('campaign.edit-title')}>
+              <IconButton size="small" onClick={onEdit} aria-label="edit">
+                <SquarePen size={18} />
               </IconButton>
             </Tooltip>
+          </Can>
+          {canAppendAudience && (
+            <Can perm={PERM.marketingAppendCampaignAudience}>
+              <Tooltip title={t('campaign.add-user-title')}>
+                <IconButton size="small" onClick={onAddUsers} aria-label="add-users">
+                  <UserRoundPlus size={18} />
+                </IconButton>
+              </Tooltip>
+            </Can>
           )}
         </Stack>
       </TableCell>

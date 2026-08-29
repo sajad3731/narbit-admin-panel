@@ -1,24 +1,10 @@
-import type {
-  CampaignActionType,
-  CampaignAudienceType,
-  CampaignStatusType,
-} from '@/api/generated/api';
-
 /**
- * Campaign shapes, as the screen asks for them. Nothing here comes from the
- * generated API yet — the endpoints for referral/volume campaigns don't exist,
- * so the enums the form needs live next to the form until they do.
- */
-export const CampaignKind = {
-  REFERRAL: 'REFERRAL',
-  VOLUME: 'VOLUME',
-} as const;
-
-export type CampaignKind = (typeof CampaignKind)[keyof typeof CampaignKind];
-
-/**
- * How the reward is earned: either every invited user pays out on their own,
- * or nothing pays out until the referrer reaches a fixed number of invites.
+ * How the reward is earned, the way the form asks it.
+ *
+ * The API takes one `target_number` — `0` pays out on every referral, `N` pays
+ * out only once the referrer reaches N. The design asks that as a choice plus a
+ * count, so this enum exists for the form state alone; `toTargetNumber` folds
+ * the answer back down.
  */
 export const CampaignRewardMode = {
   PER_USER: 'PER_USER',
@@ -27,17 +13,6 @@ export const CampaignRewardMode = {
 
 export type CampaignRewardMode = (typeof CampaignRewardMode)[keyof typeof CampaignRewardMode];
 
-/** One row of the campaign list — a placeholder for the search endpoint's row. */
-export interface CampaignRow {
-  id: string;
-  name: string;
-  description?: string | null;
-  campaign_type: CampaignKind;
-  currency_type: string;
-  started_at: string;
-  ended_at: string;
-  budget_limit_amount: string;
-  audience_type: CampaignAudienceType;
-  condition_action_type: CampaignActionType | null;
-  status_type: CampaignStatusType;
-}
+/** Collapses the form's mode + count into the single number the API accepts. */
+export const toTargetNumber = (mode: CampaignRewardMode, count: number | string | ''): number =>
+  mode === CampaignRewardMode.INVITE_TARGET ? Number(count) : 0;

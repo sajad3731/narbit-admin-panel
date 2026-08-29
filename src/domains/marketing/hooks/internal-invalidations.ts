@@ -1,6 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 export const invalidateAfterCampaignChange = (queryClient: QueryClient) => {
+  // The campaign search returns every shell, gift-code campaigns included, so a
+  // change to either kind dates that list.
+  queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+  queryClient.invalidateQueries({ queryKey: ['campaign'] });
   queryClient.invalidateQueries({ queryKey: ['gift-code-campaigns'] });
   queryClient.invalidateQueries({ queryKey: ['gift-code-campaign'] });
   queryClient.invalidateQueries({ queryKey: ['gift-codes'] });

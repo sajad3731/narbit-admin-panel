@@ -106,6 +106,10 @@
     "audience-appended": "{{added}} کاربر افزوده شد و {{skipped}} ردیف تکراری نادیده گرفته شد.",
     "code-count-exceeds-budget": "تعداد کدها می‌تواند بیش از سقف بودجه خرج کند."
   },
+  "campaign": {
+    "created": "کمپین با موفقیت ایجاد شد.",
+    "updated": "کمپین با موفقیت ویرایش شد."
+  },
   "upload": {
     "errors": {
       "file-invalid-type": "نوع فایل باید {{accept}} باشد",

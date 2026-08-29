@@ -1366,9 +1366,9 @@
     "budget-cap": "سقف بودجه کمپین",
     "create": "ایجاد",
     "save": "ذخیره",
-    "kinds": {
+    "types": {
       "REFERRAL": "کمپین ریفرال",
-      "VOLUME": "کمپین حجمی"
+      "GIFT_CODE": "کد هدیه"
     },
     "reward-modes": {
       "PER_USER": "به ازای هر کاربر",

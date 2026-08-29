@@ -3,10 +3,13 @@ import type { FC } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { useTranslate } from '@/locales';
+
+import { useAppendCampaignAudience } from '@/domains/marketing/hooks/useAppendCampaignAudience';
 
 import { Dialog } from '@/components/dialog';
 import { Form } from '@/components/hook-form';
@@ -21,11 +24,18 @@ import { CampaignAudienceUpload } from './campaign-form-fields';
 interface AddUsersModalProps {
   open: boolean;
   onClose: () => void;
+  campaignId: string | null;
 }
 
-/** Widens a running campaign's target list — the same CSV the create form takes. */
-export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose }) => {
+/**
+ * Widens a running campaign's target list — the same CSV the create form takes,
+ * applied after the fact. The response says how many landed, how many were
+ * already there, and which rows matched no account.
+ */
+export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose, campaignId }) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
+  const { mutateAsync, isPending } = useAppendCampaignAudience();
 
   const methods = useForm<AudienceAppendFormValues>({
     resolver: zodResolver(getAudienceAppendSchema(t) as any),
@@ -39,8 +49,28 @@ export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const onSubmit = methods.handleSubmit(() => {
-    onClose();
+  const onSubmit = methods.handleSubmit(async (values) => {
+    if (!campaignId || !values.audience_file) return;
+
+    try {
+      const result = await mutateAsync({
+        campaignId,
+        audience_file: values.audience_file,
+      });
+
+      toast.success(
+        tMessages('gift.audience-appended', {
+          added: result.added_count,
+          skipped: result.skipped_duplicate_count,
+        })
+      );
+      if (result.unresolved_rows?.length) {
+        toast.warning(tMessages('gift.unresolved-rows', { count: result.unresolved_rows.length }));
+      }
+      onClose();
+    } catch {
+      // global toast handled by the axios interceptor
+    }
   });
 
   return (
@@ -62,7 +92,7 @@ export const AddUsersModal: FC<AddUsersModalProps> = ({ open, onClose }) => {
             <Button variant="outlined" onClick={onClose}>
               {t('back')}
             </Button>
-            <Button variant="contained" type="submit" disabled={!file}>
+            <Button variant="contained" type="submit" loading={isPending} disabled={!file}>
               {t('campaign.save')}
             </Button>
           </Stack>

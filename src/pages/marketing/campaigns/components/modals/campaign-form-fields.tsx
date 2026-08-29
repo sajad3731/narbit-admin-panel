@@ -1,7 +1,8 @@
 import type { LabelColor } from '@/components/label';
 import type { FC } from 'react';
 
-import { useWatch } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, MenuItem, Stack, Typography } from '@mui/material';
 
@@ -11,6 +12,8 @@ import { Field } from '@/components/hook-form';
 import { Label } from '@/components/label';
 
 import { GIFT_ACTION } from '@/constants/selects';
+
+import { CAMPAIGN_NOTIFICATION_TYPE } from '../../constants';
 
 // ----------------------------------------------------------------------
 // The rows the create and edit dialogs share. Each reads its values off the
@@ -71,10 +74,19 @@ interface CampaignActionRowProps {
   disabled?: boolean;
 }
 
-/** The gate a user has to clear before the reward is released. */
+/**
+ * The gate a referee has to clear before the reward is released. A referral
+ * campaign may not pay out without one — the endpoint rejects a null action —
+ * so the toggle is locked on and only the action itself is a choice.
+ */
 export const CampaignActionRow: FC<CampaignActionRowProps> = ({ disabled }) => {
   const { t } = useTranslate('common');
+  const { setValue } = useFormContext();
   const hasAction = !!useWatch({ name: 'hasAction' });
+
+  useEffect(() => {
+    if (!hasAction) setValue('hasAction', true, { shouldValidate: true });
+  }, [hasAction, setValue]);
 
   return (
     <Grid size={12}>
@@ -92,7 +104,7 @@ export const CampaignActionRow: FC<CampaignActionRowProps> = ({ disabled }) => {
       >
         <Field.Switch
           name="hasAction"
-          disabled={disabled}
+          disabled
           label={
             <Label color={hasAction ? 'success' : 'default'} variant="soft" disabled={disabled}>
               {t('gift.has-action')}
@@ -108,6 +120,66 @@ export const CampaignActionRow: FC<CampaignActionRowProps> = ({ disabled }) => {
             fullWidth
           >
             {GIFT_ACTION.map(({ label, value }) => (
+              <MenuItem key={value} value={value}>
+                {t(label)}
+              </MenuItem>
+            ))}
+          </Field.Select>
+        )}
+      </Stack>
+    </Grid>
+  );
+};
+
+interface CampaignNotificationRowProps {
+  disabled?: boolean;
+}
+
+/**
+ * Whether the campaign announces itself, and as what. The API models this as a
+ * single nullable `notification_type`; the design draws a toggle, so the toggle
+ * is what decides between `null` and the chosen event.
+ */
+export const CampaignNotificationRow: FC<CampaignNotificationRowProps> = ({ disabled }) => {
+  const { t } = useTranslate('common');
+  const sendNotification = !!useWatch({ name: 'sendNotification' });
+
+  return (
+    <Grid size={12}>
+      <Stack
+        direction="row"
+        spacing={{ xs: 0, md: 1 }}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          p: 2,
+          border: 1,
+          borderColor: 'divider',
+          borderRadius: 1,
+        }}
+      >
+        <Field.Switch
+          name="sendNotification"
+          disabled={disabled}
+          label={
+            <Label
+              color={sendNotification ? 'success' : 'default'}
+              variant="soft"
+              disabled={disabled}
+            >
+              {t('gift.send-notification')}
+            </Label>
+          }
+          labelPlacement="start"
+        />
+        {sendNotification && (
+          <Field.Select
+            name="notification_type"
+            label={t('gift.notification-type')}
+            disabled={disabled}
+            fullWidth
+          >
+            {CAMPAIGN_NOTIFICATION_TYPE.map(({ label, value }) => (
               <MenuItem key={value} value={value}>
                 {t(label)}
               </MenuItem>

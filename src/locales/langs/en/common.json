@@ -932,9 +932,9 @@
     "budget-cap": "Campaign budget cap",
     "create": "Create",
     "save": "Save",
-    "kinds": {
+    "types": {
       "REFERRAL": "Referral campaign",
-      "VOLUME": "Volume campaign"
+      "GIFT_CODE": "Gift code"
     },
     "reward-modes": {
       "PER_USER": "Per user",

@@ -1,5 +1,5 @@
-import type { GuardedTab } from '@/hooks/use-guarded-tabs';
 import type { Permission } from '@/auth/permissions.generated';
+import type { GuardedTab } from '@/hooks/use-guarded-tabs';
 
 import { PERM } from '@/auth/permissions.generated';
 

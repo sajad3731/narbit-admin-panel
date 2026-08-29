@@ -70,6 +70,10 @@
     "audience-appended": "{{added}} users added, {{skipped}} duplicate rows skipped.",
     "code-count-exceeds-budget": "This many codes can outspend the campaign budget."
   },
+  "campaign": {
+    "created": "Campaign created successfully.",
+    "updated": "Campaign updated successfully."
+  },
   "upload": {
     "errors": {
       "file-invalid-type": "File type must be {{accept}}",
