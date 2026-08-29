@@ -317,3 +317,18 @@ export type AudienceAppendFormValues = z.input<ReturnType<typeof getAudienceAppe
 export const audienceAppendDefaults: AudienceAppendFormValues = {
   audience_file: null,
 };
+
+// ---- PAYOUT ----------------------------------------------------------------------
+
+export const getPayoutUsersSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+  return z.object({
+    search: optionalField(schemaUtils.string()).nullable(),
+  });
+};
+
+export type PayoutUsersFormValues = z.input<ReturnType<typeof getPayoutUsersSchema>>;
+
+export const payoutUsersDefaults: PayoutUsersFormValues = {
+  search: '',
+};

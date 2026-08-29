@@ -32,7 +32,11 @@ export interface UseTableSearchParamsOptions<
    */
   searchConfig?: SearchConfig<TSearchKey>;
   filterFields?: Path<TFormValues>[];
-  table: UseTableReturn;
+  /**
+   * The page's table. Omit for lists that page themselves — an infinite scroll
+   * carries its own page param — so the result holds search and filters only.
+   */
+  table?: UseTableReturn;
   debounceMs?: number;
 }
 
@@ -143,7 +147,7 @@ export function useTableSearchParams<
 
   const filterValues = useWatch({ control, name: filterFields }) as unknown[];
 
-  const { page, rowsPerPage, order, orderBy } = table;
+  const { page, rowsPerPage, order, orderBy } = table ?? ({} as Partial<UseTableReturn>);
 
   return useMemo(() => {
     const filtersObj = Object.fromEntries(filterFields.map((field, i) => [field, filterValues[i]]));

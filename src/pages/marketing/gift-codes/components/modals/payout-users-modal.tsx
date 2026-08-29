@@ -1,3 +1,4 @@
+import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
 import { GiftCodeType } from '@/api/generated/api';
 import { Dialog, type DialogProps } from '@/components/dialog';
 import { Scrollbar } from '@/components/scrollbar';
@@ -22,6 +23,13 @@ import {
 } from '@mui/material';
 import { useEffect, useRef, type FC } from 'react';
 
+import { Field, Form } from '@/components/hook-form';
+import { searchPayoutUsersConfig } from '@/configs/search-configs';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import type { PayoutUsersFormValues } from '../../schema';
+import { getPayoutUsersSchema, payoutUsersDefaults } from '../../schema';
 import { PayoutUserRow } from '../table/payout-user-row';
 
 interface PayoutUsersModalProps extends DialogProps {
@@ -30,6 +38,28 @@ interface PayoutUsersModalProps extends DialogProps {
 
 export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...props }) => {
   const { t } = useTranslate('common');
+
+  const methods = useForm<PayoutUsersFormValues>({
+    resolver: zodResolver(getPayoutUsersSchema(t) as any),
+    defaultValues: payoutUsersDefaults,
+  });
+
+  // ── Params ───────────────────────────────────────────────────────────────
+  // One box, two params: the detector reads what was typed and sends a digit run
+  // as `phone_number` and a name as `search`. No `table` — the list pages itself
+  // as the admin scrolls, so page/size belong to the infinite query, not here.
+  const params = useTableSearchParams<MarketingSearchCampaignPayoutsParams, PayoutUsersFormValues>({
+    control: methods.control,
+    searchField: 'search',
+    searchConfig: searchPayoutUsersConfig,
+  });
+
+  // Each opening starts from an empty box — the previous campaign's search would
+  // otherwise filter the list of a campaign it has nothing to do with.
+  useEffect(() => {
+    if (props.open) methods.reset(payoutUsersDefaults);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.open]);
 
   const { data: campaign, isFetching: campaignLoading } = useGiftCodeCampaign(
     props?.open ? (campaignId ?? undefined) : undefined
@@ -41,7 +71,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
-  } = useInfiniteSearchCampaignPayouts(props?.open ? (campaignId ?? undefined) : undefined);
+  } = useInfiniteSearchCampaignPayouts(props?.open ? (campaignId ?? undefined) : undefined, params);
 
   const rows = payoutUsers?.rows || [];
 
@@ -97,7 +127,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
               sx={{
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: ({ palette }) => palette.background.neutral,
+                backgroundColor: 'background.neutral',
                 p: { xs: 1, sm: 2, md: 3 },
                 borderRadius: 1,
               }}
@@ -146,7 +176,7 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
               sx={{
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: ({ palette }) => palette.background.neutral,
+                backgroundColor: 'background.neutral',
                 p: { xs: 1, sm: 2, md: 3 },
                 borderRadius: 1,
               }}
@@ -194,6 +224,14 @@ export const PayoutUsersModal: FC<PayoutUsersModalProps> = ({ campaignId, ...pro
               )}
             </Stack>
           </Stack>
+          <Form methods={methods}>
+            <Field.Text
+              fullWidth
+              label={t('users-search')}
+              placeholder={t('search-for-a-name-or-contact-number')}
+              name="search"
+            />
+          </Form>
           <Box>
             <Scrollbar ref={scrollRef} fillContent={false} sx={{ maxHeight: 420 }}>
               <Table stickyHeader sx={{ minWidth: 420 }}>

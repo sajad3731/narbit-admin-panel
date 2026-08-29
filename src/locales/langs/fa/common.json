@@ -446,6 +446,10 @@
   "price": "قیمت",
   "gift-code-section-explanation": "توضیحات بخش کدهدیه",
   "gift-code-explanation": "توضیحات کدهدیه",
+  "filter-not-supported": "این فیلتر هنوز از سمت سرویس پشتیبانی نمی‌شود",
+  "kyc-verified": "احراز شده",
+  "users-search": "جستجوی کاربران",
+  "search-for-a-name-or-contact-number": "جستجوی نام یا شماره تماس...",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
   "people-invited-": "{{count}} نفر دعوت شده",
   "buy-": "خرید {{currency}}",
@@ -1315,8 +1319,6 @@
       "INVITE_TARGET": "تعداد دعوت مشخص"
     }
   },
-  "filter-not-supported": "این فیلتر هنوز از سمت سرویس پشتیبانی نمی‌شود",
-  "kyc-verified": "احراز شده",
   "home": {
     "title": "به دنبال چی بخشی هستید؟",
     "subtitle": "با استفاده از فیلد پایین می‌توانید به راحتی در بین تمام صفحات اپلیکیشن به جستجو بپردازید. همچنین با استفاده از ({{shortcut}}) می‌توانید در هر نقطه‌ای از اپلیکیشن به این امکان دسترسی داشته باشید.",

@@ -5,6 +5,7 @@ import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/searc
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
 import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
 import type { SearchConfig } from '@/utils/search';
 
 // The one place the "complete Iranian mobile" shape is defined — the same
@@ -203,3 +204,19 @@ export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketCon
 export const searchConfig: SearchConfig<'search'> = {
   fields: [{ apiKey: 'search', regex: /./ }],
 };
+
+// ── GIFT-CODE PAYOUTS ─────────────────────────────────────────────────────────
+// The endpoint splits the one search box in two: `search` is an ILIKE over the
+// beneficiary's first/last name, `phone_number` an ILIKE over their number.
+export const searchPayoutUsersConfig: SearchConfig<keyof MarketingSearchCampaignPayoutsParams> = {
+  fields: [
+    {
+      apiKey: 'phone_number',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_CANDIDATE,
+      priority: 10,
+    },
+    { apiKey: 'search', regex: FA_NAME, partialRegex: FA_NAME, priority: 20 },
+  ],
+};
+

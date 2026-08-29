@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
+import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
 import { marketingSearchCampaignPayouts } from '@/api/generated/api';
 
 import { mapCampaignPayout } from '../mappers/search-campaign-payouts.mapper';
@@ -11,13 +12,18 @@ import { mapCampaignPayout } from '../mappers/search-campaign-payouts.mapper';
  */
 const PAGE_SIZE = 20;
 
-export const useInfiniteSearchCampaignPayouts = (campaignId?: string) =>
+export const useInfiniteSearchCampaignPayouts = (
+  campaignId?: string,
+  params: MarketingSearchCampaignPayoutsParams = {}
+) =>
   useInfiniteQuery({
-    queryKey: ['campaign-payouts', 'infinite', campaignId],
+    // The search params are part of the key: a new search is a new list, so it
+    // starts again at page one rather than appending to what is on screen.
+    queryKey: ['campaign-payouts', 'infinite', campaignId, params],
     queryFn: ({ pageParam, signal }) =>
       marketingSearchCampaignPayouts(
         campaignId || '',
-        { page: pageParam, page_size: PAGE_SIZE },
+        { ...params, page: pageParam, page_size: PAGE_SIZE },
         signal
       ),
     initialPageParam: 1,
