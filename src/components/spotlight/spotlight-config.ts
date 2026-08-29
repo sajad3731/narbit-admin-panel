@@ -35,6 +35,14 @@ export type SpotlightItem = Translatable & {
   path: string;
   /** Endpoint permission the route's `PermGuard` checks. Omitted for the few routes that carry no guard, which everyone sees. */
   permission?: Permission;
+  /**
+   * The endpoints the destination's own sections read, for a page that is a
+   * strip of independently guarded sections rather than one list. The entry
+   * survives while at least one section is readable, and disappears only when
+   * the role holds none of them — the same rule `useGuardedTabs` applies to the
+   * strip itself, so the palette never opens a page with nothing inside it.
+   */
+  sections?: readonly Permission[];
   group: SpotlightGroup;
 };
 
@@ -243,8 +251,10 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     title: 'Campaigns',
     titleKey: 'layout:header.items.marketing.campaigns',
     path: paths.marketing.campaigns,
-    // Matches the route: no campaign permission is generated yet, so the screen
-    // is open to everyone and the entry must be too.
+    // The route itself is still unguarded (there is a TODO on it), but the page
+    // is nothing but the campaign list, so a role that cannot read that list
+    // has no reason to be offered the destination.
+    permission: PERM.marketingSearchCampaigns,
     group: 'marketing',
   },
   {
