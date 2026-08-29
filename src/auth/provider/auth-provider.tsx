@@ -108,9 +108,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const status = state.loading ? 'loading' : checkAuthenticated;
 
+  // Login returns to wherever the admin already is; only logout goes to the
+  // fixed landing URL, since the page left behind is no longer readable.
   const login = useCallback(() => {
     keycloak.login({
-      redirectUri: import.meta.env.VITE_REDIRECT_URI,
+      redirectUri: window.location.href,
     });
   }, []);
 

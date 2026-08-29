@@ -13,7 +13,12 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
 
   useEffect(() => {
     if (!loading && !authenticated) {
-      keycloak.login({ redirectUri: import.meta.env.VITE_REDIRECT_URI });
+      // Come back to the page that was asked for, not to a fixed landing URL.
+      // The silent SSO check fails whenever the browser withholds the Keycloak
+      // cookie from its iframe (third-party cookie blocking), so this login
+      // round-trip runs on ordinary reloads of a deep link — sending it to a
+      // constant would drop the URL the admin actually opened.
+      keycloak.login({ redirectUri: window.location.href });
     }
   }, [authenticated, loading]);
 
