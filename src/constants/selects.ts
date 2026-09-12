@@ -68,6 +68,7 @@ export const USER_LEVEL: {
   { value: 'ONE', label: 'kyc-level.ONE' },
   { value: 'TWO', label: 'kyc-level.TWO' },
   { value: 'LEGAL', label: 'kyc-level.LEGAL' },
+  { value: 'VIP', label: 'kyc-level.VIP' },
 ];
 
 export const ACCOUNT_STATUS = enumToOptions(UserActivationStatusType, 'user-status');

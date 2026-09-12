@@ -291,7 +291,9 @@
     "ZEROTH": "Level zero",
     "BASIC": "Basic",
     "ONE": "Level one",
-    "TWO": "Level two"
+    "TWO": "Level two",
+    "LEGAL": "Legal entity",
+    "VIP": "VIP"
   },
   "kyc-document-type": {
     "pending": "Pending",
@@ -315,6 +317,8 @@
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
     "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "Already registered (redirect to login)",
     "USER_NOT_REGISTERED": "User not registered",
+    "TREASURY_RECONCILIATION_DRIFT": "Treasury reconciliation drift",
+    "TREASURY_DESK_COVERAGE_SHORTFALL": "Treasury desk coverage shortfall",
     "GIFT_CODE": "Gift code",
     "MANUAL_TRANSFER": "Manual transfer",
     "CAMPAIGN_REWARD_RECEIVED": "Campaign reward received"
@@ -341,7 +345,9 @@
     "CHANGE_INFO": "Change info",
     "KYC_LEVEL1_APPROVED": "KYC level 1 approved",
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
+    "KYC_LEGAL_IDENTITY_APPROVED": "Legal identity approved",
     "KYC_LEVEL_DOWNGRADED": "KYC level downgraded",
+    "KYC_LEVEL_UPGRADED": "KYC level upgraded",
     "KYC_VIDEO_CHALLENGE_ISSUED": "KYC video challenge issued",
     "KYC_VIDEO_SUBMITTED": "KYC video submitted",
     "KYC_VIDEO_REJECTED": "KYC video rejected",

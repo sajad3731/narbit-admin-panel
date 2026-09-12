@@ -493,7 +493,8 @@
     "ZEROTH": "سطح صفر",
     "BASIC": "سطح پایه",
     "ONE": "سطح یک",
-    "TWO": "سطح دو"
+    "TWO": "سطح دو",
+    "VIP": "سطح VIP"
   },
   "user-status": {
     "ACTIVE": "فعال",
@@ -572,10 +573,12 @@
     "INACTIVATE": "غیرفعال‌سازی حساب",
     "KYC_LEVEL1_APPROVED": "تأیید احراز هویت سطح ۱",
     "KYC_LEVEL2_APPROVED": "تأیید احراز هویت سطح ۲",
+    "KYC_LEGAL_IDENTITY_APPROVED": "تأیید هویت سازمانی",
     "KYC_VIDEO_CHALLENGE_ISSUED": "صدور کد ویدئوی احراز هویت",
     "KYC_VIDEO_SUBMITTED": "ارسال ویدئوی احراز هویت",
     "KYC_VIDEO_REJECTED": "رد ویدئوی احراز هویت",
     "KYC_LEVEL_DOWNGRADED": "تنزیل سطح احراز هویت",
+    "KYC_LEVEL_UPGRADED": "ارتقای سطح احراز هویت",
     "CHANGE_PHONE_NUMBER": "تغییر شماره موبایل",
     "CHANGE_EMAIL_VERIFIED": "تأیید تغییر ایمیل",
     "ENABLE_TWO_FACTOR": "فعال‌سازی احراز هویت دو مرحله‌ای",
@@ -688,6 +691,8 @@
     "DB_CONNECTION_POOL_EXHAUSTED": "ظرفیت اتصال‌های پایگاه داده به پایان رسید",
     "VAULT_UNREACHABLE": "دسترسی به Vault برقرار نشد",
     "SIGNER_UNREACHABLE": "دسترسی به سرویس امضا برقرار نشد",
+    "TREASURY_RECONCILIATION_DRIFT": "مغایرت در تطبیق موجودی خزانه",
+    "TREASURY_DESK_COVERAGE_SHORTFALL": "کسری پوشش موجودی میز خزانه",
     "GIFT_CODE": "کد هدیه",
     "MANUAL_TRANSFER": "انتقال دستی",
     "CAMPAIGN_REWARD_RECEIVED": "دریافت جایزه کمپین"
