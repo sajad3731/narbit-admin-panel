@@ -32,10 +32,14 @@ interface GiftCodesToolbarProps {
 export const GiftCodesToolbar: FC<GiftCodesToolbarProps> = ({ onEditSocialCap }) => {
   const { t } = useTranslate('common');
 
-  const { can } = useRoles();
+  const { canAll } = useRoles();
   // Both the button and the column it sits in hang off this: without the
-  // permission there is no button, so there must be no empty column either.
-  const canEditSocialCap = !!onEditSocialCap && can(PERM.marketingGetPayoutLimitConfig);
+  // permissions there is no button, so there must be no empty column either.
+  // The dialog reads the current cap before it saves a new one, so it takes
+  // both endpoints — a role holding only one of them cannot edit the cap.
+  const canEditSocialCap =
+    !!onEditSocialCap &&
+    canAll([PERM.marketingGetPayoutLimitConfig, PERM.marketingUpsertPayoutLimitConfig]);
 
   const { reset } = useFormContext<GiftCodesFiltersValues>();
   const hasActiveFilters = useHasActiveFormFilters(giftCodesFiltersDefaults);

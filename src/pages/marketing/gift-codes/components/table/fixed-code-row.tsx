@@ -100,7 +100,11 @@ export const FixedCodeTableRow: FC<FixedCodeTableRowProps> = ({
       </TableCell>
       <TableCell>
         <Stack direction="row" sx={{ gap: 0.5 }}>
-          <Can perm={PERM.marketingUpdateStaticGiftCodeCampaign}>
+          {/* The dialog loads the campaign before it can save it, so it takes
+              both endpoints — a role holding only one of them cannot edit. */}
+          <Can
+            allOf={[PERM.marketingGetGiftCodeCampaign, PERM.marketingUpdateStaticGiftCodeCampaign]}
+          >
             <Tooltip title={t('gift.edit-title')}>
               <IconButton size="small" onClick={onEdit} aria-label="edit">
                 <SquarePen size={18} />

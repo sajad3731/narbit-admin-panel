@@ -28,9 +28,9 @@ export const REWARD_TABS = [
   {
     value: 'CAMPAIGN_PAYOUTS',
     label: 'transactions.campaign-payouts',
-    // The panel is still the design's empty table — campaign payouts cannot yet
-    // be read by user — but this is the endpoint behind it once they can.
-    perm: PERM.marketingSearchCampaignPayouts,
+    // No permission: the panel is still the design's empty table and calls no
+    // endpoint — campaign payouts cannot yet be read by user. Guard it with that
+    // endpoint's permission once the backend offers one.
   },
   {
     value: 'GIFT_CODES',
