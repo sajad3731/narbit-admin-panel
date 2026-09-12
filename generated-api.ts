@@ -742,6 +742,8 @@ export const NotificationType = {
   DB_CONNECTION_POOL_EXHAUSTED: 'DB_CONNECTION_POOL_EXHAUSTED',
   VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
   SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
+  TREASURY_RECONCILIATION_DRIFT: 'TREASURY_RECONCILIATION_DRIFT',
+  TREASURY_DESK_COVERAGE_SHORTFALL: 'TREASURY_DESK_COVERAGE_SHORTFALL',
   GIFT_CODE: 'GIFT_CODE',
   MANUAL_TRANSFER: 'MANUAL_TRANSFER',
 } as const;
@@ -890,6 +892,7 @@ export const KYCLevelType = {
   ONE: 'ONE',
   TWO: 'TWO',
   LEGAL: 'LEGAL',
+  VIP: 'VIP',
 } as const;
 
 export interface BodyUserUpdateUserKycLevel {
@@ -1730,12 +1733,14 @@ export const EventType = {
   INACTIVATE: 'INACTIVATE',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  KYC_LEGAL_IDENTITY_APPROVED: 'KYC_LEGAL_IDENTITY_APPROVED',
   KYC_VIDEO_CHALLENGE_ISSUED: 'KYC_VIDEO_CHALLENGE_ISSUED',
   KYC_VIDEO_SUBMITTED: 'KYC_VIDEO_SUBMITTED',
   KYC_VIDEO_REJECTED: 'KYC_VIDEO_REJECTED',
   CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
   CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
   KYC_LEVEL_DOWNGRADED: 'KYC_LEVEL_DOWNGRADED',
+  KYC_LEVEL_UPGRADED: 'KYC_LEVEL_UPGRADED',
   ENABLE_TWO_FACTOR: 'ENABLE_TWO_FACTOR',
   DISABLE_TWO_FACTOR: 'DISABLE_TWO_FACTOR',
   INQUIRY_BANK_INFO: 'INQUIRY_BANK_INFO',
@@ -34466,11 +34471,13 @@ export const fiatApproveFiatDeposit = (
 
 
 
-export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext> => {
+export const getFiatApproveFiatDepositMutationKey = () => ['fiatApproveFiatDeposit'] as const;
 
-const mutationKey = ['fiatApproveFiatDeposit'];
+export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatApproveFiatDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34480,7 +34487,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, FiatApproveFiatDepositMutationVariables> = (props) => {
           const {fiatDepositUuid,data} = props ?? {};
 
           return  fiatApproveFiatDeposit(fiatDepositUuid,data,)
@@ -34496,16 +34503,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatApproveFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>>
     export type FiatApproveFiatDepositMutationBody = ApproveFiatDepositRestInputDTOV1
     export type FiatApproveFiatDepositMutationError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503
+    export type FiatApproveFiatDepositMutationVariables = {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}
 
     /**
  * @summary Approve Fiat Deposit
  */
 export const useFiatApproveFiatDeposit = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatDeposit>>,
         TError,
-        {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1},
+        FiatApproveFiatDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatApproveFiatDepositMutationOptions(options), queryClient);
@@ -34532,11 +34540,13 @@ export const fiatRejectFiatDeposit = (
 
 
 
-export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext> => {
+export const getFiatRejectFiatDepositMutationKey = () => ['fiatRejectFiatDeposit'] as const;
 
-const mutationKey = ['fiatRejectFiatDeposit'];
+export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatRejectFiatDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34546,7 +34556,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, FiatRejectFiatDepositMutationVariables> = (props) => {
           const {fiatDepositUuid,data} = props ?? {};
 
           return  fiatRejectFiatDeposit(fiatDepositUuid,data,)
@@ -34562,16 +34572,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRejectFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>>
     export type FiatRejectFiatDepositMutationBody = RejectFiatDepositRestInputDTOV1
     export type FiatRejectFiatDepositMutationError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503
+    export type FiatRejectFiatDepositMutationVariables = {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}
 
     /**
  * @summary Reject Fiat Deposit
  */
 export const useFiatRejectFiatDeposit = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatDeposit>>,
         TError,
-        {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1},
+        FiatRejectFiatDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRejectFiatDepositMutationOptions(options), queryClient);
@@ -34785,11 +34796,13 @@ export const fiatApproveFiatWithdraw = (
 
 
 
-export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext> => {
+export const getFiatApproveFiatWithdrawMutationKey = () => ['fiatApproveFiatWithdraw'] as const;
 
-const mutationKey = ['fiatApproveFiatWithdraw'];
+export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatApproveFiatWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34799,7 +34812,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, FiatApproveFiatWithdrawMutationVariables> = (props) => {
           const {fiatWithdrawUuid,data} = props ?? {};
 
           return  fiatApproveFiatWithdraw(fiatWithdrawUuid,data,)
@@ -34815,16 +34828,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatApproveFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>>
     export type FiatApproveFiatWithdrawMutationBody = ApproveFiatWithdrawRestInputDTOV1
     export type FiatApproveFiatWithdrawMutationError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503
+    export type FiatApproveFiatWithdrawMutationVariables = {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}
 
     /**
  * @summary Approve Fiat Withdraw
  */
 export const useFiatApproveFiatWithdraw = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>,
         TError,
-        {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1},
+        FiatApproveFiatWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getFiatApproveFiatWithdrawMutationOptions(options), queryClient);
@@ -34851,11 +34865,13 @@ export const fiatRejectFiatWithdraw = (
 
 
 
-export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext> => {
+export const getFiatRejectFiatWithdrawMutationKey = () => ['fiatRejectFiatWithdraw'] as const;
 
-const mutationKey = ['fiatRejectFiatWithdraw'];
+export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatRejectFiatWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34865,7 +34881,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, FiatRejectFiatWithdrawMutationVariables> = (props) => {
           const {fiatWithdrawUuid,data} = props ?? {};
 
           return  fiatRejectFiatWithdraw(fiatWithdrawUuid,data,)
@@ -34881,16 +34897,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRejectFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>>
     export type FiatRejectFiatWithdrawMutationBody = RejectFiatWithdrawRestInputDTOV1
     export type FiatRejectFiatWithdrawMutationError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503
+    export type FiatRejectFiatWithdrawMutationVariables = {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}
 
     /**
  * @summary Reject Fiat Withdraw
  */
 export const useFiatRejectFiatWithdraw = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>,
         TError,
-        {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1},
+        FiatRejectFiatWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRejectFiatWithdrawMutationOptions(options), queryClient);
@@ -35010,11 +35027,13 @@ export const fiatCreateFiatConfig = (
 
 
 
-export const getFiatCreateFiatConfigMutationOptions = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreateFiatConfigMutationKey = () => ['fiatCreateFiatConfig'] as const;
 
-const mutationKey = ['fiatCreateFiatConfig'];
+export const getFiatCreateFiatConfigMutationOptions = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreateFiatConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35024,7 +35043,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, {data: CreateFiatConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, FiatCreateFiatConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreateFiatConfig(data,)
@@ -35040,16 +35059,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreateFiatConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreateFiatConfig>>>
     export type FiatCreateFiatConfigMutationBody = CreateFiatConfigRestInputDTOV1
     export type FiatCreateFiatConfigMutationError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503
+    export type FiatCreateFiatConfigMutationVariables = {data: CreateFiatConfigRestInputDTOV1}
 
     /**
  * @summary Create Fiat Config
  */
 export const useFiatCreateFiatConfig = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreateFiatConfig>>,
         TError,
-        {data: CreateFiatConfigRestInputDTOV1},
+        FiatCreateFiatConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreateFiatConfigMutationOptions(options), queryClient);
@@ -35169,11 +35189,13 @@ export const fiatUpdateFiatConfig = (
 
 
 
-export const getFiatUpdateFiatConfigMutationOptions = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdateFiatConfigMutationKey = () => ['fiatUpdateFiatConfig'] as const;
 
-const mutationKey = ['fiatUpdateFiatConfig'];
+export const getFiatUpdateFiatConfigMutationOptions = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdateFiatConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35183,7 +35205,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, FiatUpdateFiatConfigMutationVariables> = (props) => {
           const {fiatConfigUuid,data} = props ?? {};
 
           return  fiatUpdateFiatConfig(fiatConfigUuid,data,)
@@ -35199,16 +35221,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdateFiatConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>>
     export type FiatUpdateFiatConfigMutationBody = UpdateFiatConfigRestInputDTOV1
     export type FiatUpdateFiatConfigMutationError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503
+    export type FiatUpdateFiatConfigMutationVariables = {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}
 
     /**
  * @summary Update Fiat Config
  */
 export const useFiatUpdateFiatConfig = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdateFiatConfig>>,
         TError,
-        {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1},
+        FiatUpdateFiatConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdateFiatConfigMutationOptions(options), queryClient);
@@ -35328,11 +35351,13 @@ export const fiatCreatePlatformBankAccountConfig = (
 
 
 
-export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreatePlatformBankAccountConfigMutationKey = () => ['fiatCreatePlatformBankAccountConfig'] as const;
 
-const mutationKey = ['fiatCreatePlatformBankAccountConfig'];
+export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreatePlatformBankAccountConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35342,7 +35367,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, {data: CreatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, FiatCreatePlatformBankAccountConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreatePlatformBankAccountConfig(data,)
@@ -35358,16 +35383,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>>
     export type FiatCreatePlatformBankAccountConfigMutationBody = CreatePlatformBankAccountConfigRestInputDTOV1
     export type FiatCreatePlatformBankAccountConfigMutationError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503
+    export type FiatCreatePlatformBankAccountConfigMutationVariables = {data: CreatePlatformBankAccountConfigRestInputDTOV1}
 
     /**
  * @summary Create Platform Bank Account Config
  */
 export const useFiatCreatePlatformBankAccountConfig = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>,
         TError,
-        {data: CreatePlatformBankAccountConfigRestInputDTOV1},
+        FiatCreatePlatformBankAccountConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreatePlatformBankAccountConfigMutationOptions(options), queryClient);
@@ -35487,11 +35513,13 @@ export const fiatUpdatePlatformBankAccountConfig = (
 
 
 
-export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdatePlatformBankAccountConfigMutationKey = () => ['fiatUpdatePlatformBankAccountConfig'] as const;
 
-const mutationKey = ['fiatUpdatePlatformBankAccountConfig'];
+export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdatePlatformBankAccountConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35501,7 +35529,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, FiatUpdatePlatformBankAccountConfigMutationVariables> = (props) => {
           const {platformBankAccountConfigUuid,data} = props ?? {};
 
           return  fiatUpdatePlatformBankAccountConfig(platformBankAccountConfigUuid,data,)
@@ -35517,16 +35545,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>>
     export type FiatUpdatePlatformBankAccountConfigMutationBody = UpdatePlatformBankAccountConfigRestInputDTOV1
     export type FiatUpdatePlatformBankAccountConfigMutationError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503
+    export type FiatUpdatePlatformBankAccountConfigMutationVariables = {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}
 
     /**
  * @summary Update Platform Bank Account Config
  */
 export const useFiatUpdatePlatformBankAccountConfig = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>,
         TError,
-        {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1},
+        FiatUpdatePlatformBankAccountConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdatePlatformBankAccountConfigMutationOptions(options), queryClient);
@@ -35553,11 +35582,13 @@ export const fiatTogglePlatformBankAccountConfigStatus = (
 
 
 
-export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext> => {
+export const getFiatTogglePlatformBankAccountConfigStatusMutationKey = () => ['fiatTogglePlatformBankAccountConfigStatus'] as const;
 
-const mutationKey = ['fiatTogglePlatformBankAccountConfigStatus'];
+export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext> => {
+
+const mutationKey = getFiatTogglePlatformBankAccountConfigStatusMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35567,7 +35598,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, FiatTogglePlatformBankAccountConfigStatusMutationVariables> = (props) => {
           const {platformBankAccountConfigUuid,data} = props ?? {};
 
           return  fiatTogglePlatformBankAccountConfigStatus(platformBankAccountConfigUuid,data,)
@@ -35583,16 +35614,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatTogglePlatformBankAccountConfigStatusMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>>
     export type FiatTogglePlatformBankAccountConfigStatusMutationBody = TogglePlatformBankAccountConfigStatusRestInputDTOV1
     export type FiatTogglePlatformBankAccountConfigStatusMutationError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503
+    export type FiatTogglePlatformBankAccountConfigStatusMutationVariables = {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}
 
     /**
  * @summary Toggle Platform Bank Account Config Status
  */
 export const useFiatTogglePlatformBankAccountConfigStatus = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>,
         TError,
-        {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1},
+        FiatTogglePlatformBankAccountConfigStatusMutationVariables,
         TContext
       > => {
       return useMutation(getFiatTogglePlatformBankAccountConfigStatusMutationOptions(options), queryClient);
@@ -35712,11 +35744,13 @@ export const fiatCreatePaymentServiceConfig = (
 
 
 
-export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreatePaymentServiceConfigMutationKey = () => ['fiatCreatePaymentServiceConfig'] as const;
 
-const mutationKey = ['fiatCreatePaymentServiceConfig'];
+export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreatePaymentServiceConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35726,7 +35760,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, {data: CreatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, FiatCreatePaymentServiceConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreatePaymentServiceConfig(data,)
@@ -35742,16 +35776,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>>
     export type FiatCreatePaymentServiceConfigMutationBody = CreatePaymentServiceConfigRestInputDTOV1
     export type FiatCreatePaymentServiceConfigMutationError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503
+    export type FiatCreatePaymentServiceConfigMutationVariables = {data: CreatePaymentServiceConfigRestInputDTOV1}
 
     /**
  * @summary Create Payment Service Config
  */
 export const useFiatCreatePaymentServiceConfig = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>,
         TError,
-        {data: CreatePaymentServiceConfigRestInputDTOV1},
+        FiatCreatePaymentServiceConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreatePaymentServiceConfigMutationOptions(options), queryClient);
@@ -35871,11 +35906,13 @@ export const fiatUpdatePaymentServiceConfig = (
 
 
 
-export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdatePaymentServiceConfigMutationKey = () => ['fiatUpdatePaymentServiceConfig'] as const;
 
-const mutationKey = ['fiatUpdatePaymentServiceConfig'];
+export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdatePaymentServiceConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35885,7 +35922,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, FiatUpdatePaymentServiceConfigMutationVariables> = (props) => {
           const {paymentServiceConfigUuid,data} = props ?? {};
 
           return  fiatUpdatePaymentServiceConfig(paymentServiceConfigUuid,data,)
@@ -35901,16 +35938,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>>
     export type FiatUpdatePaymentServiceConfigMutationBody = UpdatePaymentServiceConfigRestInputDTOV1
     export type FiatUpdatePaymentServiceConfigMutationError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503
+    export type FiatUpdatePaymentServiceConfigMutationVariables = {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}
 
     /**
  * @summary Update Payment Service Config
  */
 export const useFiatUpdatePaymentServiceConfig = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>,
         TError,
-        {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1},
+        FiatUpdatePaymentServiceConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdatePaymentServiceConfigMutationOptions(options), queryClient);
@@ -35934,11 +35972,13 @@ export const fiatVerifyBankAccount = (
 
 
 
-export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
+export const getFiatVerifyBankAccountMutationKey = () => ['fiatVerifyBankAccount'] as const;
 
-const mutationKey = ['fiatVerifyBankAccount'];
+export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getFiatVerifyBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35948,7 +35988,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, {bankAccountUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, FiatVerifyBankAccountMutationVariables> = (props) => {
           const {bankAccountUuid} = props ?? {};
 
           return  fiatVerifyBankAccount(bankAccountUuid,)
@@ -35964,16 +36004,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatVerifyBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatVerifyBankAccount>>>
 
     export type FiatVerifyBankAccountMutationError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503
+    export type FiatVerifyBankAccountMutationVariables = {bankAccountUuid: string}
 
     /**
  * @summary Verify Bank Account
  */
 export const useFiatVerifyBankAccount = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatVerifyBankAccount>>,
         TError,
-        {bankAccountUuid: string},
+        FiatVerifyBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getFiatVerifyBankAccountMutationOptions(options), queryClient);
@@ -35997,11 +36038,13 @@ export const fiatDeactivateBankAccount = (
 
 
 
-export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
+export const getFiatDeactivateBankAccountMutationKey = () => ['fiatDeactivateBankAccount'] as const;
 
-const mutationKey = ['fiatDeactivateBankAccount'];
+export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getFiatDeactivateBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36011,7 +36054,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, {bankAccountUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, FiatDeactivateBankAccountMutationVariables> = (props) => {
           const {bankAccountUuid} = props ?? {};
 
           return  fiatDeactivateBankAccount(bankAccountUuid,)
@@ -36027,16 +36070,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatDeactivateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>>
 
     export type FiatDeactivateBankAccountMutationError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503
+    export type FiatDeactivateBankAccountMutationVariables = {bankAccountUuid: string}
 
     /**
  * @summary Deactivate Bank Account
  */
 export const useFiatDeactivateBankAccount = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatDeactivateBankAccount>>,
         TError,
-        {bankAccountUuid: string},
+        FiatDeactivateBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getFiatDeactivateBankAccountMutationOptions(options), queryClient);
@@ -36157,11 +36201,13 @@ export const fiatUpdateKycLimitationConfig = (
 
 
 
-export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdateKycLimitationConfigMutationKey = () => ['fiatUpdateKycLimitationConfig'] as const;
 
-const mutationKey = ['fiatUpdateKycLimitationConfig'];
+export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdateKycLimitationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36171,7 +36217,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, FiatUpdateKycLimitationConfigMutationVariables> = (props) => {
           const {kycLimitationConfigUuid,data} = props ?? {};
 
           return  fiatUpdateKycLimitationConfig(kycLimitationConfigUuid,data,)
@@ -36187,16 +36233,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdateKycLimitationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>>
     export type FiatUpdateKycLimitationConfigMutationBody = UpdateKYCLimitationConfigRestInputDTOV1
     export type FiatUpdateKycLimitationConfigMutationError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503
+    export type FiatUpdateKycLimitationConfigMutationVariables = {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}
 
     /**
  * @summary Update Kyc Limitation Config
  */
 export const useFiatUpdateKycLimitationConfig = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>,
         TError,
-        {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1},
+        FiatUpdateKycLimitationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdateKycLimitationConfigMutationOptions(options), queryClient);
@@ -36407,11 +36454,13 @@ export const fiatTriggerIdentifiedDepositSync = (
 
 
 
+export const getFiatTriggerIdentifiedDepositSyncMutationKey = () => ['fiatTriggerIdentifiedDepositSync'] as const;
+
 export const getFiatTriggerIdentifiedDepositSyncMutationOptions = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext> => {
 
-const mutationKey = ['fiatTriggerIdentifiedDepositSync'];
+const mutationKey = getFiatTriggerIdentifiedDepositSyncMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36437,6 +36486,7 @@ const {mutation: mutationOptions} = options ?
     export type FiatTriggerIdentifiedDepositSyncMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>>
 
     export type FiatTriggerIdentifiedDepositSyncMutationError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503
+
 
     /**
  * @summary Trigger Identified Deposit Sync
@@ -36473,11 +36523,13 @@ export const fiatAssignIdentifiedDeposit = (
 
 
 
-export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatAssignIdentifiedDepositMutationKey = () => ['fiatAssignIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatAssignIdentifiedDeposit'];
+export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatAssignIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36487,7 +36539,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, FiatAssignIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatAssignIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -36503,16 +36555,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatAssignIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>>
     export type FiatAssignIdentifiedDepositMutationBody = AssignIdentifiedDepositRestInputDTOV1
     export type FiatAssignIdentifiedDepositMutationError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503
+    export type FiatAssignIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Assign Identified Deposit
  */
 export const useFiatAssignIdentifiedDeposit = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1},
+        FiatAssignIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatAssignIdentifiedDepositMutationOptions(options), queryClient);
@@ -36539,11 +36592,13 @@ export const fiatIgnoreIdentifiedDeposit = (
 
 
 
-export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatIgnoreIdentifiedDepositMutationKey = () => ['fiatIgnoreIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatIgnoreIdentifiedDeposit'];
+export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatIgnoreIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36553,7 +36608,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, FiatIgnoreIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatIgnoreIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -36569,16 +36624,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatIgnoreIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>>
     export type FiatIgnoreIdentifiedDepositMutationBody = IgnoreIdentifiedDepositRestInputDTOV1
     export type FiatIgnoreIdentifiedDepositMutationError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503
+    export type FiatIgnoreIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Ignore Identified Deposit
  */
 export const useFiatIgnoreIdentifiedDeposit = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1},
+        FiatIgnoreIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatIgnoreIdentifiedDepositMutationOptions(options), queryClient);
@@ -36605,11 +36661,13 @@ export const fiatMarkIdentifiedDepositDuplicate = (
 
 
 
-export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext> => {
+export const getFiatMarkIdentifiedDepositDuplicateMutationKey = () => ['fiatMarkIdentifiedDepositDuplicate'] as const;
 
-const mutationKey = ['fiatMarkIdentifiedDepositDuplicate'];
+export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext> => {
+
+const mutationKey = getFiatMarkIdentifiedDepositDuplicateMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36619,7 +36677,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, FiatMarkIdentifiedDepositDuplicateMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatMarkIdentifiedDepositDuplicate(identifiedDepositUuid,data,)
@@ -36635,16 +36693,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatMarkIdentifiedDepositDuplicateMutationResult = NonNullable<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>>
     export type FiatMarkIdentifiedDepositDuplicateMutationBody = MarkDuplicateRestInputDTOV1
     export type FiatMarkIdentifiedDepositDuplicateMutationError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503
+    export type FiatMarkIdentifiedDepositDuplicateMutationVariables = {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}
 
     /**
  * @summary Mark Identified Deposit Duplicate
  */
 export const useFiatMarkIdentifiedDepositDuplicate = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>,
         TError,
-        {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1},
+        FiatMarkIdentifiedDepositDuplicateMutationVariables,
         TContext
       > => {
       return useMutation(getFiatMarkIdentifiedDepositDuplicateMutationOptions(options), queryClient);
@@ -36671,11 +36730,13 @@ export const fiatRefundIdentifiedDeposit = (
 
 
 
-export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatRefundIdentifiedDepositMutationKey = () => ['fiatRefundIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatRefundIdentifiedDeposit'];
+export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatRefundIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36685,7 +36746,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, FiatRefundIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatRefundIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -36701,16 +36762,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRefundIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>>
     export type FiatRefundIdentifiedDepositMutationBody = RefundIdentifiedDepositRestInputDTOV1
     export type FiatRefundIdentifiedDepositMutationError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503
+    export type FiatRefundIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Refund Identified Deposit
  */
 export const useFiatRefundIdentifiedDeposit = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1},
+        FiatRefundIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRefundIdentifiedDepositMutationOptions(options), queryClient);
@@ -36847,11 +36909,13 @@ if(bodyAdminCreateAppConfig.file !== undefined && bodyAdminCreateAppConfig.file 
 
 
 
-export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext> => {
+export const getAdminCreateAppConfigMutationKey = () => ['adminCreateAppConfig'] as const;
 
-const mutationKey = ['adminCreateAppConfig'];
+export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateAppConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36861,7 +36925,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, {data: BodyAdminCreateAppConfig}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, AdminCreateAppConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminCreateAppConfig(data,)
@@ -36877,16 +36941,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateAppConfig>>>
     export type AdminCreateAppConfigMutationBody = BodyAdminCreateAppConfig
     export type AdminCreateAppConfigMutationError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
+    export type AdminCreateAppConfigMutationVariables = {data: BodyAdminCreateAppConfig}
 
     /**
  * @summary Create App Config
  */
 export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateAppConfig>>,
         TError,
-        {data: BodyAdminCreateAppConfig},
+        AdminCreateAppConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateAppConfigMutationOptions(options), queryClient);
@@ -37023,11 +37088,13 @@ if(bodyAdminUpdateAppConfig.file !== undefined && bodyAdminUpdateAppConfig.file 
 
 
 
-export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext> => {
+export const getAdminUpdateAppConfigMutationKey = () => ['adminUpdateAppConfig'] as const;
 
-const mutationKey = ['adminUpdateAppConfig'];
+export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateAppConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37037,7 +37104,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, {appConfigUuid: string;data: BodyAdminUpdateAppConfig}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, AdminUpdateAppConfigMutationVariables> = (props) => {
           const {appConfigUuid,data} = props ?? {};
 
           return  adminUpdateAppConfig(appConfigUuid,data,)
@@ -37053,16 +37120,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateAppConfig>>>
     export type AdminUpdateAppConfigMutationBody = BodyAdminUpdateAppConfig
     export type AdminUpdateAppConfigMutationError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503
+    export type AdminUpdateAppConfigMutationVariables = {appConfigUuid: string;data: BodyAdminUpdateAppConfig}
 
     /**
  * @summary Update App Config
  */
 export const useAdminUpdateAppConfig = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateAppConfig>>,
         TError,
-        {appConfigUuid: string;data: BodyAdminUpdateAppConfig},
+        AdminUpdateAppConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateAppConfigMutationOptions(options), queryClient);
@@ -37182,11 +37250,13 @@ export const adminCreateUiComponentConfig = (
 
 
 
-export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminCreateUiComponentConfigMutationKey = () => ['adminCreateUiComponentConfig'] as const;
 
-const mutationKey = ['adminCreateUiComponentConfig'];
+export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37196,7 +37266,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, {data: CreateUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, AdminCreateUiComponentConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminCreateUiComponentConfig(data,)
@@ -37212,16 +37282,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>>
     export type AdminCreateUiComponentConfigMutationBody = CreateUIComponentConfigRestInputDTOV1
     export type AdminCreateUiComponentConfigMutationError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503
+    export type AdminCreateUiComponentConfigMutationVariables = {data: CreateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Create Ui Component Config
  */
 export const useAdminCreateUiComponentConfig = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiComponentConfig>>,
         TError,
-        {data: CreateUIComponentConfigRestInputDTOV1},
+        AdminCreateUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateUiComponentConfigMutationOptions(options), queryClient);
@@ -37341,11 +37412,13 @@ export const adminUpdateUiComponentConfig = (
 
 
 
-export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminUpdateUiComponentConfigMutationKey = () => ['adminUpdateUiComponentConfig'] as const;
 
-const mutationKey = ['adminUpdateUiComponentConfig'];
+export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37355,7 +37428,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, AdminUpdateUiComponentConfigMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminUpdateUiComponentConfig(uiComponentConfigUuid,data,)
@@ -37371,16 +37444,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>>
     export type AdminUpdateUiComponentConfigMutationBody = UpdateUIComponentConfigRestInputDTOV1
     export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
+    export type AdminUpdateUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Update Ui Component Config
  */
 export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>,
         TError,
-        {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1},
+        AdminUpdateUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateUiComponentConfigMutationOptions(options), queryClient);
@@ -37407,11 +37481,13 @@ export const adminToggleUiComponentConfig = (
 
 
 
-export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminToggleUiComponentConfigMutationKey = () => ['adminToggleUiComponentConfig'] as const;
 
-const mutationKey = ['adminToggleUiComponentConfig'];
+export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminToggleUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37421,7 +37497,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, AdminToggleUiComponentConfigMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminToggleUiComponentConfig(uiComponentConfigUuid,data,)
@@ -37437,16 +37513,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminToggleUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>>
     export type AdminToggleUiComponentConfigMutationBody = ToggleUIComponentConfigRestInputDTOV1
     export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
+    export type AdminToggleUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Toggle Ui Component Config
  */
 export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminToggleUiComponentConfig>>,
         TError,
-        {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1},
+        AdminToggleUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminToggleUiComponentConfigMutationOptions(options), queryClient);
@@ -37593,11 +37670,13 @@ if(bodyAdminCreateUiElement.is_active !== undefined) {
 
 
 
-export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext> => {
+export const getAdminCreateUiElementMutationKey = () => ['adminCreateUiElement'] as const;
 
-const mutationKey = ['adminCreateUiElement'];
+export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37607,7 +37686,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiElement>>, {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiElement>>, AdminCreateUiElementMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminCreateUiElement(uiComponentConfigUuid,data,)
@@ -37623,16 +37702,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiElement>>>
     export type AdminCreateUiElementMutationBody = BodyAdminCreateUiElement
     export type AdminCreateUiElementMutationError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
+    export type AdminCreateUiElementMutationVariables = {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}
 
     /**
  * @summary Create Ui Element
  */
 export const useAdminCreateUiElement = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiElement>>,
         TError,
-        {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement},
+        AdminCreateUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateUiElementMutationOptions(options), queryClient);
@@ -37684,11 +37764,13 @@ if(bodyAdminUpdateUiElement?.file !== undefined && bodyAdminUpdateUiElement.file
 
 
 
-export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext> => {
+export const getAdminUpdateUiElementMutationKey = () => ['adminUpdateUiElement'] as const;
 
-const mutationKey = ['adminUpdateUiElement'];
+export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37698,7 +37780,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiElement>>, {uiElementUuid: string;data?: BodyAdminUpdateUiElement}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiElement>>, AdminUpdateUiElementMutationVariables> = (props) => {
           const {uiElementUuid,data} = props ?? {};
 
           return  adminUpdateUiElement(uiElementUuid,data,)
@@ -37714,16 +37796,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiElement>>>
     export type AdminUpdateUiElementMutationBody = BodyAdminUpdateUiElement | undefined
     export type AdminUpdateUiElementMutationError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
+    export type AdminUpdateUiElementMutationVariables = {uiElementUuid: string;data?: BodyAdminUpdateUiElement}
 
     /**
  * @summary Update Ui Element
  */
 export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiElement>>,
         TError,
-        {uiElementUuid: string;data?: BodyAdminUpdateUiElement},
+        AdminUpdateUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateUiElementMutationOptions(options), queryClient);
@@ -37747,11 +37830,13 @@ export const adminDeleteUiElement = (
 
 
 
-export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext> => {
+export const getAdminDeleteUiElementMutationKey = () => ['adminDeleteUiElement'] as const;
 
-const mutationKey = ['adminDeleteUiElement'];
+export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminDeleteUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37761,7 +37846,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeleteUiElement>>, {uiElementUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeleteUiElement>>, AdminDeleteUiElementMutationVariables> = (props) => {
           const {uiElementUuid} = props ?? {};
 
           return  adminDeleteUiElement(uiElementUuid,)
@@ -37777,16 +37862,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminDeleteUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteUiElement>>>
 
     export type AdminDeleteUiElementMutationError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
+    export type AdminDeleteUiElementMutationVariables = {uiElementUuid: string}
 
     /**
  * @summary Delete Ui Element
  */
 export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteUiElement>>,
         TError,
-        {uiElementUuid: string},
+        AdminDeleteUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminDeleteUiElementMutationOptions(options), queryClient);
@@ -38006,11 +38092,13 @@ if(bodyUserUpdateUserStatus.file !== undefined && bodyUserUpdateUserStatus.file 
 
 
 
-export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext> => {
+export const getUserUpdateUserStatusMutationKey = () => ['userUpdateUserStatus'] as const;
 
-const mutationKey = ['userUpdateUserStatus'];
+export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateUserStatusMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38020,7 +38108,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserStatus>>, {userUuid: string;data: BodyUserUpdateUserStatus}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserStatus>>, UserUpdateUserStatusMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userUpdateUserStatus(userUuid,data,)
@@ -38036,16 +38124,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateUserStatusMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateUserStatus>>>
     export type UserUpdateUserStatusMutationBody = BodyUserUpdateUserStatus
     export type UserUpdateUserStatusMutationError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503
+    export type UserUpdateUserStatusMutationVariables = {userUuid: string;data: BodyUserUpdateUserStatus}
 
     /**
  * @summary Update User Status
  */
 export const useUserUpdateUserStatus = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateUserStatus>>,
         TError,
-        {userUuid: string;data: BodyUserUpdateUserStatus},
+        UserUpdateUserStatusMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateUserStatusMutationOptions(options), queryClient);
@@ -38078,11 +38167,13 @@ if(bodyUserUpdateUserKycLevel.file !== undefined && bodyUserUpdateUserKycLevel.f
 
 
 
-export const getUserUpdateUserKycLevelMutationOptions = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext> => {
+export const getUserUpdateUserKycLevelMutationKey = () => ['userUpdateUserKycLevel'] as const;
 
-const mutationKey = ['userUpdateUserKycLevel'];
+export const getUserUpdateUserKycLevelMutationOptions = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateUserKycLevelMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38092,7 +38183,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, {userUuid: string;data: BodyUserUpdateUserKycLevel}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, UserUpdateUserKycLevelMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userUpdateUserKycLevel(userUuid,data,)
@@ -38108,16 +38199,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateUserKycLevelMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateUserKycLevel>>>
     export type UserUpdateUserKycLevelMutationBody = BodyUserUpdateUserKycLevel
     export type UserUpdateUserKycLevelMutationError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503
+    export type UserUpdateUserKycLevelMutationVariables = {userUuid: string;data: BodyUserUpdateUserKycLevel}
 
     /**
  * @summary Update User Kyc Level
  */
 export const useUserUpdateUserKycLevel = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateUserKycLevel>>,
         TError,
-        {userUuid: string;data: BodyUserUpdateUserKycLevel},
+        UserUpdateUserKycLevelMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateUserKycLevelMutationOptions(options), queryClient);
@@ -38149,11 +38241,13 @@ if(bodyUserDisableTwoFactor.file !== undefined && bodyUserDisableTwoFactor.file 
 
 
 
-export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext> => {
+export const getUserDisableTwoFactorMutationKey = () => ['userDisableTwoFactor'] as const;
 
-const mutationKey = ['userDisableTwoFactor'];
+export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext> => {
+
+const mutationKey = getUserDisableTwoFactorMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38163,7 +38257,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDisableTwoFactor>>, {userUuid: string;data: BodyUserDisableTwoFactor}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDisableTwoFactor>>, UserDisableTwoFactorMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userDisableTwoFactor(userUuid,data,)
@@ -38179,16 +38273,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDisableTwoFactorMutationResult = NonNullable<Awaited<ReturnType<typeof userDisableTwoFactor>>>
     export type UserDisableTwoFactorMutationBody = BodyUserDisableTwoFactor
     export type UserDisableTwoFactorMutationError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503
+    export type UserDisableTwoFactorMutationVariables = {userUuid: string;data: BodyUserDisableTwoFactor}
 
     /**
  * @summary Disable Two Factor
  */
 export const useUserDisableTwoFactor = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDisableTwoFactor>>,
         TError,
-        {userUuid: string;data: BodyUserDisableTwoFactor},
+        UserDisableTwoFactorMutationVariables,
         TContext
       > => {
       return useMutation(getUserDisableTwoFactorMutationOptions(options), queryClient);
@@ -38495,11 +38590,13 @@ export const userAssessNationalCard = (
 
 
 
-export const getUserAssessNationalCardMutationOptions = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext> => {
+export const getUserAssessNationalCardMutationKey = () => ['userAssessNationalCard'] as const;
 
-const mutationKey = ['userAssessNationalCard'];
+export const getUserAssessNationalCardMutationOptions = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext> => {
+
+const mutationKey = getUserAssessNationalCardMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38509,7 +38606,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessNationalCard>>, {userUuid: string;data: AssessNationalCardRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessNationalCard>>, UserAssessNationalCardMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userAssessNationalCard(userUuid,data,)
@@ -38525,16 +38622,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssessNationalCardMutationResult = NonNullable<Awaited<ReturnType<typeof userAssessNationalCard>>>
     export type UserAssessNationalCardMutationBody = AssessNationalCardRestInputDTOV1
     export type UserAssessNationalCardMutationError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503
+    export type UserAssessNationalCardMutationVariables = {userUuid: string;data: AssessNationalCardRestInputDTOV1}
 
     /**
  * @summary Assess National Card
  */
 export const useUserAssessNationalCard = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssessNationalCard>>,
         TError,
-        {userUuid: string;data: AssessNationalCardRestInputDTOV1},
+        UserAssessNationalCardMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssessNationalCardMutationOptions(options), queryClient);
@@ -38561,11 +38659,13 @@ export const userAssessConsentDocument = (
 
 
 
-export const getUserAssessConsentDocumentMutationOptions = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext> => {
+export const getUserAssessConsentDocumentMutationKey = () => ['userAssessConsentDocument'] as const;
 
-const mutationKey = ['userAssessConsentDocument'];
+export const getUserAssessConsentDocumentMutationOptions = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext> => {
+
+const mutationKey = getUserAssessConsentDocumentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38575,7 +38675,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessConsentDocument>>, {userUuid: string;data: AssessConsentDocumentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessConsentDocument>>, UserAssessConsentDocumentMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userAssessConsentDocument(userUuid,data,)
@@ -38591,16 +38691,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssessConsentDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof userAssessConsentDocument>>>
     export type UserAssessConsentDocumentMutationBody = AssessConsentDocumentRestInputDTOV1
     export type UserAssessConsentDocumentMutationError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503
+    export type UserAssessConsentDocumentMutationVariables = {userUuid: string;data: AssessConsentDocumentRestInputDTOV1}
 
     /**
  * @summary Assess Consent Document
  */
 export const useUserAssessConsentDocument = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssessConsentDocument>>,
         TError,
-        {userUuid: string;data: AssessConsentDocumentRestInputDTOV1},
+        UserAssessConsentDocumentMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssessConsentDocumentMutationOptions(options), queryClient);
@@ -38717,11 +38818,13 @@ export const userDeactivateRestriction = (
 
 
 
-export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext> => {
+export const getUserDeactivateRestrictionMutationKey = () => ['userDeactivateRestriction'] as const;
 
-const mutationKey = ['userDeactivateRestriction'];
+export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext> => {
+
+const mutationKey = getUserDeactivateRestrictionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38731,7 +38834,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeactivateRestriction>>, {restrictionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeactivateRestriction>>, UserDeactivateRestrictionMutationVariables> = (props) => {
           const {restrictionUuid} = props ?? {};
 
           return  userDeactivateRestriction(restrictionUuid,)
@@ -38747,16 +38850,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDeactivateRestrictionMutationResult = NonNullable<Awaited<ReturnType<typeof userDeactivateRestriction>>>
 
     export type UserDeactivateRestrictionMutationError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503
+    export type UserDeactivateRestrictionMutationVariables = {restrictionUuid: string}
 
     /**
  * @summary Deactivate Restriction
  */
 export const useUserDeactivateRestriction = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeactivateRestriction>>,
         TError,
-        {restrictionUuid: string},
+        UserDeactivateRestrictionMutationVariables,
         TContext
       > => {
       return useMutation(getUserDeactivateRestrictionMutationOptions(options), queryClient);
@@ -38876,11 +38980,13 @@ export const userCreateFeature = (
 
 
 
-export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext> => {
+export const getUserCreateFeatureMutationKey = () => ['userCreateFeature'] as const;
 
-const mutationKey = ['userCreateFeature'];
+export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserCreateFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38890,7 +38996,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateFeature>>, {data: CreateFeatureRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateFeature>>, UserCreateFeatureMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  userCreateFeature(data,)
@@ -38906,16 +39012,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCreateFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateFeature>>>
     export type UserCreateFeatureMutationBody = CreateFeatureRestInputDTOV1
     export type UserCreateFeatureMutationError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503
+    export type UserCreateFeatureMutationVariables = {data: CreateFeatureRestInputDTOV1}
 
     /**
  * @summary Create Feature
  */
 export const useUserCreateFeature = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateFeature>>,
         TError,
-        {data: CreateFeatureRestInputDTOV1},
+        UserCreateFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserCreateFeatureMutationOptions(options), queryClient);
@@ -39035,11 +39142,13 @@ export const userUpdateFeature = (
 
 
 
-export const getUserUpdateFeatureMutationOptions = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext> => {
+export const getUserUpdateFeatureMutationKey = () => ['userUpdateFeature'] as const;
 
-const mutationKey = ['userUpdateFeature'];
+export const getUserUpdateFeatureMutationOptions = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39049,7 +39158,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateFeature>>, {featureUuid: string;data: UpdateFeatureRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateFeature>>, UserUpdateFeatureMutationVariables> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  userUpdateFeature(featureUuid,data,)
@@ -39065,16 +39174,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateFeature>>>
     export type UserUpdateFeatureMutationBody = UpdateFeatureRestInputDTOV1
     export type UserUpdateFeatureMutationError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503
+    export type UserUpdateFeatureMutationVariables = {featureUuid: string;data: UpdateFeatureRestInputDTOV1}
 
     /**
  * @summary Update Feature
  */
 export const useUserUpdateFeature = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateFeature>>,
         TError,
-        {featureUuid: string;data: UpdateFeatureRestInputDTOV1},
+        UserUpdateFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateFeatureMutationOptions(options), queryClient);
@@ -39098,11 +39208,13 @@ export const userDeleteFeature = (
 
 
 
-export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext> => {
+export const getUserDeleteFeatureMutationKey = () => ['userDeleteFeature'] as const;
 
-const mutationKey = ['userDeleteFeature'];
+export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserDeleteFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39112,7 +39224,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeleteFeature>>, {featureUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeleteFeature>>, UserDeleteFeatureMutationVariables> = (props) => {
           const {featureUuid} = props ?? {};
 
           return  userDeleteFeature(featureUuid,)
@@ -39128,16 +39240,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDeleteFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userDeleteFeature>>>
 
     export type UserDeleteFeatureMutationError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503
+    export type UserDeleteFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Delete Feature
  */
 export const useUserDeleteFeature = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeleteFeature>>,
         TError,
-        {featureUuid: string},
+        UserDeleteFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserDeleteFeatureMutationOptions(options), queryClient);
@@ -39268,11 +39381,13 @@ formData.append(`file`, bodyUserAssignFeatureFlag.file);
 
 
 
-export const getUserAssignFeatureFlagMutationOptions = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext> => {
+export const getUserAssignFeatureFlagMutationKey = () => ['userAssignFeatureFlag'] as const;
 
-const mutationKey = ['userAssignFeatureFlag'];
+export const getUserAssignFeatureFlagMutationOptions = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getUserAssignFeatureFlagMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39282,7 +39397,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssignFeatureFlag>>, {featureUuid: string;data: BodyUserAssignFeatureFlag}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssignFeatureFlag>>, UserAssignFeatureFlagMutationVariables> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  userAssignFeatureFlag(featureUuid,data,)
@@ -39298,16 +39413,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssignFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof userAssignFeatureFlag>>>
     export type UserAssignFeatureFlagMutationBody = BodyUserAssignFeatureFlag
     export type UserAssignFeatureFlagMutationError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503
+    export type UserAssignFeatureFlagMutationVariables = {featureUuid: string;data: BodyUserAssignFeatureFlag}
 
     /**
  * @summary Assign Feature Flag
  */
 export const useUserAssignFeatureFlag = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssignFeatureFlag>>,
         TError,
-        {featureUuid: string;data: BodyUserAssignFeatureFlag},
+        UserAssignFeatureFlagMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssignFeatureFlagMutationOptions(options), queryClient);
@@ -39331,11 +39447,13 @@ export const userRemoveAllFeatureFlagsForFeature = (
 
 
 
-export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext> => {
+export const getUserRemoveAllFeatureFlagsForFeatureMutationKey = () => ['userRemoveAllFeatureFlagsForFeature'] as const;
 
-const mutationKey = ['userRemoveAllFeatureFlagsForFeature'];
+export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserRemoveAllFeatureFlagsForFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39345,7 +39463,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, {featureUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, UserRemoveAllFeatureFlagsForFeatureMutationVariables> = (props) => {
           const {featureUuid} = props ?? {};
 
           return  userRemoveAllFeatureFlagsForFeature(featureUuid,)
@@ -39361,16 +39479,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRemoveAllFeatureFlagsForFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>>
 
     export type UserRemoveAllFeatureFlagsForFeatureMutationError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503
+    export type UserRemoveAllFeatureFlagsForFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Remove All Feature Flags For Feature
  */
 export const useUserRemoveAllFeatureFlagsForFeature = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>,
         TError,
-        {featureUuid: string},
+        UserRemoveAllFeatureFlagsForFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserRemoveAllFeatureFlagsForFeatureMutationOptions(options), queryClient);
@@ -39487,11 +39606,13 @@ export const userRemoveFeatureFlag = (
 
 
 
-export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext> => {
+export const getUserRemoveFeatureFlagMutationKey = () => ['userRemoveFeatureFlag'] as const;
 
-const mutationKey = ['userRemoveFeatureFlag'];
+export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getUserRemoveFeatureFlagMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39501,7 +39622,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, {userFeatureFlagUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, UserRemoveFeatureFlagMutationVariables> = (props) => {
           const {userFeatureFlagUuid} = props ?? {};
 
           return  userRemoveFeatureFlag(userFeatureFlagUuid,)
@@ -39517,16 +39638,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRemoveFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveFeatureFlag>>>
 
     export type UserRemoveFeatureFlagMutationError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503
+    export type UserRemoveFeatureFlagMutationVariables = {userFeatureFlagUuid: string}
 
     /**
  * @summary Remove Feature Flag
  */
 export const useUserRemoveFeatureFlag = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveFeatureFlag>>,
         TError,
-        {userFeatureFlagUuid: string},
+        UserRemoveFeatureFlagMutationVariables,
         TContext
       > => {
       return useMutation(getUserRemoveFeatureFlagMutationOptions(options), queryClient);
@@ -39848,11 +39970,13 @@ export const userCreateBankAccount = (
 
 
 
-export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext> => {
+export const getUserCreateBankAccountMutationKey = () => ['userCreateBankAccount'] as const;
 
-const mutationKey = ['userCreateBankAccount'];
+export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getUserCreateBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39862,7 +39986,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateBankAccount>>, {data: CreateBankAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateBankAccount>>, UserCreateBankAccountMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  userCreateBankAccount(data,)
@@ -39878,16 +40002,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCreateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateBankAccount>>>
     export type UserCreateBankAccountMutationBody = CreateBankAccountRestInputDTOV1
     export type UserCreateBankAccountMutationError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503
+    export type UserCreateBankAccountMutationVariables = {data: CreateBankAccountRestInputDTOV1}
 
     /**
  * @summary Create Bank Account
  */
 export const useUserCreateBankAccount = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateBankAccount>>,
         TError,
-        {data: CreateBankAccountRestInputDTOV1},
+        UserCreateBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getUserCreateBankAccountMutationOptions(options), queryClient);
@@ -40206,11 +40331,13 @@ export const userUpdateLegalIdentityRegistry = (
 
 
 
-export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext> => {
+export const getUserUpdateLegalIdentityRegistryMutationKey = () => ['userUpdateLegalIdentityRegistry'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityRegistry'];
+export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityRegistryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40220,7 +40347,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, UserUpdateLegalIdentityRegistryMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userUpdateLegalIdentityRegistry(legalIdentityUuid,data,)
@@ -40236,16 +40363,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityRegistryMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>>
     export type UserUpdateLegalIdentityRegistryMutationBody = UpdateLegalIdentityRegistryRestInputDTOV1
     export type UserUpdateLegalIdentityRegistryMutationError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503
+    export type UserUpdateLegalIdentityRegistryMutationVariables = {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}
 
     /**
  * @summary Update Legal Identity Registry
  */
 export const useUserUpdateLegalIdentityRegistry = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>,
         TError,
-        {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1},
+        UserUpdateLegalIdentityRegistryMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityRegistryMutationOptions(options), queryClient);
@@ -40373,11 +40501,13 @@ formData.append(`file`, bodyUserUploadLegalDocument.file);
 
 
 
-export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext> => {
+export const getUserUploadLegalDocumentMutationKey = () => ['userUploadLegalDocument'] as const;
 
-const mutationKey = ['userUploadLegalDocument'];
+export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext> => {
+
+const mutationKey = getUserUploadLegalDocumentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40387,7 +40517,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUploadLegalDocument>>, {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUploadLegalDocument>>, UserUploadLegalDocumentMutationVariables> = (props) => {
           const {legalIdentityUuid,documentType,data} = props ?? {};
 
           return  userUploadLegalDocument(legalIdentityUuid,documentType,data,)
@@ -40403,16 +40533,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUploadLegalDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof userUploadLegalDocument>>>
     export type UserUploadLegalDocumentMutationBody = BodyUserUploadLegalDocument
     export type UserUploadLegalDocumentMutationError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503
+    export type UserUploadLegalDocumentMutationVariables = {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}
 
     /**
  * @summary Upload Legal Document
  */
 export const useUserUploadLegalDocument = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUploadLegalDocument>>,
         TError,
-        {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument},
+        UserUploadLegalDocumentMutationVariables,
         TContext
       > => {
       return useMutation(getUserUploadLegalDocumentMutationOptions(options), queryClient);
@@ -40439,11 +40570,13 @@ export const userCheckLegalIdentityPhone = (
 
 
 
-export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext> => {
+export const getUserCheckLegalIdentityPhoneMutationKey = () => ['userCheckLegalIdentityPhone'] as const;
 
-const mutationKey = ['userCheckLegalIdentityPhone'];
+export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext> => {
+
+const mutationKey = getUserCheckLegalIdentityPhoneMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40453,7 +40586,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, UserCheckLegalIdentityPhoneMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userCheckLegalIdentityPhone(legalIdentityUuid,data,)
@@ -40469,16 +40602,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCheckLegalIdentityPhoneMutationResult = NonNullable<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>>
     export type UserCheckLegalIdentityPhoneMutationBody = CheckPhoneRestInputDTOV1
     export type UserCheckLegalIdentityPhoneMutationError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503
+    export type UserCheckLegalIdentityPhoneMutationVariables = {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}
 
     /**
  * @summary Check Legal Identity Phone
  */
 export const useUserCheckLegalIdentityPhone = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>,
         TError,
-        {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1},
+        UserCheckLegalIdentityPhoneMutationVariables,
         TContext
       > => {
       return useMutation(getUserCheckLegalIdentityPhoneMutationOptions(options), queryClient);
@@ -40505,11 +40639,13 @@ export const userNationalIdLookup = (
 
 
 
-export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext> => {
+export const getUserNationalIdLookupMutationKey = () => ['userNationalIdLookup'] as const;
 
-const mutationKey = ['userNationalIdLookup'];
+export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext> => {
+
+const mutationKey = getUserNationalIdLookupMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40519,7 +40655,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userNationalIdLookup>>, {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userNationalIdLookup>>, UserNationalIdLookupMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userNationalIdLookup(legalIdentityUuid,data,)
@@ -40535,16 +40671,17 @@ const {mutation: mutationOptions} = options ?
     export type UserNationalIdLookupMutationResult = NonNullable<Awaited<ReturnType<typeof userNationalIdLookup>>>
     export type UserNationalIdLookupMutationBody = NationalIdLookupRestInputDTOV1
     export type UserNationalIdLookupMutationError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503
+    export type UserNationalIdLookupMutationVariables = {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}
 
     /**
  * @summary National Id Lookup
  */
 export const useUserNationalIdLookup = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userNationalIdLookup>>,
         TError,
-        {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1},
+        UserNationalIdLookupMutationVariables,
         TContext
       > => {
       return useMutation(getUserNationalIdLookupMutationOptions(options), queryClient);
@@ -40571,11 +40708,13 @@ export const userUpdateLegalIdentityStatusToProofUploadRequired = (
 
 
 
-export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext> => {
+export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationKey = () => ['userUpdateLegalIdentityStatusToProofUploadRequired'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityStatusToProofUploadRequired'];
+export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40585,7 +40724,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, {legalIdentityUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables> = (props) => {
           const {legalIdentityUuid} = props ?? {};
 
           return  userUpdateLegalIdentityStatusToProofUploadRequired(legalIdentityUuid,)
@@ -40601,16 +40740,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>>
 
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503
+    export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Proof Upload Required
  */
 export const useUserUpdateLegalIdentityStatusToProofUploadRequired = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>,
         TError,
-        {legalIdentityUuid: string},
+        UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions(options), queryClient);
@@ -40634,11 +40774,13 @@ export const userUpdateLegalIdentityStatusToUnderReview = (
 
 
 
-export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext> => {
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationKey = () => ['userUpdateLegalIdentityStatusToUnderReview'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityStatusToUnderReview'];
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityStatusToUnderReviewMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40648,7 +40790,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, {legalIdentityUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, UserUpdateLegalIdentityStatusToUnderReviewMutationVariables> = (props) => {
           const {legalIdentityUuid} = props ?? {};
 
           return  userUpdateLegalIdentityStatusToUnderReview(legalIdentityUuid,)
@@ -40664,16 +40806,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>>
 
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503
+    export type UserUpdateLegalIdentityStatusToUnderReviewMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Under Review
  */
 export const useUserUpdateLegalIdentityStatusToUnderReview = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>,
         TError,
-        {legalIdentityUuid: string},
+        UserUpdateLegalIdentityStatusToUnderReviewMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions(options), queryClient);
@@ -40703,11 +40846,13 @@ export const userRejectLegalIdentity = (
 
 
 
-export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext> => {
+export const getUserRejectLegalIdentityMutationKey = () => ['userRejectLegalIdentity'] as const;
 
-const mutationKey = ['userRejectLegalIdentity'];
+export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext> => {
+
+const mutationKey = getUserRejectLegalIdentityMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40717,7 +40862,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRejectLegalIdentity>>, {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRejectLegalIdentity>>, UserRejectLegalIdentityMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userRejectLegalIdentity(legalIdentityUuid,data,)
@@ -40733,16 +40878,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRejectLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userRejectLegalIdentity>>>
     export type UserRejectLegalIdentityMutationBody = RejectLegalIdentityRestInputDTOV1
     export type UserRejectLegalIdentityMutationError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503
+    export type UserRejectLegalIdentityMutationVariables = {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Reject Legal Identity
  */
 export const useUserRejectLegalIdentity = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRejectLegalIdentity>>,
         TError,
-        {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1},
+        UserRejectLegalIdentityMutationVariables,
         TContext
       > => {
       return useMutation(getUserRejectLegalIdentityMutationOptions(options), queryClient);
@@ -40773,11 +40919,13 @@ export const userActivateLegalIdentity = (
 
 
 
-export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext> => {
+export const getUserActivateLegalIdentityMutationKey = () => ['userActivateLegalIdentity'] as const;
 
-const mutationKey = ['userActivateLegalIdentity'];
+export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext> => {
+
+const mutationKey = getUserActivateLegalIdentityMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40787,7 +40935,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActivateLegalIdentity>>, {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActivateLegalIdentity>>, UserActivateLegalIdentityMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userActivateLegalIdentity(legalIdentityUuid,data,)
@@ -40803,16 +40951,17 @@ const {mutation: mutationOptions} = options ?
     export type UserActivateLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userActivateLegalIdentity>>>
     export type UserActivateLegalIdentityMutationBody = ActivateLegalIdentityRestInputDTOV1
     export type UserActivateLegalIdentityMutationError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503
+    export type UserActivateLegalIdentityMutationVariables = {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Activate Legal Identity
  */
 export const useUserActivateLegalIdentity = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userActivateLegalIdentity>>,
         TError,
-        {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1},
+        UserActivateLegalIdentityMutationVariables,
         TContext
       > => {
       return useMutation(getUserActivateLegalIdentityMutationOptions(options), queryClient);
@@ -41026,11 +41175,13 @@ export const notificationCreateNotificationConfig = (
 
 
 
-export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateNotificationConfigMutationKey = () => ['notificationCreateNotificationConfig'] as const;
 
-const mutationKey = ['notificationCreateNotificationConfig'];
+export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41040,7 +41191,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, {data: CreateNotificationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, NotificationCreateNotificationConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateNotificationConfig(data,)
@@ -41056,16 +41207,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>>
     export type NotificationCreateNotificationConfigMutationBody = CreateNotificationConfigRestInputDTOV1
     export type NotificationCreateNotificationConfigMutationError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503
+    export type NotificationCreateNotificationConfigMutationVariables = {data: CreateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Create Notification Config
  */
 export const useNotificationCreateNotificationConfig = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateNotificationConfig>>,
         TError,
-        {data: CreateNotificationConfigRestInputDTOV1},
+        NotificationCreateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateNotificationConfigMutationOptions(options), queryClient);
@@ -41185,11 +41337,13 @@ export const notificationUpdateSmsConfig = (
 
 
 
-export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateSmsConfigMutationKey = () => ['notificationUpdateSmsConfig'] as const;
 
-const mutationKey = ['notificationUpdateSmsConfig'];
+export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateSmsConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41199,7 +41353,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, NotificationUpdateSmsConfigMutationVariables> = (props) => {
           const {smsConfigUuid,data} = props ?? {};
 
           return  notificationUpdateSmsConfig(smsConfigUuid,data,)
@@ -41215,16 +41369,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>>
     export type NotificationUpdateSmsConfigMutationBody = UpdateSMSConfigRestInputDTOV1
     export type NotificationUpdateSmsConfigMutationError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503
+    export type NotificationUpdateSmsConfigMutationVariables = {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Update Sms Config
  */
 export const useNotificationUpdateSmsConfig = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateSmsConfig>>,
         TError,
-        {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1},
+        NotificationUpdateSmsConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateSmsConfigMutationOptions(options), queryClient);
@@ -41250,11 +41405,13 @@ export const notificationCreateSmsConfig = (
 
 
 
-export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateSmsConfigMutationKey = () => ['notificationCreateSmsConfig'] as const;
 
-const mutationKey = ['notificationCreateSmsConfig'];
+export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateSmsConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41264,7 +41421,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, {data: CreateSMSConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, NotificationCreateSmsConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateSmsConfig(data,)
@@ -41280,16 +41437,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateSmsConfig>>>
     export type NotificationCreateSmsConfigMutationBody = CreateSMSConfigRestInputDTOV1
     export type NotificationCreateSmsConfigMutationError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503
+    export type NotificationCreateSmsConfigMutationVariables = {data: CreateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Create Sms Config
  */
 export const useNotificationCreateSmsConfig = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateSmsConfig>>,
         TError,
-        {data: CreateSMSConfigRestInputDTOV1},
+        NotificationCreateSmsConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateSmsConfigMutationOptions(options), queryClient);
@@ -41409,11 +41567,13 @@ export const notificationUpdateEmailConfig = (
 
 
 
-export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateEmailConfigMutationKey = () => ['notificationUpdateEmailConfig'] as const;
 
-const mutationKey = ['notificationUpdateEmailConfig'];
+export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateEmailConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41423,7 +41583,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, NotificationUpdateEmailConfigMutationVariables> = (props) => {
           const {emailConfigUuid,data} = props ?? {};
 
           return  notificationUpdateEmailConfig(emailConfigUuid,data,)
@@ -41439,16 +41599,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>>
     export type NotificationUpdateEmailConfigMutationBody = UpdateEmailConfigRestInputDTOV1
     export type NotificationUpdateEmailConfigMutationError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503
+    export type NotificationUpdateEmailConfigMutationVariables = {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Update Email Config
  */
 export const useNotificationUpdateEmailConfig = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateEmailConfig>>,
         TError,
-        {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1},
+        NotificationUpdateEmailConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateEmailConfigMutationOptions(options), queryClient);
@@ -41474,11 +41635,13 @@ export const notificationCreateEmailConfig = (
 
 
 
-export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateEmailConfigMutationKey = () => ['notificationCreateEmailConfig'] as const;
 
-const mutationKey = ['notificationCreateEmailConfig'];
+export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateEmailConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41488,7 +41651,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, {data: CreateEmailConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, NotificationCreateEmailConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateEmailConfig(data,)
@@ -41504,16 +41667,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateEmailConfig>>>
     export type NotificationCreateEmailConfigMutationBody = CreateEmailConfigRestInputDTOV1
     export type NotificationCreateEmailConfigMutationError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503
+    export type NotificationCreateEmailConfigMutationVariables = {data: CreateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Create Email Config
  */
 export const useNotificationCreateEmailConfig = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateEmailConfig>>,
         TError,
-        {data: CreateEmailConfigRestInputDTOV1},
+        NotificationCreateEmailConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateEmailConfigMutationOptions(options), queryClient);
@@ -41633,11 +41797,13 @@ export const notificationUpdateWebPushConfig = (
 
 
 
-export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateWebPushConfigMutationKey = () => ['notificationUpdateWebPushConfig'] as const;
 
-const mutationKey = ['notificationUpdateWebPushConfig'];
+export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateWebPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41647,7 +41813,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, NotificationUpdateWebPushConfigMutationVariables> = (props) => {
           const {webPushConfigUuid,data} = props ?? {};
 
           return  notificationUpdateWebPushConfig(webPushConfigUuid,data,)
@@ -41663,16 +41829,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>>
     export type NotificationUpdateWebPushConfigMutationBody = UpdateWebPushConfigRestInputDTOV1
     export type NotificationUpdateWebPushConfigMutationError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503
+    export type NotificationUpdateWebPushConfigMutationVariables = {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Update Web Push Config
  */
 export const useNotificationUpdateWebPushConfig = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>,
         TError,
-        {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1},
+        NotificationUpdateWebPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateWebPushConfigMutationOptions(options), queryClient);
@@ -41698,11 +41865,13 @@ export const notificationCreateWebPushConfig = (
 
 
 
-export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateWebPushConfigMutationKey = () => ['notificationCreateWebPushConfig'] as const;
 
-const mutationKey = ['notificationCreateWebPushConfig'];
+export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateWebPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41712,7 +41881,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, {data: CreateWebPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, NotificationCreateWebPushConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateWebPushConfig(data,)
@@ -41728,16 +41897,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>>
     export type NotificationCreateWebPushConfigMutationBody = CreateWebPushConfigRestInputDTOV1
     export type NotificationCreateWebPushConfigMutationError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503
+    export type NotificationCreateWebPushConfigMutationVariables = {data: CreateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Create Web Push Config
  */
 export const useNotificationCreateWebPushConfig = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateWebPushConfig>>,
         TError,
-        {data: CreateWebPushConfigRestInputDTOV1},
+        NotificationCreateWebPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateWebPushConfigMutationOptions(options), queryClient);
@@ -41857,11 +42027,13 @@ export const notificationUpdateAppPushConfig = (
 
 
 
-export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateAppPushConfigMutationKey = () => ['notificationUpdateAppPushConfig'] as const;
 
-const mutationKey = ['notificationUpdateAppPushConfig'];
+export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateAppPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41871,7 +42043,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, NotificationUpdateAppPushConfigMutationVariables> = (props) => {
           const {appPushConfigUuid,data} = props ?? {};
 
           return  notificationUpdateAppPushConfig(appPushConfigUuid,data,)
@@ -41887,16 +42059,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>>
     export type NotificationUpdateAppPushConfigMutationBody = UpdateAppPushConfigRestInputDTOV1
     export type NotificationUpdateAppPushConfigMutationError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503
+    export type NotificationUpdateAppPushConfigMutationVariables = {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Update App Push Config
  */
 export const useNotificationUpdateAppPushConfig = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>,
         TError,
-        {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1},
+        NotificationUpdateAppPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateAppPushConfigMutationOptions(options), queryClient);
@@ -41922,11 +42095,13 @@ export const notificationCreateAppPushConfig = (
 
 
 
-export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateAppPushConfigMutationKey = () => ['notificationCreateAppPushConfig'] as const;
 
-const mutationKey = ['notificationCreateAppPushConfig'];
+export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateAppPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41936,7 +42111,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, {data: CreateAppPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, NotificationCreateAppPushConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateAppPushConfig(data,)
@@ -41952,16 +42127,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>>
     export type NotificationCreateAppPushConfigMutationBody = CreateAppPushConfigRestInputDTOV1
     export type NotificationCreateAppPushConfigMutationError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503
+    export type NotificationCreateAppPushConfigMutationVariables = {data: CreateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Create App Push Config
  */
 export const useNotificationCreateAppPushConfig = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateAppPushConfig>>,
         TError,
-        {data: CreateAppPushConfigRestInputDTOV1},
+        NotificationCreateAppPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateAppPushConfigMutationOptions(options), queryClient);
@@ -42081,11 +42257,13 @@ export const notificationUpdateMattermostConfig = (
 
 
 
-export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateMattermostConfigMutationKey = () => ['notificationUpdateMattermostConfig'] as const;
 
-const mutationKey = ['notificationUpdateMattermostConfig'];
+export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42095,7 +42273,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, NotificationUpdateMattermostConfigMutationVariables> = (props) => {
           const {mattermostConfigUuid,data} = props ?? {};
 
           return  notificationUpdateMattermostConfig(mattermostConfigUuid,data,)
@@ -42111,16 +42289,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>>
     export type NotificationUpdateMattermostConfigMutationBody = UpdateMattermostConfigRestInputDTOV1
     export type NotificationUpdateMattermostConfigMutationError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503
+    export type NotificationUpdateMattermostConfigMutationVariables = {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Update Mattermost Config
  */
 export const useNotificationUpdateMattermostConfig = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>,
         TError,
-        {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1},
+        NotificationUpdateMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateMattermostConfigMutationOptions(options), queryClient);
@@ -42144,11 +42323,13 @@ export const notificationDeleteMattermostConfig = (
 
 
 
-export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext> => {
+export const getNotificationDeleteMattermostConfigMutationKey = () => ['notificationDeleteMattermostConfig'] as const;
 
-const mutationKey = ['notificationDeleteMattermostConfig'];
+export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationDeleteMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42158,7 +42339,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, {mattermostConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, NotificationDeleteMattermostConfigMutationVariables> = (props) => {
           const {mattermostConfigUuid} = props ?? {};
 
           return  notificationDeleteMattermostConfig(mattermostConfigUuid,)
@@ -42174,16 +42355,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationDeleteMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>>
 
     export type NotificationDeleteMattermostConfigMutationError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503
+    export type NotificationDeleteMattermostConfigMutationVariables = {mattermostConfigUuid: string}
 
     /**
  * @summary Delete Mattermost Config
  */
 export const useNotificationDeleteMattermostConfig = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>,
         TError,
-        {mattermostConfigUuid: string},
+        NotificationDeleteMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationDeleteMattermostConfigMutationOptions(options), queryClient);
@@ -42209,11 +42391,13 @@ export const notificationCreateMattermostConfig = (
 
 
 
-export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateMattermostConfigMutationKey = () => ['notificationCreateMattermostConfig'] as const;
 
-const mutationKey = ['notificationCreateMattermostConfig'];
+export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42223,7 +42407,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, {data: CreateMattermostConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, NotificationCreateMattermostConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateMattermostConfig(data,)
@@ -42239,16 +42423,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>>
     export type NotificationCreateMattermostConfigMutationBody = CreateMattermostConfigRestInputDTOV1
     export type NotificationCreateMattermostConfigMutationError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503
+    export type NotificationCreateMattermostConfigMutationVariables = {data: CreateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Create Mattermost Config
  */
 export const useNotificationCreateMattermostConfig = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateMattermostConfig>>,
         TError,
-        {data: CreateMattermostConfigRestInputDTOV1},
+        NotificationCreateMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateMattermostConfigMutationOptions(options), queryClient);
@@ -42272,11 +42457,13 @@ export const notificationSendMattermostConfigTest = (
 
 
 
-export const getNotificationSendMattermostConfigTestMutationOptions = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext> => {
+export const getNotificationSendMattermostConfigTestMutationKey = () => ['notificationSendMattermostConfigTest'] as const;
 
-const mutationKey = ['notificationSendMattermostConfigTest'];
+export const getNotificationSendMattermostConfigTestMutationOptions = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext> => {
+
+const mutationKey = getNotificationSendMattermostConfigTestMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42286,7 +42473,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, {mattermostConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, NotificationSendMattermostConfigTestMutationVariables> = (props) => {
           const {mattermostConfigUuid} = props ?? {};
 
           return  notificationSendMattermostConfigTest(mattermostConfigUuid,)
@@ -42302,16 +42489,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationSendMattermostConfigTestMutationResult = NonNullable<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>>
 
     export type NotificationSendMattermostConfigTestMutationError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503
+    export type NotificationSendMattermostConfigTestMutationVariables = {mattermostConfigUuid: string}
 
     /**
  * @summary Send Mattermost Config Test
  */
 export const useNotificationSendMattermostConfigTest = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>,
         TError,
-        {mattermostConfigUuid: string},
+        NotificationSendMattermostConfigTestMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationSendMattermostConfigTestMutationOptions(options), queryClient);
@@ -42431,11 +42619,13 @@ export const notificationUpdateNotificationConfig = (
 
 
 
-export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateNotificationConfigMutationKey = () => ['notificationUpdateNotificationConfig'] as const;
 
-const mutationKey = ['notificationUpdateNotificationConfig'];
+export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42445,7 +42635,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, NotificationUpdateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid,data} = props ?? {};
 
           return  notificationUpdateNotificationConfig(notificationConfigUuid,data,)
@@ -42461,16 +42651,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>>
     export type NotificationUpdateNotificationConfigMutationBody = UpdateNotificationConfigRestInputDTOV1
     export type NotificationUpdateNotificationConfigMutationError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503
+    export type NotificationUpdateNotificationConfigMutationVariables = {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Update Notification Config
  */
 export const useNotificationUpdateNotificationConfig = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1},
+        NotificationUpdateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateNotificationConfigMutationOptions(options), queryClient);
@@ -42494,11 +42685,13 @@ export const notificationActivateNotificationConfig = (
 
 
 
-export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext> => {
+export const getNotificationActivateNotificationConfigMutationKey = () => ['notificationActivateNotificationConfig'] as const;
 
-const mutationKey = ['notificationActivateNotificationConfig'];
+export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationActivateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42508,7 +42701,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, {notificationConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, NotificationActivateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid} = props ?? {};
 
           return  notificationActivateNotificationConfig(notificationConfigUuid,)
@@ -42524,16 +42717,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationActivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>>
 
     export type NotificationActivateNotificationConfigMutationError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503
+    export type NotificationActivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Activate Notification Config
  */
 export const useNotificationActivateNotificationConfig = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationActivateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string},
+        NotificationActivateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationActivateNotificationConfigMutationOptions(options), queryClient);
@@ -42557,11 +42751,13 @@ export const notificationDeactivateNotificationConfig = (
 
 
 
-export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext> => {
+export const getNotificationDeactivateNotificationConfigMutationKey = () => ['notificationDeactivateNotificationConfig'] as const;
 
-const mutationKey = ['notificationDeactivateNotificationConfig'];
+export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationDeactivateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42571,7 +42767,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, {notificationConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, NotificationDeactivateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid} = props ?? {};
 
           return  notificationDeactivateNotificationConfig(notificationConfigUuid,)
@@ -42587,16 +42783,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationDeactivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>>
 
     export type NotificationDeactivateNotificationConfigMutationError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503
+    export type NotificationDeactivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Deactivate Notification Config
  */
 export const useNotificationDeactivateNotificationConfig = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string},
+        NotificationDeactivateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationDeactivateNotificationConfigMutationOptions(options), queryClient);
@@ -42715,11 +42912,13 @@ export const priceCreatePriceProvider = (
 
 
 
-export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext> => {
+export const getPriceCreatePriceProviderMutationKey = () => ['priceCreatePriceProvider'] as const;
 
-const mutationKey = ['priceCreatePriceProvider'];
+export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceCreatePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42729,7 +42928,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreatePriceProvider>>, {data: CreatePriceProviderRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreatePriceProvider>>, PriceCreatePriceProviderMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  priceCreatePriceProvider(data,)
@@ -42745,16 +42944,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceCreatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreatePriceProvider>>>
     export type PriceCreatePriceProviderMutationBody = CreatePriceProviderRestInputDTOV1
     export type PriceCreatePriceProviderMutationError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503
+    export type PriceCreatePriceProviderMutationVariables = {data: CreatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Create Price Provider
  */
 export const usePriceCreatePriceProvider = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreatePriceProvider>>,
         TError,
-        {data: CreatePriceProviderRestInputDTOV1},
+        PriceCreatePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceCreatePriceProviderMutationOptions(options), queryClient);
@@ -42874,11 +43074,13 @@ export const priceUpdatePriceProvider = (
 
 
 
-export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext> => {
+export const getPriceUpdatePriceProviderMutationKey = () => ['priceUpdatePriceProvider'] as const;
 
-const mutationKey = ['priceUpdatePriceProvider'];
+export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceUpdatePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42888,7 +43090,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, PriceUpdatePriceProviderMutationVariables> = (props) => {
           const {priceProviderUuid,data} = props ?? {};
 
           return  priceUpdatePriceProvider(priceProviderUuid,data,)
@@ -42904,16 +43106,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceUpdatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceUpdatePriceProvider>>>
     export type PriceUpdatePriceProviderMutationBody = UpdatePriceProviderRestInputDTOV1
     export type PriceUpdatePriceProviderMutationError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503
+    export type PriceUpdatePriceProviderMutationVariables = {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Update Price Provider
  */
 export const usePriceUpdatePriceProvider = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceUpdatePriceProvider>>,
         TError,
-        {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1},
+        PriceUpdatePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceUpdatePriceProviderMutationOptions(options), queryClient);
@@ -42937,11 +43140,13 @@ export const priceDeletePriceProvider = (
 
 
 
-export const getPriceDeletePriceProviderMutationOptions = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext> => {
+export const getPriceDeletePriceProviderMutationKey = () => ['priceDeletePriceProvider'] as const;
 
-const mutationKey = ['priceDeletePriceProvider'];
+export const getPriceDeletePriceProviderMutationOptions = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceDeletePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42951,7 +43156,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceDeletePriceProvider>>, {priceProviderUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceDeletePriceProvider>>, PriceDeletePriceProviderMutationVariables> = (props) => {
           const {priceProviderUuid} = props ?? {};
 
           return  priceDeletePriceProvider(priceProviderUuid,)
@@ -42967,16 +43172,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceDeletePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceDeletePriceProvider>>>
 
     export type PriceDeletePriceProviderMutationError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503
+    export type PriceDeletePriceProviderMutationVariables = {priceProviderUuid: string}
 
     /**
  * @summary Delete Price Provider
  */
 export const usePriceDeletePriceProvider = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceDeletePriceProvider>>,
         TError,
-        {priceProviderUuid: string},
+        PriceDeletePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceDeletePriceProviderMutationOptions(options), queryClient);
@@ -43096,11 +43302,13 @@ export const priceCreateMarketProvision = (
 
 
 
-export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext> => {
+export const getPriceCreateMarketProvisionMutationKey = () => ['priceCreateMarketProvision'] as const;
 
-const mutationKey = ['priceCreateMarketProvision'];
+export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext> => {
+
+const mutationKey = getPriceCreateMarketProvisionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43110,7 +43318,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreateMarketProvision>>, {data: CreateMarketProvisionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreateMarketProvision>>, PriceCreateMarketProvisionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  priceCreateMarketProvision(data,)
@@ -43126,16 +43334,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceCreateMarketProvisionMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreateMarketProvision>>>
     export type PriceCreateMarketProvisionMutationBody = CreateMarketProvisionRestInputDTOV1
     export type PriceCreateMarketProvisionMutationError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503
+    export type PriceCreateMarketProvisionMutationVariables = {data: CreateMarketProvisionRestInputDTOV1}
 
     /**
  * @summary Create Market Provision
  */
 export const usePriceCreateMarketProvision = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreateMarketProvision>>,
         TError,
-        {data: CreateMarketProvisionRestInputDTOV1},
+        PriceCreateMarketProvisionMutationVariables,
         TContext
       > => {
       return useMutation(getPriceCreateMarketProvisionMutationOptions(options), queryClient);
@@ -43255,11 +43464,13 @@ export const priceUpdateMarketProvision = (
 
 
 
-export const getPriceUpdateMarketProvisionMutationOptions = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext> => {
+export const getPriceUpdateMarketProvisionMutationKey = () => ['priceUpdateMarketProvision'] as const;
 
-const mutationKey = ['priceUpdateMarketProvision'];
+export const getPriceUpdateMarketProvisionMutationOptions = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext> => {
+
+const mutationKey = getPriceUpdateMarketProvisionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43269,7 +43480,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, PriceUpdateMarketProvisionMutationVariables> = (props) => {
           const {marketProvisionUuid,data} = props ?? {};
 
           return  priceUpdateMarketProvision(marketProvisionUuid,data,)
@@ -43285,16 +43496,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceUpdateMarketProvisionMutationResult = NonNullable<Awaited<ReturnType<typeof priceUpdateMarketProvision>>>
     export type PriceUpdateMarketProvisionMutationBody = UpdateMarketProvisionRestInputDTOV1
     export type PriceUpdateMarketProvisionMutationError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503
+    export type PriceUpdateMarketProvisionMutationVariables = {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}
 
     /**
  * @summary Update Market Provision
  */
 export const usePriceUpdateMarketProvision = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceUpdateMarketProvision>>,
         TError,
-        {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1},
+        PriceUpdateMarketProvisionMutationVariables,
         TContext
       > => {
       return useMutation(getPriceUpdateMarketProvisionMutationOptions(options), queryClient);
@@ -43414,11 +43626,13 @@ export const otcCreateOtcMarketConfig = (
 
 
 
-export const getOtcCreateOtcMarketConfigMutationOptions = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcMarketConfigMutationKey = () => ['otcCreateOtcMarketConfig'] as const;
 
-const mutationKey = ['otcCreateOtcMarketConfig'];
+export const getOtcCreateOtcMarketConfigMutationOptions = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcMarketConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43428,7 +43642,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, {data: CreateOTCMarketConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, OtcCreateOtcMarketConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcMarketConfig(data,)
@@ -43444,16 +43658,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcMarketConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>>
     export type OtcCreateOtcMarketConfigMutationBody = CreateOTCMarketConfigRestInputDTOV1
     export type OtcCreateOtcMarketConfigMutationError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503
+    export type OtcCreateOtcMarketConfigMutationVariables = {data: CreateOTCMarketConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Market Config
  */
 export const useOtcCreateOtcMarketConfig = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>,
         TError,
-        {data: CreateOTCMarketConfigRestInputDTOV1},
+        OtcCreateOtcMarketConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcMarketConfigMutationOptions(options), queryClient);
@@ -43573,11 +43788,13 @@ export const otcUpdateOtcMarketConfig = (
 
 
 
-export const getOtcUpdateOtcMarketConfigMutationOptions = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcMarketConfigMutationKey = () => ['otcUpdateOtcMarketConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcMarketConfig'];
+export const getOtcUpdateOtcMarketConfigMutationOptions = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcMarketConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43587,7 +43804,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, OtcUpdateOtcMarketConfigMutationVariables> = (props) => {
           const {otcMarketConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcMarketConfig(otcMarketConfigUuid,data,)
@@ -43603,16 +43820,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcMarketConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>>
     export type OtcUpdateOtcMarketConfigMutationBody = UpdateOTCMarketConfigRestInputDTOV1
     export type OtcUpdateOtcMarketConfigMutationError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503
+    export type OtcUpdateOtcMarketConfigMutationVariables = {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Market Config
  */
 export const useOtcUpdateOtcMarketConfig = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>,
         TError,
-        {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1},
+        OtcUpdateOtcMarketConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcMarketConfigMutationOptions(options), queryClient);
@@ -43732,11 +43950,13 @@ export const otcCreateOtcFeeConfig = (
 
 
 
-export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcFeeConfigMutationKey = () => ['otcCreateOtcFeeConfig'] as const;
 
-const mutationKey = ['otcCreateOtcFeeConfig'];
+export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcFeeConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43746,7 +43966,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, {data: CreateOTCFeeConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, OtcCreateOtcFeeConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcFeeConfig(data,)
@@ -43762,16 +43982,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>>
     export type OtcCreateOtcFeeConfigMutationBody = CreateOTCFeeConfigRestInputDTOV1
     export type OtcCreateOtcFeeConfigMutationError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503
+    export type OtcCreateOtcFeeConfigMutationVariables = {data: CreateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Fee Config
  */
 export const useOtcCreateOtcFeeConfig = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>,
         TError,
-        {data: CreateOTCFeeConfigRestInputDTOV1},
+        OtcCreateOtcFeeConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcFeeConfigMutationOptions(options), queryClient);
@@ -43891,11 +44112,13 @@ export const otcUpdateOtcFeeConfig = (
 
 
 
-export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcFeeConfigMutationKey = () => ['otcUpdateOtcFeeConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcFeeConfig'];
+export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcFeeConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43905,7 +44128,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, OtcUpdateOtcFeeConfigMutationVariables> = (props) => {
           const {otcFeeConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcFeeConfig(otcFeeConfigUuid,data,)
@@ -43921,16 +44144,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>>
     export type OtcUpdateOtcFeeConfigMutationBody = UpdateOTCFeeConfigRestInputDTOV1
     export type OtcUpdateOtcFeeConfigMutationError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503
+    export type OtcUpdateOtcFeeConfigMutationVariables = {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Fee Config
  */
 export const useOtcUpdateOtcFeeConfig = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>,
         TError,
-        {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1},
+        OtcUpdateOtcFeeConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcFeeConfigMutationOptions(options), queryClient);
@@ -44144,11 +44368,13 @@ export const otcCompleteOtcTrade = (
 
 
 
-export const getOtcCompleteOtcTradeMutationOptions = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext> => {
+export const getOtcCompleteOtcTradeMutationKey = () => ['otcCompleteOtcTrade'] as const;
 
-const mutationKey = ['otcCompleteOtcTrade'];
+export const getOtcCompleteOtcTradeMutationOptions = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext> => {
+
+const mutationKey = getOtcCompleteOtcTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44158,7 +44384,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, OtcCompleteOtcTradeMutationVariables> = (props) => {
           const {otcTradeUuid,data} = props ?? {};
 
           return  otcCompleteOtcTrade(otcTradeUuid,data,)
@@ -44174,16 +44400,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCompleteOtcTradeMutationResult = NonNullable<Awaited<ReturnType<typeof otcCompleteOtcTrade>>>
     export type OtcCompleteOtcTradeMutationBody = ManualCompleteTradeRestInputDTOV1
     export type OtcCompleteOtcTradeMutationError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503
+    export type OtcCompleteOtcTradeMutationVariables = {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}
 
     /**
  * @summary Complete Otc Trade
  */
 export const useOtcCompleteOtcTrade = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCompleteOtcTrade>>,
         TError,
-        {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1},
+        OtcCompleteOtcTradeMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCompleteOtcTradeMutationOptions(options), queryClient);
@@ -44207,11 +44434,13 @@ export const otcIncompleteOtcTrade = (
 
 
 
-export const getOtcIncompleteOtcTradeMutationOptions = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext> => {
+export const getOtcIncompleteOtcTradeMutationKey = () => ['otcIncompleteOtcTrade'] as const;
 
-const mutationKey = ['otcIncompleteOtcTrade'];
+export const getOtcIncompleteOtcTradeMutationOptions = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext> => {
+
+const mutationKey = getOtcIncompleteOtcTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44221,7 +44450,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, {otcTradeUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, OtcIncompleteOtcTradeMutationVariables> = (props) => {
           const {otcTradeUuid} = props ?? {};
 
           return  otcIncompleteOtcTrade(otcTradeUuid,)
@@ -44237,16 +44466,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcIncompleteOtcTradeMutationResult = NonNullable<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>>
 
     export type OtcIncompleteOtcTradeMutationError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503
+    export type OtcIncompleteOtcTradeMutationVariables = {otcTradeUuid: string}
 
     /**
  * @summary Incomplete Otc Trade
  */
 export const useOtcIncompleteOtcTrade = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcIncompleteOtcTrade>>,
         TError,
-        {otcTradeUuid: string},
+        OtcIncompleteOtcTradeMutationVariables,
         TContext
       > => {
       return useMutation(getOtcIncompleteOtcTradeMutationOptions(options), queryClient);
@@ -44366,11 +44596,13 @@ export const otcCreateOtcProviderInventoryConfig = (
 
 
 
-export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcProviderInventoryConfigMutationKey = () => ['otcCreateOtcProviderInventoryConfig'] as const;
 
-const mutationKey = ['otcCreateOtcProviderInventoryConfig'];
+export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcProviderInventoryConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44380,7 +44612,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, {data: CreateOTCProviderInventoryConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, OtcCreateOtcProviderInventoryConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcProviderInventoryConfig(data,)
@@ -44396,16 +44628,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>>
     export type OtcCreateOtcProviderInventoryConfigMutationBody = CreateOTCProviderInventoryConfigRestInputDTOV1
     export type OtcCreateOtcProviderInventoryConfigMutationError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503
+    export type OtcCreateOtcProviderInventoryConfigMutationVariables = {data: CreateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Provider Inventory Config
  */
 export const useOtcCreateOtcProviderInventoryConfig = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>,
         TError,
-        {data: CreateOTCProviderInventoryConfigRestInputDTOV1},
+        OtcCreateOtcProviderInventoryConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcProviderInventoryConfigMutationOptions(options), queryClient);
@@ -44432,11 +44665,13 @@ export const otcUpdateOtcProviderInventoryConfig = (
 
 
 
-export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcProviderInventoryConfigMutationKey = () => ['otcUpdateOtcProviderInventoryConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcProviderInventoryConfig'];
+export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcProviderInventoryConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44446,7 +44681,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, OtcUpdateOtcProviderInventoryConfigMutationVariables> = (props) => {
           const {otcProviderInventoryConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcProviderInventoryConfig(otcProviderInventoryConfigUuid,data,)
@@ -44462,16 +44697,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>>
     export type OtcUpdateOtcProviderInventoryConfigMutationBody = UpdateOTCProviderInventoryConfigRestInputDTOV1
     export type OtcUpdateOtcProviderInventoryConfigMutationError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503
+    export type OtcUpdateOtcProviderInventoryConfigMutationVariables = {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Provider Inventory Config
  */
 export const useOtcUpdateOtcProviderInventoryConfig = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>,
         TError,
-        {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1},
+        OtcUpdateOtcProviderInventoryConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcProviderInventoryConfigMutationOptions(options), queryClient);
@@ -44685,11 +44921,13 @@ export const otcRecordTopup = (
 
 
 
-export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordTopupMutationKey = () => ['otcRecordTopup'] as const;
 
-const mutationKey = ['otcRecordTopup'];
+export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordTopupMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44699,7 +44937,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordTopup>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordTopup>>, OtcRecordTopupMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordTopup(data,)
@@ -44715,16 +44953,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordTopupMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordTopup>>>
     export type OtcRecordTopupMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordTopupMutationError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503
+    export type OtcRecordTopupMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Topup
  */
 export const useOtcRecordTopup = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordTopup>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordTopupMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordTopupMutationOptions(options), queryClient);
@@ -44750,11 +44989,13 @@ export const otcRecordWithdrawal = (
 
 
 
-export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordWithdrawalMutationKey = () => ['otcRecordWithdrawal'] as const;
 
-const mutationKey = ['otcRecordWithdrawal'];
+export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordWithdrawalMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44764,7 +45005,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordWithdrawal>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordWithdrawal>>, OtcRecordWithdrawalMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordWithdrawal(data,)
@@ -44780,16 +45021,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordWithdrawalMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordWithdrawal>>>
     export type OtcRecordWithdrawalMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordWithdrawalMutationError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503
+    export type OtcRecordWithdrawalMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Withdrawal
  */
 export const useOtcRecordWithdrawal = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordWithdrawal>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordWithdrawalMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordWithdrawalMutationOptions(options), queryClient);
@@ -44815,11 +45057,13 @@ export const otcRecordCorrection = (
 
 
 
-export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordCorrectionMutationKey = () => ['otcRecordCorrection'] as const;
 
-const mutationKey = ['otcRecordCorrection'];
+export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordCorrectionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44829,7 +45073,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordCorrection>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordCorrection>>, OtcRecordCorrectionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordCorrection(data,)
@@ -44845,16 +45089,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordCorrectionMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordCorrection>>>
     export type OtcRecordCorrectionMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordCorrectionMutationError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503
+    export type OtcRecordCorrectionMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Correction
  */
 export const useOtcRecordCorrection = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordCorrection>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordCorrectionMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordCorrectionMutationOptions(options), queryClient);
@@ -44880,11 +45125,13 @@ export const otcRecordInitialSeed = (
 
 
 
-export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordInitialSeedMutationKey = () => ['otcRecordInitialSeed'] as const;
 
-const mutationKey = ['otcRecordInitialSeed'];
+export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordInitialSeedMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44894,7 +45141,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordInitialSeed>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordInitialSeed>>, OtcRecordInitialSeedMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordInitialSeed(data,)
@@ -44910,16 +45157,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordInitialSeedMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordInitialSeed>>>
     export type OtcRecordInitialSeedMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordInitialSeedMutationError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503
+    export type OtcRecordInitialSeedMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Initial Seed
  */
 export const useOtcRecordInitialSeed = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordInitialSeed>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordInitialSeedMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordInitialSeedMutationOptions(options), queryClient);
@@ -45603,11 +45851,13 @@ export const ledgerCreditPlatformAccount = (
 
 
 
-export const getLedgerCreditPlatformAccountMutationOptions = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreditPlatformAccountMutationKey = () => ['ledgerCreditPlatformAccount'] as const;
 
-const mutationKey = ['ledgerCreditPlatformAccount'];
+export const getLedgerCreditPlatformAccountMutationOptions = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreditPlatformAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45617,7 +45867,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, {accountUuid: string;data: CreditAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, LedgerCreditPlatformAccountMutationVariables> = (props) => {
           const {accountUuid,data} = props ?? {};
 
           return  ledgerCreditPlatformAccount(accountUuid,data,)
@@ -45633,16 +45883,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreditPlatformAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>>
     export type LedgerCreditPlatformAccountMutationBody = CreditAccountRestInputDTOV1
     export type LedgerCreditPlatformAccountMutationError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503
+    export type LedgerCreditPlatformAccountMutationVariables = {accountUuid: string;data: CreditAccountRestInputDTOV1}
 
     /**
  * @summary Credit Platform Account
  */
 export const useLedgerCreditPlatformAccount = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>,
         TError,
-        {accountUuid: string;data: CreditAccountRestInputDTOV1},
+        LedgerCreditPlatformAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreditPlatformAccountMutationOptions(options), queryClient);
@@ -45669,11 +45920,13 @@ export const ledgerDebitPlatformAccount = (
 
 
 
-export const getLedgerDebitPlatformAccountMutationOptions = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext> => {
+export const getLedgerDebitPlatformAccountMutationKey = () => ['ledgerDebitPlatformAccount'] as const;
 
-const mutationKey = ['ledgerDebitPlatformAccount'];
+export const getLedgerDebitPlatformAccountMutationOptions = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerDebitPlatformAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45683,7 +45936,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, {accountUuid: string;data: DebitAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, LedgerDebitPlatformAccountMutationVariables> = (props) => {
           const {accountUuid,data} = props ?? {};
 
           return  ledgerDebitPlatformAccount(accountUuid,data,)
@@ -45699,16 +45952,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerDebitPlatformAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>>
     export type LedgerDebitPlatformAccountMutationBody = DebitAccountRestInputDTOV1
     export type LedgerDebitPlatformAccountMutationError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503
+    export type LedgerDebitPlatformAccountMutationVariables = {accountUuid: string;data: DebitAccountRestInputDTOV1}
 
     /**
  * @summary Debit Platform Account
  */
 export const useLedgerDebitPlatformAccount = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>,
         TError,
-        {accountUuid: string;data: DebitAccountRestInputDTOV1},
+        LedgerDebitPlatformAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerDebitPlatformAccountMutationOptions(options), queryClient);
@@ -45836,11 +46090,13 @@ export const ledgerCreateUserAccount = (
 
 
 
-export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreateUserAccountMutationKey = () => ['ledgerCreateUserAccount'] as const;
 
-const mutationKey = ['ledgerCreateUserAccount'];
+export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreateUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45850,7 +46106,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, {userUuid: string;data: CreateAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, LedgerCreateUserAccountMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  ledgerCreateUserAccount(userUuid,data,)
@@ -45866,16 +46122,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreateUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateUserAccount>>>
     export type LedgerCreateUserAccountMutationBody = CreateAccountRestInputDTOV1
     export type LedgerCreateUserAccountMutationError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503
+    export type LedgerCreateUserAccountMutationVariables = {userUuid: string;data: CreateAccountRestInputDTOV1}
 
     /**
  * @summary Create User Account
  */
 export const useLedgerCreateUserAccount = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreateUserAccount>>,
         TError,
-        {userUuid: string;data: CreateAccountRestInputDTOV1},
+        LedgerCreateUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreateUserAccountMutationOptions(options), queryClient);
@@ -46004,11 +46261,13 @@ export const ledgerCreditUserAccount = (
 
 
 
-export const getLedgerCreditUserAccountMutationOptions = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreditUserAccountMutationKey = () => ['ledgerCreditUserAccount'] as const;
 
-const mutationKey = ['ledgerCreditUserAccount'];
+export const getLedgerCreditUserAccountMutationOptions = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreditUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46018,7 +46277,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, LedgerCreditUserAccountMutationVariables> = (props) => {
           const {userUuid,accountUuid,data} = props ?? {};
 
           return  ledgerCreditUserAccount(userUuid,accountUuid,data,)
@@ -46034,16 +46293,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreditUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreditUserAccount>>>
     export type LedgerCreditUserAccountMutationBody = CreditAccountRestInputDTOV1
     export type LedgerCreditUserAccountMutationError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503
+    export type LedgerCreditUserAccountMutationVariables = {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}
 
     /**
  * @summary Credit User Account
  */
 export const useLedgerCreditUserAccount = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreditUserAccount>>,
         TError,
-        {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1},
+        LedgerCreditUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreditUserAccountMutationOptions(options), queryClient);
@@ -46071,11 +46331,13 @@ export const ledgerDebitUserAccount = (
 
 
 
-export const getLedgerDebitUserAccountMutationOptions = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext> => {
+export const getLedgerDebitUserAccountMutationKey = () => ['ledgerDebitUserAccount'] as const;
 
-const mutationKey = ['ledgerDebitUserAccount'];
+export const getLedgerDebitUserAccountMutationOptions = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerDebitUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46085,7 +46347,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, LedgerDebitUserAccountMutationVariables> = (props) => {
           const {userUuid,accountUuid,data} = props ?? {};
 
           return  ledgerDebitUserAccount(userUuid,accountUuid,data,)
@@ -46101,16 +46363,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerDebitUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerDebitUserAccount>>>
     export type LedgerDebitUserAccountMutationBody = DebitAccountRestInputDTOV1
     export type LedgerDebitUserAccountMutationError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503
+    export type LedgerDebitUserAccountMutationVariables = {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}
 
     /**
  * @summary Debit User Account
  */
 export const useLedgerDebitUserAccount = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerDebitUserAccount>>,
         TError,
-        {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1},
+        LedgerDebitUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerDebitUserAccountMutationOptions(options), queryClient);
@@ -46323,11 +46586,13 @@ export const ledgerCreateInternalTransfer = (
 
 
 
-export const getLedgerCreateInternalTransferMutationOptions = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext> => {
+export const getLedgerCreateInternalTransferMutationKey = () => ['ledgerCreateInternalTransfer'] as const;
 
-const mutationKey = ['ledgerCreateInternalTransfer'];
+export const getLedgerCreateInternalTransferMutationOptions = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreateInternalTransferMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46337,7 +46602,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, {data: CreateInternalTransferRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, LedgerCreateInternalTransferMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  ledgerCreateInternalTransfer(data,)
@@ -46353,16 +46618,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreateInternalTransferMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>>
     export type LedgerCreateInternalTransferMutationBody = CreateInternalTransferRestInputDTOV1
     export type LedgerCreateInternalTransferMutationError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503
+    export type LedgerCreateInternalTransferMutationVariables = {data: CreateInternalTransferRestInputDTOV1}
 
     /**
  * @summary Create Internal Transfer
  */
 export const useLedgerCreateInternalTransfer = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>,
         TError,
-        {data: CreateInternalTransferRestInputDTOV1},
+        LedgerCreateInternalTransferMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreateInternalTransferMutationOptions(options), queryClient);
@@ -46780,11 +47046,13 @@ if(bodyAdminAdminUploadStorageOnly.purpose_type !== undefined) {
 
 
 
-export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext> => {
+export const getAdminAdminUploadStorageOnlyMutationKey = () => ['adminAdminUploadStorageOnly'] as const;
 
-const mutationKey = ['adminAdminUploadStorageOnly'];
+export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext> => {
+
+const mutationKey = getAdminAdminUploadStorageOnlyMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46794,7 +47062,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, {data: BodyAdminAdminUploadStorageOnly}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, AdminAdminUploadStorageOnlyMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminAdminUploadStorageOnly(data,)
@@ -46810,16 +47078,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminAdminUploadStorageOnlyMutationResult = NonNullable<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>>
     export type AdminAdminUploadStorageOnlyMutationBody = BodyAdminAdminUploadStorageOnly
     export type AdminAdminUploadStorageOnlyMutationError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503
+    export type AdminAdminUploadStorageOnlyMutationVariables = {data: BodyAdminAdminUploadStorageOnly}
 
     /**
  * @summary Admin Upload Storage Only
  */
 export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>,
         TError,
-        {data: BodyAdminAdminUploadStorageOnly},
+        AdminAdminUploadStorageOnlyMutationVariables,
         TContext
       > => {
       return useMutation(getAdminAdminUploadStorageOnlyMutationOptions(options), queryClient);
@@ -46850,11 +47119,13 @@ if(bodyContentUploadContentFile.alt_text !== undefined && bodyContentUploadConte
 
 
 
-export const getContentUploadContentFileMutationOptions = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext> => {
+export const getContentUploadContentFileMutationKey = () => ['contentUploadContentFile'] as const;
 
-const mutationKey = ['contentUploadContentFile'];
+export const getContentUploadContentFileMutationOptions = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentUploadContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46864,7 +47135,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadContentFile>>, {data: BodyContentUploadContentFile}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadContentFile>>, ContentUploadContentFileMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentUploadContentFile(data,)
@@ -46880,16 +47151,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUploadContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadContentFile>>>
     export type ContentUploadContentFileMutationBody = BodyContentUploadContentFile
     export type ContentUploadContentFileMutationError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503
+    export type ContentUploadContentFileMutationVariables = {data: BodyContentUploadContentFile}
 
     /**
  * @summary Upload Content File
  */
 export const useContentUploadContentFile = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUploadContentFile>>,
         TError,
-        {data: BodyContentUploadContentFile},
+        ContentUploadContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentUploadContentFileMutationOptions(options), queryClient);
@@ -47103,11 +47375,13 @@ export const contentUpdateContentFile = (
 
 
 
-export const getContentUpdateContentFileMutationOptions = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext> => {
+export const getContentUpdateContentFileMutationKey = () => ['contentUpdateContentFile'] as const;
 
-const mutationKey = ['contentUpdateContentFile'];
+export const getContentUpdateContentFileMutationOptions = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47117,7 +47391,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateContentFile>>, {fileUuid: string;data: UpdateContentFileRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateContentFile>>, ContentUpdateContentFileMutationVariables> = (props) => {
           const {fileUuid,data} = props ?? {};
 
           return  contentUpdateContentFile(fileUuid,data,)
@@ -47133,16 +47407,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateContentFile>>>
     export type ContentUpdateContentFileMutationBody = UpdateContentFileRestInputDTOV1
     export type ContentUpdateContentFileMutationError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503
+    export type ContentUpdateContentFileMutationVariables = {fileUuid: string;data: UpdateContentFileRestInputDTOV1}
 
     /**
  * @summary Update Content File
  */
 export const useContentUpdateContentFile = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateContentFile>>,
         TError,
-        {fileUuid: string;data: UpdateContentFileRestInputDTOV1},
+        ContentUpdateContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateContentFileMutationOptions(options), queryClient);
@@ -47166,11 +47441,13 @@ export const contentSoftDeleteContentFile = (
 
 
 
-export const getContentSoftDeleteContentFileMutationOptions = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext> => {
+export const getContentSoftDeleteContentFileMutationKey = () => ['contentSoftDeleteContentFile'] as const;
 
-const mutationKey = ['contentSoftDeleteContentFile'];
+export const getContentSoftDeleteContentFileMutationOptions = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47180,7 +47457,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, {fileUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, ContentSoftDeleteContentFileMutationVariables> = (props) => {
           const {fileUuid} = props ?? {};
 
           return  contentSoftDeleteContentFile(fileUuid,)
@@ -47196,16 +47473,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>>
 
     export type ContentSoftDeleteContentFileMutationError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503
+    export type ContentSoftDeleteContentFileMutationVariables = {fileUuid: string}
 
     /**
  * @summary Soft Delete Content File
  */
 export const useContentSoftDeleteContentFile = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteContentFile>>,
         TError,
-        {fileUuid: string},
+        ContentSoftDeleteContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteContentFileMutationOptions(options), queryClient);
@@ -47229,11 +47507,13 @@ export const contentRestoreContentFile = (
 
 
 
-export const getContentRestoreContentFileMutationOptions = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext> => {
+export const getContentRestoreContentFileMutationKey = () => ['contentRestoreContentFile'] as const;
 
-const mutationKey = ['contentRestoreContentFile'];
+export const getContentRestoreContentFileMutationOptions = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47243,7 +47523,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreContentFile>>, {fileUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreContentFile>>, ContentRestoreContentFileMutationVariables> = (props) => {
           const {fileUuid} = props ?? {};
 
           return  contentRestoreContentFile(fileUuid,)
@@ -47259,16 +47539,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreContentFile>>>
 
     export type ContentRestoreContentFileMutationError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503
+    export type ContentRestoreContentFileMutationVariables = {fileUuid: string}
 
     /**
  * @summary Restore Content File
  */
 export const useContentRestoreContentFile = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreContentFile>>,
         TError,
-        {fileUuid: string},
+        ContentRestoreContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreContentFileMutationOptions(options), queryClient);
@@ -47294,11 +47575,13 @@ export const contentCreateCoinCategory = (
 
 
 
-export const getContentCreateCoinCategoryMutationOptions = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinCategoryMutationKey = () => ['contentCreateCoinCategory'] as const;
 
-const mutationKey = ['contentCreateCoinCategory'];
+export const getContentCreateCoinCategoryMutationOptions = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47308,7 +47591,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategory>>, {data: CreateCoinCategoryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategory>>, ContentCreateCoinCategoryMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinCategory(data,)
@@ -47324,16 +47607,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinCategory>>>
     export type ContentCreateCoinCategoryMutationBody = CreateCoinCategoryRestInputDTOV1
     export type ContentCreateCoinCategoryMutationError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503
+    export type ContentCreateCoinCategoryMutationVariables = {data: CreateCoinCategoryRestInputDTOV1}
 
     /**
  * @summary Create Coin Category
  */
 export const useContentCreateCoinCategory = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinCategory>>,
         TError,
-        {data: CreateCoinCategoryRestInputDTOV1},
+        ContentCreateCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinCategoryMutationOptions(options), queryClient);
@@ -47547,11 +47831,13 @@ export const contentUpdateCoinCategory = (
 
 
 
-export const getContentUpdateCoinCategoryMutationOptions = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinCategoryMutationKey = () => ['contentUpdateCoinCategory'] as const;
 
-const mutationKey = ['contentUpdateCoinCategory'];
+export const getContentUpdateCoinCategoryMutationOptions = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47561,7 +47847,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, ContentUpdateCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentUpdateCoinCategory(categoryUuid,data,)
@@ -47577,16 +47863,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinCategory>>>
     export type ContentUpdateCoinCategoryMutationBody = UpdateCoinCategoryRestInputDTOV1
     export type ContentUpdateCoinCategoryMutationError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503
+    export type ContentUpdateCoinCategoryMutationVariables = {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}
 
     /**
  * @summary Update Coin Category
  */
 export const useContentUpdateCoinCategory = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinCategory>>,
         TError,
-        {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1},
+        ContentUpdateCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinCategoryMutationOptions(options), queryClient);
@@ -47610,11 +47897,13 @@ export const contentSoftDeleteCoinCategory = (
 
 
 
-export const getContentSoftDeleteCoinCategoryMutationOptions = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinCategoryMutationKey = () => ['contentSoftDeleteCoinCategory'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinCategory'];
+export const getContentSoftDeleteCoinCategoryMutationOptions = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47624,7 +47913,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, {categoryUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, ContentSoftDeleteCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid} = props ?? {};
 
           return  contentSoftDeleteCoinCategory(categoryUuid,)
@@ -47640,16 +47929,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>>
 
     export type ContentSoftDeleteCoinCategoryMutationError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503
+    export type ContentSoftDeleteCoinCategoryMutationVariables = {categoryUuid: string}
 
     /**
  * @summary Soft Delete Coin Category
  */
 export const useContentSoftDeleteCoinCategory = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>,
         TError,
-        {categoryUuid: string},
+        ContentSoftDeleteCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinCategoryMutationOptions(options), queryClient);
@@ -47766,11 +48056,13 @@ export const contentRestoreCoinCategory = (
 
 
 
-export const getContentRestoreCoinCategoryMutationOptions = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext> => {
+export const getContentRestoreCoinCategoryMutationKey = () => ['contentRestoreCoinCategory'] as const;
 
-const mutationKey = ['contentRestoreCoinCategory'];
+export const getContentRestoreCoinCategoryMutationOptions = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47780,7 +48072,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, {categoryUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, ContentRestoreCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid} = props ?? {};
 
           return  contentRestoreCoinCategory(categoryUuid,)
@@ -47796,16 +48088,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinCategory>>>
 
     export type ContentRestoreCoinCategoryMutationError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503
+    export type ContentRestoreCoinCategoryMutationVariables = {categoryUuid: string}
 
     /**
  * @summary Restore Coin Category
  */
 export const useContentRestoreCoinCategory = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinCategory>>,
         TError,
-        {categoryUuid: string},
+        ContentRestoreCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinCategoryMutationOptions(options), queryClient);
@@ -47832,11 +48125,13 @@ export const contentCreateCoinCategoryMembership = (
 
 
 
-export const getContentCreateCoinCategoryMembershipMutationOptions = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinCategoryMembershipMutationKey = () => ['contentCreateCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentCreateCoinCategoryMembership'];
+export const getContentCreateCoinCategoryMembershipMutationOptions = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47846,7 +48141,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, ContentCreateCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentCreateCoinCategoryMembership(categoryUuid,data,)
@@ -47862,16 +48157,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>>
     export type ContentCreateCoinCategoryMembershipMutationBody = CreateCoinCategoryMembershipRestInputDTOV1
     export type ContentCreateCoinCategoryMembershipMutationError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503
+    export type ContentCreateCoinCategoryMembershipMutationVariables = {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}
 
     /**
  * @summary Create Coin Category Membership
  */
 export const useContentCreateCoinCategoryMembership = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1},
+        ContentCreateCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -47989,11 +48285,13 @@ export const contentSoftDeleteCoinCategoryMembership = (
 
 
 
-export const getContentSoftDeleteCoinCategoryMembershipMutationOptions = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinCategoryMembershipMutationKey = () => ['contentSoftDeleteCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinCategoryMembership'];
+export const getContentSoftDeleteCoinCategoryMembershipMutationOptions = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48003,7 +48301,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, {categoryUuid: string;membershipUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, ContentSoftDeleteCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,membershipUuid} = props ?? {};
 
           return  contentSoftDeleteCoinCategoryMembership(categoryUuid,membershipUuid,)
@@ -48019,16 +48317,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>>
 
     export type ContentSoftDeleteCoinCategoryMembershipMutationError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503
+    export type ContentSoftDeleteCoinCategoryMembershipMutationVariables = {categoryUuid: string;membershipUuid: string}
 
     /**
  * @summary Soft Delete Coin Category Membership
  */
 export const useContentSoftDeleteCoinCategoryMembership = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;membershipUuid: string},
+        ContentSoftDeleteCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -48053,11 +48352,13 @@ export const contentRestoreCoinCategoryMembership = (
 
 
 
-export const getContentRestoreCoinCategoryMembershipMutationOptions = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext> => {
+export const getContentRestoreCoinCategoryMembershipMutationKey = () => ['contentRestoreCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentRestoreCoinCategoryMembership'];
+export const getContentRestoreCoinCategoryMembershipMutationOptions = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48067,7 +48368,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, {categoryUuid: string;membershipUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, ContentRestoreCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,membershipUuid} = props ?? {};
 
           return  contentRestoreCoinCategoryMembership(categoryUuid,membershipUuid,)
@@ -48083,16 +48384,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>>
 
     export type ContentRestoreCoinCategoryMembershipMutationError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503
+    export type ContentRestoreCoinCategoryMembershipMutationVariables = {categoryUuid: string;membershipUuid: string}
 
     /**
  * @summary Restore Coin Category Membership
  */
 export const useContentRestoreCoinCategoryMembership = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;membershipUuid: string},
+        ContentRestoreCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -48119,11 +48421,13 @@ export const contentReorderCoinCategoryMemberships = (
 
 
 
-export const getContentReorderCoinCategoryMembershipsMutationOptions = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext> => {
+export const getContentReorderCoinCategoryMembershipsMutationKey = () => ['contentReorderCoinCategoryMemberships'] as const;
 
-const mutationKey = ['contentReorderCoinCategoryMemberships'];
+export const getContentReorderCoinCategoryMembershipsMutationOptions = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext> => {
+
+const mutationKey = getContentReorderCoinCategoryMembershipsMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48133,7 +48437,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, ContentReorderCoinCategoryMembershipsMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentReorderCoinCategoryMemberships(categoryUuid,data,)
@@ -48149,16 +48453,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentReorderCoinCategoryMembershipsMutationResult = NonNullable<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>>
     export type ContentReorderCoinCategoryMembershipsMutationBody = ReorderCoinCategoryMembershipsRestInputDTOV1
     export type ContentReorderCoinCategoryMembershipsMutationError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503
+    export type ContentReorderCoinCategoryMembershipsMutationVariables = {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}
 
     /**
  * @summary Reorder Coin Category Memberships
  */
 export const useContentReorderCoinCategoryMemberships = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>,
         TError,
-        {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1},
+        ContentReorderCoinCategoryMembershipsMutationVariables,
         TContext
       > => {
       return useMutation(getContentReorderCoinCategoryMembershipsMutationOptions(options), queryClient);
@@ -48278,11 +48583,13 @@ export const contentUpdateCoinCategoryMembership = (
 
 
 
-export const getContentUpdateCoinCategoryMembershipMutationOptions = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinCategoryMembershipMutationKey = () => ['contentUpdateCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentUpdateCoinCategoryMembership'];
+export const getContentUpdateCoinCategoryMembershipMutationOptions = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48292,7 +48599,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, ContentUpdateCoinCategoryMembershipMutationVariables> = (props) => {
           const {membershipUuid,data} = props ?? {};
 
           return  contentUpdateCoinCategoryMembership(membershipUuid,data,)
@@ -48308,16 +48615,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>>
     export type ContentUpdateCoinCategoryMembershipMutationBody = UpdateCoinCategoryMembershipRestInputDTOV1
     export type ContentUpdateCoinCategoryMembershipMutationError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503
+    export type ContentUpdateCoinCategoryMembershipMutationVariables = {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}
 
     /**
  * @summary Update Coin Category Membership
  */
 export const useContentUpdateCoinCategoryMembership = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>,
         TError,
-        {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1},
+        ContentUpdateCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -48343,11 +48651,13 @@ export const contentCreateCoinArticle = (
 
 
 
-export const getContentCreateCoinArticleMutationOptions = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinArticleMutationKey = () => ['contentCreateCoinArticle'] as const;
 
-const mutationKey = ['contentCreateCoinArticle'];
+export const getContentCreateCoinArticleMutationOptions = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48357,7 +48667,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinArticle>>, {data: CreateCoinArticleRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinArticle>>, ContentCreateCoinArticleMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinArticle(data,)
@@ -48373,16 +48683,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinArticle>>>
     export type ContentCreateCoinArticleMutationBody = CreateCoinArticleRestInputDTOV1
     export type ContentCreateCoinArticleMutationError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503
+    export type ContentCreateCoinArticleMutationVariables = {data: CreateCoinArticleRestInputDTOV1}
 
     /**
  * @summary Create Coin Article
  */
 export const useContentCreateCoinArticle = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinArticle>>,
         TError,
-        {data: CreateCoinArticleRestInputDTOV1},
+        ContentCreateCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinArticleMutationOptions(options), queryClient);
@@ -48596,11 +48907,13 @@ export const contentUpdateCoinArticle = (
 
 
 
-export const getContentUpdateCoinArticleMutationOptions = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinArticleMutationKey = () => ['contentUpdateCoinArticle'] as const;
 
-const mutationKey = ['contentUpdateCoinArticle'];
+export const getContentUpdateCoinArticleMutationOptions = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48610,7 +48923,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, ContentUpdateCoinArticleMutationVariables> = (props) => {
           const {articleUuid,data} = props ?? {};
 
           return  contentUpdateCoinArticle(articleUuid,data,)
@@ -48626,16 +48939,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinArticle>>>
     export type ContentUpdateCoinArticleMutationBody = UpdateCoinArticleRestInputDTOV1
     export type ContentUpdateCoinArticleMutationError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503
+    export type ContentUpdateCoinArticleMutationVariables = {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}
 
     /**
  * @summary Update Coin Article
  */
 export const useContentUpdateCoinArticle = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinArticle>>,
         TError,
-        {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1},
+        ContentUpdateCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinArticleMutationOptions(options), queryClient);
@@ -48659,11 +48973,13 @@ export const contentSoftDeleteCoinArticle = (
 
 
 
-export const getContentSoftDeleteCoinArticleMutationOptions = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinArticleMutationKey = () => ['contentSoftDeleteCoinArticle'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinArticle'];
+export const getContentSoftDeleteCoinArticleMutationOptions = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48673,7 +48989,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, {articleUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, ContentSoftDeleteCoinArticleMutationVariables> = (props) => {
           const {articleUuid} = props ?? {};
 
           return  contentSoftDeleteCoinArticle(articleUuid,)
@@ -48689,16 +49005,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>>
 
     export type ContentSoftDeleteCoinArticleMutationError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503
+    export type ContentSoftDeleteCoinArticleMutationVariables = {articleUuid: string}
 
     /**
  * @summary Soft Delete Coin Article
  */
 export const useContentSoftDeleteCoinArticle = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>,
         TError,
-        {articleUuid: string},
+        ContentSoftDeleteCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinArticleMutationOptions(options), queryClient);
@@ -48722,11 +49039,13 @@ export const contentRestoreCoinArticle = (
 
 
 
-export const getContentRestoreCoinArticleMutationOptions = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext> => {
+export const getContentRestoreCoinArticleMutationKey = () => ['contentRestoreCoinArticle'] as const;
 
-const mutationKey = ['contentRestoreCoinArticle'];
+export const getContentRestoreCoinArticleMutationOptions = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48736,7 +49055,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, {articleUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, ContentRestoreCoinArticleMutationVariables> = (props) => {
           const {articleUuid} = props ?? {};
 
           return  contentRestoreCoinArticle(articleUuid,)
@@ -48752,16 +49071,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinArticle>>>
 
     export type ContentRestoreCoinArticleMutationError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503
+    export type ContentRestoreCoinArticleMutationVariables = {articleUuid: string}
 
     /**
  * @summary Restore Coin Article
  */
 export const useContentRestoreCoinArticle = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinArticle>>,
         TError,
-        {articleUuid: string},
+        ContentRestoreCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinArticleMutationOptions(options), queryClient);
@@ -48787,11 +49107,13 @@ export const contentCreateCoinFaq = (
 
 
 
-export const getContentCreateCoinFaqMutationOptions = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinFaqMutationKey = () => ['contentCreateCoinFaq'] as const;
 
-const mutationKey = ['contentCreateCoinFaq'];
+export const getContentCreateCoinFaqMutationOptions = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48801,7 +49123,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinFaq>>, {data: CreateCoinFaqRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinFaq>>, ContentCreateCoinFaqMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinFaq(data,)
@@ -48817,16 +49139,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinFaq>>>
     export type ContentCreateCoinFaqMutationBody = CreateCoinFaqRestInputDTOV1
     export type ContentCreateCoinFaqMutationError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503
+    export type ContentCreateCoinFaqMutationVariables = {data: CreateCoinFaqRestInputDTOV1}
 
     /**
  * @summary Create Coin Faq
  */
 export const useContentCreateCoinFaq = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinFaq>>,
         TError,
-        {data: CreateCoinFaqRestInputDTOV1},
+        ContentCreateCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinFaqMutationOptions(options), queryClient);
@@ -49040,11 +49363,13 @@ export const contentUpdateCoinFaq = (
 
 
 
-export const getContentUpdateCoinFaqMutationOptions = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinFaqMutationKey = () => ['contentUpdateCoinFaq'] as const;
 
-const mutationKey = ['contentUpdateCoinFaq'];
+export const getContentUpdateCoinFaqMutationOptions = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49054,7 +49379,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, ContentUpdateCoinFaqMutationVariables> = (props) => {
           const {faqUuid,data} = props ?? {};
 
           return  contentUpdateCoinFaq(faqUuid,data,)
@@ -49070,16 +49395,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinFaq>>>
     export type ContentUpdateCoinFaqMutationBody = UpdateCoinFaqRestInputDTOV1
     export type ContentUpdateCoinFaqMutationError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503
+    export type ContentUpdateCoinFaqMutationVariables = {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}
 
     /**
  * @summary Update Coin Faq
  */
 export const useContentUpdateCoinFaq = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinFaq>>,
         TError,
-        {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1},
+        ContentUpdateCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinFaqMutationOptions(options), queryClient);
@@ -49103,11 +49429,13 @@ export const contentSoftDeleteCoinFaq = (
 
 
 
-export const getContentSoftDeleteCoinFaqMutationOptions = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinFaqMutationKey = () => ['contentSoftDeleteCoinFaq'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinFaq'];
+export const getContentSoftDeleteCoinFaqMutationOptions = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49117,7 +49445,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, {faqUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, ContentSoftDeleteCoinFaqMutationVariables> = (props) => {
           const {faqUuid} = props ?? {};
 
           return  contentSoftDeleteCoinFaq(faqUuid,)
@@ -49133,16 +49461,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>>
 
     export type ContentSoftDeleteCoinFaqMutationError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503
+    export type ContentSoftDeleteCoinFaqMutationVariables = {faqUuid: string}
 
     /**
  * @summary Soft Delete Coin Faq
  */
 export const useContentSoftDeleteCoinFaq = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>,
         TError,
-        {faqUuid: string},
+        ContentSoftDeleteCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinFaqMutationOptions(options), queryClient);
@@ -49166,11 +49495,13 @@ export const contentRestoreCoinFaq = (
 
 
 
-export const getContentRestoreCoinFaqMutationOptions = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext> => {
+export const getContentRestoreCoinFaqMutationKey = () => ['contentRestoreCoinFaq'] as const;
 
-const mutationKey = ['contentRestoreCoinFaq'];
+export const getContentRestoreCoinFaqMutationOptions = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49180,7 +49511,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, {faqUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, ContentRestoreCoinFaqMutationVariables> = (props) => {
           const {faqUuid} = props ?? {};
 
           return  contentRestoreCoinFaq(faqUuid,)
@@ -49196,16 +49527,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinFaq>>>
 
     export type ContentRestoreCoinFaqMutationError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503
+    export type ContentRestoreCoinFaqMutationVariables = {faqUuid: string}
 
     /**
  * @summary Restore Coin Faq
  */
 export const useContentRestoreCoinFaq = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinFaq>>,
         TError,
-        {faqUuid: string},
+        ContentRestoreCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinFaqMutationOptions(options), queryClient);
@@ -49231,11 +49563,13 @@ export const contentCreateCoinDescription = (
 
 
 
-export const getContentCreateCoinDescriptionMutationOptions = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinDescriptionMutationKey = () => ['contentCreateCoinDescription'] as const;
 
-const mutationKey = ['contentCreateCoinDescription'];
+export const getContentCreateCoinDescriptionMutationOptions = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49245,7 +49579,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinDescription>>, {data: CreateCoinDescriptionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinDescription>>, ContentCreateCoinDescriptionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinDescription(data,)
@@ -49261,16 +49595,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinDescription>>>
     export type ContentCreateCoinDescriptionMutationBody = CreateCoinDescriptionRestInputDTOV1
     export type ContentCreateCoinDescriptionMutationError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503
+    export type ContentCreateCoinDescriptionMutationVariables = {data: CreateCoinDescriptionRestInputDTOV1}
 
     /**
  * @summary Create Coin Description
  */
 export const useContentCreateCoinDescription = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinDescription>>,
         TError,
-        {data: CreateCoinDescriptionRestInputDTOV1},
+        ContentCreateCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinDescriptionMutationOptions(options), queryClient);
@@ -49484,11 +49819,13 @@ export const contentUpdateCoinDescription = (
 
 
 
-export const getContentUpdateCoinDescriptionMutationOptions = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinDescriptionMutationKey = () => ['contentUpdateCoinDescription'] as const;
 
-const mutationKey = ['contentUpdateCoinDescription'];
+export const getContentUpdateCoinDescriptionMutationOptions = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49498,7 +49835,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, ContentUpdateCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid,data} = props ?? {};
 
           return  contentUpdateCoinDescription(descriptionUuid,data,)
@@ -49514,16 +49851,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinDescription>>>
     export type ContentUpdateCoinDescriptionMutationBody = UpdateCoinDescriptionRestInputDTOV1
     export type ContentUpdateCoinDescriptionMutationError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503
+    export type ContentUpdateCoinDescriptionMutationVariables = {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}
 
     /**
  * @summary Update Coin Description
  */
 export const useContentUpdateCoinDescription = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinDescription>>,
         TError,
-        {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1},
+        ContentUpdateCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinDescriptionMutationOptions(options), queryClient);
@@ -49547,11 +49885,13 @@ export const contentSoftDeleteCoinDescription = (
 
 
 
-export const getContentSoftDeleteCoinDescriptionMutationOptions = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinDescriptionMutationKey = () => ['contentSoftDeleteCoinDescription'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinDescription'];
+export const getContentSoftDeleteCoinDescriptionMutationOptions = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49561,7 +49901,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, {descriptionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, ContentSoftDeleteCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid} = props ?? {};
 
           return  contentSoftDeleteCoinDescription(descriptionUuid,)
@@ -49577,16 +49917,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>>
 
     export type ContentSoftDeleteCoinDescriptionMutationError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503
+    export type ContentSoftDeleteCoinDescriptionMutationVariables = {descriptionUuid: string}
 
     /**
  * @summary Soft Delete Coin Description
  */
 export const useContentSoftDeleteCoinDescription = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>,
         TError,
-        {descriptionUuid: string},
+        ContentSoftDeleteCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinDescriptionMutationOptions(options), queryClient);
@@ -49703,11 +50044,13 @@ export const contentRestoreCoinDescription = (
 
 
 
-export const getContentRestoreCoinDescriptionMutationOptions = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext> => {
+export const getContentRestoreCoinDescriptionMutationKey = () => ['contentRestoreCoinDescription'] as const;
 
-const mutationKey = ['contentRestoreCoinDescription'];
+export const getContentRestoreCoinDescriptionMutationOptions = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49717,7 +50060,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, {descriptionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, ContentRestoreCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid} = props ?? {};
 
           return  contentRestoreCoinDescription(descriptionUuid,)
@@ -49733,16 +50076,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinDescription>>>
 
     export type ContentRestoreCoinDescriptionMutationError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503
+    export type ContentRestoreCoinDescriptionMutationVariables = {descriptionUuid: string}
 
     /**
  * @summary Restore Coin Description
  */
 export const useContentRestoreCoinDescription = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinDescription>>,
         TError,
-        {descriptionUuid: string},
+        ContentRestoreCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinDescriptionMutationOptions(options), queryClient);
@@ -49768,11 +50112,13 @@ export const contentCreateSiteContent = (
 
 
 
-export const getContentCreateSiteContentMutationOptions = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext> => {
+export const getContentCreateSiteContentMutationKey = () => ['contentCreateSiteContent'] as const;
 
-const mutationKey = ['contentCreateSiteContent'];
+export const getContentCreateSiteContentMutationOptions = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -49782,7 +50128,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateSiteContent>>, {data: CreateSiteContentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateSiteContent>>, ContentCreateSiteContentMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateSiteContent(data,)
@@ -49798,16 +50144,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateSiteContent>>>
     export type ContentCreateSiteContentMutationBody = CreateSiteContentRestInputDTOV1
     export type ContentCreateSiteContentMutationError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503
+    export type ContentCreateSiteContentMutationVariables = {data: CreateSiteContentRestInputDTOV1}
 
     /**
  * @summary Create Site Content
  */
 export const useContentCreateSiteContent = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateSiteContent>>,
         TError,
-        {data: CreateSiteContentRestInputDTOV1},
+        ContentCreateSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateSiteContentMutationOptions(options), queryClient);
@@ -50021,11 +50368,13 @@ export const contentUpdateSiteContent = (
 
 
 
-export const getContentUpdateSiteContentMutationOptions = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext> => {
+export const getContentUpdateSiteContentMutationKey = () => ['contentUpdateSiteContent'] as const;
 
-const mutationKey = ['contentUpdateSiteContent'];
+export const getContentUpdateSiteContentMutationOptions = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -50035,7 +50384,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateSiteContent>>, {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateSiteContent>>, ContentUpdateSiteContentMutationVariables> = (props) => {
           const {siteContentUuid,data} = props ?? {};
 
           return  contentUpdateSiteContent(siteContentUuid,data,)
@@ -50051,16 +50400,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateSiteContent>>>
     export type ContentUpdateSiteContentMutationBody = UpdateSiteContentRestInputDTOV1
     export type ContentUpdateSiteContentMutationError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503
+    export type ContentUpdateSiteContentMutationVariables = {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}
 
     /**
  * @summary Update Site Content
  */
 export const useContentUpdateSiteContent = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateSiteContent>>,
         TError,
-        {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1},
+        ContentUpdateSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateSiteContentMutationOptions(options), queryClient);
@@ -50084,11 +50434,13 @@ export const contentSoftDeleteSiteContent = (
 
 
 
-export const getContentSoftDeleteSiteContentMutationOptions = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext> => {
+export const getContentSoftDeleteSiteContentMutationKey = () => ['contentSoftDeleteSiteContent'] as const;
 
-const mutationKey = ['contentSoftDeleteSiteContent'];
+export const getContentSoftDeleteSiteContentMutationOptions = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -50098,7 +50450,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, {siteContentUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, ContentSoftDeleteSiteContentMutationVariables> = (props) => {
           const {siteContentUuid} = props ?? {};
 
           return  contentSoftDeleteSiteContent(siteContentUuid,)
@@ -50114,16 +50466,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>>
 
     export type ContentSoftDeleteSiteContentMutationError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503
+    export type ContentSoftDeleteSiteContentMutationVariables = {siteContentUuid: string}
 
     /**
  * @summary Soft Delete Site Content
  */
 export const useContentSoftDeleteSiteContent = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>,
         TError,
-        {siteContentUuid: string},
+        ContentSoftDeleteSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteSiteContentMutationOptions(options), queryClient);
@@ -50240,11 +50593,13 @@ export const contentRestoreSiteContent = (
 
 
 
-export const getContentRestoreSiteContentMutationOptions = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext> => {
+export const getContentRestoreSiteContentMutationKey = () => ['contentRestoreSiteContent'] as const;
 
-const mutationKey = ['contentRestoreSiteContent'];
+export const getContentRestoreSiteContentMutationOptions = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -50254,7 +50609,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreSiteContent>>, {siteContentUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreSiteContent>>, ContentRestoreSiteContentMutationVariables> = (props) => {
           const {siteContentUuid} = props ?? {};
 
           return  contentRestoreSiteContent(siteContentUuid,)
@@ -50270,16 +50625,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreSiteContent>>>
 
     export type ContentRestoreSiteContentMutationError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503
+    export type ContentRestoreSiteContentMutationVariables = {siteContentUuid: string}
 
     /**
  * @summary Restore Site Content
  */
 export const useContentRestoreSiteContent = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreSiteContent>>,
         TError,
-        {siteContentUuid: string},
+        ContentRestoreSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreSiteContentMutationOptions(options), queryClient);
@@ -50399,11 +50755,13 @@ export const reportCreateManualTrade = (
 
 
 
-export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext> => {
+export const getReportCreateManualTradeMutationKey = () => ['reportCreateManualTrade'] as const;
 
-const mutationKey = ['reportCreateManualTrade'];
+export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext> => {
+
+const mutationKey = getReportCreateManualTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -50413,7 +50771,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCreateManualTrade>>, {data: CreateManualTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCreateManualTrade>>, ReportCreateManualTradeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  reportCreateManualTrade(data,)
@@ -50429,16 +50787,17 @@ const {mutation: mutationOptions} = options ?
     export type ReportCreateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportCreateManualTrade>>>
     export type ReportCreateManualTradeMutationBody = CreateManualTradeRestInputDTOV1
     export type ReportCreateManualTradeMutationError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503
+    export type ReportCreateManualTradeMutationVariables = {data: CreateManualTradeRestInputDTOV1}
 
     /**
  * @summary Create Manual Trade
  */
 export const useReportCreateManualTrade = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportCreateManualTrade>>,
         TError,
-        {data: CreateManualTradeRestInputDTOV1},
+        ReportCreateManualTradeMutationVariables,
         TContext
       > => {
       return useMutation(getReportCreateManualTradeMutationOptions(options), queryClient);
@@ -50558,11 +50917,13 @@ export const reportUpdateManualTrade = (
 
 
 
-export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext> => {
+export const getReportUpdateManualTradeMutationKey = () => ['reportUpdateManualTrade'] as const;
 
-const mutationKey = ['reportUpdateManualTrade'];
+export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext> => {
+
+const mutationKey = getReportUpdateManualTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -50572,7 +50933,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportUpdateManualTrade>>, {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportUpdateManualTrade>>, ReportUpdateManualTradeMutationVariables> = (props) => {
           const {manualTradeUuid,data} = props ?? {};
 
           return  reportUpdateManualTrade(manualTradeUuid,data,)
@@ -50588,16 +50949,17 @@ const {mutation: mutationOptions} = options ?
     export type ReportUpdateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportUpdateManualTrade>>>
     export type ReportUpdateManualTradeMutationBody = UpdateManualTradeRestInputDTOV1
     export type ReportUpdateManualTradeMutationError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503
+    export type ReportUpdateManualTradeMutationVariables = {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}
 
     /**
  * @summary Update Manual Trade
  */
 export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportUpdateManualTrade>>,
         TError,
-        {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1},
+        ReportUpdateManualTradeMutationVariables,
         TContext
       > => {
       return useMutation(getReportUpdateManualTradeMutationOptions(options), queryClient);
@@ -50998,11 +51360,13 @@ export const cryptoApproveWithdraw = (
 
 
 
-export const getCryptoApproveWithdrawMutationOptions = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext> => {
+export const getCryptoApproveWithdrawMutationKey = () => ['cryptoApproveWithdraw'] as const;
 
-const mutationKey = ['cryptoApproveWithdraw'];
+export const getCryptoApproveWithdrawMutationOptions = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getCryptoApproveWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51012,7 +51376,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, CryptoApproveWithdrawMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoApproveWithdraw(cryptoWithdrawUuid,data,)
@@ -51028,16 +51392,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoApproveWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveWithdraw>>>
     export type CryptoApproveWithdrawMutationBody = ApproveWithdrawRestInputDTOV1
     export type CryptoApproveWithdrawMutationError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503
+    export type CryptoApproveWithdrawMutationVariables = {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}
 
     /**
  * @summary Approve Withdraw
  */
 export const useCryptoApproveWithdraw = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoApproveWithdraw>>,
         TError,
-        {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1},
+        CryptoApproveWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoApproveWithdrawMutationOptions(options), queryClient);
@@ -51064,11 +51429,13 @@ export const cryptoRejectWithdraw = (
 
 
 
-export const getCryptoRejectWithdrawMutationOptions = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext> => {
+export const getCryptoRejectWithdrawMutationKey = () => ['cryptoRejectWithdraw'] as const;
 
-const mutationKey = ['cryptoRejectWithdraw'];
+export const getCryptoRejectWithdrawMutationOptions = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRejectWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51078,7 +51445,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, CryptoRejectWithdrawMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoRejectWithdraw(cryptoWithdrawUuid,data,)
@@ -51094,16 +51461,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRejectWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectWithdraw>>>
     export type CryptoRejectWithdrawMutationBody = RejectWithdrawRestInputDTOV1
     export type CryptoRejectWithdrawMutationError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503
+    export type CryptoRejectWithdrawMutationVariables = {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}
 
     /**
  * @summary Reject Withdraw
  */
 export const useCryptoRejectWithdraw = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRejectWithdraw>>,
         TError,
-        {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1},
+        CryptoRejectWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRejectWithdrawMutationOptions(options), queryClient);
@@ -51136,11 +51504,13 @@ export const cryptoCompleteWithdrawManually = (
 
 
 
-export const getCryptoCompleteWithdrawManuallyMutationOptions = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext> => {
+export const getCryptoCompleteWithdrawManuallyMutationKey = () => ['cryptoCompleteWithdrawManually'] as const;
 
-const mutationKey = ['cryptoCompleteWithdrawManually'];
+export const getCryptoCompleteWithdrawManuallyMutationOptions = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCompleteWithdrawManuallyMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51150,7 +51520,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, CryptoCompleteWithdrawManuallyMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoCompleteWithdrawManually(cryptoWithdrawUuid,data,)
@@ -51166,16 +51536,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoCompleteWithdrawManuallyMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>>
     export type CryptoCompleteWithdrawManuallyMutationBody = CompleteWithdrawManuallyRestInputDTOV1
     export type CryptoCompleteWithdrawManuallyMutationError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503
+    export type CryptoCompleteWithdrawManuallyMutationVariables = {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}
 
     /**
  * @summary Complete Withdraw Manually
  */
 export const useCryptoCompleteWithdrawManually = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>,
         TError,
-        {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1},
+        CryptoCompleteWithdrawManuallyMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoCompleteWithdrawManuallyMutationOptions(options), queryClient);
@@ -51200,11 +51571,13 @@ export const cryptoRevertWithdrawToPendingApproval = (
 
 
 
-export const getCryptoRevertWithdrawToPendingApprovalMutationOptions = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext> => {
+export const getCryptoRevertWithdrawToPendingApprovalMutationKey = () => ['cryptoRevertWithdrawToPendingApproval'] as const;
 
-const mutationKey = ['cryptoRevertWithdrawToPendingApproval'];
+export const getCryptoRevertWithdrawToPendingApprovalMutationOptions = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRevertWithdrawToPendingApprovalMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51214,7 +51587,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, {cryptoWithdrawUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, CryptoRevertWithdrawToPendingApprovalMutationVariables> = (props) => {
           const {cryptoWithdrawUuid} = props ?? {};
 
           return  cryptoRevertWithdrawToPendingApproval(cryptoWithdrawUuid,)
@@ -51230,16 +51603,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRevertWithdrawToPendingApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>>
 
     export type CryptoRevertWithdrawToPendingApprovalMutationError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503
+    export type CryptoRevertWithdrawToPendingApprovalMutationVariables = {cryptoWithdrawUuid: string}
 
     /**
  * @summary Revert Withdraw To Pending Approval
  */
 export const useCryptoRevertWithdrawToPendingApproval = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>,
         TError,
-        {cryptoWithdrawUuid: string},
+        CryptoRevertWithdrawToPendingApprovalMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRevertWithdrawToPendingApprovalMutationOptions(options), queryClient);
@@ -51453,11 +51827,13 @@ export const cryptoApproveDeposit = (
 
 
 
-export const getCryptoApproveDepositMutationOptions = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext> => {
+export const getCryptoApproveDepositMutationKey = () => ['cryptoApproveDeposit'] as const;
 
-const mutationKey = ['cryptoApproveDeposit'];
+export const getCryptoApproveDepositMutationOptions = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext> => {
+
+const mutationKey = getCryptoApproveDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51467,7 +51843,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveDeposit>>, {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveDeposit>>, CryptoApproveDepositMutationVariables> = (props) => {
           const {cryptoDepositUuid,data} = props ?? {};
 
           return  cryptoApproveDeposit(cryptoDepositUuid,data,)
@@ -51483,16 +51859,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoApproveDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveDeposit>>>
     export type CryptoApproveDepositMutationBody = ApproveDepositRestInputDTOV1
     export type CryptoApproveDepositMutationError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503
+    export type CryptoApproveDepositMutationVariables = {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}
 
     /**
  * @summary Approve Deposit
  */
 export const useCryptoApproveDeposit = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoApproveDeposit>>,
         TError,
-        {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1},
+        CryptoApproveDepositMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoApproveDepositMutationOptions(options), queryClient);
@@ -51519,11 +51896,13 @@ export const cryptoRejectDeposit = (
 
 
 
-export const getCryptoRejectDepositMutationOptions = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext> => {
+export const getCryptoRejectDepositMutationKey = () => ['cryptoRejectDeposit'] as const;
 
-const mutationKey = ['cryptoRejectDeposit'];
+export const getCryptoRejectDepositMutationOptions = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRejectDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51533,7 +51912,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectDeposit>>, {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectDeposit>>, CryptoRejectDepositMutationVariables> = (props) => {
           const {cryptoDepositUuid,data} = props ?? {};
 
           return  cryptoRejectDeposit(cryptoDepositUuid,data,)
@@ -51549,16 +51928,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRejectDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectDeposit>>>
     export type CryptoRejectDepositMutationBody = RejectDepositRestInputDTOV1
     export type CryptoRejectDepositMutationError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503
+    export type CryptoRejectDepositMutationVariables = {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}
 
     /**
  * @summary Reject Deposit
  */
 export const useCryptoRejectDeposit = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRejectDeposit>>,
         TError,
-        {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1},
+        CryptoRejectDepositMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRejectDepositMutationOptions(options), queryClient);
@@ -51678,11 +52058,13 @@ export const cryptoCreateNetworkCurrencyConfig = (
 
 
 
-export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+export const getCryptoCreateNetworkCurrencyConfigMutationKey = () => ['cryptoCreateNetworkCurrencyConfig'] as const;
 
-const mutationKey = ['cryptoCreateNetworkCurrencyConfig'];
+export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCreateNetworkCurrencyConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51692,7 +52074,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, {data: CreateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, CryptoCreateNetworkCurrencyConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  cryptoCreateNetworkCurrencyConfig(data,)
@@ -51708,16 +52090,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoCreateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>>
     export type CryptoCreateNetworkCurrencyConfigMutationBody = CreateNetworkCurrencyConfigRestInputDTOV1
     export type CryptoCreateNetworkCurrencyConfigMutationError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503
+    export type CryptoCreateNetworkCurrencyConfigMutationVariables = {data: CreateNetworkCurrencyConfigRestInputDTOV1}
 
     /**
  * @summary Create Network Currency Config
  */
 export const useCryptoCreateNetworkCurrencyConfig = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>,
         TError,
-        {data: CreateNetworkCurrencyConfigRestInputDTOV1},
+        CryptoCreateNetworkCurrencyConfigMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoCreateNetworkCurrencyConfigMutationOptions(options), queryClient);
@@ -51837,11 +52220,13 @@ export const cryptoUpdateNetworkCurrencyConfig = (
 
 
 
-export const getCryptoUpdateNetworkCurrencyConfigMutationOptions = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+export const getCryptoUpdateNetworkCurrencyConfigMutationKey = () => ['cryptoUpdateNetworkCurrencyConfig'] as const;
 
-const mutationKey = ['cryptoUpdateNetworkCurrencyConfig'];
+export const getCryptoUpdateNetworkCurrencyConfigMutationOptions = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext> => {
+
+const mutationKey = getCryptoUpdateNetworkCurrencyConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -51851,7 +52236,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, CryptoUpdateNetworkCurrencyConfigMutationVariables> = (props) => {
           const {networkCurrencyConfigUuid,data} = props ?? {};
 
           return  cryptoUpdateNetworkCurrencyConfig(networkCurrencyConfigUuid,data,)
@@ -51867,16 +52252,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoUpdateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>>
     export type CryptoUpdateNetworkCurrencyConfigMutationBody = UpdateNetworkCurrencyConfigRestInputDTOV1
     export type CryptoUpdateNetworkCurrencyConfigMutationError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503
+    export type CryptoUpdateNetworkCurrencyConfigMutationVariables = {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}
 
     /**
  * @summary Update Network Currency Config
  */
 export const useCryptoUpdateNetworkCurrencyConfig = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>,
         TError,
-        {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1},
+        CryptoUpdateNetworkCurrencyConfigMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoUpdateNetworkCurrencyConfigMutationOptions(options), queryClient);
@@ -52087,11 +52473,13 @@ export const cryptoRetryAggregation = (
 
 
 
-export const getCryptoRetryAggregationMutationOptions = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext> => {
+export const getCryptoRetryAggregationMutationKey = () => ['cryptoRetryAggregation'] as const;
 
-const mutationKey = ['cryptoRetryAggregation'];
+export const getCryptoRetryAggregationMutationOptions = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRetryAggregationMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -52101,7 +52489,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRetryAggregation>>, {cryptoAggregationUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRetryAggregation>>, CryptoRetryAggregationMutationVariables> = (props) => {
           const {cryptoAggregationUuid} = props ?? {};
 
           return  cryptoRetryAggregation(cryptoAggregationUuid,)
@@ -52117,16 +52505,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRetryAggregationMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRetryAggregation>>>
 
     export type CryptoRetryAggregationMutationError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503
+    export type CryptoRetryAggregationMutationVariables = {cryptoAggregationUuid: string}
 
     /**
  * @summary Retry Aggregation
  */
 export const useCryptoRetryAggregation = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRetryAggregation>>,
         TError,
-        {cryptoAggregationUuid: string},
+        CryptoRetryAggregationMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRetryAggregationMutationOptions(options), queryClient);
@@ -52279,11 +52668,13 @@ if(bodyMarketingCreateCampaign.audience_file !== undefined && bodyMarketingCreat
 
 
 
-export const getMarketingCreateCampaignMutationOptions = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext> => {
+export const getMarketingCreateCampaignMutationKey = () => ['marketingCreateCampaign'] as const;
 
-const mutationKey = ['marketingCreateCampaign'];
+export const getMarketingCreateCampaignMutationOptions = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -52293,7 +52684,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateCampaign>>, {data: BodyMarketingCreateCampaign}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateCampaign>>, MarketingCreateCampaignMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingCreateCampaign(data,)
@@ -52309,16 +52700,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingCreateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateCampaign>>>
     export type MarketingCreateCampaignMutationBody = BodyMarketingCreateCampaign
     export type MarketingCreateCampaignMutationError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503
+    export type MarketingCreateCampaignMutationVariables = {data: BodyMarketingCreateCampaign}
 
     /**
  * @summary Create Campaign
  */
 export const useMarketingCreateCampaign = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,{data: BodyMarketingCreateCampaign}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingCreateCampaign>>,
         TError,
-        {data: BodyMarketingCreateCampaign},
+        MarketingCreateCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingCreateCampaignMutationOptions(options), queryClient);
@@ -52438,11 +52830,13 @@ export const marketingUpdateCampaign = (
 
 
 
-export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext> => {
+export const getMarketingUpdateCampaignMutationKey = () => ['marketingUpdateCampaign'] as const;
 
-const mutationKey = ['marketingUpdateCampaign'];
+export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -52452,7 +52846,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateCampaign>>, {campaignUuid: string;data: UpdateCampaignRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateCampaign>>, MarketingUpdateCampaignMutationVariables> = (props) => {
           const {campaignUuid,data} = props ?? {};
 
           return  marketingUpdateCampaign(campaignUuid,data,)
@@ -52468,16 +52862,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingUpdateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateCampaign>>>
     export type MarketingUpdateCampaignMutationBody = UpdateCampaignRestInputDTOV1
     export type MarketingUpdateCampaignMutationError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503
+    export type MarketingUpdateCampaignMutationVariables = {campaignUuid: string;data: UpdateCampaignRestInputDTOV1}
 
     /**
  * @summary Update Campaign
  */
 export const useMarketingUpdateCampaign = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,{campaignUuid: string;data: UpdateCampaignRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpdateCampaign>>,
         TError,
-        {campaignUuid: string;data: UpdateCampaignRestInputDTOV1},
+        MarketingUpdateCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingUpdateCampaignMutationOptions(options), queryClient);
@@ -52506,11 +52901,13 @@ formData.append(`audience_file`, bodyMarketingAppendCampaignAudience.audience_fi
 
 
 
-export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext> => {
+export const getMarketingAppendCampaignAudienceMutationKey = () => ['marketingAppendCampaignAudience'] as const;
 
-const mutationKey = ['marketingAppendCampaignAudience'];
+export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext> => {
+
+const mutationKey = getMarketingAppendCampaignAudienceMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -52520,7 +52917,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, {campaignUuid: string;data: BodyMarketingAppendCampaignAudience}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, MarketingAppendCampaignAudienceMutationVariables> = (props) => {
           const {campaignUuid,data} = props ?? {};
 
           return  marketingAppendCampaignAudience(campaignUuid,data,)
@@ -52536,16 +52933,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingAppendCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>>
     export type MarketingAppendCampaignAudienceMutationBody = BodyMarketingAppendCampaignAudience
     export type MarketingAppendCampaignAudienceMutationError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503
+    export type MarketingAppendCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendCampaignAudience}
 
     /**
  * @summary Append Campaign Audience
  */
 export const useMarketingAppendCampaignAudience = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendCampaignAudience}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingAppendCampaignAudience>>,
         TError,
-        {campaignUuid: string;data: BodyMarketingAppendCampaignAudience},
+        MarketingAppendCampaignAudienceMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingAppendCampaignAudienceMutationOptions(options), queryClient);
@@ -53157,11 +53555,13 @@ formData.append(`audience_file`, bodyMarketingAppendGiftCodeCampaignAudience.aud
 
 
 
-export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext> => {
+export const getMarketingAppendGiftCodeCampaignAudienceMutationKey = () => ['marketingAppendGiftCodeCampaignAudience'] as const;
 
-const mutationKey = ['marketingAppendGiftCodeCampaignAudience'];
+export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext> => {
+
+const mutationKey = getMarketingAppendGiftCodeCampaignAudienceMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53171,7 +53571,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, MarketingAppendGiftCodeCampaignAudienceMutationVariables> = (props) => {
           const {campaignUuid,data} = props ?? {};
 
           return  marketingAppendGiftCodeCampaignAudience(campaignUuid,data,)
@@ -53187,16 +53587,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingAppendGiftCodeCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>>
     export type MarketingAppendGiftCodeCampaignAudienceMutationBody = BodyMarketingAppendGiftCodeCampaignAudience
     export type MarketingAppendGiftCodeCampaignAudienceMutationError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503
+    export type MarketingAppendGiftCodeCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}
 
     /**
  * @summary Append Gift Code Campaign Audience
  */
 export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,{campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>,
         TError,
-        {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience},
+        MarketingAppendGiftCodeCampaignAudienceMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingAppendGiftCodeCampaignAudienceMutationOptions(options), queryClient);
@@ -53223,11 +53624,13 @@ export const marketingUpdateUniqueGiftCodeCampaign = (
 
 
 
-export const getMarketingUpdateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext> => {
+export const getMarketingUpdateUniqueGiftCodeCampaignMutationKey = () => ['marketingUpdateUniqueGiftCodeCampaign'] as const;
 
-const mutationKey = ['marketingUpdateUniqueGiftCodeCampaign'];
+export const getMarketingUpdateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateUniqueGiftCodeCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53237,7 +53640,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, MarketingUpdateUniqueGiftCodeCampaignMutationVariables> = (props) => {
           const {campaignUuid,data} = props ?? {};
 
           return  marketingUpdateUniqueGiftCodeCampaign(campaignUuid,data,)
@@ -53253,16 +53656,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingUpdateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>>
     export type MarketingUpdateUniqueGiftCodeCampaignMutationBody = UpdateUniqueGiftCodeCampaignRestInputDTOV1
     export type MarketingUpdateUniqueGiftCodeCampaignMutationError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationVariables = {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}
 
     /**
  * @summary Update Unique Gift Code Campaign
  */
 export const useMarketingUpdateUniqueGiftCodeCampaign = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>,
         TError,
-        {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1},
+        MarketingUpdateUniqueGiftCodeCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingUpdateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
@@ -53289,11 +53693,13 @@ export const marketingUpdateStaticGiftCodeCampaign = (
 
 
 
-export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext> => {
+export const getMarketingUpdateStaticGiftCodeCampaignMutationKey = () => ['marketingUpdateStaticGiftCodeCampaign'] as const;
 
-const mutationKey = ['marketingUpdateStaticGiftCodeCampaign'];
+export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateStaticGiftCodeCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53303,7 +53709,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, MarketingUpdateStaticGiftCodeCampaignMutationVariables> = (props) => {
           const {campaignUuid,data} = props ?? {};
 
           return  marketingUpdateStaticGiftCodeCampaign(campaignUuid,data,)
@@ -53319,16 +53725,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingUpdateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>>
     export type MarketingUpdateStaticGiftCodeCampaignMutationBody = UpdateStaticGiftCodeCampaignRestInputDTOV1
     export type MarketingUpdateStaticGiftCodeCampaignMutationError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503
+    export type MarketingUpdateStaticGiftCodeCampaignMutationVariables = {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}
 
     /**
  * @summary Update Static Gift Code Campaign
  */
 export const useMarketingUpdateStaticGiftCodeCampaign = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,{campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>,
         TError,
-        {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1},
+        MarketingUpdateStaticGiftCodeCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingUpdateStaticGiftCodeCampaignMutationOptions(options), queryClient);
@@ -53354,11 +53761,13 @@ export const marketingCreateUniqueGiftCodeCampaign = (
 
 
 
-export const getMarketingCreateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext> => {
+export const getMarketingCreateUniqueGiftCodeCampaignMutationKey = () => ['marketingCreateUniqueGiftCodeCampaign'] as const;
 
-const mutationKey = ['marketingCreateUniqueGiftCodeCampaign'];
+export const getMarketingCreateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateUniqueGiftCodeCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53368,7 +53777,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, {data: CreateUniqueGiftCodeCampaignRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, MarketingCreateUniqueGiftCodeCampaignMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingCreateUniqueGiftCodeCampaign(data,)
@@ -53384,16 +53793,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingCreateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>>
     export type MarketingCreateUniqueGiftCodeCampaignMutationBody = CreateUniqueGiftCodeCampaignRestInputDTOV1
     export type MarketingCreateUniqueGiftCodeCampaignMutationError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503
+    export type MarketingCreateUniqueGiftCodeCampaignMutationVariables = {data: CreateUniqueGiftCodeCampaignRestInputDTOV1}
 
     /**
  * @summary Create Unique Gift Code Campaign
  */
 export const useMarketingCreateUniqueGiftCodeCampaign = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,{data: CreateUniqueGiftCodeCampaignRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>,
         TError,
-        {data: CreateUniqueGiftCodeCampaignRestInputDTOV1},
+        MarketingCreateUniqueGiftCodeCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingCreateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
@@ -53451,11 +53861,13 @@ if(bodyMarketingCreateStaticGiftCodeCampaign.audience_file !== undefined && body
 
 
 
-export const getMarketingCreateStaticGiftCodeCampaignMutationOptions = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext> => {
+export const getMarketingCreateStaticGiftCodeCampaignMutationKey = () => ['marketingCreateStaticGiftCodeCampaign'] as const;
 
-const mutationKey = ['marketingCreateStaticGiftCodeCampaign'];
+export const getMarketingCreateStaticGiftCodeCampaignMutationOptions = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateStaticGiftCodeCampaignMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53465,7 +53877,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, {data: BodyMarketingCreateStaticGiftCodeCampaign}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, MarketingCreateStaticGiftCodeCampaignMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingCreateStaticGiftCodeCampaign(data,)
@@ -53481,16 +53893,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingCreateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>>
     export type MarketingCreateStaticGiftCodeCampaignMutationBody = BodyMarketingCreateStaticGiftCodeCampaign
     export type MarketingCreateStaticGiftCodeCampaignMutationError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503
+    export type MarketingCreateStaticGiftCodeCampaignMutationVariables = {data: BodyMarketingCreateStaticGiftCodeCampaign}
 
     /**
  * @summary Create Static Gift Code Campaign
  */
 export const useMarketingCreateStaticGiftCodeCampaign = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,{data: BodyMarketingCreateStaticGiftCodeCampaign}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>,
         TError,
-        {data: BodyMarketingCreateStaticGiftCodeCampaign},
+        MarketingCreateStaticGiftCodeCampaignMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingCreateStaticGiftCodeCampaignMutationOptions(options), queryClient);
@@ -53609,11 +54022,13 @@ export const marketingUpsertPayoutLimitConfig = (
 
 
 
-export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext> => {
+export const getMarketingUpsertPayoutLimitConfigMutationKey = () => ['marketingUpsertPayoutLimitConfig'] as const;
 
-const mutationKey = ['marketingUpsertPayoutLimitConfig'];
+export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpsertPayoutLimitConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53623,7 +54038,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, {data: UpsertPayoutLimitConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, MarketingUpsertPayoutLimitConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingUpsertPayoutLimitConfig(data,)
@@ -53639,16 +54054,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingUpsertPayoutLimitConfigMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>>
     export type MarketingUpsertPayoutLimitConfigMutationBody = UpsertPayoutLimitConfigRestInputDTOV1
     export type MarketingUpsertPayoutLimitConfigMutationError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503
+    export type MarketingUpsertPayoutLimitConfigMutationVariables = {data: UpsertPayoutLimitConfigRestInputDTOV1}
 
     /**
  * @summary Upsert Payout Limit Config
  */
 export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,{data: UpsertPayoutLimitConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>,
         TError,
-        {data: UpsertPayoutLimitConfigRestInputDTOV1},
+        MarketingUpsertPayoutLimitConfigMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingUpsertPayoutLimitConfigMutationOptions(options), queryClient);
@@ -53769,11 +54185,13 @@ export const marketingExecuteManualTransfer = (
 
 
 
-export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext> => {
+export const getMarketingExecuteManualTransferMutationKey = () => ['marketingExecuteManualTransfer'] as const;
 
-const mutationKey = ['marketingExecuteManualTransfer'];
+export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext> => {
+
+const mutationKey = getMarketingExecuteManualTransferMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -53783,7 +54201,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, {data: ManualTransferRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, MarketingExecuteManualTransferMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingExecuteManualTransfer(data,)
@@ -53799,16 +54217,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingExecuteManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>>
     export type MarketingExecuteManualTransferMutationBody = ManualTransferRestInputDTOV1
     export type MarketingExecuteManualTransferMutationError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503
+    export type MarketingExecuteManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
 
     /**
  * @summary Execute Manual Transfer
  */
 export const useMarketingExecuteManualTransfer = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingExecuteManualTransfer>>,
         TError,
-        {data: ManualTransferRestInputDTOV1},
+        MarketingExecuteManualTransferMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingExecuteManualTransferMutationOptions(options), queryClient);
@@ -54031,11 +54450,13 @@ formData.append(`recipients_file`, bodyMarketingPreviewManualTransferRecipients.
 
 
 
-export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext> => {
+export const getMarketingPreviewManualTransferRecipientsMutationKey = () => ['marketingPreviewManualTransferRecipients'] as const;
 
-const mutationKey = ['marketingPreviewManualTransferRecipients'];
+export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext> => {
+
+const mutationKey = getMarketingPreviewManualTransferRecipientsMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -54045,7 +54466,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, {data: BodyMarketingPreviewManualTransferRecipients}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, MarketingPreviewManualTransferRecipientsMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingPreviewManualTransferRecipients(data,)
@@ -54061,16 +54482,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingPreviewManualTransferRecipientsMutationResult = NonNullable<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>>
     export type MarketingPreviewManualTransferRecipientsMutationBody = BodyMarketingPreviewManualTransferRecipients
     export type MarketingPreviewManualTransferRecipientsMutationError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503
+    export type MarketingPreviewManualTransferRecipientsMutationVariables = {data: BodyMarketingPreviewManualTransferRecipients}
 
     /**
  * @summary Preview Manual Transfer Recipients
  */
 export const useMarketingPreviewManualTransferRecipients = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,{data: BodyMarketingPreviewManualTransferRecipients}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>,
         TError,
-        {data: BodyMarketingPreviewManualTransferRecipients},
+        MarketingPreviewManualTransferRecipientsMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingPreviewManualTransferRecipientsMutationOptions(options), queryClient);
@@ -54097,11 +54519,13 @@ export const marketingConfirmManualTransfer = (
 
 
 
-export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext> => {
+export const getMarketingConfirmManualTransferMutationKey = () => ['marketingConfirmManualTransfer'] as const;
 
-const mutationKey = ['marketingConfirmManualTransfer'];
+export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext> => {
+
+const mutationKey = getMarketingConfirmManualTransferMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -54111,7 +54535,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, {data: ManualTransferRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, MarketingConfirmManualTransferMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  marketingConfirmManualTransfer(data,)
@@ -54127,16 +54551,17 @@ const {mutation: mutationOptions} = options ?
     export type MarketingConfirmManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>>
     export type MarketingConfirmManualTransferMutationBody = ManualTransferRestInputDTOV1
     export type MarketingConfirmManualTransferMutationError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503
+    export type MarketingConfirmManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
 
     /**
  * @summary Confirm Manual Transfer
  */
 export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,{data: ManualTransferRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingConfirmManualTransfer>>,
         TError,
-        {data: ManualTransferRestInputDTOV1},
+        MarketingConfirmManualTransferMutationVariables,
         TContext
       > => {
       return useMutation(getMarketingConfirmManualTransferMutationOptions(options), queryClient);
