@@ -36,7 +36,7 @@ export const useResolveUserByPhone = () => {
     async (phone: string): Promise<ResolvedUser | null> => {
       const params = mapSearchUsersInput({ phone, rowsPerPage: 1 });
 
-      const { items } = await queryClient.fetchQuery({
+      const { items } = await queryClient.query({
         ...getUserSearchUsersQueryOptions(params),
         queryKey: userKeys.list(params),
         staleTime: LOOKUP_STALE_TIME,

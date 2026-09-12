@@ -65,8 +65,11 @@ _axios.interceptors.response.use(
     const status = error?.response?.status;
     const errorData = error?.response?.data;
 
-    // 1) Cancelled request (AbortSignal) => no toast
-    if (axios.isCancel(error)) {
+    // 1) Cancelled request => no toast. Covers AbortSignal cancellations and
+    // requests the browser aborts on a full-page navigation (keycloak
+    // login/logout redirects, reloads), which axios rejects as ECONNABORTED
+    // with no response. No request sets a timeout, so that pair means an abort.
+    if (axios.isCancel(error) || (error?.code === 'ECONNABORTED' && !error?.response)) {
       return Promise.reject(error);
     }
 
