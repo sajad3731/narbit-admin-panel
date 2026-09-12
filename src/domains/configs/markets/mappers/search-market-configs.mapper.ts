@@ -8,7 +8,7 @@ import type {
   StrategyType,
 } from '@/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal, percent } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal, percent } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -53,16 +53,10 @@ export const mapSearchMarketConfigsInput = (
 export type MappedSearchMarketConfigs = ReturnType<typeof mapSearchMarketConfigs>;
 
 export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => {
-  const isQuoteRial = config.quote_currency_type === 'IRR';
-
-  // The order values are in the quote currency, so the precision comes from that
-  // currency's own meta, which travels with the row. Passing the currency *code*
-  // only happened to work for IRR/USDT/USDC; every other quote currency read as
-  // "zero decimals" and lost its fraction. Rial keeps the code shorthand because
-  // it also carries the rial→toman conversion, and the type is always present
-  // where the meta is nullable.
+  // The order values are in the quote currency: IRR is converted to toman, any
+  // other quote is cut to that currency's own meta, which travels with the row.
   const formatQuoteAmount = (value: string) =>
-    formatWithPrecision(value, isQuoteRial ? 'IRR' : config.quote_currency_meta?.precision);
+    formatAmountByCurrency(value, config.quote_currency_type, config.quote_currency_meta);
 
   return {
     id: config.otc_market_config_uuid,

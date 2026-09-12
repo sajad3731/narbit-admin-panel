@@ -1,6 +1,6 @@
 import type { MappedUserAccountsInput } from '../mappers/search-user-accounts.mapper';
 
-import { formatWithPrecision, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 
 import { useLedgerSearchUserAccounts } from '@/api/generated/api';
 
@@ -23,7 +23,7 @@ export const useUserAccounts = (
         ...data,
         rows: items?.map(mapUserAccounts) ?? [],
         totalValueInToman: rialToToman(total_value_in_irr),
-        totalValueInUsdt: formatWithPrecision(total_value_in_usdt, 'USDT'),
+        totalValueInUsdt: formatAmountByCurrency(total_value_in_usdt, 'USDT') || '0',
       }),
       enabled: Boolean(id),
     },

@@ -9,7 +9,7 @@ import type {
 } from '@/api/generated/api';
 
 import {
-  formatByCurrenciesMeta,
+  formatAmountByMeta,
   normalizeAndTrimDecimal,
   removePhoneCountryPrefix,
   toRialByCurrency,
@@ -65,12 +65,12 @@ export const mapManualTransferDetail = ({
   ...transfer,
   id: manual_transfer_uuid,
   sender: mapUserSummary(transfer.sender),
-  amount_per_recipient: formatByCurrenciesMeta(
+  amount_per_recipient: formatAmountByMeta(
     transfer.amount_per_recipient,
     transfer.currency_type_meta
   ),
-  total_amount: formatByCurrenciesMeta(transfer.total_amount, transfer.currency_type_meta),
-  max_total_amount: formatByCurrenciesMeta(transfer.max_total_amount, transfer.currency_type_meta),
+  total_amount: formatAmountByMeta(transfer.total_amount, transfer.currency_type_meta),
+  max_total_amount: formatAmountByMeta(transfer.max_total_amount, transfer.currency_type_meta),
 });
 
 // ----------------------------------------------------------------------------- //
@@ -93,7 +93,7 @@ export const mapManualTransferRecipient = (
   ...recipient,
   id: manual_transfer_recipient_uuid,
   phone_number: removePhoneCountryPrefix(recipient.phone_number),
-  amount: formatByCurrenciesMeta(recipient.amount, currencyMeta),
+  amount: formatAmountByMeta(recipient.amount, currencyMeta),
 });
 
 // ----------------------------------------------------------------------------- //
@@ -110,17 +110,17 @@ export const mapManualTransferConfirmation = (
   ...confirmation,
   sender: mapUserSummary(confirmation.sender),
   recipients: confirmation.recipients.map(mapUserSummary),
-  amount_per_recipient: formatByCurrenciesMeta(
+  amount_per_recipient: formatAmountByMeta(
     confirmation.amount_per_recipient,
     confirmation.currency_type_meta
   ),
-  total_amount: formatByCurrenciesMeta(confirmation.total_amount, confirmation.currency_type_meta),
-  max_total_amount: formatByCurrenciesMeta(
+  total_amount: formatAmountByMeta(confirmation.total_amount, confirmation.currency_type_meta),
+  max_total_amount: formatAmountByMeta(
     confirmation.max_total_amount,
     confirmation.currency_type_meta
   ),
   // The balance is held in the same currency the transfer pays out in.
-  sender_available_balance: formatByCurrenciesMeta(
+  sender_available_balance: formatAmountByMeta(
     confirmation.sender_available_balance,
     confirmation.currency_type_meta
   ),

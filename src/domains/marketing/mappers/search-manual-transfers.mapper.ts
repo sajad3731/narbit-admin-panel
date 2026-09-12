@@ -7,7 +7,7 @@ import type {
 } from '@/api/generated/api';
 
 import { toApiDateTime } from '@/utils/date';
-import { addPhoneCountryPrefix, formatByCurrenciesMeta } from '@/utils/number';
+import { addPhoneCountryPrefix, formatAmountByMeta } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -75,10 +75,10 @@ export const mapManualTransfer = ({
   id: manual_transfer_uuid,
   // Every amount on the row is in the transfer's own currency, so all three are
   // cut to the precision that travels with it.
-  amount_per_recipient: formatByCurrenciesMeta(
+  amount_per_recipient: formatAmountByMeta(
     transfer.amount_per_recipient,
     transfer.currency_type_meta
   ),
-  total_amount: formatByCurrenciesMeta(transfer.total_amount, transfer.currency_type_meta),
-  max_total_amount: formatByCurrenciesMeta(transfer.max_total_amount, transfer.currency_type_meta),
+  total_amount: formatAmountByMeta(transfer.total_amount, transfer.currency_type_meta),
+  max_total_amount: formatAmountByMeta(transfer.max_total_amount, transfer.currency_type_meta),
 });

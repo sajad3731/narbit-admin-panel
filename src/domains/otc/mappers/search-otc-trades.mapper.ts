@@ -11,7 +11,7 @@ import type {
 import type { DateInput } from '@/utils/date';
 
 import { toApiDateTime } from '@/utils/date';
-import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 //-------------------------------------------------------------------------
@@ -118,7 +118,7 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
   // ۱. تابع کمکی برای اعمال Precision روی مقادیر Quote (با هندل کردن ریال)
   // -------------------------------------------------------------------------
   const formatQuoteAmount = (value: string) =>
-    formatWithPrecision(value, isQuoteRial ? 'IRR' : trade.quote_currency_meta?.precision);
+    formatAmountByCurrency(value, trade.quote_currency, trade.quote_currency_meta);
 
   // -------------------------------------------------------------------------
   // ۲. تابع کمکی برای اعمال Precision روی مقادیر Base

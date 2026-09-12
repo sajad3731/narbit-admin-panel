@@ -8,7 +8,7 @@ import type {
 import { tablePageCorrection } from '@/utils/table';
 
 import type { InventoryMovementType } from '@/types/inventory-movement.types';
-import { formatByCurrenciesMeta, rialToToman } from '@/utils/number';
+import { formatAmountByMeta, rialToToman } from '@/utils/number';
 
 export interface MappedSearchInventoryMovementsInput {
   page?: number;
@@ -56,7 +56,7 @@ export const mapInventoryMovement = (
   id: row.otc_provider_inventory_movement_uuid,
   providerName: row.provider_name,
   currencyType: row.currency_type as CurrencyType,
-  signedAmount: formatByCurrenciesMeta(row.signed_amount, row.currency_meta),
+  signedAmount: formatAmountByMeta(row.signed_amount, row.currency_meta),
   movementType: row.movement_type as InventoryMovementType,
   unitPrice: rialToToman(row.unit_price),
   referenceType: row.reference_type,

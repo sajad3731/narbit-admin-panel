@@ -1,6 +1,6 @@
 import type { GetCampaignDetailOutputDTOV1 } from '@/api/generated/api';
 
-import { formatByCurrenciesMeta } from '@/utils/number';
+import { formatAmountByMeta } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -19,22 +19,16 @@ export const mapCampaignDetail = ({
   // campaign carries that currency's own meta, so the precision they are cut to
   // comes from the values themselves rather than from a separate config read.
   // The four optional ones stay null when the shell has no reward of that kind.
-  referrer_reward_amount: formatByCurrenciesMeta(
+  referrer_reward_amount: formatAmountByMeta(
     campaign.referrer_reward_amount,
     campaign.currency_type_meta
   ),
-  referee_reward_amount: formatByCurrenciesMeta(
+  referee_reward_amount: formatAmountByMeta(
     campaign.referee_reward_amount,
     campaign.currency_type_meta
   ),
-  reward_amount: formatByCurrenciesMeta(campaign.reward_amount, campaign.currency_type_meta),
-  max_reward_amount: formatByCurrenciesMeta(
-    campaign.max_reward_amount,
-    campaign.currency_type_meta
-  ),
-  usage_limit_amount: formatByCurrenciesMeta(
-    campaign.usage_limit_amount,
-    campaign.currency_type_meta
-  ),
-  used_amount: formatByCurrenciesMeta(campaign.used_amount, campaign.currency_type_meta),
+  reward_amount: formatAmountByMeta(campaign.reward_amount, campaign.currency_type_meta),
+  max_reward_amount: formatAmountByMeta(campaign.max_reward_amount, campaign.currency_type_meta),
+  usage_limit_amount: formatAmountByMeta(campaign.usage_limit_amount, campaign.currency_type_meta),
+  used_amount: formatAmountByMeta(campaign.used_amount, campaign.currency_type_meta),
 });

@@ -6,7 +6,7 @@ import type {
 import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.mappers';
 import type { SortDirection } from '@mui/material';
 
-import { formatByCurrenciesObject, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -57,7 +57,11 @@ export const mapCryptoDeposit = (
   // The amount keeps its own key and stays a decimal string — it is cut to the
   // currency's precision when the config knows it, and otherwise only loses the
   // padding zeros the backend stores it with.
-  amount: formatByCurrenciesObject(deposit.amount, deposit.currency_type, metaByCode),
+  amount: formatAmountByCurrency(
+    deposit.amount,
+    deposit.currency_type,
+    metaByCode?.[deposit.currency_type]
+  ),
   // The backend keeps rial; the panel shows toman everywhere. The key is kept as
   // the API names it so the row still maps one to one onto the DTO.
   value_in_irr: rialToToman(deposit.value_in_irr),

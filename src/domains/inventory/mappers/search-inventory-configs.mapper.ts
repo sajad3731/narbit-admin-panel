@@ -6,7 +6,7 @@ import type {
 
 import { tablePageCorrection } from '@/utils/table';
 
-import { formatByCurrenciesMeta, normalizeAndTrimDecimal } from '@/utils/number';
+import { formatAmountByMeta, normalizeAndTrimDecimal } from '@/utils/number';
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedSearchInventoryConfigsInput {
@@ -51,7 +51,7 @@ export const mapInventoryConfig = (
   id: row.otc_provider_inventory_config_uuid,
   providerName: row.provider_name,
   currencyType: row.currency_type,
-  desiredBalance: formatByCurrenciesMeta(row.desired_balance, row.currency_meta),
+  desiredBalance: formatAmountByMeta(row.desired_balance, row.currency_meta),
   trackMovements: row.track_movements,
   enforcementMode: row.enforcement_mode as InventoryEnforcementMode,
   warnDeviationPercent: normalizeAndTrimDecimal(row.warn_deviation_percent),

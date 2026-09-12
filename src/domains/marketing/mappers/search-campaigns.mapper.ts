@@ -5,7 +5,7 @@ import type {
 } from '@/api/generated/api';
 import type { SortDirection } from '@mui/material';
 
-import { formatByCurrenciesMeta } from '@/utils/number';
+import { formatAmountByMeta } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -55,8 +55,5 @@ export const mapCampaign = ({
   // The budget is in the campaign currency → rial→toman only for IRR. The row
   // carries that currency's own meta, so the precision the amount is cut to
   // comes from the value itself rather than from a separate config read.
-  usage_limit_amount: formatByCurrenciesMeta(
-    campaign.usage_limit_amount,
-    campaign.currency_type_meta
-  ),
+  usage_limit_amount: formatAmountByMeta(campaign.usage_limit_amount, campaign.currency_type_meta),
 });
