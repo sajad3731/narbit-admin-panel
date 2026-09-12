@@ -70,8 +70,15 @@ export interface MappedOtcTradeDetail {
   // Derived (computed here, not in the component)
   /** Currency the mismatch is denominated in: BUY → base, SELL → quote (the user's receive currency). */
   mismatchCurrency: string;
-  /** Signed mismatch value for coloring/sorting. `0` when no settlement. */
+  /** Signed mismatch value for coloring/sorting/filtering. `0` when no settlement. */
   mismatchSignedNumber: number;
+  /**
+   * The same signed mismatch as the display-ready decimal STRING it arrived as.
+   * `mismatchSignedNumber` is fine to compare against zero but must never be
+   * summed — totalling money through floats drifts once per value and again on
+   * every addition. Aggregations read this instead. `'0'` when no settlement.
+   */
+  mismatchSignedAmount: string;
   /** Spread rate as a 0..100 percentage (source field is a fraction). */
   spreadAsPercent: string;
   /** Fee rate as a 0..100 percentage (source field is a fraction). */
@@ -216,6 +223,7 @@ export const mapOtcTradeDetail = (trade: OTCTradeOutputDTOV1, depth = 0): Mapped
 
     mismatchCurrency: ctx.output,
     mismatchSignedNumber: Number(settlement?.mismatchAmount ?? 0) || 0,
+    mismatchSignedAmount: settlement?.mismatchAmount || '0',
     spreadAsPercent: percent(trade.spread_rate, undefined, true),
     feeRateAsPercent: percent(trade.fee_rate, undefined, true),
     hasSettlement: settlement !== null,

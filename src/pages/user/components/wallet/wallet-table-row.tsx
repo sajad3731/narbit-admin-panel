@@ -3,6 +3,8 @@ import type { FC } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
+import { addDecimalStrings } from '@/utils/number';
+
 import { useTranslate } from '@/locales';
 
 import { ShowCurrency } from '@/components/show-currency';
@@ -30,7 +32,9 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
   const currencyType = isRial ? t('toman') : row.currencyData?.name;
 
-  const total = Number(row?.blocked ?? 0) + Number(row?.available ?? 0);
+  // Balances carry up to 18 decimals, so the two sides are added on their string
+  // form — `Number()` would render a total like 0.30000000000000004 in the cell.
+  const total = addDecimalStrings(row?.blocked, row?.available) ?? '0';
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
