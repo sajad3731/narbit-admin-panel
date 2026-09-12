@@ -17,6 +17,8 @@ import { paths } from '@/routes/paths';
 import { useSearchMarketConfigs } from '@/domains/configs/markets/hooks/useSearchMarketConfigs';
 import { useTranslate } from '@/locales';
 
+import { useRoles } from '@/auth/context/use-roles';
+
 import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
 import {
@@ -28,6 +30,7 @@ import {
 } from '@/components/table';
 
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { MARKET_EDIT_PERMS } from './permissions';
 import { CreateMarketConfigModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { MarketConfigsTableRow } from './components/table/table-row';
@@ -41,6 +44,12 @@ const MarketsConfigs: FC = () => {
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
+  const { canAll } = useRoles();
+
+  // The row is the entry point to the edit wizard, which writes the market
+  // config and its provision — so it only leads anywhere for a role that can
+  // complete both. The table itself stays readable.
+  const canEditMarket = canAll(MARKET_EDIT_PERMS);
   const table = useTable({
     defaultOrderBy: 'createdAt',
     defaultOrder: 'desc',
@@ -99,9 +108,13 @@ const MarketsConfigs: FC = () => {
                     key={row.id}
                     row={row}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
-                    onRowAction={() => {
-                      push(paths.configs.markets.edit.replace(':id', row.id));
-                    }}
+                    onRowAction={
+                      canEditMarket
+                        ? () => {
+                            push(paths.configs.markets.edit.replace(':id', row.id));
+                          }
+                        : undefined
+                    }
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />

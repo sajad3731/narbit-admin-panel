@@ -28,6 +28,8 @@ import { useTranslate } from '@/locales';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
+import { NOTIFICATION_CHANNEL_WRITE_PERMS } from '../../permissions';
+
 import { Form } from '@/components/hook-form/form-provider';
 import { toast } from '@/components/snackbar';
 
@@ -303,6 +305,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
               ? PERM.notificationUpdateNotificationConfig
               : PERM.notificationCreateNotificationConfig
           }
+          allOf={NOTIFICATION_CHANNEL_WRITE_PERMS}
         >
           <Button
             onClick={handleSubmit}
