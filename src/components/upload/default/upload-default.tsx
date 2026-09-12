@@ -30,6 +30,7 @@ export function Upload({
   helperText,
   onRemoveAll,
   slotProps,
+  placeholder,
   loading = false,
   multiple = false,
   hideFilesRejected = false,
@@ -50,23 +51,19 @@ export function Upload({
   const hasError = isDragReject || !!error;
   const showFilesRejected = !hideFilesRejected && fileRejections.length > 0;
 
-  const renderPlaceholder = () => (
-    // <Stack direction="column" alignItems="center" justifyContent="center" gap={0.5}>
-    //   <CloudUpload />
-    //   <Typography variant="button">{t('upload-file')}</Typography>
-    // </Stack>
-    <PlaceholderContainer className={uploadClasses.placeholder.root}>
-      <UploadIllustration hideBackground sx={{ width: 200 }} />
-      <div className={uploadClasses.placeholder.content}>
-        {/* <div className={uploadClasses.placeholder.title}>
-          {multiple ? 'Drop or select files' : 'Drop or select a file'}
-        </div> */}
-        <div className={uploadClasses.placeholder.description}>
-          {t(`upload-${multiple ? 'files' : 'file'}-placeholder`)}
+  // `placeholder` overrides the illustration for call sites that need a more
+  // compact dropzone (e.g. a modal), which is why the prop is on UploadProps.
+  const renderPlaceholder = () =>
+    placeholder ?? (
+      <PlaceholderContainer className={uploadClasses.placeholder.root}>
+        <UploadIllustration hideBackground sx={{ width: 200 }} />
+        <div className={uploadClasses.placeholder.content}>
+          <div className={uploadClasses.placeholder.description}>
+            {t(`upload-${multiple ? 'files' : 'file'}-placeholder`)}
+          </div>
         </div>
-      </div>
-    </PlaceholderContainer>
-  );
+      </PlaceholderContainer>
+    );
 
   const renderSingleFileLoading = () =>
     loading &&
