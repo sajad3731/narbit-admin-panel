@@ -33,8 +33,8 @@ import { AccessForbidden } from '@/pages/error/403';
 
 import { Field, Form } from '@/components/hook-form';
 
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead, hasOtcWrite } from '@/auth/roles';
 import { ENFORCEMENT_MODE } from '@/constants/selects';
 
 import {
@@ -79,9 +79,12 @@ const computeDiff = (current: MappedInventoryConfig, next: ConfigUpdateFormValue
 
 const InventoryConfigEditPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
-  const canWrite = hasOtcWrite(roles);
+  const { can } = useRoles();
+  // The page loads the config through the configs search and saves it through
+  // the config update — each check names the endpoint it actually depends on
+  // rather than any role in the OTC domain.
+  const canRead = can(PERM.otcSearchOtcProviderInventoryConfigs);
+  const canWrite = can(PERM.otcUpdateOtcProviderInventoryConfig);
   const { uuid } = useParams<{ uuid: string }>();
   const { push } = useRouter();
   const { mutateAsync, isPending } = useUpdateInventoryConfig();

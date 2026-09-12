@@ -35,12 +35,3 @@ export const hasDomainRead = (roles: string[], domain: Domain): boolean =>
 /** Element-level fallback: does the user hold any mutating role in this domain? */
 export const hasDomainWrite = (roles: string[], domain: Domain): boolean =>
   roles.includes(DOMAIN[domain]) || hasGranular(roles, domain, WRITE_METHODS);
-
-// ---------------------------------------------------------------------------
-// Back-compat shims for existing OTC / inventory pages. Prefer hasDomainRead/
-// hasDomainWrite (or useRoles().canReadDomain / canWriteDomain) in new code.
-
-export const hasOtcRead = (roles: string[]): boolean => hasDomainRead(roles, 'otc');
-export const hasOtcWrite = (roles: string[]): boolean => hasDomainWrite(roles, 'otc');
-
-export const OTC_READ_ROLES = [DOMAIN.otc] as const;

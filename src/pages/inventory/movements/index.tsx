@@ -31,7 +31,8 @@ import {
   TablePaginationCustom,
 } from '@/components/table';
 
-import { hasOtcRead } from '@/auth/roles';
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
 
 import { MovementsTableRow } from './components/table-row';
@@ -60,8 +61,11 @@ const buildInitialFromSearchParams = (sp: URLSearchParams): MovementsFiltersValu
 
 const InventoryMovementsPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
+  const { can } = useRoles();
+  // Gated on this page's own endpoint, not on holding any OTC role: the
+  // domain composite let a role that cannot call this endpoint open the page
+  // and meet a 403 from the API instead of the forbidden screen.
+  const canRead = can(PERM.otcSearchOtcProviderInventoryMovements);
   const table = useTable({ defaultRowsPerPage: 25 });
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = useState<MappedInventoryMovement | null>(null);
@@ -204,14 +208,16 @@ const InventoryMovementsPage: FC = () => {
         }}
       >
         <Typography variant="h5">{t('inventory.movements-title')}</Typography>
-        <Button
-          variant="contained"
-          startIcon={<Download size={16} />}
-          loading={csvDownloading}
-          onClick={handleExport}
-        >
-          {t('inventory.export-csv')}
-        </Button>
+        <Can perm={PERM.otcExportInventoryMovementsCsv}>
+          <Button
+            variant="contained"
+            startIcon={<Download size={16} />}
+            loading={csvDownloading}
+            onClick={handleExport}
+          >
+            {t('inventory.export-csv')}
+          </Button>
+        </Can>
       </Stack>
       <Form methods={methods}>
         <MovementsSearchForm providerOptions={providerOptions} currencyOptions={currencyOptions} />

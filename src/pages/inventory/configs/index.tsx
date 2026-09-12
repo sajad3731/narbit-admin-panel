@@ -35,7 +35,6 @@ import {
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead } from '@/auth/roles';
 
 import { CreateConfigModal } from './components/create-config-modal';
 import { HistoryDrawer } from './components/history-drawer';
@@ -43,8 +42,11 @@ import { ConfigsTableRow } from './components/table/table-row';
 
 const InventoryConfigsPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
+  const { can } = useRoles();
+  // Gated on this page's own endpoint, not on holding any OTC role: the
+  // domain composite let a role that cannot call this endpoint open the page
+  // and meet a 403 from the API instead of the forbidden screen.
+  const canRead = can(PERM.otcSearchOtcProviderInventoryConfigs);
   const table = useTable({ defaultRowsPerPage: 25 });
   const { push } = useRouter();
 

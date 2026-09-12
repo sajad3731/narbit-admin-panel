@@ -33,14 +33,17 @@ import { AccessForbidden } from '@/pages/error/403';
 import { Label } from '@/components/label';
 import { Scrollbar } from '@/components/scrollbar';
 
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead } from '@/auth/roles';
 import { InventoryStateChipMapper } from '@/constants/chips';
 
 const InventoryAlertsPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
+  const { can } = useRoles();
+  // Gated on this page's own endpoint, not on holding any OTC role: the
+  // domain composite let a role that cannot call this endpoint open the page
+  // and meet a 403 from the API instead of the forbidden screen.
+  const canRead = can(PERM.otcGetInventoryAlerts);
   const { push } = useRouter();
   const [limit, setLimit] = useState<number>(100);
 

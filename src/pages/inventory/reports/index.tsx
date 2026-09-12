@@ -28,7 +28,7 @@ import { useInventoryPnlReport } from '@/domains/inventory/hooks/useInventoryPnl
 import { Form } from '@/components/hook-form/form-provider';
 import { Scrollbar } from '@/components/scrollbar';
 
-import { hasOtcRead } from '@/auth/roles';
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
 
 import { CsvDownloadButton } from './components/csv-download-button';
@@ -38,8 +38,11 @@ import { DIGEST_RANGE_DAYS, PNL_RANGE_DAYS } from './schema';
 
 const InventoryReportsPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
+  const { can } = useRoles();
+  // Gated on this page's own endpoint, not on holding any OTC role: the
+  // domain composite let a role that cannot call this endpoint open the page
+  // and meet a 403 from the API instead of the forbidden screen.
+  const canRead = can(PERM.otcGetInventoryPnlReport);
 
   const [tab, setTab] = useState<'digest' | 'pnl'>('digest');
 
