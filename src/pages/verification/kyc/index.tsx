@@ -145,6 +145,7 @@ const KYC: FC = () => {
       <KycReviewModal
         open={modal.isOpen('review')}
         row={modal.row}
+        target={modal.target}
         title={modalContent.title}
         imageLabel={modalContent.imageLabel}
         imageUrl={modalContent.imageUrl}
