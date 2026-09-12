@@ -1,6 +1,8 @@
 import type { FC } from 'react';
 
 import { Search } from 'lucide-react';
+import { useState } from 'react';
+import { Navigate } from 'react-router';
 
 import Box from '@mui/material/Box';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -20,13 +22,15 @@ import {
   useSpotlightSearch,
 } from '@/components/spotlight';
 
+import { consumeReturnTo } from '@/auth/utils/return-to';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Landing page (`/`). Open to every signed-in admin — it carries no permission
 // guard of its own, because the only thing it renders is the spotlight index,
 // which `useSpotlightItems` has already narrowed to the destinations the
 // current roles can actually open.
 
-const Home: FC = () => {
+const HomeSearch: FC = () => {
   const theme = useTheme();
   const { t } = useTranslate('common');
 
@@ -98,6 +102,18 @@ const Home: FC = () => {
       )}
     </Stack>
   );
+};
+
+// ----------------------------------------------------------------------
+
+const Home: FC = () => {
+  // A login round trip always lands here, whatever page it started from — send
+  // the user back to that page instead of showing the search.
+  const [returnTo] = useState(consumeReturnTo);
+
+  if (returnTo) return <Navigate to={returnTo} replace />;
+
+  return <HomeSearch />;
 };
 
 export default Home;

@@ -5,6 +5,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 
 import keycloak from '@/lib/keycloak';
+import { expireSession } from '@/auth/utils/keycloak-redirect';
 import { CONFIG } from '@/global-config';
 
 // ----------------------------------------------------------------------
@@ -36,7 +37,7 @@ _axios.interceptors.request.use(async (config) => {
     try {
       await keycloak.updateToken(30);
     } catch {
-      keycloak.logout();
+      expireSession();
       return Promise.reject(new Error('Session expired. Please login again.'));
     }
   }
@@ -85,7 +86,7 @@ _axios.interceptors.response.use(
         toast.error(
           tMsg('errors.session-expired', 'جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.')
         );
-        keycloak.logout();
+        expireSession();
         return Promise.reject(new Error('Session expired. Please login again.'));
       }
     }

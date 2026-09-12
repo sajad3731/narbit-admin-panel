@@ -6,6 +6,7 @@ import { useMemo, useEffect, useCallback } from 'react';
 import keycloak from '@/lib/keycloak';
 
 import { jwtDecode } from '@/auth/utils/utils';
+import { expireSession, loginAndReturn, signOut } from '@/auth/utils/keycloak-redirect';
 
 import { AuthContext } from '../context/auth-context';
 
@@ -96,7 +97,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await keycloak.updateToken(60);
         setState({ accessToken: keycloak.token ?? null });
       } catch {
-        keycloak.logout();
+        expireSession();
       }
     }, 60_000);
 
@@ -108,18 +109,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const status = state.loading ? 'loading' : checkAuthenticated;
 
-  // Login returns to wherever the admin already is; only logout goes to the
-  // fixed landing URL, since the page left behind is no longer readable.
+  // Both go through the fixed landing URL — see `keycloak-redirect.ts`. Login
+  // parks the current page first so the admin comes back to it.
   const login = useCallback(() => {
-    keycloak.login({
-      redirectUri: window.location.href,
-    });
+    loginAndReturn();
   }, []);
 
   const logout = useCallback(() => {
-    keycloak.logout({
-      redirectUri: import.meta.env.VITE_REDIRECT_URI,
-    });
+    signOut();
   }, []);
 
   const updateToken = useCallback(async () => {
@@ -131,7 +128,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         roles: extractRoles(keycloak.token),
       });
     } catch {
-      keycloak.logout();
+      expireSession();
     }
   }, [setState]);
 
@@ -142,7 +139,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await keycloak.updateToken(30);
         setState({ accessToken: keycloak.token ?? null });
       } catch {
-        keycloak.logout();
+        expireSession();
       }
     };
 
