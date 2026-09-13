@@ -1,21 +1,17 @@
-import type { CurrencyType, RecordInventoryMovementRestInputDTOV1 } from '@/api/generated/api';
+import type { RecordInventoryMovementRestInputDTOV1 } from '@/api/generated/api';
 
 import { tomanToRial, toRialByCurrency } from '@/utils/number';
 
-export interface MappedRecordInventoryMovementInput {
-  providerName: string;
-  currencyType: CurrencyType;
-  amount: number | string;
-  unitPrice?: number | string | null;
-  notes?: string | null;
-}
-
+/**
+ * The form holds a movement in display units: the amount in toman for IRR (in
+ * its own unit otherwise) and the unit price in toman. The endpoint takes rial
+ * for both — unit prices are rial whatever the currency.
+ */
 export const mapRecordInventoryMovementInput = (
-  input: MappedRecordInventoryMovementInput
+  input: RecordInventoryMovementRestInputDTOV1
 ): RecordInventoryMovementRestInputDTOV1 => ({
-  provider_name: input.providerName,
-  currency_type: input.currencyType,
-  amount: toRialByCurrency(input.amount, input.currencyType),
-  unit_price: input.unitPrice ? tomanToRial(input.unitPrice) : null,
-  notes: input.notes ?? null,
+  ...input,
+  amount: toRialByCurrency(input.amount, input.currency_type),
+  unit_price: input.unit_price ? tomanToRial(input.unit_price) : null,
+  notes: input.notes || null,
 });

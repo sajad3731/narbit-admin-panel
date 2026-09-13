@@ -24,11 +24,7 @@ import type {
   CampaignStatusType,
   GiftCodeStatusType,
 } from '@/api/generated/api';
-import type {
-  InventoryEnforcementMode,
-  InventoryMovementType,
-  InventoryState,
-} from '@/types/inventory-movement.types';
+import type { InventoryNeed } from '@/types/inventory-movement.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -218,33 +214,10 @@ export const FeatureStatusChipMapper: Record<FeatureDisplayType, TChipType> = {
   VISIBLE: { label: 'feature-display-types.VISIBLE', color: 'success' },
 };
 
-export const MovementTypeChipMapper: Record<InventoryMovementType, TChipType> = {
-  TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'info' },
-  REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'success' },
-  REBALANCE_WITHDRAWAL: {
-    label: 'inventory.movement-types.REBALANCE_WITHDRAWAL',
-    color: 'warning',
-  },
-  INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'secondary' },
-  CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'default' },
-};
-
-export const InventoryStateChipMapper: Record<Partial<InventoryState>, TChipType> = {
-  OK: { label: 'inventory.states.OK', color: 'default' },
-  WARN: { label: 'inventory.states.WARN', color: 'warning' },
-  ALERT: { label: 'inventory.states.ALERT', color: 'error' },
-  NEGATIVE: { label: 'inventory.states.NEGATIVE', color: 'error' },
-  UNTRACKED: { label: 'inventory.states.OK', color: 'default' },
-};
-
-export const EnforcementModeChipMapper: Record<InventoryEnforcementMode, TChipType> = {
-  ALERT_ONLY: { label: 'inventory.enforcement-modes.ALERT_ONLY', color: 'default' },
-  BLOCK_ON_EMPTY: { label: 'inventory.enforcement-modes.BLOCK_ON_EMPTY', color: 'error' },
-};
-
-export const TrackMovementsChipMapper: Record<'true' | 'false', TChipType> = {
-  true: { label: 'active', color: 'success' },
-  false: { label: 'not-active', color: 'default' },
+export const InventoryNeedChipMapper: Record<InventoryNeed, TChipType> = {
+  SUPPLY: { label: 'inventory.needs.SUPPLY', color: 'error' },
+  SALE: { label: 'inventory.needs.SALE', color: 'info' },
+  BALANCED: { label: 'inventory.needs.BALANCED', color: 'success' },
 };
 
 export const SideChipMapper: Record<TradeSideType, TChipType> = {

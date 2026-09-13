@@ -35,11 +35,6 @@ const ConfigsPage = lazyWithRetry(() => import('@/pages/configs'));
 const CreateMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/create'));
 const EditMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/edit'));
 const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/inventory'));
-const InventoryMovementsPage = lazyWithRetry(() => import('@/pages/inventory/movements'));
-const InventoryConfigsPage = lazyWithRetry(() => import('@/pages/inventory/configs'));
-const InventoryConfigEditPage = lazyWithRetry(() => import('@/pages/inventory/configs/edit'));
-const InventoryAlertsPage = lazyWithRetry(() => import('@/pages/inventory/alerts'));
-const InventoryReportsPage = lazyWithRetry(() => import('@/pages/inventory/reports'));
 const OtcSettlementsPage = lazyWithRetry(() => import('@/pages/otc/settlements'));
 
 // Content domain pages
@@ -179,26 +174,6 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.inventory.root,
         element: guard(PERM.otcGetInventoryDashboard, <InventoryDashboardPage />),
-      },
-      {
-        path: paths.financial.inventory.movements,
-        element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryMovementsPage />),
-      },
-      {
-        path: paths.financial.inventory.configs.root,
-        element: guard(PERM.otcSearchOtcProviderInventoryConfigs, <InventoryConfigsPage />),
-      },
-      {
-        path: paths.financial.inventory.configs.edit,
-        element: guard(PERM.otcUpdateOtcProviderInventoryConfig, <InventoryConfigEditPage />),
-      },
-      {
-        path: paths.financial.inventory.alerts,
-        element: guard(PERM.otcGetInventoryAlerts, <InventoryAlertsPage />),
-      },
-      {
-        path: paths.financial.inventory.reports,
-        element: guard(PERM.otcGetInventoryPnlReport, <InventoryReportsPage />),
       },
       {
         path: paths.financial.otc.settlements,

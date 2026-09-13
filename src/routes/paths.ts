@@ -32,13 +32,6 @@ export const paths = {
     cryptoDepositWithdraw: `${ROOTS.FINANCIAL}/crypto-deposit-withdraw`,
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
-      movements: `${ROOTS.FINANCIAL}/inventory/movements`,
-      configs: {
-        root: `${ROOTS.FINANCIAL}/inventory/configs`,
-        edit: `${ROOTS.FINANCIAL}/inventory/configs/:uuid`,
-      },
-      alerts: `${ROOTS.FINANCIAL}/inventory/alerts`,
-      reports: `${ROOTS.FINANCIAL}/inventory/reports`,
     },
     otc: {
       root: `${ROOTS.FINANCIAL}/otc`,

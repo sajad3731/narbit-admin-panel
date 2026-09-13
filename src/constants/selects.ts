@@ -30,8 +30,8 @@ import {
   CampaignStatusType,
   GiftCodeStatusType,
   GiftCodeVariantType,
+  OTCProviderInventoryEnforcementMode,
 } from '@/api/generated/api';
-import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
 import {
   GiftAudienceGroup,
   GiftExistingUserScope,
@@ -122,10 +122,8 @@ export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
 
 export const MARKET_CONFIGS_STATUS = enumToOptions(OTCMarketStatusType, 'market-status');
 
-export const INVENTORY_MOVEMENT = enumToOptions(InventoryMovementType, 'inventory.movement-types');
-
 export const ENFORCEMENT_MODE = enumToOptions(
-  InventoryEnforcementMode,
+  OTCProviderInventoryEnforcementMode,
   'inventory.enforcement-modes'
 );
 

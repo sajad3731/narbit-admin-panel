@@ -1,269 +1,107 @@
 import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { InventoryRowAction } from './components/providers-table/row-actions';
 import type { FC } from 'react';
 
-import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { Skeleton, Stack, Typography } from '@mui/material';
 
-import { toJalali } from '@/utils/date';
-
-import { useInventoryDashboard } from '@/domains/inventory/hooks/useInventoryDashboard';
 import { useTranslate } from '@/locales';
 
-import { Scrollbar } from '@/components/scrollbar';
-import { ShowWithLogo } from '@/components/show-with-logo';
-import { TableSkeleton } from '@/components/table';
+import { useInventoryDashboard } from '@/domains/inventory/hooks/useInventoryDashboard';
+import { toJalali } from '@/utils/date';
+import { isIrrCurrency } from '@/utils/number';
 
-import type { CurrencyType } from '@/api/generated/api';
-import { ShowCurrency } from '@/components/show-currency';
-import { TChip } from '@/components/translated-chip';
-import { InventoryStateChipMapper } from '@/constants/chips';
-import type { InventoryState } from '@/types/inventory-movement.types';
-import { INVENTORY_STATE_PRIORITY } from '@/types/inventory-movement.types';
-import { signedAmountSxColor } from '@/utils/ui';
-import { normalizeAndTrimDecimal } from '@/utils/number';
-import { DashboardRowActions } from './components/dashboard-actions';
-import { CorrectionModal } from './components/modals/correction-modal';
-import { TopupModal } from './components/modals/topup-modal';
-import { WithdrawalModal } from './components/modals/withdrawal-modal';
+import { EditConfigDialog } from './components/dialogs/edit-config-dialog';
+import { MovementDialog } from './components/dialogs/movement-dialog';
+import { RecordTradeDialog } from './components/dialogs/record-trade-dialog';
+import { PairCard } from './components/pair-card';
+import { ProvidersTable } from './components/providers-table/providers-table';
+import { TomanCard } from './components/toman-card';
+import { compareByUrgency } from './utils';
 
-export const compareInventoryRowsByState = <
-  T extends { state: InventoryState; deviationPercent: string | null },
->(
-  a: T,
-  b: T
-): number => {
-  const stateDiff = INVENTORY_STATE_PRIORITY[a.state] - INVENTORY_STATE_PRIORITY[b.state];
-  if (stateDiff !== 0) return stateDiff;
-  const aDev = a.deviationPercent ? Number(a.deviationPercent) : -Infinity;
-  const bDev = b.deviationPercent ? Number(b.deviationPercent) : -Infinity;
-  return bDev - aDev;
-};
+// ----------------------------------------------------------------------
 
-interface ActionTarget {
-  providerName: string;
-  currencyType: CurrencyType;
+/** The dialog open on the page, and the pair it acts on. UI-only, so the keys are ours. */
+interface OpenDialog {
+  action: InventoryRowAction | 'record-trade';
+  row: MappedInventoryDashboardRow;
 }
 
-const groupByProvider = (rows: MappedInventoryDashboardRow[]) => {
-  const groups = new Map<string, MappedInventoryDashboardRow[]>();
-  rows.forEach((row) => {
-    const list = groups.get(row.providerName) ?? [];
-    list.push(row);
-    groups.set(row.providerName, list);
-  });
-  groups.forEach((list) => list.sort(compareInventoryRowsByState));
-  return Array.from(groups.entries());
-};
+// ----------------------------------------------------------------------
 
-const InventoryDashboardPage: FC = () => {
+/**
+ * Inventory management — every provider's stock of every currency against where
+ * it should stand. A card per pair, the toman side in a card of its own (set
+ * against users' wallets and the platform's bank accounts), then every pair in
+ * one table with what can be recorded against it.
+ */
+const InventoryPage: FC = () => {
   const { t } = useTranslate('common');
 
-  const [topupTarget, setTopupTarget] = useState<ActionTarget | null>(null);
-  const [withdrawalTarget, setWithdrawalTarget] = useState<ActionTarget | null>(null);
-  const [correctionTarget, setCorrectionTarget] = useState<ActionTarget | null>(null);
+  const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
 
-  const isAnyModalOpen = Boolean(topupTarget || withdrawalTarget || correctionTarget);
+  // A refetch under an open dialog would move the figures the admin is working from.
+  const refetchInterval = openDialog ? false : 30_000;
 
   const { data, isFetching } = useInventoryDashboard({
-    query: {
-      refetchInterval: isAnyModalOpen ? false : 30_000,
-      placeholderData: (previous) => previous,
-    },
+    query: { refetchInterval, placeholderData: (previous) => previous },
   });
 
-  const rows = useMemo(() => data?.rows ?? [], [data]);
-  const groups = useMemo(() => groupByProvider(rows), [rows]);
+  const rows = useMemo(() => [...(data?.rows ?? [])].sort(compareByUrgency), [data]);
+  // Toman is weighed against users' wallets and the bank accounts in its own card.
+  const cardRows = useMemo(
+    () => rows.filter(({ currency_type }) => !isIrrCurrency(currency_type)),
+    [rows]
+  );
 
-  const providerOptions = useMemo(
-    () => Array.from(new Set(rows.map((r) => r.providerName))),
-    [rows]
-  );
-  const currencyOptions = useMemo(
-    () => Array.from(new Set(rows.map((r) => r.currencyType))),
-    [rows]
-  );
+  const isLoading = isFetching && !data;
+
+  const dialogRow = (action: OpenDialog['action']) =>
+    openDialog?.action === action ? openDialog.row : null;
+  const closeDialog = () => setOpenDialog(null);
 
   return (
-    <Paper sx={{ p: 2 }}>
+    <Stack direction="column" sx={{ width: '100%', rowGap: 3, my: 3 }}>
       <Stack
         direction="row"
-        sx={{
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 2,
-        }}
+        sx={{ gap: 2, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}
       >
-        <Typography variant="h5">{t('inventory.dashboard-title')}</Typography>
-        <Stack
-          direction="row"
-          sx={{
-            gap: 2,
-            alignItems: 'center',
-          }}
-        >
-          {isAnyModalOpen ? (
-            <Typography
-              variant="caption"
-              sx={{
-                color: 'warning.main',
-              }}
-            >
-              {t('inventory.auto-refresh-paused')}
-            </Typography>
-          ) : null}
-          {data?.generatedAt ? (
-            <Typography
-              variant="caption"
-              sx={{
-                color: 'text.secondary',
-              }}
-            >
-              {t('inventory.last-refreshed')}: {toJalali(data.generatedAt, 'YYYY/MM/DD HH:mm')}
-            </Typography>
-          ) : null}
-        </Stack>
+        <Typography variant="h4">{t('inventory.dashboard-title')}</Typography>
+        {data?.generated_at ? (
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            {t('inventory.last-refreshed')}: {toJalali(data.generated_at, 'YYYY/MM/DD HH:mm')}
+          </Typography>
+        ) : null}
       </Stack>
-      {isFetching && !data ? (
-        <Scrollbar>
-          <Table size="small">
-            <TableBody>
-              <TableSkeleton rowCount={8} cellCount={8} />
-            </TableBody>
-          </Table>
-        </Scrollbar>
-      ) : groups.length === 0 ? (
-        <Alert severity="info">{t('inventory.no-configs')}</Alert>
+
+      {isLoading ? (
+        <Skeleton variant="rounded" height={360} sx={{ borderRadius: 3 }} />
       ) : (
-        groups.map(([providerName, providerRows]) => (
-          <Accordion key={providerName} defaultExpanded>
-            <AccordionSummary expandIcon={<ChevronDown size={18} />}>
-              <Typography variant="subtitle1">{providerName}</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Scrollbar>
-                <Table size="small" sx={{ minWidth: 900 }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell align="center">{t('inventory.currency')}</TableCell>
-                      <TableCell align="center">{t('inventory.current-balance')}</TableCell>
-                      <TableCell align="center">{t('inventory.desired-balance')}</TableCell>
-                      <TableCell align="center">{t('inventory.delta')}</TableCell>
-                      <TableCell align="center">{t('inventory.deviation-percent')}</TableCell>
-                      <TableCell align="center">{t('inventory.state')}</TableCell>
-                      <TableCell align="center">{t('inventory.actions')}</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {providerRows.map((row) => (
-                      <TableRow key={row.configId} hover>
-                        <TableCell>
-                          <ShowWithLogo
-                            url={row.currencyMeta?.logo_url}
-                            name={row.currencyMeta?.persian_name}
-                            code={row.currencyType}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {/* Falls back to the code: with no currency at all ShowCurrency
-                              would take a crypto balance for rial and drop its decimals. */}
-                          <ShowCurrency
-                            value={row.currentBalance}
-                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <ShowCurrency
-                            value={row.desiredBalance}
-                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ color: signedAmountSxColor(row.delta) }}>
-                          <ShowCurrency
-                            value={row.delta}
-                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
-                          />
-                        </TableCell>
-                        <TableCell align="center">
-                          {row.deviationPercent == null
-                            ? '—'
-                            : `${normalizeAndTrimDecimal(row.deviationPercent, { precision: 2 })}%`}
-                        </TableCell>
-                        <TableCell align="center">
-                          <TChip {...InventoryStateChipMapper[row.state]} />
-                        </TableCell>
-                        <TableCell align="center">
-                          <DashboardRowActions
-                            row={row}
-                            onTopup={() =>
-                              setTopupTarget({
-                                providerName: row.providerName,
-                                currencyType: row.currencyType,
-                              })
-                            }
-                            onWithdrawal={() =>
-                              setWithdrawalTarget({
-                                providerName: row.providerName,
-                                currencyType: row.currencyType,
-                              })
-                            }
-                            onCorrection={() =>
-                              setCorrectionTarget({
-                                providerName: row.providerName,
-                                currencyType: row.currencyType,
-                              })
-                            }
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Scrollbar>
-            </AccordionDetails>
-          </Accordion>
+        cardRows.map((row) => (
+          <PairCard
+            key={row.otc_provider_inventory_config_uuid}
+            row={row}
+            onRecordTrade={() => setOpenDialog({ action: 'record-trade', row })}
+          />
         ))
       )}
-      <TopupModal
-        open={Boolean(topupTarget)}
-        onClose={() => setTopupTarget(null)}
-        providerName={topupTarget?.providerName ?? null}
-        currencyType={topupTarget?.currencyType ?? null}
-        providerOptions={providerOptions}
-        currencyOptions={currencyOptions}
+
+      <TomanCard refetchInterval={refetchInterval} />
+
+      <ProvidersTable
+        rows={rows}
+        loading={isLoading}
+        onAction={(action, row) => setOpenDialog({ action, row })}
       />
-      <WithdrawalModal
-        open={Boolean(withdrawalTarget)}
-        onClose={() => setWithdrawalTarget(null)}
-        providerName={withdrawalTarget?.providerName ?? null}
-        currencyType={withdrawalTarget?.currencyType ?? null}
-        providerOptions={providerOptions}
-        currencyOptions={currencyOptions}
-      />
-      <CorrectionModal
-        open={Boolean(correctionTarget)}
-        onClose={() => setCorrectionTarget(null)}
-        providerName={correctionTarget?.providerName ?? null}
-        currencyType={correctionTarget?.currencyType ?? null}
-        providerOptions={providerOptions}
-        currencyOptions={currencyOptions}
-      />
-    </Paper>
+
+      <RecordTradeDialog row={dialogRow('record-trade')} onClose={closeDialog} />
+      <MovementDialog variant="topup" row={dialogRow('topup')} onClose={closeDialog} />
+      <MovementDialog variant="withdrawal" row={dialogRow('withdrawal')} onClose={closeDialog} />
+      <MovementDialog variant="correction" row={dialogRow('correction')} onClose={closeDialog} />
+      <EditConfigDialog row={dialogRow('edit-config')} onClose={closeDialog} />
+    </Stack>
   );
 };
 
-export default InventoryDashboardPage;
+export default InventoryPage;

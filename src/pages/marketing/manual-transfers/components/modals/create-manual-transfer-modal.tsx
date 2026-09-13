@@ -40,11 +40,11 @@ import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { Iconify } from '@/components/iconify';
 import { toast } from '@/components/snackbar';
+import { ToggleRow } from '@/components/toggle-row';
 import { MANUAL_TRANSFER_NOTIFICATION_TYPE } from '@/constants/selects';
 
 import { getManualTransferSchema, manualTransferDefaults } from '../../schema';
 import { AudienceTabs } from './audience-tabs';
-import { ToggleRow } from './toggle-row';
 import { getReviewIssues, TransferReview } from './transfer-review';
 
 // ----------------------------------------------------------------------
@@ -279,7 +279,11 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
 
               <Grid container spacing={2}>
                 <Grid size={6}>
-                  <CurrenciesAutoComplete name="currency_type" label={t('currency')} valueKey="code" />
+                  <CurrenciesAutoComplete
+                    name="currency_type"
+                    label={t('currency')}
+                    valueKey="code"
+                  />
                 </Grid>
                 <Grid size={6}>
                   <Field.Text
@@ -301,7 +305,10 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
               {/* The toggle alone cannot be sent — the endpoint wants to know which
                   announcement to make. */}
               {sendNotification && (
-                <Field.Select name="notification_type" label={t('manual-transfer.notification-type')}>
+                <Field.Select
+                  name="notification_type"
+                  label={t('manual-transfer.notification-type')}
+                >
                   {MANUAL_TRANSFER_NOTIFICATION_TYPE.map(({ label, value }) => (
                     <MenuItem key={value} value={value}>
                       {t(label)}
