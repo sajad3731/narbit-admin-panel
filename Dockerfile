@@ -39,8 +39,10 @@ FROM docker.io/nginx:alpine AS production
 # Remove the default nginx config
 RUN rm /etc/nginx/conf.d/default.conf
 
-# Copy custom nginx config
+# Copy custom nginx config, and the header snippet it includes. The snippet stays
+# out of conf.d, whose *.conf files nginx loads on its own at the http level.
 COPY nginx/nginx.conf /etc/nginx/conf.d/app.conf
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Copy built static assets from builder
 COPY --from=builder /app/dist /usr/share/nginx/html
