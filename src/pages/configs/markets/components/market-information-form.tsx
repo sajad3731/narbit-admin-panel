@@ -51,7 +51,7 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({
             type="number"
             name="minOrderValue"
             label={t('minimum-order-value-', {
-              currency: currencyName[quoteCurrency],
+              currency: currencyName[quoteCurrency] ?? quoteCurrency,
             })}
             disabled={!isEditMode}
           />
@@ -62,7 +62,7 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({
             type="number"
             name="maxOrderValue"
             label={t('maximum-order-value-', {
-              currency: currencyName[quoteCurrency],
+              currency: currencyName[quoteCurrency] ?? quoteCurrency,
             })}
             disabled={!isEditMode}
           />
