@@ -27,15 +27,18 @@ export type NotificationItemProps = {
   };
 };
 
-const readerContent = (data: string) => (
+// Rendered as React nodes, never as an HTML string: notification text comes from
+// the backend, and injecting it as markup would be an XSS hole.
+const readerContent = (content: React.ReactNode) => (
   <Box
-    dangerouslySetInnerHTML={{ __html: data }}
     sx={{
       '& p': { m: 0, typography: 'body2' },
       '& a': { color: 'inherit', textDecoration: 'none' },
       '& strong': { typography: 'subtitle2' },
     }}
-  />
+  >
+    {content}
+  </Box>
 );
 
 const renderIcon = (type: string) =>
@@ -137,7 +140,10 @@ export function NotificationItem({ notification }: NotificationItemProps) {
         }}
       >
         {readerContent(
-          `<p><strong>@Jaydon Frankie</strong> feedback by asking questions or just leave a note of appreciation.</p>`
+          <p>
+            <strong>@Jaydon Frankie</strong> feedback by asking questions or just leave a note of
+            appreciation.
+          </p>
         )}
       </Box>
 
