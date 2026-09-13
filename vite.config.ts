@@ -14,8 +14,8 @@ export default defineConfig({
     react(),
     checker({
       // Dev-only. In build mode the checker spawns its own full TS program and
-      // a full ESLint pass over src/**, on top of the `tsc` already in the
-      // build script — three type/lint passes in one heap, which OOMs CI.
+      // a full ESLint pass over src/** inside `vite build` — heavy enough to OOM
+      // CI. Type checking runs in its own `typecheck` CI job instead.
       enableBuild: false,
       typescript: true,
       eslint: {

@@ -70,7 +70,8 @@ typecheck:
   tags:
     - buildlib
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    # --password-stdin keeps the password off the command line (process list, logs).
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker build
       --memory=3g --memory-swap=4g --cpuset-cpus=0-2
