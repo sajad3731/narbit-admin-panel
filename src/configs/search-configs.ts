@@ -236,6 +236,12 @@ export const searchManualTransfersConfig: SearchConfig<keyof MappedSearchManualT
   ],
 };
 
+// The recipients of one transfer have a single text filter — an ILIKE over the
+// name and the phone number — so whatever is typed goes to `search`.
+export const searchManualTransferRecipientsConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
+};
+
 // ── CAMPAIGNS ─────────────────────────────────────────────────────────────────
 // The campaign search has one text filter and it is an ILIKE on the name, so
 // there is nothing to detect — whatever is typed goes to `name`.
