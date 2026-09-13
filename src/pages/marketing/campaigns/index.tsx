@@ -13,6 +13,8 @@ import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { downloadUsersTemplate } from '@/utils/ui';
+
 import { campaignsSearchConfig } from '@/configs/search-configs';
 import { useSearchCampaigns } from '@/domains/marketing/hooks/useSearchCampaigns';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
@@ -38,8 +40,6 @@ import {
   getCampaignsFiltersSchema,
   type CampaignsFiltersValues,
 } from './schema';
-
-const USERS_TEMPLATE_URL = '/assets/templates/user-template.csv';
 
 /**
  * Campaigns — the reward an admin puts behind an action rather than behind a
@@ -74,25 +74,10 @@ const CampaignsPage: FC = () => {
   const { data, isFetching } = useSearchCampaigns(params);
   const rows = data?.rows ?? [];
 
-  // The template lives in `public/`, so it is fetched straight from the static
-  // server — no request to the API, nothing to build client-side. Pointing the
-  // anchor at the static path directly leaves the save up to the browser, which
-  // several of them refuse for a synthetic link; reading the file into a blob
-  // first always lands as a file. Same template the gift-code screen hands out.
+  // Same template the gift-code and manual-transfer screens hand out.
   const handleDownloadTemplate = async () => {
     try {
-      const response = await fetch(USERS_TEMPLATE_URL);
-      if (!response.ok) throw new Error(String(response.status));
-
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'user-template.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      await downloadUsersTemplate();
     } catch {
       toast.error(t('campaign.template-download-failed'));
     }
