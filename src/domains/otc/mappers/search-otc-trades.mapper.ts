@@ -11,7 +11,7 @@ import type {
 import type { DateInput } from '@/utils/date';
 
 import { toApiDateTime } from '@/utils/date';
-import { formatAmountByCurrency, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 //-------------------------------------------------------------------------
@@ -185,6 +185,8 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     isQuoteUsdt,
     paymentCode,
     receivedCode,
-    total: rialToToman(trade.total_value),
+    // Quote-currency figure, formatted like the detail mapper's `totalValue`:
+    // toman for IRR, the quote's own precision for anything else.
+    total: formatQuoteAmount(trade.total_value),
   };
 };

@@ -9,7 +9,6 @@ import { toJalali } from '@/utils/date';
 import { fThousandSeparator } from '@/utils/number';
 
 import { TradeStatusChipMapper } from '@/constants/chips';
-import { useTranslate } from '@/locales';
 
 import { ShowCurrency } from '@/components/show-currency';
 import { TChip } from '@/components/translated-chip';
@@ -30,7 +29,13 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
   selected,
   onRowAction,
 }) => {
-  const { t } = useTranslate('common');
+  // The unit price is a quote-currency figure. IRR goes in as its code so
+  // ShowCurrency labels it toman in whole units; any other quote falls back to
+  // its code when the meta carries no name — never to nothing, which would read
+  // as rial and cut a crypto price to a whole number.
+  const quoteUnit = row.isQuoteRial
+    ? 'IRR'
+    : (row.quoteCurrencyMeta?.persian_name ?? row.quoteCurrency);
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>
@@ -69,16 +74,7 @@ export const TradesTableRow: FC<TradesTableRowProps> = ({
 
       {/* unitPrice */}
       <TableCell align="left">
-        <ShowCurrency
-          value={row.unitPrice}
-          currencyType={
-            row.isQuoteRial
-              ? t('toman')
-              : row.quoteCurrencyMeta?.persian_name
-                ? row.quoteCurrencyMeta?.persian_name
-                : ''
-          }
-        />
+        <ShowCurrency value={row.unitPrice} currencyType={quoteUnit} />
       </TableCell>
 
       {/* status */}
