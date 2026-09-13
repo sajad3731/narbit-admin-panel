@@ -38,7 +38,9 @@ export const RejectModal: FC<RejectModalProps> = ({ id, ...dialogProps }) => {
   };
 
   // ==================== API CALL ==================== //
-  const { mutateAsync: rejectDeposit, isPending } = useRejectDeposit(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: rejectDeposit, isPending } = useRejectDeposit(() => {
     closeFormHandler();
     toast.success(m('financial-management.deposit.successful-reject'));
   });

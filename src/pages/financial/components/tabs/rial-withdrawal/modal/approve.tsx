@@ -46,7 +46,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   const { data: withdrawalData, isFetching } = useWithdrawal(id);
-  const { mutateAsync: approveWithdrawal, isPending } = useApproveWithdrawal(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: approveWithdrawal, isPending } = useApproveWithdrawal(() => {
     closeFormHandler();
     toast.success(m('financial-management.withdrawal.successful-approve'));
   });
@@ -129,7 +131,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
                 onClick={onSubmit}
                 loading={isPending}
                 size="large"
-                disabled={isFetching}
+                // Nothing to approve until the request has loaded — never sign off
+                // on a withdrawal the admin hasn't seen.
+                disabled={isFetching || !withdrawalData}
               >
                 {t('confirm')}
               </Button>

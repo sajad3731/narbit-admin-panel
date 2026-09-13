@@ -49,8 +49,10 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   // Only for the loading state — the details behind this dialog carry the rest.
-  const { isFetching } = useCryptoDeposit(id);
-  const { mutateAsync: approveDeposit, isPending } = useApproveCryptoDeposit(() => {
+  const { data: deposit, isFetching } = useCryptoDeposit(id);
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: approveDeposit, isPending } = useApproveCryptoDeposit(() => {
     closeFormHandler();
     toast.success(m('financial-management.crypto-deposit.successful-approve'));
   });
@@ -123,7 +125,8 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
                   }
                   loading={isPending}
                   size="large"
-                  disabled={isFetching}
+                  // Nothing to approve until the deposit has loaded.
+                  disabled={isFetching || !deposit}
                 >
                   {t('confirm')}
                 </Button>

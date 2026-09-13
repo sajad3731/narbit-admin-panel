@@ -57,7 +57,9 @@ export const RejectModal: FC<RejectModalProps> = ({ id, onBack, ...dialogProps }
   };
 
   // ==================== API CALL ==================== //
-  const { mutateAsync: rejectWithdrawal, isPending } = useRejectCryptoWithdrawal(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: rejectWithdrawal, isPending } = useRejectCryptoWithdrawal(() => {
     closeFormHandler();
     toast.success(m('financial-management.crypto-withdrawal.successful-reject'));
   });
