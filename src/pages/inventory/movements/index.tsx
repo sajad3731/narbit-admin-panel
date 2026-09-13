@@ -31,6 +31,8 @@ import {
   TablePaginationCustom,
 } from '@/components/table';
 
+import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
+
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
@@ -85,6 +87,15 @@ const InventoryMovementsPage: FC = () => {
   const toDate = useWatch({ control: methods.control, name: 'to' });
 
   const debouncedReference = useDebounce(referenceUuid as string, 500);
+
+  useResetPageOnChange(table, [
+    providerName,
+    currencyType,
+    movementType,
+    debouncedReference,
+    fromDate,
+    toDate,
+  ]);
 
   useEffect(() => {
     const next = new URLSearchParams();

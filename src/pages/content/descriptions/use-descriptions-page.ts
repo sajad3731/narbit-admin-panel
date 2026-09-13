@@ -17,6 +17,8 @@ import { useTranslate } from '@/locales';
 
 import { useTable } from '@/components/table';
 
+import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
+
 import { filtersDefaultValues, getFiltersSchema, type FiltersFormValues } from './schema';
 
 // ----------------------------------------------------------------------
@@ -45,6 +47,8 @@ export const useDescriptionsPage = () => {
   const isPublished = useWatch({ control: methods.control, name: 'isPublished' });
   const includeDeleted = useWatch({ control: methods.control, name: 'includeDeleted' });
   const debouncedSearch = useDebounce(search ?? '', 500);
+
+  useResetPageOnChange(table, [debouncedSearch, currencyType, isPublished, includeDeleted]);
 
   const params = useMemo(
     () =>

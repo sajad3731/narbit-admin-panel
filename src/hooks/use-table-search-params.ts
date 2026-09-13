@@ -6,6 +6,7 @@ import type { DetectSearchResult, SearchConfig } from '@/utils/search';
 import { cleanEmptyParams } from '@/utils/params';
 
 import { useSearchDetector } from './use-search-detector';
+import { useResetPageOnChange } from './use-reset-page-on-change';
 import type { UseTableReturn } from '@/components/table';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -146,6 +147,9 @@ export function useTableSearchParams<
   const detectedSearch = useSearchDetector<TSearchKey>(debouncedSearch, searchConfig);
 
   const filterValues = useWatch({ control, name: filterFields }) as unknown[];
+
+  // A new search or filter is a new result set, which starts from its first page.
+  useResetPageOnChange(table, [debouncedSearch, filterValues]);
 
   const { page, rowsPerPage, order, orderBy } = table ?? ({} as Partial<UseTableReturn>);
 

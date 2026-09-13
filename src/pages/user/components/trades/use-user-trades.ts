@@ -2,7 +2,6 @@ import type { TradeSideType } from '@/api/generated/api';
 import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { useUserOtcTrades } from '@/domains/otc/hooks/useUserOtcTrades';
@@ -44,21 +43,13 @@ export const useUserTrades = (id?: string) => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
+  // A filter change sends the table back to its first page — useTableSearchParams
+  // does that itself, before the query for the new filters goes out.
   const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
     control: methods.control,
     filterFields: [...FILTER_FIELDS],
     table,
   });
-
-  // A narrowed result set can leave the table on a page that no longer exists,
-  // so every filter change starts over from the first page.
-  const filtersKey = JSON.stringify(
-    FILTER_FIELDS.map((field) => (params as Record<string, unknown>)[field])
-  );
-  useEffect(() => {
-    table.onResetPage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtersKey]);
 
   const { data, isFetching } = useUserOtcTrades({ id, ...params });
 

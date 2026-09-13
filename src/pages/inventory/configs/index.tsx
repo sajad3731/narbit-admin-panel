@@ -32,6 +32,8 @@ import {
   useTable,
 } from '@/components/table';
 
+import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
+
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
@@ -56,6 +58,8 @@ const InventoryConfigsPage: FC = () => {
     providerName: string;
     currencyType: string;
   } | null>(null);
+
+  useResetPageOnChange(table, [includeArchived]);
 
   const queryParams = useMemo(
     () => ({
