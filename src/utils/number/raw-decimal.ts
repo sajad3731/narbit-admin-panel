@@ -76,7 +76,8 @@ export function toTruncatedIntStringOrNull(value: string | number | bigint): str
   if (!intPart || !/^\d+$/.test(intPart)) return null;
 
   const normalized = intPart.replace(/^0+(?=\d)/, '') || '0';
-  return sign + normalized;
+  // Anything that truncates to zero is plain zero — never "-0".
+  return normalized === '0' ? '0' : sign + normalized;
 }
 
 /**

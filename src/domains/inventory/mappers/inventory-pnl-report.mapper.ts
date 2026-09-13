@@ -4,7 +4,7 @@ import type {
   OtcGetInventoryPnlReportParams,
 } from '@/api/generated/api';
 
-import { rialToToman } from '@/utils/number';
+import { isIrrCurrency, rialToToman } from '@/utils/number';
 
 export interface MappedInventoryPnlInput {
   from: string;
@@ -31,21 +31,27 @@ export interface MappedInventoryPnlRow {
   totalVariance: string | null;
 }
 
-export const mapInventoryPnlRow = (row: InventoryPnlRowOutputDTOV1): MappedInventoryPnlRow => ({
-  providerName: row.provider_name,
-  currencyType: row.currency_type,
-  // Volumes stay in the asset's own unit (no currency meta on this row, so they
-  // can't be safely converted). Unit prices and variances are always rial, so
-  // convert them to toman at the mapper boundary — matching the movements list.
-  tradeFillVolume: row.trade_fill_volume,
-  tradeFillVolumeSigned: row.trade_fill_volume_signed,
-  bookedAvgUnitPrice: rialToToman(row.booked_avg_unit_price),
-  rebalanceVolume: row.rebalance_volume,
-  rebalanceVolumeSigned: row.rebalance_volume_signed,
-  realizedAvgUnitPrice: rialToToman(row.realized_avg_unit_price),
-  variancePerUnit: rialToToman(row.variance_per_unit),
-  totalVariance: rialToToman(row.total_variance),
-});
+export const mapInventoryPnlRow = (row: InventoryPnlRowOutputDTOV1): MappedInventoryPnlRow => {
+  // Volumes are in the row's own currency. An IRR row drops to whole toman like
+  // every other rial figure; a crypto/USDT row carries no meta here, so its
+  // volumes stay exactly as the backend sent them — no precision guess that could
+  // cut real decimals. Unit prices and variances are always rial, so they are
+  // converted to toman at the mapper boundary — matching the movements list.
+  const volume = (value: string) => (isIrrCurrency(row.currency_type) ? rialToToman(value) : value);
+
+  return {
+    providerName: row.provider_name,
+    currencyType: row.currency_type,
+    tradeFillVolume: volume(row.trade_fill_volume),
+    tradeFillVolumeSigned: volume(row.trade_fill_volume_signed),
+    bookedAvgUnitPrice: rialToToman(row.booked_avg_unit_price),
+    rebalanceVolume: volume(row.rebalance_volume),
+    rebalanceVolumeSigned: volume(row.rebalance_volume_signed),
+    realizedAvgUnitPrice: rialToToman(row.realized_avg_unit_price),
+    variancePerUnit: rialToToman(row.variance_per_unit),
+    totalVariance: rialToToman(row.total_variance),
+  };
+};
 
 export interface MappedInventoryPnl {
   periodFrom: string;

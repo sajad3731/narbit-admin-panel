@@ -58,8 +58,9 @@ export function rialToToman<T extends MoneyLike>(value: T): Preserve<T> {
   const sign = intStr.startsWith('-') ? '-' : '';
   const abs = sign ? intStr.slice(1) : intStr;
 
-  const tomanAbs = abs.length <= 1 ? '0' : abs.slice(0, -1);
-  const tomanStr = sign + (tomanAbs.replace(/^0+(?=\d)/, '') || '0');
+  const tomanAbs = abs.length <= 1 ? '0' : abs.slice(0, -1).replace(/^0+(?=\d)/, '') || '0';
+  // Under 10 rial is zero toman, and zero carries no sign ("-0").
+  const tomanStr = tomanAbs === '0' ? '0' : sign + tomanAbs;
 
   return castIntStringToSameType(tomanStr, v as any) as Preserve<T>;
 }
@@ -84,24 +85,32 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
   const sign = intStr.startsWith('-') ? '-' : '';
   const abs = sign ? intStr.slice(1) : intStr;
 
-  const rialStr = sign + (abs + '0'); // ×10
+  // ×10 — zero stays "0" rather than "00".
+  const rialStr = abs === '0' ? '0' : `${sign}${abs}0`;
   return castIntStringToSameType(rialStr, v as any) as Preserve<T>;
 }
+
+/**
+ * Whether an amount is in IRR: the code itself, `ریال` for responses that label
+ * the currency in Persian, or no currency at all — IRR is the platform default,
+ * so an amount that names no currency anywhere is taken to be rial.
+ */
+export const isIrrCurrency = (currency?: string | null): boolean =>
+  !currency || currency === 'IRR' || currency === 'ریال';
 
 /**
  * IRR amounts are converted to toman on the way in and typed as toman on the way
  * out, so the unit rendered beside them has to read toman rather than echo the
  * API's currency code — otherwise the figure is off by 10x as the admin reads it.
- * `ریال` is accepted too, for responses that label the currency in Persian.
  */
-export const isTomanDisplayCurrency = (currency?: string | null): boolean =>
-  !currency || currency === 'IRR' || currency === 'ریال';
+export const isTomanDisplayCurrency = isIrrCurrency;
 
 /**
  * تومان -> ریال بر اساس نوع ارز (سمت ارسال به سرور)
  * Outgoing counterpart of `formatAmountByCurrency`: IRR values are entered as
  * toman in the UI and must be sent to the backend as rial; values in any other
- * currency are already in their own unit and pass through unchanged.
+ * currency are already in their own unit and pass through unchanged. A value
+ * with no currency is IRR (see `isIrrCurrency`).
  * Note: unit prices are always rial regardless of currency — use `tomanToRial`
  * directly for those.
  */
@@ -109,7 +118,7 @@ export function toRialByCurrency<T extends MoneyLike>(
   value: T,
   currency?: string | null
 ): Preserve<T> {
-  return currency === 'IRR' ? tomanToRial(value) : (value as unknown as Preserve<T>);
+  return isIrrCurrency(currency) ? tomanToRial(value) : (value as unknown as Preserve<T>);
 }
 
 // ----------------------------------------------------------------------
@@ -121,19 +130,17 @@ export function toRialByCurrency<T extends MoneyLike>(
  */
 export type AmountPrecisionMeta = Pick<CurrencyMeta, 'precision'>;
 
-/** A meta that also names its currency — all `formatAmountByMeta` needs. */
-export type AmountMeta = Pick<CurrencyMeta, 'code' | 'precision'>;
-
 /**
  * Make a raw backend amount display-ready: all unit/precision changes happen
  * here, the UI only adds separators/labels.
  *
- * - IRR is converted rial → toman, decided by the always-present currency code.
- *   That is a unit conversion, not a precision cut.
- * - Every other currency is cut to the precision on `meta`. Pass the row's own
- *   embedded meta first and the currencies config as the fallback
- *   (`row.currency_meta ?? metaByCode?.[row.currency]`) — the cut happens on the
- *   string form, never through `Number`.
+ * - IRR is converted rial → toman in whole units (rial and toman carry no
+ *   decimals), decided by the currency code — a missing code means IRR, the
+ *   platform default. That is a unit conversion, not a precision cut.
+ * - Every other currency keeps its decimals, cut to the precision on `meta`.
+ *   Pass the row's own embedded meta first and the currencies config as the
+ *   fallback (`row.currency_meta ?? metaByCode?.[row.currency]`) — the cut
+ *   happens on the string form, never through `Number`.
  * - With no meta at all, USDT/USDC use the configured stablecoin precision and
  *   anything else only has its padding zeros trimmed.
  *
@@ -141,46 +148,28 @@ export type AmountMeta = Pick<CurrencyMeta, 'code' | 'precision'>;
  */
 export function formatAmountByCurrency(
   value: string,
-  currency: string,
+  currency: string | null | undefined,
   meta?: AmountPrecisionMeta | null
 ): string;
 export function formatAmountByCurrency(
   value: string | null,
-  currency: string,
+  currency: string | null | undefined,
   meta?: AmountPrecisionMeta | null
 ): string | null;
 export function formatAmountByCurrency(
   value: string | null | undefined,
-  currency: string,
+  currency: string | null | undefined,
   meta?: AmountPrecisionMeta | null
 ): string | null | undefined;
 export function formatAmountByCurrency(
   value: string | null | undefined,
-  currency: string,
+  currency: string | null | undefined,
   meta?: AmountPrecisionMeta | null
 ): string | null | undefined {
   if (value == null) return value;
-  if (currency === 'IRR') return rialToToman(value);
+  if (isIrrCurrency(currency)) return rialToToman(value);
   const precision =
     meta?.precision ??
     (currency === 'USDT' || currency === 'USDC' ? CONFIG.usdtPrecision : undefined);
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
-}
-
-/**
- * Convenience over `formatAmountByCurrency` for callers that only hold a
- * `CurrencyMeta` (which already carries the currency `code`). Without a meta the
- * currency is unknown, so the amount is only trimmed — never converted.
- */
-export function formatAmountByMeta(value: string, meta?: AmountMeta | null): string;
-export function formatAmountByMeta(value: string | null, meta?: AmountMeta | null): string | null;
-export function formatAmountByMeta(
-  value: string | null | undefined,
-  meta?: AmountMeta | null
-): string | null | undefined;
-export function formatAmountByMeta(
-  value: string | null | undefined,
-  meta?: AmountMeta | null
-): string | null | undefined {
-  return formatAmountByCurrency(value, meta?.code ?? '', meta);
 }

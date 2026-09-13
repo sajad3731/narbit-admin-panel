@@ -3,7 +3,12 @@ import type { ShowCurrencyProps } from './types';
 
 import { Skeleton, Stack, Typography } from '@mui/material';
 
-import { fThousandSeparator, isTomanDisplayCurrency, toPersianDigits } from '@/utils/number';
+import {
+  fThousandSeparator,
+  isTomanDisplayCurrency,
+  normalizeAndTrimDecimal,
+  toPersianDigits,
+} from '@/utils/number';
 
 import { useTranslate } from '@/locales';
 
@@ -23,6 +28,13 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
   if (value == null || value === undefined || value === '')
     return <Typography variant="body2">-</Typography>;
 
+  // Rial and toman are shown in whole units only. A figure passed without a
+  // currency is taken to be the platform default, IRR, so it gets the same cut.
+  const isToman = isTomanDisplayCurrency(currencyType);
+  const amount = fThousandSeparator(
+    isToman ? normalizeAndTrimDecimal(value, { mode: 'integer' }) : value
+  );
+
   return (
     <Stack
       direction="row"
@@ -41,13 +53,13 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
         {isLoading ? (
           <Skeleton variant="text" width={100} />
         ) : persianDigits ? (
-          toPersianDigits(fThousandSeparator(value) ?? '')
+          toPersianDigits(amount ?? '')
         ) : (
-          fThousandSeparator(value)
+          amount
         )}
       </Typography>
       <Typography variant="body2" {...typographyProps}>
-        {isTomanDisplayCurrency(currencyType) ? t('toman') : currencyType}
+        {isToman ? t('toman') : currencyType}
       </Typography>
     </Stack>
   );
