@@ -48,6 +48,9 @@ function renderErrorMessage(error: any) {
 
   if (error instanceof Error) {
     const { filePath, functionName } = parseStackTrace(error.stack);
+    // The stack and source path help while developing; a deployed build shows
+    // the message only, not the app's internals.
+    const showDetails = import.meta.env.DEV;
 
     return (
       <>
@@ -55,8 +58,8 @@ function renderErrorMessage(error: any) {
         <p className={errorBoundaryClasses.message}>
           {error.name}: {error.message}
         </p>
-        <pre className={errorBoundaryClasses.details}>{error.stack}</pre>
-        {(filePath || functionName) && (
+        {showDetails && <pre className={errorBoundaryClasses.details}>{error.stack}</pre>}
+        {showDetails && (filePath || functionName) && (
           <p className={errorBoundaryClasses.filePath}>
             {filePath} ({functionName})
           </p>
