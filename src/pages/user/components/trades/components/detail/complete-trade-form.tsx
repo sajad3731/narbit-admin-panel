@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { TranslateFn } from '@/types/schema.types';
+import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detail.mapper';
 
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -9,7 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Grid, Stack, Button, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
-import { useOtcCompleteOtcTrade } from '@/api/generated/api';
+import { useCompleteOtcTrade } from '@/domains/otc/hooks/useCompleteOtcTrade';
 
 import { Form, Field } from '@/components/hook-form';
 
@@ -46,13 +47,14 @@ const defaultValues: CompleteFormValues = {
 // ----------------------------------------------------------------------
 
 interface CompleteTradeFormProps {
-  otcTradeUuid: string;
+  /** The trade being completed — its side and currencies decide each field's unit. */
+  trade: Pick<MappedOtcTradeDetail, 'id' | 'side' | 'baseCurrency' | 'quoteCurrency'>;
   onCompleted: () => void;
 }
 
-export const CompleteTradeForm: FC<CompleteTradeFormProps> = ({ otcTradeUuid, onCompleted }) => {
+export const CompleteTradeForm: FC<CompleteTradeFormProps> = ({ trade, onCompleted }) => {
   const { t } = useTranslate('common');
-  const { mutateAsync, isPending } = useOtcCompleteOtcTrade();
+  const { mutateAsync, isPending } = useCompleteOtcTrade();
 
   const methods = useForm<CompleteFormValues>({
     resolver: zodResolver(getCompleteSchema(t)),
@@ -62,12 +64,11 @@ export const CompleteTradeForm: FC<CompleteTradeFormProps> = ({ otcTradeUuid, on
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
       await mutateAsync({
-        otcTradeUuid,
-        data: {
-          output_amount: values.output_amount,
-          executed_price: values.executed_price,
-          provider_fee_amount: values.provider_fee_amount,
-        },
+        ...values,
+        otc_trade_uuid: trade.id,
+        side_type: trade.side,
+        base_currency: trade.baseCurrency,
+        quote_currency: trade.quoteCurrency,
       });
       toast.success(t('otc-complete-success'));
       onCompleted();
