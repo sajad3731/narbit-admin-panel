@@ -22,6 +22,23 @@ const _axios = axios.create({
 });
 
 // ----------------------------------------------------------------------
+
+/**
+ * The session could not be refreshed and the app is already on its way back to
+ * the SSO (`expireSession`). Nothing a retry or another toast could fix, so it
+ * is rejected silently and react-query does not retry it (see main.tsx).
+ */
+export class SessionExpiredError extends Error {
+  constructor() {
+    super('Session expired. Please login again.');
+    this.name = 'SessionExpiredError';
+  }
+}
+
+export const isSessionExpiredError = (error: unknown): error is SessionExpiredError =>
+  error instanceof SessionExpiredError;
+
+// ----------------------------------------------------------------------
 // Resolve a toast string from the `messages` namespace. A literal Persian
 // fallback is provided so the message is still readable if i18next has not
 // finished loading the namespace when an early request fails.
@@ -29,6 +46,12 @@ const tMsg = (key: string, fallback: string): string =>
   i18n.t(key, { ns: 'messages', defaultValue: fallback });
 
 const isEnglish = (): boolean => (i18n.resolvedLanguage || i18n.language || 'fa').startsWith('en');
+
+// One toast per message. A failed query is retried (see main.tsx) and several
+// queries on a page often fail for the same reason, and every attempt comes
+// through here; sharing the id replaces the visible toast instead of stacking
+// copies of it.
+const showErrorToast = (message: string) => toast.error(message, { id: message });
 
 // ----------------------------------------------------------------------
 // Request interceptor: read the token from keycloak (not localStorage)
@@ -38,7 +61,7 @@ _axios.interceptors.request.use(async (config) => {
       await keycloak.updateToken(30);
     } catch {
       expireSession();
-      return Promise.reject(new Error('Session expired. Please login again.'));
+      return Promise.reject(new SessionExpiredError());
     }
   }
 
@@ -62,6 +85,13 @@ _axios.interceptors.request.use(async (config) => {
 _axios.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // 0) The request interceptor gave up on the session. Axios hands a request
+    // interceptor's rejection to this handler as well, where — with no response
+    // attached — it would otherwise be toasted as a network error.
+    if (isSessionExpiredError(error)) {
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config;
     const status = error?.response?.status;
     const errorData = error?.response?.data;
@@ -83,11 +113,11 @@ _axios.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${keycloak.token}`;
         return _axios(originalRequest);
       } catch {
-        toast.error(
+        showErrorToast(
           tMsg('errors.session-expired', 'جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.')
         );
         expireSession();
-        return Promise.reject(new Error('Session expired. Please login again.'));
+        return Promise.reject(new SessionExpiredError());
       }
     }
 
@@ -120,7 +150,7 @@ _axios.interceptors.response.use(
       toastMessage = tMsg('errors.default', 'متاسفانه مشکلی پیش آمده است');
     }
 
-    toast.error(toastMessage);
+    showErrorToast(toastMessage);
     console.error('Axios error:', error?.response?.data?.message || error?.message || toastMessage);
 
     return Promise.reject(error);
