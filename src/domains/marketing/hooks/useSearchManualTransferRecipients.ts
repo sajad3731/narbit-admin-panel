@@ -1,4 +1,4 @@
-import type { CurrencyMeta } from '@/api/generated/api';
+import type { CurrencyMeta, CurrencyType } from '@/api/generated/api';
 
 import { useMarketingSearchManualTransferRecipients } from '@/api/generated/api';
 
@@ -17,8 +17,10 @@ export interface MappedSearchManualTransferRecipientsInput {
 
 /**
  * The recipients of one transfer. Every one of them was paid the same amount,
- * in the transfer's currency, so the currency's meta is passed in from the
- * transfer rather than read off rows that do not carry it.
+ * in the transfer's currency, so that currency — its code and meta — is passed
+ * in from the transfer rather than read off rows that do not carry it. The list
+ * waits for the code: without it the amounts would be read as rial, and a crypto
+ * transfer's decimals would be cut away.
  *
  * The endpoint knows three params and nothing else — the table hands over its
  * sort state too, and picking the three by name is what keeps it out of the
@@ -27,6 +29,7 @@ export interface MappedSearchManualTransferRecipientsInput {
 export const useSearchManualTransferRecipients = (
   manualTransferId?: string | null,
   { search, page, rowsPerPage }: MappedSearchManualTransferRecipientsInput = {},
+  currencyType?: CurrencyType | null,
   currencyMeta?: CurrencyMeta | null,
   options?: OriginalQueryOptions[2]
 ) =>
@@ -39,9 +42,12 @@ export const useSearchManualTransferRecipients = (
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
-          rows: items?.map((item) => mapManualTransferRecipient(item, currencyMeta)) ?? [],
+          rows:
+            items?.map((item) =>
+              mapManualTransferRecipient(item, currencyType as CurrencyType, currencyMeta)
+            ) ?? [],
         }),
-        enabled: Boolean(manualTransferId),
+        enabled: Boolean(manualTransferId && currencyType),
       },
     }
   );

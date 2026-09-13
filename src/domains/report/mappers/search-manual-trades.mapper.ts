@@ -9,7 +9,7 @@ import type { SortDirection } from '@mui/material';
 import { toApiDateTime } from '@/utils/date';
 import {
   addPhoneCountryPrefix,
-  formatAmountByMeta,
+  formatAmountByCurrency,
   removePhoneCountryPrefix,
   rialToToman,
 } from '@/utils/number';
@@ -78,14 +78,26 @@ export const mapManualTrade = (trade: ManualTradeOutputDTOV1) => ({
   ...trade,
   id: trade.manual_trade_uuid,
   user_phone: removePhoneCountryPrefix(trade.user_phone),
-  // Amounts keep their own keys and stay decimal strings; each is cut to the
-  // precision of the currency it is denominated in (and rial → toman for IRR),
-  // using the meta the row already carries.
-  base_amount: formatAmountByMeta(trade.base_amount, trade.base_currency_meta),
-  quote_amount: formatAmountByMeta(trade.quote_amount, trade.quote_currency_meta),
+  // Amounts keep their own keys and stay decimal strings; each is formatted by the
+  // currency code it is denominated in — cut to that currency's precision, or
+  // rial → toman in whole units for IRR — with the meta the row carries.
+  base_amount: formatAmountByCurrency(
+    trade.base_amount,
+    trade.base_currency_type,
+    trade.base_currency_meta
+  ),
+  quote_amount: formatAmountByCurrency(
+    trade.quote_amount,
+    trade.quote_currency_type,
+    trade.quote_currency_meta
+  ),
   // The unit price is the base priced in the quote currency, so it follows the
   // quote side — including the rial → toman step when the quote is IRR.
-  unit_price: formatAmountByMeta(trade.unit_price, trade.quote_currency_meta),
+  unit_price: formatAmountByCurrency(
+    trade.unit_price,
+    trade.quote_currency_type,
+    trade.quote_currency_meta
+  ),
   // The backend keeps rial; the panel shows toman everywhere. The key is kept as
   // the API names it so the row still maps one to one onto the DTO.
   value_in_irr: rialToToman(trade.value_in_irr),

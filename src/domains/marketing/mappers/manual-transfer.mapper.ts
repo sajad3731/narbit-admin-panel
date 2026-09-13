@@ -1,5 +1,6 @@
 import type {
   CurrencyMeta,
+  CurrencyType,
   ManualTransferConfirmationOutputDTOV1,
   ManualTransferDetailOutputDTOV1,
   ManualTransferRecipientOutputDTOV1,
@@ -9,7 +10,7 @@ import type {
 } from '@/api/generated/api';
 
 import {
-  formatAmountByMeta,
+  formatAmountByCurrency,
   normalizeAndTrimDecimal,
   removePhoneCountryPrefix,
   toRialByCurrency,
@@ -52,7 +53,11 @@ export type MappedManualTransferUser = ReturnType<typeof mapUserSummary>;
 
 // ----------------------------------------------------------------------------- //
 
-/** The transfer itself, keyed by `id`, with the amounts in display units. */
+/**
+ * The transfer itself, keyed by `id`, with the amounts in display units. Every
+ * amount is formatted by the transfer's own currency code, so a crypto transfer
+ * keeps its decimals and an IRR one reads in whole toman.
+ */
 export type MappedManualTransferDetail = Omit<
   ManualTransferDetailOutputDTOV1,
   'manual_transfer_uuid' | 'sender'
@@ -65,12 +70,21 @@ export const mapManualTransferDetail = ({
   ...transfer,
   id: manual_transfer_uuid,
   sender: mapUserSummary(transfer.sender),
-  amount_per_recipient: formatAmountByMeta(
+  amount_per_recipient: formatAmountByCurrency(
     transfer.amount_per_recipient,
+    transfer.currency_type,
     transfer.currency_type_meta
   ),
-  total_amount: formatAmountByMeta(transfer.total_amount, transfer.currency_type_meta),
-  max_total_amount: formatAmountByMeta(transfer.max_total_amount, transfer.currency_type_meta),
+  total_amount: formatAmountByCurrency(
+    transfer.total_amount,
+    transfer.currency_type,
+    transfer.currency_type_meta
+  ),
+  max_total_amount: formatAmountByCurrency(
+    transfer.max_total_amount,
+    transfer.currency_type,
+    transfer.currency_type_meta
+  ),
 });
 
 // ----------------------------------------------------------------------------- //
@@ -83,17 +97,19 @@ export type MappedManualTransferRecipient = Omit<
 
 /**
  * The recipient rows carry an amount but no currency of their own — every one
- * of them was paid the transfer's `amount_per_recipient` — so the precision has
- * to come from the transfer the list was opened from.
+ * of them was paid the transfer's `amount_per_recipient` — so the currency comes
+ * from the transfer the list was opened from. The code is required: a missing
+ * one would read as rial and cut a crypto amount to a whole number.
  */
 export const mapManualTransferRecipient = (
   { manual_transfer_recipient_uuid, ...recipient }: ManualTransferRecipientOutputDTOV1,
+  currencyType: CurrencyType,
   currencyMeta?: CurrencyMeta | null
 ): MappedManualTransferRecipient => ({
   ...recipient,
   id: manual_transfer_recipient_uuid,
   phone_number: removePhoneCountryPrefix(recipient.phone_number),
-  amount: formatAmountByMeta(recipient.amount, currencyMeta),
+  amount: formatAmountByCurrency(recipient.amount, currencyType, currencyMeta),
 });
 
 // ----------------------------------------------------------------------------- //
@@ -110,18 +126,25 @@ export const mapManualTransferConfirmation = (
   ...confirmation,
   sender: mapUserSummary(confirmation.sender),
   recipients: confirmation.recipients.map(mapUserSummary),
-  amount_per_recipient: formatAmountByMeta(
+  amount_per_recipient: formatAmountByCurrency(
     confirmation.amount_per_recipient,
+    confirmation.currency_type,
     confirmation.currency_type_meta
   ),
-  total_amount: formatAmountByMeta(confirmation.total_amount, confirmation.currency_type_meta),
-  max_total_amount: formatAmountByMeta(
+  total_amount: formatAmountByCurrency(
+    confirmation.total_amount,
+    confirmation.currency_type,
+    confirmation.currency_type_meta
+  ),
+  max_total_amount: formatAmountByCurrency(
     confirmation.max_total_amount,
+    confirmation.currency_type,
     confirmation.currency_type_meta
   ),
   // The balance is held in the same currency the transfer pays out in.
-  sender_available_balance: formatAmountByMeta(
+  sender_available_balance: formatAmountByCurrency(
     confirmation.sender_available_balance,
+    confirmation.currency_type,
     confirmation.currency_type_meta
   ),
 });

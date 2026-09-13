@@ -130,6 +130,7 @@ export const TransferDetailsModal: FC<TransferDetailsModalProps> = ({
   const { data: recipients, isFetching: areRecipientsLoading } = useSearchManualTransferRecipients(
     open && canReadRecipients ? manualTransferId : null,
     params,
+    transfer?.currency_type,
     transfer?.currency_type_meta
   );
 

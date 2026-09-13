@@ -6,7 +6,7 @@ import type {
   UserGiftCodePayoutOutputDTOV1,
 } from '@/api/generated/api';
 
-import { formatAmountByMeta, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -47,9 +47,9 @@ export const mapUserGiftCodePayout = ({
 }: UserGiftCodePayoutOutputDTOV1): MappedUserGiftCodePayout => ({
   ...payout,
   id: campaign_payout_uuid,
-  // The payout carries its own currency's meta, so the precision the amount is
-  // cut to comes from the value itself rather than from a separate config read.
-  amount: formatAmountByMeta(payout.amount, payout.currency_type_meta),
+  // Formatted by the payout's own currency code, with the meta it carries, so a
+  // crypto payout keeps its decimals and an IRR one reads in whole toman.
+  amount: formatAmountByCurrency(payout.amount, payout.currency_type, payout.currency_type_meta),
   // `value_in_irr` is always rial, whatever the payout currency is — the payout
   // currency's meta says nothing about it, so it is only converted to toman.
   value_in_irr: rialToToman(payout.value_in_irr),

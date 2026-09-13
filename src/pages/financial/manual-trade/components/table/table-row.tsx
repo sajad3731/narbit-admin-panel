@@ -32,14 +32,15 @@ export const ManualTradeTableRow: FC<ManualTradeTableRowProps> = ({ row, onEdit 
         <ShowWithLogo
           url={row.quote_currency_meta?.logo_url}
           name={row.quote_currency_meta?.persian_name}
-          code={row.quote_currency_meta?.code}
+          code={row.quote_currency_type}
         />
       </TableCell>
-      {/* مقدار پرداختی */}
+      {/* مقدار پرداختی — units come from the always-present codes, never the meta,
+          so a crypto amount is never mistaken for rial and cut to a whole number */}
       <TableCell align="left">
         <ShowCurrency
           value={row.quote_amount}
-          currencyType={row.quote_currency_meta?.code}
+          currencyType={row.quote_currency_type}
           stackProps={{ sx: { justifyContent: 'start' } }}
         />
       </TableCell>
@@ -48,14 +49,14 @@ export const ManualTradeTableRow: FC<ManualTradeTableRowProps> = ({ row, onEdit 
         <ShowWithLogo
           url={row.base_currency_meta?.logo_url}
           name={row.base_currency_meta?.persian_name}
-          code={row.base_currency_meta?.code}
+          code={row.base_currency_type}
         />
       </TableCell>
       {/* مقدار دریافتی */}
       <TableCell align="left">
         <ShowCurrency
           value={row.base_amount}
-          currencyType={row.base_currency_meta?.code}
+          currencyType={row.base_currency_type}
           stackProps={{ sx: { justifyContent: 'start' } }}
         />
       </TableCell>
@@ -63,7 +64,7 @@ export const ManualTradeTableRow: FC<ManualTradeTableRowProps> = ({ row, onEdit 
       <TableCell align="left">
         <ShowCurrency
           value={row.unit_price}
-          currencyType={row.quote_currency_meta?.code}
+          currencyType={row.quote_currency_type}
           stackProps={{ sx: { justifyContent: 'start' } }}
         />
       </TableCell>

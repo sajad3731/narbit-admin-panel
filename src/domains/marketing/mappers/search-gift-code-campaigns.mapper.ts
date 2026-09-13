@@ -5,7 +5,7 @@ import type {
 } from '@/api/generated/api';
 import type { SortDirection } from '@mui/material';
 
-import { formatAmountByMeta } from '@/utils/number';
+import { formatAmountByCurrency } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -60,10 +60,23 @@ export const mapGiftCodeCampaign = ({
 }: GiftCodeCampaignListItemOutputDTOV1): MappedGiftCodeCampaign => ({
   ...campaign,
   id: campaign_uuid,
-  // All three amounts are in the campaign currency → rial→toman only for IRR.
-  // The row carries that currency's own meta, so the precision the amounts are
-  // cut to comes from the value itself rather than from a separate config read.
-  reward_amount: formatAmountByMeta(campaign.reward_amount, campaign.currency_type_meta),
-  usage_limit_amount: formatAmountByMeta(campaign.usage_limit_amount, campaign.currency_type_meta),
-  used_amount: formatAmountByMeta(campaign.used_amount, campaign.currency_type_meta),
+  // All three amounts are in the campaign currency, formatted by its code →
+  // rial→toman only for IRR, any other currency keeps its decimals. The row
+  // carries that currency's own meta, so the precision the amounts are cut to
+  // comes from the value itself rather than from a separate config read.
+  reward_amount: formatAmountByCurrency(
+    campaign.reward_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
+  usage_limit_amount: formatAmountByCurrency(
+    campaign.usage_limit_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
+  used_amount: formatAmountByCurrency(
+    campaign.used_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
 });

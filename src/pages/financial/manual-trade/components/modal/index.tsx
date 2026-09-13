@@ -69,9 +69,11 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
     methods.reset({
       phone_number: trade.user_phone,
       base_amount: trade.base_amount,
-      base_currency_type: trade.base_currency_meta?.code,
+      // The always-present codes, not the meta: they decide how the amounts are
+      // converted when the edit is sent back.
+      base_currency_type: trade.base_currency_type,
       quote_amount: trade.quote_amount,
-      quote_currency_type: trade.quote_currency_meta?.code,
+      quote_currency_type: trade.quote_currency_type,
       unit_price: trade.unit_price,
       status_type: trade.status_type,
       occurred_at: trade.occurred_at ? dayjs(trade.occurred_at) : null,

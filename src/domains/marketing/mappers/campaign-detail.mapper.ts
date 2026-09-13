@@ -1,6 +1,6 @@
 import type { GetCampaignDetailOutputDTOV1 } from '@/api/generated/api';
 
-import { formatAmountByMeta } from '@/utils/number';
+import { formatAmountByCurrency } from '@/utils/number';
 
 // ----------------------------------------------------------------------------- //
 
@@ -15,20 +15,39 @@ export const mapCampaignDetail = ({
 }: GetCampaignDetailOutputDTOV1): MappedCampaignDetail => ({
   ...campaign,
   id: campaign_uuid,
-  // Every amount is in the campaign currency → rial→toman only for IRR. The
-  // campaign carries that currency's own meta, so the precision they are cut to
-  // comes from the values themselves rather than from a separate config read.
-  // The four optional ones stay null when the shell has no reward of that kind.
-  referrer_reward_amount: formatAmountByMeta(
+  // Every amount is in the campaign currency, formatted by its code → rial→toman
+  // only for IRR, any other currency keeps its decimals. The campaign carries that
+  // currency's own meta, so the precision they are cut to comes from the values
+  // themselves rather than from a separate config read. The four optional ones
+  // stay null when the shell has no reward of that kind.
+  referrer_reward_amount: formatAmountByCurrency(
     campaign.referrer_reward_amount,
+    campaign.currency_type,
     campaign.currency_type_meta
   ),
-  referee_reward_amount: formatAmountByMeta(
+  referee_reward_amount: formatAmountByCurrency(
     campaign.referee_reward_amount,
+    campaign.currency_type,
     campaign.currency_type_meta
   ),
-  reward_amount: formatAmountByMeta(campaign.reward_amount, campaign.currency_type_meta),
-  max_reward_amount: formatAmountByMeta(campaign.max_reward_amount, campaign.currency_type_meta),
-  usage_limit_amount: formatAmountByMeta(campaign.usage_limit_amount, campaign.currency_type_meta),
-  used_amount: formatAmountByMeta(campaign.used_amount, campaign.currency_type_meta),
+  reward_amount: formatAmountByCurrency(
+    campaign.reward_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
+  max_reward_amount: formatAmountByCurrency(
+    campaign.max_reward_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
+  usage_limit_amount: formatAmountByCurrency(
+    campaign.usage_limit_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
+  used_amount: formatAmountByCurrency(
+    campaign.used_amount,
+    campaign.currency_type,
+    campaign.currency_type_meta
+  ),
 });
