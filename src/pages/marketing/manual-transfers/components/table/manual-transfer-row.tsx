@@ -1,19 +1,28 @@
 import type { MappedManualTransfer } from '@/domains/marketing/mappers/search-manual-transfers.mapper';
 import type { FC } from 'react';
 
-import { Eye } from 'lucide-react';
-
-import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
-
-import { toJalali } from '@/utils/date';
+import { Chip, TableCell, TableRow, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { ManualTransferType } from '@/api/generated/api';
+
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+import { CopyableText } from '@/components/copyable-text';
 import { ShowCurrency } from '@/components/show-currency';
 import { TChip } from '@/components/translated-chip';
-import { ManualTransferAudienceChipMapper, ManualTransferTypeChipMapper } from '@/constants/chips';
+
+// ----------------------------------------------------------------------
+
+/** «فعال» / «غیرفعال» — how the list answers each yes-or-no column. */
+const activeChip = (isActive: boolean) =>
+  ({
+    label: isActive ? 'active' : 'not-active',
+    color: isActive ? 'success' : 'default',
+    size: 'small',
+    variant: 'soft',
+  }) as const;
 
 // ----------------------------------------------------------------------
 
@@ -36,57 +45,49 @@ export const ManualTransferRow: FC<ManualTransferRowProps> = ({
     <TableRow hover tabIndex={-1} className="ss02">
       <TableCell>{rowNumber}</TableCell>
 
-      {/* title — the description is what tells two same-titled transfers apart */}
       <TableCell>
-        <Stack direction="column">
-          <Typography variant="subtitle2" noWrap>
-            {row.title}
-          </Typography>
-          {row.description && (
-            <Typography variant="caption" noWrap sx={{ color: 'text.secondary' }}>
-              {row.description}
-            </Typography>
-          )}
-        </Stack>
+        <Typography variant="body2" noWrap sx={{ maxWidth: 220 }}>
+          {row.title}
+        </Typography>
       </TableCell>
 
+      {/* source id — the sender the admin typed in */}
       <TableCell>
-        <TChip {...ManualTransferTypeChipMapper[row.manual_transfer_type]} />
+        <CopyableText text={row.sender_user_uuid} />
       </TableCell>
 
+      <TableCell>{row.currency_type_meta?.persian_name || row.currency_type}</TableCell>
+
+      {/* transfer amount — what left the sender, every recipient together */}
       <TableCell>
-        <TChip {...ManualTransferAudienceChipMapper[row.audience_type]} />
+        <ShowCurrency
+          value={row.total_amount}
+          currencyType={row.currency_type}
+          stackProps={{ sx: { justifyContent: 'flex-start' } }}
+        />
       </TableCell>
 
-      <TableCell>{row.currency_type_meta.persian_name || row.currency_type}</TableCell>
+      <TableCell>{t(`manual-transfer.audience-types.${row.audience_type}`)}</TableCell>
 
-      <TableCell>
-        <ShowCurrency value={row.amount_per_recipient} currencyType={row.currency_type} />
-      </TableCell>
-
-      <TableCell>{row.recipient_count}</TableCell>
-
-      <TableCell>
-        <ShowCurrency value={row.total_amount} currencyType={row.currency_type} />
+      <TableCell align="center">
+        <TChip {...activeChip(row.manual_transfer_type === ManualTransferType.REWARD)} />
       </TableCell>
 
       {/* notification — the API models it as a nullable type, so its presence
           is the answer to "was anyone told?" */}
-      <TableCell>
-        {row.notification_type ? t(`notification-types.${row.notification_type}`) : '-'}
+      <TableCell align="center">
+        <TChip {...activeChip(!!row.notification_type)} />
       </TableCell>
 
-      <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</TableCell>
-
-      <TableCell>{row.created_by_admin || '-'}</TableCell>
-
-      <TableCell>
+      <TableCell align="center">
         <Can perm={PERM.marketingGetManualTransfer}>
-          <Tooltip title={t('manual-transfer.details-title')}>
-            <IconButton size="small" onClick={onShowDetails} aria-label="show-details">
-              <Eye size={18} />
-            </IconButton>
-          </Tooltip>
+          <Chip
+            size="small"
+            variant="soft"
+            color="info"
+            label={t('manual-transfer.details')}
+            onClick={onShowDetails}
+          />
         </Can>
       </TableCell>
     </TableRow>

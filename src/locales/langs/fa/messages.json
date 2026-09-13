@@ -95,7 +95,6 @@
   },
   "manual-transfer": {
     "executed": "انتقال با موفقیت انجام شد. {{count}} گیرنده.",
-    "unresolved-rows": "{{count}} ردیف فایل به هیچ حسابی نگاشت نشد.",
     "no-recipients-resolved": "هیچ‌کدام از ردیف‌های فایل به حساب معتبری نگاشت نشد."
   },
   "gift": {

@@ -1,76 +1,47 @@
-import type { MappedSearchManualTransferRecipientsInput } from '@/domains/marketing/hooks/useSearchManualTransferRecipients';
-import type { TableHeadCellProps } from '@/components/table';
 import type { TransferRecipientsFormValues } from '../../schema';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
+import { ChevronLeft } from 'lucide-react';
+
 import {
+  Box,
+  Button,
+  DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
-  Grid,
+  IconButton,
   Skeleton,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-  Typography,
 } from '@mui/material';
 
-import { toJalali } from '@/utils/date';
 import { fullNameCreator } from '@/utils/string';
 
 import { useTranslate } from '@/locales';
 
-import { searchConfig } from '@/configs/search-configs';
-import { useManualTransfer } from '@/domains/marketing/hooks/useManualTransfer';
-import { useSearchManualTransferRecipients } from '@/domains/marketing/hooks/useSearchManualTransferRecipients';
-import { useTableSearchParams } from '@/hooks/use-table-search-params';
+import { useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
+
+import { ManualTransferAudienceType, ManualTransferType } from '@/api/generated/api';
 
 import { useRoles } from '@/auth/context/use-roles';
 import { PERM } from '@/auth/permissions.generated';
+
+import { searchManualTransferRecipientsConfig } from '@/configs/search-configs';
+import { useInfiniteSearchManualTransferRecipients } from '@/domains/marketing/hooks/useInfiniteSearchManualTransferRecipients';
+import { useManualTransfer } from '@/domains/marketing/hooks/useManualTransfer';
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+
 import { Dialog } from '@/components/dialog';
+import { EmptyContent } from '@/components/empty-content';
 import { Field, Form } from '@/components/hook-form';
-import { Scrollbar } from '@/components/scrollbar';
-import { ShowCurrency } from '@/components/show-currency';
-import {
-  TableHeadCustom,
-  TableNoData,
-  TablePaginationCustom,
-  TableSkeleton,
-  useTable,
-} from '@/components/table';
-import { TChip } from '@/components/translated-chip';
-import { ManualTransferAudienceChipMapper, ManualTransferTypeChipMapper } from '@/constants/chips';
 
 import { getTransferRecipientsSchema, transferRecipientsDefaults } from '../../schema';
-
-// ----------------------------------------------------------------------
-
-const SummaryItem: FC<{ label: string; loading?: boolean; children: React.ReactNode }> = ({
-  label,
-  loading,
-  children,
-}) => (
-  <Grid size={{ xs: 6, sm: 4 }}>
-    <Stack direction="column" sx={{ gap: 0.25 }}>
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {label}
-      </Typography>
-      {loading ? (
-        <Skeleton variant="text" width={90} />
-      ) : typeof children === 'string' ? (
-        <Typography variant="subtitle2">{children || '-'}</Typography>
-      ) : (
-        children
-      )}
-    </Stack>
-  </Grid>
-);
+import { RecipientRow } from '../recipient-row';
+import { TransferHeading, TransferSummary } from '../transfer-summary';
 
 // ----------------------------------------------------------------------
 
@@ -84,8 +55,8 @@ interface TransferDetailsModalProps {
 
 /**
  * One transfer, with the accounts it actually paid. The recipient rows carry an
- * amount but no currency of their own, so the transfer's own currency meta is
- * what their precision is read from.
+ * amount but no currency of their own, so the list waits for the transfer and
+ * reads its currency from there.
  */
 export const TransferDetailsModal: FC<TransferDetailsModalProps> = ({
   open,
@@ -94,15 +65,20 @@ export const TransferDetailsModal: FC<TransferDetailsModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const table = useTable({ defaultRowsPerPage: 10 });
+  const { push } = useRouter();
 
   const { can } = useRoles();
   // Reading the transfer and reading who it paid are two permissions: without
-  // the second one the section is not rendered, and nothing is asked for.
+  // the second one the list is not rendered, and nothing is asked for.
   const canReadRecipients = can(PERM.marketingSearchManualTransferRecipients);
+  // The chevron leads to the recipient's page — only offered when it would open.
+  const canOpenUser = can(PERM.userGetUser);
+
+  // Built once per locale — rebuilding the zod schema on every render is waste.
+  const formSchema = useMemo(() => getTransferRecipientsSchema(t), [t]);
 
   const methods = useForm<TransferRecipientsFormValues>({
-    resolver: zodResolver(getTransferRecipientsSchema(t) as any),
+    resolver: zodResolver(formSchema as any),
     defaultValues: transferRecipientsDefaults,
   });
 
@@ -113,174 +89,155 @@ export const TransferDetailsModal: FC<TransferDetailsModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const params = useTableSearchParams<
-    MappedSearchManualTransferRecipientsInput,
-    TransferRecipientsFormValues
-  >({
+  // No `table` — the list pages itself as the admin scrolls.
+  const params = useTableSearchParams<{ search?: string | null }, TransferRecipientsFormValues>({
     control: methods.control,
     searchField: 'search',
-    searchConfig,
-    table,
+    searchConfig: searchManualTransferRecipientsConfig,
   });
 
   const { data: transfer, isFetching: isTransferLoading } = useManualTransfer(
     open ? manualTransferId : null
   );
 
-  const { data: recipients, isFetching: areRecipientsLoading } = useSearchManualTransferRecipients(
+  const {
+    data: recipients,
+    isLoading: areRecipientsLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useInfiniteSearchManualTransferRecipients(
     open && canReadRecipients ? manualTransferId : null,
-    params,
+    params.search,
     transfer?.currency_type,
     transfer?.currency_type_meta
   );
 
   const rows = recipients?.rows ?? [];
 
-  const TABLE_HEAD: TableHeadCellProps[] = [
-    { label: t('row') },
-    { label: t('user') },
-    { label: t('amount') },
-    { label: t('date') },
-  ];
+  // The list is held back until the transfer's currency arrives, so it counts
+  // as loading for that long too — not as empty.
+  const isListLoading = isTransferLoading || areRecipientsLoading;
+
+  // One recipient needs no search box; a group can run to thousands.
+  const isGroup = transfer?.audience_type === ManualTransferAudienceType.GROUP;
+
+  // The pages are hidden from the admin: the next one is fetched as the end of
+  // the list comes into view inside its own scroll container.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) fetchNextPage();
+      },
+      { root: scrollRef.current, rootMargin: '120px' }
+    );
+
+    if (open && sentinel && hasNextPage && !isFetchingNextPage) {
+      observer.observe(sentinel);
+    }
+
+    return () => observer.disconnect();
+  }, [open, hasNextPage, isFetchingNextPage, fetchNextPage, rows.length]);
+
+  const openUser = (userUuid: string) => {
+    onClose();
+    push(paths.users.details.replace(':id', userUuid));
+  };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>{t('manual-transfer.details-title')}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      slotProps={{ paper: { sx: { maxWidth: 480 } } }}
+    >
+      <DialogTitle>{t('manual-transfer.details')}</DialogTitle>
+
       <DialogContent className="ss02">
-        <Stack sx={{ gap: 2, pt: 1 }}>
-          <Grid container spacing={2}>
-            <SummaryItem label={t('manual-transfer.transfer-title')} loading={isTransferLoading}>
-              {transfer?.title ?? ''}
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.transfer-type')} loading={isTransferLoading}>
-              {transfer ? (
-                <Stack direction="row">
-                  <TChip {...ManualTransferTypeChipMapper[transfer.manual_transfer_type]} />
-                </Stack>
-              ) : (
-                ''
-              )}
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.audience-type')} loading={isTransferLoading}>
-              {transfer ? (
-                <Stack direction="row">
-                  <TChip {...ManualTransferAudienceChipMapper[transfer.audience_type]} />
-                </Stack>
-              ) : (
-                ''
-              )}
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.sender')} loading={isTransferLoading}>
-              {`${fullNameCreator(transfer?.sender.first_name, transfer?.sender.last_name)} ${
-                transfer?.sender.phone_number ?? ''
-              }`.trim()}
-            </SummaryItem>
-            <SummaryItem
-              label={t('manual-transfer.amount-per-recipient')}
-              loading={isTransferLoading}
-            >
-              <ShowCurrency
-                value={transfer?.amount_per_recipient}
-                currencyType={transfer?.currency_type}
-                stackProps={{ sx: { justifyContent: 'flex-start' } }}
-              />
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.recipient-count')} loading={isTransferLoading}>
-              {String(transfer?.recipient_count ?? '')}
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.total-amount')} loading={isTransferLoading}>
-              <ShowCurrency
-                value={transfer?.total_amount}
-                currencyType={transfer?.currency_type}
-                stackProps={{ sx: { justifyContent: 'flex-start' } }}
-              />
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.notification')} loading={isTransferLoading}>
-              {transfer?.notification_type
-                ? t(`notification-types.${transfer.notification_type}`)
-                : t('not-active')}
-            </SummaryItem>
-            <SummaryItem label={t('manual-transfer.created-by')} loading={isTransferLoading}>
-              {transfer?.created_by_admin ?? ''}
-            </SummaryItem>
-            {!!transfer?.description && (
-              <Grid size={12}>
-                <Stack direction="column" sx={{ gap: 0.25 }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    {t('manual-transfer.description')}
-                  </Typography>
-                  <Typography variant="body2">{transfer.description}</Typography>
-                </Stack>
-              </Grid>
-            )}
-          </Grid>
+        <Stack sx={{ gap: 3 }}>
+          <TransferHeading
+            title={transfer?.title}
+            description={transfer?.description}
+            loading={isTransferLoading}
+          />
+
+          <TransferSummary
+            loading={isTransferLoading}
+            summary={
+              transfer && {
+                recipientCount: transfer.recipient_count,
+                amountPerRecipient: transfer.amount_per_recipient,
+                totalAmount: transfer.total_amount,
+                maxTotalAmount: transfer.max_total_amount,
+                isReward: transfer.manual_transfer_type === ManualTransferType.REWARD,
+                isNotificationEnabled: transfer.is_notification_enabled,
+                currencyType: transfer.currency_type,
+                currencyName: transfer.currency_type_meta?.persian_name,
+                senderUserUuid: transfer.sender.user_uuid,
+              }
+            }
+          />
 
           {/* A role that may read the transfer but not who it paid still gets
               the summary above — only this section goes. */}
           {canReadRecipients && (
             <>
-              <Divider sx={{ mb: 2 }} />
+              {isGroup && (
+                <Form methods={methods}>
+                  <Field.Text
+                    fullWidth
+                    name="search"
+                    label={t('users-search')}
+                    placeholder={t('search-for-a-name-or-contact-number')}
+                  />
+                </Form>
+              )}
 
-              <Typography variant="subtitle1">{t('manual-transfer.recipients')}</Typography>
+              <Box ref={scrollRef} sx={{ maxHeight: 400, overflowY: 'auto' }}>
+                {isListLoading ? (
+                  Array.from({ length: 3 }, (_, index) => <Skeleton key={index} height={80} />)
+                ) : rows.length ? (
+                  rows.map((row) => (
+                    <RecipientRow
+                      key={row.id}
+                      fullName={fullNameCreator(row.first_name, row.last_name)}
+                      phoneNumber={row.phone_number}
+                      action={
+                        canOpenUser && (
+                          <IconButton
+                            aria-label={t('manual-transfer.open-user')}
+                            onClick={() => openUser(row.user_uuid)}
+                          >
+                            <ChevronLeft size={24} />
+                          </IconButton>
+                        )
+                      }
+                    />
+                  ))
+                ) : (
+                  <EmptyContent sx={{ py: 5 }} />
+                )}
 
-              <Form methods={methods}>
-                <Field.Text
-                  fullWidth
-                  name="search"
-                  label={t('manual-transfer.recipients-search')}
-                  placeholder={t('search-for-a-name-or-contact-number')}
-                />
-              </Form>
-
-              <Scrollbar>
-                <Table size="small" sx={{ minWidth: 560 }}>
-                  <TableHeadCustom headCells={TABLE_HEAD} />
-                  <TableBody>
-                    {areRecipientsLoading ? (
-                      <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
-                    ) : (
-                      <>
-                        {rows.map((row, index) => (
-                          <TableRow key={row.id} hover>
-                            <TableCell>{table.page * table.rowsPerPage + index + 1}</TableCell>
-                            <TableCell>
-                              <Stack direction="column">
-                                <Typography variant="body2">
-                                  {fullNameCreator(row.first_name, row.last_name)}
-                                </Typography>
-                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                                  {row.phone_number}
-                                </Typography>
-                              </Stack>
-                            </TableCell>
-                            <TableCell>
-                              <ShowCurrency
-                                value={row.amount}
-                                currencyType={transfer?.currency_type}
-                                stackProps={{ sx: { justifyContent: 'flex-start' } }}
-                              />
-                            </TableCell>
-                            <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</TableCell>
-                          </TableRow>
-                        ))}
-                        <TableNoData notFound={!rows.length} />
-                      </>
-                    )}
-                  </TableBody>
-                </Table>
-              </Scrollbar>
-
-              <TablePaginationCustom
-                page={table.page}
-                count={recipients?.total_count || 0}
-                rowsPerPage={table.rowsPerPage}
-                onPageChange={table.onChangePage}
-                onRowsPerPageChange={table.onChangeRowsPerPage}
-              />
+                {isFetchingNextPage && <Skeleton height={80} />}
+                {/* Watched by the observer above — reaching it loads the next page. */}
+                {hasNextPage && <Box ref={sentinelRef} sx={{ height: 1 }} />}
+              </Box>
             </>
           )}
         </Stack>
       </DialogContent>
+
+      <DialogActions>
+        <Button variant="outlined" onClick={onClose}>
+          {t('back')}
+        </Button>
+      </DialogActions>
     </Dialog>
   );
 };

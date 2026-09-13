@@ -12,8 +12,6 @@ import type {
   KYCVideoRejectionReasonType,
   KYCVideoStatusType,
   ManualTradeStatusType,
-  ManualTransferAudienceType,
-  ManualTransferType,
   LegalIdentityStatusType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
@@ -323,15 +321,4 @@ export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipTyp
 export const CampaignPayoutStatusChipMapper: Record<CampaignPayoutStatusType, TChipType> = {
   COMPLETED: { label: 'gift.payout-statuses.COMPLETED', color: 'success' },
   REVERSED: { label: 'gift.payout-statuses.REVERSED', color: 'error' },
-};
-
-/** A reward is money given, a normal transfer is money moved — worth telling apart. */
-export const ManualTransferTypeChipMapper: Record<ManualTransferType, TChipType> = {
-  NORMAL: { label: 'manual-transfer.types.NORMAL', color: 'default' },
-  REWARD: { label: 'manual-transfer.types.REWARD', color: 'info' },
-};
-
-export const ManualTransferAudienceChipMapper: Record<ManualTransferAudienceType, TChipType> = {
-  INDIVIDUAL: { label: 'manual-transfer.audience-types.INDIVIDUAL', color: 'default' },
-  GROUP: { label: 'manual-transfer.audience-types.GROUP', color: 'secondary' },
 };

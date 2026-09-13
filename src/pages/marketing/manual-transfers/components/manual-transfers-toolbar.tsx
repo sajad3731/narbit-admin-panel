@@ -1,81 +1,69 @@
 import type { FC } from 'react';
-import type { ManualTransfersFiltersValues } from '../schema';
 
-import { useFormContext } from 'react-hook-form';
+import { CirclePlus, Grid2X2 } from 'lucide-react';
 
 import { Button, Grid } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { Field } from '@/components/hook-form';
-import { MANUAL_TRANSFER_AUDIENCE, MANUAL_TRANSFER_TYPE } from '@/constants/selects';
-import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
-import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 
-import { manualTransfersFiltersDefaults } from '../schema';
+// ----------------------------------------------------------------------
+
+interface ManualTransfersToolbarProps {
+  onDownloadTemplate: () => void;
+  onCreate: () => void;
+}
+
+// ----------------------------------------------------------------------
 
 /**
- * The filters of the transfers list. Every field is named after its query
- * parameter; the search box is the one that isn't, since the detector decides
- * between a title search and a recipient's phone number by what was typed.
+ * The search box and the list's two actions. The template is the recipients
+ * sheet a group transfer is uploaded as, served from `public/` — no endpoint
+ * behind it, so nothing to guard.
+ *
+ * The field lives in the list's form, so this has to render inside its `Form`.
  */
-export const ManualTransfersToolbar: FC = () => {
+export const ManualTransfersToolbar: FC<ManualTransfersToolbarProps> = ({
+  onDownloadTemplate,
+  onCreate,
+}) => {
   const { t } = useTranslate('common');
-
-  const { reset } = useFormContext<ManualTransfersFiltersValues>();
-  const hasActiveFilters = useHasActiveFormFilters(manualTransfersFiltersDefaults);
 
   return (
     <Grid container spacing={2} sx={{ alignItems: 'center', p: 2 }}>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <Field.Text label={t('search')} name="search" fullWidth clearable />
+      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Field.Text name="search" placeholder={t('search')} fullWidth clearable />
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <CurrenciesAutoComplete
-          name="currency_types"
-          label={t('currency')}
-          valueKey="code"
-          multiple
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <Field.MultiSelect
-          label={t('manual-transfer.transfer-type')}
-          fullWidth
-          name="manual_transfer_types"
-          clearable
-          options={MANUAL_TRANSFER_TYPE.map(({ label, value }) => ({ value, label: t(label) }))}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <Field.MultiSelect
-          label={t('manual-transfer.audience-type')}
-          fullWidth
-          name="audience_types"
-          clearable
-          options={MANUAL_TRANSFER_AUDIENCE.map(({ label, value }) => ({ value, label: t(label) }))}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 8, lg: 3.6 }} className="ss02">
-        <Field.DateRangePicker
-          startName="created_at_from"
-          endName="created_at_to"
-          startLabel={t('from-date')}
-          endLabel={t('to-date')}
-          clearable
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
+      <Grid size={{ xs: 6, sm: 'auto' }} sx={{ marginInlineStart: { sm: 'auto' } }}>
         <Button
-          size="large"
+          variant="text"
+          color="inherit"
+          endIcon={<Grid2X2 size={20} />}
+          onClick={onDownloadTemplate}
           fullWidth
-          variant="outlined"
-          disabled={!hasActiveFilters}
-          onClick={() => reset(manualTransfersFiltersDefaults)}
         >
-          {t('remove-all-filters')}
+          {t('campaign.users-flag-template')}
         </Button>
       </Grid>
+      {/* The sender and the recipients are typed in as ids, so the flow needs no
+          user lookup: pricing the transfer and executing it are all it takes.
+          A group transfer also needs the file preview — without it the dialog
+          simply offers the individual one. */}
+      <Can allOf={[PERM.marketingConfirmManualTransfer, PERM.marketingExecuteManualTransfer]}>
+        <Grid size={{ xs: 6, sm: 'auto' }}>
+          <Button
+            variant="contained"
+            endIcon={<CirclePlus size={20} />}
+            onClick={onCreate}
+            fullWidth
+          >
+            {t('manual-transfer.new-transfer')}
+          </Button>
+        </Grid>
+      </Can>
     </Grid>
   );
 };

@@ -16,8 +16,6 @@ import {
   LegalDocumentType,
   LegalIdentityStatusType,
   ManualTradeStatusType,
-  ManualTransferAudienceType,
-  ManualTransferType,
   NetworkCurrencyType,
   NetworkType,
   NotificationType,
@@ -228,13 +226,6 @@ export const GIFT_NOTIFICATION_TYPE: { value: NotificationType; label: string }[
 
 // ----------------------------------------------------------------------
 // Manual transfers — the credit an admin sends straight to users' accounts.
-
-export const MANUAL_TRANSFER_TYPE = enumToOptions(ManualTransferType, 'manual-transfer.types');
-
-export const MANUAL_TRANSFER_AUDIENCE = enumToOptions(
-  ManualTransferAudienceType,
-  'manual-transfer.audience-types'
-);
 
 /**
  * Curated, not the whole enum — same reason as `GIFT_NOTIFICATION_TYPE`: only
