@@ -4,7 +4,7 @@ import type {
   OtcGetInventoryDigestParams,
 } from '@/api/generated/api';
 
-import { rialToToman } from '@/utils/number';
+import { formatAmountByCurrency } from '@/utils/number';
 
 export interface MappedInventoryDigestInput {
   from: string;
@@ -36,8 +36,7 @@ export const mapInventoryDigestRow = (
   currencyType: row.currency_type,
   movementCount: row.movement_count,
   // net_signed_amount is rial for IRR inventories; convert to toman at the boundary.
-  netSignedAmount:
-    row.currency_type === 'IRR' ? rialToToman(row.net_signed_amount) : row.net_signed_amount,
+  netSignedAmount: formatAmountByCurrency(row.net_signed_amount, row.currency_type),
   tradeFillCount: row.trade_fill_count,
   rebalanceTopupCount: row.rebalance_topup_count,
   rebalanceWithdrawalCount: row.rebalance_withdrawal_count,

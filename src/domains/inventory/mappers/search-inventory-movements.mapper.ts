@@ -8,7 +8,7 @@ import type {
 import { tablePageCorrection } from '@/utils/table';
 
 import type { InventoryMovementType } from '@/types/inventory-movement.types';
-import { formatAmountByMeta, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 
 export interface MappedSearchInventoryMovementsInput {
   page?: number;
@@ -56,7 +56,9 @@ export const mapInventoryMovement = (
   id: row.otc_provider_inventory_movement_uuid,
   providerName: row.provider_name,
   currencyType: row.currency_type as CurrencyType,
-  signedAmount: formatAmountByMeta(row.signed_amount, row.currency_meta),
+  // Keyed by the always-present currency code, never the nullable meta: with no
+  // meta a crypto amount would otherwise be taken for rial and lose its decimals.
+  signedAmount: formatAmountByCurrency(row.signed_amount, row.currency_type, row.currency_meta),
   movementType: row.movement_type as InventoryMovementType,
   unitPrice: rialToToman(row.unit_price),
   referenceType: row.reference_type,

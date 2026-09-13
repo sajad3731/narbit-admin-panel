@@ -45,7 +45,12 @@ export const ConfigsTableRow: FC<ConfigsTableRowProps> = ({ row, onEdit, onViewH
       </TableCell>
       {/* desired-balance */}
       <TableCell>
-        <ShowCurrency value={row.desiredBalance} currencyType={row.currencyMeta?.persian_name} />
+        {/* Falls back to the code: with no currency at all ShowCurrency would take
+            a crypto balance for rial and drop its decimals. */}
+        <ShowCurrency
+          value={row.desiredBalance}
+          currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
+        />
       </TableCell>
       {/* track-movements */}
       <TableCell>

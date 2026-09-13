@@ -179,21 +179,23 @@ const InventoryDashboardPage: FC = () => {
                           />
                         </TableCell>
                         <TableCell>
+                          {/* Falls back to the code: with no currency at all ShowCurrency
+                              would take a crypto balance for rial and drop its decimals. */}
                           <ShowCurrency
                             value={row.currentBalance}
-                            currencyType={row.currencyMeta?.persian_name}
+                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
                           />
                         </TableCell>
                         <TableCell>
                           <ShowCurrency
                             value={row.desiredBalance}
-                            currencyType={row.currencyMeta?.persian_name}
+                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
                           />
                         </TableCell>
                         <TableCell sx={{ color: signedAmountSxColor(row.delta) }}>
                           <ShowCurrency
                             value={row.delta}
-                            currencyType={row.currencyMeta?.persian_name}
+                            currencyType={row.currencyMeta?.persian_name ?? row.currencyType}
                           />
                         </TableCell>
                         <TableCell align="center">

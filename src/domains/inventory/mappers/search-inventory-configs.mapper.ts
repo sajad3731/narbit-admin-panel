@@ -6,7 +6,7 @@ import type {
 
 import { tablePageCorrection } from '@/utils/table';
 
-import { formatAmountByMeta, normalizeAndTrimDecimal } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
 import { type InventoryEnforcementMode } from '../../../types/inventory-movement.types';
 
 export interface MappedSearchInventoryConfigsInput {
@@ -51,7 +51,10 @@ export const mapInventoryConfig = (
   id: row.otc_provider_inventory_config_uuid,
   providerName: row.provider_name,
   currencyType: row.currency_type,
-  desiredBalance: formatAmountByMeta(row.desired_balance, row.currency_meta),
+  // Keyed by the always-present currency code: with a null meta the IRR conversion
+  // would drop (and the edit form, which sends toman → rial, would save ×10), and
+  // a crypto balance would be taken for rial.
+  desiredBalance: formatAmountByCurrency(row.desired_balance, row.currency_type, row.currency_meta),
   trackMovements: row.track_movements,
   enforcementMode: row.enforcement_mode as InventoryEnforcementMode,
   warnDeviationPercent: normalizeAndTrimDecimal(row.warn_deviation_percent),

@@ -25,8 +25,6 @@ type MovementsTableRowProps = {
 export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction }) => {
   const { t } = useTranslate('common');
 
-  const isRial = row.currencyMeta?.code === 'IRR';
-
   return (
     <TableRow hover sx={{ cursor: 'pointer' }} onClick={onRowAction}>
       {/* timestamp */}
@@ -41,11 +39,12 @@ export const MovementsTableRow: FC<MovementsTableRowProps> = ({ row, onRowAction
       {/* provider */}
       <TableCell>{row.providerName}</TableCell>
 
-      {/* currency */}
+      {/* currency — `isRial` comes from the always-present currency code, not the
+          nullable meta; a meta without a name falls back to the code. */}
       <TableCell>
         <ShowWithLogo
           url={row.currencyMeta?.logo_url}
-          name={!isRial ? row.currencyMeta?.persian_name : t('toman')}
+          name={row.isRial ? t('toman') : (row.currencyMeta?.persian_name ?? row.currencyType)}
           code={row.currencyType}
         />
       </TableCell>

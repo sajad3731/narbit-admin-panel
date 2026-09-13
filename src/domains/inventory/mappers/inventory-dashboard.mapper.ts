@@ -5,7 +5,7 @@ import type {
   InventoryDashboardRowOutputDTOV1,
 } from '@/api/generated/api';
 
-import { formatAmountByMeta, normalizeAndTrimDecimal } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
 
 import {
   type InventoryEnforcementMode,
@@ -35,10 +35,11 @@ export const mapInventoryDashboardRow = (
   providerName: row.provider_name,
   currencyType: row.currency_type,
   // Money values are formatted at the mapper boundary (rial → toman for IRR,
-  // currency precision otherwise) so the view renders them as-is.
-  currentBalance: formatAmountByMeta(row.current_balance, row.currency_meta),
-  desiredBalance: formatAmountByMeta(row.desired_balance, row.currency_meta),
-  delta: formatAmountByMeta(row.delta, row.currency_meta),
+  // currency precision otherwise) so the view renders them as-is. The IRR
+  // conversion keys off the always-present currency code, not the nullable meta.
+  currentBalance: formatAmountByCurrency(row.current_balance, row.currency_type, row.currency_meta),
+  desiredBalance: formatAmountByCurrency(row.desired_balance, row.currency_type, row.currency_meta),
+  delta: formatAmountByCurrency(row.delta, row.currency_type, row.currency_meta),
   deviationPercent: row.deviation_percent,
   enforcementMode: row.enforcement_mode as InventoryEnforcementMode,
   trackMovements: row.track_movements,
