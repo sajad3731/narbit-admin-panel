@@ -2451,12 +2451,23 @@ export interface InventoryDashboardRowOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
+  initial_balance: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   delta: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  bought_from_user_volume: string;
+  bought_from_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sold_to_user_volume: string;
+  sold_to_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_remainder: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_remainder_today: string;
   deviation_percent: string | null;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
   track_movements: boolean;
@@ -3412,6 +3423,41 @@ export interface PayoutLimitConfigOutputDTOV1 {
   updated_by_admin?: string | null;
 }
 
+/**
+ * One row of the platform-accounts balance total -- reads the shared cache only,
+ * never calls the provider live (see ``refresh_platform_bank_account_balance`` for
+ * the live-fetch action this total is built from).
+ */
+export interface PlatformAccountBalanceRowOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  account_name: string;
+  sheba_number: string;
+  provider_type: FiatProviderType;
+  balance: string | null;
+  is_stale: boolean;
+}
+
+export interface PlatformAccountsTotalBalanceOutputDTOV1 {
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_balance: string;
+  rows: PlatformAccountBalanceRowOutputDTOV1[];
+  generated_at: string;
+}
+
+/**
+ * Result of a live (not cached) balance fetch -- also written to the shared Redis
+ * cache (``fiat:provider:{provider_type}:{iban}:balance``) so narbit-backend-serve's
+ * withdraw-account routing benefits from the freshness too.
+ */
+export interface PlatformBankAccountBalanceOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  provider_type: FiatProviderType;
+  sheba_number: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  balance: string;
+  fetched_at: string;
+}
+
 export interface PlatformBankAccountConfigOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   account_name: string;
@@ -3431,6 +3477,24 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
   readonly bank_type_meta: BankMeta;
+}
+
+/**
+ * Live preview of what a topup/withdrawal would do -- nothing is recorded.
+ *
+ * ``reference_avg_price`` is the volume-weighted average TRADE_FILL price on the
+ * opposite flow direction (see ``InventoryPnlRowOutputDTOV1``'s booked-vs-realized
+ * variance, applied here prospectively to a single not-yet-recorded amount instead
+ * of retrospectively over historical REBALANCE rows). ``None`` when that side has no
+ * TRADE_FILL history yet -- there is nothing to compare the entered price against.
+ */
+export interface PreviewInventoryRebalanceOutputDTOV1 {
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  current_balance: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  balance_after: string;
+  reference_avg_price: string | null;
+  projected_pnl: string | null;
 }
 
 export type UnresolvedRecipientRowOutputDTOV1Reason = typeof UnresolvedRecipientRowOutputDTOV1Reason[keyof typeof UnresolvedRecipientRowOutputDTOV1Reason];
@@ -4167,6 +4231,54 @@ export interface TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
 
 export interface ToggleUIComponentConfigRestInputDTOV1 {
   is_active: boolean;
+}
+
+/**
+ * Sum of every real user's TRADE + SAVING balance for one currency.
+ *
+ * Excludes the SYSTEM user's own accounts (LIABILITY entirely, and any TRADE/SAVING
+ * the platform itself holds, e.g. fee collection) -- this is what the platform owes
+ * its users, not the platform's own position.
+ */
+export interface TotalUserWalletBalanceOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_balance: string;
+  generated_at: string;
+}
+
+/**
+ * Where a tracked balance physically/logically sits.
+ */
+export type TreasuryLocationType = typeof TreasuryLocationType[keyof typeof TreasuryLocationType];
+
+
+export const TreasuryLocationType = {
+  EXCHANGE: 'EXCHANGE',
+  DESK: 'DESK',
+  HOT_WALLET: 'HOT_WALLET',
+  COLD_WALLET: 'COLD_WALLET',
+  BANK: 'BANK',
+} as const;
+
+/**
+ * One row of the treasury positions view: observed vs. derived balance for (location, currency).
+ *
+ * ``derived_balance``/``drift``/``drift_pct``/``is_within_tolerance`` are ``None``
+ * until the reconciliation job has run at least once for this pair.
+ */
+export interface TreasuryPositionOutputDTOV1 {
+  location_name: string;
+  location_type: TreasuryLocationType;
+  currency_type: string;
+  observed_balance: string | null;
+  observed_available: string | null;
+  observed_at: string | null;
+  is_stale: boolean;
+  derived_balance: string | null;
+  drift: string | null;
+  drift_pct: string | null;
+  is_within_tolerance: boolean | null;
 }
 
 /**
@@ -6617,6 +6729,151 @@ export type FiatCreatePlatformBankAccountConfig503 = {
 /**
  * Detailed error information
  */
+export type FiatGetPlatformAccountsTotalBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance409Detail;
+};
+
+export type FiatGetPlatformAccountsTotalBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatGetPlatformAccountsTotalBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance503Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type FiatGetPlatformBankAccountConfig400Detail = {
   /** Error code identifier */
   code: string;
@@ -6902,6 +7159,151 @@ export type FiatUpdatePlatformBankAccountConfig503 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatUpdatePlatformBankAccountConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance409Detail;
+};
+
+export type FiatRefreshPlatformBankAccountBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatRefreshPlatformBankAccountBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance503Detail;
 };
 
 /**
@@ -19283,6 +19685,200 @@ export type OtcGetOtcProviderInventoryBalance503 = {
   detail?: OtcGetOtcProviderInventoryBalance503Detail;
 };
 
+export type OtcPreviewTopupParams = {
+/**
+ * Provider to preview a topup for, e.g. NARBIT_PRICE.
+ */
+provider_name: string;
+/**
+ * Currency being sourced.
+ */
+currency_type: CurrencyType;
+/**
+ * Amount to source (always positive).
+ */
+volume: number | string;
+/**
+ * Price per unit this would be sourced at.
+ */
+unit_price: number | string;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup401Detail;
+};
+
+export type OtcPreviewTopup422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcPreviewTopup422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcPreviewTopup422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup503Detail;
+};
+
+export type OtcPreviewWithdrawalParams = {
+/**
+ * Provider to preview a withdrawal for, e.g. NARBIT_PRICE.
+ */
+provider_name: string;
+/**
+ * Currency being offloaded.
+ */
+currency_type: CurrencyType;
+/**
+ * Amount to withdraw (always positive).
+ */
+volume: number | string;
+/**
+ * Price per unit this would be sold at.
+ */
+unit_price: number | string;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal401Detail;
+};
+
+export type OtcPreviewWithdrawal422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcPreviewWithdrawal422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcPreviewWithdrawal422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal503Detail;
+};
+
 /**
  * Detailed error information
  */
@@ -20114,6 +20710,91 @@ export type LedgerSearchPlatformAccounts503 = {
   error?: string;
   /** Detailed error information */
   detail?: LedgerSearchPlatformAccounts503Detail;
+};
+
+export type LedgerGetTotalUserWalletBalanceParams = {
+/**
+ * Currency to total real users' TRADE+SAVING balances for.
+ */
+currency_type: CurrencyType;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance401Detail;
+};
+
+export type LedgerGetTotalUserWalletBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type LedgerGetTotalUserWalletBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: LedgerGetTotalUserWalletBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance503Detail;
 };
 
 /**
@@ -33969,6 +34650,84 @@ export type MarketingConfirmManualTransfer503 = {
   detail?: MarketingConfirmManualTransfer503Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions401Detail;
+};
+
+export type TreasuryListTreasuryPositions422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type TreasuryListTreasuryPositions422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: TreasuryListTreasuryPositions422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions503Detail;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -35400,6 +36159,104 @@ export const useFiatCreatePlatformBankAccountConfig = <TError = FiatCreatePlatfo
     }
 
 /**
+ * Sum of the shared Redis-cached balances across active platform bank accounts.
+ *
+ * Read-only -- never calls Jibit/Paystar live. Use the per-account /balance/refresh
+ * endpoint first if a row's balance looks stale. Registered before the {uuid} route
+ * below so "balance-total" isn't swallowed as a path parameter.
+ * @summary Get Platform Accounts Total Balance
+ */
+export const fiatGetPlatformAccountsTotalBalance = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformAccountsTotalBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/balance-total`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatGetPlatformAccountsTotalBalanceQueryKey = () => {
+    return [
+    `/api/v1/admin/fiat/platform-bank-account-configs/balance-total`
+    ] as const;
+    }
+
+
+export const getFiatGetPlatformAccountsTotalBalanceQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFiatGetPlatformAccountsTotalBalanceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>> = ({ signal }) => fiatGetPlatformAccountsTotalBalance(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FiatGetPlatformAccountsTotalBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>>
+export type FiatGetPlatformAccountsTotalBalanceQueryError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503
+
+
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Platform Accounts Total Balance
+ */
+
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFiatGetPlatformAccountsTotalBalanceQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Get Platform Bank Account Config
  */
 export const fiatGetPlatformBankAccountConfig = (
@@ -35559,6 +36416,76 @@ export const useFiatUpdatePlatformBankAccountConfig = <TError = FiatUpdatePlatfo
         TContext
       > => {
       return useMutation(getFiatUpdatePlatformBankAccountConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * Live balance fetch for one platform bank account, via the Jibit/Paystar gateway.
+ *
+ * Also refreshes the shared Redis cache narbit-backend-serve's withdraw-account
+ * routing reads, so this doubles as an on-demand freshen for that path too.
+ * @summary Refresh Platform Bank Account Balance
+ */
+export const fiatRefreshPlatformBankAccountBalance = (
+    platformBankAccountConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankAccountBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/balance/refresh`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatRefreshPlatformBankAccountBalanceMutationKey = () => ['fiatRefreshPlatformBankAccountBalance'] as const;
+
+export const getFiatRefreshPlatformBankAccountBalanceMutationOptions = <TError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext> => {
+
+const mutationKey = getFiatRefreshPlatformBankAccountBalanceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, FiatRefreshPlatformBankAccountBalanceMutationVariables> = (props) => {
+          const {platformBankAccountConfigUuid} = props ?? {};
+
+          return  fiatRefreshPlatformBankAccountBalance(platformBankAccountConfigUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FiatRefreshPlatformBankAccountBalanceMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>>
+
+    export type FiatRefreshPlatformBankAccountBalanceMutationError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503
+    export type FiatRefreshPlatformBankAccountBalanceMutationVariables = {platformBankAccountConfigUuid: string}
+
+    /**
+ * @summary Refresh Platform Bank Account Balance
+ */
+export const useFiatRefreshPlatformBankAccountBalance = <TError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>,
+        TError,
+        FiatRefreshPlatformBankAccountBalanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFiatRefreshPlatformBankAccountBalanceMutationOptions(options), queryClient);
     }
 
 /**
@@ -44902,6 +45829,194 @@ export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<
 
 
 /**
+ * @summary Preview Topup
+ */
+export const otcPreviewTopup = (
+    params: OtcPreviewTopupParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewInventoryRebalanceOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/topup/preview`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcPreviewTopupQueryKey = (params?: OtcPreviewTopupParams,) => {
+    return [
+    `/api/v1/admin/otc/provider-inventory-movements/topup/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcPreviewTopupQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcPreviewTopupQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcPreviewTopup>>> = ({ signal }) => otcPreviewTopup(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcPreviewTopupQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewTopup>>>
+export type OtcPreviewTopupQueryError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503
+
+
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewTopup>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewTopup>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewTopup>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewTopup>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Preview Topup
+ */
+
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcPreviewTopupQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Preview Withdrawal
+ */
+export const otcPreviewWithdrawal = (
+    params: OtcPreviewWithdrawalParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewInventoryRebalanceOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/withdrawal/preview`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcPreviewWithdrawalQueryKey = (params?: OtcPreviewWithdrawalParams,) => {
+    return [
+    `/api/v1/admin/otc/provider-inventory-movements/withdrawal/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcPreviewWithdrawalQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcPreviewWithdrawalQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcPreviewWithdrawal>>> = ({ signal }) => otcPreviewWithdrawal(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcPreviewWithdrawalQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewWithdrawal>>>
+export type OtcPreviewWithdrawalQueryError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503
+
+
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Preview Withdrawal
+ */
+
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcPreviewWithdrawalQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Record Topup
  */
 export const otcRecordTopup = (
@@ -45725,6 +46840,103 @@ export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getLedgerSearchPlatformAccountsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * What the platform owes its users in this currency -- excludes the SYSTEM user's
+ * own accounts. Pairs with GET /fiat/platform-bank-account-configs/balance-total for
+ * the real-bank-holdings-vs-user-liability comparison.
+ * @summary Get Total User Wallet Balance
+ */
+export const ledgerGetTotalUserWalletBalance = (
+    params: LedgerGetTotalUserWalletBalanceParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TotalUserWalletBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/ledger/user-wallets/total-balance`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getLedgerGetTotalUserWalletBalanceQueryKey = (params?: LedgerGetTotalUserWalletBalanceParams,) => {
+    return [
+    `/api/v1/admin/ledger/user-wallets/total-balance`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getLedgerGetTotalUserWalletBalanceQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLedgerGetTotalUserWalletBalanceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>> = ({ signal }) => ledgerGetTotalUserWalletBalance(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LedgerGetTotalUserWalletBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>>
+export type LedgerGetTotalUserWalletBalanceQueryError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503
+
+
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Total User Wallet Balance
+ */
+
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLedgerGetTotalUserWalletBalanceQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -54566,3 +55778,93 @@ export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManua
       > => {
       return useMutation(getMarketingConfirmManualTransferMutationOptions(options), queryClient);
     }
+
+/**
+ * Bottom-table view of treasury inventory: observed vs. derived balance per (location, currency).
+ *
+ * Read-only. No CRUD for locations in Phase 1 -- KUCOIN_SPOT is seeded via migration.
+ * @summary List Treasury Positions
+ */
+export const treasuryListTreasuryPositions = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TreasuryPositionOutputDTOV1[]>(
+      {url: `/api/v1/admin/treasury/positions`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTreasuryListTreasuryPositionsQueryKey = () => {
+    return [
+    `/api/v1/admin/treasury/positions`
+    ] as const;
+    }
+
+
+export const getTreasuryListTreasuryPositionsQueryOptions = <TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTreasuryListTreasuryPositionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>> = ({ signal }) => treasuryListTreasuryPositions(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TreasuryListTreasuryPositionsQueryResult = NonNullable<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>>
+export type TreasuryListTreasuryPositionsQueryError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503
+
+
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
+          TError,
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
+          TError,
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List Treasury Positions
+ */
+
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTreasuryListTreasuryPositionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

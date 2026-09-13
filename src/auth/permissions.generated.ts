@@ -193,12 +193,16 @@ export const PERM = {
   fiatGetIdentifiedDeposit: 'fiat:get:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid',
   /** GET /api/v1/admin/fiat/payment-service-configs/{payment_service_config_uuid} */
   fiatGetPaymentServiceConfig: 'fiat:get:api-v1-admin-fiat-payment-service-configs-payment_service_config_uuid',
+  /** GET /api/v1/admin/fiat/platform-bank-account-configs/balance-total */
+  fiatGetPlatformAccountsTotalBalance: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-balance-total',
   /** GET /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid} */
   fiatGetPlatformBankAccountConfig: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/ignore */
   fiatIgnoreIdentifiedDeposit: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-ignore',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/mark-duplicate */
   fiatMarkIdentifiedDepositDuplicate: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-mark-duplicate',
+  /** POST /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid}/balance/refresh */
+  fiatRefreshPlatformBankAccountBalance: 'fiat:post:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid-balance-refresh',
   /** POST /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/refund */
   fiatRefundIdentifiedDeposit: 'fiat:post:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-refund',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/reject */
@@ -253,6 +257,8 @@ export const PERM = {
   ledgerGetJournalEntry: 'ledger:get:api-v1-admin-ledger-journal-entries-journal_entry_uuid',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts/by-currency-and-type */
   ledgerGetOrCreateUserAccount: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts-by-currency-and-type',
+  /** GET /api/v1/admin/ledger/user-wallets/total-balance */
+  ledgerGetTotalUserWalletBalance: 'ledger:get:api-v1-admin-ledger-user-wallets-total-balance',
   /** GET /api/v1/admin/ledger/internal-transfers */
   ledgerSearchInternalTransfers: 'ledger:get:api-v1-admin-ledger-internal-transfers',
   /** GET /api/v1/admin/ledger/journal-entries */
@@ -385,6 +391,10 @@ export const PERM = {
   otcGetOtcTrade: 'otc:get:api-v1-admin-otc-trades-otc_trade_uuid',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/incomplete */
   otcIncompleteOtcTrade: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-incomplete',
+  /** GET /api/v1/admin/otc/provider-inventory-movements/topup/preview */
+  otcPreviewTopup: 'otc:get:api-v1-admin-otc-provider-inventory-movements-topup-preview',
+  /** GET /api/v1/admin/otc/provider-inventory-movements/withdrawal/preview */
+  otcPreviewWithdrawal: 'otc:get:api-v1-admin-otc-provider-inventory-movements-withdrawal-preview',
   /** POST /api/v1/admin/otc/provider-inventory-movements/correction */
   otcRecordCorrection: 'otc:post:api-v1-admin-otc-provider-inventory-movements-correction',
   /** POST /api/v1/admin/otc/provider-inventory-movements/initial-seed */
@@ -435,6 +445,8 @@ export const PERM = {
   reportSearchManualTrades: 'report:get:api-v1-admin-report-manual-trades',
   /** PATCH /api/v1/admin/report/manual-trades/{manual_trade_uuid} */
   reportUpdateManualTrade: 'report:patch:api-v1-admin-report-manual-trades-manual_trade_uuid',
+  /** GET /api/v1/admin/treasury/positions */
+  treasuryListTreasuryPositions: 'treasury:get:api-v1-admin-treasury-positions',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/activate */
   userActivateLegalIdentity: 'user:post:api-v1-admin-kyb-requests-legal_identity_uuid-activate',
   /** PATCH /api/v1/admin/users/{user_uuid}/kyc/consent-document */
