@@ -64,8 +64,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (authenticated) {
-        // *Override the initial type with our custom type
-        const userInfo = await (keycloak.loadUserInfo() as unknown as KeycloakUserType);
+        let userInfo: KeycloakUserType;
+        try {
+          // *Override the initial type with our custom type
+          userInfo = (await keycloak.loadUserInfo()) as unknown as KeycloakUserType;
+        } catch (error) {
+          // *The userinfo endpoint can fail on its own (CORS, a missing `openid`
+          // scope, a network blip) while the session is valid. Treating that as
+          // signed out sends AuthGuard back to Keycloak, which bounces straight
+          // back here — a redirect loop. The token carries the same profile
+          // claims, so fall back to it.
+          console.error('Keycloak userinfo failed, using the token claims:', error);
+          userInfo = (keycloak.idTokenParsed ??
+            keycloak.tokenParsed) as unknown as KeycloakUserType;
+        }
 
         setState({
           user: userInfo,
