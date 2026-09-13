@@ -205,3 +205,9 @@ export const toJalali = (
 
   return date.calendar('jalali').locale('fa').format(template);
 };
+
+export const toDate = (value: string | Date | null | undefined): Date | null => {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};

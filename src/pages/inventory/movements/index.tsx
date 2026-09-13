@@ -12,7 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Stack, Table, Paper, TableBody, Typography, Button } from '@mui/material';
 
-import { toApiDateTime } from '@/utils/date';
+import { toApiDateTime, toDate as parseDate } from '@/utils/date';
 import { cleanEmptyParams } from '@/utils/params';
 
 import _axios from '@/api/client/axios';
@@ -56,8 +56,10 @@ const buildInitialFromSearchParams = (sp: URLSearchParams): MovementsFiltersValu
     movementType: (sp.get('movementType') ??
       defaults.movementType) as MovementsFiltersValues['movementType'],
     referenceUuid: sp.get('referenceUuid') ?? defaults.referenceUuid,
-    from: fromParam ? new Date(fromParam) : defaults.from,
-    to: toParam ? new Date(toParam) : defaults.to,
+    // A hand-edited or stale URL can carry a date that doesn't parse; fall back to
+    // the default range rather than seeding the form with an Invalid Date.
+    from: parseDate(fromParam) ?? defaults.from,
+    to: parseDate(toParam) ?? defaults.to,
   };
 };
 
