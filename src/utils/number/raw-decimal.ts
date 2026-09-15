@@ -330,3 +330,49 @@ export function subtractDecimalStrings(
 
   return `${negative ? '-' : ''}${trimTrailingZerosDecimal(frac ? `${int}.${frac}` : int)}`;
 }
+
+/**
+ * تقسیم دو عدد اعشاری به صورت string-based (بدون float).
+ *
+ * هم‌خانواده‌ی ضرب، جمع و تفریق بالا و به همان دلیل: هر دو طرف به عدد صحیح
+ * برده می‌شوند و تقسیم روی BigInt انجام می‌شود. خارج‌قسمت تا `scale` رقم اعشار
+ * به سمت صفر truncate می‌شود و صفرهای بی‌اثر حذف می‌شوند.
+ *
+ * ورودی نامعتبر یا مقسوم‌علیه صفر => null
+ * "10" ÷ "4" (scale 2) => "2.5"
+ * "1" ÷ "3" (scale 4) => "0.3333"
+ * "-7" ÷ "2" => "-3"
+ */
+export function divideDecimalStrings(
+  dividend: InputNumberValue,
+  divisor: InputNumberValue,
+  scale = 0
+): string | null {
+  const left = toRawDecimalString(dividend);
+  const right = toRawDecimalString(divisor);
+  if (left == null || right == null) return null;
+
+  const fractionLength = (value: string) => value.split('.')[1]?.length ?? 0;
+
+  const scaled = (value: string): bigint => {
+    const negative = value.startsWith('-');
+    const [int, frac = ''] = (negative ? value.slice(1) : value).split('.');
+    const digits = BigInt(int + frac);
+
+    return negative ? -digits : digits;
+  };
+
+  // (L / 10^fl) ÷ (R / 10^fr)، با خارج‌قسمتی که × 10^scale نگه داشته می‌شود.
+  const numerator = scaled(left) * 10n ** BigInt(fractionLength(right) + scale);
+  const denominator = scaled(right) * 10n ** BigInt(fractionLength(left));
+  if (denominator === 0n) return null;
+
+  const quotient = numerator / denominator;
+  const negative = quotient < 0n;
+  const digits = (negative ? -quotient : quotient).toString().padStart(scale + 1, '0');
+
+  const int = digits.slice(0, digits.length - scale);
+  const frac = scale ? digits.slice(digits.length - scale) : '';
+
+  return `${negative ? '-' : ''}${trimTrailingZerosDecimal(frac ? `${int}.${frac}` : int)}`;
+}
