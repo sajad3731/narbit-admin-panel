@@ -32,6 +32,7 @@ export const paths = {
     cryptoDepositWithdraw: `${ROOTS.FINANCIAL}/crypto-deposit-withdraw`,
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
+      transactions: `${ROOTS.FINANCIAL}/inventory/transactions`,
     },
     otc: {
       root: `${ROOTS.FINANCIAL}/otc`,

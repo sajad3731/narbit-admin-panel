@@ -41,7 +41,13 @@ export const unitOf = ({
  * even when the delta is not exactly zero, so a rounding-sized surplus never
  * reads as "needs sale".
  */
-export const getInventoryNeed = ({ state, delta }: Pick<Row, 'state' | 'delta'>): InventoryNeed => {
+export const getInventoryNeed = ({
+  state,
+  delta,
+}: {
+  state: InventoryState;
+  delta: string | null;
+}): InventoryNeed => {
   if (state === InventoryState.OK || state === InventoryState.UNTRACKED) {
     return InventoryNeed.BALANCED;
   }

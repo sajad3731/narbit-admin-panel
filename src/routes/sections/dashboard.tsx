@@ -34,7 +34,10 @@ const CryptoDepositWithdraw = lazyWithRetry(
 const ConfigsPage = lazyWithRetry(() => import('@/pages/configs'));
 const CreateMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/create'));
 const EditMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/edit'));
-const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/inventory'));
+const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/financial/inventory'));
+const InventoryTransactionsPage = lazyWithRetry(
+  () => import('@/pages/financial/inventory/transactions')
+);
 const OtcSettlementsPage = lazyWithRetry(() => import('@/pages/otc/settlements'));
 
 // Content domain pages
@@ -174,6 +177,10 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.inventory.root,
         element: guard(PERM.otcGetInventoryDashboard, <InventoryDashboardPage />),
+      },
+      {
+        path: paths.financial.inventory.transactions,
+        element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryTransactionsPage />),
       },
       {
         path: paths.financial.otc.settlements,

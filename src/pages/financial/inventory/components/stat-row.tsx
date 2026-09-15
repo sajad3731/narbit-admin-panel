@@ -13,7 +13,7 @@ export const StatPanel: FC<StackProps> = ({ sx, ...other }) => (
     divider={<Divider flexItem />}
     {...other}
     sx={[
-      { gap: 2, p: 3, borderRadius: 2, bgcolor: 'background.neutral' },
+      { gap: 2, p: { xs: 1, sm: 2, md: 3 }, borderRadius: 2, bgcolor: 'background.neutral' },
       ...(sx ? (Array.isArray(sx) ? sx : [sx]) : []),
     ]}
   />
@@ -53,6 +53,7 @@ interface StatRowProps {
   valueAdornment?: ReactNode;
   subLabel?: ReactNode;
   subValue?: ReactNode;
+  isMobileView?: boolean;
 }
 
 /**
@@ -67,12 +68,23 @@ export const StatRow: FC<StatRowProps> = ({
   valueAdornment,
   subLabel,
   subValue,
+  isMobileView,
 }) => (
   <Stack sx={{ gap: 1 }}>
     <Stack direction="row" sx={{ gap: 2, alignItems: 'center', justifyContent: 'space-between' }}>
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
         {icon}
-        <Typography variant="subtitle1">{label}</Typography>
+        <Typography
+          // sx={{
+          //   maxWidth: '50%',
+          //   textOverflow: 'ellipsis',
+          //   whiteSpace: 'nowrap',
+          //   overflow: 'hidden',
+          // }}
+          variant={isMobileView ? 'caption' : 'body2'}
+        >
+          {label}
+        </Typography>
         {labelAdornment}
       </Stack>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
@@ -91,7 +103,7 @@ export const StatRow: FC<StatRowProps> = ({
           color: 'text.secondary',
         }}
       >
-        <Typography variant="body2">{subLabel}</Typography>
+        <Typography variant={isMobileView ? 'caption' : 'body2'}>{subLabel}</Typography>
         {subValue}
       </Stack>
     ) : null}

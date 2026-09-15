@@ -165,6 +165,13 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     group: 'financial',
   },
   {
+    title: 'Inventory transactions',
+    titleKey: 'common:inventory.transactions-title',
+    path: paths.financial.inventory.transactions,
+    permission: PERM.otcSearchOtcProviderInventoryMovements,
+    group: 'financial',
+  },
+  {
     title: 'OTC settlements',
     titleKey: 'layout:header.items.financial-management.otc',
     path: paths.financial.otc.settlements,

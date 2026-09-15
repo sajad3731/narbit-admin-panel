@@ -72,6 +72,11 @@ export const getRecordTradeSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
+    // Picked in the dialog — the card it opens from adds every provider up.
+    provider_name: z
+      .string()
+      .trim()
+      .min(1, { error: t('field-required') }),
     /** Which endpoint records it — buying is a topup, selling a withdrawal. Form-only, so the key is ours. */
     side: schemaUtils.enum(TradeSideType),
     amount: requiredPositiveDecimal(t),
@@ -83,6 +88,7 @@ export const getRecordTradeSchema = (t: TranslateFn) => {
 export type RecordTradeFormValues = z.input<ReturnType<typeof getRecordTradeSchema>>;
 
 export const recordTradeDefaults: RecordTradeFormValues = {
+  provider_name: '',
   side: TradeSideType.BUY,
   amount: '',
   unit_price: '',

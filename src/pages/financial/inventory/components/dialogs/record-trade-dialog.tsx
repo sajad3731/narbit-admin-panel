@@ -43,8 +43,9 @@ import { useMovementPreview } from './use-movement-preview';
 // ----------------------------------------------------------------------
 
 interface RecordTradeDialogProps {
-  /** The pair to settle; the dialog is open while there is one. */
-  row: MappedInventoryDashboardRow | null;
+  open: boolean;
+  /** The pairs a trade can go against — one per provider of the card's currency. */
+  rows: MappedInventoryDashboardRow[];
   onClose: () => void;
 }
 
@@ -52,10 +53,11 @@ interface RecordTradeDialogProps {
 
 /**
  * Settling a pair with the market: buying stock back records a topup, selling a
- * surplus off records a withdrawal. The price is what makes it a trade — it is
+ * surplus off records a withdrawal. The card it opens from adds every provider
+ * up, so the pair is picked here. The price is what makes it a trade — it is
  * held against the stop-loss, and the preview turns the two into the P&L.
  */
-export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) => {
+export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onClose }) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
 
@@ -63,6 +65,16 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
   const sideOptions = TRADE_SIDE.filter(({ value }) =>
     can(value === TradeSideType.BUY ? PERM.otcRecordTopup : PERM.otcRecordWithdrawal)
   );
+
+  // The side that settles a pair's delta, when the role can record it.
+  const suggestedSide = (pair?: MappedInventoryDashboardRow) => {
+    const suggested = pair ? sideForAmount(pair.delta) : undefined;
+    return (
+      sideOptions.find(({ value }) => value === suggested)?.value ??
+      sideOptions[0]?.value ??
+      TradeSideType.BUY
+    );
+  };
 
   const { mutateAsync: recordTopup, isPending: isToppingUp } = useRecordTopup();
   const { mutateAsync: recordWithdrawal, isPending: isWithdrawing } = useRecordWithdrawal();
@@ -75,23 +87,33 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
     defaultValues: recordTradeDefaults,
   });
 
-  // Start on the side that settles the pair's delta, when the role can record it.
+  // A fresh form on every open; a lone provider needs no picking.
   useEffect(() => {
-    if (!row) return;
+    if (!open) return;
 
-    const suggested = sideForAmount(row.delta);
-    const side = sideOptions.some(({ value }) => value === suggested)
-      ? suggested
-      : (sideOptions[0]?.value ?? suggested);
-
-    methods.reset({ ...recordTradeDefaults, side });
+    const onlyRow = rows.length === 1 ? rows[0] : undefined;
+    methods.reset({
+      ...recordTradeDefaults,
+      provider_name: onlyRow?.provider_name ?? '',
+      side: suggestedSide(onlyRow),
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row]);
+  }, [open]);
 
-  const [side, amount, unitPrice] = useWatch({
+  const [providerName, side, amount, unitPrice] = useWatch({
     control: methods.control,
-    name: ['side', 'amount', 'unit_price'],
+    name: ['provider_name', 'side', 'amount', 'unit_price'],
   });
+
+  const row = rows.find((candidate) => candidate.provider_name === providerName) ?? null;
+  // Every pair here is of one currency.
+  const unit = rows[0] ? unitOf(rows[0]) : '';
+
+  // Picking a provider moves the side to the one that settles its delta.
+  useEffect(() => {
+    if (row) methods.setValue('side', suggestedSide(row));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [providerName]);
 
   const preview = useMovementPreview(
     row,
@@ -106,11 +128,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
     const record = tradeSide === TradeSideType.BUY ? recordTopup : recordWithdrawal;
 
     try {
-      await record({
-        provider_name: row.provider_name,
-        currency_type: row.currency_type,
-        ...values,
-      });
+      await record({ currency_type: row.currency_type, ...values });
       toast.success(t('inventory.save-success'));
       onClose();
     } catch {
@@ -124,7 +142,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
 
   return (
     <Dialog
-      open={!!row}
+      open={open}
       onClose={onClose}
       fullWidth
       maxWidth="sm"
@@ -132,10 +150,18 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
     >
       <DialogTitle>{t('inventory.record-trade')}</DialogTitle>
 
-      {row && (
-        <Form methods={methods} onSubmit={onSubmit}>
-          <DialogContent>
-            <Stack sx={{ gap: 3, pt: 1 }}>
+      <Form methods={methods} onSubmit={onSubmit}>
+        <DialogContent>
+          <Stack sx={{ gap: 3, pt: 1 }}>
+            <Field.Select name="provider_name" label={t('inventory.provider')}>
+              {rows.map(({ otc_provider_inventory_config_uuid, provider_name }) => (
+                <MenuItem key={otc_provider_inventory_config_uuid} value={provider_name}>
+                  {provider_name}
+                </MenuItem>
+              ))}
+            </Field.Select>
+
+            {row && (
               <Box
                 sx={{
                   display: 'grid',
@@ -152,7 +178,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
                   text={
                     <Figure
                       value={row.delta}
-                      unit={unitOf(row)}
+                      unit={unit}
                       color={needColor}
                       size="sm"
                       align="start"
@@ -165,54 +191,54 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ row, onClose }) 
                 />
                 <TChip variant="soft" {...InventoryNeedChipMapper[need]} sx={{ height: 38 }} />
               </Box>
+            )}
 
-              <Field.Select name="side" label={t('inventory.trade-side')}>
-                {sideOptions.map(({ value, label }) => (
-                  <MenuItem key={value} value={value}>
-                    {t(label)}
-                  </MenuItem>
-                ))}
-              </Field.Select>
-              <Field.Text
-                name="amount"
-                type="number"
-                label={t('inventory.settlement-amount', { currency: unitOf(row) })}
-              />
-              <Field.Text name="unit_price" type="number" label={t('inventory.trade-price')} />
+            <Field.Select name="side" label={t('inventory.trade-side')}>
+              {sideOptions.map(({ value, label }) => (
+                <MenuItem key={value} value={value}>
+                  {t(label)}
+                </MenuItem>
+              ))}
+            </Field.Select>
+            <Field.Text
+              name="amount"
+              type="number"
+              label={t('inventory.settlement-amount', { currency: unit })}
+            />
+            <Field.Text name="unit_price" type="number" label={t('inventory.trade-price')} />
 
-              <Stack
-                direction="row"
-                sx={{
-                  gap: 2,
-                  p: 2,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderRadius: 1,
-                  bgcolor: 'background.neutral',
-                }}
-              >
-                <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-                  <ChartLine size={24} />
-                  <Typography variant="subtitle1">{t('inventory.pnl')}</Typography>
-                </Stack>
-                <Figure
-                  value={preview?.projected_pnl}
-                  color={signedAmountSxColor(preview?.projected_pnl)}
-                />
+            <Stack
+              direction="row"
+              sx={{
+                gap: 2,
+                p: 2,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderRadius: 1,
+                bgcolor: 'background.neutral',
+              }}
+            >
+              <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
+                <ChartLine size={24} />
+                <Typography variant="subtitle1">{t('inventory.pnl')}</Typography>
               </Stack>
+              <Figure
+                value={preview?.projected_pnl}
+                color={signedAmountSxColor(preview?.projected_pnl)}
+              />
             </Stack>
-          </DialogContent>
+          </Stack>
+        </DialogContent>
 
-          <DialogActions>
-            <Button variant="outlined" onClick={onClose}>
-              {t('back')}
-            </Button>
-            <Button variant="contained" type="submit" loading={isToppingUp || isWithdrawing}>
-              {t('submit')}
-            </Button>
-          </DialogActions>
-        </Form>
-      )}
+        <DialogActions>
+          <Button variant="outlined" onClick={onClose}>
+            {t('back')}
+          </Button>
+          <Button variant="contained" type="submit" loading={isToppingUp || isWithdrawing}>
+            {t('submit')}
+          </Button>
+        </DialogActions>
+      </Form>
     </Dialog>
   );
 };

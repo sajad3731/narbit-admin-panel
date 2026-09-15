@@ -923,7 +923,7 @@
     "NATIONAL_CARD_REJECTED": "کارت ملی رد شد"
   },
   "inventory": {
-    "dashboard-title": "مدیریت موجودی",
+    "dashboard-title": "مدیریت دارایی",
     "last-refreshed": "آخرین به‌روزرسانی",
     "provider": "تامین کننده",
     "source": "منبع",
@@ -979,7 +979,24 @@
       "BALANCED": "متعادل"
     },
     "from": "از تاریخ",
-    "to": "تا تاریخ"
+    "to": "تا تاریخ",
+    "transactions": "تراکنش‌ها",
+    "transactions-title": "تراکنش‌های موجودی",
+    "pnl-history": "تاریخچه سود و زیان",
+    "one-way-trades": "خرید و فروش یک‌طرفه",
+    "export-excel": "خروجی اکسل",
+    "manual-transaction-title": "ثبت تراکنش دستی",
+    "movement-type": "نوع تراکنش",
+    "movement-types": {
+      "TRADE_FILL": "تسویه معامله",
+      "REBALANCE_TOPUP": "افزایش موجودی",
+      "REBALANCE_WITHDRAWAL": "برداشت موجودی",
+      "INITIAL_SEED": "موجودی اولیه",
+      "CORRECTION": "اصلاح"
+    },
+    "total": "مجموع",
+    "total-buy": "مجموع خرید",
+    "total-sell": "مجموع فروش"
   },
   "platform-bank-balances": {
     "title": "موجودی حساب‌ها",
