@@ -1,19 +1,17 @@
 import type { ButtonProps } from '@mui/material';
 
-import { Stack, Button } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
 import { Label } from '@/components/label';
 import { toast } from '@/components/snackbar';
+import type { FC } from 'react';
+import type { FutureActionButtonProps } from './types';
 
 // ----------------------------------------------------------------------
 
-type FutureActionButtonProps = ButtonProps & {
-  label: string;
-};
-
-export function FutureActionButton({ label, onClick, ...other }: FutureActionButtonProps) {
+export const FutureActionButton: FC<FutureActionButtonProps> = ({ label, onClick, ...other }) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
 
@@ -39,4 +37,4 @@ export function FutureActionButton({ label, onClick, ...other }: FutureActionBut
       </Stack>
     </Button>
   );
-}
+};
