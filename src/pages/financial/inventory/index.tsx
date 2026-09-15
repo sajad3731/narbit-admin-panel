@@ -6,7 +6,7 @@ import type { InventoryRowAction } from './components/providers-table/row-action
 import { GitCompareArrows, History, ShoppingCart } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { Button, Grid, Stack, Typography } from '@mui/material';
+import { Button, Grid, Skeleton, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 import { RouterLink } from '@/routes/components';
@@ -83,6 +83,10 @@ const InventoryPage: FC = () => {
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               {t('inventory.last-refreshed')}: {toJalali(data.generated_at, 'YYYY/MM/DD HH:mm')}
             </Typography>
+          ) : isLoading ? (
+            <Typography variant="caption">
+              <Skeleton variant="text" width={160} />
+            </Typography>
           ) : null}
         </Stack>
 
@@ -126,6 +130,7 @@ const InventoryPage: FC = () => {
 
       <TetherCard
         summary={data?.summaryByCurrency[CurrencyType.USDT]}
+        loading={isLoading}
         refetchInterval={refetchInterval}
         // With no tether pair there is nothing to record a trade against.
         onRecordTrade={

@@ -57,6 +57,11 @@ html {
    * the computed overflow-y is exactly `scroll` — `auto` leaves the background
    * scrollable behind dialogs. It also keeps the gutter stable between pages. */
   overflow-y: scroll;
+  /* An always-on scrollbar is an empty track with arrow buttons on a page too
+   * short to scroll. Thin drops the buttons and a clear track leaves just the
+   * gutter; the thumb matches the theme's scrollbarStyles mixin. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--palette-text-disabledChannel) / 0.4) transparent;
 }
 
 body,

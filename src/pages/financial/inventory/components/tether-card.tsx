@@ -5,16 +5,7 @@ import type { FC } from 'react';
 import dayjs from 'dayjs';
 import { Banknote, BellRing, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
 
-import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  Stack,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
+import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
@@ -36,6 +27,8 @@ import { Figure, StatPanel, StatRow } from './stat-row';
 interface TetherCardProps {
   /** Every USDT provider added up; absent until the dashboard loads, or with no USDT pair. */
   summary?: InventoryCurrencySummary;
+  /** The dashboard's first load, before `summary` can be told apart from no tether pair. */
+  loading?: boolean;
   refetchInterval: number | false;
   /** Left out when there is no USDT pair to record a trade against. */
   onRecordTrade?: () => void;
@@ -54,11 +47,14 @@ const tetherTotal = (digest?: MappedInventoryDigest) =>
  * Each amount to settle carries its stop-loss — the price past which settling
  * it loses money. Always on the page, whether or not a provider holds tether.
  */
-export const TetherCard: FC<TetherCardProps> = ({ summary, refetchInterval, onRecordTrade }) => {
+export const TetherCard: FC<TetherCardProps> = ({
+  summary,
+  loading,
+  refetchInterval,
+  onRecordTrade,
+}) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const canSeeDigest = can(PERM.otcGetInventoryDigest);
 
@@ -70,11 +66,11 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, refetchInterval, onRe
   const tomorrow = today.add(1, 'day').toISOString();
   const digestOptions = { query: { enabled: canSeeDigest, refetchInterval } };
 
-  const { data: allTime } = useInventoryDigest(
+  const { data: allTime, isLoading: allTimeLoading } = useInventoryDigest(
     { period_from: dayjs(0).toISOString(), period_to: tomorrow },
     digestOptions
   );
-  const { data: todays } = useInventoryDigest(
+  const { data: todays, isLoading: todaysLoading } = useInventoryDigest(
     { period_from: today.toISOString(), period_to: tomorrow },
     digestOptions
   );
@@ -103,7 +99,7 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, refetchInterval, onRe
   };
 
   return (
-    <Card sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 3 }}>
+    <Card sx={{ p: { xs: 2, sm: 3, md: 4 }, borderRadius: 3 }}>
       <Stack sx={{ gap: 2 }}>
         <Stack
           direction="row"
@@ -139,48 +135,46 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, refetchInterval, onRe
         <Box
           sx={{
             display: 'grid',
-            gap: 2,
+            gap: { xs: 1.5, sm: 2 },
             gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
           }}
         >
-          <Stack sx={{ gap: 2 }}>
+          <Stack sx={{ gap: { xs: 1.5, sm: 2 } }}>
             <StatPanel>
               <StatRow
-                isMobileView={isMobile}
-                icon={<Landmark size={isMobile ? 16 : 24} />}
+                icon={<Landmark />}
                 label={t('inventory.initial-balance')}
-                value={
-                  <Figure
-                    value={summary?.initial_balance}
-                    unit={unit}
-                    size={isMobile ? 'sm' : 'md'}
-                  />
-                }
+                value={<Figure value={summary?.initial_balance} unit={unit} loading={loading} />}
               />
               <StatRow
-                isMobileView={isMobile}
-                icon={<Landmark size={isMobile ? 16 : 24} />}
+                icon={<Landmark />}
                 label={t('inventory.current-balance')}
-                value={<Figure value={summary?.current_balance} unit={unit} />}
+                value={<Figure value={summary?.current_balance} unit={unit} loading={loading} />}
               />
             </StatPanel>
 
             <StatPanel>
               <StatRow
-                isMobileView={isMobile}
-                icon={<Banknote size={isMobile ? 16 : 24} />}
+                icon={<Banknote />}
                 label={t('inventory.bought-from-users')}
-                value={<Figure value={summary?.bought_from_user_volume} unit={unit} />}
+                value={
+                  <Figure value={summary?.bought_from_user_volume} unit={unit} loading={loading} />
+                }
                 subLabel={t('inventory.avg-buy-price')}
-                subValue={<Figure value={summary?.bought_from_user_avg_price} size="sm" />}
+                subValue={
+                  <Figure value={summary?.bought_from_user_avg_price} size="sm" loading={loading} />
+                }
               />
               <StatRow
-                isMobileView={isMobile}
-                icon={<Banknote size={isMobile ? 16 : 24} />}
+                icon={<Banknote />}
                 label={t('inventory.sold-to-users')}
-                value={<Figure value={summary?.sold_to_user_volume} unit={unit} />}
+                value={
+                  <Figure value={summary?.sold_to_user_volume} unit={unit} loading={loading} />
+                }
                 subLabel={t('inventory.avg-sell-price')}
-                subValue={<Figure value={summary?.sold_to_user_avg_price} size="sm" />}
+                subValue={
+                  <Figure value={summary?.sold_to_user_avg_price} size="sm" loading={loading} />
+                }
               />
             </StatPanel>
           </Stack>
@@ -188,34 +182,33 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, refetchInterval, onRe
           <StatPanel sx={{ justifyContent: 'space-between' }}>
             {canSeeDigest && (
               <StatRow
-                isMobileView={isMobile}
-                icon={<ChartLine size={isMobile ? 16 : 24} />}
+                icon={<ChartLine />}
                 label={t('inventory.settlement-remainder')}
-                value={<Figure value={settlementRemainder} unit={unit} />}
+                value={<Figure value={settlementRemainder} unit={unit} loading={allTimeLoading} />}
                 {...stopLoss(settlementRemainder)}
               />
             )}
             {canSeeDigest && (
               <StatRow
-                isMobileView={isMobile}
-                icon={<ChartLine size={isMobile ? 16 : 24} />}
+                icon={<ChartLine />}
                 label={t('inventory.settlement-today')}
-                value={<Figure value={settlementToday} unit={unit} />}
+                value={<Figure value={settlementToday} unit={unit} loading={todaysLoading} />}
                 {...stopLoss(settlementToday)}
               />
             )}
             <StatRow
-              isMobileView={isMobile}
-              icon={<ChartLine size={isMobile ? 16 : 24} />}
+              icon={<ChartLine />}
               label={t('inventory.delta')}
               labelAdornment={
                 isAlerting ? (
-                  <Box sx={{ display: 'flex', color: 'error.main' }}>
+                  <Box sx={{ display: 'flex', flexShrink: 0, color: 'error.main' }}>
                     <BellRing size={20} />
                   </Box>
                 ) : null
               }
-              value={<Figure value={summary?.delta} unit={unit} color={needColor} />}
+              value={
+                <Figure value={summary?.delta} unit={unit} color={needColor} loading={loading} />
+              }
               valueAdornment={
                 need === InventoryNeed.BALANCED ? null : (
                   <TChip size="small" variant="soft" {...InventoryNeedChipMapper[need]} />

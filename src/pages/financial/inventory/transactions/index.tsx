@@ -8,7 +8,7 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { Button, Paper, Stack, Table, TableBody } from '@mui/material';
+import { Box, Button, LinearProgress, Paper, Stack, Table, TableBody } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 import { paths } from '@/routes/paths';
@@ -71,8 +71,13 @@ const InventoryTransactionsPage: FC = () => {
     table,
   });
 
-  const { data, isFetching } = useSearchInventoryMovements(params);
+  // A page, filter or sort change keeps the rows on screen until the new ones
+  // arrive — skeletons only on the very first load, a bar over the table after.
+  const { data, isLoading, isFetching } = useSearchInventoryMovements(params, {
+    query: { placeholderData: (previous) => previous },
+  });
   const rows = data?.rows ?? [];
+  const isRefetching = isFetching && !isLoading;
 
   // The pairs fill the provider filter and the manual record's pickers; a role
   // that cannot list them goes without the filter.
@@ -146,6 +151,9 @@ const InventoryTransactionsPage: FC = () => {
           />
         </Form>
 
+        {/* The slot keeps its height, so the table does not jump as the bar comes and goes. */}
+        <Box sx={{ height: 2 }}>{isRefetching && <LinearProgress sx={{ height: 2 }} />}</Box>
+
         <Scrollbar>
           <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 900 }}>
             <TableHeadCustom
@@ -154,8 +162,10 @@ const InventoryTransactionsPage: FC = () => {
               headCells={TABLE_HEAD}
               onSort={table.onSort}
             />
-            <TableBody>
-              {isFetching ? (
+            <TableBody
+              sx={{ opacity: isRefetching ? 0.5 : 1, transition: 'opacity 150ms ease-in-out' }}
+            >
+              {isLoading ? (
                 <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
