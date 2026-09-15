@@ -31,6 +31,7 @@ import {
   GiftCodeStatusType,
   GiftCodeVariantType,
   OTCProviderInventoryEnforcementMode,
+  OTCProviderInventoryMovementType,
 } from '@/api/generated/api';
 import {
   GiftAudienceGroup,
@@ -128,6 +129,11 @@ export const ENFORCEMENT_MODE = enumToOptions(
 );
 
 export const TRADE_SIDE = enumToOptions(TradeSideType, 'trade-sides');
+
+export const INVENTORY_MOVEMENT_TYPES = enumToOptions(
+  OTCProviderInventoryMovementType,
+  'inventory.movement-types'
+);
 
 export const TRADE_STRATEGY = enumToOptions(StrategyType, 'strategy-type');
 
