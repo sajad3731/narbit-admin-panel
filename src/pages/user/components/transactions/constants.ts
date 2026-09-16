@@ -21,11 +21,6 @@ const permsOf = (entries: readonly GuardedTab[]): Permission[] =>
 
 export const REWARD_TABS = [
   {
-    value: 'INTERNAL_TRANSFER',
-    label: 'transactions.internal-transfer',
-    perm: PERM.ledgerSearchInternalTransfers,
-  },
-  {
     value: 'CAMPAIGN_PAYOUTS',
     label: 'transactions.campaign-payouts',
     // No permission: the panel is still the design's empty table and calls no
@@ -52,7 +47,7 @@ export const DEPOSIT_SEGMENTS = [
   },
   {
     value: 'REWARDS',
-    label: 'transactions.rewards-and-internal-transfer',
+    label: 'transactions.rewards',
     anyOf: permsOf(REWARD_TABS),
   },
 ] as const satisfies readonly GuardedTab[];
@@ -77,6 +72,12 @@ export type WithdrawalSegment = (typeof WITHDRAWAL_SEGMENTS)[number]['value'];
 export const TRANSACTION_DIRECTIONS = [
   { value: 'DEPOSIT', label: 'transactions.deposit', anyOf: permsOf(DEPOSIT_SEGMENTS) },
   { value: 'WITHDRAWAL', label: 'transactions.withdrawal', anyOf: permsOf(WITHDRAWAL_SEGMENTS) },
+  {
+    value: 'INTERNAL_TRANSFER',
+    label: 'transactions.internal-transfer',
+    // in the internal transfer there is nothing except internal-transfer itself
+    anyOf: [PERM.ledgerSearchInternalTransfers],
+  },
 ] as const satisfies readonly GuardedTab[];
 
 export type TransactionDirection = (typeof TRANSACTION_DIRECTIONS)[number]['value'];

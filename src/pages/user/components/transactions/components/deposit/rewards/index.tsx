@@ -8,10 +8,10 @@ import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
 
 import { REWARD_TABS, type RewardTab } from '../../../constants';
 import { ChipTabs } from '../../chip-tabs';
+import { InternalTransfer } from '../../internal-transfer';
 import { TransactionsToolbar } from '../../transactions-toolbar';
 import { CampaignPayouts } from './campaign-payouts';
 import { GiftCodes } from './gift-codes';
-import { InternalTransfer } from './internal-transfer';
 
 // ----------------------------------------------------------------------
 
@@ -27,7 +27,7 @@ interface RewardsProps {
  * three takes a filter, so the chip row stands where the filters otherwise do.
  */
 export const Rewards: FC<RewardsProps> = ({ segments }) => {
-  const [tab, setTab] = useState<RewardTab>('INTERNAL_TRANSFER');
+  const [tab, setTab] = useState<RewardTab>('CAMPAIGN_PAYOUTS');
 
   const { tabs, activeTab } = useGuardedTabs(REWARD_TABS, tab);
 

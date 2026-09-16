@@ -12,6 +12,7 @@ import { EmptyContent } from '@/components/empty-content';
 import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
 
 import { Deposit } from './components/deposit';
+import { InternalTransfer } from './components/internal-transfer';
 import { Withdrawal } from './components/withdrawal';
 import { TRANSACTION_DIRECTIONS, type TransactionDirection } from './constants';
 
@@ -39,6 +40,21 @@ export const Transactions: FC = () => {
       </Paper>
     );
 
+  const renderSelectedTab = () => {
+    switch (activeTab) {
+      case 'DEPOSIT':
+        return <Deposit />;
+      case 'WITHDRAWAL':
+        return <Withdrawal />;
+      case 'INTERNAL_TRANSFER':
+        return <InternalTransfer />;
+
+      default:
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        return <></>;
+    }
+  };
+
   return (
     <Paper className="ss02">
       <Tabs
@@ -63,7 +79,7 @@ export const Transactions: FC = () => {
           />
         ))}
       </Tabs>
-      {activeTab === 'DEPOSIT' ? <Deposit /> : <Withdrawal />}
+      {renderSelectedTab()}
     </Paper>
   );
 };
