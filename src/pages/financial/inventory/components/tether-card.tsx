@@ -3,7 +3,7 @@ import type { MappedInventoryDigest } from '@/domains/inventory/mappers/inventor
 import type { FC } from 'react';
 
 import dayjs from 'dayjs';
-import { Banknote, BellRing, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
+import { Banknote, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
 
 import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
 
@@ -199,13 +199,14 @@ export const TetherCard: FC<TetherCardProps> = ({
             <StatRow
               icon={<ChartLine />}
               label={t('inventory.delta')}
-              labelAdornment={
-                isAlerting ? (
-                  <Box sx={{ display: 'flex', flexShrink: 0, color: 'error.main' }}>
-                    <BellRing size={20} />
-                  </Box>
-                ) : null
-              }
+              // TODO: need to be enable
+              // labelAdornment={
+              //   isAlerting ? (
+              //     <Box sx={{ display: 'flex', flexShrink: 0, color: 'error.main' }}>
+              //       <BellRing size={20} />
+              //     </Box>
+              //   ) : null
+              // }
               value={
                 <Figure value={summary?.delta} unit={unit} color={needColor} loading={loading} />
               }
