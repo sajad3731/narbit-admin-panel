@@ -48,11 +48,16 @@ export const ManualTransfersToolbar: FC<ManualTransfersToolbarProps> = ({
           {t('campaign.users-flag-template')}
         </Button>
       </Grid>
-      {/* The sender and the recipients are typed in as ids, so the flow needs no
-          user lookup: pricing the transfer and executing it are all it takes.
-          A group transfer also needs the file preview — without it the dialog
-          simply offers the individual one. */}
-      <Can allOf={[PERM.marketingConfirmManualTransfer, PERM.marketingExecuteManualTransfer]}>
+      {/* The sender is picked by phone, so the user lookup is as required as
+          pricing the transfer and executing it. A group transfer also needs the
+          file preview — without it the dialog simply offers the individual one. */}
+      <Can
+        allOf={[
+          PERM.userSearchUsers,
+          PERM.marketingConfirmManualTransfer,
+          PERM.marketingExecuteManualTransfer,
+        ]}
+      >
         <Grid size={{ xs: 6, sm: 'auto' }}>
           <Button
             variant="contained"

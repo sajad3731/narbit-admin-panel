@@ -37,12 +37,11 @@ export const manualTransfersFiltersDefaults: ManualTransfersFiltersValues = {
 // ----------------------------------------------------------------------
 // Create.
 //
-// Both ends of the transfer are typed in as user ids. An individual transfer
-// names its one recipient here; a group one names them in an uploaded file,
+// Both ends of the transfer are picked by phone and resolved to user ids. An
+// individual transfer names its one recipient here; a group one names them in
+// an uploaded file,
 // which the preview endpoint resolves when the admin moves on to the review —
 // so `recipient_user_uuids` is only put together on submit.
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const getManualTransferSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -51,11 +50,9 @@ export const getManualTransferSchema = (t: TranslateFn) => {
     .object({
       title: schemaUtils.string(),
       description: z.string().optional().nullable(),
-      sender_user_uuid: z
-        .string()
-        .trim()
-        .min(1, { error: t('field-required') })
-        .regex(UUID_PATTERN, { error: t('manual-transfer.invalid-uuid') }),
+      /** Typed by the admin; `sender_user_uuid` is what the lookup resolves it to. Form-only. */
+      senderPhone: z.string(),
+      sender_user_uuid: z.string(),
       currency_type: z.string().min(1, { error: t('field-required') }),
       amount_per_recipient: schemaUtils.requiredNumberInput({ min: 0 }),
       manual_transfer_type: schemaUtils.enum(ManualTransferType),
@@ -63,6 +60,8 @@ export const getManualTransferSchema = (t: TranslateFn) => {
       sendNotification: z.boolean(),
       notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
       audience_type: schemaUtils.enum(ManualTransferAudienceType),
+      /** Typed by the admin; `recipientUserUuid` is what the lookup resolves it to. Form-only. */
+      recipientPhone: z.string().optional(),
       /** The one account an individual transfer pays. Form-only, so the key is ours. */
       recipientUserUuid: z.string().optional(),
       /** The ceiling across a group — the confirmation warns when the total crosses it. */
@@ -70,16 +69,25 @@ export const getManualTransferSchema = (t: TranslateFn) => {
       recipients_file: schemaUtils.file(),
     })
     .superRefine((values, ctx) => {
-      if (values.audience_type === ManualTransferAudienceType.INDIVIDUAL) {
-        const recipient = values.recipientUserUuid?.trim() ?? '';
+      // The uuid is never typed, so its complaints land on the phone the admin can fix.
+      if (!values.senderPhone.trim()) {
+        ctx.addIssue({ code: 'custom', path: ['senderPhone'], message: t('field-required') });
+      } else if (!values.sender_user_uuid) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['senderPhone'],
+          message: t('manual-transfer.sender-not-found'),
+        });
+      }
 
-        if (!recipient) {
-          ctx.addIssue({ code: 'custom', path: ['recipientUserUuid'], message: t('field-required') });
-        } else if (!UUID_PATTERN.test(recipient)) {
+      if (values.audience_type === ManualTransferAudienceType.INDIVIDUAL) {
+        if (!values.recipientPhone?.trim()) {
+          ctx.addIssue({ code: 'custom', path: ['recipientPhone'], message: t('field-required') });
+        } else if (!values.recipientUserUuid) {
           ctx.addIssue({
             code: 'custom',
-            path: ['recipientUserUuid'],
-            message: t('manual-transfer.invalid-uuid'),
+            path: ['recipientPhone'],
+            message: t('manual-transfer.recipient-not-found'),
           });
         }
       } else if (!values.recipients_file) {
@@ -101,6 +109,7 @@ export type ManualTransferFormValues = z.input<ReturnType<typeof getManualTransf
 export const manualTransferDefaults: ManualTransferFormValues = {
   title: '',
   description: '',
+  senderPhone: '',
   sender_user_uuid: '',
   currency_type: '',
   amount_per_recipient: '',
@@ -110,6 +119,7 @@ export const manualTransferDefaults: ManualTransferFormValues = {
   // the toggle on is then the whole job.
   notification_type: NotificationType.MANUAL_TRANSFER,
   audience_type: ManualTransferAudienceType.INDIVIDUAL,
+  recipientPhone: '',
   recipientUserUuid: '',
   max_total_amount: '',
   recipients_file: null,

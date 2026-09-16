@@ -10,7 +10,7 @@ import type { FC } from 'react';
 import type { ManualTransferFormValues } from '../../schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -34,6 +34,7 @@ import { PERM } from '@/auth/permissions.generated';
 import { useConfirmManualTransfer } from '@/domains/marketing/hooks/useConfirmManualTransfer';
 import { useExecuteManualTransfer } from '@/domains/marketing/hooks/useExecuteManualTransfer';
 import { usePreviewManualTransferRecipients } from '@/domains/marketing/hooks/usePreviewManualTransferRecipients';
+import { useResolveUserByPhone } from '@/domains/user/hooks/useResolveUserByPhone';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { Dialog } from '@/components/dialog';
@@ -42,6 +43,7 @@ import { Iconify } from '@/components/iconify';
 import { toast } from '@/components/snackbar';
 import { ToggleRow } from '@/components/toggle-row';
 import { MANUAL_TRANSFER_NOTIFICATION_TYPE } from '@/constants/selects';
+import { isCompleteIranMobile } from '@/utils/number';
 
 import { getManualTransferSchema, manualTransferDefaults } from '../../schema';
 import { AudienceTabs } from './audience-tabs';
@@ -81,6 +83,8 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
 
   const { can } = useRoles();
 
+  const resolveUser = useResolveUserByPhone();
+
   // The body the confirmation was asked about, and its answer. Both are held in
   // state rather than read off the mutations: a removal re-prices the transfer,
   // and a mutation drops its previous answer the moment it is called again —
@@ -106,6 +110,10 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
 
   const audienceType = useWatch({ control, name: 'audience_type' });
   const sendNotification = useWatch({ control, name: 'sendNotification' });
+  const senderPhone = useWatch({ control, name: 'senderPhone' });
+  const senderUserUuid = useWatch({ control, name: 'sender_user_uuid' });
+  const recipientPhone = useWatch({ control, name: 'recipientPhone' });
+  const recipientUserUuid = useWatch({ control, name: 'recipientUserUuid' });
 
   const isGroup = audienceType === ManualTransferAudienceType.GROUP;
 
@@ -127,17 +135,18 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
   // Each audience names its recipients its own way, so switching between them
   // drops what the other one had gathered.
   useEffect(() => {
+    setValue('recipientPhone', '');
     setValue('recipientUserUuid', '');
     setValue('recipients_file', null);
     setValue('max_total_amount', '');
-    clearErrors(['recipientUserUuid', 'recipients_file', 'max_total_amount']);
+    clearErrors(['recipientPhone', 'recipients_file', 'max_total_amount']);
   }, [audienceType, setValue, clearErrors]);
 
   const onContinue = methods.handleSubmit(async (values) => {
     const isGroupTransfer = values.audience_type === ManualTransferAudienceType.GROUP;
 
     try {
-      let recipientUserUuids = [values.recipientUserUuid?.trim() ?? ''];
+      let recipientUserUuids = [values.recipientUserUuid ?? ''];
       let unresolved = 0;
 
       if (isGroupTransfer) {
@@ -224,13 +233,46 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
       ? t('manual-transfer.recipients-title')
       : t('manual-transfer.confirm-title');
 
+  // The lookup only fires on a complete number, so editing a resolved phone back
+  // into a partial one would otherwise leave the old sender behind.
+  useEffect(() => {
+    if (senderUserUuid && !isCompleteIranMobile(senderPhone)) {
+      setValue('sender_user_uuid', '');
+    }
+  }, [senderPhone, senderUserUuid, setValue]);
+
+  useEffect(() => {
+    if (recipientUserUuid && !isCompleteIranMobile(recipientPhone ?? '')) {
+      setValue('recipientUserUuid', '');
+    }
+  }, [recipientPhone, recipientUserUuid, setValue]);
+
+  // The sender is picked by phone; what gets sent is the account the number resolves to.
+  const onValidateUser = useCallback(
+    async (phoneNumber: string) => {
+      const user = await resolveUser(phoneNumber);
+      setValue('sender_user_uuid', user?.id ?? '');
+      return user?.fullName ?? null;
+    },
+    [resolveUser, setValue]
+  );
+
+  const onValidateRecipient = useCallback(
+    async (phoneNumber: string) => {
+      const user = await resolveUser(phoneNumber);
+      setValue('recipientUserUuid', user?.id ?? '');
+      return user?.fullName ?? null;
+    },
+    [resolveUser, setValue]
+  );
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      slotProps={{ paper: { sx: { maxWidth: 480 } } }}
+      slotProps={{ paper: { sx: { width: '100%' } } }}
     >
       <DialogTitle>{isReviewing ? reviewTitle : t('manual-transfer.create-title')}</DialogTitle>
 
@@ -263,7 +305,7 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
         <Form methods={methods} onSubmit={onContinue}>
           <DialogContent>
             <Stack sx={{ gap: 3, pt: 1 }}>
-              <Field.Text name="title" label={t('manual-transfer.transfer-name')} />
+              <Field.Text required name="title" label={t('manual-transfer.transfer-name')} />
               <Field.Text
                 name="description"
                 label={t('manual-transfer.description')}
@@ -271,27 +313,33 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
                 minRows={4}
                 maxRows={6}
               />
-              <Field.Text
-                name="sender_user_uuid"
+              <Field.PhoneUser
+                required
+                name="senderPhone"
                 label={t('manual-transfer.source')}
-                placeholder={t('uuid')}
+                onValidateUser={onValidateUser}
+                notFoundText={t('manual-transfer.sender-not-found')}
               />
 
-              <Grid container spacing={2}>
-                <Grid size={6}>
-                  <CurrenciesAutoComplete
-                    name="currency_type"
-                    label={t('currency')}
-                    valueKey="code"
-                  />
-                </Grid>
-                <Grid size={6}>
-                  <Field.Text
-                    name="amount_per_recipient"
-                    type="number"
-                    label={t('manual-transfer.transfer-amount')}
-                  />
-                </Grid>
+              <Grid size={{ xs: 12 }}>
+                <CurrenciesAutoComplete
+                  name="currency_type"
+                  label={t('currency')}
+                  valueKey="code"
+                  slotProps={{
+                    textField: {
+                      required: true,
+                    },
+                  }}
+                />
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <Field.Text
+                  required
+                  name="amount_per_recipient"
+                  type="number"
+                  label={t('manual-transfer.transfer-amount')}
+                />
               </Grid>
 
               <ToggleRow
@@ -348,10 +396,12 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
                   />
                 </>
               ) : (
-                <Field.Text
-                  name="recipientUserUuid"
+                <Field.PhoneUser
+                  name="recipientPhone"
                   label={t('manual-transfer.destination-account')}
-                  placeholder={t('uuid')}
+                  onValidateUser={onValidateRecipient}
+                  notFoundText={t('manual-transfer.recipient-not-found')}
+                  required
                 />
               )}
             </Stack>
