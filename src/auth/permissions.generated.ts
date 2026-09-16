@@ -197,6 +197,8 @@ export const PERM = {
   fiatGetPlatformAccountsTotalBalance: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-balance-total',
   /** GET /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid} */
   fiatGetPlatformBankAccountConfig: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
+  /** GET /api/v1/admin/fiat/platform-bank-account-configs/balance-comparison */
+  fiatGetPlatformBankVsWalletBalanceComparison: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-balance-comparison',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/ignore */
   fiatIgnoreIdentifiedDeposit: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-ignore',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/mark-duplicate */
@@ -373,6 +375,10 @@ export const PERM = {
   otcCreateOtcProviderInventoryConfig: 'otc:post:api-v1-admin-otc-provider-inventory-configs',
   /** GET /api/v1/admin/otc/provider-inventory-movements.csv */
   otcExportInventoryMovementsCsv: 'otc:get:api-v1-admin-otc-provider-inventory-movements.csv',
+  /** GET /api/v1/admin/otc/inventory-pnl-transactions.csv */
+  otcExportInventoryPnlTransactionsCsv: 'otc:get:api-v1-admin-otc-inventory-pnl-transactions.csv',
+  /** GET /api/v1/admin/otc/inventory-balance-comparison */
+  otcGetCurrencyInventoryBalanceComparison: 'otc:get:api-v1-admin-otc-inventory-balance-comparison',
   /** GET /api/v1/admin/otc/inventory-alerts */
   otcGetInventoryAlerts: 'otc:get:api-v1-admin-otc-inventory-alerts',
   /** GET /api/v1/admin/otc/inventory-dashboard */
@@ -381,6 +387,8 @@ export const PERM = {
   otcGetInventoryDigest: 'otc:get:api-v1-admin-otc-inventory-digest',
   /** GET /api/v1/admin/otc/inventory-pnl-report */
   otcGetInventoryPnlReport: 'otc:get:api-v1-admin-otc-inventory-pnl-report',
+  /** GET /api/v1/admin/otc/inventory-pnl-transactions */
+  otcGetInventoryPnlTransactions: 'otc:get:api-v1-admin-otc-inventory-pnl-transactions',
   /** GET /api/v1/admin/otc/fee-configs/{otc_fee_config_uuid} */
   otcGetOtcFeeConfig: 'otc:get:api-v1-admin-otc-fee-configs-otc_fee_config_uuid',
   /** GET /api/v1/admin/otc/market-configs/{otc_market_config_uuid} */
@@ -399,6 +407,8 @@ export const PERM = {
   otcRecordCorrection: 'otc:post:api-v1-admin-otc-provider-inventory-movements-correction',
   /** POST /api/v1/admin/otc/provider-inventory-movements/initial-seed */
   otcRecordInitialSeed: 'otc:post:api-v1-admin-otc-provider-inventory-movements-initial-seed',
+  /** POST /api/v1/admin/otc/provider-inventory-movements/manual-trade-fill */
+  otcRecordManualTradeFill: 'otc:post:api-v1-admin-otc-provider-inventory-movements-manual-trade-fill',
   /** POST /api/v1/admin/otc/provider-inventory-movements/topup */
   otcRecordTopup: 'otc:post:api-v1-admin-otc-provider-inventory-movements-topup',
   /** POST /api/v1/admin/otc/provider-inventory-movements/withdrawal */

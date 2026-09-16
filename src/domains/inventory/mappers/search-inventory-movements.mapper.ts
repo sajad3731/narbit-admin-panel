@@ -1,4 +1,5 @@
 import type { DateInput } from '@/utils/date';
+import type { AmountPrecisionMeta } from '@/utils/number';
 import type { SortDirection } from '@mui/material';
 import type {
   OtcExportInventoryMovementsCsvParams,
@@ -7,16 +8,12 @@ import type {
 } from '@/api/generated/api';
 
 import {
+  CurrencyType,
   SearchOTCProviderInventoryMovementsSortColumnsType,
   TradeSideType,
 } from '@/api/generated/api';
 import { toApiDateTime } from '@/utils/date';
-import {
-  formatAmountByCurrency,
-  isIrrCurrency,
-  multiplyDecimalStrings,
-  rialToToman,
-} from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -65,19 +62,27 @@ export const mapSearchInventoryMovementsInput = ({
 export const mapExportInventoryMovementsInput = (
   input: MappedSearchInventoryMovementsInput
 ): OtcExportInventoryMovementsCsvParams => {
-  const { provider_name, currency_type, movement_type, date_from, date_to } =
+  const { provider_name, currency_type, movement_type, side_type, date_from, date_to } =
     mapSearchInventoryMovementsInput(input);
 
-  return { provider_name, currency_type, movement_type, date_from, date_to };
+  return { provider_name, currency_type, movement_type, side_type, date_from, date_to };
 };
 
 // ----------------------------------------------------------------------------- //
 
 export type MappedInventoryMovement = ReturnType<typeof mapInventoryMovement>;
 
-export const mapInventoryMovement = (row: OTCProviderInventoryMovementOutputDTOV1) => {
-  const signed = row.signed_amount.trim();
-  const unsigned = signed.replace(/^[-+]/, '');
+/** The currencies config's metas by code — for the USDT value, which is not in the row's currency. */
+type MetaByCode = Partial<Record<string, AmountPrecisionMeta>>;
+
+/** A decimal string without its sign — the side already says which way it went. */
+const unsigned = <T extends string | null | undefined>(value: T) =>
+  (value?.trim().replace(/^[-+]/, '') ?? value) as T;
+
+export const mapInventoryMovement = (
+  row: OTCProviderInventoryMovementOutputDTOV1,
+  metaByCode?: MetaByCode
+) => {
   // Keyed by the always-present currency code, never the nullable meta: with no
   // meta a crypto amount would otherwise be taken for rial and lose its decimals.
   const amount = (value: string) =>
@@ -88,15 +93,18 @@ export const mapInventoryMovement = (row: OTCProviderInventoryMovementOutputDTOV
     signed_amount: amount(row.signed_amount),
     // Unit prices are always rial, whatever the movement's currency.
     unit_price: rialToToman(row.unit_price),
-    // Derived, no api counterpart. The platform's side of the movement: stock
-    // coming in was bought, stock going out was sold.
-    side: signed.startsWith('-') ? TradeSideType.SELL : TradeSideType.BUY,
-    /** The amount without its sign — `side` already says which way it went. */
-    volume: amount(unsigned),
-    /** What it came to in toman: volume × unit price on the raw strings. A toman movement is money already. */
-    total:
-      row.unit_price == null || isIrrCurrency(row.currency_type)
-        ? null
-        : rialToToman(multiplyDecimalStrings(unsigned, row.unit_price)),
+    // Movements recorded before the api sent a side get the platform's side from
+    // the sign: stock coming in was bought, stock going out was sold.
+    side_type:
+      row.side_type ??
+      (row.signed_amount.trim().startsWith('-') ? TradeSideType.SELL : TradeSideType.BUY),
+    value_in_irr: formatAmountByCurrency(unsigned(row.value_in_irr), CurrencyType.IRR),
+    value_in_usdt: formatAmountByCurrency(
+      unsigned(row.value_in_usdt),
+      CurrencyType.USDT,
+      metaByCode?.[CurrencyType.USDT]
+    ),
+    /** Derived, no api counterpart: the amount without its sign. */
+    volume: amount(unsigned(row.signed_amount)),
   };
 };

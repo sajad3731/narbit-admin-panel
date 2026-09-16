@@ -67,7 +67,7 @@ const InventoryTransactionsPage: FC = () => {
     TransactionsFiltersValues
   >({
     control: methods.control,
-    filterFields: ['provider_name', 'movement_type', 'date_from', 'date_to'],
+    filterFields: ['provider_name', 'side_type', 'date_from', 'date_to'],
     table,
   });
 
@@ -111,6 +111,7 @@ const InventoryTransactionsPage: FC = () => {
     { label: t('currency') },
     { label: t('inventory.trade-side') },
     { label: t('inventory.amount') },
+    { label: t('inventory.value-in-usdt') },
     { label: t('inventory.unit-price') },
     { label: t('inventory.total') },
     { label: t('created-at'), id: 'created_at' },
@@ -126,11 +127,8 @@ const InventoryTransactionsPage: FC = () => {
         ]}
         action={
           // Provider and currency are picked from the dashboard's pairs, so the
-          // flow needs that list as well as a side the role can record.
-          <Can
-            allOf={[PERM.otcGetInventoryDashboard]}
-            anyOf={[PERM.otcRecordTopup, PERM.otcRecordWithdrawal]}
-          >
+          // flow needs that list as well as the trade fill itself.
+          <Can allOf={[PERM.otcGetInventoryDashboard, PERM.otcRecordManualTradeFill]}>
             <Button
               variant="outlined"
               startIcon={<Plus size={20} />}

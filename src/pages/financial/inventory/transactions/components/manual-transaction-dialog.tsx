@@ -20,15 +20,12 @@ import { useTranslate } from '@/locales';
 
 import { multiplyDecimalStrings } from '@/utils/number';
 
-import { TradeSideType } from '@/api/generated/api';
-import { useRoles } from '@/auth/context/use-roles';
-import { PERM } from '@/auth/permissions.generated';
+import { CurrencyType, TradeSideType } from '@/api/generated/api';
 import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 import { TRADE_SIDE } from '@/constants/selects';
-import { useRecordTopup } from '@/domains/inventory/hooks/useRecordTopup';
-import { useRecordWithdrawal } from '@/domains/inventory/hooks/useRecordWithdrawal';
+import { useRecordManualTradeFill } from '@/domains/inventory/hooks/useRecordManualTradeFill';
 
 import { Figure } from '../../components/stat-row';
 import { isPositiveDecimal } from '../../utils';
@@ -46,9 +43,9 @@ interface ManualTransactionDialogProps {
 // ----------------------------------------------------------------------
 
 /**
- * A transaction recorded by hand against any pair: buying records a topup,
- * selling a withdrawal. The endpoints book it at the time it is sent, so there
- * is no date to pick.
+ * A transaction recorded by hand against any non-toman pair, booked as a trade
+ * fill against IRR. The endpoint books it at the time it is sent, so there is
+ * no date to pick.
  */
 export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
   open,
@@ -56,15 +53,8 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
   onClose,
 }) => {
   const { t } = useTranslate('common');
-  const { can } = useRoles();
 
-  // Only the sides the role can record are offered.
-  const sideOptions = TRADE_SIDE.filter(({ value }) =>
-    can(value === TradeSideType.BUY ? PERM.otcRecordTopup : PERM.otcRecordWithdrawal)
-  );
-
-  const { mutateAsync: recordTopup, isPending: isToppingUp } = useRecordTopup();
-  const { mutateAsync: recordWithdrawal, isPending: isWithdrawing } = useRecordWithdrawal();
+  const { mutateAsync: recordTradeFill, isPending } = useRecordManualTradeFill();
 
   // Built once per locale — rebuilding the zod schema on every render is waste.
   const formSchema = useMemo(() => getManualTransactionSchema(t), [t]);
@@ -74,27 +64,29 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
     defaultValues: manualTransactionDefaults,
   });
 
-  // A fresh form on every open, on a side the role can record.
+  // A fresh form on every open.
   useEffect(() => {
     if (!open) return;
 
-    methods.reset({
-      ...manualTransactionDefaults,
-      side: sideOptions[0]?.value ?? TradeSideType.BUY,
-    });
+    methods.reset(manualTransactionDefaults);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const [providerName, currencyType, side, amount, unitPrice] = useWatch({
+  const [providerName, currencyType, sideType, amount, unitPrice] = useWatch({
     control: methods.control,
-    name: ['provider_name', 'currency_type', 'side', 'amount', 'unit_price'],
+    name: ['provider_name', 'currency_type', 'side_type', 'amount', 'unit_price'],
   });
 
-  const providers = useMemo(
-    () => [...new Set(pairs.map(({ provider_name }) => provider_name))],
+  // The quote is always IRR, so a toman pair has nothing to trade against.
+  const tradablePairs = useMemo(
+    () => pairs.filter(({ currency_type }) => currency_type !== CurrencyType.IRR),
     [pairs]
   );
-  const providerPairs = pairs.filter(({ provider_name }) => provider_name === providerName);
+  const providers = useMemo(
+    () => [...new Set(tradablePairs.map(({ provider_name }) => provider_name))],
+    [tradablePairs]
+  );
+  const providerPairs = tradablePairs.filter(({ provider_name }) => provider_name === providerName);
   const pair = providerPairs.find(({ currency_type }) => currency_type === currencyType) ?? null;
 
   // A provider that does not hold the picked currency clears it.
@@ -111,13 +103,15 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
       ? multiplyDecimalStrings(typedAmount, typedPrice)
       : null;
 
-  const onSubmit = methods.handleSubmit(async ({ side: tradeSide, ...values }) => {
+  const onSubmit = methods.handleSubmit(async ({ currency_type: _picked, ...values }) => {
     if (!pair) return;
 
-    const record = tradeSide === TradeSideType.BUY ? recordTopup : recordWithdrawal;
-
     try {
-      await record({ ...values, currency_type: pair.currency_type });
+      await recordTradeFill({
+        ...values,
+        base_currency_type: pair.currency_type,
+        quote_currency_type: CurrencyType.IRR,
+      });
       toast.success(t('inventory.save-success'));
       onClose();
     } catch {
@@ -154,8 +148,8 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
                 )
               )}
             </Field.Select>
-            <Field.Select name="side" label={t('inventory.trade-side')}>
-              {sideOptions.map(({ value, label }) => (
+            <Field.Select name="side_type" label={t('inventory.trade-side')}>
+              {TRADE_SIDE.map(({ value, label }) => (
                 <MenuItem key={value} value={value}>
                   {t(label)}
                 </MenuItem>
@@ -167,12 +161,7 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
               label={t('inventory.amount')}
               helperText={t('inventory.amount-positive-hint')}
             />
-            <Field.Text
-              name="unit_price"
-              type="number"
-              label={t('inventory.unit-price')}
-              helperText={t('inventory.unit-price-hint')}
-            />
+            <Field.Text name="unit_price" type="number" label={t('inventory.unit-price')} />
             <Field.Text name="notes" label={t('inventory.notes')} multiline minRows={3} />
 
             <Stack
@@ -187,7 +176,9 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
               }}
             >
               <Typography variant="caption">
-                {t(side === TradeSideType.SELL ? 'inventory.total-sell' : 'inventory.total-buy')}
+                {t(
+                  sideType === TradeSideType.SELL ? 'inventory.total-sell' : 'inventory.total-buy'
+                )}
               </Typography>
               <Figure value={total} size="sm" />
             </Stack>
@@ -198,7 +189,7 @@ export const ManualTransactionDialog: FC<ManualTransactionDialogProps> = ({
           <Button variant="outlined" onClick={onClose}>
             {t('back')}
           </Button>
-          <Button variant="contained" type="submit" loading={isToppingUp || isWithdrawing}>
+          <Button variant="contained" type="submit" loading={isPending}>
             {t('submit')}
           </Button>
         </DialogActions>

@@ -11,5 +11,7 @@ export const useExportInventoryMovementsCsv = () =>
   useMutation({
     mutationKey: ['exportInventoryMovementsCsv'],
     mutationFn: async (params: MappedSearchInventoryMovementsInput) =>
-      String((await otcExportInventoryMovementsCsv(mapExportInventoryMovementsInput(params))) ?? ''),
+      String(
+        (await otcExportInventoryMovementsCsv(mapExportInventoryMovementsInput(params))) ?? ''
+      ),
   });

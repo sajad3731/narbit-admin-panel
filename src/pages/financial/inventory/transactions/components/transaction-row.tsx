@@ -5,6 +5,7 @@ import { TableCell, TableRow } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
+import { CurrencyType } from '@/api/generated/api';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
@@ -32,7 +33,7 @@ export const TransactionRow: FC<TransactionRowProps> = ({ rowNumber, row }) => (
     </TableCell>
 
     <TableCell>
-      <TChip size="small" variant="soft" {...SideChipMapper[row.side]} />
+      <TChip size="small" variant="soft" {...SideChipMapper[row.side_type]} />
     </TableCell>
 
     <TableCell>
@@ -43,13 +44,24 @@ export const TransactionRow: FC<TransactionRowProps> = ({ rowNumber, row }) => (
       />
     </TableCell>
 
+    <TableCell>
+      <ShowCurrency
+        value={row.value_in_usdt}
+        currencyType={CurrencyType.USDT}
+        stackProps={{ sx: { justifyContent: 'flex-start' } }}
+      />
+    </TableCell>
+
     {/* unit price and total are toman */}
     <TableCell>
       <ShowCurrency value={row.unit_price} stackProps={{ sx: { justifyContent: 'flex-start' } }} />
     </TableCell>
 
     <TableCell>
-      <ShowCurrency value={row.total} stackProps={{ sx: { justifyContent: 'flex-start' } }} />
+      <ShowCurrency
+        value={row.value_in_irr}
+        stackProps={{ sx: { justifyContent: 'flex-start' } }}
+      />
     </TableCell>
 
     <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</TableCell>

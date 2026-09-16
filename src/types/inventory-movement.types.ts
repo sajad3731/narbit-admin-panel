@@ -21,15 +21,3 @@ export const INVENTORY_STATE_PRIORITY: Record<InventoryState, number> = {
   OK: 3,
   UNTRACKED: 4,
 };
-
-/**
- * What a pair needs to get back to its desired balance. Worked out on the page
- * from its state and the sign of its delta — the api does not send it.
- */
-export const InventoryNeed = {
-  SUPPLY: 'SUPPLY',
-  SALE: 'SALE',
-  BALANCED: 'BALANCED',
-} as const;
-
-export type InventoryNeed = (typeof InventoryNeed)[keyof typeof InventoryNeed];

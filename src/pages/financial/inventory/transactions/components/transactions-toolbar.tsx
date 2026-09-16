@@ -9,7 +9,7 @@ import { useTranslate } from '@/locales';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { Field } from '@/components/hook-form';
-import { INVENTORY_MOVEMENT_TYPES } from '@/constants/selects';
+import { TRADE_SIDE } from '@/constants/selects';
 
 // ----------------------------------------------------------------------
 
@@ -23,8 +23,7 @@ interface TransactionsToolbarProps {
 // ----------------------------------------------------------------------
 
 /**
- * The list's filters and its export. The api filters on the movement's type,
- * not on its side, so that is the filter offered.
+ * The list's filters and its export.
  *
  * The fields live in the list's form, so this has to render inside its `Form`.
  */
@@ -50,9 +49,9 @@ export const TransactionsToolbar: FC<TransactionsToolbarProps> = ({
         </Grid>
       )}
       <Grid size={{ xs: 6, sm: 4, md: 2.5 }}>
-        <Field.Select name="movement_type" label={t('inventory.movement-type')} clearable>
+        <Field.Select name="side_type" label={t('inventory.trade-side')} clearable>
           <MenuItem value="" sx={{ display: 'none' }} />
-          {INVENTORY_MOVEMENT_TYPES.map(({ value, label }) => (
+          {TRADE_SIDE.map(({ value, label }) => (
             <MenuItem key={value} value={value}>
               {t(label)}
             </MenuItem>

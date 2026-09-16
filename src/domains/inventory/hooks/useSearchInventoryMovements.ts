@@ -1,4 +1,5 @@
 import { useOtcSearchOtcProviderInventoryMovements } from '@/api/generated/api';
+import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
 
 import {
   mapInventoryMovement,
@@ -11,8 +12,10 @@ type OriginalQueryOptions = Parameters<typeof useOtcSearchOtcProviderInventoryMo
 export const useSearchInventoryMovements = (
   params?: MappedSearchInventoryMovementsInput,
   options?: OriginalQueryOptions[1]
-) =>
-  useOtcSearchOtcProviderInventoryMovements(
+) => {
+  const { data: currencies } = useCurrencies();
+
+  return useOtcSearchOtcProviderInventoryMovements(
     params ? mapSearchInventoryMovementsInput(params) : undefined,
     {
       query: {
@@ -20,8 +23,9 @@ export const useSearchInventoryMovements = (
         ...options?.query,
         select: ({ items, ...data }) => ({
           ...data,
-          rows: items.map(mapInventoryMovement),
+          rows: items.map((row) => mapInventoryMovement(row, currencies?.metaByCode)),
         }),
       },
     }
   );
+};

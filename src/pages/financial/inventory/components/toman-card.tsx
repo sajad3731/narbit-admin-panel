@@ -6,17 +6,17 @@ import { Avatar, Box, Card, Skeleton, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
-import { CurrencyType } from '@/api/generated/api';
+import { CurrencyType, TreasuryBalanceComparisonStatusType } from '@/api/generated/api';
 import { useRoles } from '@/auth/context/use-roles';
 import { PERM } from '@/auth/permissions.generated';
 import { TChip } from '@/components/translated-chip';
-import { InventoryNeedChipMapper } from '@/constants/chips';
+import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { usePlatformAccountsTotalBalance } from '@/domains/configs/platform-bank-accounts/hooks/usePlatformAccountsTotalBalance';
+import { usePlatformBankVsWalletBalanceComparison } from '@/domains/configs/platform-bank-accounts/hooks/usePlatformBankVsWalletBalanceComparison';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
 import { useTotalUserWalletBalance } from '@/domains/ledger/hooks/useTotalUserWalletBalance';
-import { normalizeAndTrimDecimal, subtractDecimalStrings } from '@/utils/number';
 
-import { signOfAmount } from '../utils';
+import { statusColor } from '../utils';
 import { Figure, FIGURE_TYPOGRAPHY, StatPanel, StatRow } from './stat-row';
 
 // ----------------------------------------------------------------------
@@ -29,46 +29,39 @@ interface TomanCardProps {
 
 /**
  * The platform's toman position: what its bank accounts hold against what it
- * owes users in their wallets. Each total is its own endpoint, so a role sees
- * whichever it holds, and the comparison only with both.
+ * owes users in their wallets. The comparison endpoint carries both totals and
+ * their difference; a role without it still sees whichever total it can fetch
+ * on its own.
  */
 export const TomanCard: FC<TomanCardProps> = ({ refetchInterval }) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
 
-  const canSeeBanks = can(PERM.fiatGetPlatformAccountsTotalBalance);
-  const canSeeWallets = can(PERM.ledgerGetTotalUserWalletBalance);
+  const canCompare = can(PERM.fiatGetPlatformBankVsWalletBalanceComparison);
+  const canSeeBanks = canCompare || can(PERM.fiatGetPlatformAccountsTotalBalance);
+  const canSeeWallets = canCompare || can(PERM.ledgerGetTotalUserWalletBalance);
 
   const { data: currencies } = useCurrencies();
-  // `isLoading` is the first fetch only, and stays false for a query the role cannot run.
+  // `isLoading` is the first fetch only, and stays false for a query that never runs.
+  const { data: comparison, isLoading: comparisonLoading } =
+    usePlatformBankVsWalletBalanceComparison({
+      query: { enabled: canCompare, refetchInterval },
+    });
+  // The single totals only stand in when the comparison is out of reach.
   const { data: banks, isLoading: banksLoading } = usePlatformAccountsTotalBalance({
-    query: { enabled: canSeeBanks, refetchInterval },
+    query: { enabled: !canCompare && canSeeBanks, refetchInterval },
   });
-  const { data: wallets, isLoading: walletsLoading } = useTotalUserWalletBalance(
-    CurrencyType.IRR,
-    { query: { enabled: canSeeWallets, refetchInterval } }
-  );
-  const differenceLoading = banksLoading || walletsLoading;
+  const { data: wallets, isLoading: walletsLoading } = useTotalUserWalletBalance(CurrencyType.IRR, {
+    query: { enabled: !canCompare && canSeeWallets, refetchInterval },
+  });
 
   if (!canSeeBanks && !canSeeWallets) return null;
 
-  const bankTotal = banks?.total_balance;
-  const walletTotal = wallets?.total_balance;
+  const bankTotal = canCompare ? comparison?.bank_balance_total : banks?.total_balance;
+  const walletTotal = canCompare ? comparison?.wallet_balance_total : wallets?.total_balance;
 
-  const difference =
-    bankTotal != null && walletTotal != null
-      ? subtractDecimalStrings(bankTotal, walletTotal)
-      : null;
-  // A ratio for display only — the amounts themselves never go through `Number`.
-  const differencePercent =
-    difference != null && signOfAmount(walletTotal) !== 0
-      ? normalizeAndTrimDecimal(String((Number(difference) / Number(walletTotal)) * 100), {
-          precision: 2,
-        })
-      : null;
-
-  const sign = signOfAmount(difference);
-  const differenceColor = sign < 0 ? 'error.main' : sign > 0 ? 'success.main' : undefined;
+  const status = comparison?.comparison_status;
+  const differenceColor = statusColor(status);
 
   return (
     <Card sx={{ p: { xs: 2, sm: 3, md: 4 }, borderRadius: 3 }}>
@@ -94,30 +87,48 @@ export const TomanCard: FC<TomanCardProps> = ({ refetchInterval }) => {
               <StatRow
                 icon={<Landmark />}
                 label={t('inventory.banks-total')}
-                value={<Figure value={bankTotal} loading={banksLoading} />}
+                value={
+                  <Figure
+                    value={bankTotal}
+                    loading={canCompare ? comparisonLoading : banksLoading}
+                  />
+                }
               />
             )}
             {canSeeWallets && (
               <StatRow
                 icon={<Banknote />}
                 label={t('inventory.user-wallets-total')}
-                value={<Figure value={walletTotal} loading={walletsLoading} />}
+                value={
+                  <Figure
+                    value={walletTotal}
+                    loading={canCompare ? comparisonLoading : walletsLoading}
+                  />
+                }
               />
             )}
           </StatPanel>
 
-          {canSeeBanks && canSeeWallets && (
+          {canCompare && (
             <StatPanel>
               <StatRow
                 icon={<ChartLine />}
                 label={t('inventory.delta')}
                 value={
-                  <Figure value={difference} color={differenceColor} loading={differenceLoading} />
+                  <Figure
+                    value={comparison?.difference}
+                    color={differenceColor}
+                    loading={comparisonLoading}
+                  />
                 }
                 valueAdornment={
-                  sign < 0 ? (
-                    <TChip size="small" variant="soft" {...InventoryNeedChipMapper.SUPPLY} />
-                  ) : null
+                  !status || status === TreasuryBalanceComparisonStatusType.BALANCED ? null : (
+                    <TChip
+                      size="small"
+                      variant="soft"
+                      {...BalanceComparisonStatusChipMapper[status]}
+                    />
+                  )
                 }
               />
               <StatRow
@@ -125,9 +136,9 @@ export const TomanCard: FC<TomanCardProps> = ({ refetchInterval }) => {
                 label={t('inventory.deviation-percent')}
                 value={
                   <Typography sx={{ typography: FIGURE_TYPOGRAPHY.md, color: differenceColor }}>
-                    {differencePercent != null ? (
-                      `${differencePercent}%`
-                    ) : differenceLoading ? (
+                    {comparison?.difference_percent != null ? (
+                      `${comparison.difference_percent}%`
+                    ) : comparisonLoading ? (
                       <Skeleton variant="text" width={60} />
                     ) : (
                       '-'

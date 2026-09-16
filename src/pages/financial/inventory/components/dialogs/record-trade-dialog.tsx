@@ -20,23 +20,19 @@ import {
 
 import { useTranslate } from '@/locales';
 
-import { TradeSideType } from '@/api/generated/api';
-import { useRoles } from '@/auth/context/use-roles';
-import { PERM } from '@/auth/permissions.generated';
+import { CurrencyType, TradeSideType } from '@/api/generated/api';
 import { Dialog } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { toast } from '@/components/snackbar';
 import { TChip } from '@/components/translated-chip';
 import { VerticalItem } from '@/components/vertical-item';
-import { InventoryNeedChipMapper } from '@/constants/chips';
+import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { TRADE_SIDE } from '@/constants/selects';
-import { useRecordTopup } from '@/domains/inventory/hooks/useRecordTopup';
-import { useRecordWithdrawal } from '@/domains/inventory/hooks/useRecordWithdrawal';
-import { InventoryNeed } from '@/types/inventory-movement.types';
+import { useRecordManualTradeFill } from '@/domains/inventory/hooks/useRecordManualTradeFill';
 import { signedAmountSxColor } from '@/utils/ui';
 
 import { getRecordTradeSchema, recordTradeDefaults } from '../../schema';
-import { getInventoryNeed, sideForAmount, stopLossPrice, unitOf } from '../../utils';
+import { sideForStatus, statusColor, stopLossPrice, unitOf } from '../../utils';
 import { Figure } from '../stat-row';
 import { useMovementPreview } from './use-movement-preview';
 
@@ -52,32 +48,19 @@ interface RecordTradeDialogProps {
 // ----------------------------------------------------------------------
 
 /**
- * Settling a pair with the market: buying stock back records a topup, selling a
- * surplus off records a withdrawal. The card it opens from adds every provider
- * up, so the pair is picked here. The price is what makes it a trade — it is
- * held against the stop-loss, and the preview turns the two into the P&L.
+ * Settling a pair with the market, booked as a trade fill against IRR — the same
+ * base and quote legs a settled user trade writes. The card it opens from adds
+ * every provider up, so the pair is picked here. The price is held against the
+ * stop-loss, and the topup/withdrawal preview turns the two into the P&L.
  */
 export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onClose }) => {
   const { t } = useTranslate('common');
-  const { can } = useRoles();
 
-  // Only the sides the role can record are offered.
-  const sideOptions = TRADE_SIDE.filter(({ value }) =>
-    can(value === TradeSideType.BUY ? PERM.otcRecordTopup : PERM.otcRecordWithdrawal)
-  );
+  // The side that brings a pair back to its desired balance.
+  const suggestedSide = (pair?: MappedInventoryDashboardRow) =>
+    sideForStatus(pair?.comparison_status) ?? TradeSideType.BUY;
 
-  // The side that settles a pair's delta, when the role can record it.
-  const suggestedSide = (pair?: MappedInventoryDashboardRow) => {
-    const suggested = pair ? sideForAmount(pair.delta) : undefined;
-    return (
-      sideOptions.find(({ value }) => value === suggested)?.value ??
-      sideOptions[0]?.value ??
-      TradeSideType.BUY
-    );
-  };
-
-  const { mutateAsync: recordTopup, isPending: isToppingUp } = useRecordTopup();
-  const { mutateAsync: recordWithdrawal, isPending: isWithdrawing } = useRecordWithdrawal();
+  const { mutateAsync: recordTradeFill, isPending } = useRecordManualTradeFill();
 
   // Built once per locale — rebuilding the zod schema on every render is waste.
   const formSchema = useMemo(() => getRecordTradeSchema(t), [t]);
@@ -95,14 +78,14 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
     methods.reset({
       ...recordTradeDefaults,
       provider_name: onlyRow?.provider_name ?? '',
-      side: suggestedSide(onlyRow),
+      side_type: suggestedSide(onlyRow),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const [providerName, side, amount, unitPrice] = useWatch({
     control: methods.control,
-    name: ['provider_name', 'side', 'amount', 'unit_price'],
+    name: ['provider_name', 'side_type', 'amount', 'unit_price'],
   });
 
   const row = rows.find((candidate) => candidate.provider_name === providerName) ?? null;
@@ -111,7 +94,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
 
   // Picking a provider moves the side to the one that settles its delta.
   useEffect(() => {
-    if (row) methods.setValue('side', suggestedSide(row));
+    if (row) methods.setValue('side_type', suggestedSide(row));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [providerName]);
 
@@ -122,23 +105,21 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
     unitPrice
   );
 
-  const onSubmit = methods.handleSubmit(async ({ side: tradeSide, ...values }) => {
+  const onSubmit = methods.handleSubmit(async (values) => {
     if (!row) return;
 
-    const record = tradeSide === TradeSideType.BUY ? recordTopup : recordWithdrawal;
-
     try {
-      await record({ currency_type: row.currency_type, ...values });
+      await recordTradeFill({
+        ...values,
+        base_currency_type: row.currency_type,
+        quote_currency_type: CurrencyType.IRR,
+      });
       toast.success(t('inventory.save-success'));
       onClose();
     } catch {
       // global toast handled by the axios interceptor
     }
   });
-
-  const need = row ? getInventoryNeed(row) : InventoryNeed.BALANCED;
-  const needColor =
-    need === InventoryNeed.BALANCED ? undefined : `${InventoryNeedChipMapper[need].color}.main`;
 
   return (
     <Dialog
@@ -179,7 +160,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
                     <Figure
                       value={row.delta}
                       unit={unit}
-                      color={needColor}
+                      color={statusColor(row.comparison_status)}
                       size="sm"
                       align="start"
                     />
@@ -189,12 +170,16 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
                   title={t('inventory.stop-loss')}
                   text={<Figure value={stopLossPrice(row, side)} size="sm" align="start" />}
                 />
-                <TChip variant="soft" {...InventoryNeedChipMapper[need]} sx={{ height: 38 }} />
+                <TChip
+                  variant="soft"
+                  {...BalanceComparisonStatusChipMapper[row.comparison_status]}
+                  sx={{ height: 38 }}
+                />
               </Box>
             )}
 
-            <Field.Select name="side" label={t('inventory.trade-side')}>
-              {sideOptions.map(({ value, label }) => (
+            <Field.Select name="side_type" label={t('inventory.trade-side')}>
+              {TRADE_SIDE.map(({ value, label }) => (
                 <MenuItem key={value} value={value}>
                   {t(label)}
                 </MenuItem>
@@ -234,7 +219,7 @@ export const RecordTradeDialog: FC<RecordTradeDialogProps> = ({ open, rows, onCl
           <Button variant="outlined" onClick={onClose}>
             {t('back')}
           </Button>
-          <Button variant="contained" type="submit" loading={isToppingUp || isWithdrawing}>
+          <Button variant="contained" type="submit" loading={isPending}>
             {t('submit')}
           </Button>
         </DialogActions>

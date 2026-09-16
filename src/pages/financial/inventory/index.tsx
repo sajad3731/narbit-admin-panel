@@ -106,16 +106,21 @@ const InventoryPage: FC = () => {
               </Button>
             </Grid>
           </Can>
-          {/* No endpoint behind these yet — on the page so admins know they are coming. */}
-          <Grid size={{ xs: 12, sm: 'auto' }}>
-            <FutureActionButton
-              variant="soft"
-              color="inherit"
-              startIcon={<History size={20} />}
-              label={t('inventory.pnl-history')}
-              fullWidth
-            />
-          </Grid>
+          <Can perm={PERM.otcGetInventoryPnlTransactions}>
+            <Grid size={{ xs: 12, sm: 'auto' }}>
+              <Button
+                component={RouterLink}
+                href={paths.financial.inventory.pnlHistory}
+                variant="soft"
+                color="inherit"
+                startIcon={<History size={20} />}
+                fullWidth
+              >
+                {t('inventory.pnl-history')}
+              </Button>
+            </Grid>
+          </Can>
+          {/* No endpoint behind this yet — on the page so admins know it is coming. */}
           <Grid size={{ xs: 12, sm: 'auto' }}>
             <FutureActionButton
               variant="soft"

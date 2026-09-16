@@ -6,8 +6,8 @@ import type {
   NotificationType,
 } from '@/api/generated/api';
 import type { MappedManualTransferConfirmation } from '@/domains/marketing/mappers/manual-transfer.mapper';
-import type { ManualTransferFormValues } from '../../schema';
 import type { FC } from 'react';
+import type { ManualTransferFormValues } from '../../schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
@@ -273,7 +273,7 @@ export const CreateManualTransferModal: FC<CreateManualTransferModalProps> = ({
               />
               <Field.Text
                 name="sender_user_uuid"
-                label={t('manual-transfer.source-id')}
+                label={t('manual-transfer.source')}
                 placeholder={t('uuid')}
               />
 

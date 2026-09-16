@@ -38,6 +38,9 @@ const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/financial/inv
 const InventoryTransactionsPage = lazyWithRetry(
   () => import('@/pages/financial/inventory/transactions')
 );
+const InventoryPnlHistoryPage = lazyWithRetry(
+  () => import('@/pages/financial/inventory/pnl-history')
+);
 const OtcSettlementsPage = lazyWithRetry(() => import('@/pages/otc/settlements'));
 
 // Content domain pages
@@ -181,6 +184,10 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.financial.inventory.transactions,
         element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryTransactionsPage />),
+      },
+      {
+        path: paths.financial.inventory.pnlHistory,
+        element: guard(PERM.otcGetInventoryPnlTransactions, <InventoryPnlHistoryPage />),
       },
       {
         path: paths.financial.otc.settlements,

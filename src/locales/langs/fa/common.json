@@ -983,9 +983,9 @@
       "ALERT_ONLY": "فقط هشدار",
       "BLOCK_ON_EMPTY": "مسدودسازی در صورت خالی"
     },
-    "needs": {
-      "SUPPLY": "نیاز به تامین",
-      "SALE": "نیاز به فروش",
+    "comparison-status": {
+      "NEEDS_TOPUP": "نیاز به تامین",
+      "NEEDS_SELL": "نیاز به فروش",
       "BALANCED": "متعادل"
     },
     "from": "از تاریخ",
@@ -996,17 +996,15 @@
     "one-way-trades": "خرید و فروش یک‌طرفه",
     "export-excel": "خروجی اکسل",
     "manual-transaction-title": "ثبت تراکنش دستی",
-    "movement-type": "نوع تراکنش",
-    "movement-types": {
-      "TRADE_FILL": "تسویه معامله",
-      "REBALANCE_TOPUP": "افزایش موجودی",
-      "REBALANCE_WITHDRAWAL": "برداشت موجودی",
-      "INITIAL_SEED": "موجودی اولیه",
-      "CORRECTION": "اصلاح"
-    },
     "total": "مجموع",
     "total-buy": "مجموع خرید",
-    "total-sell": "مجموع فروش"
+    "total-sell": "مجموع فروش",
+    "value-in-usdt": "حجم تتری",
+    "total-pnl": "مجموع سود و زیان",
+    "today-pnl": "سود و زیان امروز",
+    "settlement-price": "قیمت تسویه",
+    "loss-limit-price": "حد ضرر",
+    "occurred-at": "تاریخ"
   },
   "platform-bank-balances": {
     "title": "موجودی حساب‌ها",
@@ -1227,6 +1225,7 @@
       "GROUP": "گروهی"
     },
     "transfer-name": "نام انتقال",
+    "source": "مبدا",
     "source-id": "شناسه مبدا",
     "destination-account": "حساب مقصد",
     "transfer-amount": "مقدار انتقال",

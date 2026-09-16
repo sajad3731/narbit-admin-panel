@@ -1647,6 +1647,33 @@ export const CryptoWithdrawStatusType = {
   MANUALLY_COMPLETED: 'MANUALLY_COMPLETED',
 } as const;
 
+/**
+ * Result of comparing a held balance against a target/counterpart balance.
+ */
+export type TreasuryBalanceComparisonStatusType = typeof TreasuryBalanceComparisonStatusType[keyof typeof TreasuryBalanceComparisonStatusType];
+
+
+export const TreasuryBalanceComparisonStatusType = {
+  BALANCED: 'BALANCED',
+  NEEDS_TOPUP: 'NEEDS_TOPUP',
+  NEEDS_SELL: 'NEEDS_SELL',
+} as const;
+
+/**
+ * Aggregate current vs. desired balance for one currency across every active provider holding it.
+ */
+export interface CurrencyInventoryBalanceComparisonOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  current_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  desired_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  difference: string;
+  difference_percent: string | null;
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
+}
+
 export interface DebitAccountRestInputDTOV1 {
   amount: number | string;
   description?: string | null;
@@ -2475,6 +2502,8 @@ export interface InventoryDashboardRowOutputDTOV1 {
   alert_deviation_percent: string | null;
   state: string;
   readonly currency_meta: CurrencyMeta | null;
+  /** Direction of the desired-vs-current gap (distinct from `state`, which encodes severity). */
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
 }
 
 export interface InventoryDashboardOutputDTOV1 {
@@ -2532,6 +2561,27 @@ export interface InventoryPnlReportOutputDTOV1 {
   period_from: string;
   period_to: string;
   rows: InventoryPnlRowOutputDTOV1[];
+}
+
+/**
+ * One row: a single topup/withdrawal vs. the volume-weighted average price of
+ * same-side movements in the same window (قیمت تسویه vs. حد ضرر).
+ *
+ * BUY (topup): profit when settlement_price is below the average (bought cheap).
+ * SELL (withdrawal): profit when settlement_price is above the average (sold high).
+ * None when the side has no priced movements in the window to average against.
+ */
+export interface InventoryPnlTransactionOutputDTOV1 {
+  otc_provider_inventory_movement_uuid: string;
+  provider_name: string;
+  currency_type: CurrencyType;
+  side_type: TradeSideType;
+  occurred_at: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_amount: string;
+  settlement_price: string | null;
+  loss_limit_price: string | null;
+  profit_or_loss_amount: string | null;
 }
 
 /**
@@ -3321,6 +3371,9 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   created_by_admin: string | null;
   notes: string | null;
   created_at: string;
+  side_type?: TradeSideType | null;
+  value_in_irr?: string | null;
+  value_in_usdt?: string | null;
   readonly currency_meta: CurrencyMeta | null;
 }
 
@@ -3480,6 +3533,22 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
 }
 
 /**
+ * Platform bank total (what we hold) vs. total user wallet balance (what we owe), for one currency.
+ */
+export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  bank_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  wallet_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  difference: string;
+  difference_percent: string | null;
+  generated_at: string;
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
+}
+
+/**
  * Live preview of what a topup/withdrawal would do -- nothing is recorded.
  *
  * ``reference_avg_price`` is the volume-weighted average TRADE_FILL price on the
@@ -3543,6 +3612,30 @@ export interface RecordInventoryMovementRestInputDTOV1 {
   currency_type: CurrencyType;
   amount: number | string;
   unit_price?: number | string | null;
+  notes?: string | null;
+}
+
+export interface RecordManualTradeFillOutputDTOV1 {
+  base_movement: OTCProviderInventoryMovementOutputDTOV1;
+  quote_movement: OTCProviderInventoryMovementOutputDTOV1;
+}
+
+/**
+ * Body for an admin-typed trade fill (§ ثبت خرید یا فروش on the currency card).
+ *
+ * Writes a TRADE_FILL movement pair (base + quote leg, same provider) -- the same
+ * shape `_record_movements_on_manual_completion` writes for a real settled trade --
+ * so it feeds settlement_remainder / bought_from_user / sold_to_user exactly like an
+ * automatic fill would. `side_type` is from the platform's own book: BUY means the
+ * platform acquired the base currency, SELL means it disposed of it.
+ */
+export interface RecordManualTradeFillRestInputDTOV1 {
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
+  side_type: TradeSideType;
+  amount: number | string;
+  unit_price: number | string;
+  provider_name?: string;
   notes?: string | null;
 }
 
@@ -3819,6 +3912,15 @@ export const SearchInternalTransfersSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
 } as const;
+
+export interface SearchInventoryPnlTransactionsOutputDTOV1 {
+  period_from: string | null;
+  period_to: string | null;
+  items: InventoryPnlTransactionOutputDTOV1[];
+  total_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_profit_or_loss: string;
+}
 
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
@@ -6869,6 +6971,151 @@ export type FiatGetPlatformAccountsTotalBalance503 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatGetPlatformAccountsTotalBalance503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison409Detail;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison503Detail;
 };
 
 /**
@@ -19522,6 +19769,10 @@ movement_type?: OTCProviderInventoryMovementType | null;
 reference_uuid?: string | null;
 date_from?: string | null;
 date_to?: string | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_type?: TradeSideType | null;
 };
 
 /**
@@ -20194,6 +20445,105 @@ export type OtcRecordInitialSeed503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordManualTradeFill401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill404Detail;
+};
+
+export type OtcRecordManualTradeFill422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcRecordManualTradeFill422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcRecordManualTradeFill422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill503Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryDashboard401Detail = {
   /** Error code identifier */
   code: string;
@@ -20267,6 +20617,91 @@ export type OtcGetInventoryDashboard503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcGetInventoryDashboard503Detail;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparisonParams = {
+/**
+ * Currency to aggregate current vs. desired balance for.
+ */
+currency_type: CurrencyType;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison401Detail;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcGetCurrencyInventoryBalanceComparison422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison503Detail;
 };
 
 export type OtcGetInventoryAlertsParams = {
@@ -20533,12 +20968,203 @@ export type OtcGetInventoryPnlReport503 = {
   detail?: OtcGetInventoryPnlReport503Detail;
 };
 
+export type OtcGetInventoryPnlTransactionsParams = {
+/**
+ * UTC start (inclusive). Omit together with period_to for all-time.
+ */
+period_from?: string | null;
+/**
+ * UTC end (exclusive). Omit together with period_from for all-time.
+ */
+period_to?: string | null;
+/**
+ * Filter by provider; omit for all.
+ */
+provider_name?: string | null;
+/**
+ * Filter by currency; omit for all.
+ */
+currency_type?: CurrencyType | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_types?: TradeSideType[] | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions401Detail;
+};
+
+export type OtcGetInventoryPnlTransactions422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcGetInventoryPnlTransactions422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcGetInventoryPnlTransactions422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions503Detail;
+};
+
+export type OtcExportInventoryPnlTransactionsCsvParams = {
+period_from?: string | null;
+period_to?: string | null;
+provider_name?: string | null;
+currency_type?: CurrencyType | null;
+side_types?: TradeSideType[] | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv401Detail;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcExportInventoryPnlTransactionsCsv422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv503Detail;
+};
+
 export type OtcExportInventoryMovementsCsvParams = {
 provider_name?: string | null;
 currency_type?: string | null;
 movement_type?: string | null;
 date_from?: string | null;
 date_to?: string | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_type?: TradeSideType | null;
 };
 
 /**
@@ -36257,6 +36883,102 @@ export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnTyp
 
 
 /**
+ * Platform bank total vs. total user wallet balance (IRR) -- what we hold vs. what we owe.
+ *
+ * Registered before the {uuid} route below so "balance-comparison" isn't swallowed as a path parameter.
+ * @summary Get Platform Bank Vs Wallet Balance Comparison
+ */
+export const fiatGetPlatformBankVsWalletBalanceComparison = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankVsWalletBalanceComparisonOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/balance-comparison`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatGetPlatformBankVsWalletBalanceComparisonQueryKey = () => {
+    return [
+    `/api/v1/admin/fiat/platform-bank-account-configs/balance-comparison`
+    ] as const;
+    }
+
+
+export const getFiatGetPlatformBankVsWalletBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFiatGetPlatformBankVsWalletBalanceComparisonQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>> = ({ signal }) => fiatGetPlatformBankVsWalletBalanceComparison(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FiatGetPlatformBankVsWalletBalanceComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>>
+export type FiatGetPlatformBankVsWalletBalanceComparisonQueryError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503
+
+
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Platform Bank Vs Wallet Balance Comparison
+ */
+
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFiatGetPlatformBankVsWalletBalanceComparisonQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Get Platform Bank Account Config
  */
 export const fiatGetPlatformBankAccountConfig = (
@@ -46289,6 +47011,78 @@ export const useOtcRecordInitialSeed = <TError = OtcRecordInitialSeed401 | OtcRe
     }
 
 /**
+ * Admin-typed خرید/فروش entry (ثبت خرید یا فروش on the currency card).
+ *
+ * Writes a TRADE_FILL movement pair (base + quote leg), not a topup/withdrawal --
+ * it must feed settlement_remainder and bought/sold-from-user like a real fill.
+ * @summary Record Manual Trade Fill
+ */
+export const otcRecordManualTradeFill = (
+    recordManualTradeFillRestInputDTOV1: RecordManualTradeFillRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<RecordManualTradeFillOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/manual-trade-fill`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: recordManualTradeFillRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcRecordManualTradeFillMutationKey = () => ['otcRecordManualTradeFill'] as const;
+
+export const getOtcRecordManualTradeFillMutationOptions = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordManualTradeFillMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, OtcRecordManualTradeFillMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  otcRecordManualTradeFill(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OtcRecordManualTradeFillMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordManualTradeFill>>>
+    export type OtcRecordManualTradeFillMutationBody = RecordManualTradeFillRestInputDTOV1
+    export type OtcRecordManualTradeFillMutationError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503
+    export type OtcRecordManualTradeFillMutationVariables = {data: RecordManualTradeFillRestInputDTOV1}
+
+    /**
+ * @summary Record Manual Trade Fill
+ */
+export const useOtcRecordManualTradeFill = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof otcRecordManualTradeFill>>,
+        TError,
+        OtcRecordManualTradeFillMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOtcRecordManualTradeFillMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Get Inventory Dashboard
  */
 export const otcGetInventoryDashboard = (
@@ -46369,6 +47163,100 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getOtcGetInventoryDashboardQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Currency Inventory Balance Comparison
+ */
+export const otcGetCurrencyInventoryBalanceComparison = (
+    params: OtcGetCurrencyInventoryBalanceComparisonParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<CurrencyInventoryBalanceComparisonOutputDTOV1>(
+      {url: `/api/v1/admin/otc/inventory-balance-comparison`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetCurrencyInventoryBalanceComparisonQueryKey = (params?: OtcGetCurrencyInventoryBalanceComparisonParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-balance-comparison`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcGetCurrencyInventoryBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetCurrencyInventoryBalanceComparisonQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>> = ({ signal }) => otcGetCurrencyInventoryBalanceComparison(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcGetCurrencyInventoryBalanceComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>>
+export type OtcGetCurrencyInventoryBalanceComparisonQueryError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503
+
+
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Currency Inventory Balance Comparison
+ */
+
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcGetCurrencyInventoryBalanceComparisonQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -46664,7 +47552,199 @@ export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof ot
 
 
 /**
- * CSV export of movements matching the filters (un-paginated up to 100k rows).
+ * Itemized سود و زیان table: one row per REBALANCE_TOPUP/WITHDRAWAL movement vs.
+ *
+ * the volume-weighted average price of same-side movements in the same window.
+ * @summary Get Inventory Pnl Transactions
+ */
+export const otcGetInventoryPnlTransactions = (
+    params?: OtcGetInventoryPnlTransactionsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchInventoryPnlTransactionsOutputDTOV1>(
+      {url: `/api/v1/admin/otc/inventory-pnl-transactions`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetInventoryPnlTransactionsQueryKey = (params?: OtcGetInventoryPnlTransactionsParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-pnl-transactions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcGetInventoryPnlTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryPnlTransactionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>> = ({ signal }) => otcGetInventoryPnlTransactions(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcGetInventoryPnlTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>>
+export type OtcGetInventoryPnlTransactionsQueryError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503
+
+
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params: undefined |  OtcGetInventoryPnlTransactionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Inventory Pnl Transactions
+ */
+
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcGetInventoryPnlTransactionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * CSV export of the itemized سود و زیان table matching the filters.
+ * @summary Export Inventory Pnl Transactions Csv
+ */
+export const otcExportInventoryPnlTransactionsCsv = (
+    params?: OtcExportInventoryPnlTransactionsCsvParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/otc/inventory-pnl-transactions.csv`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcExportInventoryPnlTransactionsCsvQueryKey = (params?: OtcExportInventoryPnlTransactionsCsvParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-pnl-transactions.csv`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcExportInventoryPnlTransactionsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcExportInventoryPnlTransactionsCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>> = ({ signal }) => otcExportInventoryPnlTransactionsCsv(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcExportInventoryPnlTransactionsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>>
+export type OtcExportInventoryPnlTransactionsCsvQueryError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503
+
+
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params: undefined |  OtcExportInventoryPnlTransactionsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Export Inventory Pnl Transactions Csv
+ */
+
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcExportInventoryPnlTransactionsCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * CSV export of movements matching the filters (un-paginated up to 10k rows).
  * @summary Export Inventory Movements Csv
  */
 export const otcExportInventoryMovementsCsv = (

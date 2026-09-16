@@ -172,6 +172,13 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     group: 'financial',
   },
   {
+    title: 'Inventory P&L history',
+    titleKey: 'common:inventory.pnl-history',
+    path: paths.financial.inventory.pnlHistory,
+    permission: PERM.otcGetInventoryPnlTransactions,
+    group: 'financial',
+  },
+  {
     title: 'OTC settlements',
     titleKey: 'layout:header.items.financial-management.otc',
     path: paths.financial.otc.settlements,

@@ -9,17 +9,29 @@ import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
-import { CurrencyType, TradeSideType } from '@/api/generated/api';
+import {
+  CurrencyType,
+  TradeSideType,
+  TreasuryBalanceComparisonStatusType,
+} from '@/api/generated/api';
 import { useRoles } from '@/auth/context/use-roles';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { TChip } from '@/components/translated-chip';
-import { InventoryNeedChipMapper } from '@/constants/chips';
+import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
+import { useInventoryBalanceComparison } from '@/domains/inventory/hooks/useInventoryBalanceComparison';
 import { useInventoryDigest } from '@/domains/inventory/hooks/useInventoryDigest';
-import { InventoryNeed, InventoryState } from '@/types/inventory-movement.types';
+import { InventoryState } from '@/types/inventory-movement.types';
 
-import { getInventoryNeed, sideForAmount, signOfAmount, stopLossPrice, unitOf } from '../utils';
+import {
+  sideForAmount,
+  sideForStatus,
+  signOfAmount,
+  statusColor,
+  stopLossPrice,
+  unitOf,
+} from '../utils';
 import { Figure, StatPanel, StatRow } from './stat-row';
 
 // ----------------------------------------------------------------------
@@ -57,6 +69,7 @@ export const TetherCard: FC<TetherCardProps> = ({
   const { can } = useRoles();
 
   const canSeeDigest = can(PERM.otcGetInventoryDigest);
+  const canSeeComparison = can(PERM.otcGetCurrencyInventoryBalanceComparison);
 
   const { data: currencies } = useCurrencies();
 
@@ -75,21 +88,24 @@ export const TetherCard: FC<TetherCardProps> = ({
     digestOptions
   );
 
+  // The difference and what it needs come worked out from the backend.
+  const { data: comparison, isLoading: comparisonLoading } = useInventoryBalanceComparison(
+    CurrencyType.USDT,
+    { query: { enabled: canSeeComparison, refetchInterval } }
+  );
+
   const settlementRemainder = tetherTotal(allTime);
   const settlementToday = tetherTotal(todays);
 
   const unit = summary ? unitOf(summary) : CurrencyType.USDT;
-  const need = summary ? getInventoryNeed(summary) : InventoryNeed.BALANCED;
   const isAlerting =
     summary?.state === InventoryState.ALERT || summary?.state === InventoryState.NEGATIVE;
-  const needColor =
-    need === InventoryNeed.BALANCED ? undefined : `${InventoryNeedChipMapper[need].color}.main`;
+  const status = comparison?.comparison_status;
 
   // Nothing to settle, nothing to lose on — the sub-line is left out.
-  const stopLoss = (amount: string | null | undefined) => {
-    if (!summary || !signOfAmount(amount)) return {};
+  const stopLoss = (side: TradeSideType | undefined) => {
+    if (!summary || !side) return {};
 
-    const side = sideForAmount(amount);
     return {
       subLabel: t(
         side === TradeSideType.BUY ? 'inventory.buy-stop-loss' : 'inventory.sell-stop-loss'
@@ -117,10 +133,9 @@ export const TetherCard: FC<TetherCardProps> = ({
             <Typography variant="h5">{t('usdt')}</Typography>
           </Stack>
 
-          {/* Buying records a topup and selling a withdrawal, against the provider
-              picked in the dialog; it offers the sides the role can record. */}
+          {/* Booked as a trade fill against the provider picked in the dialog. */}
           {onRecordTrade && (
-            <Can anyOf={[PERM.otcRecordTopup, PERM.otcRecordWithdrawal]}>
+            <Can perm={PERM.otcRecordManualTradeFill}>
               <Button
                 variant="outlined"
                 startIcon={<CircleFadingPlus size={20} />}
@@ -185,7 +200,9 @@ export const TetherCard: FC<TetherCardProps> = ({
                 icon={<ChartLine />}
                 label={t('inventory.settlement-remainder')}
                 value={<Figure value={settlementRemainder} unit={unit} loading={allTimeLoading} />}
-                {...stopLoss(settlementRemainder)}
+                {...stopLoss(
+                  signOfAmount(settlementRemainder) ? sideForAmount(settlementRemainder) : undefined
+                )}
               />
             )}
             {canSeeDigest && (
@@ -193,30 +210,43 @@ export const TetherCard: FC<TetherCardProps> = ({
                 icon={<ChartLine />}
                 label={t('inventory.settlement-today')}
                 value={<Figure value={settlementToday} unit={unit} loading={todaysLoading} />}
-                {...stopLoss(settlementToday)}
+                {...stopLoss(
+                  signOfAmount(settlementToday) ? sideForAmount(settlementToday) : undefined
+                )}
               />
             )}
-            <StatRow
-              icon={<ChartLine />}
-              label={t('inventory.delta')}
-              // TODO: need to be enable
-              // labelAdornment={
-              //   isAlerting ? (
-              //     <Box sx={{ display: 'flex', flexShrink: 0, color: 'error.main' }}>
-              //       <BellRing size={20} />
-              //     </Box>
-              //   ) : null
-              // }
-              value={
-                <Figure value={summary?.delta} unit={unit} color={needColor} loading={loading} />
-              }
-              valueAdornment={
-                need === InventoryNeed.BALANCED ? null : (
-                  <TChip size="small" variant="soft" {...InventoryNeedChipMapper[need]} />
-                )
-              }
-              {...stopLoss(summary?.delta)}
-            />
+            {canSeeComparison && (
+              <StatRow
+                icon={<ChartLine />}
+                label={t('inventory.delta')}
+                // TODO: need to be enable
+                // labelAdornment={
+                //   isAlerting ? (
+                //     <Box sx={{ display: 'flex', flexShrink: 0, color: 'error.main' }}>
+                //       <BellRing size={20} />
+                //     </Box>
+                //   ) : null
+                // }
+                value={
+                  <Figure
+                    value={comparison?.difference}
+                    unit={unit}
+                    color={statusColor(status)}
+                    loading={comparisonLoading}
+                  />
+                }
+                valueAdornment={
+                  !status || status === TreasuryBalanceComparisonStatusType.BALANCED ? null : (
+                    <TChip
+                      size="small"
+                      variant="soft"
+                      {...BalanceComparisonStatusChipMapper[status]}
+                    />
+                  )
+                }
+                {...stopLoss(sideForStatus(status))}
+              />
+            )}
           </StatPanel>
         </Box>
       </Stack>

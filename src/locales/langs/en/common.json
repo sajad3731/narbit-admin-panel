@@ -683,9 +683,9 @@
       "ALERT_ONLY": "Alert only",
       "BLOCK_ON_EMPTY": "Block on empty"
     },
-    "needs": {
-      "SUPPLY": "Needs supply",
-      "SALE": "Needs sale",
+    "comparison-status": {
+      "NEEDS_TOPUP": "Needs supply",
+      "NEEDS_SELL": "Needs sale",
       "BALANCED": "Balanced"
     },
     "from": "From",
@@ -696,17 +696,15 @@
     "one-way-trades": "One-way buy & sell",
     "export-excel": "Excel export",
     "manual-transaction-title": "Record a manual transaction",
-    "movement-type": "Transaction type",
-    "movement-types": {
-      "TRADE_FILL": "Trade fill",
-      "REBALANCE_TOPUP": "Rebalance topup",
-      "REBALANCE_WITHDRAWAL": "Rebalance withdrawal",
-      "INITIAL_SEED": "Initial seed",
-      "CORRECTION": "Correction"
-    },
     "total": "Total",
     "total-buy": "Total buy",
-    "total-sell": "Total sell"
+    "total-sell": "Total sell",
+    "value-in-usdt": "USDT volume",
+    "total-pnl": "Total P&L",
+    "today-pnl": "Today's P&L",
+    "settlement-price": "Settlement price",
+    "loss-limit-price": "Stop-loss price",
+    "occurred-at": "Date"
   },
   "platform-bank-balances": {
     "title": "Account balances",

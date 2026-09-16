@@ -14,7 +14,7 @@ import { isPlainDecimal, isPositiveDecimal } from './utils';
 // decimals and would drift through `Number`, so nothing here coerces — the
 // mappers convert units on the strings.
 
-const requiredPositiveDecimal = (t: TranslateFn) =>
+export const requiredPositiveDecimal = (t: TranslateFn) =>
   z
     .string()
     .trim()
@@ -66,7 +66,8 @@ export const movementDefaults: MovementFormValues = {
 };
 
 // ----------------------------------------------------------------------
-// Record buy or sell — a topup or a withdrawal with the price it traded at.
+// Record buy or sell — the api's trade fill body, less the currencies: the base
+// is the card's, the quote always IRR.
 
 export const getRecordTradeSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -77,10 +78,8 @@ export const getRecordTradeSchema = (t: TranslateFn) => {
       .string()
       .trim()
       .min(1, { error: t('field-required') }),
-    /** Which endpoint records it — buying is a topup, selling a withdrawal. Form-only, so the key is ours. */
-    side: schemaUtils.enum(TradeSideType),
+    side_type: schemaUtils.enum(TradeSideType),
     amount: requiredPositiveDecimal(t),
-    // The price is what the P&L is worked out from, so a trade needs one.
     unit_price: requiredPositiveDecimal(t),
   });
 };
@@ -89,7 +88,7 @@ export type RecordTradeFormValues = z.input<ReturnType<typeof getRecordTradeSche
 
 export const recordTradeDefaults: RecordTradeFormValues = {
   provider_name: '',
-  side: TradeSideType.BUY,
+  side_type: TradeSideType.BUY,
   amount: '',
   unit_price: '',
 };

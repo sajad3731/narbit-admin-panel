@@ -19,12 +19,12 @@ import type {
   OTCTradeStatusType,
   SeverityType,
   TradeSideType,
+  TreasuryBalanceComparisonStatusType,
   UserActivationStatusType,
   CampaignPayoutStatusType,
   CampaignStatusType,
   GiftCodeStatusType,
 } from '@/api/generated/api';
-import type { InventoryNeed } from '@/types/inventory-movement.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -214,10 +214,13 @@ export const FeatureStatusChipMapper: Record<FeatureDisplayType, TChipType> = {
   VISIBLE: { label: 'feature-display-types.VISIBLE', color: 'success' },
 };
 
-export const InventoryNeedChipMapper: Record<InventoryNeed, TChipType> = {
-  SUPPLY: { label: 'inventory.needs.SUPPLY', color: 'error' },
-  SALE: { label: 'inventory.needs.SALE', color: 'info' },
-  BALANCED: { label: 'inventory.needs.BALANCED', color: 'success' },
+export const BalanceComparisonStatusChipMapper: Record<
+  TreasuryBalanceComparisonStatusType,
+  TChipType
+> = {
+  NEEDS_TOPUP: { label: 'inventory.comparison-status.NEEDS_TOPUP', color: 'error' },
+  NEEDS_SELL: { label: 'inventory.comparison-status.NEEDS_SELL', color: 'info' },
+  BALANCED: { label: 'inventory.comparison-status.BALANCED', color: 'success' },
 };
 
 export const SideChipMapper: Record<TradeSideType, TChipType> = {

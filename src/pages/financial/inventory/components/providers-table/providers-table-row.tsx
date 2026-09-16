@@ -8,10 +8,10 @@ import { TableCell, TableRow, Typography } from '@mui/material';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
-import { InventoryNeedChipMapper } from '@/constants/chips';
+import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { normalizeAndTrimDecimal } from '@/utils/number';
 
-import { getInventoryNeed, unitOf } from '../../utils';
+import { unitOf } from '../../utils';
 import { InventoryRowActions } from './row-actions';
 
 // ----------------------------------------------------------------------
@@ -71,7 +71,11 @@ export const ProvidersTableRow: FC<ProvidersTableRowProps> = ({ row, rowNumber, 
           : `${normalizeAndTrimDecimal(row.deviation_percent, { precision: 2 })}%`}
       </TableCell>
       <TableCell>
-        <TChip size="small" variant="soft" {...InventoryNeedChipMapper[getInventoryNeed(row)]} />
+        <TChip
+          size="small"
+          variant="soft"
+          {...BalanceComparisonStatusChipMapper[row.comparison_status]}
+        />
       </TableCell>
       <TableCell align="center">
         <InventoryRowActions onAction={onAction} />

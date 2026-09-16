@@ -6,10 +6,10 @@ import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 // Imported as values, not types: each is a const object that drives
 // `schemaUtils.enum` and the form defaults.
-import { OTCProviderInventoryMovementType, TradeSideType } from '@/api/generated/api';
+import { TradeSideType } from '@/api/generated/api';
 import { type TranslateFn } from '@/types/schema.types';
 
-import { getMovementSchema, movementDefaults } from '../schema';
+import { getMovementSchema, movementDefaults, requiredPositiveDecimal } from '../schema';
 
 // ----------------------------------------------------------------------
 // Filters — the list toolbar. Every key is the query param's own.
@@ -19,7 +19,7 @@ export const getTransactionsFiltersSchema = (t: TranslateFn) => {
 
   return z.object({
     provider_name: optionalField(schemaUtils.string()).nullable(),
-    movement_type: optionalField(schemaUtils.enum(OTCProviderInventoryMovementType)),
+    side_type: optionalField(schemaUtils.enum(TradeSideType)),
     date_from: z.custom<DateInput>().optional(),
     date_to: z.custom<DateInput>().optional(),
   });
@@ -29,13 +29,13 @@ export type TransactionsFiltersValues = z.infer<ReturnType<typeof getTransaction
 
 export const transactionsFiltersDefaults: TransactionsFiltersValues = {
   provider_name: '',
-  movement_type: '' as any,
+  side_type: '' as any,
   date_from: null,
   date_to: null,
 };
 
 // ----------------------------------------------------------------------
-// Manual transaction — a topup or a withdrawal against a pair picked here.
+// Manual transaction — a trade fill against IRR, on a pair picked here.
 
 export const getManualTransactionSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -49,8 +49,9 @@ export const getManualTransactionSchema = (t: TranslateFn) => {
       .string()
       .trim()
       .min(1, { error: t('field-required') }),
-    /** Which endpoint records it — buying is a topup, selling a withdrawal. Form-only, so the key is ours. */
-    side: schemaUtils.enum(TradeSideType),
+    side_type: schemaUtils.enum(TradeSideType),
+    // A trade fill is booked at its price, so one is required.
+    unit_price: requiredPositiveDecimal(t),
   });
 };
 
@@ -60,5 +61,5 @@ export const manualTransactionDefaults: ManualTransactionFormValues = {
   ...movementDefaults,
   provider_name: '',
   currency_type: '',
-  side: TradeSideType.BUY,
+  side_type: TradeSideType.BUY,
 };

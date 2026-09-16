@@ -33,6 +33,7 @@ export const paths = {
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
       transactions: `${ROOTS.FINANCIAL}/inventory/transactions`,
+      pnlHistory: `${ROOTS.FINANCIAL}/inventory/pnl-history`,
     },
     otc: {
       root: `${ROOTS.FINANCIAL}/otc`,

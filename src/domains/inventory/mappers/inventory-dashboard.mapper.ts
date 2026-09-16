@@ -60,7 +60,6 @@ export type InventoryCurrencySummary = Pick<
   Record<
     | 'initial_balance'
     | 'current_balance'
-    | 'delta'
     | 'bought_from_user_volume'
     | 'bought_from_user_avg_price'
     | 'sold_to_user_volume'
@@ -69,11 +68,7 @@ export type InventoryCurrencySummary = Pick<
   > & { state: InventoryState };
 
 type SummedKey =
-  | 'initial_balance'
-  | 'current_balance'
-  | 'delta'
-  | 'bought_from_user_volume'
-  | 'sold_to_user_volume';
+  'initial_balance' | 'current_balance' | 'bought_from_user_volume' | 'sold_to_user_volume';
 
 /** Decimal strings added up without `Number`; `null` when there is nothing to add. */
 const sumDecimals = (values: (string | null)[]) =>
@@ -104,11 +99,7 @@ const weightedAvgPrice = (
 const summarizeCurrency = (rows: InventoryDashboardRowOutputDTOV1[]): InventoryCurrencySummary => {
   const [{ currency_type, currency_meta }] = rows;
   const total = (key: SummedKey) =>
-    formatAmountByCurrency(
-      sumDecimals(rows.map((row) => row[key])),
-      currency_type,
-      currency_meta
-    );
+    formatAmountByCurrency(sumDecimals(rows.map((row) => row[key])), currency_type, currency_meta);
 
   return {
     currency_type,
@@ -121,7 +112,6 @@ const summarizeCurrency = (rows: InventoryDashboardRowOutputDTOV1[]): InventoryC
       ),
     initial_balance: total('initial_balance'),
     current_balance: total('current_balance'),
-    delta: total('delta'),
     bought_from_user_volume: total('bought_from_user_volume'),
     sold_to_user_volume: total('sold_to_user_volume'),
     bought_from_user_avg_price: rialToToman(

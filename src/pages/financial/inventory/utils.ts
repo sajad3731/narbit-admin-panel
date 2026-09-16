@@ -1,11 +1,8 @@
 import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
 
-import { TradeSideType } from '@/api/generated/api';
-import {
-  INVENTORY_STATE_PRIORITY,
-  InventoryNeed,
-  InventoryState,
-} from '@/types/inventory-movement.types';
+import { TradeSideType, TreasuryBalanceComparisonStatusType } from '@/api/generated/api';
+import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
+import { INVENTORY_STATE_PRIORITY } from '@/types/inventory-movement.types';
 
 // ----------------------------------------------------------------------
 
@@ -36,26 +33,23 @@ export const unitOf = ({
 }: Pick<Row, 'currency_meta' | 'currency_type'>) => currency_meta?.persian_name ?? currency_type;
 
 /**
- * What a pair needs to get back to its desired balance. Only a pair outside its
- * tolerance needs anything: inside it — or untracked — it counts as balanced
- * even when the delta is not exactly zero, so a rounding-sized surplus never
- * reads as "needs sale".
+ * The side that brings a balance back to its target: a shortfall is bought
+ * back, a surplus sold off. Nothing when it is balanced.
  */
-export const getInventoryNeed = ({
-  state,
-  delta,
-}: {
-  state: InventoryState;
-  delta: string | null;
-}): InventoryNeed => {
-  if (state === InventoryState.OK || state === InventoryState.UNTRACKED) {
-    return InventoryNeed.BALANCED;
-  }
+export const sideForStatus = (
+  status: TreasuryBalanceComparisonStatusType | null | undefined
+): TradeSideType | undefined =>
+  status === TreasuryBalanceComparisonStatusType.NEEDS_TOPUP
+    ? TradeSideType.BUY
+    : status === TreasuryBalanceComparisonStatusType.NEEDS_SELL
+      ? TradeSideType.SELL
+      : undefined;
 
-  const sign = signOfAmount(delta);
-  if (sign < 0) return InventoryNeed.SUPPLY;
-  return sign > 0 ? InventoryNeed.SALE : InventoryNeed.BALANCED;
-};
+/** The colour a comparison's difference is shown in — none while balanced. */
+export const statusColor = (status: TreasuryBalanceComparisonStatusType | null | undefined) =>
+  !status || status === TreasuryBalanceComparisonStatusType.BALANCED
+    ? undefined
+    : `${BalanceComparisonStatusChipMapper[status].color}.main`;
 
 /** The side that settles a signed amount: a shortfall is bought back, a surplus sold off. */
 export const sideForAmount = (value: string | null | undefined): TradeSideType =>
