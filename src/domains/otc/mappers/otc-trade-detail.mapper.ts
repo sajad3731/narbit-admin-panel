@@ -147,11 +147,6 @@ const mapSettlement = (
   settledAt: settlement.settled_at,
 });
 
-// const toPercent = (value: string | null | undefined): number => {
-//   const numeric = Number(value);
-//   return Number.isFinite(numeric) ? numeric * 100 : 0;
-// };
-
 /**
  * Map an `OTCTradeOutputDTOV1` (with nested attempts/settlement/children) to the
  * detail shape the modal and settlements page consume.

@@ -1,7 +1,7 @@
 import type { PlatformBankVsWalletBalanceComparisonOutputDTOV1 } from '@/api/generated/api';
 import type { AmountPrecisionMeta } from '@/utils/number';
 
-import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
+import { formatAmountByCurrency, percent } from '@/utils/number';
 
 export type MappedPlatformBankVsWalletBalanceComparison = ReturnType<
   typeof mapPlatformBankVsWalletBalanceComparison
@@ -19,6 +19,7 @@ export const mapPlatformBankVsWalletBalanceComparison = (
     bank_balance_total: amount(data.bank_balance_total),
     wallet_balance_total: amount(data.wallet_balance_total),
     difference: amount(data.difference),
-    difference_percent: normalizeAndTrimDecimal(data.difference_percent, { precision: 2 }),
+    difference_percent:
+      data.difference_percent == null ? null : percent(data.difference_percent, 2, true),
   };
 };

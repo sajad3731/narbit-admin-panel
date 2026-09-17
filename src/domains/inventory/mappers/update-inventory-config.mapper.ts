@@ -3,11 +3,11 @@ import type {
   UpdateOTCProviderInventoryConfigRestInputDTOV1,
 } from '@/api/generated/api';
 
-import { normalizeAndTrimDecimal, toRialByCurrency } from '@/utils/number';
+import { percent, toRialByCurrency } from '@/utils/number';
 
-/** An emptied threshold field clears the threshold. */
+/** An emptied threshold field clears the threshold; the form holds a percent, the API a rate. */
 const threshold = (value: number | string | null | undefined) =>
-  value === '' || value == null ? null : normalizeAndTrimDecimal(value);
+  value === '' || value == null ? null : percent(value);
 
 export const mapUpdateInventoryConfigInput = (
   input: UpdateOTCProviderInventoryConfigRestInputDTOV1,

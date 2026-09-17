@@ -9,7 +9,6 @@ import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
 import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
-import { normalizeAndTrimDecimal } from '@/utils/number';
 
 import { unitOf } from '../../utils';
 import { InventoryRowActions } from './row-actions';
@@ -66,9 +65,7 @@ export const ProvidersTableRow: FC<ProvidersTableRowProps> = ({ row, rowNumber, 
       <TableCell>{figure(row.desired_balance)}</TableCell>
       <TableCell>{figure(row.delta)}</TableCell>
       <TableCell sx={{ color: DEVIATION_COLOR[row.state] }}>
-        {row.deviation_percent == null
-          ? '-'
-          : `${normalizeAndTrimDecimal(row.deviation_percent, { precision: 2 })}%`}
+        {row.deviation_percent == null ? '-' : `${row.deviation_percent}%`}
       </TableCell>
       <TableCell>
         <TChip

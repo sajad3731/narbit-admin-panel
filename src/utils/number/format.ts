@@ -80,10 +80,14 @@ export function fCurrency(inputValue: InputNumberValue, options?: Options) {
  * this value is written straight into the request body, so the drift would be
  * stored, not just displayed.
  *
- * Anything that isn't a number comes back as `''`. Both percent fields that
- * reach here are `min(1)`-validated strings, so an empty one is a bug upstream;
- * `''` fails the endpoint's pattern check, where a `Number('') === 0` path
- * would have quietly stored a 0% fee instead.
+ * Every percentage field goes through here, in both directions, with no
+ * exceptions: the backend's `1` is 100% and `0.01` is 1%. Nothing is capped —
+ * `1.5` is a valid 150%. A nullable field keeps its `null` at the call site
+ * (`v == null ? v : percent(v)`), since this returns a string.
+ *
+ * Anything that isn't a number comes back as `''`. `''` fails the endpoint's
+ * pattern check, where a `Number('') === 0` path would have quietly stored a 0%
+ * fee instead.
  */
 export function percent(
   inputValue: InputNumberValue,

@@ -1,7 +1,7 @@
 import type { CurrencyInventoryBalanceComparisonOutputDTOV1 } from '@/api/generated/api';
 import type { AmountPrecisionMeta } from '@/utils/number';
 
-import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
+import { formatAmountByCurrency, percent } from '@/utils/number';
 
 export type MappedInventoryBalanceComparison = ReturnType<typeof mapInventoryBalanceComparison>;
 
@@ -17,6 +17,7 @@ export const mapInventoryBalanceComparison = (
     current_balance_total: amount(data.current_balance_total),
     desired_balance_total: amount(data.desired_balance_total),
     difference: amount(data.difference),
-    difference_percent: normalizeAndTrimDecimal(data.difference_percent, { precision: 2 }),
+    difference_percent:
+      data.difference_percent == null ? null : percent(data.difference_percent, 2, true),
   };
 };

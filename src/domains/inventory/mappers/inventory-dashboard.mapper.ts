@@ -9,7 +9,7 @@ import {
   divideDecimalStrings,
   formatAmountByCurrency,
   multiplyDecimalStrings,
-  normalizeAndTrimDecimal,
+  percent,
   rialToToman,
 } from '@/utils/number';
 
@@ -41,8 +41,16 @@ export const mapInventoryDashboardRow = (row: InventoryDashboardRowOutputDTOV1) 
     // Unit prices are always rial, whatever the row's currency.
     bought_from_user_avg_price: rialToToman(row.bought_from_user_avg_price),
     sold_to_user_avg_price: rialToToman(row.sold_to_user_avg_price),
-    warn_deviation_percent: normalizeAndTrimDecimal(row.warn_deviation_percent),
-    alert_deviation_percent: normalizeAndTrimDecimal(row.alert_deviation_percent),
+    deviation_percent:
+      row.deviation_percent == null ? null : percent(row.deviation_percent, 2, true),
+    warn_deviation_percent:
+      row.warn_deviation_percent == null
+        ? null
+        : percent(row.warn_deviation_percent, undefined, true),
+    alert_deviation_percent:
+      row.alert_deviation_percent == null
+        ? null
+        : percent(row.alert_deviation_percent, undefined, true),
     state: row.state as InventoryState,
   };
 };
