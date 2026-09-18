@@ -2,7 +2,6 @@ import type { MappedInventoryDashboardRow } from '@/domains/inventory/mappers/in
 
 import { TradeSideType, TreasuryBalanceComparisonStatusType } from '@/api/generated/api';
 import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
-import { INVENTORY_STATE_PRIORITY } from '@/types/inventory-movement.types';
 
 // ----------------------------------------------------------------------
 
@@ -69,14 +68,3 @@ export const stopLossPrice = (
   side: TradeSideType
 ): string | null =>
   side === TradeSideType.BUY ? sold_to_user_avg_price : bought_from_user_avg_price;
-
-/** Most urgent state first; within a state, the widest deviation first. */
-export const compareByUrgency = (a: Row, b: Row): number => {
-  const stateDiff = INVENTORY_STATE_PRIORITY[a.state] - INVENTORY_STATE_PRIORITY[b.state];
-  if (stateDiff !== 0) return stateDiff;
-
-  // Only orders the rows — no figure is shown from it.
-  const deviation = (row: Row) =>
-    row.deviation_percent ? Number(row.deviation_percent) : -Infinity;
-  return deviation(b) - deviation(a);
-};

@@ -1,8 +1,9 @@
-import type { InventoryCurrencySummary } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
-import type { MappedInventoryDigest } from '@/domains/inventory/mappers/inventory-digest.mapper';
-import type { FC } from 'react';
+import type {
+  InventoryCurrencySummary,
+  MappedInventoryDashboard,
+} from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import { useMemo, type FC } from 'react';
 
-import dayjs from 'dayjs';
 import { Banknote, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
 
 import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
@@ -21,9 +22,8 @@ import { TChip } from '@/components/translated-chip';
 import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
 import { useInventoryBalanceComparison } from '@/domains/inventory/hooks/useInventoryBalanceComparison';
-import { useInventoryDigest } from '@/domains/inventory/hooks/useInventoryDigest';
-import { InventoryState } from '@/types/inventory-movement.types';
 
+import { addDecimalStrings } from '@/utils/number';
 import {
   sideForAmount,
   sideForStatus,
@@ -44,11 +44,8 @@ interface TetherCardProps {
   refetchInterval: number | false;
   /** Left out when there is no USDT pair to record a trade against. */
   onRecordTrade?: () => void;
+  tetherRows: MappedInventoryDashboard['rows'];
 }
-
-/** A digest's tether total — zero once loaded with no tether movement, empty before. */
-const tetherTotal = (digest?: MappedInventoryDigest) =>
-  digest ? (digest.totalByCurrency[CurrencyType.USDT] ?? '0') : undefined;
 
 // ----------------------------------------------------------------------
 
@@ -64,6 +61,7 @@ export const TetherCard: FC<TetherCardProps> = ({
   loading,
   refetchInterval,
   onRecordTrade,
+  tetherRows,
 }) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
@@ -73,33 +71,27 @@ export const TetherCard: FC<TetherCardProps> = ({
 
   const { data: currencies } = useCurrencies();
 
-  // The digest's end is exclusive, so a day runs up to the next midnight; the
-  // remainder starts at the epoch — every movement ever recorded.
-  const today = dayjs().startOf('day');
-  const tomorrow = today.add(1, 'day').toISOString();
-  const digestOptions = { query: { enabled: canSeeDigest, refetchInterval } };
-
-  const { data: allTime, isLoading: allTimeLoading } = useInventoryDigest(
-    { period_from: dayjs(0).toISOString(), period_to: tomorrow },
-    digestOptions
-  );
-  const { data: todays, isLoading: todaysLoading } = useInventoryDigest(
-    { period_from: today.toISOString(), period_to: tomorrow },
-    digestOptions
-  );
-
   // The difference and what it needs come worked out from the backend.
   const { data: comparison, isLoading: comparisonLoading } = useInventoryBalanceComparison(
     CurrencyType.USDT,
     { query: { enabled: canSeeComparison, refetchInterval } }
   );
 
-  const settlementRemainder = tetherTotal(allTime);
-  const settlementToday = tetherTotal(todays);
+  const { settlementRemainder, settlementToday } = useMemo(() => {
+    let remainder: string | null = '0';
+    let today: string | null = '0';
+
+    tetherRows.forEach((item) => {
+      if (remainder != null) remainder = addDecimalStrings(remainder, item.settlement_remainder);
+      if (today != null) today = addDecimalStrings(today, item.settlement_remainder_today);
+    });
+
+    return { settlementRemainder: remainder ?? '-', settlementToday: today ?? '-' };
+  }, [tetherRows]);
 
   const unit = summary ? unitOf(summary) : CurrencyType.USDT;
-  const isAlerting =
-    summary?.state === InventoryState.ALERT || summary?.state === InventoryState.NEGATIVE;
+  // const isAlerting =
+  //   summary?.state === InventoryState.ALERT || summary?.state === InventoryState.NEGATIVE;
   const status = comparison?.comparison_status;
 
   // Nothing to settle, nothing to lose on — the sub-line is left out.
@@ -199,7 +191,7 @@ export const TetherCard: FC<TetherCardProps> = ({
               <StatRow
                 icon={<ChartLine />}
                 label={t('inventory.settlement-remainder')}
-                value={<Figure value={settlementRemainder} unit={unit} loading={allTimeLoading} />}
+                value={<Figure value={settlementRemainder} unit={unit} />}
                 {...stopLoss(
                   signOfAmount(settlementRemainder) ? sideForAmount(settlementRemainder) : undefined
                 )}
@@ -209,7 +201,7 @@ export const TetherCard: FC<TetherCardProps> = ({
               <StatRow
                 icon={<ChartLine />}
                 label={t('inventory.settlement-today')}
-                value={<Figure value={settlementToday} unit={unit} loading={todaysLoading} />}
+                value={<Figure value={settlementToday} unit={unit} />}
                 {...stopLoss(
                   signOfAmount(settlementToday) ? sideForAmount(settlementToday) : undefined
                 )}

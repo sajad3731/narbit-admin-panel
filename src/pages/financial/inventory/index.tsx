@@ -26,7 +26,6 @@ import { RecordTradeDialog } from './components/dialogs/record-trade-dialog';
 import { ProvidersTable } from './components/providers-table/providers-table';
 import { TetherCard } from './components/tether-card';
 import { TomanCard } from './components/toman-card';
-import { compareByUrgency } from './utils';
 
 // ----------------------------------------------------------------------
 
@@ -56,7 +55,8 @@ const InventoryPage: FC = () => {
     query: { refetchInterval, placeholderData: (previous) => previous },
   });
 
-  const rows = useMemo(() => [...(data?.rows ?? [])].sort(compareByUrgency), [data]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rows = data?.rows || [];
   // Tether's pairs — the card adds them up, and a trade is recorded against one.
   const tetherRows = useMemo(
     () => rows.filter(({ currency_type }) => currency_type === CurrencyType.USDT),
@@ -141,6 +141,7 @@ const InventoryPage: FC = () => {
         onRecordTrade={
           tetherRows.length ? () => setOpenDialog({ action: 'record-trade' }) : undefined
         }
+        tetherRows={tetherRows}
       />
 
       <TomanCard refetchInterval={refetchInterval} />
