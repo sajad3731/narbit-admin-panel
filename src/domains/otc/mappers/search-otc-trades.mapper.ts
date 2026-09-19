@@ -46,8 +46,8 @@ export interface MappedSearchOtcTradesInput {
 /**
  * A trade is always stored as base/quote, while the trades page filters by the
  * side the user actually pays and receives: a BUY pays quote and receives base,
- * a SELL is the mirror. Without a side (the «معاملات OTC» tab covers both) the
- * buy orientation is used, which is the only orientation the API can express.
+ * a SELL is the mirror. Without a side the buy orientation is used, which is the
+ * only orientation the API can express.
  */
 const resolveCurrencies = (input: MappedSearchOtcTradesInput) => {
   const isSell = input.side === 'SELL';

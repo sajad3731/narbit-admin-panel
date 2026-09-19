@@ -15,7 +15,7 @@ import { TChip } from '@/components/translated-chip';
 
 // ----------------------------------------------------------------------
 
-type TradesTableRowProps = {
+type OtcTradesTableRowProps = {
   rowNumber: number;
   row: MappedSearchOtcTrades;
   selected?: boolean;
@@ -23,7 +23,7 @@ type TradesTableRowProps = {
   onRowAction?: () => void;
 };
 
-export const TradesTableRow: FC<TradesTableRowProps> = ({
+export const OtcTradesTableRow: FC<OtcTradesTableRowProps> = ({
   rowNumber,
   row,
   selected,

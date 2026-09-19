@@ -2,21 +2,19 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType, OTCTradeStatusType, StrategyType, TradeSideType } from '@/api/generated/api';
+import { CurrencyType, OTCTradeStatusType, StrategyType } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 /**
- * Filter form of the user trades table. `side` is driven by the toolbar tabs —
- * `null` is the «معاملات OTC» tab, which covers both sides. `paidCurrency` /
- * `receivedCurrency` are UI-side names; the domain mapper resolves them to the
- * API's base/quote pair using `side`.
+ * Filter form of the user's OTC trades. The side is not a filter — it is the
+ * tab the panel sits under. `paidCurrency` / `receivedCurrency` are UI-side
+ * names; the domain mapper resolves them to the API's base/quote pair using it.
  */
 export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z
     .object({
-      side: optionalField(schemaUtils.enum(TradeSideType)),
       status: optionalField(schemaUtils.enum(OTCTradeStatusType)),
       strategy: optionalField(schemaUtils.enum(StrategyType)),
       receivedCurrency: optionalField(schemaUtils.enum(CurrencyType)),
@@ -29,7 +27,6 @@ export const getFormSchema = (t: TranslateFn) => {
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  side: 'BUY',
   status: null,
   strategy: null,
   receivedCurrency: null,

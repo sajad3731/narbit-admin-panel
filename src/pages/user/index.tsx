@@ -48,6 +48,7 @@ import { GeneralInfo } from './components/general-info';
 import { GeneralInfoContextProvider } from './components/general-info/components/context';
 import { Referral } from './components/referral';
 import { Trades } from './components/trades';
+import { TRADES_PARAM_KEYS, TRADES_PERMS } from './components/trades/constants';
 import { Transactions } from './components/transactions';
 import {
   TRANSACTIONS_PARAM_KEYS,
@@ -55,12 +56,15 @@ import {
 } from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
+/** The nested tabs' own keys — dropped whenever the page's tab changes. */
+const NESTED_TAB_KEYS = [...TRANSACTIONS_PARAM_KEYS, ...TRADES_PARAM_KEYS];
+
 const User: FC = () => {
   // The tab is read from `?tab=` so the page can be opened straight onto one
   // from outside, and so a reload lands back on the tab that was being read.
-  // Leaving a tab drops the transactions tab's own levels with it, so they never
+  // Leaving a tab drops the nested tabs' own levels with it, so they never
   // linger in the address of another tab.
-  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB, 'tab', TRANSACTIONS_PARAM_KEYS);
+  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB, 'tab', NESTED_TAB_KEYS);
 
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();
@@ -98,9 +102,9 @@ const User: FC = () => {
     {
       value: USER_TAB.TRADES,
       label: t('trades'),
-      content: <Trades id={user?.id} />,
+      content: <Trades id={user?.id} phone={user?.phone} />,
       icon: <Repeat />,
-      perm: PERM.otcSearchOtcTrades,
+      anyOf: TRADES_PERMS,
     },
     {
       value: USER_TAB.TRANSACTIONS,

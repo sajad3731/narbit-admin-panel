@@ -1,6 +1,5 @@
+import type { TradeSideType } from '@/api/generated/api';
 import type { FC } from 'react';
-
-import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Grid, MenuItem } from '@mui/material';
 
@@ -10,25 +9,23 @@ import { useTranslate } from '@/locales';
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { Field } from '@/components/hook-form';
 
-import type { FormValues } from '../../schema';
-
 // ----------------------------------------------------------------------
 
-export const TradesFilters: FC = () => {
+interface OtcTradesFiltersProps {
+  side: TradeSideType;
+}
+
+export const OtcTradesFilters: FC<OtcTradesFiltersProps> = ({ side }) => {
   const { t } = useTranslate('common');
 
-  const { control } = useFormContext<FormValues>();
-  const side = useWatch({ control, name: 'side' });
-
-  // A buy pays the quote currency and receives the base one; a sell is the
-  // mirror. With no side selected either field can hold any currency.
+  // A buy pays the quote currency and receives the base one; a sell is the mirror.
   const onlyQuote = {
     paid: side === 'BUY',
     received: side === 'SELL',
   };
 
   return (
-    <Grid container spacing={2} sx={{ alignItems: 'center' }}>
+    <Grid container spacing={2} sx={{ alignItems: 'center', p: 2 }}>
       <Grid size={{ xs: 12, sm: 6, md: 2, lg: 2.7 }}>
         <CurrenciesAutoComplete
           name="paidCurrency"

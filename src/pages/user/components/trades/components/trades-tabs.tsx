@@ -1,36 +1,30 @@
-import type { TradeSideType } from '@/api/generated/api';
+import type { GuardedTab } from '@/hooks/use-guarded-tabs';
 import type { FC } from 'react';
 
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 
-import { TRADE_SIDE } from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 // ----------------------------------------------------------------------
 
-/** The «معاملات OTC» tab — every trade of the user, whichever side it is. */
-const BOTH_SIDES = 'ALL';
-
-const TABS = [...TRADE_SIDE, { value: BOTH_SIDES, label: 'otc-trades' }];
-
 interface TradesTabsProps {
-  value: TradeSideType | null;
-  onChange: (side: TradeSideType | null) => void;
+  tabs: readonly GuardedTab[];
+  value: string;
+  onChange: (value: string) => void;
 }
 
 // ----------------------------------------------------------------------
 
-export const TradesTabs: FC<TradesTabsProps> = ({ value, onChange }) => {
+export const TradesTabs: FC<TradesTabsProps> = ({ tabs, value, onChange }) => {
   const { t } = useTranslate('common');
 
   return (
     <ToggleButtonGroup
       exclusive
-      value={value ?? BOTH_SIDES}
-      onChange={(_, next) => {
+      value={value}
+      onChange={(_, next: string | null) => {
         // MUI emits `null` when the active button is clicked again — keep the tab.
-        if (!next) return;
-        onChange(next === BOTH_SIDES ? null : (next as TradeSideType));
+        if (next) onChange(next);
       }}
       sx={{
         flexShrink: 0,
@@ -42,7 +36,7 @@ export const TradesTabs: FC<TradesTabsProps> = ({ value, onChange }) => {
         bgcolor: 'background.neutral',
       }}
     >
-      {TABS.map(({ value: tabValue, label }) => (
+      {tabs.map(({ value: tabValue, label }) => (
         <ToggleButton
           key={tabValue}
           value={tabValue}
