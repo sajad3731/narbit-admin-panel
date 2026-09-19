@@ -2,9 +2,18 @@ import type { LabelColor } from '@/components/label';
 import type { MappedCampaign } from '@/domains/marketing/mappers/search-campaigns.mapper';
 import type { FC } from 'react';
 
-import { SquarePen, UserRoundPlus } from 'lucide-react';
+import { Copy, SquarePen, UserRoundPlus } from 'lucide-react';
 
-import { IconButton, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
+import {
+  Chip,
+  IconButton,
+  Stack,
+  TableCell,
+  TableRow,
+  Tooltip,
+  Typography,
+  useTheme,
+} from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
@@ -17,6 +26,7 @@ import { CampaignAudienceType } from '@/api/generated/api';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { CampaignStatusChipMapper } from '@/constants/chips';
+import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { audienceLabelKey } from '@/types/gift-code.types';
 
 interface CampaignTableRowProps {
@@ -24,6 +34,8 @@ interface CampaignTableRowProps {
   rowNumber: number;
   onEdit: () => void;
   onAddUsers: () => void;
+  selected?: boolean;
+  onRowAction?: () => void;
 }
 
 export const CampaignTableRow: FC<CampaignTableRowProps> = ({
@@ -31,15 +43,31 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
   rowNumber,
   onEdit,
   onAddUsers,
+  selected,
+  onRowAction,
 }) => {
   const { t } = useTranslate('common');
+  const theme = useTheme();
+  const { copy } = useCopyToClipboard();
 
   const statusChip = CampaignStatusChipMapper[row.status_type];
   // Only a campaign that targets a named list has a list to append to.
   const canAppendAudience = row.audience_type === CampaignAudienceType.SPECIFIC;
 
   return (
-    <TableRow hover>
+    <TableRow
+      hover
+      selected={selected}
+      aria-checked={selected}
+      tabIndex={-1}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (!onRowAction) return;
+        onRowAction();
+      }}
+      sx={{ cursor: 'pointer' }}
+    >
       <TableCell>{rowNumber}</TableCell>
       <TableCell sx={{ maxWidth: 240 }}>
         <Typography variant="body2" noWrap title={row.name}>
@@ -69,7 +97,7 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
         </Label>
       </TableCell>
       <TableCell>
-        <Stack direction="row" sx={{ gap: 0.5 }}>
+        <Stack direction="row" sx={{ gap: 1 }}>
           {/* The dialog loads the campaign before it can save it, so it takes
               both endpoints — a role holding only one of them cannot edit. */}
           <Can allOf={[PERM.marketingGetCampaign, PERM.marketingUpdateCampaign]}>
@@ -88,6 +116,21 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
               </Tooltip>
             </Can>
           )}
+          <Tooltip title={t('copy-uuid')}>
+            <Chip
+              variant="soft"
+              color="info"
+              label={t('uuid')}
+              clickable
+              component="div"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void copy(row.id);
+              }}
+              icon={<Copy size={15} color={theme.palette.info.main} />}
+            />
+          </Tooltip>
         </Stack>
       </TableCell>
     </TableRow>
