@@ -1,8 +1,6 @@
 import type { TabsOwnProps } from '@mui/material';
 import type { FC } from 'react';
 
-import { useState } from 'react';
-
 import { Paper, Tab, Tabs } from '@mui/material';
 
 import { useTranslate } from '@/locales';
@@ -10,11 +8,16 @@ import { useTranslate } from '@/locales';
 import { EmptyContent } from '@/components/empty-content';
 
 import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 import { Deposit } from './components/deposit';
-import { InternalTransfer } from './components/internal-transfer';
 import { Withdrawal } from './components/withdrawal';
-import { TRANSACTION_DIRECTIONS, type TransactionDirection } from './constants';
+import {
+  TRANSACTION_DIRECTIONS,
+  TRANSACTIONS_PARAM,
+  TRANSACTIONS_PARAM_DEPENDENTS,
+  type TransactionDirection,
+} from './constants';
 
 // ----------------------------------------------------------------------
 
@@ -23,7 +26,11 @@ import { TRANSACTION_DIRECTIONS, type TransactionDirection } from './constants';
  * each side owns its instruments, and each instrument fetches its own rows.
  */
 export const Transactions: FC = () => {
-  const [direction, setDirection] = useState<TransactionDirection>('DEPOSIT');
+  const [direction, setDirection] = useTabParam(
+    'DEPOSIT' satisfies TransactionDirection,
+    TRANSACTIONS_PARAM.DIRECTION,
+    TRANSACTIONS_PARAM_DEPENDENTS[TRANSACTIONS_PARAM.DIRECTION]
+  );
 
   const { t } = useTranslate('common');
 
@@ -46,8 +53,6 @@ export const Transactions: FC = () => {
         return <Deposit />;
       case 'WITHDRAWAL':
         return <Withdrawal />;
-      case 'INTERNAL_TRANSFER':
-        return <InternalTransfer />;
 
       default:
         // eslint-disable-next-line react/jsx-no-useless-fragment

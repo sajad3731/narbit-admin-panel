@@ -92,9 +92,7 @@
     "gift-code": "Gift code",
     "receive-date": "Receive date",
     "gift-code-status": "Status",
-    "direction": "Direction",
-    "received": "Received",
-    "sent": "Sent"
+    "rewards": "Rewards & internal transfer"
   },
   "wallet": "Wallet",
   "referrals": "Referrals",

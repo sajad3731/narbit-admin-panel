@@ -8,7 +8,7 @@ import { useTranslate } from '@/locales';
 import { Scrollbar } from '@/components/scrollbar';
 import { TableHeadCustom, TableNoData } from '@/components/table';
 
-import { TransactionsToolbar } from '../../transactions-toolbar';
+import { TransactionsToolbar } from '../../../transactions-toolbar';
 
 // ----------------------------------------------------------------------
 

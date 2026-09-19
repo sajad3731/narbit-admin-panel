@@ -12,7 +12,7 @@ import { ShowWithLogo } from '@/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
-interface AllInternalTransferRowProps {
+interface InternalTransferRowProps {
   rowNumber: number;
   row: MappedInternalTransfer;
   direction: TransferDirection;
@@ -20,7 +20,7 @@ interface AllInternalTransferRowProps {
 
 // ----------------------------------------------------------------------
 
-export const AllInternalTransferRow: FC<AllInternalTransferRowProps> = ({
+export const InternalTransferRow: FC<InternalTransferRowProps> = ({
   rowNumber,
   row,
   direction,

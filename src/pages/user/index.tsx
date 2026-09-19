@@ -49,13 +49,18 @@ import { GeneralInfoContextProvider } from './components/general-info/components
 import { Referral } from './components/referral';
 import { Trades } from './components/trades';
 import { Transactions } from './components/transactions';
-import { TRANSACTIONS_PERMS } from './components/transactions/constants';
+import {
+  TRANSACTIONS_PARAM_KEYS,
+  TRANSACTIONS_PERMS,
+} from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
 const User: FC = () => {
   // The tab is read from `?tab=` so the page can be opened straight onto one
   // from outside, and so a reload lands back on the tab that was being read.
-  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB);
+  // Leaving a tab drops the transactions tab's own levels with it, so they never
+  // linger in the address of another tab.
+  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB, 'tab', TRANSACTIONS_PARAM_KEYS);
 
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();

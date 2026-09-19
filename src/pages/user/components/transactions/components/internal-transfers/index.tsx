@@ -1,6 +1,6 @@
-import type { GiftCodePayoutSortFieldType } from '@/api/generated/api';
+import type { SearchInternalTransfersSortColumnsType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
-import type { MappedSearchUserGiftCodePayoutsInput } from '@/domains/marketing/mappers/search-user-gift-code-payouts.mapper';
+import type { MappedSearchInternalTransfersInput } from '@/domains/ledger/mappers/search-internal-transfers.mapper';
 import type { FC, ReactNode } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +10,7 @@ import { Table, TableBody } from '@mui/material';
 
 import { useParams } from '@/routes/hooks';
 
-import { useSearchUserGiftCodePayouts } from '@/domains/marketing/hooks/useSearchUserGiftCodePayouts';
+import { useSearchInternalTransfers } from '@/domains/ledger/hooks/useSearchInternalTransfers';
 import { useTranslate } from '@/locales';
 
 import { Form } from '@/components/hook-form';
@@ -25,25 +25,32 @@ import {
 
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
-import { TransactionsToolbar } from '../../transactions-toolbar';
-import { GiftCodesFilters } from './filters';
-import { GiftCodesTableRow } from './gift-codes-table-row';
-import { defaultValues, getFormSchema, type FormValues } from './schema';
+import { TransactionsToolbar } from '../transactions-toolbar';
+import { InternalTransfersFilters } from './filters';
+import { InternalTransferRow } from './internal-transfer-table-row';
+import {
+  defaultValues,
+  getFormSchema,
+  type FormValues,
+  type TransferDirection,
+} from './schema';
 
 // ----------------------------------------------------------------------
 
-interface GiftCodesProps {
+interface InternalTransfersProps {
+  /** Which side of the page this is: the deposit side receives, the withdrawal side sends. */
+  direction: TransferDirection;
   segments: ReactNode;
 }
 
 // ----------------------------------------------------------------------
 
 /**
- * «کدهای هدیه» — the gift codes this user has redeemed. The payouts are read
- * from the user's side, so each row is one code they received rather than one
- * code a campaign issued.
+ * «انتقال داخلی» — the ledger transfers between this user and another, read one
+ * side at a time: what they received under «واریز», what they sent under
+ * «برداشت».
  */
-export const GiftCodes: FC<GiftCodesProps> = ({ segments }) => {
+export const InternalTransfers: FC<InternalTransfersProps> = ({ direction, segments }) => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
@@ -60,31 +67,36 @@ export const GiftCodes: FC<GiftCodesProps> = ({ segments }) => {
   });
 
   // ── Params ───────────────────────────────────────────────────────────────
-  const params = useTableSearchParams<MappedSearchUserGiftCodePayoutsInput, FormValues>({
+  const params = useTableSearchParams<MappedSearchInternalTransfersInput, FormValues>({
     control: methods.control,
-    filterFields: ['status_types'],
+    filterFields: ['currency_type', 'created_at_from', 'created_at_to'],
     table,
   });
 
-  const { data, isFetching } = useSearchUserGiftCodePayouts(id, params);
+  const { data, isFetching } = useSearchInternalTransfers(
+    {
+      ...params,
+      ...(direction === 'SENT' ? { sender_user_uuid: id } : { receiver_user_uuid: id }),
+    },
+    { query: { enabled: Boolean(id) } }
+  );
 
   const rows = data?.rows ?? [];
 
   // Only the columns the endpoint can sort by carry an `id`.
-  const TABLE_HEAD: TableHeadCellProps<GiftCodePayoutSortFieldType>[] = [
+  const TABLE_HEAD: TableHeadCellProps<SearchInternalTransfersSortColumnsType>[] = [
     { label: t('row') },
     { label: t('cryptocurrency') },
-    { label: t('received-amount'), id: 'amount' },
-    { label: t('transactions.gift-code') },
-    { label: t('transactions.receive-date'), id: 'created_at' },
-    { label: t('transactions.gift-code-status') },
+    { label: t('date'), id: 'created_at' },
+    { label: t('amount') },
+    { label: t(direction === 'SENT' ? 'destination-wallet' : 'source-wallet') },
   ];
 
   return (
     <>
       <Form methods={methods}>
         <TransactionsToolbar segments={segments}>
-          <GiftCodesFilters />
+          <InternalTransfersFilters />
         </TransactionsToolbar>
       </Form>
       <Scrollbar>
@@ -103,10 +115,11 @@ export const GiftCodes: FC<GiftCodesProps> = ({ segments }) => {
             ) : (
               <>
                 {rows.map((row, index) => (
-                  <GiftCodesTableRow
+                  <InternalTransferRow
                     key={row.id}
                     rowNumber={table.page * table.rowsPerPage + index + 1}
                     row={row}
+                    direction={direction}
                   />
                 ))}
                 <TableNoData notFound={!rows.length} />
@@ -117,7 +130,7 @@ export const GiftCodes: FC<GiftCodesProps> = ({ segments }) => {
       </Scrollbar>
       <TablePaginationCustom
         page={table.page}
-        count={data?.total_count || 0}
+        count={data?.total || 0}
         rowsPerPage={table.rowsPerPage}
         onPageChange={table.onChangePage}
         onRowsPerPageChange={table.onChangeRowsPerPage}

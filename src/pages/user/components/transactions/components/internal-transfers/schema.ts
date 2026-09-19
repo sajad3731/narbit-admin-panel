@@ -10,21 +10,17 @@ import { getSchemaUtils } from '@/components/hook-form';
 
 /**
  * Which side of the transfer this user stands on. The endpoint filters by the
- * sender or the receiver, never "either", so the table reads one side at a time.
+ * sender or the receiver, never "either", so each side of the page reads its
+ * own: the deposit side what the user received, the withdrawal side what they
+ * sent.
  */
-export const TRANSFER_DIRECTION = [
-  { value: 'RECEIVED', label: 'transactions.received' },
-  { value: 'SENT', label: 'transactions.sent' },
-] as const;
-
-export type TransferDirection = (typeof TRANSFER_DIRECTION)[number]['value'];
+export type TransferDirection = 'RECEIVED' | 'SENT';
 
 // ----------------------------------------------------------------------
 
 /**
- * Every field but `direction` is named after its query parameter, since
- * `useTableSearchParams` sends filter fields under their own names. `direction`
- * is form-only: it picks which user-uuid parameter carries this user.
+ * Every field is named after its query parameter, since `useTableSearchParams`
+ * sends filter fields under their own names.
  *
  * `status_type` is left out on purpose — the API types it as a free string, so
  * there is no set of values to offer.
@@ -34,7 +30,6 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z
     .object({
-      direction: z.enum(['RECEIVED', 'SENT']),
       currency_type: schemaUtils.enum(CurrencyType).nullable(),
     })
     .extend(schemaUtils.dateRange('created_at_from', 'created_at_to'))
@@ -44,7 +39,6 @@ export const getFormSchema = (t: TranslateFn) => {
 export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 export const defaultValues: FormValues = {
-  direction: 'RECEIVED',
   currency_type: null,
   created_at_from: null,
   created_at_to: null,
