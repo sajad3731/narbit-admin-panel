@@ -71,7 +71,7 @@ const CampaignsPage: FC = () => {
     table,
   });
 
-  const { data, isFetching } = useSearchCampaigns(params);
+  const { data, isFetching } = useSearchCampaigns({ ...params, campaign_types: ['REFERRAL'] });
   const rows = data?.rows ?? [];
 
   // Same template the gift-code and manual-transfer screens hand out.
