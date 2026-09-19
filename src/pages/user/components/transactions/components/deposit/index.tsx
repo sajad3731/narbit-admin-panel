@@ -9,7 +9,6 @@ import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
 import { DEPOSIT_SEGMENTS, type DepositSegment } from '../../constants';
 import { SegmentedTabs } from '../segmented-tabs';
 import { CryptocurrencyDeposit } from './cryptocurrency-deposit';
-import { Rewards } from './rewards';
 import { TomanDeposit } from './toman-deposit';
 
 // ----------------------------------------------------------------------
@@ -27,8 +26,6 @@ export const Deposit: FC = () => {
   const segments = <SegmentedTabs options={tabs} value={activeTab} onChange={setSegment} />;
 
   if (activeTab === 'CRYPTOCURRENCY') return <CryptocurrencyDeposit segments={segments} />;
-
-  if (activeTab === 'REWARDS') return <Rewards segments={segments} />;
 
   return <TomanDeposit segments={segments} />;
 };

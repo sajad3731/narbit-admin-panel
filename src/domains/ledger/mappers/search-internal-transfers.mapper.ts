@@ -4,7 +4,10 @@ import type {
   SearchInternalTransfersSortColumnsType,
 } from '@/api/generated/api';
 import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.mappers';
+import type { DateInput } from '@/utils/date';
 import type { SortDirection } from '@mui/material';
+
+import { toApiDateTime } from '@/utils/date';
 
 import { normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
@@ -14,8 +17,11 @@ import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 export interface MappedSearchInternalTransfersInput extends Omit<
   LedgerSearchInternalTransfersParams,
-  'page' | 'page_size' | 'sort_column' | 'sort_order'
+  'page' | 'page_size' | 'sort_column' | 'sort_order' | 'created_at_from' | 'created_at_to'
 > {
+  /** Picker values; the mapper turns them into the API's date-time bounds. */
+  created_at_from?: DateInput;
+  created_at_to?: DateInput;
   page?: number;
   rowsPerPage?: number;
   /**
@@ -32,6 +38,8 @@ export const mapSearchInternalTransfersInput = ({
   rowsPerPage,
   orderBy,
   order,
+  created_at_from,
+  created_at_to,
   ...input
 }: MappedSearchInternalTransfersInput): LedgerSearchInternalTransfersParams =>
   // A filter nobody set is left out of the query string entirely.
@@ -41,6 +49,9 @@ export const mapSearchInternalTransfersInput = ({
     sort_column: orderBy,
     sort_order: order ? sortOrderCorrection(order, true) : undefined,
     ...input,
+    // A picked day covers the whole of it, from midnight to its last moment.
+    created_at_from: toApiDateTime(created_at_from, 'start'),
+    created_at_to: toApiDateTime(created_at_to, 'end'),
   });
 
 // ----------------------------------------------------------------------------- //

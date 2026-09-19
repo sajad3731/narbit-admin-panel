@@ -85,14 +85,16 @@
     "root": "Transactions",
     "deposit": "Deposit",
     "withdrawal": "Withdrawal",
-    "rewards-and-internal-transfer": "Rewards & internal transfer",
     "internal-transfer": "Internal transfer",
     "campaign-payouts": "Campaign rewards",
     "gift-codes": "Gift codes",
     "campaign": "Campaign",
     "gift-code": "Gift code",
     "receive-date": "Receive date",
-    "gift-code-status": "Status"
+    "gift-code-status": "Status",
+    "direction": "Direction",
+    "received": "Received",
+    "sent": "Sent"
   },
   "wallet": "Wallet",
   "referrals": "Referrals",

@@ -106,7 +106,7 @@ export const ShowWithLogo: FC<ShowWithLogoProps> = ({
   const renderCode = () =>
     code && (
       <Typography variant="body2" noWrap {...typographyProps}>
-        {isRial ? 'MTN' : code}
+        {isRial ? 'TMN' : code}
       </Typography>
     );
 

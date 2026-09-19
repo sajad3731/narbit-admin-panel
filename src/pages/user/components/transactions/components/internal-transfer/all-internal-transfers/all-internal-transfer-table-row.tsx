@@ -1,5 +1,6 @@
 import type { MappedInternalTransfer } from '@/domains/ledger/mappers/search-internal-transfers.mapper';
 import type { FC } from 'react';
+import type { TransferDirection } from './schema';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
@@ -11,14 +12,19 @@ import { ShowWithLogo } from '@/components/show-with-logo';
 
 // ----------------------------------------------------------------------
 
-interface InternalTransferTableRowProps {
+interface AllInternalTransferRowProps {
   rowNumber: number;
   row: MappedInternalTransfer;
+  direction: TransferDirection;
 }
 
 // ----------------------------------------------------------------------
 
-export const InternalTransferTableRow: FC<InternalTransferTableRowProps> = ({ rowNumber, row }) => (
+export const AllInternalTransferRow: FC<AllInternalTransferRowProps> = ({
+  rowNumber,
+  row,
+  direction,
+}) => (
   <TableRow hover tabIndex={-1}>
     {/* row */}
     <TableCell align="left">
@@ -44,9 +50,17 @@ export const InternalTransferTableRow: FC<InternalTransferTableRowProps> = ({ ro
       <ShowCurrency value={row.amount} currencyType={row.currency.code} />
     </TableCell>
 
-    {/* source wallet — the sender's account, which is all the row names it by */}
+    {/* the other side's wallet — the sender's on a received transfer, the
+        receiver's on a sent one; the user's own side is the page itself */}
     <TableCell align="left">
-      <CopyableText text={row.sender_account.account_uuid} tooltip />
+      <CopyableText
+        text={
+          direction === 'SENT'
+            ? row.receiver_account.account_uuid
+            : row.sender_account.account_uuid
+        }
+        tooltip
+      />
     </TableCell>
   </TableRow>
 );

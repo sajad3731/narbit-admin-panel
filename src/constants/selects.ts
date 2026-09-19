@@ -27,6 +27,7 @@ import {
   UserActivationStatusType,
   VirtualMachineType,
   CampaignActionType,
+  CampaignPayoutStatusType,
   CampaignStatusType,
   GiftCodeStatusType,
   GiftCodeVariantType,
@@ -194,6 +195,8 @@ export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-
 export const GIFT_CODE_VARIANT = enumToOptions(GiftCodeVariantType, 'gift.variant-types');
 
 export const GIFT_CAMPAIGN_STATUS = enumToOptions(CampaignStatusType, 'gift.statuses');
+
+export const GIFT_PAYOUT_STATUS = enumToOptions(CampaignPayoutStatusType, 'gift.payout-statuses');
 
 /** The status of the code itself, which a static campaign can be edited to flip. */
 export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatusType, 'gift.statuses');

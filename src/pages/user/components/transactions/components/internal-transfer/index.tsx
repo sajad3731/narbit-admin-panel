@@ -1,102 +1,33 @@
-import type { SearchInternalTransfersSortColumnsType } from '@/api/generated/api';
-import type { TableHeadCellProps } from '@/components/table';
 import type { FC } from 'react';
 
-import { Table, TableBody } from '@mui/material';
+import { useState } from 'react';
 
-import { useParams } from '@/routes/hooks';
+import { EmptyContent } from '@/components/empty-content';
 
-import { useSearchInternalTransfers } from '@/domains/ledger/hooks/useSearchInternalTransfers';
-import { useTranslate } from '@/locales';
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
 
-import { Scrollbar } from '@/components/scrollbar';
-import {
-  TableHeadCustom,
-  TableNoData,
-  TablePaginationCustom,
-  TableSkeleton,
-  useTable,
-} from '@/components/table';
-
-import { InternalTransferTableRow } from './internal-transfer-table-row';
+import { INTERNAL_TRANSFER, type InternalTransferTab } from '../../constants';
+import { SegmentedTabs } from '../segmented-tabs';
+import { AllInternalTransfers } from './all-internal-transfers';
+import { CampaignPayouts } from './campaign-payouts';
+import { GiftCodes } from './gift-codes';
 
 // ----------------------------------------------------------------------
 
-/**
- * «انتقال داخلی» — transfers other users sent this one. It sits on the deposit
- * side, so only the receiving half is listed; the same endpoint read from the
- * sender's side would belong under «برداشت».
- */
 export const InternalTransfer: FC = () => {
-  const { t } = useTranslate('common');
+  const [segment, setSegment] = useState<InternalTransferTab>('ALL');
 
-  const { id } = useParams();
+  const { tabs, activeTab } = useGuardedTabs(INTERNAL_TRANSFER, segment);
 
-  const table = useTable({
-    defaultOrderBy: 'created_at',
-    defaultOrder: 'desc',
-    defaultRowsPerPage: 10,
-  });
+  if (!activeTab) return <EmptyContent title="no-access-section" />;
 
-  const { data, isFetching } = useSearchInternalTransfers(
-    {
-      receiver_user_uuid: id,
-      page: table.page,
-      rowsPerPage: table.rowsPerPage,
-      orderBy: table.orderBy as SearchInternalTransfersSortColumnsType,
-      order: table.order,
-    },
-    { query: { enabled: Boolean(id) } }
-  );
+  // The picker travels into the active panel rather than sitting above it: the
+  // design puts it on the same row as that panel's own filters.
+  const segments = <SegmentedTabs options={tabs} value={activeTab} onChange={setSegment} />;
 
-  const rows = data?.rows ?? [];
+  if (activeTab === 'CAMPAIGN_PAYOUTS') return <CampaignPayouts segments={segments} />;
 
-  // Only the columns the endpoint can sort by carry an `id`.
-  const TABLE_HEAD: TableHeadCellProps<SearchInternalTransfersSortColumnsType>[] = [
-    { label: t('row') },
-    { label: t('cryptocurrency') },
-    { label: t('date'), id: 'created_at' },
-    { label: t('amount') },
-    { label: t('source-wallet') },
-  ];
+  if (activeTab === 'GIFT_CODES') return <GiftCodes segments={segments} />;
 
-  return (
-    <>
-      <Scrollbar>
-        <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 800 }}>
-          <TableHeadCustom
-            order={table.order}
-            orderBy={table.orderBy}
-            headCells={TABLE_HEAD}
-            rowCount={rows.length}
-            onSort={table.onSort}
-          />
-
-          <TableBody>
-            {isFetching ? (
-              <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
-            ) : (
-              <>
-                {rows.map((row, index) => (
-                  <InternalTransferTableRow
-                    key={row.id}
-                    rowNumber={table.page * table.rowsPerPage + index + 1}
-                    row={row}
-                  />
-                ))}
-                <TableNoData notFound={!rows.length} />
-              </>
-            )}
-          </TableBody>
-        </Table>
-      </Scrollbar>
-      <TablePaginationCustom
-        page={table.page}
-        count={data?.total || 0}
-        rowsPerPage={table.rowsPerPage}
-        onPageChange={table.onChangePage}
-        onRowsPerPageChange={table.onChangeRowsPerPage}
-      />
-    </>
-  );
+  return <AllInternalTransfers segments={segments} />;
 };

@@ -1,6 +1,10 @@
 import type { GiftCodePayoutSortFieldType } from '@/api/generated/api';
 import type { TableHeadCellProps } from '@/components/table';
-import type { FC } from 'react';
+import type { MappedSearchUserGiftCodePayoutsInput } from '@/domains/marketing/mappers/search-user-gift-code-payouts.mapper';
+import type { FC, ReactNode } from 'react';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
 import { Table, TableBody } from '@mui/material';
 
@@ -9,6 +13,7 @@ import { useParams } from '@/routes/hooks';
 import { useSearchUserGiftCodePayouts } from '@/domains/marketing/hooks/useSearchUserGiftCodePayouts';
 import { useTranslate } from '@/locales';
 
+import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
 import {
   TableHeadCustom,
@@ -18,7 +23,18 @@ import {
   useTable,
 } from '@/components/table';
 
+import { useTableSearchParams } from '@/hooks/use-table-search-params';
+
+import { TransactionsToolbar } from '../../transactions-toolbar';
+import { GiftCodesFilters } from './filters';
 import { GiftCodesTableRow } from './gift-codes-table-row';
+import { defaultValues, getFormSchema, type FormValues } from './schema';
+
+// ----------------------------------------------------------------------
+
+interface GiftCodesProps {
+  segments: ReactNode;
+}
 
 // ----------------------------------------------------------------------
 
@@ -27,7 +43,7 @@ import { GiftCodesTableRow } from './gift-codes-table-row';
  * from the user's side, so each row is one code they received rather than one
  * code a campaign issued.
  */
-export const GiftCodes: FC = () => {
+export const GiftCodes: FC<GiftCodesProps> = ({ segments }) => {
   const { t } = useTranslate('common');
 
   const { id } = useParams();
@@ -38,12 +54,19 @@ export const GiftCodes: FC = () => {
     defaultRowsPerPage: 10,
   });
 
-  const { data, isFetching } = useSearchUserGiftCodePayouts(id, {
-    page: table.page,
-    rowsPerPage: table.rowsPerPage,
-    orderBy: table.orderBy,
-    order: table.order,
+  const methods = useForm<FormValues>({
+    resolver: zodResolver(getFormSchema(t)),
+    defaultValues,
   });
+
+  // ── Params ───────────────────────────────────────────────────────────────
+  const params = useTableSearchParams<MappedSearchUserGiftCodePayoutsInput, FormValues>({
+    control: methods.control,
+    filterFields: ['status_types'],
+    table,
+  });
+
+  const { data, isFetching } = useSearchUserGiftCodePayouts(id, params);
 
   const rows = data?.rows ?? [];
 
@@ -59,6 +82,11 @@ export const GiftCodes: FC = () => {
 
   return (
     <>
+      <Form methods={methods}>
+        <TransactionsToolbar segments={segments}>
+          <GiftCodesFilters />
+        </TransactionsToolbar>
+      </Form>
       <Scrollbar>
         <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 800 }}>
           <TableHeadCustom

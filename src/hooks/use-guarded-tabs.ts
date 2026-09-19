@@ -30,7 +30,7 @@ export interface GuardedTab {
  * role holds none of them — the strip is then not worth rendering at all.
  *
  * @example
- * const { tabs, activeTab } = useGuardedTabs(REWARD_TABS, tab);
+ * const { tabs, activeTab } = useGuardedTabs(INTERNAL_TRANSFER, tab);
  */
 export function useGuardedTabs<T extends GuardedTab>(
   tabs: readonly T[],
