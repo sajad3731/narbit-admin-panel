@@ -77,16 +77,22 @@ export const TetherCard: FC<TetherCardProps> = ({
     { query: { enabled: canSeeComparison, refetchInterval } }
   );
 
-  const { settlementRemainder, settlementToday } = useMemo(() => {
+  const { cumulativeDelta, settlementRemainder, settlementToday } = useMemo(() => {
     let remainder: string | null = '0';
     let today: string | null = '0';
+    let delta: string | null = '0';
 
     tetherRows.forEach((item) => {
       if (remainder != null) remainder = addDecimalStrings(remainder, item.settlement_remainder);
       if (today != null) today = addDecimalStrings(today, item.settlement_remainder_today);
+      if (delta != null) delta = addDecimalStrings(delta, item.delta);
     });
 
-    return { settlementRemainder: remainder ?? '-', settlementToday: today ?? '-' };
+    return {
+      settlementRemainder: remainder ?? '-',
+      settlementToday: today ?? '-',
+      cumulativeDelta: delta ?? '-',
+    };
   }, [tetherRows]);
 
   const unit = summary ? unitOf(summary) : CurrencyType.USDT;
@@ -221,7 +227,7 @@ export const TetherCard: FC<TetherCardProps> = ({
                 // }
                 value={
                   <Figure
-                    value={comparison?.difference}
+                    value={cumulativeDelta}
                     unit={unit}
                     color={statusColor(status)}
                     loading={comparisonLoading}
