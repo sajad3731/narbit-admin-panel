@@ -198,3 +198,17 @@ export type AudienceAppendFormValues = z.input<ReturnType<typeof getAudienceAppe
 export const audienceAppendDefaults: AudienceAppendFormValues = {
   audience_file: null,
 };
+
+// ---- USER LIST ----------------------------------------------------------------------
+export const getUserListSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+  return z.object({
+    search: optionalField(schemaUtils.string()).nullable(),
+  });
+};
+
+export type UsersListFormValues = z.input<ReturnType<typeof getUserListSchema>>;
+
+export const usersListDefaults: UsersListFormValues = {
+  search: '',
+};

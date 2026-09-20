@@ -1254,6 +1254,7 @@
     "open-user": "مشاهده کاربر"
   },
   "gift": {
+    "campaign-users": "اعضای کمپین",
     "title": "کدهای هدیه",
     "fixed-codes": "کد ثابت",
     "unique-codes": "کد یونیک",
@@ -1353,6 +1354,10 @@
     "referrer-reward": "مقدار پاداش ریفرر",
     "referrer-cap": "سقف دریافتی ریفرر",
     "budget-cap": "سقف بودجه کمپین",
+    "users-title": "کاربران کمپین",
+    "referee-users": "کاربران ریفری",
+    "referrer-users": "کاربران ریفرر",
+    "first-received-date": "تاریخ اولین دریافت",
     "create": "ایجاد",
     "save": "ذخیره",
     "types": {

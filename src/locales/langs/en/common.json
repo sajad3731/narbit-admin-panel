@@ -1014,6 +1014,10 @@
     "referrer-reward": "Referrer reward amount",
     "referrer-cap": "Referrer receive cap",
     "budget-cap": "Campaign budget cap",
+    "users-title": "Campaign users",
+    "referee-users": "Referee users",
+    "referrer-users": "Referrer users",
+    "first-received-date": "First received date",
     "create": "Create",
     "save": "Save",
     "types": {

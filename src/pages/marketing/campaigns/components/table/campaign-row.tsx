@@ -2,7 +2,7 @@ import type { LabelColor } from '@/components/label';
 import type { MappedCampaign } from '@/domains/marketing/mappers/search-campaigns.mapper';
 import type { FC } from 'react';
 
-import { Copy, SquarePen, UserRoundPlus } from 'lucide-react';
+import { Copy, ListTodo, SquarePen, UserRoundPlus } from 'lucide-react';
 
 import {
   Chip,
@@ -34,8 +34,7 @@ interface CampaignTableRowProps {
   rowNumber: number;
   onEdit: () => void;
   onAddUsers: () => void;
-  selected?: boolean;
-  onRowAction?: () => void;
+  onShowUsers?: () => void;
 }
 
 export const CampaignTableRow: FC<CampaignTableRowProps> = ({
@@ -43,8 +42,7 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
   rowNumber,
   onEdit,
   onAddUsers,
-  selected,
-  onRowAction,
+  onShowUsers,
 }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
@@ -56,17 +54,17 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
 
   return (
     <TableRow
-      hover
-      selected={selected}
-      aria-checked={selected}
-      tabIndex={-1}
-      onClick={(e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        if (!onRowAction) return;
-        onRowAction();
-      }}
-      sx={{ cursor: 'pointer' }}
+    // hover
+    // selected={selected}
+    // aria-checked={selected}
+    // tabIndex={-1}
+    // onClick={(e) => {
+    //   e.stopPropagation();
+    //   e.preventDefault();
+    //   if (!onRowAction) return;
+    //   onRowAction();
+    // }}
+    // sx={{ cursor: 'pointer' }}
     >
       <TableCell>{rowNumber}</TableCell>
       <TableCell sx={{ maxWidth: 240 }}>
@@ -116,6 +114,13 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
               </Tooltip>
             </Can>
           )}
+          <Can perm={PERM.marketingSearchCampaigns}>
+            <Tooltip title={t('gift.campaign-users')}>
+              <IconButton size="small" onClick={onShowUsers} aria-label="show-payout-users">
+                <ListTodo size={18} />
+              </IconButton>
+            </Tooltip>
+          </Can>
           <Tooltip title={t('copy-uuid')}>
             <Chip
               variant="soft"

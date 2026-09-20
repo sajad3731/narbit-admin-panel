@@ -1,12 +1,9 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type {
-  MappedCampaign,
-  MappedSearchCampaignsInput,
-} from '@/domains/marketing/mappers/search-campaigns.mapper';
+import type { MappedSearchCampaignsInput } from '@/domains/marketing/mappers/search-campaigns.mapper';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Paper, Stack, Table, TableBody, Typography } from '@mui/material';
@@ -40,6 +37,8 @@ import {
   getCampaignsFiltersSchema,
   type CampaignsFiltersValues,
 } from './schema';
+import { useModalManager } from './components/modals/use-campaign-modals';
+import { UserListModal } from './components/modals/user-list-modal';
 
 /**
  * Campaigns — the reward an admin puts behind an action rather than behind a
@@ -51,9 +50,11 @@ const CampaignsPage: FC = () => {
   const { t } = useTranslate('common');
   const table = useTable({ defaultRowsPerPage: 25, defaultOrderBy: 'created_at' });
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<MappedCampaign | null>(null);
-  const [addUsersTarget, setAddUsersTarget] = useState<MappedCampaign | null>(null);
+  const { state, open, close } = useModalManager();
+
+  // const [createOpen, setCreateOpen] = useState(false);
+  // const [editTarget, setEditTarget] = useState<MappedCampaign | null>(null);
+  // const [addUsersTarget, setAddUsersTarget] = useState<MappedCampaign | null>(null);
 
   // Built once per locale — rebuilding the zod schema on every render is waste.
   const formSchema = useMemo(() => getCampaignsFiltersSchema(t), [t]);
@@ -109,7 +110,7 @@ const CampaignsPage: FC = () => {
             onDownloadTemplate={() => {
               void handleDownloadTemplate();
             }}
-            onCreate={() => setCreateOpen(true)}
+            onCreate={() => open('CREATE')}
           />
         </Form>
 
@@ -131,8 +132,9 @@ const CampaignsPage: FC = () => {
                       key={row.id}
                       row={row}
                       rowNumber={table.page * table.rowsPerPage + index + 1}
-                      onEdit={() => setEditTarget(row)}
-                      onAddUsers={() => setAddUsersTarget(row)}
+                      onEdit={() => open('EDIT', row)}
+                      onAddUsers={() => open('ADD_USER', row)}
+                      onShowUsers={() => open('SHOW_USER_LIST', row)}
                     />
                   ))}
                   <TableNoData notFound={!rows.length} />
@@ -152,16 +154,21 @@ const CampaignsPage: FC = () => {
         />
       </Paper>
 
-      <CreateCampaignModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      <CreateCampaignModal open={state.view === 'CREATE'} onClose={close} />
       <EditCampaignModal
-        open={!!editTarget}
-        campaignId={editTarget?.id ?? null}
-        onClose={() => setEditTarget(null)}
+        open={state.view === 'EDIT'}
+        campaignId={state.row?.id ?? null}
+        onClose={close}
       />
       <AddUsersModal
-        open={!!addUsersTarget}
-        campaignId={addUsersTarget?.id ?? null}
-        onClose={() => setAddUsersTarget(null)}
+        open={state.view === 'ADD_USER'}
+        campaignId={state.row?.id ?? null}
+        onClose={close}
+      />
+      <UserListModal
+        open={state.view === 'SHOW_USER_LIST'}
+        campaignId={state.row?.id ?? null}
+        onClose={close}
       />
     </Stack>
   );
