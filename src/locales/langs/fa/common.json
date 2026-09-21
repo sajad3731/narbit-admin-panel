@@ -736,6 +736,7 @@
     "WALLET": "کیف پول",
     "BLOG": "وبلاگ",
     "REFERRAL": "ارجاع",
+    "CAMPAIGN": "کمپین",
     "DEPOSIT": "واریز",
     "WITHDRAW": "برداشت",
     "MARKETS": "بازارها"
@@ -1162,6 +1163,8 @@
     "virtual-machine": "بلاکچین",
     "network-type": "نوع شبکه",
     "network-currency-type": "استاندارد توکن",
+    "withdraw-status": "وضعیت برداشت",
+    "deposit-status": "وضعیت واریز",
     "withdraw-fee": "کارمزد برداشت",
     "minimum-withdraw": "حداقل برداشت",
     "minimum-deposit": "حداقل واریز",

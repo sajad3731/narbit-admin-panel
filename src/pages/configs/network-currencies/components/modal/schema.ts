@@ -77,6 +77,17 @@ const getEditableFields = (t: TranslateFn) => {
     status_type: schemaUtils
       .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
       .default('ACTIVE'),
+    /**
+     * A network can be closed for one direction while the config itself stays
+     * active — withdrawing is halted without hiding the deposit address, and the
+     * other way around.
+     */
+    withdraw_status_type: schemaUtils
+      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
+      .default('ACTIVE'),
+    deposit_status_type: schemaUtils
+      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
+      .default('ACTIVE'),
   };
 };
 
@@ -98,6 +109,8 @@ const editableDefaultValues = {
   explorer_transaction_url_template: '',
   explorer_address_url_template: '',
   status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  withdraw_status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  deposit_status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
 };
 
 // ============================= CREATE ============================= //

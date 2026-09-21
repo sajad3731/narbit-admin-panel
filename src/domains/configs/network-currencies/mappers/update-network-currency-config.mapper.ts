@@ -97,4 +97,6 @@ export const mapNetworkCurrencyConfigToFormValues = (config: NetworkCurrencyConf
   explorer_transaction_url_template: config.explorer_transaction_url_template ?? '',
   explorer_address_url_template: config.explorer_address_url_template ?? '',
   status_type: config.status_type,
+  withdraw_status_type: config.withdraw_status_type,
+  deposit_status_type: config.deposit_status_type,
 });

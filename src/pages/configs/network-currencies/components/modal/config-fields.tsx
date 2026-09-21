@@ -36,6 +36,62 @@ export const ConfigFields: FC<ConfigFieldsProps> = ({
   return (
     <Stack direction="column" sx={{ gap: 2.5 }}>
       <Grid container spacing={2}>
+        {/* ================== WITHDRAW STATUS TYPE ================== */}
+        {/* A direction can be closed on its own, without deactivating the whole
+            network config. */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              border: 0.5,
+              borderColor: 'divider',
+              borderRadius: 1,
+              px: 2,
+              py: 1,
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {t('network-currencies.withdraw-status')}
+            </Typography>
+            <Field.EnumSwitch
+              name="withdraw_status_type"
+              activeEnum="ACTIVE"
+              inactiveEnum="INACTIVE"
+              activeLabel={t('active')}
+              inactiveLabel={t('not-active')}
+              disabled={disabled}
+            />
+          </Stack>
+        </Grid>
+        {/* ================== DEPOSIT STATUS TYPE ================== */}
+        <Grid size={{ xs: 12, sm: 6 }}>
+          <Stack
+            direction="row"
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              border: 0.5,
+              borderColor: 'divider',
+              borderRadius: 1,
+              px: 2,
+              py: 1,
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {t('network-currencies.deposit-status')}
+            </Typography>
+            <Field.EnumSwitch
+              name="deposit_status_type"
+              activeEnum="ACTIVE"
+              inactiveEnum="INACTIVE"
+              activeLabel={t('active')}
+              inactiveLabel={t('not-active')}
+              disabled={disabled}
+            />
+          </Stack>
+        </Grid>
         {/* ================== WITHDRAW FEE ================== */}
         <Grid size={{ xs: 12, sm: 6 }}>
           <Field.Text

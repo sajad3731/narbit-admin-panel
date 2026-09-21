@@ -807,6 +807,8 @@
     "virtual-machine": "Blockchain",
     "network-type": "Network type",
     "network-currency-type": "Token standard",
+    "withdraw-status": "Withdraw status",
+    "deposit-status": "Deposit status",
     "withdraw-fee": "Withdraw fee",
     "minimum-withdraw": "Minimum withdraw",
     "minimum-deposit": "Minimum deposit",

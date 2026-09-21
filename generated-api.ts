@@ -1362,6 +1362,8 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   withdraw_fee?: number | string;
   required_confirmations: number;
   status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
@@ -1550,6 +1552,7 @@ export const UIComponentType = {
   WALLET: 'WALLET',
   BLOG: 'BLOG',
   REFERRAL: 'REFERRAL',
+  CAMPAIGN: 'CAMPAIGN',
   DEPOSIT: 'DEPOSIT',
   WITHDRAW: 'WITHDRAW',
   MARKETS: 'MARKETS',
@@ -3090,6 +3093,8 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   withdraw_fee: string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_aggregation_amount?: string;
@@ -4568,6 +4573,8 @@ export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
   withdraw_fee?: number | string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
