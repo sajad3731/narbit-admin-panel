@@ -230,6 +230,38 @@
   "icon-url": "Icon URL",
   "badge-url": "Badge URL",
   "tag": "Tag",
+  "email-template": {
+    "subject": "Email subject",
+    "hero": "Template",
+    "variant": "Type",
+    "title": "Headline",
+    "subtitle": "Sub-line",
+    "code": "One-time code",
+    "body": "Email body",
+    "body-otp-hint": "The one-time code template has no body — the code renders inside the header.",
+    "variants": {
+      "success": "Success",
+      "error": "Error",
+      "info": "Info"
+    },
+    "heroes": {
+      "deposit-success": "Deposit — success",
+      "deposit-failed": "Deposit — failed",
+      "withdraw-success": "Withdraw — success",
+      "withdraw-failed": "Withdraw — failed",
+      "login-success": "Login — success",
+      "login-failed": "Login — failed",
+      "kyc-approved": "KYC — approved",
+      "kyc-rejected": "KYC — rejected",
+      "2fa-enabled": "Two-factor enabled",
+      "password-changed": "Password changed",
+      "trade-success": "Trade — success",
+      "email-verified": "Email verified",
+      "bank-added": "Bank account added",
+      "bank-removed": "Bank account removed",
+      "otp": "One-time code"
+    }
+  },
   "notifications": "Notifications",
   "active": "Active",
   "not-active": "Inactive",

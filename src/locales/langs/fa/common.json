@@ -225,6 +225,38 @@
   "icon-url": "آدرس آیکون",
   "badge-url": "آدرس نشان",
   "tag": "برچسب",
+  "email-template": {
+    "subject": "موضوع ایمیل",
+    "hero": "قالب ایمیل",
+    "variant": "نوع قالب",
+    "title": "عنوان اصلی",
+    "subtitle": "زیرعنوان",
+    "code": "رمز یکبار مصرف",
+    "body": "متن ایمیل",
+    "body-otp-hint": "قالب رمز یکبار مصرف متن ندارد؛ کد در بالای ایمیل نمایش داده می‌شود.",
+    "variants": {
+      "success": "موفق",
+      "error": "خطا",
+      "info": "اطلاع‌رسانی"
+    },
+    "heroes": {
+      "deposit-success": "واریز موفق",
+      "deposit-failed": "خطا در واریز",
+      "withdraw-success": "برداشت موفق",
+      "withdraw-failed": "خطا در برداشت",
+      "login-success": "ورود موفق",
+      "login-failed": "ورود ناموفق",
+      "kyc-approved": "تایید احراز هویت",
+      "kyc-rejected": "رد احراز هویت",
+      "2fa-enabled": "ورود دو عاملی فعال شد",
+      "password-changed": "رمز عبور تغییر کرد",
+      "trade-success": "معامله موفق",
+      "email-verified": "تایید ایمیل",
+      "bank-added": "حساب بانکی جدید",
+      "bank-removed": "حذف حساب بانکی",
+      "otp": "رمز یکبار مصرف"
+    }
+  },
   "title": "عنوان",
   "link-more-information": "لینک اطلاعات بیشتر",
   "notifications": "اعلان‌ها",

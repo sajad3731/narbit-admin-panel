@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { notificationCreateEmailConfig } from '@/api/generated/api';
 
+import { withSupportedEmailFields } from '../email-template';
 import {
   mapCreateNotificationConfigsEmailInput,
   type MappedCreateNotificationConfigsEmailInput,
@@ -35,7 +36,8 @@ export const useCreateNotificationConfigsEmail = (
     mutationKey: ['notificationCreateEmailConfig'],
     mutationFn: (rawData: MappedCreateNotificationConfigsEmailInput) => {
       const data = mapCreateNotificationConfigsEmailInput(rawData);
-      return notificationCreateEmailConfig(data, signal);
+      // Template fields are prepared but withheld until the DTO carries them.
+      return notificationCreateEmailConfig(withSupportedEmailFields(data), signal);
     },
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);

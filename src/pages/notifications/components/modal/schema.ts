@@ -7,6 +7,11 @@ import { NotificationType, SMSType } from '@/api/generated/api';
 import { isEditorContentEmpty } from '@/components/editor';
 import { getSchemaUtils } from '@/components/hook-form';
 
+import {
+  EmailTemplateVariant,
+  OTP_HERO_URL,
+} from '@/domains/notification-configs/email/email-template';
+
 // -------------------- NOTIFICATION_CONFIG -------------------- //
 
 export const getNotificationConfigFormSchema = (t: TranslateFn) => {
@@ -59,21 +64,51 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
 
 // -------------------- EMAIL -------------------- //
 
-export const getEmailFormSchema = (t: TranslateFn) =>
-  z
+export const getEmailFormSchema = (t: TranslateFn) => {
+  const schemaUtils = getSchemaUtils(t);
+
+  return z
     .object({
       id: z.string().optional(),
       message: z.string().optional(),
       status: z.boolean().default(false).optional(),
-      isHtml: z.boolean().default(true),
+      // The body is markdown now, not HTML — the shell owns the layout and the
+      // PM writes only the middle of the email (spec §2, §5.4).
+      isHtml: z.boolean().default(false),
       subject: z.string().optional(),
+      // Template fields (spec §3.2). Keyed as the API will key them, so the
+      // values go to the mapper without renaming.
+      title: z.string().optional(),
+      subtitle: z.string().optional(),
+      code: z.string().optional(),
+      variant: schemaUtils.enum(EmailTemplateVariant).optional(),
+      hero_url: z.string().optional(),
     })
     .superRefine((values, ctx) => {
-      // The message is required only while this channel is enabled.
-      if (values.status && isEditorContentEmpty(values.message)) {
-        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      // Nothing below is required while the channel is switched off.
+      if (!values.status) return;
+
+      const required = { code: 'custom', message: t('field-required') } as const;
+
+      // The hero headline renders over the gradient, so an empty one leaves the
+      // illustration with nothing beside it.
+      if (!values.title?.trim()) {
+        ctx.addIssue({ ...required, path: ['title'] });
+      }
+
+      const isOtp = values.hero_url === OTP_HERO_URL;
+
+      // OTP is the one template with no body at all — hero, divider, footer. The
+      // code takes the body's place, so the two requirements swap over.
+      if (isOtp) {
+        if (!values.code?.trim()) {
+          ctx.addIssue({ ...required, path: ['code'] });
+        }
+      } else if (isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ ...required, path: ['message'] });
       }
     });
+};
 
 export type EmailFormValues = z.infer<ReturnType<typeof getEmailFormSchema>>;
 
@@ -81,8 +116,13 @@ export const emailDefaultValues: EmailFormValues = {
   id: undefined,
   message: '',
   status: false,
-  isHtml: true,
+  isHtml: false,
   subject: '',
+  title: '',
+  subtitle: '',
+  code: '',
+  variant: undefined,
+  hero_url: '',
 };
 
 // -------------------- SMS -------------------- //

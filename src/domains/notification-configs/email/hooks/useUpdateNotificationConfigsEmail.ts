@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationUpdateEmailConfig } from '@/api/generated/api';
 
 import { notificationKeys } from '../../notification-configs.keys';
+import { withSupportedEmailFields } from '../email-template';
 import {
   mapUpdateNotificationConfigsEmailInput,
   type MappedUpdateNotificationConfigsEmailInput,
@@ -43,7 +44,8 @@ export const useUpdateNotificationConfigsEmail = (
     mutationKey: ['notificationUpdateEmailConfig'],
     mutationFn: (rawData: MappedUpdateNotificationConfigsEmailInput) => {
       const { id, ...data } = mapUpdateNotificationConfigsEmailInput(rawData);
-      return notificationUpdateEmailConfig(id, data, signal);
+      // Template fields are prepared but withheld until the DTO carries them.
+      return notificationUpdateEmailConfig(id, withSupportedEmailFields(data), signal);
     },
     onSuccess: (data, variables, context) => {
       // Refresh only this channel's detail; the list is invalidated once by the
