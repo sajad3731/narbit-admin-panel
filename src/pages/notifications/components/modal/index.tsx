@@ -134,11 +134,25 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   const handleSubmit = async () => {
     if (!notificationConfig?.id || submitLoading) return;
 
-    // Validate the main form before doing anything. trigger() runs the zod
-    // schema and surfaces inline errors (e.g. a missing required message when
-    // "display in panel" is on); bail out so we never submit an invalid config.
-    const isMainConfigValid = await notifConfigForm.trigger();
-    if (!isMainConfigValid) return;
+    // Validate before doing anything. trigger() runs the zod schema and surfaces
+    // inline errors (e.g. a missing required message when "display in panel" is
+    // on); bail out so we never submit an invalid config.
+    //
+    // The channel forms are checked too, and for the same reason: they validate
+    // on change, so their errors are already on screen, but nothing used to stop
+    // the submit — an invalid channel saved anyway, from a tab the user may
+    // never have opened. Only dirty channels are checked, because those are the
+    // only ones submitted below; an untouched channel is not this save's problem.
+    const [isMainConfigValid, ...channelValidity] = await Promise.all([
+      notifConfigForm.trigger(),
+      ...dirtyChannels.map((channel) => channel.form.trigger()),
+    ]);
+
+    // Surface the offending tab, otherwise the abort looks like a dead button.
+    const invalidChannel = dirtyChannels[channelValidity.indexOf(false)];
+    if (invalidChannel) setSelectedTab(invalidChannel.key);
+
+    if (!isMainConfigValid || invalidChannel) return;
 
     const notifConfigFormValues = notifConfigForm.getValues();
 
