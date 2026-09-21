@@ -57,3 +57,6 @@ package-lock.json
 
 # claude code
 .claude/
+
+# python bytecode from the email render reference (docs/email)
+docs/email/__pycache__/
