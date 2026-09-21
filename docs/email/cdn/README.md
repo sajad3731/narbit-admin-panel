@@ -27,40 +27,48 @@ The template resolves every image path against a single base URL, so publishing
 this folder and setting one config value wires up all 29 files:
 
 ```
-assets_base_url = https://example.com/emails
+assets_base_url = https://storage.example.com/narbitprodpub/media/static
 ```
 
 ```
 hero_url = hero/hero-deposit-success.jpg
-  → https://example.com/emails/hero/hero-deposit-success.jpg
+  → https://storage.example.com/narbitprodpub/media/static/hero/hero-deposit-success.jpg
 ```
 
 Moving to a different host later is that one value, not 29 config edits. A field
 containing `//` is treated as a full URL and passed through untouched, so a
 single asset can still be pointed elsewhere without touching the base.
 
-### Status — dev, checked 2026-08-17
+### Status — published, checked 2026-09-21
 
-```
-assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
-```
+**All 29 files are live and byte-identical to this folder**, `.jpg` and `.woff2`
+included, so the extension filter that held the heroes back on dev is gone. Each
+returns `200` with the right `Content-Type`, no redirect and no `Set-Cookie`.
 
-**13 of 29 files are live.** `logo.png` and the 12 icons under `contact/`, `app/`
-and `social/` resolve. The 15 `hero/*.jpg` and `fonts/IRANYekanXVF.woff2` return
-404 — every `.png` uploaded and nothing else did, which points at an extension
-filter in the upload path rather than the folder layout.
+**The bucket holds this folder's contents, not a `cdn/` directory.** The base URL
+therefore ends at `media/static` and the short paths hang directly off it — there
+is no `cdn/` segment as there was on dev. That also means these files share a
+namespace with every other static on the bucket, so §4's versioning rule matters
+more than usual: `logo.png` is a name somebody else could plausibly take.
 
-Still outstanding on the host: the missing 16 files, a `Cache-Control` header
-(§4 — currently absent), and the production bucket URL. `devnarpublic` is dev;
-per §4 a delivered email points at its asset URL forever.
+Two things still outstanding on the host, neither blocking a send:
+
+- **No `Cache-Control` header** on the objects (§4 asks for
+  `public, max-age=31536000, immutable`). Mail clients fetch these long after send.
+- **No `Access-Control-Allow-Origin` on `fonts/IRANYekanXVF.woff2`**, so the web
+  font does not load cross-origin. Per §3 that is optional — every client falls
+  back to Tahoma, which the template declares outright.
+
+Responses carry `content-encoding: aws-chunked`, a Ceph/RGW artifact. Bytes arrive
+intact — noted only so it is not mistaken for a fault later.
 
 The per-template `hero_url` mapping is in spec §4. Everything else
 (`settings.logo_url`, `settings.icons.*`, `app_links[].icon_url`,
 `social_links[].icon_url`, `font_url`) is in the global settings record, spec §3.1.
 
-**Until this is set, the emails still send.** Every image sits behind an `{% if %}`
-with a fallback — text wordmark for the logo, a flat hero, label-only cards for
-the app links. Ship first, fill this in after.
+**If the base URL is ever unset, the emails still send.** Every image sits behind
+an `{% if %}` with a fallback — text wordmark for the logo, a flat hero,
+label-only cards for the app links.
 
 ## 2. Do NOT publish
 

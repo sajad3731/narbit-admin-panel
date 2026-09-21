@@ -137,7 +137,7 @@ order. The examples above are in the order the Figma frames show them.
 single deployment value:
 
 ```
-assets_base_url = https://example.com/emails
+assets_base_url = https://storage.example.com/narbitprodpub/media/static
 ```
 
 That is one environment variable rather than 29 absolute URLs spread across the settings record and
@@ -145,8 +145,7 @@ That is one environment variable rather than 29 absolute URLs spread across the 
 full URL and passed through untouched, so any individual asset can still be overridden. With no
 base URL set, every image falls back to its text or colour placeholder and the email still sends.
 
-The value above is the shape, not the live one — for the current dev base URL and what is actually
-hosted against it, see §8.
+That is the live value — all 29 files are published and verified against it. See §8.
 
 ### 3.2 Per-template content
 
@@ -325,9 +324,6 @@ Two escaping details the backend parser must handle, both produced by the serial
 - Markdown special characters in prose arrive backslash-escaped as usual.
 
 ### 5.1 Rendering pipeline — the order is load-bearing
-
-Render input is the global settings + the config's `variant` and `body` + the runtime variable
-values.
 
 Render input is the global settings + the config's `variant` and `body` + the runtime variable
 values.
@@ -526,8 +522,16 @@ Body:      ┌──────────────────────
 ```
 
 `code` is a plain text input, not the editor — it is a bare value, and running it through markdown
-could only invent formatting nobody asked for. Show it only when the template is the OTP one;
-`hero_url` is not a form field at all in the first pass, since the mapping in §4 is fixed.
+could only invent formatting nobody asked for.
+
+> **Changed during implementation: `hero_url` is a form field after all**, a select of the 15
+> templates in §4. The first pass meant to derive it, but there is nothing to derive it from: the
+> config's only identifier is `NotificationType`, which has ~130 members against the design's 15,
+> and at least four rows have no unambiguous match (login-failed, bank-removed, OTP, and which of
+> the deposit types is "deposit"). A select states the mapping instead of guessing it, and it also
+> answers "is this the OTP one?" for the `code` field, which has the same problem. Picking a
+> template fills in the `variant` from §4 when none is set yet, and the PM can still override it.
+
 
 **Live preview (recommended, not blocking).** An iframe showing the composed email with sample
 values. The preview must call a backend render endpoint rather than reimplementing the pipeline in
@@ -575,7 +579,7 @@ the storage change would be contained to the `body` column.
 
 | # | Item | Owner | Blocking? |
 |---|---|---|---|
-| 1 | **Static host for images.** Absolute HTTPS URLs required — relative paths do not resolve in email clients, and base64 data URIs are blocked by Gmail and stripped by Outlook. A CDN or public bucket with stable URLs. All 29 files are exported and staged in `docs/email/cdn/` — publish that folder as-is and set the single `assets_base_url`. **Partially done on dev — see below.** | Backend / DevOps | **Yes** — nothing renders its images until this exists |
+| 1 | ~~Static host for images~~ | — | **Resolved** — published, all 29 files live, one `assets_base_url`. See below |
 | 1a | ~~Illustrations per variant or per template~~ | — | **Resolved** — per template, `hero_url` is a sixth field; all 15 exported |
 | 2 | ~~Token syntax `{{ }}` vs `{ }`~~ | — | **Resolved** — §5.2, `{TOKEN}` stays everywhere |
 | 3 | Markdown → HTML library choice, GFM tables on, raw HTML off (§5.1 step 1) | Backend Lead | Yes |
@@ -585,46 +589,54 @@ the storage change would be contained to the `body` column.
 | 7 | Backend render endpoint for the live preview (§6) | Backend | No |
 | 8 | Migration for existing `message` values from HTML to markdown (§5.4) | Backend Lead | No |
 | 9 | Litmus / Email on Acid account for client testing | PM | No |
+| 10 | **The five template columns on the API** — `title`, `subtitle`, `code`, `variant`, `hero_url` (§5.4). The admin form collects them and the mappers build the payload; `withSupportedEmailFields` withholds them at the request boundary until the DTO declares them. Flipping `EMAIL_TEMPLATE_FIELDS_SUPPORTED` is the whole of the wiring-up. | Backend Lead | **Yes** for the new fields — the rest of the form saves as before |
 
-#### Asset hosting — current state (checked 2026-08-17)
+#### Asset hosting — current state (checked 2026-09-21)
 
-DevOps published the folder to an ArvanCloud S3 bucket. The **dev** base URL is:
+DevOps published the folder to the production ArvanCloud S3 bucket. The base URL is:
 
 ```
-assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
+assets_base_url = https://storage.example.com/narbitprodpub/media/static
 ```
 
-**13 of 29 files are live. The 15 heroes and the font are not.**
+**All 29 files are live**, and each is byte-identical to its staged copy in `docs/email/cdn/`.
+Every request returns `200` with the correct `Content-Type`, no redirect and no `Set-Cookie`.
 
 | Path | Status |
 |---|---|
 | `logo.png` | live |
 | `contact/*.png`, `app/*.png`, `social/*.png` (12) | live |
-| `hero/*.jpg` (15) | **404** |
-| `fonts/IRANYekanXVF.woff2` | **404** |
+| `hero/*.jpg` (15) | live |
+| `fonts/IRANYekanXVF.woff2` | live, but see CORS below |
 
-Every `.png` landed and no `.jpg` or `.woff2` did, while the `contact/`, `app/` and `social/`
-subfolders all resolve — so the gap is an extension filter somewhere in the upload path, not the
-directory structure. The 13 live files are byte-identical to the staged copies, serve
-`Content-Type: image/*`, and return no redirect and no `Set-Cookie`.
+The dev upload's extension filter — every `.png` landed and no `.jpg` or `.woff2` — did not
+reproduce here.
 
-Two follow-ups with DevOps, neither blocking the render work:
+**The bucket holds the folder's contents, not a `cdn/` directory.** The base URL ends at
+`media/static` and the short paths hang directly off it; `cdn/logo.png` is a 404 and `logo.png` is
+the file. This differs from the dev path, which ended in `/cdn`, and it means the email assets
+share a namespace with every other static on the bucket. The versioning rule in the `cdn/` README
+(§4 — never overwrite in place, publish a new filename) therefore carries extra weight: `logo.png`
+is a name somebody else could plausibly take.
+
+Two follow-ups with DevOps, neither blocking a send:
 
 - **No `Cache-Control` header** on the objects. README §4 asks for
   `public, max-age=31536000, immutable`; mail clients fetch these long after send.
-- **Production bucket URL is still unknown.** `devnarpublic` is the dev bucket. A delivered email
-  points at its asset URL forever, so production mail must not be sent against this base.
+- **No `Access-Control-Allow-Origin` on the font**, so `IRANYekanXVF.woff2` does not load
+  cross-origin. This is optional by design — the stack falls back to Tahoma in every client that
+  matters (see Known technical constraints).
 
 Responses also carry `content-encoding: aws-chunked`, a Ceph/RGW artifact. Bytes arrive intact —
 noted only so it is not mistaken for a fault later.
 
-Until the heroes land, every affected image falls back per §8a and the emails still send.
+Re-verify any time with the 29-file loop in `docs/email/cdn/README.md` §6.
 
 ### 8a. The asset list, exactly
 
 All 28 are exported (29 PNG files — `logo@3x.png` is the bare mark, kept for reference but not used
 by the shell). Every one is also optional at render time — the shell degrades to the fallback
-in the last column rather than showing a broken image, so it can ship before hosting exists.
+in the last column rather than showing a broken image, so a missing file never breaks a send.
 
 | Asset | Count | File | Displayed at | Fallback if absent |
 |---|---|---|---|---|
@@ -809,10 +821,10 @@ Audited across all 15 rendered outputs:
 | Phase | Work | Owner | Status |
 |---|---|---|---|
 | 1a | Export all assets from Figma, stage them for hosting | Frontend | **done** — `docs/email/cdn/` |
-| 1b | Publish the assets to a static host, fill the URLs in | DevOps | **the only blocker left** |
+| 1b | Publish the assets to a static host, fill the URLs in | DevOps | **done** — all 29 live, `assets_base_url` set (§8) |
 | 2 | Build the shell — layout, CSS for markdown-generated tables/headings/lists/OTP fence, RTL | Frontend | **done** — `docs/email/base.html.j2` |
 | 3 | Markdown pipeline, CSS inliner, token substitution, `variant` column (§5.1) | Backend | reference impl. supplied |
-| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | not started |
+| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | **done** — submission of the five new fields is mocked until the DTO lands (item 10) |
 | 5 | Preview endpoint + iframe | Backend + Frontend | not started |
 | 6 | Seed the 15 templates from §4, PM review | Frontend + PM | not started |
 | 7 | Client testing on Outlook 365 and Gmail Android, colours confirmed against Figma | Frontend | not started |
@@ -824,13 +836,13 @@ the structured form needed.
 
 | File | What it is |
 |---|---|
-| `docs/email/base.html.j2` | **The shell.** The hardcoded template to hand to the backend. Sendable today — every image is behind an `{% if %}` with a text or colour fallback, so nothing breaks before the CDN exists. Grep `TODO(` for the parts still to fill in. |
+| `docs/email/base.html.j2` | **The shell.** The hardcoded template to hand to the backend. Every image is behind an `{% if %}` with a text or colour fallback, so a missing asset never breaks a send. One `TODO(copy)` left — the global settings record. |
 | `docs/email/render_reference.py` | Runnable reference implementation of §5.1 — all five steps including the text part — with all 15 templates plus a hostile-input probe as test data. |
 | `docs/email/optimize_assets.py` | Regenerates the hero JPEGs from the PNG sources. `--check` reports sizes without writing. |
 | `docs/email/preview-*.txt` | The `text/plain` part of each template, written beside its HTML preview. |
 | `docs/email/index.html` | **Start here.** All 15 side by side with a 375 / 600 / 720 width switcher. Must be served over HTTP — see §8b. |
 | `docs/email/preview-*.html` | Rendered output — all 15 templates, plus `preview-escaping-probe.html`. These open fine from disk on their own. |
-| `docs/email/cdn/**` | **The upload folder.** 29 files, 384 KB. Publish as-is, set one `assets_base_url`, done. Has its own README for DevOps. |
+| `docs/email/cdn/**` | **The upload folder.** 29 files, 384 KB, all published and live (§8). Has its own README for DevOps, including the re-verification loop. |
 | `docs/email/assets/**` | Never published — lossless hero masters, `logo.svg`, `logo@3x.png`. Kept for re-exporting only. |
 
 Estimated 2–3 working days across frontend and backend, versus 3–4 for revision 1 and roughly 1 day

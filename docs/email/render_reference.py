@@ -35,8 +35,13 @@ HERE = pathlib.Path(__file__).parent
 
 # The one value the backend configures. Every image field below is a path
 # relative to the published `cdn/` folder, resolved against this at render time.
-# Locally it points at the folder on disk so the previews load; in production it
-# is the CDN origin, e.g. "https://example.com/emails".
+# It stays pointed at the folder on disk here so the generated previews open
+# without a network; the send path sets the published bucket instead:
+#
+#   https://storage.example.com/narbitprodpub/media/static
+#
+# The bucket holds the folder's contents, so the base URL ends at `media/static`
+# and the short paths below hang directly off it — there is no `cdn/` segment.
 ASSETS_BASE_URL = "cdn"
 
 TOKEN_RE = re.compile(r"\{([A-Z0-9_]+)\}")
@@ -645,7 +650,6 @@ if __name__ == "__main__":
             subtitle=sample.get("subtitle"),
             code=sample.get("code"),
             variant=sample["variant"],
-            # TODO(assets): per-template illustration, once hosted
             hero_url=sample.get("hero_url"),
             body_markdown=sample["body_markdown"],
             values=sample["values"],

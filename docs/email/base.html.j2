@@ -32,8 +32,8 @@
  font_url          str    optional — `fonts/IRANYekanXVF.woff2`.
                           Omit and every client simply uses Tahoma.
 
- assets_base_url   str    ONE value — the published `cdn/` folder, e.g.
-                          https://example.com/emails  (see ASSET URLS)
+ assets_base_url   str    ONE value — where the published `cdn/` folder
+                          lives. Live value in ASSET URLS below.
 
  settings.*               the global settings record (spec §3.1)
    brand_name      str
@@ -71,7 +71,7 @@
  PLACEHOLDERS — grep `TODO(` before shipping
  -------------------------------------------
  Every image is behind an `{% if %}` with a text or colour fallback, so the
- email is sendable today and improves as assets land.
+ email still sends if an asset or the base URL is ever missing.
 
    TODO(copy)     the global settings record
 
@@ -79,11 +79,15 @@
  ----------
  Every image field takes a path relative to the published `cdn/` folder, and
  `assets_base_url` says where that folder lives. The paths are already correct
- in `docs/email/cdn/` — publish the folder as-is and set the one base URL.
+ in `docs/email/cdn/` — the folder is published as-is and all 29 files are live
+ (spec §8).
 
-   assets_base_url = https://example.com/emails
+   assets_base_url = https://storage.example.com/narbitprodpub/media/static
    hero_url        = hero/hero-deposit-success.jpg
-   → https://example.com/emails/hero/hero-deposit-success.jpg
+   → https://storage.example.com/narbitprodpub/media/static/hero/hero-deposit-success.jpg
+
+ Note the bucket holds the folder's CONTENTS, not a `cdn/` directory — the
+ base URL ends at `media/static` and the short paths hang directly off it.
 
  A field containing `//` is treated as a full URL and passed through, so any
  single asset can be pointed elsewhere without touching the base.
@@ -432,8 +436,9 @@
                 <tr>
                   <td align="right" style="vertical-align:middle; white-space:nowrap;">
                     {% if LOGO_SRC %}
-                      {# TODO(assets): needs an absolute https:// URL. Source is
-                         the header lockup in Figma — see docs/email/assets/. #}
+                      {# Resolved to an absolute https:// URL by `asset()`; a
+                         relative path would not resolve in a mail client. Source
+                         is the header lockup in Figma — see docs/email/assets/. #}
                       <img src="{{ LOGO_SRC }}" width="93" height="32"
                            alt="{{ settings.brand_name }}"
                            style="display:inline-block; width:93px; height:32px;" />
@@ -528,10 +533,10 @@
                       bgcolor="{{ HERO_BG }}"
                       style="width:58%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
                     {% if HERO_SRC %}
-                      {# TODO(assets): 300×200 logical, exported @2x (600×400).
-                         Must be an absolute https:// URL — relative paths do not
-                         resolve in mail clients and data: URIs are blocked by
-                         Gmail and stripped by Outlook.
+                      {# 300×200 logical, exported @2x (600×400). Resolves to an
+                         absolute https:// URL — relative paths do not resolve in
+                         mail clients and data: URIs are blocked by Gmail and
+                         stripped by Outlook.
 
                          The width/height ATTRIBUTES are for Outlook, which ignores
                          the style. The style is what makes it fluid everywhere
@@ -621,7 +626,7 @@
                       {# Icon column comes first, so in RTL it sits at the far
                          right — where the design puts it. With no icon the
                          column still holds its width, so the lines stay aligned.
-                         TODO(assets): 20×20, exported @3x. #}
+                         Icons are 20×20, exported @3x. #}
                       <td width="24" align="center" style="width:24px; padding:4px 0;">
                         {% set icon_src = asset(icon) | trim %}{% if icon_src %}
                           <img src="{{ icon_src }}" width="20" height="20" alt=""
