@@ -81,7 +81,7 @@ const InventoryTransactionsPage: FC = () => {
 
   // The pairs fill the provider filter and the manual record's pickers; a role
   // that cannot list them goes without the filter.
-  const { data: dashboard } = useInventoryDashboard({
+  const { data: dashboard } = useInventoryDashboard(undefined, {
     query: { enabled: can(PERM.otcGetInventoryDashboard) },
   });
   const pairs = useMemo(() => dashboard?.rows ?? [], [dashboard]);
@@ -114,7 +114,7 @@ const InventoryTransactionsPage: FC = () => {
     { label: t('inventory.value-in-usdt') },
     { label: t('inventory.unit-price') },
     { label: t('inventory.total') },
-    { label: t('created-at'), id: 'created_at' },
+    { label: t('inventory.occurred-at'), id: 'occurred_at' },
   ];
 
   return (

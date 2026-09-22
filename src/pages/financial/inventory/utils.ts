@@ -57,14 +57,15 @@ export const sideForAmount = (value: string | null | undefined): TradeSideType =
 /**
  * The break-even price of settling on a side. Buying back what was sold to
  * users loses money above the price they paid, and selling off what was bought
- * from them loses money below the price the platform paid — the same
- * opposite-flow average the preview endpoint reports as `reference_avg_price`.
+ * from them loses money below the price the platform paid — the reference price
+ * of the open settlement window, a leftover carried in at its own price
+ * included, the same one the preview endpoint reports as `reference_avg_price`.
  */
 export const stopLossPrice = (
   {
-    bought_from_user_avg_price,
-    sold_to_user_avg_price,
-  }: Pick<Row, 'bought_from_user_avg_price' | 'sold_to_user_avg_price'>,
+    topup_reference_price,
+    withdrawal_reference_price,
+  }: Pick<Row, 'topup_reference_price' | 'withdrawal_reference_price'>,
   side: TradeSideType
 ): string | null =>
-  side === TradeSideType.BUY ? sold_to_user_avg_price : bought_from_user_avg_price;
+  side === TradeSideType.BUY ? topup_reference_price : withdrawal_reference_price;

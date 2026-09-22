@@ -635,6 +635,7 @@
   "inventory": {
     "dashboard-title": "Inventory management",
     "last-refreshed": "Last refreshed",
+    "refresh": "Refresh",
     "provider": "Provider",
     "source": "Source",
     "providers": "Providers",
@@ -683,6 +684,13 @@
       "ALERT_ONLY": "Alert only",
       "BLOCK_ON_EMPTY": "Block on empty"
     },
+    "movement-types": {
+      "TRADE_FILL": "Trade",
+      "REBALANCE_TOPUP": "Top-up",
+      "REBALANCE_WITHDRAWAL": "Withdrawal",
+      "INITIAL_SEED": "Initial balance",
+      "CORRECTION": "Correction"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "Needs supply",
       "NEEDS_SELL": "Needs sale",
@@ -704,7 +712,8 @@
     "today-pnl": "Today's P&L",
     "settlement-price": "Settlement price",
     "loss-limit-price": "Stop-loss price",
-    "occurred-at": "Date"
+    "occurred-at": "Date",
+    "occurred-at-hint": "Left empty it is recorded now; user flow is counted from this time on in the settlement remainder and averages"
   },
   "platform-bank-balances": {
     "title": "Account balances",

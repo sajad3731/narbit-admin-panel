@@ -2496,6 +2496,11 @@ export interface InventoryDashboardRowOutputDTOV1 {
   sold_to_user_avg_price: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder: string;
+  settlement_remainder_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_delta: string;
+  topup_reference_price: string | null;
+  withdrawal_reference_price: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder_today: string;
   deviation_percent: string | null;
@@ -3376,6 +3381,7 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   created_by_admin: string | null;
   notes: string | null;
   created_at: string;
+  occurred_at: string;
   side_type?: TradeSideType | null;
   value_in_irr?: string | null;
   value_in_usdt?: string | null;
@@ -3618,6 +3624,7 @@ export interface RecordInventoryMovementRestInputDTOV1 {
   amount: number | string;
   unit_price?: number | string | null;
   notes?: string | null;
+  occurred_at?: string | null;
 }
 
 export interface RecordManualTradeFillOutputDTOV1 {
@@ -4074,6 +4081,7 @@ export type SearchOTCProviderInventoryMovementsSortColumnsType = typeof SearchOT
 export const SearchOTCProviderInventoryMovementsSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
+  occurred_at: 'occurred_at',
 } as const;
 
 export interface SearchOTCTradesOutputDTOV1 {
@@ -20546,6 +20554,17 @@ export type OtcRecordManualTradeFill503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcRecordManualTradeFill503Detail;
+};
+
+export type OtcGetInventoryDashboardParams = {
+/**
+ * Restrict the user-flow figures (bought/sold volumes, prices, settlement remainder) to movements at or after this time.
+ */
+date_from?: string | null;
+/**
+ * Restrict the user-flow figures to movements at or before this time.
+ */
+date_to?: string | null;
 };
 
 /**
@@ -47093,13 +47112,14 @@ export const useOtcRecordManualTradeFill = <TError = OtcRecordManualTradeFill401
  * @summary Get Inventory Dashboard
  */
 export const otcGetInventoryDashboard = (
-
+    params?: OtcGetInventoryDashboardParams,
  signal?: AbortSignal
 ) => {
 
 
       return axiosInstance<InventoryDashboardOutputDTOV1>(
-      {url: `/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
+      {url: `/api/v1/admin/otc/inventory-dashboard`, method: 'GET',
+        params, signal
     },
       );
     }
@@ -47107,23 +47127,23 @@ export const otcGetInventoryDashboard = (
 
 
 
-export const getOtcGetInventoryDashboardQueryKey = () => {
+export const getOtcGetInventoryDashboardQueryKey = (params?: OtcGetInventoryDashboardParams,) => {
     return [
-    `/api/v1/admin/otc/inventory-dashboard`
+    `/api/v1/admin/otc/inventory-dashboard`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryDashboardQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryDashboardQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryDashboard>>> = ({ signal }) => otcGetInventoryDashboard(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryDashboard>>> = ({ signal }) => otcGetInventoryDashboard(params, signal);
 
 
 
@@ -47137,7 +47157,7 @@ export type OtcGetInventoryDashboardQueryError = OtcGetInventoryDashboard401 | O
 
 
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
+ params: undefined |  OtcGetInventoryDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
           TError,
@@ -47147,7 +47167,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
           TError,
@@ -47157,7 +47177,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -47165,11 +47185,11 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  */
 
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getOtcGetInventoryDashboardQueryOptions(options)
+  const queryOptions = getOtcGetInventoryDashboardQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

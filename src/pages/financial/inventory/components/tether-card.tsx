@@ -1,8 +1,5 @@
-import type {
-  InventoryCurrencySummary,
-  MappedInventoryDashboard,
-} from '@/domains/inventory/mappers/inventory-dashboard.mapper';
-import { useMemo, type FC } from 'react';
+import type { InventoryCurrencySummary } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import type { FC } from 'react';
 
 import { Banknote, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
 
@@ -21,9 +18,7 @@ import { PERM } from '@/auth/permissions.generated';
 import { TChip } from '@/components/translated-chip';
 import { BalanceComparisonStatusChipMapper } from '@/constants/chips';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
-import { useInventoryBalanceComparison } from '@/domains/inventory/hooks/useInventoryBalanceComparison';
 
-import { addDecimalStrings } from '@/utils/number';
 import {
   sideForAmount,
   sideForStatus,
@@ -41,10 +36,8 @@ interface TetherCardProps {
   summary?: InventoryCurrencySummary;
   /** The dashboard's first load, before `summary` can be told apart from no tether pair. */
   loading?: boolean;
-  refetchInterval: number | false;
   /** Left out when there is no USDT pair to record a trade against. */
   onRecordTrade?: () => void;
-  tetherRows: MappedInventoryDashboard['rows'];
 }
 
 // ----------------------------------------------------------------------
@@ -52,17 +45,11 @@ interface TetherCardProps {
 /**
  * The platform's tether position, every provider holding it added up: where
  * stock started and stands, what users traded against it, and what is still to
- * be settled with the market — overall and today, from the movement digest.
+ * be settled with the market, from the movement digest.
  * Each amount to settle carries its stop-loss — the price past which settling
  * it loses money. Always on the page, whether or not a provider holds tether.
  */
-export const TetherCard: FC<TetherCardProps> = ({
-  summary,
-  loading,
-  refetchInterval,
-  onRecordTrade,
-  tetherRows,
-}) => {
+export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrade }) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
 
@@ -71,34 +58,20 @@ export const TetherCard: FC<TetherCardProps> = ({
 
   const { data: currencies } = useCurrencies();
 
-  // The difference and what it needs come worked out from the backend.
-  const { data: comparison, isLoading: comparisonLoading } = useInventoryBalanceComparison(
-    CurrencyType.USDT,
-    { query: { enabled: canSeeComparison, refetchInterval } }
-  );
-
-  const { cumulativeDelta, settlementRemainder, settlementToday } = useMemo(() => {
-    let remainder: string | null = '0';
-    let today: string | null = '0';
-    let delta: string | null = '0';
-
-    tetherRows.forEach((item) => {
-      if (remainder != null) remainder = addDecimalStrings(remainder, item.settlement_remainder);
-      if (today != null) today = addDecimalStrings(today, item.settlement_remainder_today);
-      if (delta != null) delta = addDecimalStrings(delta, item.delta);
-    });
-
-    return {
-      settlementRemainder: remainder ?? '-',
-      settlementToday: today ?? '-',
-      cumulativeDelta: delta ?? '-',
-    };
-  }, [tetherRows]);
-
   const unit = summary ? unitOf(summary) : CurrencyType.USDT;
   // const isAlerting =
   //   summary?.state === InventoryState.ALERT || summary?.state === InventoryState.NEGATIVE;
-  const status = comparison?.comparison_status;
+  // What the last topup/withdrawal left unsettled, and with the window's own flow added, what is
+  // still to settle overall — the desired balance plays no part in either.
+  const settlementRemainder = summary?.settlement_remainder;
+  const settlementDelta = summary?.settlement_delta;
+  const remainderSign = signOfAmount(settlementDelta);
+  const status =
+    remainderSign < 0
+      ? TreasuryBalanceComparisonStatusType.NEEDS_TOPUP
+      : remainderSign > 0
+        ? TreasuryBalanceComparisonStatusType.NEEDS_SELL
+        : TreasuryBalanceComparisonStatusType.BALANCED;
 
   // Nothing to settle, nothing to lose on — the sub-line is left out.
   const stopLoss = (side: TradeSideType | undefined) => {
@@ -197,19 +170,9 @@ export const TetherCard: FC<TetherCardProps> = ({
               <StatRow
                 icon={<ChartLine />}
                 label={t('inventory.settlement-remainder')}
-                value={<Figure value={settlementRemainder} unit={unit} />}
+                value={<Figure value={settlementRemainder} unit={unit} loading={loading} />}
                 {...stopLoss(
                   signOfAmount(settlementRemainder) ? sideForAmount(settlementRemainder) : undefined
-                )}
-              />
-            )}
-            {canSeeDigest && (
-              <StatRow
-                icon={<ChartLine />}
-                label={t('inventory.settlement-today')}
-                value={<Figure value={settlementToday} unit={unit} />}
-                {...stopLoss(
-                  signOfAmount(settlementToday) ? sideForAmount(settlementToday) : undefined
                 )}
               />
             )}
@@ -227,10 +190,10 @@ export const TetherCard: FC<TetherCardProps> = ({
                 // }
                 value={
                   <Figure
-                    value={cumulativeDelta}
+                    value={settlementDelta}
                     unit={unit}
                     color={statusColor(status)}
-                    loading={comparisonLoading}
+                    loading={loading}
                   />
                 }
                 valueAdornment={

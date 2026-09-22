@@ -1,3 +1,5 @@
+import type { DateInput } from '@/utils/date';
+
 import * as z from 'zod';
 
 import { getSchemaUtils } from '@/components/hook-form';
@@ -55,6 +57,8 @@ export const getMovementSchema = (t: TranslateFn, variant: MovementVariant) =>
             .trim()
             .min(1, { error: t('inventory.notes-required') })
         : z.string(),
+    // When it happened, for a topup or withdrawal — left empty it is now.
+    occurred_at: z.custom<DateInput>().optional(),
   });
 
 export type MovementFormValues = z.input<ReturnType<typeof getMovementSchema>>;
@@ -63,6 +67,7 @@ export const movementDefaults: MovementFormValues = {
   amount: '',
   unit_price: '',
   notes: '',
+  occurred_at: null,
 };
 
 // ----------------------------------------------------------------------
@@ -121,4 +126,20 @@ export const configDefaults: ConfigFormValues = {
   enforcement_mode: OTCProviderInventoryEnforcementMode.ALERT_ONLY,
   warn_deviation_percent: '',
   alert_deviation_percent: '',
+};
+
+// ----------------------------------------------------------------------
+// Filters — the dates the dashboard's user-flow figures are cut to. Every key is
+// the query param's own.
+
+export const dashboardFiltersSchema = z.object({
+  date_from: z.custom<DateInput>().optional(),
+  date_to: z.custom<DateInput>().optional(),
+});
+
+export type DashboardFiltersValues = z.infer<typeof dashboardFiltersSchema>;
+
+export const dashboardFiltersDefaults: DashboardFiltersValues = {
+  date_from: null,
+  date_to: null,
 };

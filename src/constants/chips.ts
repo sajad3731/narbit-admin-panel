@@ -16,6 +16,7 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
+  OTCProviderInventoryMovementType,
   OTCTradeStatusType,
   SeverityType,
   TradeSideType,
@@ -227,6 +228,18 @@ export const SideChipMapper: Record<TradeSideType, TChipType> = {
   BUY: { label: 'trade-sides.BUY', color: 'success' },
   SELL: { label: 'trade-sides.SELL', color: 'error' },
 };
+
+export const InventoryMovementTypeChipMapper: Record<OTCProviderInventoryMovementType, TChipType> =
+  {
+    TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'default' },
+    REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'info' },
+    REBALANCE_WITHDRAWAL: {
+      label: 'inventory.movement-types.REBALANCE_WITHDRAWAL',
+      color: 'warning',
+    },
+    INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'default' },
+    CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'secondary' },
+  };
 
 export const AttemptStatusChipMapper: Record<OTCOrderAttemptStatusType, TChipType> = {
   INITIAL: { label: 'attempt-status.INITIAL', color: 'info' },
