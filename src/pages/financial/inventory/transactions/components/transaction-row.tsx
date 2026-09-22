@@ -5,11 +5,11 @@ import { TableCell, TableRow } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
 
-import { CurrencyType } from '@/api/generated/api';
+import { CurrencyType, OTCProviderInventoryMovementType } from '@/api/generated/api';
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
-import { SideChipMapper } from '@/constants/chips';
+import { InventoryMovementTypeChipMapper, SideChipMapper } from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -33,7 +33,14 @@ export const TransactionRow: FC<TransactionRowProps> = ({ rowNumber, row }) => (
     </TableCell>
 
     <TableCell>
-      <TChip size="small" variant="soft" {...SideChipMapper[row.side_type]} />
+      {/* A trade fill has a buy/sell side; every other movement shows its own type. */}
+      <TChip
+        size="small"
+        variant="soft"
+        {...(row.movement_type === OTCProviderInventoryMovementType.TRADE_FILL
+          ? SideChipMapper[row.side_type]
+          : InventoryMovementTypeChipMapper[row.movement_type])}
+      />
     </TableCell>
 
     <TableCell>
@@ -64,6 +71,6 @@ export const TransactionRow: FC<TransactionRowProps> = ({ rowNumber, row }) => (
       />
     </TableCell>
 
-    <TableCell>{toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}</TableCell>
+    <TableCell>{toJalali(row.occurred_at, 'YYYY/MM/DD HH:mm')}</TableCell>
   </TableRow>
 );

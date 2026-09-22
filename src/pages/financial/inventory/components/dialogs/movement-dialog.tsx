@@ -16,6 +16,7 @@ import { toast } from '@/components/snackbar';
 import { useRecordCorrection } from '@/domains/inventory/hooks/useRecordCorrection';
 import { useRecordTopup } from '@/domains/inventory/hooks/useRecordTopup';
 import { useRecordWithdrawal } from '@/domains/inventory/hooks/useRecordWithdrawal';
+import { toApiDateTime } from '@/utils/date';
 import { addDecimalStrings, subtractDecimalStrings } from '@/utils/number';
 
 import { getMovementSchema, movementDefaults } from '../../schema';
@@ -93,6 +94,7 @@ export const MovementDialog: FC<MovementDialogProps> = ({ variant, row, onClose 
         provider_name: row.provider_name,
         currency_type: row.currency_type,
         ...values,
+        occurred_at: toApiDateTime(values.occurred_at),
       });
       toast.success(t('inventory.save-success'));
       onClose();
@@ -128,6 +130,16 @@ export const MovementDialog: FC<MovementDialogProps> = ({ variant, row, onClose 
                 label={t('inventory.unit-price')}
                 helperText={t('inventory.unit-price-hint')}
               />
+              {!isCorrection && (
+                <Field.DateTimePicker
+                  name="occurred_at"
+                  label={t('inventory.occurred-at')}
+                  disableFuture
+                  slotProps={{
+                    textField: { fullWidth: true, helperText: t('inventory.occurred-at-hint') },
+                  }}
+                />
+              )}
               <Field.Text
                 name="notes"
                 label={t('inventory.notes')}

@@ -936,6 +936,7 @@
   "inventory": {
     "dashboard-title": "مدیریت دارایی",
     "last-refreshed": "آخرین به‌روزرسانی",
+    "refresh": "به‌روزرسانی",
     "provider": "تامین کننده",
     "source": "منبع",
     "providers": "تامین کننده‌ها",
@@ -961,7 +962,7 @@
     "settlement-amount": "مقدار تسویه {{currency}}",
     "trade-price": "قیمت خرید یا فروش",
     "pnl": "سود و زیان",
-    "topup": "افزایش (Topup)",
+    "topup": "تامین",
     "withdrawal": "برداشت",
     "correction": "اصلاح",
     "edit-config": "ویرایش تنظیمات",
@@ -984,6 +985,13 @@
       "ALERT_ONLY": "فقط هشدار",
       "BLOCK_ON_EMPTY": "مسدودسازی در صورت خالی"
     },
+    "movement-types": {
+      "TRADE_FILL": "معامله",
+      "REBALANCE_TOPUP": "تامین",
+      "REBALANCE_WITHDRAWAL": "برداشت",
+      "INITIAL_SEED": "موجودی اولیه",
+      "CORRECTION": "اصلاح"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "نیاز به تامین",
       "NEEDS_SELL": "نیاز به فروش",
@@ -1005,7 +1013,8 @@
     "today-pnl": "سود و زیان امروز",
     "settlement-price": "قیمت تسویه",
     "loss-limit-price": "حد ضرر",
-    "occurred-at": "تاریخ"
+    "occurred-at": "تاریخ",
+    "occurred-at-hint": "اگر خالی بماند، همین لحظه ثبت می‌شود؛ جریان کاربران از این زمان به بعد در محاسبه مانده تسویه و میانگین‌ها می‌آید"
   },
   "platform-bank-balances": {
     "title": "موجودی حساب‌ها",
