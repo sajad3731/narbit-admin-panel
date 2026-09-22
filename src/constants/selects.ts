@@ -32,6 +32,7 @@ import {
   GiftCodeStatusType,
   GiftCodeVariantType,
   OTCProviderInventoryEnforcementMode,
+  ParticipatorType,
 } from '@/api/generated/api';
 import {
   GiftAudienceGroup,
@@ -202,6 +203,12 @@ export const GIFT_PAYOUT_STATUS = enumToOptions(CampaignPayoutStatusType, 'gift.
 export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatusType, 'gift.statuses');
 
 export const GIFT_ACTION = enumToOptions(CampaignActionType, 'gift.actions');
+
+/**
+ * Which leg of the campaign event a payout belongs to — the referrer's, the
+ * referee's, or the user's own.
+ */
+export const CAMPAIGN_PARTICIPATOR = enumToOptions(ParticipatorType, 'campaign.participator-types');
 
 /**
  * The audience selects of the create form. The API takes one flat

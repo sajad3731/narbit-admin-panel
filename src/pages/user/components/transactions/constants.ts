@@ -57,9 +57,7 @@ export const DEPOSIT_REWARDS = [
   {
     value: 'CAMPAIGN_PAYOUTS',
     label: 'transactions.campaign-payouts',
-    // No permission: the panel is still the design's empty table and calls no
-    // endpoint — campaign payouts cannot yet be read by user. Guard it with that
-    // endpoint's permission once the backend offers one.
+    perm: PERM.reportSearchUserPayouts,
   },
   {
     value: 'GIFT_CODES',

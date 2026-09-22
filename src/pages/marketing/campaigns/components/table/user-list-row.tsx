@@ -1,3 +1,4 @@
+import type { MappedReferralCampaignPayout } from '@/domains/marketing/mappers/search-referral-campaign-payouts.mapper';
 import type { FC } from 'react';
 
 import { ChevronLeft } from 'lucide-react';
@@ -11,32 +12,20 @@ import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
 /**
- * One line of either campaign-users tab. The two lists have no endpoint yet, so
- * the row takes the four values it draws rather than a DTO — once the referee /
- * referrer search lands, its rows are handed over field by field at the call
- * site and the names stay the API's own there.
+ * One line of either campaign-users tab. Both legs answer with the same row —
+ * who was paid and when — so the two tabs share it; `created_at` reads as the
+ * reward's date on the referee side and as the first one on the referrer side,
+ * which is what the two headers say.
  */
-export interface UserListRowProps {
-  /** Where the row goes when clicked. */
-  userUuid: string;
-  firstName?: string | null;
-  lastName?: string | null;
-  phoneNumber?: string | null;
-  /** Referee: when the reward arrived. Referrer: their first one. */
-  receivedAt?: string | null;
+interface UserListRowProps {
+  row: MappedReferralCampaignPayout;
 }
 
-export const UserListRow: FC<UserListRowProps> = ({
-  userUuid,
-  firstName,
-  lastName,
-  phoneNumber,
-  receivedAt,
-}) => {
+export const UserListRow: FC<UserListRowProps> = ({ row }) => {
   const { push } = useRouter();
 
   const goToUserDetailsPage = () => {
-    push(paths.users.details.replace(':id', userUuid));
+    push(paths.users.details.replace(':id', row.user_uuid));
   };
 
   return (
@@ -53,15 +42,15 @@ export const UserListRow: FC<UserListRowProps> = ({
       <TableCell>
         <Stack direction="column">
           <Typography variant="subtitle2" noWrap>
-            {fullNameCreator(firstName, lastName)}
+            {fullNameCreator(row.first_name, row.last_name)}
           </Typography>
           <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>
-            {phoneNumber}
+            {row.phone_number}
           </Typography>
         </Stack>
       </TableCell>
       <TableCell dir="ltr" align="center">
-        {toJalali(receivedAt, 'YYYY/MM/DD HH:mm')}
+        {toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}
       </TableCell>
       {/* The whole row is the link; the chevron only says so. */}
       <TableCell align="center" sx={{ width: 56 }}>

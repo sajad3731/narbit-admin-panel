@@ -970,6 +970,15 @@ export interface CampaignPayoutOutputDTOV1 {
   readonly currency_type_meta: CurrencyMeta;
 }
 
+export type CampaignPayoutSortFieldType = typeof CampaignPayoutSortFieldType[keyof typeof CampaignPayoutSortFieldType];
+
+
+export const CampaignPayoutSortFieldType = {
+  created_at: 'created_at',
+  amount: 'amount',
+  value_in_irr: 'value_in_irr',
+} as const;
+
 export type CampaignSortFieldType = typeof CampaignSortFieldType[keyof typeof CampaignSortFieldType];
 
 
@@ -2572,12 +2581,12 @@ export interface InventoryPnlReportOutputDTOV1 {
 }
 
 /**
- * One row: a single topup/withdrawal vs. the volume-weighted average price of
- * same-side movements in the same window (قیمت تسویه vs. حد ضرر).
+ * One row: a single topup/withdrawal settlement vs. the average price of the user flow it
+ * settles -- the window before it, plus any leftover carried in at its own price (قیمت تسویه vs. حد ضرر).
  *
- * BUY (topup): profit when settlement_price is below the average (bought cheap).
- * SELL (withdrawal): profit when settlement_price is above the average (sold high).
- * None when the side has no priced movements in the window to average against.
+ * SELL (withdrawal): loss limit = average price bought FROM users; profit when settlement_price is above it.
+ * BUY (topup):       loss limit = average price sold TO users; profit when settlement_price is below it.
+ * loss_limit_price / profit_or_loss_amount are None when that side has no user flow to average against.
  */
 export interface InventoryPnlTransactionOutputDTOV1 {
   otc_provider_inventory_movement_uuid: string;
@@ -3462,6 +3471,18 @@ export interface OTCTradeOutputDTOV1 {
 }
 
 /**
+ * Reward/payout leg relative to the campaign event.
+ */
+export type ParticipatorType = typeof ParticipatorType[keyof typeof ParticipatorType];
+
+
+export const ParticipatorType = {
+  SELF: 'SELF',
+  REFERRER: 'REFERRER',
+  REFEREE: 'REFEREE',
+} as const;
+
+/**
  * CRITICAL: api_key and secret_key are NEVER included in any output DTO.
  */
 export interface PaymentServiceConfigOutputDTOV1 {
@@ -4122,6 +4143,19 @@ export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
   total: number;
 }
 
+export interface SearchReferralCampaignPayoutsItemOutputDTO {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+  created_at: string;
+}
+
+export interface SearchReferralCampaignPayoutsOutputDTOV1 {
+  items: SearchReferralCampaignPayoutsItemOutputDTO[];
+  total_count: number;
+}
+
 export interface SiteContentOutputDTOV1 {
   site_content_uuid: string;
   content_key: string;
@@ -4188,6 +4222,33 @@ export interface SearchUserAccountsOutputDTOV1 {
   readonly total_value_in_irr: string;
   readonly irr_currency_meta: CurrencyMeta | null;
   readonly usdt_currency_meta: CurrencyMeta | null;
+}
+
+export interface SearchUserCampaignPayoutsCampaignReportOutputDTO {
+  name: string;
+}
+
+export interface SearchUserCampaignPayoutsUserReportOutputDTO {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+}
+
+export interface SearchUserCampaignPayoutsItemReportOutputDTO {
+  campaign_payout_uuid: string;
+  user: SearchUserCampaignPayoutsUserReportOutputDTO;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  created_at: string;
+  campaign: SearchUserCampaignPayoutsCampaignReportOutputDTO;
+  readonly currency_meta: CurrencyMeta | null;
+}
+
+export interface SearchUserCampaignPayoutsReportOutputDTOV1 {
+  items: SearchUserCampaignPayoutsItemReportOutputDTO[];
+  total_count: number;
 }
 
 export interface UserEventOutputDTOV1 {
@@ -30408,6 +30469,118 @@ export type ReportUpdateManualTrade503 = {
   detail?: ReportUpdateManualTrade503Detail;
 };
 
+export type ReportSearchUserPayoutsParams = {
+/**
+ * Filter by participator type (REFERRER, REFEREE); omit for all.
+ */
+participator_types?: ParticipatorType[] | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * Column to sort by.
+ */
+sort_field?: CampaignPayoutSortFieldType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts401Detail;
+};
+
+export type ReportSearchUserPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportSearchUserPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportSearchUserPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts503Detail;
+};
+
 export type WalletSearchAddressesParams = {
 /**
  * @minimum 1
@@ -35300,6 +35473,110 @@ export type MarketingConfirmManualTransfer503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingConfirmManualTransfer503Detail;
+};
+
+export type MarketingSearchReferralCampaignPayoutsParams = {
+/**
+ * Filter by payout status; omit for all.
+ */
+participator_types?: ParticipatorType[] | null;
+/**
+ * Filter by user phone number or full name
+ */
+search?: string | null;
+created_at_from?: string | null;
+created_at_to?: string | null;
+sort_order?: SortOrderType;
+sort_filed?: CampaignPayoutSortFieldType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts401Detail;
+};
+
+export type MarketingSearchReferralCampaignPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchReferralCampaignPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchReferralCampaignPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts503Detail;
 };
 
 /**
@@ -53285,6 +53562,111 @@ export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 |
     }
 
 /**
+ * Search campaign payouts for a specific user (report view).
+ *
+ * Returns the same payout structure as the marketing domain, containing user
+ * identity (first name, last name, phone number), campaign info, and payout details.
+ * @summary Search User Payouts
+ */
+export const reportSearchUserPayouts = (
+    userUuid: string,
+    params?: ReportSearchUserPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchUserCampaignPayoutsReportOutputDTOV1>(
+      {url: `/api/v1/admin/report/users/${userUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getReportSearchUserPayoutsQueryKey = (userUuid: string,
+    params?: ReportSearchUserPayoutsParams,) => {
+    return [
+    `/api/v1/admin/report/users/${userUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReportSearchUserPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReportSearchUserPayoutsQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reportSearchUserPayouts>>> = ({ signal }) => reportSearchUserPayouts(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportSearchUserPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof reportSearchUserPayouts>>>
+export type ReportSearchUserPayoutsQueryError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503
+
+
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params: undefined |  ReportSearchUserPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search User Payouts
+ */
+
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReportSearchUserPayoutsQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Search Addresses
  */
 export const walletSearchAddresses = (
@@ -56885,6 +57267,107 @@ export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManua
       > => {
       return useMutation(getMarketingConfirmManualTransferMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Search Referral Campaign Payouts
+ */
+export const marketingSearchReferralCampaignPayouts = (
+    campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchReferralCampaignPayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchReferralCampaignPayoutsQueryKey = (campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns/${campaignUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchReferralCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchReferralCampaignPayoutsQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>> = ({ signal }) => marketingSearchReferralCampaignPayouts(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchReferralCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>>
+export type MarketingSearchReferralCampaignPayoutsQueryError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503
+
+
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchReferralCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Referral Campaign Payouts
+ */
+
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchReferralCampaignPayoutsQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * Bottom-table view of treasury inventory: observed vs. derived balance per (location, currency).

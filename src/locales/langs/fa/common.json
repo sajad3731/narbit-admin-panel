@@ -1379,6 +1379,12 @@
     "reward-modes": {
       "PER_USER": "به ازای هر کاربر",
       "INVITE_TARGET": "تعداد دعوت مشخص"
+    },
+    "participator-role": "نقش در کمپین",
+    "participator-types": {
+      "SELF": "خود کاربر",
+      "REFERRER": "ریفرر",
+      "REFEREE": "ریفری"
     }
   },
   "home": {

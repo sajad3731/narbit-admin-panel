@@ -114,7 +114,9 @@ export const CampaignTableRow: FC<CampaignTableRowProps> = ({
               </Tooltip>
             </Can>
           )}
-          <Can perm={PERM.marketingSearchCampaigns}>
+          {/* The dialog shows the campaign above the two user lists, and each
+              half has its own endpoint — it opens while either one answers. */}
+          <Can anyOf={[PERM.marketingGetCampaign, PERM.marketingSearchReferralCampaignPayouts]}>
             <Tooltip title={t('gift.campaign-users')}>
               <IconButton size="small" onClick={onShowUsers} aria-label="show-payout-users">
                 <ListTodo size={18} />

@@ -1038,6 +1038,12 @@
     "reward-modes": {
       "PER_USER": "Per user",
       "INVITE_TARGET": "Fixed invite count"
+    },
+    "participator-role": "Campaign role",
+    "participator-types": {
+      "SELF": "The user",
+      "REFERRER": "Referrer",
+      "REFEREE": "Referee"
     }
   },
   "filter-not-supported": "This filter is not supported by the service yet",

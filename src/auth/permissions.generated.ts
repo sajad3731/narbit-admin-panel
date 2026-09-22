@@ -307,6 +307,8 @@ export const PERM = {
   marketingSearchManualTransferRecipients: 'marketing:get:api-v1-admin-marketing-manual-transfers-manual_transfer_uuid-recipients',
   /** GET /api/v1/admin/marketing/manual-transfers */
   marketingSearchManualTransfers: 'marketing:get:api-v1-admin-marketing-manual-transfers',
+  /** GET /api/v1/admin/marketing/campaigns/{campaign_uuid}/payouts */
+  marketingSearchReferralCampaignPayouts: 'marketing:get:api-v1-admin-marketing-campaigns-campaign_uuid-payouts',
   /** GET /api/v1/admin/marketing/users/{user_uuid}/gift-code-payouts */
   marketingSearchUserGiftCodePayouts: 'marketing:get:api-v1-admin-marketing-users-user_uuid-gift-code-payouts',
   /** PUT /api/v1/admin/marketing/campaigns/{campaign_uuid} */
@@ -453,6 +455,8 @@ export const PERM = {
   reportGetManualTrade: 'report:get:api-v1-admin-report-manual-trades-manual_trade_uuid',
   /** GET /api/v1/admin/report/manual-trades */
   reportSearchManualTrades: 'report:get:api-v1-admin-report-manual-trades',
+  /** GET /api/v1/admin/report/users/{user_uuid}/payouts */
+  reportSearchUserPayouts: 'report:get:api-v1-admin-report-users-user_uuid-payouts',
   /** PATCH /api/v1/admin/report/manual-trades/{manual_trade_uuid} */
   reportUpdateManualTrade: 'report:patch:api-v1-admin-report-manual-trades-manual_trade_uuid',
   /** GET /api/v1/admin/treasury/positions */

@@ -242,6 +242,13 @@ export const searchManualTransferRecipientsConfig: SearchConfig<'search'> = {
   fields: [{ apiKey: 'search', regex: /./ }],
 };
 
+// ── REFERRAL CAMPAIGN PAYOUTS ─────────────────────────────────────────────────
+// The users of one campaign have a single text filter — an ILIKE over the full
+// name and the phone number — so whatever is typed goes to `search`.
+export const searchReferralCampaignPayoutsConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
+};
+
 // ── CAMPAIGNS ─────────────────────────────────────────────────────────────────
 // The campaign search has one text filter and it is an ILIKE on the name, so
 // there is nothing to detect — whatever is typed goes to `name`.
