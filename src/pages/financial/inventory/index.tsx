@@ -178,6 +178,7 @@ const InventoryPage: FC = () => {
 
       <TetherCard
         summary={data?.summaryByCurrency[CurrencyType.USDT]}
+        tetherRows={tetherRows}
         loading={isLoading}
         // With no tether pair there is nothing to record a trade against.
         onRecordTrade={

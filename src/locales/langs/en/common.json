@@ -661,6 +661,7 @@
     "dashboard-title": "Inventory management",
     "last-refreshed": "Last refreshed",
     "refresh": "Refresh",
+    "aggregate": "Aggregate",
     "provider": "Provider",
     "source": "Source",
     "providers": "Providers",
