@@ -27,22 +27,31 @@ export type CurrencyType = typeof CurrencyType[keyof typeof CurrencyType];
 
 export const CurrencyType = {
   ADA: 'ADA',
+  AVAX: 'AVAX',
   BCH: 'BCH',
   BNB: 'BNB',
   BTC: 'BTC',
+  DAI: 'DAI',
   DOGE: 'DOGE',
   ETH: 'ETH',
   HYPE: 'HYPE',
   IRR: 'IRR',
+  LEO: 'LEO',
   LINK: 'LINK',
+  LTC: 'LTC',
+  NEAR: 'NEAR',
   PAXG: 'PAXG',
   SOL: 'SOL',
   SUI: 'SUI',
   TRX: 'TRX',
+  UNI: 'UNI',
   USDC: 'USDC',
+  USDE: 'USDE',
   USDT: 'USDT',
   XLM: 'XLM',
+  XMR: 'XMR',
   XRP: 'XRP',
+  ZEC: 'ZEC',
 } as const;
 
 /**
@@ -1214,6 +1223,10 @@ export interface CreateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
@@ -1726,6 +1739,10 @@ export interface EmailConfigDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1738,6 +1755,10 @@ export interface EmailConfigOutputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -4543,6 +4564,10 @@ export interface UpdateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
