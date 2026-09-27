@@ -91,8 +91,11 @@ export const TetherCard: FC<TetherCardProps> = ({
 
   // 'AGGREGATE' (the default) is every provider added up; otherwise one provider's own row.
   const [source, setSource] = useState<'AGGREGATE' | string>('AGGREGATE');
-  const active =
-    source === 'AGGREGATE' ? summary : tetherRows.find((row) => row.provider_name === source);
+  // A provider the dashboard stops returning would leave the card blank with no pill left to
+  // reset it, so a selection whose row is gone falls back to the aggregate.
+  const selectedRow = tetherRows.find((row) => row.provider_name === source);
+  const activeSource = source !== 'AGGREGATE' && selectedRow ? source : 'AGGREGATE';
+  const active = activeSource === 'AGGREGATE' ? summary : selectedRow;
 
   const canSeeDigest = can(PERM.otcGetInventoryDigest);
   const canSeeComparison = can(PERM.otcGetCurrencyInventoryBalanceComparison);
@@ -165,7 +168,7 @@ export const TetherCard: FC<TetherCardProps> = ({
           <ToggleButtonGroup
             exclusive
             size="small"
-            value={source}
+            value={activeSource}
             onChange={(_, next: string | null) => {
               // MUI emits `null` when the active button is clicked again — keep the source.
               if (next) setSource(next);
