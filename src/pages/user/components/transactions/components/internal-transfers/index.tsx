@@ -28,12 +28,7 @@ import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { TransactionsToolbar } from '../transactions-toolbar';
 import { InternalTransfersFilters } from './filters';
 import { InternalTransferRow } from './internal-transfer-table-row';
-import {
-  defaultValues,
-  getFormSchema,
-  type FormValues,
-  type TransferDirection,
-} from './schema';
+import { defaultValues, getFormSchema, type FormValues, type TransferDirection } from './schema';
 
 // ----------------------------------------------------------------------
 

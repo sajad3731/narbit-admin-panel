@@ -50,10 +50,7 @@ import { Referral } from './components/referral';
 import { Trades } from './components/trades';
 import { TRADES_PARAM_KEYS, TRADES_PERMS } from './components/trades/constants';
 import { Transactions } from './components/transactions';
-import {
-  TRANSACTIONS_PARAM_KEYS,
-  TRANSACTIONS_PERMS,
-} from './components/transactions/constants';
+import { TRANSACTIONS_PARAM_KEYS, TRANSACTIONS_PERMS } from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
 /** The nested tabs' own keys — dropped whenever the page's tab changes. */

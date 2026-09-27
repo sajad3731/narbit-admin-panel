@@ -55,9 +55,7 @@ export const InternalTransferRow: FC<InternalTransferRowProps> = ({
     <TableCell align="left">
       <CopyableText
         text={
-          direction === 'SENT'
-            ? row.receiver_account.account_uuid
-            : row.sender_account.account_uuid
+          direction === 'SENT' ? row.receiver_account.account_uuid : row.sender_account.account_uuid
         }
         tooltip
       />
