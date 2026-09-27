@@ -1,9 +1,23 @@
-import type { InventoryCurrencySummary } from '@/domains/inventory/mappers/inventory-dashboard.mapper';
+import type {
+  InventoryCurrencySummary,
+  MappedInventoryDashboardRow,
+} from '@/domains/inventory/mappers/inventory-dashboard.mapper';
 import type { FC } from 'react';
+
+import { useState } from 'react';
 
 import { Banknote, ChartLine, CircleFadingPlus, Landmark } from 'lucide-react';
 
-import { Avatar, Box, Button, Card, Stack, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Button,
+  Card,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
@@ -31,9 +45,26 @@ import { Figure, StatPanel, StatRow } from './stat-row';
 
 // ----------------------------------------------------------------------
 
+// The theme's ToggleButtonGroup strips each button's own border for the shared segmented-track
+// look elsewhere in the app; the source picker wants separate pills instead, so this restores one.
+const sourcePillSx = {
+  px: 1.5,
+  py: 0.5,
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: 1,
+  '&.Mui-selected, &.Mui-selected:hover': {
+    borderColor: 'warning.main',
+    color: 'warning.main',
+    bgcolor: 'transparent',
+  },
+} as const;
+
 interface TetherCardProps {
   /** Every USDT provider added up; absent until the dashboard loads, or with no USDT pair. */
   summary?: InventoryCurrencySummary;
+  /** One row per USDT provider — lets the admin look at a single source instead of the total. */
+  tetherRows: MappedInventoryDashboardRow[];
   /** The dashboard's first load, before `summary` can be told apart from no tether pair. */
   loading?: boolean;
   /** Left out when there is no USDT pair to record a trade against. */
@@ -49,22 +80,32 @@ interface TetherCardProps {
  * Each amount to settle carries its stop-loss — the price past which settling
  * it loses money. Always on the page, whether or not a provider holds tether.
  */
-export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrade }) => {
+export const TetherCard: FC<TetherCardProps> = ({
+  summary,
+  tetherRows,
+  loading,
+  onRecordTrade,
+}) => {
   const { t } = useTranslate('common');
   const { can } = useRoles();
+
+  // 'AGGREGATE' (the default) is every provider added up; otherwise one provider's own row.
+  const [source, setSource] = useState<'AGGREGATE' | string>('AGGREGATE');
+  const active =
+    source === 'AGGREGATE' ? summary : tetherRows.find((row) => row.provider_name === source);
 
   const canSeeDigest = can(PERM.otcGetInventoryDigest);
   const canSeeComparison = can(PERM.otcGetCurrencyInventoryBalanceComparison);
 
   const { data: currencies } = useCurrencies();
 
-  const unit = summary ? unitOf(summary) : CurrencyType.USDT;
+  const unit = active ? unitOf(active) : CurrencyType.USDT;
   // const isAlerting =
-  //   summary?.state === InventoryState.ALERT || summary?.state === InventoryState.NEGATIVE;
+  //   active?.state === InventoryState.ALERT || active?.state === InventoryState.NEGATIVE;
   // What the last topup/withdrawal left unsettled, and with the window's own flow added, what is
   // still to settle overall — the desired balance plays no part in either.
-  const settlementRemainder = summary?.settlement_remainder;
-  const settlementDelta = summary?.settlement_delta;
+  const settlementRemainder = active?.settlement_remainder;
+  const settlementDelta = active?.settlement_delta;
   const remainderSign = signOfAmount(settlementDelta);
   const status =
     remainderSign < 0
@@ -75,13 +116,13 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrad
 
   // Nothing to settle, nothing to lose on — the sub-line is left out.
   const stopLoss = (side: TradeSideType | undefined) => {
-    if (!summary || !side) return {};
+    if (!active || !side) return {};
 
     return {
       subLabel: t(
         side === TradeSideType.BUY ? 'inventory.buy-stop-loss' : 'inventory.sell-stop-loss'
       ),
-      subValue: <Figure value={stopLossPrice(summary, side)} size="sm" />,
+      subValue: <Figure value={stopLossPrice(active, side)} size="sm" />,
     };
   };
 
@@ -118,6 +159,30 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrad
           )}
         </Stack>
 
+        {/* Every provider by default; pick one to see its own figures instead of the total. Each
+            pill keeps its own border — the theme's shared ToggleButtonGroup box is switched off. */}
+        {tetherRows.length > 1 && (
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={source}
+            onChange={(_, next: string | null) => {
+              // MUI emits `null` when the active button is clicked again — keep the source.
+              if (next) setSource(next);
+            }}
+            sx={{ flexWrap: 'wrap', gap: 1, border: 'none', p: 0 }}
+          >
+            <ToggleButton value="AGGREGATE" sx={sourcePillSx}>
+              {t('inventory.aggregate')}
+            </ToggleButton>
+            {tetherRows.map((row) => (
+              <ToggleButton key={row.provider_name} value={row.provider_name} sx={sourcePillSx}>
+                {row.provider_name}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        )}
+
         <Box
           sx={{
             display: 'grid',
@@ -130,12 +195,12 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrad
               <StatRow
                 icon={<Landmark />}
                 label={t('inventory.initial-balance')}
-                value={<Figure value={summary?.initial_balance} unit={unit} loading={loading} />}
+                value={<Figure value={active?.initial_balance} unit={unit} loading={loading} />}
               />
               <StatRow
                 icon={<Landmark />}
                 label={t('inventory.current-balance')}
-                value={<Figure value={summary?.current_balance} unit={unit} loading={loading} />}
+                value={<Figure value={active?.current_balance} unit={unit} loading={loading} />}
               />
             </StatPanel>
 
@@ -144,22 +209,20 @@ export const TetherCard: FC<TetherCardProps> = ({ summary, loading, onRecordTrad
                 icon={<Banknote />}
                 label={t('inventory.bought-from-users')}
                 value={
-                  <Figure value={summary?.bought_from_user_volume} unit={unit} loading={loading} />
+                  <Figure value={active?.bought_from_user_volume} unit={unit} loading={loading} />
                 }
                 subLabel={t('inventory.avg-buy-price')}
                 subValue={
-                  <Figure value={summary?.bought_from_user_avg_price} size="sm" loading={loading} />
+                  <Figure value={active?.bought_from_user_avg_price} size="sm" loading={loading} />
                 }
               />
               <StatRow
                 icon={<Banknote />}
                 label={t('inventory.sold-to-users')}
-                value={
-                  <Figure value={summary?.sold_to_user_volume} unit={unit} loading={loading} />
-                }
+                value={<Figure value={active?.sold_to_user_volume} unit={unit} loading={loading} />}
                 subLabel={t('inventory.avg-sell-price')}
                 subValue={
-                  <Figure value={summary?.sold_to_user_avg_price} size="sm" loading={loading} />
+                  <Figure value={active?.sold_to_user_avg_price} size="sm" loading={loading} />
                 }
               />
             </StatPanel>
