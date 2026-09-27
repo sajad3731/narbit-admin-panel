@@ -1,7 +1,8 @@
 import type { MoneyLike } from './types';
 
-import type { CurrencyMeta } from '@/api/generated/api';
+import { CurrencyType, type CurrencyMeta } from '@/api/generated/api';
 import { CONFIG } from '@/global-config';
+import { getRememberedCurrencyPrecision } from './currency-precision';
 import { normalizeAndTrimDecimal } from './format';
 import { toTruncatedIntStringOrNull } from './raw-decimal';
 
@@ -130,6 +131,17 @@ export function toRialByCurrency<T extends MoneyLike>(
  */
 export type AmountPrecisionMeta = Pick<CurrencyMeta, 'precision'>;
 
+// The USD stablecoins, which all share one precision. Listed through the generated
+// enum so a code the API renames or drops fails the build here instead of quietly
+// falling out of the set. Only read when a value arrives with no meta at all — see
+// `formatAmountByCurrency`.
+const STABLECOIN_CURRENCIES: ReadonlySet<string> = new Set<CurrencyType>([
+  CurrencyType.USDT,
+  CurrencyType.USDC,
+  CurrencyType.DAI,
+  CurrencyType.USDE,
+]);
+
 /**
  * Make a raw backend amount display-ready: all unit/precision changes happen
  * here, the UI only adds separators/labels.
@@ -141,8 +153,11 @@ export type AmountPrecisionMeta = Pick<CurrencyMeta, 'precision'>;
  *   Pass the row's own embedded meta first and the currencies config as the
  *   fallback (`row.currency_meta ?? metaByCode?.[row.currency]`) — the cut
  *   happens on the string form, never through `Number`.
- * - With no meta at all, USDT/USDC use the configured stablecoin precision and
- *   anything else only has its padding zeros trimmed.
+ * - With no meta passed, the precision the currencies config returned for that
+ *   code is used instead, so a figure formatted away from its config is still cut
+ *   correctly. Before that config has loaded anywhere the USD stablecoins fall
+ *   back to `CONFIG.stablecoinPrecision`, and anything else only has its padding
+ *   zeros trimmed.
  *
  * Null/undefined pass through so the UI can render its empty state.
  */
@@ -170,6 +185,7 @@ export function formatAmountByCurrency(
   if (isIrrCurrency(currency)) return rialToToman(value);
   const precision =
     meta?.precision ??
-    (currency === 'USDT' || currency === 'USDC' ? CONFIG.usdtPrecision : undefined);
+    getRememberedCurrencyPrecision(currency) ??
+    (STABLECOIN_CURRENCIES.has(currency ?? '') ? CONFIG.stablecoinPrecision : undefined);
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 }

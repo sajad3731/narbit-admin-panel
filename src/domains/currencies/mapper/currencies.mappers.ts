@@ -1,4 +1,10 @@
-import type { CurrencyType, GetCurrenciesConfigOutputDTOV1 } from '@/api/generated/api';
+import type {
+  CurrencyMeta,
+  CurrencyType,
+  GetCurrenciesConfigOutputDTOV1,
+} from '@/api/generated/api';
+
+import { rememberCurrencyPrecisions } from '@/utils/number';
 
 // ======================== Helper Function ======================== //
 
@@ -15,14 +21,8 @@ const currencyMaker = (i: EnhancedCurrencyMeta) => ({
 // ======================== Main Function ======================== //
 
 // ------------------------------ types ------------------------------
-export interface EnhancedCurrencyMeta {
-  code: CurrencyType;
-  english_name: string;
-  persian_name: string;
-  precision: string;
-  can_be_quote_currency?: boolean;
-  readonly logo_url: string;
-}
+/** The config's own meta, with `code` narrowed from `string` to the currency enum. */
+export type EnhancedCurrencyMeta = Omit<CurrencyMeta, 'code'> & { code: CurrencyType };
 
 type EnhancedCurrenciesObject = Record<CurrencyType, EnhancedCurrencyMeta>;
 
@@ -32,6 +32,11 @@ export type MappedCurrencies = ReturnType<typeof mapCurrencies>;
 export const mapCurrencies = (currenciesObject: GetCurrenciesConfigOutputDTOV1) => {
   const metaByCode = currenciesObject as EnhancedCurrenciesObject;
   const array: EnhancedCurrencyMeta[] = Object.values(metaByCode) || [];
+
+  // The config is the only place precisions arrive, so hand them to the money
+  // module on the way past — mappers that format a figure without the config at
+  // hand read them from there (see `formatAmountByCurrency`).
+  rememberCurrencyPrecisions(array);
 
   const baseCurrencies = array.map(currencyMaker) || [];
   const quoteCurrencies =
