@@ -13,6 +13,7 @@ Dependencies: jinja2, markdown-it-py, premailer
 from __future__ import annotations
 
 import html
+import os
 import pathlib
 import re
 from dataclasses import dataclass
@@ -37,7 +38,16 @@ HERE = pathlib.Path(__file__).parent
 # relative to the published `cdn/` folder, resolved against this at render time.
 # Locally it points at the folder on disk so the previews load; in production it
 # is the CDN origin, e.g. "https://example.com/emails".
-ASSETS_BASE_URL = "cdn"
+#
+# The default is relative ON PURPOSE — `index.html` and the local http.server
+# harness need it. A relative path is fine in a browser and useless in a mail
+# client, which has no document origin to resolve it against, so a preview that
+# is going to be SENT (Gmail, Litmus, Email on Acid) must be regenerated with
+# the published origin:
+#
+#     EMAIL_ASSETS_BASE_URL=https://example.com/emails \
+#       ./.venv/bin/python render_reference.py
+ASSETS_BASE_URL = os.environ.get("EMAIL_ASSETS_BASE_URL", "cdn")
 
 TOKEN_RE = re.compile(r"\{([A-Z0-9_]+)\}")
 
@@ -265,7 +275,9 @@ def inline_css(document: str) -> str:
 
 # Optional — omit and every client falls back to Tahoma. Relative here for the
 # local preview; production needs an absolute https:// URL with CORS enabled.
-FONT_URL = "fonts/IRANYekanXVF.woff2"
+# Overridable for the same reason as ASSETS_BASE_URL above; set it empty to drop
+# the @font-face block entirely.
+FONT_URL = os.environ.get("EMAIL_FONT_URL", "fonts/IRANYekanXVF.woff2")
 
 
 @dataclass(frozen=True)

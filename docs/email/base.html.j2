@@ -93,11 +93,35 @@
  A CSS inliner (premailer) must run over the whole rendered document, LAST.
  See spec §5.1 — the order matters and the flags are not optional.
 -#}
-{#- Font stack. The family name is deliberately UNQUOTED: this template is
-    rendered with autoescape on, and a quoted name would come out as &#39;
-    inside the <style> block, where entities are not decoded and the rule would
-    silently fail. `IRANYekanX` is a valid CSS identifier, so no quotes needed. -#}
-{%- set FONT        = 'IRANYekanX, Tahoma, Arial, sans-serif' -%}
+{#- Font stack. EVERY name is deliberately UNQUOTED, including the two-word
+    `Segoe UI`: this template is rendered with autoescape on, so a quoted name
+    comes out as &#39; inside the <style> block, where entities are NOT decoded.
+    cssutils then drops that one declaration and premailer inlines everything
+    around it, so the element keeps its font-size and silently loses its
+    font-family — no error anywhere. Measured: with quotes, `.email-body p`
+    reaches the inlined tag as `style="font-size:14px"` and nothing else.
+    CSS permits a space-separated identifier sequence as a family name, so
+    `Segoe UI` unquoted is valid and survives the pipeline intact. Verified
+    through jinja → premailer end to end. Do not add quotes here.
+
+    WHY THESE NAMES AND NOT A FULLER SYSTEM STACK
+    ---------------------------------------------
+    CSS font fallback is per CHARACTER, not per element. Every template mixes
+    Arabic-script and Latin/ASCII runs — the footer's `021-4568795` and
+    `support@example.com`, the `Google Play` card, the IBAN value, and the
+    OTP code itself when it arrives as ASCII digits. So any family that covers
+    Latin but NOT Arabic gets picked up for the Latin runs while the Persian
+    falls through to the next name, putting two typefaces on one line.
+
+    Roboto and Helvetica Neue have no Arabic coverage at all. They could never
+    render the Persian, so their only possible effect here is that mismatch —
+    they are therefore deliberately absent. Every name below either covers both
+    scripts (Tahoma, Segoe UI) or resolves to a pair the vendor designed to sit
+    together (-apple-system → SF Pro + SF Arabic).
+
+    Android ships none of these and falls to sans-serif → Roboto + Noto Naskh
+    Arabic, which is exactly what it already did; this changes nothing there. -#}
+{%- set FONT        = 'IRANYekanX, -apple-system, BlinkMacSystemFont, Segoe UI, Tahoma, Arial, sans-serif' -%}
 {%- set BRAND       = '#FF5C00' -%}
 {%- set FG          = '#09090B' -%}
 {%- set MUTED_FG    = '#71717A' -%}
