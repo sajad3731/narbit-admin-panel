@@ -158,7 +158,7 @@ Five fields on the existing email notification config.
 | `title` | string | yes | hero headline — sits **over the gradient**, so it cannot come from markdown |
 | `subtitle` | string | no | hero sub-line, same reason; absent in OTP |
 | `code` | string | no | **OTP only** — renders in a tinted pill inside the hero, under the title |
-| `variant` | `success` \| `error` \| `info` | yes | which badge the illustration carries |
+| `variant` | `success` \| `error` \| `info` | yes | **exactly these three, lowercase.** Records which badge the illustration carries — it does **not** draw it, and changes nothing in the rendered HTML. Full contract in §5.4.1 |
 | `hero_url` | string | yes | this template's illustration (§8a) |
 | `body` | markdown string | no | the editable slot — the rows, plus any free text. Empty in OTP |
 
@@ -209,8 +209,9 @@ defaults (green `#00A76F`), not Narbit's.
 
 **The hero gradient is brand orange in every variant — success and error alike.** Only the small
 badge on the illustration changes. This is the opposite of what revision 1 assumed, and it means
-`variant` drives almost nothing at render time; it is kept because the form still stores it and the
-illustration is chosen by it.
+`variant` drives **nothing at all** at render time. It is kept because the form stores it and because
+it records which illustration an author should pick — but the illustration itself is selected by
+`hero_url`, its own field. See §5.4.1.
 
 ### 3.3 The rows are a markdown table
 
@@ -456,7 +457,7 @@ Per-template, on the existing email notification config:
 | `title` | new, string | hero headline, required |
 | `subtitle` | new, string | nullable — absent in 2FA and OTP |
 | `code` | new, string | nullable — OTP only |
-| `variant` | new, short string | `success` \| `error` \| `info` |
+| `variant` | new, short string | `success` \| `error` \| `info` — exactly these three, lowercase. See §5.4.1 |
 | `hero_url` | new, string | short path, e.g. `hero/hero-otp.jpg` (§8a) |
 
 Global, one record (§3.1): `brand_name`, `logo_url`, `nav_links[]`, `dashboard_cta`,
@@ -470,6 +471,50 @@ the better fit here — every one of them is required by the form, none is repea
 panel validates each independently. JSON would buy flexibility this model does not need.
 
 Migration path for existing `message` values from HTML to markdown to be confirmed (§8 item 8).
+
+### 5.4.1 `variant` — the exact enum, and what it does not do
+
+**Accepted values — exactly three, lowercase, no others:**
+
+    success | error | info
+
+Required on every template. No empty string, no `null`, no `warning`, no `danger`, no
+title-case. Suggested storage: `VARCHAR(16)` with a check constraint, or a DB enum.
+
+Per-template values are already fixed — see the Variant column in §4. The distribution is
+**8 `success`, 4 `error`, 3 `info`**.
+
+**What it does at render time: nothing.** The field's name suggests otherwise, so this is
+worth reading twice:
+
+- The hero gradient is brand orange in every variant, success and error alike (§3.2.1).
+  There is no per-variant colour anywhere in the output.
+- The green tick / red warning badge is **baked into the hero illustration JPG**. It is
+  pixels, not markup.
+- The illustration is chosen by **`hero_url`**, a separate required field — not by `variant`.
+
+In `docs/email/base.html.j2` the field is read exactly once, at lines 131-132, to compute an
+`accent` colour that is then **never referenced again** — verified across all 743 lines of
+the shell. Two templates differing only in `variant` render byte-identical HTML.
+
+**So the backend must not:**
+
+- derive any colour, style or CSS from `variant` — the shell ignores it, and a colour
+  introduced here could not match the illustration's baked-in badge anyway;
+- derive `hero_url` from `variant` — the mapping is 15-to-3, not 3-to-15, so it does not
+  invert. Store and send both, independently;
+- treat it as a template discriminator. It is not one: four templates share `error` (§4).
+
+**Then why store it?** It is authoring metadata. The PM sets it in the form (§6), it records
+the template's intent, and it is what an author consults when picking the matching
+illustration. It also becomes load-bearing the moment the design moves the badge out of the
+PNG — `accent` is already wired and would only need referencing. Until then: round-trip it
+faithfully, and change nothing in the output based on it.
+
+> **This is the field that is missing from the API.** Of the five new per-template fields in
+> §5.4, `variant` is the one still absent from the generated DTO as of 2026-09-27 — `title`,
+> `subtitle`, `code` and `hero_url` all landed in the regen. The panel therefore cannot render
+> the §6 select yet, and this is the gap to close. See §8.
 
 ---
 
